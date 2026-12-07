@@ -105,3 +105,58 @@ What this fork adds to the server, in terms of the game. The engine section is t
 ### Extension points
 
 - Other code can change the server's rules through extension points without editing the engine; `go build -tags core` builds the engine alone.
+
+## Single-player layer
+
+### Foundations
+
+- Every layer feature is switched on or off from its JSON file; a mistake in one leaves only that feature off.
+
+### Event rotations
+
+- Past events can be played again in rotations, several at once, each rotation keeping its own progress.
+- `belfast events list|show|check|use|official` manages the rotations.
+
+### Server
+
+- The server's day can start at any hour, and `$ dia` in the world chat starts the next day.
+- The log is kept in daily files.
+
+### Economy
+
+- Gold and oil never run out.
+- Real-money packs are free: the purchase is still refused and the content arrives by mail.
+- The shop sells the packs of the active rotation; the general and guild shops sell more.
+
+### Rates and timers
+
+- Waits (construction, commissions, research, classes) take seconds.
+- Better construction rates, more EXP, more item drops and faster affinity.
+
+### Campaign maps
+
+- Map boxes, chests, missile damage and enemy ship drops have values.
+- Three stars on every won map, no daily quotas, map cutscenes skipped.
+
+### Events
+
+- Old events pay PT on their maps and their side pages give rewards where the game's data has no figure.
+
+### Bots and guild
+
+- Exercises have rivals, and the guild has virtual members that keep it active.
+
+### Operation Siren and META
+
+- Operation Siren gives more loot.
+- META Showdown is playable alone: free summons, bot support and bot-owned bosses.
+
+### Comforts
+
+- Daily raids every day with ten attempts.
+- Research costs less and gives more; shipyard tasks need no grinding.
+- The dorm holds more ships and trains on both floors.
+
+### Client
+
+- `belfast client-tables` lists what a patched client must read to match the server; a local CDN can serve patched bundles.
