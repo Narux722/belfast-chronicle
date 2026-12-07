@@ -329,6 +329,8 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			stages := miniGameStages(config, args)
 			if int(hub.row.UsedCnt) < len(stages) {
 				reply.AwardList = configDrops(stages[hub.row.UsedCnt : hub.row.UsedCnt+1])
+			} else if drops, ok := miniGameServerStage(config, hub.row.UsedCnt); len(stages) == 0 && ok {
+				reply.AwardList = drops // motor: the Lantern Quiz's days (minigamestagedrops.go)
 			}
 			hub.row.UsedCnt++
 			tx.event(TaskEvent{SubType: TaskSubMiniGameStage, Target: hubID, Count: 1})
@@ -343,9 +345,10 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if n == 0 {
 				return errRefused
 			}
-			if config.Reward != 0 {
-				reply.AwardList = configDrops(config.ultimate)
-			}
+			// motor: the final reward is reward_display also when reward is 0 (Fushun's
+			// Adventure: "after the 7 stages, the character Fushun", CN patch notes of
+			// 2021-02-04); no equipment the client can't hold (minigameultimate.go)
+			reply.AwardList = configDrops(clientHoldableDrops(config.ultimate))
 			hub.row.Ultimate = 1
 		case miniGameHighScore:
 			if len(args) < 2 || miniGames[args[0]].HubID != hubID {

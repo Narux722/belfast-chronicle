@@ -465,6 +465,29 @@ var dailyQuickRewardsExt = func(list []*protobuf.QUICK_REWARD) []*protobuf.QUICK
 	return list
 }
 
+// monopolyRollStartExt is when a Monopoly board's rolls start counting
+// (default: as stored).
+var monopolyRollStartExt = func(board, start uint32, now time.Time) uint32 {
+	return start
+}
+
+// monopolyUsedRollsExt are a Monopoly board's rolls used (default: as
+// stored).
+var monopolyUsedRollsExt = func(s monopolyState, config activityConfig, now time.Time) uint32 {
+	return s.Data1List[monopolyUsedRolls]
+}
+
+// monopolyLapDropsExt is what passing a Monopoly board's start gives (default:
+// nothing the client doesn't give itself).
+var monopolyLapDropsExt = func(board, lap uint32) []*protobuf.DROPINFO {
+	return nil
+}
+
+// monopolyCellEventExt is the event a Monopoly cell holds (default: none).
+var monopolyCellEventExt = func(board uint32, icon string) uint32 {
+	return 0
+}
+
 // streetStockExt is the general shop's stock at now, [shop_template id,
 // discount] (default: the official stock and the running street activities').
 var streetStockExt = func(now time.Time) [][2]uint32 {
@@ -947,6 +970,11 @@ var noWorldReinforcementsExt = func() bool {
 // noWorldTrapsExt tells whether Operation Siren has no traps (default: no).
 var noWorldTrapsExt = func() bool {
 	return false
+}
+
+// zumaDropsExt is what a Zuma stage gives (default: nothing).
+var zumaDropsExt = func(id uint32) [][]uint32 {
+	return nil
 }
 
 // mapEventsExt are the open activities the client gets (default: all of

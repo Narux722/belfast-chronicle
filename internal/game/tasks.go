@@ -195,6 +195,12 @@ func taskListClaimable(now time.Time) map[uint32]bool {
 // list (Activity:canPermanentFinish) and of a running returning player
 // campaign (RefluxTaskView).
 func taskList(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobuf.SC_20001, error) {
+	// motor: (eventpages.go) the running skin magazines' tasks, accepted
+	// here and kept once claimed (the page reads every one)
+	magazine, err := taskPoolTasks(ctx, queries, commanderID, time.Now())
+	if err != nil {
+		return nil, err
+	}
 	tasks, err := queries.ListTasks(ctx, commanderID)
 	if err != nil {
 		return nil, err
@@ -208,6 +214,12 @@ func taskList(ctx context.Context, queries *db.Queries, commanderID uint32) (*pr
 		return nil, err
 	}
 	maps.Copy(kept, reflux)
+	// motor: task sub types, derived progress and the activities' tasks
+	maps.Copy(kept, taskListClaimable(time.Now()))
+	maps.Copy(kept, magazine)                    // motor: eventpages.go
+	maps.Copy(kept, tecCatchupTasks(time.Now())) // motor: the research catch-up's (teccatchup.go)
+	maps.Copy(kept, hiddenTaskIDs())             // motor: the secretaries' personal tasks (personaltasks.go)
+	maps.Copy(kept, turntableTasks(time.Now()))  // motor: the open turntables' missions (turntable.go)
 	msg := &protobuf.SC_20001{Info: make([]*protobuf.TASKINFO, len(tasks))}
 	quests := newQuestState(ctx, queries, commanderID) // motor: questprogress.go
 	for i, task := range tasks {

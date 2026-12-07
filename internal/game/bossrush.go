@@ -833,6 +833,47 @@ func (game *Game) finishPerform(client *connection.Client, req *protobuf.CS_4000
 	return client.Send(&protobuf.SC_40004{Result: result(nil)})
 }
 
+// localActivityInfo fills in SC_11200's ACTIVITYINFO of this file's and
+// puzzle.go's activity types from what belfast keeps elsewhere.
+func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, info *protobuf.ACTIVITYINFO, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11, now time.Time) error {
+	switch config.Type {
+	case activityTypeBossRush:
+		// data1 1 would make the main scene settle a series at login
+		// (MainReceiveBossRushAwardsSequence) the client no longer has
+		info.Data1 = proto.Uint32(0)
+		info.Data2List = keyValueKeys(keyValues[config.ID][bossRushPassedSingle])
+		info.Data3List = keyValueKeys(keyValues[config.ID][bossRushPassedMulti])
+		sorties, err := bossRushSortiesToday(ctx, q, commanderID, config.ID, now)
+		if err != nil {
+			return err
+		}
+		info.Data1List = nil
+		for _, id := range gamedata.IDs(config.ConfigData) {
+			info.Data1List = append(info.Data1List, sorties[id])
+		}
+	case activityTypeMonopoly: // motor: the board's lists kept aside (monopoly.go)
+		monopolyInfo(config, state, info, keyValues[config.ID])
+	case activityTypePuzzleConnect: // motor: the steps' lists kept aside (puzzleconnect.go)
+		puzzleConnectInfo(state, info, keyValues[config.ID])
+	case activityTypeFirework: // motor: the fireworks that can be made today (fireworks.go)
+		fireworkInfo(config, info, now)
+	case activityTypeManualSign: // motor: the sign-in prizes taken (manualsign.go)
+		manualSignInfo(info, keyValues[config.ID])
+	case activityTypeTurntable: // motor: the day the board starts and its places (turntable.go)
+		turntableInfo(config, state, info)
+	case activityTypeCardPuzzle: // motor: the stages won (cardpuzzle.go)
+		cardPuzzleInfo(info, keyValues[config.ID])
+	case activityTypeReversePacman: // motor: the bag, the levels' times and the favorability (reversepacman.go)
+		pacmanInfo(info, keyValues[config.ID])
+	case activityTypeBossBattleMark2: // motor: the bonus clears of the day (activitybossbattle.go)
+		actBossInfo(info, keyValues[config.ID], now)
+	case activityTypeBossSingle: // motor: the stages won (bosssingle.go)
+		bossSingleInfo(info, keyValues[config.ID])
+		info.Data1List = bossSingleDailyCounts(config, keyValues[config.ID], now) // motor: the fights of the day by place (bosssinglebattle.go)
+	}
+	return nil
+}
+
 // keyValueKeys are a key-value list's item keys, in order.
 func keyValueKeys(list []*protobuf.KEYVALUE_P11) []uint32 {
 	var keys []uint32

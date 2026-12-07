@@ -17,10 +17,14 @@ package game
 //     in data2.
 
 import (
+	"context"
 	"encoding/json"
 	"slices"
 	"sync"
+	"time"
 
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -60,3 +64,59 @@ func manualSignInfo(info *protobuf.ACTIVITYINFO, lists map[uint32][]*protobuf.KE
 	info.Data2List = slices.Sorted(slices.Values(keyValueKeys(lists[manualSignTaken])))
 }
 
+// manualSignOperation is the sign-in's CS_11202.
+func (game *Game) manualSignOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		switch req.GetCmd() {
+		case 1:
+			today := uint32(max(activityDayIndex(config, now), 1))
+			if slices.Contains(state.Data1List, today) {
+				return errManualSigned
+			}
+			state.Data1++
+			state.Data1List = append(state.Data1List, today)
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		case 2:
+			all, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+			if err != nil {
+				return err
+			}
+			days := manualSignDrops()[config.ID]
+			taken := len(all[config.ID][manualSignTaken])
+			upTo := min(len(state.Data1List), len(days))
+			if taken >= upTo {
+				return errManualPrize
+			}
+			var drops []*protobuf.DROPINFO
+			for day := taken + 1; day <= upTo; day++ {
+				if drop := days[day-1]; drop != nil {
+					drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+				}
+				if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, manualSignTaken, uint32(day), 1); err != nil {
+					return err
+				}
+			}
+			if err := tx.grantDrops(drops); err != nil {
+				return err
+			}
+			state.Data2 = uint32(upTo)
+			reply.AwardList = drops
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		}
+		return errActivityUnhandled
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(reply)
+}

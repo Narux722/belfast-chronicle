@@ -69,6 +69,7 @@ package game
 import (
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
@@ -141,6 +142,19 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 			}
 		}
 		return held, true, err
+	case taskSubTurntableDays:
+		config, ok := activityConfigs[target]
+		if !ok || config.Type != activityTypeTurntable {
+			return 0, true, nil
+		}
+		state, err := activityState(s.ctx, s.queries, s.commanderID, config)
+		done := state.Data3 - min(state.Data2, state.Data3)
+		if state.Data4 != 0 && done > 0 {
+			done--
+		}
+		return done, true, err
+	case taskSubPuzzleConnectReq:
+		return s.lalaRequest(target)
 	case taskSubAtelierRecipes:
 		counters, err := listTaskCounters(s.ctx, s.queries, s.commanderID)
 		done := uint32(0)
@@ -150,11 +164,15 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 			}
 		}
 		return done, true, err
+	case taskSubPacmanHired, taskSubPacmanLevels:
+		return s.pacmanProgress(config.SubType, ids)
 	case taskSubGearOwned:
 		if len(ids) == 0 {
 			return 0, false, nil
 		}
 		return s.gearOwned(ids)
+	case taskSubMonopolyLaps:
+		return s.monopolyLaps()
 	case TaskSubFinishTasks:
 		claimed, err := s.queries.ListSubmittedTasks(s.ctx, s.commanderID)
 		done := uint32(0)
@@ -166,6 +184,33 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 		return done, true, err
 	}
 	return 0, false, nil
+}
+
+// pacmanProgress is Reverse Pac-Man's sub types: the roles hired (434) or
+// the levels of ids passed (436) on the open pages.
+func (s *questState) pacmanProgress(subType uint32, ids []uint32) (uint32, bool, error) {
+	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	progress := uint32(0)
+	for _, config := range openActivities(time.Now()) {
+		if config.Type != activityTypeReversePacman {
+			continue
+		}
+		if subType == taskSubPacmanHired {
+			progress = max(progress, uint32(len(lists[config.ID][pacmanFavorabilityList])))
+			continue
+		}
+		passed := uint32(0)
+		for _, entry := range lists[config.ID][pacmanStageList] {
+			if entry.GetValue() != 0 && slices.Contains(ids, entry.GetKey()) {
+				passed++
+			}
+		}
+		progress = max(progress, passed)
+	}
+	return progress, true, nil
 }
 
 // gearOwned is how many pieces of gear of the templates ids the commander
@@ -188,6 +233,28 @@ func (s *questState) gearOwned(ids []uint32) (uint32, bool, error) {
 		}
 	}
 	return owned, true, err
+}
+
+// monopolyLaps is the laps around the open Monopoly boards (the most of
+// them).
+func (s *questState) monopolyLaps() (uint32, bool, error) {
+	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	laps := uint32(0)
+	for _, config := range openActivities(time.Now()) {
+		if config.Type != activityTypeMonopoly {
+			continue
+		}
+		state, err := activityState(s.ctx, s.queries, s.commanderID, config)
+		if err != nil {
+			return 0, true, err
+		}
+		board := monopolyStateOf(state, config, lists[config.ID])
+		laps = max(laps, board.Data1List[monopolyLaps]-1)
+	}
+	return laps, true, nil
 }
 
 // questStateChanged works the derived tasks out again once the request's
@@ -224,5 +291,24 @@ func (s *questState) bestStar(group uint32) (uint32, bool, error) {
 		}
 	}
 	return best, true, err
+}
+
+// lalaRequest is 1 when the request at place (1-based) of an open "Help me,
+// Miss Lala!" page is connected.
+func (s *questState) lalaRequest(place uint32) (uint32, bool, error) {
+	for _, config := range openActivities(time.Now()) {
+		requests := gamedata.IDs(config.ConfigData)
+		if config.Type != activityTypePuzzleConnect || place == 0 || int(place) > len(requests) {
+			continue
+		}
+		lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+		if err != nil {
+			return 0, true, err
+		}
+		if slices.Contains(keyValueKeys(lists[config.ID][puzzleConnectConnected]), requests[place-1]) {
+			return 1, true, nil
+		}
+	}
+	return 0, true, nil
 }
 

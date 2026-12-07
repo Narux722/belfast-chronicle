@@ -315,6 +315,21 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
 	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
 		return (*Game).signOperation
+	// motor: "Help me, Miss Lala!" (puzzleconnect.go)
+	case activityTypePuzzleConnect:
+		return (*Game).puzzleConnectOperation
+	// motor: the Zuma game's rounds and invitation (zuma.go)
+	case activityTypeZuma:
+		return (*Game).zumaOperation
+	// motor: the sign-in done by hand (manualsign.go)
+	case activityTypeManualSign:
+		return (*Game).manualSignOperation
+	// motor: the turntable of missions (turntable.go)
+	case activityTypeTurntable:
+		return (*Game).turntableOperation
+	// motor: the card puzzle page (cardpuzzle.go)
+	case activityTypeCardPuzzle:
+		return (*Game).cardPuzzleOperation
 	// motor: the event's boss stages won (bosssingle.go)
 	case activityTypeBossSingle:
 		return (*Game).bossSingleOperation

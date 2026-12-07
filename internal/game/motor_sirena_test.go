@@ -422,6 +422,27 @@ func TestMotor_Sirena_PuertosSinMisiones(t *testing.T) {
 	}
 }
 
+// TestMotor_Minijuegos_SinEquipoQueElClienteNoTiene:
+// el premio final de un minijuego no da el equipo 2 del marcador [3, 2, 1]
+// (sin fila en equip_data_template: el depósito del juego dejaba de cargar).
+func TestMotor_Minijuegos_SinEquipoQueElClienteNoTiene(t *testing.T) {
+	if _, ok := equipTemplates[2]; ok {
+		t.Skip("el equipo 2 tiene plantilla en estos datos")
+	}
+	hub, ok := miniGameHub[54]
+	if !ok || hub.Reward == 0 {
+		t.Fatal("sin el hub 54 (actividad 5202) con premio")
+	}
+	for _, drop := range clientHoldableDrops(hub.ultimate) {
+		if drop[0] == dropTypeEquip && drop[1] == 2 {
+			t.Fatalf("el premio final del hub 54 sigue dando el equipo 2: %v", hub.ultimate)
+		}
+	}
+	if got := clientHoldableDrops([][]uint32{{dropTypeEquip, 2, 1}, {1, 1, 100}}); len(got) != 1 || got[0][0] != 1 {
+		t.Errorf("filtro: %v", got)
+	}
+}
+
 // TestOraculo_Sirena_PracticasEnforcer: las prácticas Enforcer empiezan con
 // los eventos de su familia que ningún efecto trae, uno por entrada de su
 // grilla (los muros, en todas sus casillas), como manda la tabla del cliente;
