@@ -1,0 +1,39 @@
+{
+  "_comment": "Datos del motor (internal/game/puzzleclues.go): las pistas que se encuentran en un nodo de búsqueda de un mapa de la campaña y el premio de completar el rompecabezas (actividad tipo 21), por actividad. clues: chapter (chapter_template), piece (la pista, ítem virtual de virtual_type 1) y box (box_data_template, la caja '?' que la trae). Golden Awakening (5267): G en 1-2, l en 2-2, e en 1-4 y A en 2-4 (gametip caibulin_tip1/3/5/7; wiki EN 'Golden Awakening'); las cajas 10129-10132 ('线索', icono event8) son cuatro, como sus pistas de mapa: el orden caja-pista es inferido (medio). complete: lo que da completar (cmd 1) cuando config_client no trae premio: la skin 100011 'Prototype Advanced Weaponry (Prop)' de Prototype Bulin MKII (wiki EN, Reward; medio). Sin 'enabled': es el juego oficial. Se lee la primera vez que se usa.",
+  "activities": {
+    "5267": {
+      "clues": [
+        {"chapter": 102, "piece": 60471, "box": 10129},
+        {"chapter": 202, "piece": 60473, "box": 10130},
+        {"chapter": 104, "piece": 60475, "box": 10131},
+        {"chapter": 204, "piece": 60477, "box": 10132}
+      ],
+      "complete": [[7, 100011, 1]]
+    },
+    "4733": {
+      "_comment": "One-Punch! Bulin! (2023, r02): S en 1-2, p en 2-2, r en 1-4 y u en 2-4 (wiki EN 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); las piezas de mapa son las de drop_picturepuzzle en orden (60306, 60308, 60310, 60312). El cliente 9.3.397 no trae cajas de 2023: usa las de 2024 (10129-10132, mismo dibujo; inferido, medio); puzzleClueDrops da la pista del rompecabezas abierto. Sin 'complete': la wiki no dice el premio",
+      "clues": [
+        {"chapter": 102, "piece": 60306, "box": 10129},
+        {"chapter": 202, "piece": 60308, "box": 10130},
+        {"chapter": 104, "piece": 60310, "box": 10131},
+        {"chapter": 204, "piece": 60312, "box": 10132}
+      ]
+    },
+    "5879": {
+      "_comment": "The Bulin Brigade in: Down with the Megacorp! (2025, r08): l en 1-4 y n en 2-4 (wiki EN, Clue locations), las piezas 65583 y 65585 (drop_picturepuzzle), cajas 10133-10134 ('线索', event9; puzzleclues.go). Premio: The Bulin Bringer of Justice, skin 100021 (wiki EN, Reward)",
+      "clues": [
+        {"chapter": 104, "piece": 65583, "box": 10133},
+        {"chapter": 204, "piece": 65585, "box": 10134}
+      ],
+      "complete": [[7, 100021, 1]]
+    },
+    "50493": {
+      "_comment": "Operation: Shining Bulin (2026, r11): g en 1-4 y c en 2-4 (wiki EN, Clue locations; gametip SuperBulin2_tip3/5), las piezas 60602 y 60604 (drop_picturepuzzle), cajas 10145-10146 ('Clue', event10; puzzleclues.go). Premio: Transform! Magical Girl ★ Bulin!, skin 100002 (wiki EN, Reward)",
+      "clues": [
+        {"chapter": 104, "piece": 60602, "box": 10145},
+        {"chapter": 204, "piece": 60604, "box": 10146}
+      ],
+      "complete": [[7, 100002, 1]]
+    }
+  }
+}

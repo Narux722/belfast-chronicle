@@ -27,6 +27,8 @@ package game
 import (
 	"encoding/json"
 	"time"
+
+	"github.com/ggmolly/belfast/internal/db"
 )
 
 const (
@@ -52,6 +54,79 @@ func moraleTick(energy, point, extra, cap, top uint32) uint32 {
 		gain = min(point, cap-energy)
 	}
 	return min(energy+gain+extra, top)
+}
+
+// recoverMorale applies the morale ticks gone by since the last login.
+func (tx *Tx) recoverMorale(commander db.Commander, now time.Time) error {
+	tick := int64(energyTick(commander, now.Unix()).GetEnergyAutoIncreaseTime())
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, moraleStore, moraleList)
+	if err != nil {
+		return err
+	}
+	last := int64(stored[0])
+	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, moraleStore, moraleList, 0, uint32(tick)); err != nil {
+		return err
+	}
+	if last == 0 || tick <= last {
+		return nil
+	}
+	ticks := min((tick-last)/energyRecoverTime, moraleMaxTicks)
+	normal, happy := energyStates[energyHappy-1].UpperBound-1, energyStates[energyHappy].UpperBound
+	floors := map[uint32]uint32{}
+	dorm, err := tx.ListDormShips(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	for _, ship := range dorm {
+		floors[ship.ShipID] = ship.Floor
+	}
+	buffs := uint32(0)
+	all := benefitBuffs()
+	player, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return err
+	}
+	for id, until := range player {
+		if buff := all[id]; buff.kind == benefitDormEnergy && int64(until) >= now.Unix() {
+			buffs += uint32(buff.effect)
+		}
+	}
+	springs, err := tx.hotSpringMorale(now)
+	if err != nil {
+		return err
+	}
+	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	for _, ship := range ships {
+		if ship.Energy >= happy {
+			continue
+		}
+		point, extra, cap := uint32(2), uint32(0), normal
+		if ship.Propose != 0 {
+			point = 3
+		}
+		switch floors[ship.ID] {
+		case dormFloorTrain:
+			extra, cap = backyardFloor1Energy+buffs, happy
+		case dormFloorRest:
+			extra, cap = backyardFloor2Energy+buffs, happy
+		}
+		if bonus, ok := springs[ship.ID]; ok {
+			extra, cap = extra+bonus, happy
+		}
+		energy := ship.Energy
+		for range ticks {
+			energy = moraleTick(energy, point, extra, cap, happy)
+		}
+		if energy != ship.Energy {
+			if err := tx.SetShipEnergy(tx.ctx, tx.commanderID, ship.ID, energy); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // hotSpringMorale is the morale a tick adds to each ship in an open hot

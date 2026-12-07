@@ -441,6 +441,12 @@ var dailyRaidLimitExt = func(level *dailyLevel) uint32 {
 	return level.limit
 }
 
+// dailyRaidCommanderExpExt may give the commander EXP for a won raid
+// (default: nothing).
+var dailyRaidCommanderExpExt = func(tx *Tx, reply *protobuf.SC_40004, expedition expeditionTemplate, score, ships uint32) error {
+	return nil
+}
+
 // dailyRaidReplyExt sends a raid battle's or Quick Battle's reply (default:
 // the reply alone).
 var dailyRaidReplyExt = func(game *Game, client *connection.Client, reply proto.Message, now time.Time) error {
@@ -615,6 +621,11 @@ var dormExtensionExt = func(goods shopGoods, amount uint32) (shopGoods, uint32) 
 	return goods, amount
 }
 
+// dormMealEffectExt is a dorm buff's EXP effect (default: its row's).
+var dormMealEffectExt = func(id uint32, effect float64) float64 {
+	return effect
+}
+
 // guildShopGoodsExt may give the guild shop's whole stock, telling whether it
 // did (default: no, the official draw).
 var guildShopGoodsExt = func() ([]uint32, bool) {
@@ -674,6 +685,24 @@ var buildTimesExt = func(times map[uint32]uint32) error {
 	return nil
 }
 
+// handoverPastClientExt tells whether a handover sortie the client wouldn't
+// count anymore is left out (default: no).
+var handoverPastClientExt = func(ticket bool, counted *uint32, num uint32) bool {
+	return false
+}
+
+// deployedSubmarinesExt are the submarines that count as deployed ships for
+// the stars (default: none).
+var deployedSubmarinesExt = func(fleets sortieFleets) uint32 {
+	return 0
+}
+
+// oldEventBossLoopExt tells whether a stage is played in clearing mode for a
+// boss of an old run (default: no).
+var oldEventBossLoopExt = func(template *chapterTemplate, now time.Time) bool {
+	return false
+}
+
 // oldEventBossForceLoopExt may set a sortie's clearing mode at its start
 // (default: nothing).
 var oldEventBossForceLoopExt = func(template *chapterTemplate, info *protobuf.CURRENTCHAPTERINFO, now time.Time) {
@@ -689,6 +718,18 @@ var refillWaveExt = func(session *chapterSession) []*protobuf.CHAPTERCELLINFO_P1
 // allStarsExt tells whether a won sortie meets every star (default: no, each
 // by its rule).
 var allStarsExt = func(rules [3][2]uint32, counters [3]*uint32) bool {
+	return false
+}
+
+// collabClearsExt are a collab boss rush sector's clears that count (default:
+// the wins).
+var collabClearsExt = func(hp, clears uint32) uint32 {
+	return clears
+}
+
+// coreCapLiftedExt tells whether the monthly Specialized Core cap is lifted
+// (default: no).
+var coreCapLiftedExt = func() bool {
 	return false
 }
 
@@ -720,6 +761,11 @@ var enemyShipPickExt = func(ships []dropRef, boss bool) int {
 // which box comes out has no official source).
 var mapBoxExt = func(cellList, stageList []uint32) uint32 {
 	return 0
+}
+
+// mapBoxDropsExt is what a map box gives (default: nothing).
+var mapBoxDropsExt = func(box uint32) []*protobuf.DROPINFO {
+	return nil
 }
 
 // enemyAirStrikeDamageExt is the damage an enemy airstrike does to each ship

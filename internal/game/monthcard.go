@@ -14,15 +14,18 @@ package game
 // purchase's (charge.go); here the card and its daily package.
 
 import (
+	"context"
 	"encoding/json"
 	"sort"
 	"strconv"
 	"sync"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -84,9 +87,25 @@ var monthCard = sync.OnceValue(func() (out monthCardConfig) {
 	return out
 })
 
+// monthCardState is the card's left_date (0: never bought) and the last day
+// mailed.
+func monthCardState(ctx context.Context, queries *db.Queries, commanderID uint32) (left, mailed uint32, err error) {
+	kv, err := queries.ActivityKeyList(ctx, commanderID, monthCardStore, 1)
+	return kv[monthCardLeftKey], kv[monthCardMailedKey], err
+}
+
 // monthCardEnd is when the card runs out (VipCard:getLeftDate).
 func monthCardEnd(left uint32) int64 {
 	return int64(left) + 86400
+}
+
+// monthCardInfo is SC_11003.card_list.
+func monthCardInfo(ctx context.Context, queries *db.Queries, commanderID uint32) ([]*protobuf.CARDINFO, error) {
+	left, _, err := monthCardState(ctx, queries, commanderID)
+	if err != nil || left == 0 {
+		return nil, err
+	}
+	return []*protobuf.CARDINFO{{Type: proto.Uint32(vipCardMonth), LeftDate: proto.Uint32(left)}}, nil
 }
 
 // monthCardBuyable is whether the card can be bought at now: none running,

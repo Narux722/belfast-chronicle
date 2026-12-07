@@ -18,10 +18,11 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // BenchmarkRend_Tablas_CargaCompleta: every table the engine loads at start.
@@ -102,6 +103,40 @@ func BenchmarkRend_SQL_RaiseShipGroup(b *testing.B) {
 	}
 	for b.Loop() {
 		if _, err := game.DB.RaiseShipGroup(ctx, best); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_Mapa_Reconocimiento: the encounter odds a move reads (the
+// moving fleet's recon and the air control), on the first campaign stage with
+// ambushes and air control, with the starter fleet.
+func BenchmarkRend_Mapa_Reconocimiento(b *testing.B) {
+	game := nuevoJuego(b)
+	commander := nuevoComandante(b, game.DB, time.Now())
+	ctx := context.Background()
+	ships, err := game.DB.ListShipsByCommander(ctx, commander.ID)
+	if err != nil || len(ships) == 0 {
+		b.Fatalf("a new commander has no ships (%v)", err)
+	}
+	var ids []uint32
+	for id, template := range chapterTemplates {
+		if template.isAmbush && template.airDominance > 0 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		b.Fatal("no stage with ambushes and air control")
+	}
+	template := chapterTemplates[slices.Min(ids)]
+	session := &chapterSession{template: template, info: newChapter(template, sortieFleets{}, 0)}
+	group := &protobuf.GROUPINCHAPTER_P13{Id: proto.Uint32(1), Pos: cellPos(1, 1)}
+	for _, ship := range ships {
+		group.ShipList = append(group.ShipList, &protobuf.SHIPINCHAPTER_P13{Id: proto.Uint32(ship.ID), HpRant: proto.Uint32(10000)})
+	}
+	session.info.MainGroupList = []*protobuf.GROUPINCHAPTER_P13{group}
+	for b.Loop() {
+		if _, err := game.readEncounterOdds(ctx, commander.ID, session, 1); err != nil {
 			b.Fatal(err)
 		}
 	}

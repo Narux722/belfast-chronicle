@@ -934,6 +934,16 @@ func (game *Game) taskClaim(ctx context.Context, commanderID, id uint32) (taskCl
 	}
 	// a "Gather" task's progress is what the commander owns, paid on claim
 	reached := task.Progress >= config.TargetNum || taskGiveCost(config) != nil
+	// motor: task sub types, derived progress and the activities' tasks
+	// motor: clienttaskprogress.go, a sub type the client counts itself
+	if !reached && ok {
+		if progress, computed, err := clientTaskProgress(ctx, game.DB.Queries, commanderID, config, time.Now()); err != nil {
+			return taskClaimed{}, false, err
+		} else if computed && progress >= config.TargetNum {
+			reached = true
+			task.Progress = config.TargetNum
+		}
+	}
 	ok = ok && task.SubmitTime == 0 && reached
 	drops := config.awards
 	refluxDrops, isReflux, unlocked, err := refluxTaskClaim(ctx, game.DB.Queries, commanderID, id, time.Now())

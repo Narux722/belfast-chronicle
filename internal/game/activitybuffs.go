@@ -26,11 +26,13 @@ import (
 	"encoding/json"
 	"slices"
 	"sync"
+	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -56,6 +58,28 @@ var activityBuffTemplates = sync.OnceValue(func() map[uint32]struct{ activity, m
 	}
 	return buffs
 })
+
+// addActivityBuff keeps a buff drop on its activity, as the client adds it:
+// nothing when the buff has no activity or the activity isn't running.
+func (tx *Tx) addActivityBuff(id uint32, now time.Time) error {
+	template, ok := activityBuffTemplates()[id]
+	if !ok || template.activity == 0 {
+		logger.WithFields("Drops", logger.FieldValue("buff", id)).Warn("buff drop without an activity: not stored")
+		return nil
+	}
+	// open as commanderActivity sees it: at its activity_template time or
+	// at the commander's own (commanderActivities)
+	if _, open := openActivity(template.activity, now); !open {
+		own, err := commanderActivities(tx.ctx, tx.Queries, tx.commanderID, now)
+		if err != nil {
+			return err
+		}
+		if _, running := own[template.activity]; !running {
+			return nil
+		}
+	}
+	return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, template.activity, activityBuffList, id, uint32(now.Unix())+template.maxTime)
+}
 
 // activityBuffs are an activity's stored buffs, as ACTIVITYINFO.buff_list.
 func activityBuffs(lists map[uint32][]*protobuf.KEYVALUE_P11) []*protobuf.BENEFITBUFF {

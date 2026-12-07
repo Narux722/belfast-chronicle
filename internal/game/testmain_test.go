@@ -509,3 +509,11 @@ func conValor[T any](t *testing.T, v *func() T, valor T) {
 	t.Cleanup(func() { *v = antes })
 }
 
+// conVariable deja una variable del paquete en un valor mientras dura la
+// prueba (un punto de extensión con una función de la prueba, por ejemplo).
+func conVariable[T any](t *testing.T, v *T, valor T) {
+	t.Helper()
+	antes := *v
+	*v = valor
+	t.Cleanup(func() { *v = antes })
+}

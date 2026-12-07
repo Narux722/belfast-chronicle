@@ -1,7 +1,9 @@
 package game
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -54,3 +56,45 @@ func TestMotor_Afinidad_PorMoralYJuramento(t *testing.T) {
 	}
 }
 
+// TestMotor_Afinidad_Secretaria: la secretaria principal gana 1,00 cada 300
+// minutos hasta 90,00.
+func TestMotor_Afinidad_Secretaria(t *testing.T) {
+	oficial(t)
+	antes, despues := secretariaTrasDosPeriodos(t)
+	if esperado := min(antes+200, secretaryAffinityCap); despues != esperado {
+		t.Errorf("secretaria: %d -> %d, se esperaba %d", antes, despues, esperado)
+	}
+}
+
+// secretariaTrasDosPeriodos es la afinidad de la secretaria principal de un
+// comandante nuevo antes y después de dos períodos de 300 minutos.
+func secretariaTrasDosPeriodos(t *testing.T) (antes, despues uint32) {
+	t.Helper()
+	store := nuevaBase(t)
+	commander := nuevoComandante(t, store, time.Now())
+	ctx := context.Background()
+	ahora := time.Now()
+	tx := newTx(ctx, store.Queries, commander.ID)
+	secretarias, err := store.Queries.ListSecretaries(ctx, commander.ID)
+	if err != nil || len(secretarias) == 0 {
+		t.Skip("el comandante nuevo no tiene secretaria")
+	}
+	nave, err := store.Queries.GetShip(ctx, db.GetShipParams{ID: secretarias[0].ShipID, CommanderID: commander.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.secretaryAffinity(ahora); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.SetActivityKeyValue(ctx, commander.ID, secretaryStore, secretaryList, 0, uint32(ahora.Unix()-2*secretaryAffinityEvery-60)); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.secretaryAffinity(ahora); err != nil {
+		t.Fatal(err)
+	}
+	ahoraNave, err := store.Queries.GetShip(ctx, db.GetShipParams{ID: nave.ID, CommanderID: commander.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return nave.Intimacy, ahoraNave.Intimacy
+}

@@ -5,11 +5,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Tactical Research (META Lab -> a META ship -> its skills,
@@ -247,7 +248,9 @@ func (game *Game) handleMetaTactics(client *connection.Client, req *protobuf.CS_
 		reply.SkillId = proto.Uint32(t.state.SkillID)
 		reply.SwitchCnt = proto.Uint32(metaSwitchesPerDayExt() - min(t.state.Switches, metaSwitchesPerDayExt())) // motor: an extension point (motor_ext.go)
 		reply.SkillExp = t.skillExp()
-		return nil
+		// motor: the missions' finish counts (metatasks.go)
+		reply.Tasks, err = metaTaskList(tx.ctx, tx.Queries, tx.commanderID, t)
+		return err
 	})
 	if err != nil && !refused(err) {
 		return err

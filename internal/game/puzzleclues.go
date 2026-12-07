@@ -1,0 +1,140 @@
+package game
+
+// motor: a picture puzzle's drop clues on the campaign maps and its
+// completion reward (Golden Awakening, 5267 in r05).
+//
+// What the client fixes [cliente: model/vo/drop.lua (DROP_TYPE_VITEM,
+// virtual_type 1: the clue goes to its puzzle's data1_list, link_id);
+// view/battle/levelmediator2.lua (an OpBox whose drops hold a virtual_type 1
+// item is a clue found on the map: comStory once every clue is held);
+// view/activity/subpages/aprilfooldiscoverypage.lua OnDataSetting (a held
+// clue not placed is placed with cmd 2, ActivityMemoryOPCommand); gametip
+// caibulin_tip1, 3, 5 and 7: "1-2", "2-2", "1-4" and "2-4" of the Main
+// Campaign, the hints of the four drop clues G, l, e, A]; box_data_template
+// 10129-10132, "线索" (clue), BoxDrop, icon event8: four boxes for the
+// event's four drop clues (2025's 5879 has two drop clues and 10133-10134,
+// 2026's 50493 two and 10145-10146) [W EN: Golden Awakening, "In a
+// searchable node in Chapter 1-2: G" ...]. Which box carries which clue
+// isn't in the client: puzzle_clues.json pairs them in order (medio).
+//
+// While the puzzle is open and its clue not held, a sortie on the clue's
+// chapter finds the box on a free "?" cell (a plain walkable one if none:
+// 1-4 has no "?"); OpBox gives the clue. Completing the puzzle (cmd 1) gives
+// puzzle_clues.json "complete" when config_client has no reward of its own
+// [W EN: Golden Awakening, Reward: Prototype Advanced Weaponry (Prop)].
+
+import (
+	"context"
+	"encoding/json"
+	"math/rand/v2"
+	"sync"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+type puzzleClue struct {
+	Chapter uint32 `json:"chapter"`
+	Piece   uint32 `json:"piece"`
+	Box     uint32 `json:"box"`
+}
+
+type puzzleClueRow struct {
+	Clues    []puzzleClue `json:"clues"`
+	Complete [][]uint32   `json:"complete"`
+}
+
+// puzzleClueRows is puzzle_clues.json, by puzzle activity.
+var puzzleClueRows = sync.OnceValue(func() map[uint32]puzzleClueRow {
+	raw, err := gamedata.ServerFile("puzzle_clues.json")
+	if err != nil || raw == nil {
+		return nil
+	}
+	var file struct {
+		Activities map[uint32]puzzleClueRow `json:"activities"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		logger.WithFields("Puzzle").Warn("puzzle_clues.json: " + err.Error())
+		return nil
+	}
+	return file.Activities
+})
+
+// placePuzzleClues puts the open puzzles' clue boxes of the session's
+// chapter on the map, those of clues the commander doesn't hold.
+func placePuzzleClues(ctx context.Context, q *db.Queries, commanderID uint32, session *chapterSession, now time.Time) error {
+	for activity, row := range puzzleClueRows() {
+		if config, open := openActivity(activity, now); !open || config.Type != activityTypePuzzle {
+			continue
+		}
+		for _, clue := range row.Clues {
+			if clue.Chapter != session.template.id {
+				continue
+			}
+			held, err := puzzlePieceHeld(ctx, q, commanderID, clue.Piece)
+			if err != nil {
+				return err
+			}
+			if held {
+				continue
+			}
+			cells := session.freeCells(gridBox)
+			if len(cells) == 0 {
+				cells = session.freePlainCells()
+			}
+			if len(cells) > 0 {
+				setCell(cells[0], attachBox, clue.Box, cellFlagActive)
+			}
+		}
+	}
+	return nil
+}
+
+// freePlainCells are the empty walkable cells of no kind no fleet stands on,
+// shuffled.
+func (session *chapterSession) freePlainCells() []*protobuf.CHAPTERCELLINFO_P13 {
+	var free []*protobuf.CHAPTERCELLINFO_P13
+	for _, grid := range session.template.grids {
+		if grid.kind != 0 || !grid.walkable || session.occupied(grid.row, grid.column) {
+			continue
+		}
+		if cell := session.cell(grid.row, grid.column); cell != nil && cell.GetItemType() == attachNone {
+			free = append(free, cell)
+		}
+	}
+	rand.Shuffle(len(free), func(i, j int) { free[i], free[j] = free[j], free[i] })
+	return free
+}
+
+// puzzleClueDrops is what a clue box gives: its clue, a virtual item; nil
+// for any other box. A box two runs share (2023's One-Punch! Bulin! has no
+// box of its own in the 9.3.397 client and uses 2024's) gives the clue of the
+// puzzle open now; with none open, any run's.
+func puzzleClueDrops(box uint32) []*protobuf.DROPINFO {
+	now := time.Now()
+	var fallback []*protobuf.DROPINFO
+	for activity, row := range puzzleClueRows() {
+		for _, clue := range row.Clues {
+			if clue.Box != box {
+				continue
+			}
+			drops := []*protobuf.DROPINFO{dropInfo(dropTypeVItem, clue.Piece, 1)}
+			// motor: the open run's clue (puzzle_clues.json 4733)
+			if _, open := openActivity(activity, now); open {
+				return drops
+			}
+			if fallback == nil {
+				fallback = drops
+			}
+		}
+	}
+	return fallback
+}
+
+// puzzleCompleteDrops is a puzzle's completion reward from puzzle_clues.json.
+func puzzleCompleteDrops(activity uint32) []*protobuf.DROPINFO {
+	return configDrops(puzzleClueRows()[activity].Complete)
+}

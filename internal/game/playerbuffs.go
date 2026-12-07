@@ -40,11 +40,19 @@ package game
 // (expired entries stay: they still count for ticks not settled yet).
 
 import (
+	"context"
 	"encoding/json"
+	"maps"
+	"math"
+	"slices"
 	"sync"
+	"time"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -81,6 +89,58 @@ var benefitBuffs = sync.OnceValue(func() map[uint32]benefitBuff {
 	}
 	return buffs
 })
+
+// playerBuffInfo is SC_11015: the player's buffs active at now.
+func playerBuffInfo(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (*protobuf.SC_11015, error) {
+	stored, err := queries.ActivityKeyList(ctx, commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return nil, err
+	}
+	msg := &protobuf.SC_11015{}
+	for _, id := range slices.Sorted(maps.Keys(stored)) {
+		if int64(stored[id]) >= now.Unix() {
+			msg.BuffList = append(msg.BuffList, &protobuf.BENEFITBUFF{Id: proto.Uint32(id), Timestamp: proto.Uint32(stored[id])})
+		}
+	}
+	return msg, nil
+}
+
+// addPlayerBuff gives the player a buff for seconds more: from its
+// timestamp while it lasts, from now otherwise, at most its max_time from
+// now. SC_11015 tells the client.
+func (tx *Tx) addPlayerBuff(id uint32, seconds int64, now time.Time) error {
+	buff, ok := benefitBuffs()[id]
+	if !ok || seconds <= 0 {
+		logger.WithFields("Buffs", logger.FieldValue("buff", id)).Warn("player buff unknown or without time: not given")
+		return nil
+	}
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return err
+	}
+	until := max(int64(stored[id]), now.Unix()) + seconds
+	if buff.maxTime > 0 {
+		until = min(until, now.Unix()+buff.maxTime)
+	}
+	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList, id, uint32(min(until, math.MaxUint32))); err != nil {
+		return err
+	}
+	push, err := playerBuffInfo(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return err
+	}
+	tx.push(push)
+	return nil
+}
+
+// addMealBuff is the buff of count meals (usage_arg [food, buff, seconds]),
+// nothing for a meal without one.
+func (tx *Tx) addMealBuff(use itemUse, count uint32) error {
+	if use.mealBuff == 0 || count == 0 {
+		return nil
+	}
+	return tx.addPlayerBuff(use.mealBuff, use.mealTime*int64(count), time.Now())
+}
 
 // dormBuff is a dorm_exp buff of the training: its benefit_effect and the
 // span of ticks it counts for, [from, to] (to 0: no end).

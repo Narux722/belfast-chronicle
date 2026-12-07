@@ -11,11 +11,12 @@ import (
 	"strconv"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // item_data_statistics usage (ItemUsage, model/const/itemusage.lua) of the
@@ -490,7 +491,10 @@ func (tx *Tx) useItem(id, count uint32, arg []uint32) ([]*protobuf.DROPINFO, err
 		if err := tx.SpendItem(id, count); err != nil {
 			return nil, err
 		}
-		return nil, tx.addDormFood(use.food * count)
+		if err := tx.addDormFood(use.food * count); err != nil { // motor: then the meal's buff (playerbuffs.go)
+			return nil, err
+		}
+		return nil, tx.addMealBuff(use, count)
 	case usageDormLvUp:
 		// ExtendBackYardAreaCommand: one level per use
 		if count != 1 {

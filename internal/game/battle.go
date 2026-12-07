@@ -79,6 +79,10 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 	}
 	// motor: the boss rush's and the story mode's battles (bossrush.go)
 	switch req.GetSystem() {
+	case systemBossRush, systemBossRushEX, systemBossRushCollab: // motor: and the DATE A LANE collab's (collabbossrush.go)
+		return game.beginBossRush(client, req)
+	case systemPerform:
+		return game.beginPerform(client, req)
 	}
 	var scenario *chapterSession // motor: the campaign battle's oil (scenariooil.go)
 	if req.GetSystem() == systemScenario {
@@ -187,6 +191,10 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	}
 	// motor: the boss rush's and the story mode's battles (bossrush.go)
 	switch req.GetSystem() {
+	case systemBossRush, systemBossRushEX, systemBossRushCollab: // motor: (collabbossrush.go)
+		return game.finishBossRush(client, req)
+	case systemPerform:
+		return game.finishPerform(client, req)
 	}
 	if req.GetSystem() != systemScenario {
 		return client.Send(&protobuf.SC_40004{Result: result(nil)})
@@ -248,8 +256,13 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			// motor: the chapter as target; the ships afloat, for the avatar frames' tasks (avatarframetasks.go)
 			events = append(events, TaskEvent{SubType: TaskSubDefeatBoss, Target: session.template.id, Count: 1, Afloat: shipsAfloat(req.GetStatistics())})
 		}
-		if kills := uint32(len(req.GetKillIdList())); kills > 0 {
-			events = append(events, TaskEvent{SubType: TaskSubDefeatEnemy, Count: kills})
+		// motor: the kills by enemy template id too (sub type 12,
+		// bossrush.go), the wins with a given ship and the bosses
+		// defeated with one afloat (questprogress.go, bossafloat.go)
+		events = append(events, killEvents(req.GetKillIdList())...)
+		events = append(events, questShipWins(byID)...)
+		if expedition.isBoss() {
+			events = append(events, bossAfloatEvents(req.GetData(), req.GetStatistics(), byID)...)
 		}
 	} else if kills := len(req.GetKillIdList()); kills > 0 {
 		events = append(events, campaignMetaLossEvent(kills)) // motor: a lost battle's kills, for the META "Defeat 1 enemy" (metatasks.go)

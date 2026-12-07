@@ -194,7 +194,8 @@ func (session *chapterSession) won() bool {
 // newChapter lays the chapter out (chapter_template.grids): the fleets on the
 // born cells, the first wave of enemies (spawnWave), the boss cells empty
 // until bossRefresh kills.
-func newChapter(template *chapterTemplate, teams []*protobuf.TEAM_INFO, now uint32) *protobuf.CURRENTCHAPTERINFO {
+// motor: with the submarine and support fleets and each fleet's ammo (chapterfleets.go)
+func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *protobuf.CURRENTCHAPTERINFO {
 	info := &protobuf.CURRENTCHAPTERINFO{
 		Id:                    proto.Uint32(template.id),
 		Time:                  proto.Uint32(now + template.time + chapterDueExtra),
@@ -208,7 +209,7 @@ func newChapter(template *chapterTemplate, teams []*protobuf.TEAM_INFO, now uint
 		MoveStepCount:         proto.Uint32(0),
 		StartTime:             proto.Uint32(now),
 	}
-	var born []*protobuf.CHAPTERCELLINFO_P13
+	var born, bornSub []*protobuf.CHAPTERCELLINFO_P13 // motor: (chapterfleets.go)
 	for _, grid := range template.grids {
 		cell := &protobuf.CHAPTERCELLINFO_P13{Pos: cellPos(grid.row, grid.column)}
 		setCell(cell, attachNone, 0, 0)
@@ -217,35 +218,32 @@ func newChapter(template *chapterTemplate, teams []*protobuf.TEAM_INFO, now uint
 		switch grid.kind {
 		case gridBorn:
 			born = append(born, cell)
+		case gridBornSub: // motor: (chapterfleets.go)
+			bornSub = append(bornSub, cell)
 		case gridBoss:
 			info.CellFlagList = append(info.CellFlagList, &protobuf.CELLFLAG{Pos: cellPos(grid.row, grid.column), FlagList: []uint32{bossSpawnFlag}})
 		}
 	}
-	(&chapterSession{template: template, info: info}).spawnWave()
+	placeSupplies(info, template) // motor: the ammo nodes (chaptercells.go)
+	session := &chapterSession{template: template, info: info}
+	session.spawnWave()
+	session.spawnBoxes(0) // motor: the first wave's boxes (chaptercells.go)
+	// motor: a boss_refresh 0 boss stands there from the start (the 76 EX
+	// stages, "Omen of the Sun" 1790051: no enemies, so no battle ever
+	// brought it and the map stayed empty)
+	session.spawnBoss()
 	shipCount := uint32(0)
-	for i, team := range teams {
+	// motor: each fleet's ammo, the submarine and support fleets (chapterfleets.go)
+	for i, fleet := range fleets.main {
 		pos := cellPos(0, 0)
 		if i < len(born) {
 			pos = cellPos(born[i].GetPos().GetRow(), born[i].GetPos().GetColumn())
 		}
-		group := &protobuf.GROUPINCHAPTER_P13{
-			Id:            proto.Uint32(team.GetId()),
-			Pos:           pos,
-			StepCount:     proto.Uint32(0),
-			Bullet:        proto.Uint32(template.ammoTotal),
-			StartPos:      cellPos(0, 0),
-			MoveStepDown:  proto.Uint32(0),
-			KillCount:     proto.Uint32(0),
-			FleetId:       proto.Uint32(team.GetId()),
-			VisionLv:      proto.Uint32(0),
-			CommanderList: teamMeowfficers(team),
-		}
-		for _, id := range team.GetShipList() {
-			group.ShipList = append(group.ShipList, &protobuf.SHIPINCHAPTER_P13{Id: proto.Uint32(id), HpRant: proto.Uint32(fullHP)})
-			shipCount++
-		}
-		info.MainGroupList = append(info.MainGroupList, group)
+		info.MainGroupList = append(info.MainGroupList, newGroup(fleet.team, fleet.team.GetId(), pos, template.ammoTotal+fleet.shipAmmo)) // motor: getFleetAmmo (chapterfleets.go)
+		shipCount += uint32(len(fleet.team.GetShipList()))
 	}
+	placeSupportFleets(info, template, fleets, bornSub) // motor: (chapterfleets.go)
+	shipCount += deployedSubmarinesExt(fleets) // motor: an extension point (motor_ext.go)
 	info.InitShipCount = proto.Uint32(shipCount)
 	return info
 }
@@ -329,11 +327,52 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		}
 	}
 	if len(teams) == 0 {
-		return client.Send(&protobuf.SC_13102{Result: result(errRefused)})
+		// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
+		return refuseSortie(client, req, "no ships in the fleet", errRefused) // motor: sortierefusal.go
 	}
-	session := &chapterSession{template: template, info: newChapter(template, teams, uint32(time.Now().Unix()))}
+	// motor: the submarine and support fleets enter the map too, each fleet with its ammo (chapterfleets.go)
+	fleets, err := sortieSupportFleets(ctx, game.DB.Queries, client.CommanderID, template, req.GetFleet(), elite, teams)
+	if refused(err) {
+		return refuseSortie(client, req, "submarine or support fleet refused (types, count, ships repeated, meowfficers)", err)
+	}
+	if err != nil {
+		return err
+	}
+	// motor: no ship on a commission, 3010 (sortiechecks.go)
+	if err := sortieShipsOnCommission(ctx, game.DB.Queries, client.CommanderID, fleets); refused(err) {
+		return refuseSortie(client, req, "a ship of the fleet is on a commission", err)
+	} else if err != nil {
+		return err
+	}
+	// motor: Clearing Mode on a cleared chapter, on its chapter_template_loop row (chapterstars.go, chapterloop.go)
+	loop, err := sortieLoopMode(ctx, game.DB.Queries, client.CommanderID, req)
+	if err != nil {
+		return err
+	}
+	// motor: the map built from the template the sortie runs on (chapterloop.go)
+	loop = loop || oldEventBossLoopExt(template, time.Now()) // motor: an extension point (motor_ext.go), an old event's boss whose pre-combat screen hangs the client
+	session := &chapterSession{template: chapterTemplateFor(template.id, loop)}
+	session.info = newChapter(session.template, fleets, uint32(time.Now().Unix()))
+	session.startWaves() // motor: wave 0 is on the map (chapterwaves.go)
+	setLoopMode(session.info, req, loop)
+	if err := placePuzzleClues(ctx, game.DB.Queries, client.CommanderID, session, time.Now()); err != nil { // motor: an open puzzle's clue box (puzzleclues.go)
+		return err
+	}
+	giveSupportStrategies(session) // motor: the support carriers' strategies (chapterstrikes.go)
+	// motor: the operation item's buffs (chapteroperation.go)
+	session.info.OperationBuff, err = sortieOperationBuffs(ctx, game.DB.Queries, client.CommanderID, session.template, req.GetOperationItem())
+	if refused(err) {
+		return refuseSortie(client, req, "operation item refused (not a ticket, not on this stage, daily bonus left)", err)
+	}
+	if err != nil {
+		return err
+	}
+	// motor: the sortie's oil plus the support submarines', x the operation item's rate, and the item (chapterfleets.go, chapteroperation.go)
 	err = game.tx(ctx, client, func(tx *Tx) error {
-		if err := tx.SpendResource(ResourceOil, template.oil); err != nil {
+		if len(fleets.submarine) > 0 { // motor: manualsteps.go, the Manual's "sortie a Sub Fleet"
+			tx.event(manualEvent(taskSubManualSubSortie, 0, 1))
+		}
+		if err := tx.SpendResource(ResourceOil, sortieOil(session, fleets)); err != nil { // motor: sortieOil (chapteroperation.go)
 			return err
 		}
 		if item := req.GetOperationItem(); item != 0 { // motor: the operation item (chapteroperation.go)

@@ -23,9 +23,12 @@ package game
 // starts at.
 
 import (
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -110,3 +113,35 @@ func (ships *battleShips) keepAffinityAndMorale(before map[uint32]db.Ship) {
 	}
 }
 
+// secretaryAffinity gives the main secretary (the leftmost slot, position 1)
+// its affinity for the time gone by since the last time, up to 90.00.
+func (tx *Tx) secretaryAffinity(now time.Time) error {
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, secretaryStore, secretaryList)
+	if err != nil {
+		return err
+	}
+	last := int64(stored[0])
+	if last == 0 || now.Unix() < last {
+		return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, secretaryStore, secretaryList, 0, uint32(now.Unix()))
+	}
+	points := (now.Unix() - last) / secretaryAffinityEvery
+	if points == 0 {
+		return nil
+	}
+	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, secretaryStore, secretaryList, 0, uint32(last+points*secretaryAffinityEvery)); err != nil {
+		return err
+	}
+	secretaries, err := tx.ListSecretaries(tx.ctx, tx.commanderID)
+	if err != nil || len(secretaries) == 0 {
+		return err
+	}
+	ship, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: secretaries[0].ShipID, CommanderID: tx.commanderID})
+	if err != nil || ship.Intimacy >= secretaryAffinityCap {
+		return nil // a secretary that isn't a ship any more gains nothing
+	}
+	gain := affinityGainExt(uint32(points) * 100) // motor: an extension point (motor_ext.go), the layer's multiplier
+	ship.Intimacy = min(ship.Intimacy+gain, secretaryAffinityCap)
+	return tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
+		Level: ship.Level, Exp: ship.Exp, Intimacy: ship.Intimacy, Energy: ship.Energy, ID: ship.ID, CommanderID: tx.commanderID,
+	})
+}

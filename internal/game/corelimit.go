@@ -1,9 +1,14 @@
 package game
 
 import (
+	"context"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // The Specialized Core's monthly cap. gameset
@@ -30,3 +35,44 @@ func coreLimitMonth(now time.Time) uint32 {
 	return uint32(now.Year()*100 + int(now.Month()))
 }
 
+// specializedCoresThisMonth is how many the commander got this month.
+func specializedCoresThisMonth(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (uint32, error) {
+	list, err := queries.ActivityKeyList(ctx, commanderID, coreLimitNoActivity, specializedCoreCap[0])
+	if err != nil {
+		return 0, err
+	}
+	return list[coreLimitMonth(now)], nil
+}
+
+// grantSpecializedCores gives count Specialized Cores, capped to what is left
+// of the month's cap, and counts them; it returns how many it gave.
+func (tx *Tx) grantSpecializedCores(count uint32, now time.Time) (uint32, error) {
+	if coreCapLiftedExt() { // motor: an extension point (motor_ext.go)
+		return count, tx.AddItem(itemSpecializedCore, count)
+	}
+	got, err := specializedCoresThisMonth(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return 0, err
+	}
+	given := min(count, specializedCoreCap[1]-min(got, specializedCoreCap[1]))
+	if given == 0 {
+		return 0, nil
+	}
+	if err := tx.AddItem(itemSpecializedCore, given); err != nil {
+		return 0, err
+	}
+	return given, tx.SetActivityKeyValue(tx.ctx, tx.commanderID, coreLimitNoActivity, specializedCoreCap[0], coreLimitMonth(now), got+given)
+}
+
+// specializedCoreLimitList is SC_15001's limit_list: the month's count of the
+// limit id.
+func specializedCoreLimitList(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) ([]*protobuf.ITEMINFO, error) {
+	got, err := specializedCoresThisMonth(ctx, queries, commanderID, now)
+	if err != nil {
+		return nil, err
+	}
+	if coreCapLiftedExt() { // motor: an extension point (motor_ext.go)
+		got = 0
+	}
+	return []*protobuf.ITEMINFO{{Id: proto.Uint32(specializedCoreCap[0]), Count: proto.Uint32(got)}}, nil
+}

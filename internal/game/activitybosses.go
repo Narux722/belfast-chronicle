@@ -4,11 +4,12 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Activity bosses every commander of the server fights together: the boss
@@ -215,22 +216,17 @@ func (game *Game) handleCollabBossRushData(client *connection.Client, req *proto
 		return client.Send(reply)
 	}
 	err = game.tx(ctx, client, func(tx *Tx) error {
-		lists, err := tx.ListActivityData1Lists(ctx, config.ID)
+		rates, err := collabBossRates(ctx, tx.Queries, config) // motor: the same count the sectors' unlock and 426 read (collabbossrush.go)
 		if err != nil {
 			return err
 		}
-		wins := map[uint32]uint32{}
-		for _, list := range lists {
-			for _, series := range list {
-				wins[series]++
-			}
-		}
+		// motor: the wins by sector are counted there now (collabbossrush.go)
 		for _, series := range gamedata.IDs(config.ConfigData) {
 			boss := extraEnemySeriesConfigs[series].BossID
 			if len(boss) == 0 {
 				continue
 			}
-			rate := bossHpRate(extraEnemyConfigs[boss[0]].HP, wins[series])
+			rate := rates[series] // motor: (collabbossrush.go)
 			reached, err := tx.reachBossMarks(config.ID, boss[0], rate, []uint32{0}, now)
 			if err != nil {
 				return err

@@ -6,10 +6,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // player_resource ids, next to ResourceGold / ResourceOil
@@ -159,6 +160,14 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 	if err != nil {
 		return nil, err
 	}
+	stickers, err := activityMedals(ctx, game.DB.Queries, commander.ID, time.Now()) // motor: the sticker album (activitymedals.go)
+	if err != nil {
+		return nil, err
+	}
+	cards, err := monthCardInfo(ctx, game.DB.Queries, commander.ID) // motor: the Trade License (monthcard.go)
+	if err != nil {
+		return nil, err
+	}
 	characters := make([]*protobuf.KVDATA, len(secretaries))
 	for i, secretary := range secretaries {
 		characters[i] = &protobuf.KVDATA{Key: proto.Uint32(secretary.ShipID), Value: proto.Uint32(secretary.PhantomID)}
@@ -171,6 +180,8 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 		ResourceList:       resourceList(resources),
 		Adv:                proto.String(commander.Manifesto),
 		Character:          characters,
+		ActivityMedals:     stickers, // motor: (activitymedals.go)
+		CardList:           cards,    // motor: (monthcard.go)
 		ShipBagMax:         proto.Uint32(commander.ShipBagMax),
 		EquipBagMax:        proto.Uint32(commander.EquipBagMax),
 		Rank:               proto.Uint32(commander.Rank),

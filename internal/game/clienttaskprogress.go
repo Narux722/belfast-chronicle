@@ -20,6 +20,15 @@ package game
 // 1006 / 1007 virtual items) hand items in or read activity data the server
 // doesn't keep yet: left as they are.
 
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+)
 
 // taskSubBuySupplyShop is task_data_template sub_type 52: goods bought in
 // the general (supply) shop, target the item (29211 "Buy 20 Gear Skin Boxes
@@ -33,4 +42,40 @@ const (
 	taskSubStories = 1005 // TASK_SUB_STROY
 	taskSubPTPlus  = 1032 // TASK_SUB_TYPE_PT_PLUS
 )
+
+// clientTaskProgress is the progress the client counts for a task of
+// config, ok false when its sub type isn't one the server works out here.
+func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID uint32, config taskConfig, now time.Time) (uint32, bool, error) {
+	switch config.SubType {
+	case taskSubJoinGuild:
+		// the commander manual's "Join a guild" (23069), claimed with
+		// CS_20005 (taskClaim)
+		_, inGuild, err := guildMembership(ctx, queries, commanderID)
+		if inGuild {
+			return 1, true, err
+		}
+		return 0, true, err
+	case TaskSubCollabBossDefeat: // motor: a DATE A LANE sector seized (collabbossrush.go)
+		progress, err := collabBossDefeatProgress(ctx, queries, config, now)
+		return progress, true, err
+	case taskSubStories:
+		var wanted []uint32
+		if json.Unmarshal(config.TargetID, &wanted) != nil {
+			wanted = gamedata.IDs(config.TargetID)
+		}
+		read, err := queries.ListStories(ctx, commanderID)
+		if err != nil {
+			return 0, true, err
+		}
+		count := uint32(0)
+		for _, id := range wanted {
+			if slices.Contains(read, id) {
+				count++
+			}
+		}
+		return count, true, nil
+	}
+	// the sub types worked out from the commander's state (questprogress.go)
+	return newQuestState(ctx, queries, commanderID).progress(config)
+}
 

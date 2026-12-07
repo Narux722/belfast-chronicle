@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"google.golang.org/protobuf/proto"
 )
 
 // bonoDeLaWiki lee la columna "Coins (clear)" (o "Avg Coins (clear)") de la
@@ -81,3 +83,38 @@ func TestOraculo_Limpieza_BonoDeLaWiki(t *testing.T) {
 	}
 }
 
+// TestMotor_Limpieza_Bono: vencer al jefe de 9-1 en limpieza suma oro
+// dentro de 650–750; fuera de limpieza, con otra flota o antes del 9, nada.
+func TestMotor_Limpieza_Bono(t *testing.T) {
+	jefe := expeditionTemplate{Type: expeditionTypeBoss}
+	comun := expeditionTemplate{Type: 1}
+	limpieza := func(id uint32, loop bool) *chapterSession {
+		s := &chapterSession{template: chapterTemplateFor(id, loop)}
+		s.info = newChapter(s.template, sortieFleets{}, 0)
+		if loop {
+			s.info.LoopFlag = proto.Uint32(1)
+		}
+		return s
+	}
+	s := limpieza(901, true)
+	vistos := map[uint32]bool{}
+	for range 2000 {
+		d := clearBonus(s, jefe)
+		if len(d) != 1 || d[0].GetType() != dropTypeResource || d[0].GetId() != ResourceGold || d[0].GetNumber() < 650 || d[0].GetNumber() > 750 {
+			t.Fatalf("9-1 en limpieza: %v (oro 650–750)", d)
+		}
+		vistos[d[0].GetNumber()] = true
+	}
+	if !vistos[650] || !vistos[750] {
+		t.Errorf("el sorteo no llega a los bordes de 650–750")
+	}
+	for _, caso := range []struct {
+		s    *chapterSession
+		exp  expeditionTemplate
+		name string
+	}{{limpieza(901, false), jefe, "9-1 normal"}, {s, comun, "9-1 flota común"}, {limpieza(804, true), jefe, "8-4 en limpieza"}} {
+		if d := clearBonus(caso.s, caso.exp); len(d) != 0 {
+			t.Errorf("%s: bono %v", caso.name, d)
+		}
+	}
+}

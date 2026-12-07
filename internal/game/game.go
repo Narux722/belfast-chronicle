@@ -645,8 +645,10 @@ var loginBurst = []loginPush{
 		return &protobuf.SC_11000{Timestamp: proto.Uint32(uint32(l.now.Unix())), Monday_0OclockTimestamp: proto.Uint32(uint32(mondayReference()))}, nil
 	},
 	func(game *Game, l *login) (proto.Message, error) { return game.playerInfo(l.ctx, l.commander, l.ships) },
-	// PlayerProxy: no benefit buffs
-	empty[protobuf.SC_11015](),
+	// motor: PlayerProxy, the player's benefit buffs (the meals', playerbuffs.go)
+	func(game *Game, l *login) (proto.Message, error) {
+		return playerBuffInfo(l.ctx, l.queries, l.commander.ID, l.now)
+	},
 	// RefluxProxy: the returning player campaign
 	func(game *Game, l *login) (proto.Message, error) {
 		return refluxInfo(l.ctx, l.queries, l.commander.ID, l.now)

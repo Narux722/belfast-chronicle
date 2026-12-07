@@ -382,8 +382,9 @@ func (game *Game) handleStartChapterAuto(client *connection.Client, req *protobu
 
 func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protobuf.CHAPTER_AUTO_BATTLE, error) {
 	id, num, tickets := req.GetId(), req.GetNum(), req.GetTicketNum()
-	config, ok := chapterAutoConfigs[id]
-	if req.GetType() != chapterAutoCampaign || !ok || chapterTemplates[id] == nil || num == 0 || tickets > num {
+	kind := req.GetType()                 // motor: a boss rush series too (bossrushauto.go)
+	config, ok := autoConfigFor(kind, id) // motor: (bossrushauto.go)
+	if !ok || (kind == chapterAutoCampaign && chapterTemplates[id] == nil) || num == 0 || tickets > num {
 		return nil, errRefused
 	}
 	// any handover, an Operation Siren one too (LevelInfoView only offers
@@ -396,7 +397,13 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 	if err != nil {
 		return nil, err
 	}
-	record, err := tx.GetChapterAutoRecord(tx.ctx, db.GetChapterAutoRecordParams{CommanderID: tx.commanderID, Type: chapterAutoCampaign, ChapterID: id})
+	if kind == chapterAutoRush { // motor: its activity running and the series passed (bossrushauto.go)
+		if err := tx.rushAutoAllowed(id, now); err != nil {
+			return nil, err
+		}
+		progress.Progress = 100
+	}
+	record, err := tx.GetChapterAutoRecord(tx.ctx, db.GetChapterAutoRecordParams{CommanderID: tx.commanderID, Type: kind, ChapterID: id}) // motor: the type asked
 	if errors.Is(err, sql.ErrNoRows) || progress.Progress < 100 {
 		return nil, errRefused
 	}
@@ -404,6 +411,9 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 		return nil, err
 	}
 	seconds := chapterAutoFixTime(id, record)
+	if kind == chapterAutoRush { // motor: the series' time_rate (bossrushauto.go)
+		seconds = rushAutoFixTime(config, record)
+	}
 	state, err := chapterAutoState(tx.ctx, tx.Queries, tx.commanderID, now)
 	if err != nil {
 		return nil, err
@@ -416,7 +426,7 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 		return nil, err
 	}
 	// War Archives tickets for each permit sortie (remaster.go)
-	if err := tx.spendRemasterTickets(id, tickets); err != nil {
+	if err := tx.spendRemasterTickets(id, tickets*boolUint(kind == chapterAutoCampaign)); err != nil { // motor: a stage's only
 		return nil, err
 	}
 	oil := config.OilLimit * tickets
@@ -434,7 +444,7 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 		row := db.ChapterAutoBattle{
 			CommanderID: tx.commanderID,
 			Seq:         i,
-			Type:        chapterAutoCampaign,
+			Type:        kind, // motor: a boss rush series too
 			ChapterID:   id,
 			FinishAt:    now.Unix() + waitTime64(timerHandover, int64(seconds))*int64(i+1), // motor: a wait a build may shorten (timerExt, motor_ext.go) (seconds stay: the day's time counts them)
 			Seconds:     seconds,
@@ -477,7 +487,7 @@ func (game *Game) handleEndChapterAuto(client *connection.Client, req *protobuf.
 	var reply *protobuf.SC_13015
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		var err error
-		reply, err = tx.endChapterAuto(now)
+		reply, err = tx.endChapterAuto(now, req.GetNum()) // motor: the client's count, for the layer
 		return err
 	})
 	if refused(err) {
@@ -489,7 +499,8 @@ func (game *Game) handleEndChapterAuto(client *connection.Client, req *protobuf.
 	return client.Send(reply)
 }
 
-func (tx *Tx) endChapterAuto(now time.Time) (*protobuf.SC_13015, error) {
+// motor: num, the client's count of finished permit sorties
+func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, error) {
 	battles, err := tx.ListChapterAutoBattles(tx.ctx, tx.commanderID)
 	if err != nil {
 		return nil, err
@@ -509,10 +520,11 @@ func (tx *Tx) endChapterAuto(now time.Time) (*protobuf.SC_13015, error) {
 	var drops []*protobuf.DROPINFO
 	refunds := map[int64]uint32{}
 	var refundOrder []int64
+	paid := uint32(0) // motor: the sorties paid, for the client's count
 	for _, battle := range battles {
-		config := chapterAutoConfigs[battle.ChapterID]
+		config, _ := autoConfigFor(battle.Type, battle.ChapterID) // motor: a boss rush series' too (bossrushauto.go)
 		ticket := battle.TicketExpireAt > 0
-		if battle.FinishAt > now.Unix() {
+		if battle.FinishAt > now.Unix() || handoverPastClientExt(ticket, &paid, num) { // motor: an extension point (motor_ext.go)
 			refundSeconds += battle.Seconds
 			if ticket {
 				refundOil += config.OilLimit
@@ -531,6 +543,14 @@ func (tx *Tx) endChapterAuto(now time.Time) (*protobuf.SC_13015, error) {
 		}
 		classExp += config.ClassExp
 		if !ticket {
+			continue
+		}
+		if battle.Type == chapterAutoRush { // motor: a series won (bossrushauto.go)
+			sortie, err := tx.rushAutoSortie(battle.ChapterID, now)
+			drops, expBooks = append(drops, sortie...), expBooks+config.ExpBooks
+			if err != nil {
+				return nil, err
+			}
 			continue
 		}
 		// a War Archives clear (remaster.go)
@@ -559,8 +579,9 @@ func (tx *Tx) endChapterAuto(now time.Time) (*protobuf.SC_13015, error) {
 		expBooks += config.ExpBooks
 		// motor: the chapter as target (battle.go)
 		tx.event(
-			TaskEvent{SubType: TaskSubWin, Count: config.EnemyTimes + 1},
-			TaskEvent{SubType: TaskSubDefeatBoss, Count: 1},
+			// motor: the chapter as the win's target
+			TaskEvent{SubType: TaskSubWin, Target: battle.ChapterID, Count: config.EnemyTimes + 1},
+			TaskEvent{SubType: TaskSubDefeatBoss, Target: battle.ChapterID, Count: 1},
 		)
 	}
 	if expBooks > 0 {

@@ -5,12 +5,13 @@ import (
 	"encoding/json"
 	"sync"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The map's ammo nodes and boxes.
@@ -223,6 +224,17 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 		}
 		if !session.catAirStrikeDodged(cats, catRandom) {
 			airStrike(group, reply) // the encounter's airstrike (chapterrecon.go)
+		}
+	case boxDrop:
+		drops := puzzleClueDrops(cell.GetItemId()) // motor: a puzzle's clue box (puzzleclues.go)
+		if drops == nil {
+			drops = mapBoxDropsExt(cell.GetItemId()) // motor: an extension point (motor_ext.go)
+		}
+		if len(drops) > 0 {
+			if err := game.tx(ctx, client, func(tx *Tx) error { return tx.grantDrops(drops) }); err != nil {
+				return nil, err
+			}
+			reply.DropList = drops
 		}
 	}
 	setCell(cell, attachNone, 0, cellFlagActive)

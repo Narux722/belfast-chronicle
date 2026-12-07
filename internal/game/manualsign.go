@@ -18,9 +18,11 @@ package game
 
 import (
 	"encoding/json"
+	"slices"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 const (
@@ -52,4 +54,9 @@ var manualSignDrops = sync.OnceValue(func() map[uint32][][]uint32 {
 	}
 	return out
 })
+
+// manualSignInfo is the page's data2_list.
+func manualSignInfo(info *protobuf.ACTIVITYINFO, lists map[uint32][]*protobuf.KEYVALUE_P11) {
+	info.Data2List = slices.Sorted(slices.Values(keyValueKeys(lists[manualSignTaken])))
+}
 

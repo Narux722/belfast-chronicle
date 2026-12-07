@@ -105,7 +105,8 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			}
 		case kind == dropTypeVItem && id == vitemSpecializedCore:
 			// stored as its link item, which tasks count as obtained
-			if err := tx.AddItem(itemSpecializedCore, count); err != nil {
+			// motor: capped by the month's urpt_chapter_max as the client caps it (corelimit.go)
+			if _, err := tx.grantSpecializedCores(count, time.Now()); err != nil {
 				return err
 			}
 		case kind == dropTypeVItem && id == VirtualItemCruisePt:
@@ -190,6 +191,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 			cats = append(cats, added...)
+		// motor: a buff, kept on its activity as the client adds it (activitybuffs.go)
+		case kind == dropTypeBuff:
+			if err := tx.addActivityBuff(id, time.Now()); err != nil {
+				return err
+			}
 		case kind == dropTypeEmoji: // motor: a chat sticker earned (emojis.go)
 			if err := tx.addAttireFrame(kind, id); err != nil {
 				return err

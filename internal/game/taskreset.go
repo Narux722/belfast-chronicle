@@ -175,6 +175,39 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 			return err
 		}
 	}
+	// motor: the chapters' wins of the day back to 0, as the client does at its
+	// DayCall (ChapterProxy timeCall; the day's bonus counts them)
+	if err := game.DB.ResetTodayDefeatCounts(ctx, client.CommanderID); err != nil {
+		return err
+	}
+	// motor: the day's change once, the dailies renewed (dailyreset.go)
+	// motor: the daily missions handed out again (dailyreset.go)
+	var daily *dailyRenewal
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) (err error) {
+		daily, err = renewDailiesForDay(ctx, queries, client.CommanderID, day)
+		return err
+	}); err != nil {
+		return err
+	}
+	if err := daily.push(client, false); err != nil {
+		return err
+	}
+	// motor: the events' daily and weekly missions started over (eventdailies.go)
+	var events *eventDailyRenewal
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) (err error) {
+		events, err = renewEventDailies(ctx, queries, client.CommanderID, day)
+		return err
+	}); err != nil {
+		return err
+	}
+	if events != nil {
+		if err := client.Push(events.removed); err != nil {
+			return err
+		}
+		if err := client.Push(events.added); err != nil {
+			return err
+		}
+	}
 	if added := newActivityTasks(day); len(added.Info) > 0 {
 		if err := client.Push(added); err != nil {
 			return err

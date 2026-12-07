@@ -121,6 +121,21 @@ func TestOraculo_Mapa_MunicionDeLaNave(t *testing.T) {
 	}
 }
 
+// submarinoDePrueba es la primera nave submarina que se puede tener.
+func submarinoDePrueba(t *testing.T) uint32 {
+	t.Helper()
+	var ids []uint32
+	for id, ship := range ownableShips {
+		if slices.Contains(subShipTypes, ship.Type) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		t.Fatal("ninguna nave submarina")
+	}
+	return slices.Min(ids)
+}
+
 // TestMotor_Mapa_PetroleoApoyoSubmarino: una etapa submarine_support
 // (misc_arg; 1601 y 1602) cobra al salir gameset
 // submarine_support_oil_consume más si lleva flota de apoyo

@@ -1,13 +1,19 @@
 package game
 
 import (
+	"context"
+	"maps"
 	"slices"
 	"strconv"
 	"sync"
+	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // META Tactical Research tasks. A META ship's studied skill
@@ -155,3 +161,162 @@ func metaTaskFinishes(config metaTaskConfig, event TaskEvent, ship db.Ship) uint
 	return event.Count / max(config.TargetNum, 1)
 }
 
+// countMetaTasks counts events for the Tactical Research missions of the
+// commander's META ships and gives the EXP: the SC_63316 entries of the
+// skills that gained some.
+func countMetaTasks(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, now time.Time) ([]*protobuf.SKILL_INFO, error) {
+	var relevant []TaskEvent
+	for _, event := range events {
+		if event.Count > 0 && slices.ContainsFunc(metaEventSubTypes(event.SubType), func(s uint32) bool { return metaTaskSubTypes()[s] }) {
+			relevant = append(relevant, event)
+		}
+	}
+	if len(relevant) == 0 || len(metaTacticsSkills) == 0 {
+		return nil, nil
+	}
+	ships, err := queries.ListShipsByCommander(ctx, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	var ids []uint32
+	for _, ship := range ships {
+		if _, meta := metaTacticsSkills[ship.TemplateID]; meta {
+			ids = append(ids, ship.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	tx := newTx(ctx, queries, commanderID)
+	tactics, err := tx.loadMetaTactics(ids, metaDay(now))
+	if err != nil {
+		return nil, err
+	}
+	limits := metaSkillExpLimits()
+	var updates []*protobuf.SKILL_INFO
+	for _, t := range tactics {
+		skill := t.state.SkillID
+		if skill == 0 || !t.isResearchSkill(skill) {
+			continue
+		}
+		level, top := t.skillLevel(skill), metaSkillMaxLevel(skill)
+		row, ok := metaSkillTasksByLevel[skill][level]
+		if level == 0 || level >= top || !ok || t.state.DayExp >= limits[0] {
+			continue
+		}
+		counts, err := queries.ActivityKeyList(ctx, commanderID, metaTaskKeyBase+skill, t.ship.ID)
+		if err != nil {
+			return nil, err
+		}
+		gained := uint32(0)
+		for _, entry := range row.LevelupTasks {
+			if len(entry) < 3 {
+				continue
+			}
+			task, limit, exp := entry[0], entry[1], entry[2]
+			config, ok := metaTaskConfigs()[task]
+			if !ok {
+				continue
+			}
+			finishes := uint32(0)
+			for _, event := range relevant {
+				finishes += metaTaskFinishes(config, event, t.ship)
+			}
+			if limit > 0 {
+				finishes = min(finishes, limit-min(counts[task], limit))
+			}
+			counted := uint32(0)
+			for range finishes {
+				if t.state.DayExp+gained >= limits[0] || limit > 0 && counts[task]+counted >= limit {
+					break
+				}
+				// motor: a finish in the double part counts as two ticks, and
+				// isn't doubled when only one is left (the wikis EN and CN:
+				// "counted as two ticks", 剩余次数不满2次时不生效; weak)
+				add, ticks := exp, uint32(1)
+				if t.state.DoubleExp+exp <= limits[1] && (limit == 0 || limit-counts[task]-counted >= 2) {
+					add, ticks = 2*exp, 2
+					t.state.DoubleExp += exp
+				}
+				gained += min(add, limits[0]-t.state.DayExp-gained)
+				counted += ticks
+			}
+			if counted > 0 {
+				if err := queries.SetActivityKeyValue(ctx, commanderID, metaTaskKeyBase+skill, t.ship.ID, task, counts[task]+counted); err != nil {
+					return nil, err
+				}
+			}
+		}
+		if gained == 0 {
+			continue
+		}
+		exp := gained
+		for _, s := range t.skills {
+			if s.SkillID == skill {
+				exp += s.Exp
+			}
+		}
+		up := false
+		for level < top {
+			next, ok := metaSkillTasksByLevel[skill][level]
+			if !ok || exp < next.NeedExp {
+				break
+			}
+			exp -= next.NeedExp
+			level++
+			up = true
+		}
+		if level >= top {
+			exp = 0
+		}
+		if up {
+			// the missions' counts start over with the new level
+			if err := queries.DeleteActivityKeyList(ctx, commanderID, metaTaskKeyBase+skill, t.ship.ID); err != nil {
+				return nil, err
+			}
+		}
+		t.state.DayExp += gained
+		if err := tx.SetShipSkillExp(ctx, db.SetShipSkillExpParams{Level: level, Exp: exp, ShipID: t.ship.ID, SkillID: skill}); err != nil {
+			return nil, err
+		}
+		if err := tx.saveMetaTactics(t.state); err != nil {
+			return nil, err
+		}
+		updates = append(updates, &protobuf.SKILL_INFO{
+			ShipId:     proto.Uint32(t.ship.ID),
+			SkillId:    proto.Uint32(skill),
+			SkillLevel: proto.Uint32(level),
+			SkillExp:   proto.Uint32(exp),
+			DayExp:     proto.Uint32(t.state.DayExp),
+			AddExp:     proto.Uint32(gained),
+		})
+	}
+	return updates, nil
+}
+
+// metaTaskList is SC_63314.tasks: the finish counts of the ship's research
+// skills' missions.
+func metaTaskList(ctx context.Context, queries *db.Queries, commanderID uint32, t metaTactics) ([]*protobuf.FINISH_TASK, error) {
+	var list []*protobuf.FINISH_TASK
+	for _, skill := range metaTacticsSkills[t.ship.TemplateID] {
+		counts, err := queries.ActivityKeyList(ctx, commanderID, metaTaskKeyBase+skill, t.ship.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, task := range slices.Sorted(maps.Keys(counts)) {
+			list = append(list, &protobuf.FINISH_TASK{SkillId: proto.Uint32(skill), TaskId: proto.Uint32(task), FinishCnt: proto.Uint32(counts[task])})
+		}
+	}
+	return list, nil
+}
+
+// metaTasksAfterEvents counts a request's task events for the META ships'
+// missions: SC_63316 when a skill gained EXP (the client adds it,
+// MetaCharacterProxy 63316).
+func metaTasksAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent) ([]proto.Message, error) {
+	updates, err := countMetaTasks(ctx, queries, commanderID, events, time.Now())
+	if err != nil || len(updates) == 0 {
+		return nil, err
+	}
+	return []proto.Message{&protobuf.SC_63316{SkillInfoList: updates}}, nil
+}

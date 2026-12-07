@@ -309,6 +309,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 		return (*Game).tecCatchupOperation
 	}
 	switch kind {
+	// the boss rush and the picture puzzles (bossrush.go, puzzle.go)
+	case activityTypeBossRush, activityTypeBossRushDalCollab: // motor: and the DATE A LANE collab's sectors (collabbossrush.go)
+		return (*Game).bossRushOperation
 	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
 	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
 		return (*Game).signOperation
