@@ -65,6 +65,10 @@ func (gateway *Gateway) AssetHash(kind string) (string, error) {
 // versionRetry after it failed, without asking it again.
 func (gateway *Gateway) version(req *protobuf.CS_10800) (*protobuf.SC_10801, error) {
 	key := fmt.Sprintf("%d/%s", req.GetState(), req.GetPlatform())
+	if msg, ok := pinnedReply(key); ok { // motor: the version pin (pin.go), the frozen reply
+		return msg, nil
+	}
+	defer gateway.storePinned(key)() // motor: the version pin (pin.go), pinned without one: the upstream reply stored
 	gateway.mu.Lock()
 	cached, ok := gateway.versions[key]
 	if ok && time.Since(cached.at) < versionTTL {
