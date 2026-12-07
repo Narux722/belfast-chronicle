@@ -24,7 +24,7 @@ import (
 // fragments (island_collect_fragment) lying about the scenes, and the
 // automatic collection of both. Built from the Lua and the tables alone: no
 // capture covers the island and the wiki has no numbers for it, so every
-// amount the tables don't give is a GUESS, said where it is made.
+// amount the tables don't give is marco: cada regla de abajo lleva su clase, said where it is made.
 
 // island_production_slot.type
 const (
@@ -303,7 +303,7 @@ func newHandArea(slotID uint32) *protobuf.PB_ISLAND_HAND_AREA {
 }
 
 // newAppointArea is a delegation slot with no delegation yet: a ranch slot
-// starts with its animals there from the start (unlock 0). GUESS: the
+// starts with its animals there from the start (unlock 0). cliente: the
 // client's own InitSlotRoleDataByAbility reads an unlock_type column the
 // table doesn't have, so it starts ability-unlocked ranch slots empty; the
 // sites' own slots get the free animals.

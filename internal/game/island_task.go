@@ -211,7 +211,7 @@ type islandTaskExtra struct {
 // refreshIslandTasks draws new daily (each server day) and weekly (each
 // Monday) offers when due, each until the period ends (PB_TASK_RANDOM
 // timestamp: the end time the client gives the task, IslandTaskAgency.AddTask): the running and submitted ones of the period
-// that ended are dropped. It tells what it removed. GUESS: no table says
+// that ended are dropped. It tells what it removed. sin fuente: no table says
 // how the offers are drawn; island_daily_task_num daily tasks and as many
 // weekly tasks as task_weekly lists, at random among those whose
 // conditions are met.
@@ -578,7 +578,7 @@ func (game *Game) handleIslandSeasonPtAward(client *connection.Client, req *prot
 // handleIslandSeasonReset answers IslandResetSeasonCommand (CS_21024, sent
 // on entering once the island's season ended and a later one is current,
 // island_set season_now): the ended season goes to the reviews (its
-// counters) and the island starts the current one with no points. GUESS:
+// counters) and the island starts the current one with no points. wiki EN, débil:
 // the ranking among players (rank awards, IslandSeasonReview PT_RANK) is
 // the official server's; belfast ranks nobody and gives no rank award.
 // The wiki has no ranking rule (Recent News/2025, Season I reset: only that

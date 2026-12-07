@@ -115,10 +115,12 @@ func (state *islandState) delegationReturn(area *protobuf.PB_ISLAND_APPOINT_AREA
 	second := every > 0 && state.secondUnlocked(formulaID)
 	total := formulaCount(area, formulaID)
 	extras := appoint.GetTimesExtra()
+	skill := productExtra(state.workingShip(appoint.GetShipId()), state.placeOfArea(area)) // motor: SHIP_PRODUCT_EXTRA skills (islandproductiontimes.go)
 	for i := from; i < to; i++ {
 		if int(i) < len(extras) {
 			made.main += extras[i].GetMainExtra()
 		}
+		made.main += rollProductExtra(skill, nil) // motor: SHIP_PRODUCT_EXTRA skills (islandproductiontimes.go)
 		if second && (total+i-from+1)%every == 0 {
 			made.second++
 			if int(i) < len(extras) {
@@ -130,7 +132,7 @@ func (state *islandState) delegationReturn(area *protobuf.PB_ISLAND_APPOINT_AREA
 }
 
 // returnDrops are the rewards of finished cycles: the main product
-// (commission_product) and the second (second_product_display, GUESS: the
+// (commission_product) and the second (second_product_display, sin fuente: the
 // display is what is given).
 func returnDrops(formulaID uint32, made productionReturn) []*protobuf.DROPINFO {
 	formula := productionFormulas[formulaID]
@@ -143,7 +145,7 @@ func returnDrops(formulaID uint32, made productionReturn) []*protobuf.DROPINFO {
 
 // partEffects are the ranch animals' extras on each of count cycles
 // (IslandFormulaSelectPage.GetAniExtraGainByConfigName): only at the
-// pasture. GUESS: num is 1 per cycle.
+// pasture. sin fuente: num is 1 per cycle.
 func partEffects(place uint32, area *protobuf.PB_ISLAND_APPOINT_AREA, count uint32) []*protobuf.PB_ISLAND_PART_EFFECT {
 	if place != productionPlacePasture {
 		return nil
@@ -307,7 +309,7 @@ func (state *islandState) shipWorking(shipID uint32) bool {
 // handleIslandAddDelegation answers IslandAddDelegationCommand (CS_21537):
 // add_num more cycles of the formula a delegation runs, paid like at the
 // start. The reply has the new cycles' times and the animals' extras; the
-// client takes the costs and the energy itself. GUESS: the cycles left may
+// client takes the costs and the energy itself. sin fuente: the cycles left may
 // not exceed production_limit.
 func (game *Game) handleIslandAddDelegation(client *connection.Client, req *protobuf.CS_21537) error {
 	reply := &protobuf.SC_21538{}
@@ -368,8 +370,8 @@ func (game *Game) handleIslandAddDelegation(client *connection.Client, req *prot
 // handleIslandFinishDelegation answers IslandFinishDelegationCommand
 // (CS_21503): a delegation ends, by itself (the client sends it once its
 // last cycle is done) or stopped. The character gets the exp of every cycle
-// it finished (ship_exp each, GUESS: given here, the award only shows it),
-// and for the cycles it didn't run (return_num) its energy (GUESS) and the
+// it finished (ship_exp each, sin fuente: given here, the award only shows it),
+// and for the cycles it didn't run (return_num) its energy (sin fuente) and the
 // commission_cost back to the warehouse (added by the client too); the
 // finished cycles not collected yet wait in award_list.
 func (game *Game) handleIslandFinishDelegation(client *connection.Client, req *protobuf.CS_21503) error {
@@ -617,7 +619,7 @@ var productionTipPlaces []uint32
 // SystemTipProxy): the finished delegations waiting (get_num), the free
 // slots (empty_num) and when the running ones end (get_times) on the
 // post_manage_produce sites (IslandBuildingAgency.GetTipInfos), and whether
-// the island has the management ability (mange_flag). GUESS: pushed after
+// the island has the management ability (mange_flag). sin fuente: pushed after
 // each change of a delegation.
 func (tx *Tx) pushProductionTips(state *islandState) {
 	tip := &protobuf.SC_21536{GetNum: proto.Uint32(0), EmptyNum: proto.Uint32(0), MangeFlag: proto.Uint32(0)}

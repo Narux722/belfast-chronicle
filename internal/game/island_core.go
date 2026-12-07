@@ -132,14 +132,16 @@ var (
 		colors     []uint32
 		season     uint32
 		scene      uint32
-		// GUESS: the official server opens the island's systems (the main
+		// sin fuente: the official server opens the island's systems (the main
 		// screen's buttons, island_main_btns ability_id), scenes and
 		// production sites as the story goes, by rules no client table
 		// holds (no reward lists those abilities); belfast opens every one
 		// from the start: the buttons' abilities and the
 		// island_ability_template rows of IslandAblityAgency.TYPE_SYSTEM
-		// (but the event ones, effect 990000+), TYPE_PLACE, TYPE_MAP and the
-		// daily plans' (type 30). The wiki (Island Planner) only says the
+		// (but the event ones, effect 990000+), TYPE_PLACE, TYPE_MAP, the
+		// daily plans' (type 30) and TYPE_SHOP_NORMAL (4: the seed shops of
+		// the farms, 10111-10113, that IslandShopAgency asks for with the shop
+		// page and the server refused without them; their places are open). The wiki (Island Planner) only says the
 		// Windswept Plains are the starting area, Morningdew Farm and
 		// Get-Together Island unlock early, the Commercial Area and
 		// Prosperous Plantation later, and the Island Life plans "often
@@ -153,6 +155,8 @@ var (
 const (
 	islandAbilitySystem = 1
 	islandAbilityMap    = 11
+	// IslandAblityAgency.TYPE_SHOP_NORMAL: opens island_shop_normal_template effect
+	islandAbilityShopNormal = 4 // motor: the farms' seed shops open with their places
 	// the daily plans (IslandGuideChecker.DAILY_TASK_ABILITY_ID's type)
 	islandAbilityDailyTasks = 30
 )
@@ -225,7 +229,7 @@ func loadIslandCoreData() error {
 			if ability.Effect < 990000 && !slices.Contains(islandStart.abilities, id) {
 				islandStart.abilities = append(islandStart.abilities, id)
 			}
-		case islandAbilityPlace, islandAbilityMap, islandAbilityDailyTasks:
+		case islandAbilityPlace, islandAbilityMap, islandAbilityDailyTasks, islandAbilityShopNormal: // motor: the seed shops' abilities
 			if !slices.Contains(islandStart.abilities, id) {
 				islandStart.abilities = append(islandStart.abilities, id)
 			}
@@ -244,7 +248,7 @@ func loadIslandCoreData() error {
 // starting outfit (worn and owned, seen), the production sites there from
 // the start (islandNewBuilding). Everything else the client fills
 // in itself (the plaza's starting furniture: Island.AddDefaultAgoraData) or
-// is earned. GUESS: no capture shows a new island; the open flag, invite
+// is earned. cliente: no capture shows a new island; the open flag, invite
 // code and the rest start empty.
 func newIsland(commanderID uint32, now uint32) *islandState {
 	dress := &protobuf.PB_ISLAND_USER_DRESS_SYS{}

@@ -104,6 +104,9 @@ func loadGuildShop() error {
 // nextGuildShopRefresh returns when the guild shop refreshes next: the
 // first midnight, server time, after now on one of guildShopRefreshDays.
 func nextGuildShopRefresh(now time.Time) time.Time {
+	if t, ok := shopPeriodEndExt(refreshGuild, now); ok { // motor: an extension point (motor_ext.go)
+		return t
+	}
 	day := nextDay(now)
 	for !slices.Contains(guildShopRefreshDays, serverWeekday(day)) {
 		day = day.AddDate(0, 0, 1)
@@ -117,6 +120,9 @@ func nextGuildShopRefresh(now time.Time) time.Time {
 // commander, when the stock refreshes and its manual refreshes, so the stock
 // stays the same until it refreshes without being stored.
 func guildShopGoods(commanderID uint32, next int64, refreshCount uint32) []uint32 {
+	if all, ok := guildShopGoodsExt(); ok { // motor: an extension point (motor_ext.go)
+		return all
+	}
 	random := rand.New(rand.NewPCG(uint64(commanderID)<<32|uint64(refreshCount), uint64(next)))
 	goods := slices.Clone(guildShopEnsured)
 	pool := slices.Clone(guildShopPool)
@@ -182,7 +188,7 @@ func (tx *Tx) guildShopInfo(shop db.CommanderGuildShop) (*protobuf.SHOP_INFO, er
 		NextRefreshTime: proto.Uint32(uint32(shop.NextRefreshTime)),
 	}
 	for i, id := range guildShopGoods(tx.commanderID, shop.NextRefreshTime, shop.RefreshCount) {
-		slot, limit := uint32(i+1), guildGoods[id].PurchaseLimit
+		slot, limit := uint32(i+1), guildGoodsLimitExt(guildGoods[id]) // motor: an extension point (motor_ext.go)
 		info.GoodList = append(info.GoodList, &protobuf.GOODS_INFO_P60{
 			Id:    proto.Uint32(id),
 			Count: proto.Uint32(limit - min(bought[slot], limit)),
@@ -257,6 +263,7 @@ func (game *Game) handleGuildShop(client *connection.Client, req *protobuf.CS_60
 func (game *Game) handleGuildShopPurchase(client *connection.Client, req *protobuf.CS_60035) error {
 	var drops []*protobuf.DROPINFO
 	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
+		tx.event(manualEvent(taskSubManualGuildShop, 0, 1)) // motor: manualsteps.go, the Manual's "buy in the Guild Shop"
 		drops, err = tx.buyGuildGoods(req.GetGoodsid(), req.GetIndex(), req.GetSelected(), time.Now())
 		return err
 	})
@@ -295,12 +302,13 @@ func (tx *Tx) buyGuildGoods(id, index uint32, selected []*protobuf.GUILD_SHOP_IN
 		choices = choices[:min(len(choices), 1)]
 	}
 	total := uint32(0)
+	limit := guildGoodsLimitExt(goods) // motor: an extension point (motor_ext.go)
 	var drops []*protobuf.DROPINFO
 	for _, pick := range selected {
-		if pick.GetCount() == 0 || pick.GetCount() > goods.PurchaseLimit || !slices.Contains(choices, pick.GetId()) {
+		if pick.GetCount() == 0 || pick.GetCount() > limit || !slices.Contains(choices, pick.GetId()) { // motor: an extension point (motor_ext.go) (the larger limit)
 			return nil, errRefused
 		}
-		if total += pick.GetCount(); total > goods.PurchaseLimit {
+		if total += pick.GetCount(); total > limit { // motor: an extension point (motor_ext.go) (the larger limit)
 			return nil, errRefused
 		}
 		drops = mergeDrop(drops, goods.Type, pick.GetId(), goods.Num*pick.GetCount())
@@ -310,7 +318,7 @@ func (tx *Tx) buyGuildGoods(id, index uint32, selected []*protobuf.GUILD_SHOP_IN
 		return nil, err
 	}
 	// GuildGoods:CanPurchaseCnt
-	if total > goods.PurchaseLimit-min(bought[index], goods.PurchaseLimit) {
+	if total > limit-min(bought[index], limit) { // motor: an extension point (motor_ext.go) (the larger limit)
 		return nil, errRefused
 	}
 	if err := tx.SpendResource(ResourceGuildCoin, goods.Price*total); err != nil {

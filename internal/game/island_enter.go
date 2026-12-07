@@ -124,6 +124,7 @@ func (game *Game) joinIsland(ctx context.Context, client *connection.Client, isl
 	present := slices.Sorted(maps.Keys(room.players))
 	world.mu.Unlock()
 	client.OnClose(func() { game.leaveIsland(context.Background(), client) })
+	game.watchIsland(client, islandID) // motor: what the island changes on its own, pushed while its owner is on it (islandwatch.go)
 
 	players := make([]*protobuf.PB_PLAYER, 0, len(present))
 	for _, player := range present {
@@ -298,6 +299,9 @@ func (game *Game) handleIslandEnter(client *connection.Client, req *protobuf.CS_
 	reply, err := game.enterIsland(context.Background(), client, req.GetIslandId(), code)
 	if err != nil {
 		return err
+	}
+	if reply.GetResult() == 0 { // motor: questprogress.go, the island sign-ins
+		game.questRecord(client, TaskEvent{SubType: taskSubIslandEnter, Count: 1})
 	}
 	return client.Send(reply)
 }

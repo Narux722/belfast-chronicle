@@ -78,7 +78,7 @@ const (
 	islandFlagShowLabel  = 2
 )
 
-// islandVisitorLogSize is how many PB_VISITOR an island keeps. GUESS: the
+// islandVisitorLogSize is how many PB_VISITOR an island keeps. cliente: the
 // client lists any number.
 const islandVisitorLogSize = 50
 
@@ -155,7 +155,7 @@ var islandSocialConfig struct {
 	whiteListMax  uint32
 	giftCount     uint32 // supplies dropped by a sign-in (daily_gift_drop_num)
 	giftFetchMax  uint32 // supplies taken on other islands a day (daily_gift_get_max)
-	giftItem      uint32 // GUESS: the island item a supply holds (daily_gift)
+	giftItem      uint32 // motor: sin fuente: the island item a supply holds (daily_gift)
 	agoraCost     [][3]uint32
 	themeMax      uint32
 	labelIDs      map[uint32]islandCardLabelConfig
@@ -269,7 +269,7 @@ func (game *Game) registerIslandSocial() {
 // pearl market day (03:00, IslandTradegency.UpdatePerHour, the price
 // trend's dates) sets the day's price and forgets the day's sales and
 // invitations, a new market week (Monday 03:00) the pearls bought. The card
-// flags start shown. GUESS: the official server's first card flags.
+// flags start shown. sin fuente: the official server's first card flags.
 func islandSocialRefresh(state *islandState, now time.Time) {
 	private, public := state.private(), state.public()
 	today := uint32(startOfDay(now).Unix())
@@ -294,7 +294,7 @@ func islandSocialRefresh(state *islandState, now time.Time) {
 // the code when OPEN_CODE is set, friends unless OPEN_FRIEND, guild mates
 // unless OPEN_GUILD, and the friends it invited to its supplies or its
 // pearl market. A visit counts on the owner's card and goes in its
-// visitors' log, pushed to it when it is online (SC_21216). GUESS: the
+// visitors' log, pushed to it when it is online (SC_21216). sin fuente: the
 // invited friends' way in, and the codes: 1 for a closed door, 20 for
 // visits disabled.
 func (game *Game) islandVisitAllowed(tx *Tx, client *connection.Client, owner *islandState, byCode bool) (uint32, error) {
@@ -408,7 +408,7 @@ func (game *Game) handleIslandOpenFlags(client *connection.Client, req *protobuf
 // a new invite code for visits by code (CS_21202 code). The first one
 // (asked for when OPEN_CODE is first set, auto) is free; a refresh is once a
 // day (daily_list DL_INVITE_CODE_FLAG, island_inviteCode_refresh), which
-// the client marks itself. GUESS: the code's form, 8 letters and digits.
+// the client marks itself. sin fuente: the code's form, 8 letters and digits.
 func (game *Game) handleIslandInviteCode(client *connection.Client, req *protobuf.CS_21008) error {
 	reply := &protobuf.SC_21009{InviteCode: proto.String("")}
 	err := game.tx(context.Background(), client, func(tx *Tx) error {

@@ -201,7 +201,7 @@ func (game *Game) beginGuildBoss(client *connection.Client, req *protobuf.CS_400
 		if err != nil {
 			return err
 		}
-		if guildBossDaily(fighter, now) >= guildBossDailyCount {
+		if guildBossDaily(fighter, now) >= guildBossDailyLimitExt() { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		owned, err := shipsByID(ctx, tx.Queries, client.CommanderID, req.GetShipIdList())
@@ -271,6 +271,7 @@ func (game *Game) finishGuildBoss(client *connection.Client, req *protobuf.CS_40
 		if !state.op.BossActive {
 			return errRefused
 		}
+		tx.event(manualEvent(taskSubManualGuildBoss, 0, 1)) // motor: manualsteps.go, the Manual's guild operation boss battle
 		if state.op.BossDamage >= state.op.BossHp {
 			return errGuildBossOver
 		}
@@ -283,7 +284,7 @@ func (game *Game) finishGuildBoss(client *connection.Client, req *protobuf.CS_40
 		}
 		// only the result of a battle begun (CS_40001), within the day's
 		// fights: one result per beginning
-		if !guildBossFighting(fighter, now) || guildBossDaily(fighter, now) >= guildBossDailyCount {
+		if !guildBossFighting(fighter, now) || guildBossDaily(fighter, now) >= guildBossDailyLimitExt() { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		damage := uint64(0)
@@ -335,7 +336,13 @@ func (game *Game) finishGuildBoss(client *connection.Client, req *protobuf.CS_40
 		return err
 	}
 	reply.Result = result(err)
-	return client.Send(reply)
+	if err := client.Send(reply); err != nil {
+		return err
+	}
+	if reply.GetResult() == 0 { // motor: guildbossnotice.go, the daily count fetched again
+		return tellOperationChanged(client)
+	}
+	return nil
 }
 
 // guildBossBattleOngoing tells whether the commander is in a boss battle of

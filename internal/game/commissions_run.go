@@ -11,12 +11,13 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // TaskSubCommission is task_data_template sub_type 80: commissions completed
@@ -467,6 +468,7 @@ func (game *Game) handleFinishCommission(client *connection.Client, req *protobu
 		}
 		great := rand.Uint32N(100) < commissionGreatSuccessPercent
 		drops := commissionRewards[req.GetId()].roll(great)
+		drops = append(drops, commissionMerits(config.CollectTime, now)...) // motor: commissionmerits.go (activity type 11)
 		if err := tx.grantDrops(drops); err != nil {
 			return err
 		}

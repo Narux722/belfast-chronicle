@@ -95,6 +95,9 @@ func (game *Game) handleGuildChatList(client *connection.Client, req *protobuf.C
 	if count == 0 || count > guildChatCount {
 		count = guildChatCount
 	}
+	if handled, err := guildChatExt(game, ctx, client, member.GuildID, count, reply); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	rows, err := game.DB.ListGuildChat(ctx, db.ListGuildChatParams{GuildID: member.GuildID, Count: int64(count)})
 	if err != nil {
 		return err

@@ -166,7 +166,7 @@ func addDrop(drops []*protobuf.DROPINFO, kind, id, count uint32) []*protobuf.DRO
 // island_exp the island goes up a level keeping the rest of the exp
 // (Island:Upgrade), and gets that level's island_level_award as warehouse
 // items (Island:GetUpgradeAwards), which the client adds from drop_list.
-// The client asks again until it can't level up. GUESSES: ability_drop
+// The client asks again until it can't level up. cliente: ability_drop
 // (empty in every row) is given as abilities, and cost (Development Funds,
 // shown nowhere and never taken by the client) is not charged.
 func (game *Game) handleIslandUpgrade(client *connection.Client, req *protobuf.CS_21000) error {
@@ -203,7 +203,7 @@ func (game *Game) handleIslandUpgrade(client *connection.Client, req *protobuf.C
 // handleIslandName answers SetIslandNameCommand (CS_21004): the island's
 // name (type 2 is the first naming, IslandSetNamePage, 1 a rename). The
 // client checks the name is 1 to 18 characters without banned words
-// (nameValidityCheck) and sets it on ret 0. GUESS: renaming is free and
+// (nameValidityCheck) and sets it on ret 0. cliente: renaming is free and
 // unlimited (Island:CanModifyName is always true, island_rename_consutme_tip
 // names no cost).
 func (game *Game) handleIslandName(client *connection.Client, req *protobuf.CS_21004) error {
@@ -310,7 +310,7 @@ func (tx *Tx) payIslandCosts(state *islandState, costs [][]uint32) error {
 // SetIslandSetManifestoCommand sends it too with a signature field CS_21006
 // doesn't have (so the server sees the same type 0) and reads a ret field
 // SC_21007 doesn't have: the manifesto can't be stored (PB_ISLAND_PUBLIC
-// has no field for it) and that client path always fails. GUESS: the
+// has no field for it) and that client path always fails. cliente: the
 // items move highest rarity first, then by id (the order of
 // IslandInventoryAgency:SplitItemList4Add), as many as the capacity takes.
 func (game *Game) handleIslandOverflow(client *connection.Client, req *protobuf.CS_21006) error {
@@ -356,7 +356,7 @@ func (game *Game) handleIslandOverflow(client *connection.Client, req *protobuf.
 // points itself (only convert 1 items: the page lists no others), plus
 // item_list as warehouse items. SellIslandItemCommand and
 // BatchSellIslandItemCommand send it too but nothing runs them any more.
-// GUESS: item_list is empty (the client already counts the season points).
+// cliente: item_list is empty (the client already counts the season points).
 func (game *Game) handleIslandConvert(client *connection.Client, req *protobuf.CS_21014) error {
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
 		state, err := tx.island()
@@ -502,7 +502,7 @@ func (state *islandState) islandItemRoom(id, count uint32) uint32 {
 // overflow list (DROP_TYPE_ISLAND_OVERFLOWITEM) instead of the warehouse:
 // a material when items already wait there or when the warehouse can't
 // take all of it (the client adds drop types 41 to the warehouse and 42 to
-// the overflow list as told, IslandDropHelper.AddItems). GUESS: a reward is
+// the overflow list as told, IslandDropHelper.AddItems). cliente: a reward is
 // never split; only materials overflow (nothing else takes a slot).
 func (state *islandState) islandItemOverflows(id, count uint32) bool {
 	if islandSlots(id, count) == 0 {

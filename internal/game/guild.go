@@ -92,7 +92,7 @@ func guildBaseInfo(guild db.Guild, memberCount uint32) *protobuf.GUILD_BASE_INFO
 		Announce:        proto.String(guild.Announce),
 		Manifesto:       proto.String(guild.Manifesto),
 		Exp:             proto.Uint32(guild.Exp),
-		MemberCount:     proto.Uint32(memberCount),
+		MemberCount:     proto.Uint32(memberCount + guildExtraMembersExt(guild.ID)), // motor: an extension point (motor_ext.go) (the bots)
 		ChangeFactionCd: proto.Uint32(guild.ChangeFactionCd),
 		KickLeaderCd:    proto.Uint32(guild.KickLeaderCd),
 	}
@@ -165,6 +165,7 @@ func (game *Game) guildInfo(ctx context.Context, queries *db.Queries, guildID ui
 	for _, row := range members {
 		info.Member = append(info.Member, game.guildMemberInfo(row.GuildMember, row.Commander))
 	}
+	info.Member = append(info.Member, guildExtraMemberInfoExt(guildID, serverNow())...) // motor: an extension point (motor_ext.go)
 	for _, row := range logs {
 		info.Log = append(info.Log, guildLogInfo(row))
 	}
@@ -237,6 +238,7 @@ func (game *Game) handleGuildInfo(client *connection.Client, req *protobuf.CS_60
 	if err != nil {
 		return err
 	}
+	guildClientSeenExt(client) // motor: an extension point (motor_ext.go) (the bots' pushes go to a client with its guild)
 	return client.Send(&protobuf.SC_60000{Guild: info})
 }
 

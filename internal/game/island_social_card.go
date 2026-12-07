@@ -158,7 +158,7 @@ func (game *Game) handleIslandCardPhoto(client *connection.Client, req *protobuf
 				return nil
 			}
 		case islandPhotoAddress:
-			// GUESS: never sent by this client (IslandSelfCardMediator
+			// cliente: never sent by this client (IslandSelfCardMediator
 			// always sets an id); kept as given
 		default:
 			reply.Result = result(errRefused)
@@ -300,7 +300,7 @@ func (game *Game) handleIslandCardLike(client *connection.Client, req *protobuf.
 
 // handleIslandCardLabel answers IslandGiveCardLabelCommand (CS_21336): a
 // rating tag (island_card_label) on another commander's card, once a week
-// (island_card_label_done). GUESS: the week starts Monday 00:00 like the
+// (island_card_label_done). sin fuente: the week starts Monday 00:00 like the
 // game's other weekly counts.
 func (game *Game) handleIslandCardLabel(client *connection.Client, req *protobuf.CS_21336) error {
 	label := req.GetLabelId()

@@ -79,6 +79,10 @@ var fleetTechRefusalExt = func(game *Game, client *connection.Client, err error)
 	return false, nil
 }
 
+// guildMissionSpeedExt is a guild mission's work speed (default: as the
+// fleets' efficiency gives it).
+var guildMissionSpeedExt = func(event guildBaseEventConfig, speed float64) float64 { return speed }
+
 // loginTimersExt runs on the commander's running timers at login, before
 // the login packets read them (default: nothing).
 var loginTimersExt = func(game *Game, ctx context.Context, commanderID uint32) error { return nil }
@@ -95,6 +99,42 @@ var metaSwitchesPerDayExt = func() uint32 {
 // metaBookExpExt is the EXP a META skill book gives (default: its own).
 var metaBookExpExt = func(base uint32) uint32 {
 	return base
+}
+
+// guildExtraMembersExt is how many members a guild has besides its commanders
+// (default: none).
+var guildExtraMembersExt = func(guildID uint32) uint32 {
+	return 0
+}
+
+// guildExtraMemberInfoExt are the members a guild lists besides its
+// commanders (default: none).
+var guildExtraMemberInfoExt = func(guildID uint32, now time.Time) []*protobuf.MEMBER_INFO {
+	return nil
+}
+
+// guildClientSeenExt runs when a commander's client asks for its guild
+// (default: nothing).
+var guildClientSeenExt = func(client *connection.Client) {
+
+}
+
+// guildChatExt may answer a guild chat request itself, telling whether it did
+// (default: no).
+var guildChatExt = func(game *Game, ctx context.Context, client *connection.Client, guildID, count uint32, reply *protobuf.SC_60101) (bool, error) {
+	return false, nil
+}
+
+// guildSetDutyExt may answer a duty change itself, telling whether it did
+// (default: no).
+var guildSetDutyExt = func(game *Game, client *connection.Client, req *protobuf.CS_60012) (bool, error) {
+	return false, nil
+}
+
+// guildFireExt may answer a member's removal itself, telling whether it did
+// (default: no).
+var guildFireExt = func(game *Game, client *connection.Client, req *protobuf.CS_60014) (bool, error) {
+	return false, nil
 }
 
 // searchPlayerExt answers a player search (default: the official handler).
@@ -379,6 +419,42 @@ var dormExtensionExt = func(goods shopGoods, amount uint32) (shopGoods, uint32) 
 	return goods, amount
 }
 
+// guildShopGoodsExt may give the guild shop's whole stock, telling whether it
+// did (default: no, the official draw).
+var guildShopGoodsExt = func() ([]uint32, bool) {
+	return nil, false
+}
+
+// guildGoodsLimitExt is how many of a guild shop good can be bought (default:
+// its purchase_limit).
+var guildGoodsLimitExt = func(goods guildGoodsConfig) uint32 {
+	return goods.PurchaseLimit
+}
+
+// guildBossDailyLimitExt is how many guild boss battles a member fights a day
+// (default: the official count).
+var guildBossDailyLimitExt = func() uint32 {
+	return guildBossDailyCount
+}
+
+// guildBossShownCountExt is the day's guild boss battles the client is told
+// (default: the ones fought).
+var guildBossShownCountExt = func(done uint32) uint32 {
+	return done
+}
+
+// guildShownJoinsExt is the month's operation joins the client is told
+// (default: the ones made).
+var guildShownJoinsExt = func(joins uint32) uint32 {
+	return joins
+}
+
+// guildJoinsCapExt is how many guild operations a commander joins a month
+// (default: the official cap).
+var guildJoinsCapExt = func() uint32 {
+	return guildJoinsPerMonth
+}
+
 // skillBookExpExt is the EXP a skill book gives a lesson (default: its own).
 var skillBookExpExt = func(exp uint32) uint32 {
 	return exp
@@ -411,6 +487,12 @@ var enhanceReplyExt = func(ctx context.Context, queries *db.Queries, client *con
 // ones (default: as dropped).
 var lentShipDropExt = func(tx *Tx, templateID, count uint32) (uint32, error) {
 	return count, nil
+}
+
+// guildMissionDoneExt runs when the guild's weekly mission is done (default:
+// nothing more).
+var guildMissionDoneExt = func(tx *Tx, guildID uint32, logistics db.GuildLogistic, notices *guildNotices) error {
+	return nil
 }
 
 // handbookPageRewardsExt is what a Handbook page's milestone gives (default:

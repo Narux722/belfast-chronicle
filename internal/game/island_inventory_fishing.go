@@ -27,7 +27,7 @@ import (
 // The wiki (Recent News, Season II update) says only that "upgrading your
 // fishing rod in Island Tech or changing lure will help attract different
 // types of fish"; nothing says which fish bite where, how often, or how
-// heavy they are: the rates and weights below are GUESSES.
+// heavy they are: the rates and weights below are sin fuente.
 
 // IslandConst.FISHING_OP_*: how a cast ended (CS_21062 end_result)
 const islandFishingSuccess = 3
@@ -135,7 +135,7 @@ func (state *islandState) islandBait() uint32 {
 // with its cup. The rod and the lure change which fish come (wiki, Recent
 // News, Season II update): a rod draws the fish up to its hard
 // (island_fish_rod 3 / 6 / 9 against island_fish 1 to 8, so each Island
-// Tech rod adds the next fish tier). GUESSES: the threshold on hard, that
+// Tech rod adds the next fish tier). sin fuente: the threshold on hard, that
 // every fish bites at any point, at 1000 / 700 / 400 / 150 for rarity 1 to
 // 4, plus the bait's rate changes (its usage_arg {fish, change} pairs, read
 // as the same scale); the weight is uniform within 300 x hard to 1500 x
@@ -239,7 +239,7 @@ func (game *Game) handleIslandFishingCast(client *connection.Client, req *protob
 // at that weight, else IslandFish:SetWeight and SetCupState) and its item
 // goes to the warehouse (or overflows); the client doesn't add that item
 // itself (it sees it at the next island data). The others on the island see
-// it end (SC_21233). Counts FISHING by fish. GUESS: a catch gives one of
+// it end (SC_21233). Counts FISHING by fish. sin fuente: a catch gives one of
 // the fish's item.
 func (game *Game) handleIslandFishingEnd(client *connection.Client, req *protobuf.CS_21062) error {
 	islandID := uint32(0)
@@ -331,7 +331,7 @@ func islandCupState(state, cup uint32) uint32 {
 // handleIslandFishingBait answers IslandExchangeLureCommand (CS_21064, the
 // bait picked before a cast, sent when it differs from the stored one):
 // stored as fish_sys.old_bait. Only baits (usage_fish items) are taken.
-// GUESS: a bait needn't be owned and is never used up (the client never
+// sin fuente: a bait needn't be owned and is never used up (the client never
 // takes one).
 func (game *Game) handleIslandFishingBait(client *connection.Client, req *protobuf.CS_21064) error {
 	if islandItems[req.GetBaitId()].Usage != islandUsageFishing {

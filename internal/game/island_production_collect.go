@@ -69,11 +69,11 @@ func nodeReady(collect *protobuf.PB_ISLAND_BUILD_COLLECT, id uint32) bool {
 }
 
 // takeNodes counts taken nodes: the first taken after the nodes are back
-// starts their regrowth (GUESS: mining_recovery_tim_new from then, sooner
+// starts their regrowth (sin fuente: mining_recovery_tim_new from then, sooner
 // with a TYPE_RECOVER_CAMP / ORE ability: by its time of day).
 func (state *islandState) takeNodes(place uint32, collect *protobuf.PB_ISLAND_BUILD_COLLECT, taken, now uint32) {
 	if collect.GetGetNum() == 0 {
-		refresh := now + productionNodeRecovery
+		refresh := now + waitTime(timerIslandGather, productionNodeRecovery) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		kind := uint32(islandAbilityRecoverCamp)
 		if place == productionPlaceMine {
 			kind = islandAbilityRecoverOre
@@ -90,7 +90,7 @@ func (state *islandState) takeNodes(place uint32, collect *protobuf.PB_ISLAND_BU
 	collect.GetNum = proto.Uint32(min(collect.GetGetNum()+taken, uint32(len(nodeQueue(collect)))))
 }
 
-// handProduct is what a cycle of a formula worked by hand gives. GUESS:
+// handProduct is what a cycle of a formula worked by hand gives. sin fuente:
 // its drop_display (what the fields show), else its commission_product.
 func handProduct(formulaID uint32) [][2]uint32 {
 	formula := productionFormulas[formulaID]
@@ -193,7 +193,7 @@ func handArea(build *protobuf.PB_ISLAND_BUILD, slotID uint32) *protobuf.PB_ISLAN
 	return nil
 }
 
-// growTime is how long a formula takes to grow on a field. GUESS: its
+// growTime is how long a formula takes to grow on a field. sin fuente: its
 // workload at base_efficiency, sped up by the site's speed abilities like a
 // delegation.
 func (state *islandState) growTime(formulaID, place uint32) uint32 {
@@ -209,7 +209,7 @@ func (state *islandState) growTime(formulaID, place uint32) uint32 {
 // cost per field (taken by the client too). The reply has the sown fields
 // growing; the others on the island see them (SC_21221). Refused when a
 // field isn't empty, its ground is taken by a delegation (exclusion_slot,
-// GUESS), or the formula isn't the field's or unlocked.
+// sin fuente), or the formula isn't the field's or unlocked.
 func (game *Game) handleIslandHandPlant(client *connection.Client, req *protobuf.CS_21509) error {
 	reply := &protobuf.SC_21510{}
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
@@ -250,7 +250,7 @@ func (game *Game) handleIslandHandPlant(client *connection.Client, req *protobuf
 				return err
 			}
 		}
-		end := now + state.growTime(formulaID, place)
+		end := now + waitTime(timerIslandPlant, state.growTime(formulaID, place)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		for _, slotID := range slotList {
 			area := handArea(build, slotID)
 			area.State = proto.Uint32(1)
@@ -327,7 +327,7 @@ func (game *Game) handleIslandHandPlantAward(client *connection.Client, req *pro
 }
 
 // handleIslandStopHandPlant answers IslandStopHandPlantHalfWayCommand
-// (CS_21516): the commander digs up growing fields, emptying them. GUESS:
+// (CS_21516): the commander digs up growing fields, emptying them. sin fuente:
 // the seeds are lost.
 func (game *Game) handleIslandStopHandPlant(client *connection.Client, req *protobuf.CS_21516) error {
 	reply := &protobuf.SC_21517{}

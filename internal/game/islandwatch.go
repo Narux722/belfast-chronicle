@@ -1,0 +1,181 @@
+package game
+
+// What the island changes on its own while its owner is on it.
+// The official server pushes it (IslandPlayerDataMonitor); belfast only sent
+// it with the replies and at the next entry. Of the eight pushes the client
+// listens to:
+//   - SC_21242, the market day's price (UpdateTradePrice): the own price only
+//     comes at entry (SC_21201) or through it, so a player on the island when
+//     the market day starts (03:00, islandTradeDay) kept seeing yesterday's;
+//     pushed here once refreshIslandTrade drew the new one;
+//   - SC_21228, the event characters (UpdateActivityNpc: refresh_list of
+//     {type 1 update / 2 add / 3 delete, id the activity, object_id}): pushed when
+//     the set an EnterMap reply would list for the scene (islandMapNpcs)
+//     changes, an activity opening or closing;
+//   - SC_21043 (HandleRandomTaskData): the day's and week's offers, which the
+//     client asks for itself at each server day change (CS_21030); not
+//     pushed;
+//   - SC_21227 (an ability): abilities come as drops in the replies
+//     (dropTypeIslandAbility), the engine grants none on its own; not pushed;
+//   - SC_21222 (production slots reset): nothing in the engine resets a slot
+//     on its own; not pushed;
+//   - SC_21226 and SC_21535: the client's handlers can't run in 9.3.397
+//     (SyncEndDelegation reads fields of the monitor itself and globals that
+//     don't exist; HandleWildCollectInData reads gather_list, a field
+//     SC_21535 doesn't have), so they are never sent;
+//   - SC_21515: not in the engine's protocol.
+// The watch looks every islandWatchEvery while the commander is on its own
+// island, and stops when it leaves or the connection closes.
+
+import (
+	"context"
+	"maps"
+	"slices"
+	"sync"
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+const (
+	islandWatchEvery = time.Minute
+	// IslandConst.ACTIVITY_NPC_OP_TYPE_UPDATE / _ADD / _DEL
+	islandNpcUpdate = 1
+	islandNpcAdd    = 2
+	islandNpcDel    = 3
+)
+
+// islandWatch is a commander on its own island: what the client was last
+// told.
+type islandWatch struct {
+	mu       sync.Mutex
+	timer    *time.Timer
+	closed   bool
+	tradeDay int64             // the market day the client has the price of
+	mapID    uint32            // the scene the characters below are of
+	npcs     map[uint32]uint32 // the event characters shown: activity -> object
+}
+
+// islandWatches are the watched clients.
+var islandWatches sync.Map
+
+// watchIsland starts watching a client that entered its own island.
+func (game *Game) watchIsland(client *connection.Client, islandID uint32) {
+	if islandID != client.CommanderID {
+		return
+	}
+	watch := &islandWatch{tradeDay: islandTradeDay(serverNow()).Unix()}
+	if _, known := islandWatches.LoadOrStore(client, watch); known {
+		return
+	}
+	client.OnClose(func() { stopIslandWatch(client, watch) })
+	game.scheduleIslandWatch(client, watch)
+}
+
+func stopIslandWatch(client *connection.Client, watch *islandWatch) {
+	islandWatches.CompareAndDelete(client, watch)
+	watch.mu.Lock()
+	defer watch.mu.Unlock()
+	watch.closed = true
+	if watch.timer != nil {
+		watch.timer.Stop()
+	}
+}
+
+func (game *Game) scheduleIslandWatch(client *connection.Client, watch *islandWatch) {
+	watch.mu.Lock()
+	defer watch.mu.Unlock()
+	if watch.closed {
+		return
+	}
+	watch.timer = time.AfterFunc(islandWatchEvery, func() {
+		if island, here := game.islandOf(client); !here || island != client.CommanderID {
+			stopIslandWatch(client, watch)
+			return
+		}
+		err := client.Run(func(client *connection.Client) error { return game.islandWatchTick(client, watch, serverNow()) })
+		if err == nil {
+			game.scheduleIslandWatch(client, watch)
+		}
+	})
+}
+
+// islandEventNpcsShown are the event characters of scene mapID at now, as
+// islandMapNpcs lists them: activity -> object.
+func islandEventNpcsShown(mapID uint32, now time.Time) map[uint32]uint32 {
+	shown := map[uint32]uint32{}
+	for _, npc := range islandEventNpcs {
+		if npc.mapID != mapID {
+			continue
+		}
+		if _, open := openActivity(npc.activityID, now); open {
+			shown[npc.activityID] = npc.objectID
+		}
+	}
+	return shown
+}
+
+// islandWatchTick pushes what changed since the last look.
+func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch, now time.Time) error {
+	var pushes []proto.Message
+	islandID := proto.Uint32(client.CommanderID)
+	if day := islandTradeDay(now).Unix(); day > watch.tradeDay {
+		var latest *protobuf.PB_TRE_HISTORY_PRICE
+		_, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error {
+			state, err := tx.island()
+			if err != nil {
+				return err
+			}
+			refreshIslandTrade(state, now)
+			if treasure := state.public().Treasure; treasure != nil {
+				latest = islandTradeLatest(treasure)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		watch.tradeDay = day
+		if latest != nil {
+			pushes = append(pushes, &protobuf.SC_21242{IslandId: islandID, TodayPrice: latest})
+		}
+	}
+	mapID := game.islandMapOf(client.CommanderID)
+	shown := islandEventNpcsShown(mapID, now)
+	if mapID != watch.mapID || watch.npcs == nil {
+		watch.mapID, watch.npcs = mapID, shown // what the scene's EnterMap reply listed
+	} else if refresh := islandNpcChanges(watch.npcs, shown); len(refresh) > 0 {
+		watch.npcs = shown
+		pushes = append(pushes, &protobuf.SC_21228{IslandId: islandID, RefreshList: refresh})
+	}
+	for _, push := range pushes {
+		if err := client.Push(push); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// islandNpcChanges are the characters to add and delete going from before
+// to after.
+func islandNpcChanges(before, after map[uint32]uint32) []*protobuf.PB_ISLAND_NPC_PUSH {
+	var list []*protobuf.PB_ISLAND_NPC_PUSH
+	for _, id := range slices.Sorted(maps.Keys(after)) {
+		object, ok := before[id]
+		switch {
+		case !ok:
+			list = append(list, &protobuf.PB_ISLAND_NPC_PUSH{Type: proto.Uint32(islandNpcAdd), Id: proto.Uint32(id), ObjectId: proto.Uint32(after[id])})
+		case object != after[id]:
+			list = append(list, &protobuf.PB_ISLAND_NPC_PUSH{Type: proto.Uint32(islandNpcUpdate), Id: proto.Uint32(id), ObjectId: proto.Uint32(after[id])})
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(before)) {
+		if _, ok := after[id]; !ok {
+			list = append(list, &protobuf.PB_ISLAND_NPC_PUSH{Type: proto.Uint32(islandNpcDel), Id: proto.Uint32(id), ObjectId: proto.Uint32(before[id])})
+		}
+	}
+	return list
+}

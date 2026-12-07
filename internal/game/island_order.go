@@ -31,7 +31,7 @@ import (
 // and can also be rerolled with a short delay" and that "completing Requests
 // can also occasionally spawn Urgent requests, which are available only for
 // a limited time and cannot be rerolled" (Island Planner). Every rule below
-// marked GUESS is belfast's own.
+// marked marco: cada regla de abajo lleva su clase is belfast's own.
 //
 // The client computes an order's rewards itself (IslandOrder
 // GetAwardItemAndExp: island_order_price by the order's level and
@@ -306,7 +306,7 @@ func islandOrdersUpdate(state *islandState, now time.Time) (*islandOrderChanges,
 	}
 
 	// the common slots: the first from the start, the others with their
-	// ability (GUESS: the abilities are what opens them, as for the
+	// ability (sin fuente: the abilities are what opens them, as for the
 	// transport jobs, IslandAblityAgency.IsUnlockShipOrder)
 	commonOpen := false
 	first := true
@@ -327,7 +327,7 @@ func islandOrdersUpdate(state *islandState, now time.Time) (*islandOrderChanges,
 		}
 	}
 
-	// the fixed orders: GUESS the non-activity ones (the guide's, task
+	// the fixed orders: sin fuente the non-activity ones (the guide's, task
 	// target ORDER 2) come once with the order system, the activity chains
 	// start at their head while their activity runs and haven't been
 	// finished, and leave when it ends
@@ -491,7 +491,7 @@ func (state *islandState) addSpeedUp(id, seconds uint32) {
 }
 
 // orderLevel is the level of the island's new orders (island_order_price):
-// GUESS its island level.
+// sin fuente its island level.
 func (state *islandState) orderLevel() uint32 {
 	level := max(state.public().GetLevel(), 1)
 	for level > 1 {
@@ -538,7 +538,7 @@ func orderAward(level, tendency uint32, urgent bool) (exp, funds uint32) {
 }
 
 // newCommonOrder is a new order for common slot id, shown after delay.
-// GUESS: it asks for items worth (island_item_data_template order_price)
+// sin fuente: it asks for items worth (island_item_data_template order_price)
 // the Development Funds it pays times island_set order_award_coefficient
 // percent, at the island's difficulty (daily_select). Once the day's orders
 // are done (order_daily_limit_num plus the TYPE_ORDER_DAILY_CNT abilities)
@@ -561,7 +561,7 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 	})
 }
 
-// newUrgentOrder is a new urgent order for slot id: GUESS like a common one
+// newUrgentOrder is a new urgent order for slot id: sin fuente like a common one
 // at the island_order_price urgent rewards, there for island_set
 // order_special_duration.
 func (state *islandState) newUrgentOrder(id uint32, now time.Time) *protobuf.PB_ISLAND_ORDER_SLOT {
@@ -617,7 +617,7 @@ func (state *islandState) dailyOrderLimit() uint32 {
 // one whose production is still locked (its tech_id technology unfinished,
 // as IslandDropDescribeInfo reads it), "locked production items will no
 // longer appear in newly refreshed orders" (Recent News/2025, the Request and
-// Transport Job refresh change). GUESS the rest: the island's materials
+// Transport Job refresh change). sin fuente the rest: the island's materials
 // (island_item_data_template type 1 with an order_price, no seeds) it holds,
 // and the raw ones (below 3000: crops, ore, wood, animal products).
 func (state *islandState) orderItemPool() (owned, all []uint32) {
@@ -641,7 +641,7 @@ func (state *islandState) orderItemPool() (owned, all []uint32) {
 	return owned, all
 }
 
-// orderCost draws what an order of an order level asks for: GUESS one to
+// orderCost draws what an order of an order level asks for: sin fuente one to
 // three kinds of items (more as the level rises), worth value together,
 // rather ones the island holds.
 func (state *islandState) orderCost(value, level uint32) []*protobuf.PB_ISLAND_ITEM {
@@ -690,7 +690,7 @@ func pickOrderItem(owned, all []uint32, share uint32, taken map[uint32]bool) (ui
 
 // orderDelay draws how long a slot's next order takes to come:
 // island_set order_change_time [[after a replacement], [after a delivery],
-// _]. GUESS: in minutes (the speed-up tickets go by the minute).
+// _]. sin fuente: in minutes (the speed-up tickets go by the minute).
 func orderDelay(replaced bool) time.Duration {
 	var config []json.RawMessage
 	var span []uint32
@@ -704,7 +704,7 @@ func orderDelay(replaced bool) time.Duration {
 	if json.Unmarshal(config[index], &span) != nil || len(span) < 2 || span[1] < span[0] {
 		return 0
 	}
-	return time.Duration(span[0]+rand.Uint32N(span[1]-span[0]+1)) * time.Minute
+	return waitDuration(timerIslandOrder, time.Duration(span[0]+rand.Uint32N(span[1]-span[0]+1))*time.Minute) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 }
 
 // payOrder takes what an order asks for from the warehouse; ErrNotEnough
@@ -793,7 +793,7 @@ func (tx *Tx) finishOrder(listType uint32, keys ...uint32) error {
 // order (CS_21401): the items go, the order pays its island_order_price
 // rewards at its level and difficulty (Development Funds in drop_list, island
 // exp), counts for the day and the order level, and the slot gets its next
-// order (slot), on its way for a while (orderDelay). GUESS: an order past the
+// order (slot), on its way for a while (orderDelay). sin fuente: an order past the
 // day's limit is refused, and when the limit is reached the other common
 // slots' orders move to the next day (SC_21407). It may bring an urgent
 // order (maybeUrgentOrder).
@@ -856,7 +856,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 // was delivered ("completing Requests can also occasionally spawn Urgent
 // requests", Island Planner), while fewer than order_special_limit_num were
 // done this week (the "weekly urgent requests limit", Recent News/2025).
-// GUESS: island_set order_special_probability[1] percent of the time, in the
+// wiki EN, débil: island_set order_special_probability[1] percent of the time, in the
 // urgent slots the island has (their TYPE_ORDER ability) with no urgent order
 // on.
 func (state *islandState) maybeUrgentOrder(tx *Tx, now time.Time) error {
@@ -931,7 +931,7 @@ func (game *Game) handleIslandOrderSubmitUrgent(client *connection.Client, req *
 // handleIslandOrderSubmitFirm answers IslandSubmitOrderCommand for a fixed
 // order (CS_21414, by its island_order id): the items go, it pays its
 // award (island exp, Development Funds) and season points, and leaves
-// (RemoveSlot). An activity chain's next order follows (SC_21407, GUESS at
+// (RemoveSlot). An activity chain's next order follows (SC_21407, sin fuente at
 // once); its last one marks the chain done (act_group, as
 // AddFinishedActGroupId). Only the non-activity ones count for the order
 // level.
@@ -1029,7 +1029,7 @@ func (game *Game) handleIslandOrderReplace(client *connection.Client, req *proto
 
 // handleIslandOrderTendency answers IslandSetOrderTendencyCommand
 // (CS_21410): the difficulty (IslandOrderSlot.TENDENCY_TYPE_*) of the orders
-// to come; the ones there keep theirs (GUESS).
+// to come; the ones there keep theirs (sin fuente).
 func (game *Game) handleIslandOrderTendency(client *connection.Client, req *protobuf.CS_21410) error {
 	if req.GetType() > islandTendencyHard {
 		return client.Send(&protobuf.SC_21411{Result: result(errRefused)})

@@ -191,7 +191,7 @@ func guildMissionSpeed(event guildBaseEventConfig, efficiency uint32) float64 {
 	}
 	e := float64(efficiency)
 	bonus := float64(guildEfficiencyMax-1) * e / (e + float64(param)/2)
-	return float64(guildEfficiencyBase) * (1 + bonus)
+	return guildMissionSpeedExt(event, float64(guildEfficiencyBase)*(1+bonus)) // motor: an extension point (motor_ext.go)
 }
 
 // guildShipAttr is a dispatched ship's attribute (attribute_info_by_type id,
@@ -477,12 +477,12 @@ func (game *Game) currentOperation(ctx context.Context, queries *db.Queries, sta
 	if err != nil {
 		return nil, err
 	}
-	operation.JoinTimes = proto.Uint32(joins)
+	operation.JoinTimes = proto.Uint32(guildShownJoinsExt(joins)) // motor: an extension point (motor_ext.go)
 	member, err := queries.GetGuildOperationMember(ctx, db.GetGuildOperationMemberParams{OperationID: state.op.ID, CommanderID: commanderID})
 	switch {
 	case err == nil:
 		operation.IsParticipant = proto.Uint32(1)
-		operation.DailyCount = proto.Uint32(guildBossDaily(member, now))
+		operation.DailyCount = proto.Uint32(guildBossShownCountExt(guildBossDaily(member, now))) // motor: an extension point (motor_ext.go)
 	case !errors.Is(err, sql.ErrNoRows):
 		return nil, err
 	}
@@ -722,7 +722,7 @@ func (game *Game) handleJoinGuildOperation(client *connection.Client, req *proto
 		if err != nil {
 			return err
 		}
-		extra := joins >= guildJoinsPerMonth
+		extra := joins >= guildJoinsCapExt() // motor: an extension point (motor_ext.go) (monthly cap)
 		if !extra {
 			if err := tx.CreateGuildUser(ctx, client.CommanderID); err != nil {
 				return err
@@ -747,6 +747,7 @@ func (game *Game) handleJoinGuildOperation(client *connection.Client, req *proto
 		}); err != nil {
 			return err
 		}
+		tx.event(questEvents(TaskEvent{SubType: taskSubGuildOperation, Count: 1})...) // motor: questprogress.go
 		if err := tx.addGuildRankScore(member.GuildID, client.CommanderID, guildRankOperation, 1, now); err != nil {
 			return err
 		}
@@ -769,6 +770,7 @@ func (game *Game) handleJoinGuildOperation(client *connection.Client, req *proto
 // completed_info once done (GuildMission.CompleteData2FullData).
 func (game *Game) handleRefreshGuildMission(client *connection.Client, req *protobuf.CS_61023) error {
 	reply := &protobuf.SC_61024{}
+	bossUp := false // motor: the client told the boss is up (guildbossnotice.go)
 	err := game.guildOperationRequest(client, func(tx *Tx, member db.GuildMember, state *guildOperationState, now time.Time) error {
 		mission := state.mission(req.GetEventTid())
 		if mission == nil {
@@ -776,6 +778,7 @@ func (game *Game) handleRefreshGuildMission(client *connection.Client, req *prot
 		}
 		if mission.FinishedAt != 0 {
 			reply.CompletedInfo = &protobuf.EVENT_BASE_COMPLETED{EventId: proto.Uint32(mission.EventID), Position: proto.Uint32(mission.Position)}
+			bossUp = state.op.BossActive // motor: guildbossnotice.go
 			return nil
 		}
 		reply.EventInfo = state.eventBase(*mission, client.CommanderID, now)
@@ -785,7 +788,13 @@ func (game *Game) handleRefreshGuildMission(client *connection.Client, req *prot
 		return err
 	}
 	reply.Result = result(err)
-	return client.Send(reply)
+	if err := client.Send(reply); err != nil {
+		return err
+	}
+	if bossUp { // motor: guildbossnotice.go, the boss unlocked on the next look
+		return tellOperationChanged(client)
+	}
+	return nil
 }
 
 // handleGuildNodeAnimation records how far the commander watched missions'

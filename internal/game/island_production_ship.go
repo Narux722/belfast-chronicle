@@ -15,7 +15,7 @@ import (
 // IslandProductTimeHelper, IslandProductCostHelper): their energy, which
 // recovers over time once they're done working, their level from exp, their
 // stats' grades and their skill. The timed buffs (buff_list) are left out:
-// GUESS that they don't change what the server computes.
+// sin fuente that they don't change what the server computes.
 
 // IslandShip.STATE_*: what a character is busy with (PB_SHIP_WORK_PLACE)
 const (
@@ -267,8 +267,8 @@ func productionSpeedAbility(place uint32) uint32 {
 }
 
 // cycleTimes is how long each of count cycles of a formula takes a
-// character at a site (IslandProductTimeHelper.CalculateTimeToProductFormula
-// without timed buffs): workload / (base_efficiency × (1 + its stat grade's
+// character at a site (IslandProductTimeHelper.CalculateTimeToProductFormula,
+// with the timed statuses: islandproductiontimes.go): workload / (base_efficiency × (1 + its stat grade's
 // effect + its skill + the site's speed abilities, in %)).
 func cycleTimes(state *islandState, ship *protobuf.PB_ISLAND_SHIP, formulaID, count, place uint32) []uint32 {
 	formula := productionFormulas[formulaID]
@@ -276,10 +276,11 @@ func cycleTimes(state *islandState, ship *protobuf.PB_ISLAND_SHIP, formulaID, co
 	if kind := productionSpeedAbility(place); kind != 0 {
 		bonus += state.islandAbilityEffects(kind)
 	}
-	one := uint32(math.Floor(float64(formula.Workload) / (float64(productionBaseEfficiency) * (1 + 0.01*float64(bonus)))))
-	times := make([]uint32, count)
+	// motor: with the character's timed statuses, as the client (islandproductiontimes.go)
+	extra := float64(bonus - statGrade(shipStat(ship, formula.Attribute)).Effect)
+	times := statusCycleTimes(ship, float64(formula.Workload), formula.Attribute, place, count, extra, serverNow())
 	for i := range times {
-		times[i] = one
+		times[i] = waitTime(timerIslandDelegation, times[i]) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 	}
 	return times
 }

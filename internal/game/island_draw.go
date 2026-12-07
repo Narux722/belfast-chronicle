@@ -34,7 +34,7 @@ import (
 //   - cmd 3 (count_award): arg1 is the reward_acc prize to claim.
 //
 // Built from the Lua alone (no capture, the wiki has nothing on it).
-// GUESSES: every copy left in the box is equally likely (a box lottery, so
+// sin fuente: every copy left in the box is equally likely (a box lottery, so
 // the last draws empty it; island_draw keeps no rates); an S copy drawn
 // while an order is set is the order's next S; tickets are kept even once
 // the activity ended; convert (the leftover conversion) isn't run.

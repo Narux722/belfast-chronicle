@@ -11,7 +11,7 @@ import (
 )
 
 // IslandShipDressHelperNew.DressType of the parts the commander can't go
-// without (GUESS)
+// without (cliente)
 const (
 	islandDressHair = 4
 	islandDressFace = 5
@@ -75,7 +75,7 @@ func islandBodyHat(body uint32) uint32 {
 // cap_list says, for each body worn that has a hat (related_dress), whether
 // its hat is on (the hat's id) or off (0), which the client keeps
 // (ChangeCapState). The players on the same island see the new outfit
-// (SC_21224). GUESSES: a hat counts as owned with its body; hair, face and
+// (SC_21224). cliente: a hat counts as owned with its body; hair, face and
 // body can't be left empty; a body's hat state only changes when
 // dress_list has a hat.
 func (game *Game) handleIslandCommanderDress(client *connection.Client, req *protobuf.CS_21626) error {
@@ -171,7 +171,7 @@ func (game *Game) handleIslandCommanderDress(client *connection.Client, req *pro
 // the commander (id 0; the client sends nothing else) buys a color of an
 // outfit part it owns (island_dress_colordiff_template belongto_dress) for
 // its cost. The client adds the color but doesn't take the cost off itself
-// (GUESS: the official server charges what the page shows; the next island
+// (cliente: the official server charges what the page shows; the next island
 // data corrects the client's count).
 func (game *Game) handleIslandDressColor(client *connection.Client, req *protobuf.CS_21628) error {
 	ret, err := game.islandShipTx(client, func(tx *Tx, state *islandState, now time.Time) error {

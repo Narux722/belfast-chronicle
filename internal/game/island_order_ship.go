@@ -24,7 +24,7 @@ import (
 // island_shiporder_list_quantity of them) can be taken in place of a slot's
 // job, and drawn again every island_shiporder_refresh_cd.
 //
-// GUESSES: what a job or offer asks for and brings (orderCost: items worth
+// sin fuente: what a job or offer asks for and brings (orderCost: items worth
 // the island_order_price Development Funds of the island's level, both
 // ways), how long it sails (that worth in seconds times
 // order_ship_time_coefficient, from half an hour to four hours), and that a
@@ -288,7 +288,7 @@ func (game *Game) handleIslandShipOrderLoad(client *connection.Client, req *prot
 		state.addIslandExp(exp)
 		if !slices.ContainsFunc(slot.Cost, func(load *protobuf.PB_ISLAND_ORDER_SHIP_LOAD) bool { return load.GetState() != islandShipLoaded }) {
 			slot.State = proto.Uint32(islandShipSlotSubmited)
-			slot.GetTime = proto.Uint32(uint32(now.Unix()) + slot.GetLoadTime())
+			slot.GetTime = proto.Uint32(uint32(now.Unix()) + waitTime(timerIslandShipOrder, slot.GetLoadTime())) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 			state.clearSpeedUp(slot.GetId())
 			countShipFinish(slot, now)
 		}

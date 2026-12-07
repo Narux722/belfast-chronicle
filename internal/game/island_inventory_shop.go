@@ -92,7 +92,7 @@ func (state *islandState) hasIslandAbilities(unlock json.RawMessage) bool {
 
 // islandShopOpen tells whether the commander may see a shop now: a normal
 // shop within its exist_time whose unlock abilities the island has
-// (IslandShopp:IsInTime, IslandDropHelper.HandleIslandShopAbility). GUESS:
+// (IslandShopp:IsInTime, IslandDropHelper.HandleIslandShopAbility). cliente:
 // the temporary shops (shop_type 2, random goods) are never open; no
 // island_shop_template row uses them.
 func (state *islandState) islandShopOpen(id uint32, now time.Time) bool {
@@ -126,7 +126,7 @@ func (state *islandState) dropIslandShop(id uint32) {
 // for each shop IslandShopAgency:GetNewOrOverdueShopIds names when the shop
 // page opens, the shown one when it is shown, a shop an ability unlocked):
 // the shop with what was bought in it, or a non-zero result for a shop the
-// commander can't see (the client then drops it, without a tip). GUESS:
+// commander can't see (the client then drops it, without a tip). cliente:
 // exist_time and refresh_time are 0 (the client reads a normal shop's time
 // from its config).
 func (game *Game) handleIslandShop(client *connection.Client, req *protobuf.CS_21016) error {
@@ -268,7 +268,7 @@ func (game *Game) handleIslandShopBuy(client *connection.Client, req *protobuf.C
 // refresh_set times, for refresh_player (the first one free with
 // refresh_free), which the client takes itself; the reply is the shop.
 // No island_shop_normal_template row allows it today (refresh_set 0), so it
-// is refused. GUESS: a refresh forgets what was bought.
+// is refused. cliente: a refresh forgets what was bought.
 func (game *Game) handleIslandShopRefresh(client *connection.Client, req *protobuf.CS_21020) error {
 	reply := &protobuf.SC_21021{}
 	err := game.tx(context.Background(), client, func(tx *Tx) error {

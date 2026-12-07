@@ -288,7 +288,7 @@ func (state *islandState) takeIslandItems(costs [][2]uint32) error {
 // newIslandShip is a character as it joins the island: level 1 at its
 // first limit-break stage (IslandShip:InitMaxLevel, stage x
 // upgrade_level[1]), full stamina, its skill locked unless unlocked from
-// the start. GUESS: no capture shows one; the stage and stamina follow
+// the start. cliente: no capture shows one; the stage and stamina follow
 // from the tables (upgrade_material has an entry per stage from 1).
 func newIslandShip(id uint32, config islandShipConfig, now time.Time) *protobuf.PB_ISLAND_SHIP {
 	ship := &protobuf.PB_ISLAND_SHIP{
@@ -496,7 +496,7 @@ func addStatus(ship *protobuf.PB_ISLAND_SHIP, id uint32, now time.Time) {
 // character at its level cap goes to its next limit-break stage for
 // upgrade_material[stage]. Its stamina cap rises (and its stamina with it,
 // IslandShip:UpgradeBreakOut) and its skill unlocks at skill_unlock (level
-// 1, IslandShipSkill:Unlock). GUESS: refused below the level cap (the
+// 1, IslandShipSkill:Unlock). cliente: refused below the level cap (the
 // breakout page only opens there).
 func (game *Game) handleIslandShipBreakout(client *connection.Client, req *protobuf.CS_21601) error {
 	ret, err := game.islandShipTx(client, func(tx *Tx, state *islandState, now time.Time) error {
@@ -540,7 +540,7 @@ const islandAttrLimitItem = 100000
 
 // handleIslandShipAttrLimit answers IslandShipAttrLimitUnlockCommand
 // (CS_21603): a character's extra stat caps go to their second value
-// (extra_max, up_limit_state 1). GUESS: it costs the one item the page
+// (extra_max, up_limit_state 1). cliente: it costs the one item the page
 // shows (islandAttrLimitItem), which the client doesn't take off itself.
 func (game *Game) handleIslandShipAttrLimit(client *connection.Client, req *protobuf.CS_21603) error {
 	ret, err := game.islandShipTx(client, func(tx *Tx, state *islandState, now time.Time) error {
@@ -613,7 +613,7 @@ func (game *Game) handleIslandShipAttrUpgrade(client *connection.Client, req *pr
 // handleIslandShipExpBook answers IslandUseShipExpBookCommand (CS_21607):
 // EXP textbooks (island item type 5) give a character their usage_arg in
 // EXP each, add_exp in the reply, which the client adds itself
-// (IslandShip:AddExp). GUESS: refused at the level cap (the page doesn't
+// (IslandShip:AddExp). cliente: refused at the level cap (the page doesn't
 // let one pick a book there).
 func (game *Game) handleIslandShipExpBook(client *connection.Client, req *protobuf.CS_21607) error {
 	added := uint32(0)

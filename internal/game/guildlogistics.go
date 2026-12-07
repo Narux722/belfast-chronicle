@@ -4,17 +4,17 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"time"
-
-	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The guild office: donations (guild_contribution_template), the weekly
@@ -164,6 +164,25 @@ func drawDonateTasks() db.IDList {
 		ids[0], ids[gold] = ids[gold], ids[0]
 	}
 	return db.IDList(ids[:min(int(guildDonateTaskNum), len(ids))])
+}
+
+// motor: the guild donation tasks rotated (E1)
+// rotateDonateTask is tasks with done replaced by a contribution not in the
+// list (local, E1); the list as it is when every contribution is in it.
+func rotateDonateTask(tasks db.IDList, done uint32) db.IDList {
+	var free []uint32
+	for _, id := range guildContributionIDs {
+		if id != done && !slices.Contains(tasks, id) {
+			free = append(free, id)
+		}
+	}
+	i := slices.Index(tasks, done)
+	if i < 0 || len(free) == 0 {
+		return tasks
+	}
+	out := slices.Clone(tasks)
+	out[i] = free[rand.IntN(len(free))]
+	return out
 }
 
 // guildUser is the commander's guild state, its donations drawn again when
@@ -475,6 +494,10 @@ func (game *Game) handleGuildDonate(client *connection.Client, req *protobuf.CS_
 		if err := tx.AddResource(ResourceGuildCoin, config.AwardContribution); err != nil {
 			return err
 		}
+		// motor: the task
+		// donated is replaced by another drawn one (the client replaces its
+		// list with the reply's: the same list kept the same requests all day)
+		user.DonateTasks = rotateDonateTask(user.DonateTasks, req.GetId())
 		if err := tx.SetGuildUserDonations(ctx, db.SetGuildUserDonationsParams{
 			DonateDay: user.DonateDay, DonateCount: user.DonateCount, DonateTasks: user.DonateTasks, ExtraDonate: user.ExtraDonate, CommanderID: client.CommanderID,
 		}); err != nil {
@@ -638,31 +661,40 @@ func (game *Game) handleGuildBuySupply(client *connection.Client, req *protobuf.
 }
 
 // guildSupplyCount is the days of supplies the member can collect (at most
-// guild_award_max): one per server day a purchase ran, the running one's and
-// the previous one's, from the member's join day, after the day it last
-// collected (benefitTime, that day's midnight). Guild.getSupplyCnt counts
-// the same spans in seconds and, as the client stores the collection day's
-// midnight, offers the day a purchase began twice; counting days doesn't.
+// guild_award_max), counted as the client counts them: the client sends
+// CS_62009 whenever its own count is above 0, so a different count either
+// refuses what it offers (the reply=62010 result=1 of the log) or hides what
+// the server would give.
+// motor: Guild:getSupplyCnt as it is, in seconds [cliente:
+// model/vo/guild/guild.lua getSupplyCnt, getSupplyStartTime; guildmember.lua
+// GetJoinZeroTime: the midnight that began the join day]
 func guildSupplyCount(logistics db.GuildLogistic, member db.GuildMember, benefitTime uint32, now time.Time) uint32 {
-	today := startOfDay(now).Unix()
-	from := startOfDay(time.Unix(int64(member.JoinTime), 0)).Unix()
-	if benefitTime > 0 {
-		from = max(from, startOfDay(time.Unix(int64(benefitTime), 0)).AddDate(0, 0, 1).Unix())
+	days := func(seconds int64) int64 { return int64(math.Ceil(float64(seconds) / 86400)) } // motor: getSupplyCnt
+	end := now.Unix()
+	finish := int64(logistics.BenefitFinishTime)
+	if finish > 0 {
+		end = min(finish, end)
 	}
-	// days of a purchase that ended at finish (or runs until it)
-	days := func(finish uint32) int64 {
-		if finish == 0 {
-			return 0
-		}
-		first := max(from, startOfDay(time.Unix(int64(finish)-int64(guildSupplyDuration), 0)).Unix())
-		last := min(today, startOfDay(time.Unix(int64(finish)-1, 0)).Unix())
-		if last < first {
-			return 0
-		}
-		return int64(time.Unix(last, 0).Sub(time.Unix(first, 0)).Round(time.Hour)/(24*time.Hour)) + 1
+	joinDay := startOfDay(time.Unix(int64(member.JoinTime), 0)).Unix()
+	start := max(finish-int64(guildSupplyDuration)+1, joinDay)
+	benefit := int64(benefitTime)
+	var count int64
+	if benefit == 0 || start > benefit {
+		count = days(end - start)
+	} else {
+		count = max(0, end-benefit) / 86400
 	}
-	count := days(logistics.BenefitFinishTime) + days(logistics.LastBenefitFinishTime)
-	return uint32(min(count, int64(guildSupplyMax)))
+	// motor: and the previous purchase's, from the last collection or the join day
+	if last := int64(logistics.LastBenefitFinishTime); last > 0 && last > benefit && joinDay <= last {
+		base := benefit
+		if benefit <= 0 {
+			base = joinDay
+		}
+		count += days(last - base) // motor: the days since, as Guild:getSupplyCnt counts them
+	}
+	// motor: a negative count (a purchase that ended before the member joined)
+	// offers nothing
+	return uint32(max(0, min(count, int64(guildSupplyMax))))
 }
 
 // handleGuildSupplyAward answers GuildGetSupplyAwardCommand (CS_62009): the
@@ -891,6 +923,11 @@ func (game *Game) handleTriggerTask(client *connection.Client, req *protobuf.CS_
 			reply.Task, err = tx.triggerBlueprintTask(req.GetId(), now)
 			return err
 		}
+		// motor: the secretary's personal tasks (personaltasks.go)
+		if task, handled, err := tx.triggerHiddenTask(req.GetId(), time.Now()); handled {
+			reply.Task = task
+			return err
+		}
 		member, ok, err := guildMembership(ctx, tx.Queries, client.CommanderID)
 		if err != nil {
 			return err
@@ -929,6 +966,9 @@ func (game *Game) handleTriggerTask(client *connection.Client, req *protobuf.CS_
 	})
 	if err != nil && !refused(err) {
 		return err
+	}
+	if err != nil { // motor: which task the client asked for
+		logger.WithFields("Task", logger.FieldValue("id", req.GetId())).Warn("trigger refused")
 	}
 	reply.Result = result(err)
 	return client.Send(reply)
@@ -984,6 +1024,9 @@ func (game *Game) guildTaskClaimed(tx *Tx, taskID uint32, config taskConfig) ([]
 					return nil, nil, err
 				}
 				if err := tx.addGuildCapitalLog(member.GuildID, db.Commander{}, guildCapitalWeeklyTask, capital); err != nil {
+					return nil, nil, err
+				}
+				if err := guildMissionDoneExt(tx, member.GuildID, logistics, notices); err != nil { // motor: an extension point (motor_ext.go)
 					return nil, nil, err
 				}
 			}

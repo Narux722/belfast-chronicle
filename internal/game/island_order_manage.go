@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"maps"
+	"math" // motor: the sell price buffs (island_manage_buffs.go)
 	"math/rand/v2"
 	"slices"
 	"time"
@@ -24,7 +25,7 @@ import (
 // level_up_exp). Each day one restaurant has an event (island_manage_event)
 // that raises some of its dishes' prices (SC_21422).
 //
-// GUESSES: how much sells (between the estimate the client sends,
+// sin fuente: how much sells (between the estimate the client sends,
 // PB_TRADE_PRESELL, spread over the dishes as stocked; at least
 // island_manage_sale_limit of each), the price (order_price times
 // island_manage_price_coefficient percent, plus the event's add_per, without
@@ -235,6 +236,14 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 			seen[ship] = ship != 0
 			staff[post.GetPostId()] = ship
 		}
+		// motor: the assistants' and the island's sell price buffs (island_manage_buffs.go)
+		var assistants []*protobuf.PB_ISLAND_SHIP
+		for _, ship := range staff {
+			if ships[ship] != nil {
+				assistants = append(assistants, ships[ship])
+			}
+		}
+		pricePercent := state.restaurantPricePercent(assistants, id, now)
 		if err := state.payOrder(stock); err != nil {
 			reply.Result = result(err)
 			return nil
@@ -261,7 +270,7 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 			dish := item.GetId()
 			if amounts[i] > 0 {
 				price := dishPrice(dish, amounts[i])
-				price += price * state.dishBonus(id, dish) / 100
+				price = uint32(math.Floor(float64(price) * (1 + float64(state.dishBonus(id, dish))/100 + pricePercent/100))) // motor: with the sell price buffs (island_manage_buffs.go)
 				trade.SellList = append(trade.SellList, &protobuf.PB_TRADE_SELL_FOOD{FoodId: proto.Uint32(dish), Num: proto.Uint32(amounts[i]), SellMoney: proto.Uint32(price)})
 			}
 			if rest := item.GetNum() - amounts[i]; rest > 0 {
@@ -274,7 +283,7 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 				reply.ShipPower = append(reply.ShipPower, &protobuf.PB_ISLAND_SHIP_POWER{ShipId: ship.Id, Power: proto.Uint32(ship.GetPower())})
 			}
 		}
-		trade.EndTime = proto.Uint32(uint32(now.Unix()) + config.OpeningTime)
+		trade.EndTime = proto.Uint32(uint32(now.Unix()) + waitTime(timerIslandRestaurant, config.OpeningTime)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		trade.SpeedTime = proto.Uint32(0)
 
 		trades := state.public().TradeSys

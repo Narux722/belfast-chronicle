@@ -333,6 +333,9 @@ func (game *Game) handleDissolveGuild(client *connection.Client, req *protobuf.C
 // ordinary. On result 0 the client sets the duties itself; every member
 // online gets them and the log lines (SC_60031). Built from the Lua alone.
 func (game *Game) handleSetGuildDuty(client *connection.Client, req *protobuf.CS_60012) error {
+	if handled, err := guildSetDutyExt(game, client, req); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	ctx := context.Background()
 	duty := req.GetDutyId()
 	var members []uint32
@@ -487,6 +490,9 @@ func (game *Game) removeGuildMember(tx *Tx, member db.GuildMember, cmd uint32) (
 // other members get the member gone and the line, the member fired leaves
 // the guild if online (SC_60000 with id 0). Built from the Lua alone.
 func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf.CS_60014) error {
+	if handled, err := guildFireExt(game, client, req); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	ctx := context.Background()
 	var members []uint32
 	var update *protobuf.SC_60031
