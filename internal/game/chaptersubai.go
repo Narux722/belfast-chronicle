@@ -1,10 +1,14 @@
 package game
 
 import (
+	"context"
 	"math"
+	"math/rand/v2"
 
-	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // The submarine fleet's own turn in Attack Mode.
@@ -57,6 +61,43 @@ type subHunter struct {
 	// motor: the cats' torpedo_power_up (fleetcatskills.go)
 	torpedo float64
 	level float64  // their average level
+}
+
+// readSubHunter reads the submarine fleet's range, power and level.
+func readSubHunter(ctx context.Context, queries *db.Queries, commanderID uint32, sub *protobuf.GROUPINCHAPTER_P13) (subHunter, error) {
+	var hunter subHunter
+	cells, err := subHuntingCells(ctx, queries, commanderID, sub)
+	if err != nil {
+		return hunter, err
+	}
+	hunter.cells = cells
+	var ids []uint32
+	for _, ship := range sub.GetShipList() {
+		ids = append(ids, ship.GetId())
+	}
+	ships, err := shipsByID(ctx, queries, commanderID, ids)
+	if err != nil {
+		return hunter, err
+	}
+	afloat := 0
+	for _, member := range sub.GetShipList() {
+		ship, ok := ships[member.GetId()]
+		if !ok || member.GetHpRant() == 0 {
+			continue
+		}
+		hunter.power += shipCombatPower(db.GuildOperationShip{TemplateID: ship.TemplateID, Level: ship.Level})
+		hunter.level += float64(ship.Level)
+		afloat++
+	}
+	if afloat > 0 {
+		hunter.level /= float64(afloat)
+	}
+	cats, err := readFleetCats(ctx, queries, commanderID, sub, true) // motor: the cats' torpedo_power_up (fleetcatskills.go)
+	if err != nil {
+		return hunter, err
+	}
+	hunter.torpedo = (*chapterSession)(nil).catBest(cats, catSkillTorpedoPowerUp)
+	return hunter, nil
 }
 
 // subStrikeRate is the HP a strike takes from an enemy of enemyLevel, in
@@ -194,3 +235,17 @@ func (session *chapterSession) subTurn(hunter subHunter, pick func(n int) int) [
 	return acts
 }
 
+// submarineTurn adds the submarine fleet's turn in Attack Mode to an
+// accepted OpMove's reply.
+func (game *Game) submarineTurn(ctx context.Context, commanderID uint32, session *chapterSession, reply *protobuf.SC_13104) error {
+	sub := session.submarineGroup()
+	if reply.GetResult() != 0 || sub == nil || session.info.GetIsSubmarineAutoAttack() != 1 {
+		return nil
+	}
+	hunter, err := readSubHunter(ctx, game.DB.Queries, commanderID, sub)
+	if err != nil {
+		return err
+	}
+	reply.SubmarineActList = session.subTurn(hunter, rand.IntN)
+	return nil
+}

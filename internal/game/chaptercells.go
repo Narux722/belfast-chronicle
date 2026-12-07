@@ -215,6 +215,15 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 			return nil, err
 		}
 		refill(group, box.EffectID, total)
+	case boxAirStrike:
+		// motor: the cats' airfight_doge may evade it (fleetcatskills.go)
+		cats, err := readFleetCats(ctx, game.DB.Queries, client.CommanderID, group, false)
+		if err != nil {
+			return nil, err
+		}
+		if !session.catAirStrikeDodged(cats, catRandom) {
+			airStrike(group, reply) // the encounter's airstrike (chapterrecon.go)
+		}
 	}
 	setCell(cell, attachNone, 0, cellFlagActive)
 	return reply, nil

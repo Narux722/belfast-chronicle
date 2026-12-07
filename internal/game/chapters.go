@@ -384,7 +384,25 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 	case opRetreat:
 		return game.retreat(ctx, client, session, req.GetGroupId(), req.GetActArg_1() == 1)
 	case opMove:
-		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2())
+		// motor: the encounters' odds, as the client's getAmbushRate (chapterrecon.go)
+		odds, err := game.readEncounterOdds(ctx, client.CommanderID, session, req.GetGroupId())
+		if err != nil {
+			return err
+		}
+		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
+		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)
+		// motor: the cats' preemptive strike on a non-boss enemy (fleetcatskills.go)
+		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
+			cats, err := readFleetCats(ctx, game.DB.Queries, client.CommanderID, group, false)
+			if err != nil {
+				return err
+			}
+			session.catPreemptiveStrike(cats, reply, catRandom)
+		}
+		// motor: the submarine's own turn in Attack Mode, submarine_act_list (chaptersubai.go)
+		if err := game.submarineTurn(ctx, client.CommanderID, session, reply); err != nil {
+			return err
+		}
 	case opAmbush:
 		var fleet fleetEvasion
 		if group := session.group(req.GetGroupId()); group != nil && req.GetActArg_1() == 1 {
@@ -510,7 +528,8 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 // move walks a fleet to (row, column) (OpMove). The path goes around enemies
 // (it may end on one, the client then starts the battle) and stops early when
 // an ambush springs; the client animates move_path and merges map_update.
-func (session *chapterSession) move(groupID, row, column uint32) *protobuf.SC_13104 {
+// motor: the encounters with the client's rate, an ambush or the airstrike box, step_count back to 0 on one (chapterrecon.go)
+func (session *chapterSession) move(groupID, row, column uint32, odds encounterOdds) *protobuf.SC_13104 {
 	group := session.group(groupID)
 	if group == nil {
 		return opReply(errRefused)
@@ -520,10 +539,13 @@ func (session *chapterSession) move(groupID, row, column uint32) *protobuf.SC_13
 		return opReply(errRefused)
 	}
 	reply := opReply(nil)
-	for _, step := range path {
+	sprang := false // motor: (chapterrecon.go)
+	for i, step := range path {
 		reply.MovePath = append(reply.MovePath, cellPos(step[0], step[1]))
-		if cell := session.springAmbush(step[0], step[1]); cell != nil {
+		// motor: (chapterrecon.go, no encounters in Clearing Mode: readEncounterOdds)
+		if cell := session.springEncounter(odds, group.GetStepCount()+uint32(i), step[0], step[1]); cell != nil {
 			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
+			sprang = true // motor: (chapterrecon.go)
 			break
 		}
 	}
@@ -531,6 +553,9 @@ func (session *chapterSession) move(groupID, row, column uint32) *protobuf.SC_13
 	steps := uint32(len(reply.MovePath))
 	group.Pos = cellPos(last.GetRow(), last.GetColumn())
 	group.StepCount = proto.Uint32(group.GetStepCount() + steps)
+	if sprang { // motor: NeedClearStep (chapterrecon.go)
+		group.StepCount = proto.Uint32(0)
+	}
 	session.info.MoveStepCount = proto.Uint32(session.info.GetMoveStepCount() + steps)
 	session.info.Round = proto.Uint32(session.info.GetRound() + 1)
 	return reply
@@ -574,35 +599,7 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 	return nil
 }
 
-// springAmbush rolls Chapter:getAmbushRate on a cell the fleet walks
-// through: 5% plus the matching ambush_ratio_extra rows (1-1's (4,3) is
-// certain). The investigation term needs fleet stats the server doesn't
-// model, so it is left out; a sprung cell doesn't spring again this sortie.
-func (session *chapterSession) springAmbush(row, column uint32) *protobuf.CHAPTERCELLINFO_P13 {
-	if !session.template.isAmbush || len(session.template.ambushes) == 0 {
-		return nil
-	}
-	cell := session.cell(row, column)
-	if cell == nil || cell.GetItemType() != attachNone {
-		return nil
-	}
-	key := [2]uint32{row, column}
-	if slices.Contains(session.ambushed, key) {
-		return nil
-	}
-	rate := 500
-	for _, extra := range session.template.ambushRatios {
-		if extra.anyCell || (extra.row == row && extra.column == column) {
-			rate += extra.ratio
-		}
-	}
-	if rate <= 0 || rand.IntN(10000) >= rate {
-		return nil
-	}
-	session.ambushed = append(session.ambushed, key)
-	setCell(cell, attachAmbush, session.template.ambushes[rand.IntN(len(session.template.ambushes))], cellFlagAmbush)
-	return cell
-}
+// motor: springAmbush (5% plus ambush_ratio_extra, no recon) gave way to springEncounter (chapterrecon.go)
 
 // scriptedAmbush is whether a cell has its own ambush_ratio_extra row.
 func (session *chapterSession) scriptedAmbush(row, column uint32) bool {

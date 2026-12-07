@@ -7,11 +7,12 @@ import (
 	"strconv"
 	"sync"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Encounters on the map. Before, every plain cell a
@@ -366,11 +367,105 @@ type groupRecon struct {
 	catAmbush float64
 }
 
+// readGroupRecon works a fleet's groupRecon out.
+func readGroupRecon(ctx context.Context, queries *db.Queries, commanderID uint32, group *protobuf.GROUPINCHAPTER_P13, tech map[uint32]map[uint32]uint32) (groupRecon, error) {
+	ships, err := groupShips(ctx, queries, commanderID, group)
+	if err != nil {
+		return groupRecon{}, err
+	}
+	cats, err := groupMeowfficers(ctx, queries, commanderID, group)
+	if err != nil {
+		return groupRecon{}, err
+	}
+	var recon groupRecon
+	sumAfloat, sumAll := 0.0, 0.0
+	for _, member := range group.GetShipList() {
+		ship, ok := ships[member.GetId()]
+		if !ok {
+			continue
+		}
+		s := reconShip{ship: ship, slots: make([]uint32, shipEquipSlots)}
+		if s.strengths, err = queries.ListShipStrengths(ctx, ship.ID); err != nil {
+			return groupRecon{}, err
+		}
+		if s.retrofits, err = queries.ListShipTransforms(ctx, ship.ID); err != nil {
+			return groupRecon{}, err
+		}
+		rows, err := queries.ListShipEquipments(ctx, ship.ID)
+		if err != nil {
+			return groupRecon{}, err
+		}
+		for _, row := range rows {
+			if row.Pos >= 1 && row.Pos <= shipEquipSlots {
+				s.slots[row.Pos-1] = row.EquipID
+			}
+		}
+		for _, equip := range activeEquipments(s.slots) {
+			recon.ambushReduce = max(recon.ambushReduce, equipEvasions[equip].ambushExtra/10000)
+		}
+		air := shipReconProperty(s, cats, tech, reconAir)
+		value := air + shipReconProperty(s, cats, tech, reconDodge)
+		sumAll += value
+		if member.GetHpRant() > 0 {
+			sumAfloat += value
+			recon.airDominance += shipAirDominance(s, air)
+			recon.antiAir += shipReconProperty(s, cats, tech, reconAntiAir)
+		}
+	}
+	recon.afloat, recon.all = math.Pow(sumAfloat, 2.0/3), math.Pow(sumAll, 2.0/3)
+	fleetCats, err := readFleetCats(ctx, queries, commanderID, group, false) // motor: the cats' ambush_doge (fleetcatskills.go)
+	if err != nil {
+		return groupRecon{}, err
+	}
+	recon.catAmbush = (*chapterSession)(nil).catBest(fleetCats, catSkillAmbushDodge)
+	return recon, nil
+}
+
 // encounterOdds are what a move's encounter rolls read: whether encounters
 // are on, and the moving fleet's recon.
 type encounterOdds struct {
 	active bool
 	recon  groupRecon
+}
+
+// readEncounterOdds works a move's encounterOdds out (GetWillActiveAmbush,
+// the moving fleet's recon).
+func (game *Game) readEncounterOdds(ctx context.Context, commanderID uint32, session *chapterSession, groupID uint32) (encounterOdds, error) {
+	template := session.template
+	if session.loopMode() || !template.isAmbush && !template.isAirAttack {
+		return encounterOdds{}, nil
+	}
+	tech, err := fleetTechAdditions(ctx, game.DB.Queries, commanderID)
+	if err != nil {
+		return encounterOdds{}, err
+	}
+	odds := encounterOdds{active: true}
+	airValue, antiAir := 0.0, 0.0
+	for _, group := range session.info.GetMainGroupList() {
+		recon, err := readGroupRecon(ctx, game.DB.Queries, commanderID, group, tech)
+		if err != nil {
+			return encounterOdds{}, err
+		}
+		if recon.all >= float64(template.avoidRequire) {
+			return encounterOdds{}, nil
+		}
+		if group.GetId() == groupID {
+			odds.recon = recon
+		}
+		airValue, antiAir = airValue+recon.airDominance, antiAir+recon.antiAir
+	}
+	// the submarine fleets count in the air control too (getAirDominanceValue)
+	for _, group := range session.info.GetSubmarineGroupList() {
+		recon, err := readGroupRecon(ctx, game.DB.Queries, commanderID, group, tech)
+		if err != nil {
+			return encounterOdds{}, err
+		}
+		airValue, antiAir = airValue+recon.airDominance, antiAir+recon.antiAir
+	}
+	if template.airDominance > 0 {
+		odds.recon.airReduce = airControlReduce(airDominanceStatus(airValue, float64(template.airDominance), antiAir))
+	}
+	return odds, nil
 }
 
 // ambushRate is Chapter:getAmbushRate on (row, column) after steps steps.

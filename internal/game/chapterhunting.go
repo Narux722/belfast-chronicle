@@ -1,6 +1,9 @@
 package game
 
 import (
+	"context"
+	"slices"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -71,3 +74,81 @@ func huntingRangeCells(ship db.Ship, level int, center *protobuf.CHAPTERCELLPOS_
 	return cells
 }
 
+// subInHuntingRange tells whether (row, column) is in the submarine fleet's
+// range (ChapterFleet:inHuntingRange without the cats).
+func subInHuntingRange(ctx context.Context, queries *db.Queries, commanderID uint32, sub *protobuf.GROUPINCHAPTER_P13, row, column uint32) (bool, error) {
+	cells, err := subHuntingCells(ctx, queries, commanderID, sub)
+	if err != nil {
+		return false, err
+	}
+	return slices.Contains(cells, [2]int{int(row), int(column)}), nil
+}
+
+// subHuntingCells is the submarine fleet's range in getHuntingRange's order
+// (ChapterFleet:getHuntingRange without the cats), none without ships.
+func subHuntingCells(ctx context.Context, queries *db.Queries, commanderID uint32, sub *protobuf.GROUPINCHAPTER_P13) ([][2]int, error) {
+	if len(sub.GetShipList()) == 0 {
+		return nil, nil
+	}
+	first := sub.GetShipList()[0].GetId()
+	var ids []uint32
+	for _, ship := range sub.GetShipList() {
+		ids = append(ids, ship.GetId())
+	}
+	ships, err := shipsByID(ctx, queries, commanderID, ids)
+	if err != nil {
+		return nil, err
+	}
+	ship, ok := ships[first]
+	if !ok {
+		return nil, nil
+	}
+	skills, err := queries.ListShipSkillsByID(ctx, db.ListShipSkillsByIDParams{CommanderID: commanderID, Ids: []uint32{first}})
+	if err != nil {
+		return nil, err
+	}
+	rows, err := queries.ListShipEquipments(ctx, ship.ID)
+	if err != nil {
+		return nil, err
+	}
+	slots := make([]uint32, shipEquipSlots)
+	for _, row := range rows {
+		if row.Pos >= 1 && row.Pos <= shipEquipSlots {
+			slots[row.Pos-1] = row.EquipID
+		}
+	}
+	team := shipTeams[shipTemplateOf(ship.TemplateID).Type]
+	teamShips := 0
+	for _, other := range ships {
+		if shipTeams[shipTemplateOf(other.TemplateID).Type] == team {
+			teamShips++
+		}
+	}
+	level := shipHuntingLv(ship, skills, slots, teamShips)
+	cats, err := readFleetCats(ctx, queries, commanderID, sub, true) // motor: the cats' hunt_lv (fleetcatskills.go)
+	if err != nil {
+		return nil, err
+	}
+	level += int((*chapterSession)(nil).catSum(cats, catSkillHuntLv)) // motor: (fleetcatskills.go)
+	return huntingRangeCells(ship, level, sub.GetStartPos()), nil
+}
+
+// useUnrestrictedSupport takes the submarine fleet's Unrestricted Support
+// when it aided (aiding: its ships in the battle's statistics) a battle of
+// the fleet at pos out of its range.
+func (game *Game) useUnrestrictedSupport(ctx context.Context, commanderID uint32, session *chapterSession, pos *protobuf.CHAPTERCELLPOS_P13, aiding map[uint32]db.Ship) error {
+	sub := session.submarineGroup()
+	if sub == nil || len(aiding) == 0 || len(sub.GetCommanderList()) > 0 {
+		return nil
+	}
+	inRange, err := subInHuntingRange(ctx, game.DB.Queries, commanderID, sub, pos.GetRow(), pos.GetColumn())
+	if err != nil || inRange {
+		return err
+	}
+	ships, err := groupShips(ctx, game.DB.Queries, commanderID, sub)
+	if err != nil {
+		return err
+	}
+	consumeStrategy(sub, ownStrategies(sub, ships), strategyCallSubOutOfRange)
+	return nil
+}
