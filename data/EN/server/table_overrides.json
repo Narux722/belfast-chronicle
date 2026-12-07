@@ -1,0 +1,2941 @@
+{
+  "_comment": "Cambios locales a las tablas del juego (los aplica internal/gamedata/overrides.go al leerlas). No tocan los archivos oficiales de data/EN, asi que git pull no los pisa. Cada regla elige filas por ids y/o where (campo -> valores aceptados) y reemplaza los campos de set. Solo cambian lo que lee el servidor: el cliente tiene su propia copia de las tablas.",
+  "shop_template": [
+    {
+      "comment": "Filas nuevas de la version 9.3.397 del cliente que los datos de Belfast (9.3.395) no tienen: los packs con gemas del evento actual (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Limited Build Supplies II). Convertidas del Lua del cliente (AzurLaneLuaScripts EN sharecfgdata/shop_template.lua). Se dejan afuera las skins nuevas (702131, 705101, 705111, 202352) y el item 30390, que no existen en los datos de Belfast.",
+      "add": {
+        "60892": {
+          "group_type": 0,
+          "package_sort_id": 0,
+          "type": 2,
+          "second_text": "",
+          "type_order": 0,
+          "first_icon": "",
+          "desc": "880钻石购买限时建造补给(261126SP连战版本)",
+          "group_limit": 0,
+          "package_tag": "",
+          "resource_num": 880,
+          "group_buy_count": 0,
+          "tag": 2,
+          "limit_args2": "",
+          "collaboration_skin_time": "",
+          "order": 0,
+          "akashi_pick": 0,
+          "group": 0,
+          "num": 1,
+          "first_text": "",
+          "package_tag_open": 0,
+          "time_second": 0,
+          "discount": 0,
+          "resource_type": 14,
+          "id": 60892,
+          "genre": "gift_package",
+          "discount_time": [],
+          "limit_args": [
+            [
+              "time",
+              1
+            ]
+          ],
+          "effect_args": [
+            40138
+          ],
+          "time": [
+            [
+              [
+                2026,
+                11,
+                24
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2026,
+                12,
+                9
+              ],
+              [
+                23,
+                59,
+                59
+              ]
+            ]
+          ],
+          "time_new": []
+        },
+        "60893": {
+          "group_type": 0,
+          "package_sort_id": 0,
+          "type": 2,
+          "second_text": "",
+          "type_order": 0,
+          "first_icon": "",
+          "desc": "120钻石购买限时攻略补给(261126SP连战版本)",
+          "group_limit": 0,
+          "package_tag": "",
+          "resource_num": 120,
+          "group_buy_count": 0,
+          "tag": 2,
+          "limit_args2": "",
+          "collaboration_skin_time": "",
+          "order": 0,
+          "akashi_pick": 0,
+          "group": 0,
+          "num": 1,
+          "first_text": "",
+          "package_tag_open": 0,
+          "time_second": 0,
+          "discount": 0,
+          "resource_type": 14,
+          "id": 60893,
+          "genre": "gift_package",
+          "discount_time": [],
+          "limit_args": [
+            [
+              "time",
+              5
+            ]
+          ],
+          "effect_args": [
+            40117
+          ],
+          "time": [
+            [
+              [
+                2026,
+                11,
+                24
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2026,
+                12,
+                9
+              ],
+              [
+                23,
+                59,
+                59
+              ]
+            ]
+          ],
+          "time_new": []
+        },
+        "60894": {
+          "group_type": 0,
+          "package_sort_id": 0,
+          "type": 2,
+          "second_text": "",
+          "type_order": 0,
+          "first_icon": "",
+          "desc": "500钻石购买家具币礼包(261126SP连战版本)",
+          "group_limit": 0,
+          "package_tag": "",
+          "resource_num": 500,
+          "group_buy_count": 0,
+          "tag": 2,
+          "limit_args2": "",
+          "collaboration_skin_time": "",
+          "order": 0,
+          "akashi_pick": 0,
+          "group": 0,
+          "num": 1,
+          "first_text": "",
+          "package_tag_open": 0,
+          "time_second": 0,
+          "discount": 0,
+          "resource_type": 14,
+          "id": 60894,
+          "genre": "gift_package",
+          "discount_time": [],
+          "limit_args": [
+            [
+              "time",
+              2
+            ]
+          ],
+          "effect_args": [
+            40106
+          ],
+          "time": [
+            [
+              [
+                2026,
+                11,
+                24
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2026,
+                12,
+                9
+              ],
+              [
+                23,
+                59,
+                59
+              ]
+            ]
+          ],
+          "time_new": []
+        },
+        "60895": {
+          "group_type": 0,
+          "package_sort_id": 0,
+          "type": 2,
+          "second_text": "",
+          "type_order": 0,
+          "first_icon": "",
+          "desc": "300钻石购买心智单元礼包(261126SP连战版本)",
+          "group_limit": 0,
+          "package_tag": "",
+          "resource_num": 300,
+          "group_buy_count": 0,
+          "tag": 2,
+          "limit_args2": "",
+          "collaboration_skin_time": "",
+          "order": 0,
+          "akashi_pick": 0,
+          "group": 0,
+          "num": 1,
+          "first_text": "",
+          "package_tag_open": 0,
+          "time_second": 0,
+          "discount": 0,
+          "resource_type": 14,
+          "id": 60895,
+          "genre": "gift_package",
+          "discount_time": [],
+          "limit_args": [
+            [
+              "time",
+              2
+            ]
+          ],
+          "effect_args": [
+            40119
+          ],
+          "time": [
+            [
+              [
+                2026,
+                11,
+                24
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2026,
+                12,
+                9
+              ],
+              [
+                23,
+                59,
+                59
+              ]
+            ]
+          ],
+          "time_new": []
+        },
+        "61037": {
+          "group_type": 0,
+          "package_sort_id": 0,
+          "type": 2,
+          "second_text": "",
+          "type_order": 0,
+          "first_icon": "",
+          "desc": "1380钻石购买限时建造礼包高级（20261124新服活动）",
+          "group_limit": 0,
+          "package_tag": "",
+          "resource_num": 1380,
+          "group_buy_count": 0,
+          "tag": 2,
+          "limit_args2": "",
+          "collaboration_skin_time": "",
+          "order": 0,
+          "akashi_pick": 0,
+          "group": 0,
+          "num": 1,
+          "first_text": "",
+          "package_tag_open": 0,
+          "time_second": 0,
+          "discount": 0,
+          "resource_type": 14,
+          "id": 61037,
+          "genre": "gift_package",
+          "discount_time": [],
+          "limit_args": [
+            [
+              "time",
+              2
+            ]
+          ],
+          "effect_args": [
+            40128
+          ],
+          "time": [
+            [
+              [
+                2026,
+                11,
+                24
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2027,
+                4,
+                14
+              ],
+              [
+                23,
+                59,
+                59
+              ]
+            ]
+          ],
+          "time_new": []
+        }
+      }
+    },
+    {
+      "comment": "Tienda: desbloquear por fecha los packs con gemas, las skins con gemas y los regalos de Private Quarters (incluye las filas discontinuadas 'stop'). Quedan afuera las skins temporales (skin_shop_timelimit, se pagan con fichas de cada evento), el pase de batalla (cruise_*), Operation Siren (world*), los packs de evento (gift_package_act) y la tienda de comandante nuevo (new_server_shop). (2026-11-30: gift_package sacado de esta regla; los packs con gemas los arma la tienda por rotación, shop_scheme.json)",
+      "where": {
+        "genre": [
+          "skin_shop",
+          "dorm3d_gift"
+        ]
+      },
+      "set": {
+        "time": "always"
+      }
+    },
+    {
+      "comment": "pack base: packs diarios (Build Supplies, Decor Tokens, Cognitive Chips, EXP Data) y de nivel 90-120; herramientas\\packs_base.py",
+      "add": {
+        "990001": {
+          "package_tag_open": 0,
+          "resource_num": 880,
+          "id": 990001,
+          "group_type": 1,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990001
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": {},
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 0,
+          "group_buy_count": 1,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 1,
+          "desc": "Daily Build Supplies",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "",
+          "type": 2,
+          "group": 9001,
+          "package_sort_id": 0,
+          "collaboration_skin_time": ""
+        },
+        "990002": {
+          "package_tag_open": 0,
+          "resource_num": 500,
+          "id": 990002,
+          "group_type": 1,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990002
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": {},
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 0,
+          "group_buy_count": 1,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 1,
+          "desc": "Daily Decor Tokens Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "",
+          "type": 2,
+          "group": 9002,
+          "package_sort_id": 0,
+          "collaboration_skin_time": ""
+        },
+        "990003": {
+          "package_tag_open": 0,
+          "resource_num": 300,
+          "id": 990003,
+          "group_type": 1,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990003
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": {},
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 0,
+          "group_buy_count": 1,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 1,
+          "desc": "Daily Cognitive Chip Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "",
+          "type": 2,
+          "group": 9003,
+          "package_sort_id": 0,
+          "collaboration_skin_time": ""
+        },
+        "990004": {
+          "package_tag_open": 0,
+          "resource_num": 300,
+          "id": 990004,
+          "group_type": 1,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990004
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": {},
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 0,
+          "group_buy_count": 1,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 1,
+          "desc": "Daily EXP Data Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "",
+          "type": 2,
+          "group": 9004,
+          "package_sort_id": 0,
+          "collaboration_skin_time": ""
+        },
+        "990011": {
+          "package_tag_open": 0,
+          "resource_num": 2780,
+          "id": 990011,
+          "group_type": 0,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990011
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": [
+            [
+              "level",
+              90
+            ],
+            [
+              "time",
+              1
+            ]
+          ],
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 1,
+          "group_buy_count": 0,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 0,
+          "desc": "Lv. 90 Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "Abundant Resources",
+          "type": 2,
+          "group": 0,
+          "package_sort_id": 2,
+          "collaboration_skin_time": ""
+        },
+        "990012": {
+          "package_tag_open": 0,
+          "resource_num": 3180,
+          "id": 990012,
+          "group_type": 0,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990012
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": [
+            [
+              "level",
+              100
+            ],
+            [
+              "time",
+              1
+            ]
+          ],
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 1,
+          "group_buy_count": 0,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 0,
+          "desc": "Lv. 100 Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "Abundant Resources",
+          "type": 2,
+          "group": 0,
+          "package_sort_id": 2,
+          "collaboration_skin_time": ""
+        },
+        "990013": {
+          "package_tag_open": 0,
+          "resource_num": 3580,
+          "id": 990013,
+          "group_type": 0,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990013
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": [
+            [
+              "level",
+              110
+            ],
+            [
+              "time",
+              1
+            ]
+          ],
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 1,
+          "group_buy_count": 0,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 0,
+          "desc": "Lv. 110 Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "Abundant Resources",
+          "type": 2,
+          "group": 0,
+          "package_sort_id": 2,
+          "collaboration_skin_time": ""
+        },
+        "990014": {
+          "package_tag_open": 0,
+          "resource_num": 3980,
+          "id": 990014,
+          "group_type": 0,
+          "discount": 0,
+          "time_new": {},
+          "discount_time": {},
+          "genre": "gift_package",
+          "num": 1,
+          "package_tag": "",
+          "effect_args": [
+            990014
+          ],
+          "time": "always",
+          "akashi_pick": 0,
+          "limit_args": [
+            [
+              "level",
+              120
+            ],
+            [
+              "time",
+              1
+            ]
+          ],
+          "order": 0,
+          "type_order": 0,
+          "limit_args2": "",
+          "tag": 1,
+          "group_buy_count": 0,
+          "resource_type": 14,
+          "time_second": 0,
+          "group_limit": 0,
+          "desc": "Lv. 120 Pack",
+          "first_icon": "",
+          "first_text": "",
+          "second_text": "Abundant Resources",
+          "type": 2,
+          "group": 0,
+          "package_sort_id": 2,
+          "collaboration_skin_time": ""
+        }
+      }
+    },
+    {
+      "comment": "pack base: el Free Supplies Pack pasa de semanal a diario (grupo 7, group_type 1)",
+      "ids": [
+        60000
+      ],
+      "set": {
+        "group_type": 1
+      }
+    }
+  ],
+  "furniture_shop_template": [
+    {
+      "comment": "Tienda de muebles del dormitorio: todo a la venta sin fecha (las filas not_for_sale siguen sin venderse). Los muebles de colaboración (412 filas, p. ej. 765 Production) se venden solo si su collaboration_furniture_time es igual a time (Furniture:inTime del cliente, dorm.go): con time \"always\" quedaba distinto y daba \"Unable to purchase this decoration at this time\", así que se vacía (2026-12-04).",
+      "set": {
+        "time": "always",
+        "collaboration_furniture_time": ""
+      }
+    }
+  ],
+  "activity_template": [
+    {
+      "comment": "Eventos retirados a pedido (2026-11-29): 4 recompensas por nivel (todas cobradas), 9 premio de la primera recarga (no se puede completar: las compras reales se rechazan; sus premios, gameset first_pay_drop, se mandaron por correo) y 30209 STAGE REWARD (premios por capitulo, activity_event_chapter_award 30209, mandados por correo) y 51688 Blueprint Catchup de Bayard (no funcionaba y el personaje ya estaba desbloqueado). Con time 'stop' el servidor no las abre ni las manda al juego. Para volver a mostrarlas, borrar esta regla y reiniciar.",
+      "ids": [
+        4,
+        9,
+        30209,
+        51688
+      ],
+      "set": {
+        "time": "stop"
+      }
+    },
+    {
+      "comment": "Evento actual retirado a pedido (2026-11-29): Veritas Academy (51401 banner, 51402 boss rush y entrada de Campana, 51403, 51404 PT, 51405, 51407, 51408 item de la Tienda general, 51409 misiones y stickers, 51410, 51412, 51413 rompecabezas, 51689, 7000 LevelDropUp), Black Friday 2026 (7306, 50661 a 50670: revista Port Fashion, Returnee, descuentos y cupones; 51690), restos de It's Showtime (51302), login new server y su buff (8140, 8141) y los pases de crucero 7031 y 7032. Con time 'stop' el servidor no las abre ni las manda al juego. El progreso queda guardado en la base. PARA VOLVER ATRAS: poner \"disabled\": true en esta regla (o sacar ids de la lista) y reiniciar.",
+      "disabled": false,
+      "ids": [
+        51401,
+        51402,
+        51403,
+        51404,
+        51405,
+        51407,
+        51408,
+        51409,
+        51410,
+        51412,
+        51413,
+        51689,
+        7000,
+        7306,
+        50661,
+        50662,
+        50663,
+        50664,
+        50665,
+        50666,
+        50667,
+        50668,
+        50669,
+        50670,
+        51690,
+        51302,
+        8140,
+        8141,
+        7031,
+        7032
+      ],
+      "set": {
+        "time": "stop"
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 4918 (pool 4), AzurLaneData EN 1ace71cf del 2023-06-29 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        4918
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Attilio Regolo</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Gorizia</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Andrea Doria</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 4954 (pool 4), AzurLaneData EN afdc7713 del 2023-08-17 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        4954
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Clemenceau</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Guichen</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Painlevé</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Lyon</color>: 2.5% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Suffren</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5005 (pool 10), AzurLaneData EN 9637f875 del 2023-09-14 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5005
+      ],
+      "set": {
+        "config_client": {
+          "build_painting": "yunxian_building",
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Unzen</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Owari</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Hatsuzuki</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Natori</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5059 (pool 4), AzurLaneData EN e3d182a2 del 2023-10-26 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5059
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>São Martinho</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Golden Hind</color>: 2.0% <color=#92FC63>(up!)</color> ",
+            " ",
+            "<color=#ffde38>Mary Celeste</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Whydah</color>: 2.5% <color=#92FC63>(up!)</color> "
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5067 (pool 10), AzurLaneData EN 5a384cb2 del 2023-11-09 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5067
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Shimakaze</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Katsuragi</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Chikuma</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Yura</color>: 2.5% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#d797ff>Umikaze</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5148 (pool 10), AzurLaneData EN 3d8d259d del 2023-12-21 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5148
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Guam</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Constellation</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Flasher</color>: 0.5%",
+            " ",
+            "<color=#d797ff>San Jacinto</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5165 (pool 10), AzurLaneData EN 992d3725 del 2024-01-11 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5165
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Ulrich von Hutten</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Prinz Adalbert</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Magdeburg</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Elbe</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5223 (pool 10), AzurLaneData EN 66d861e9 del 2024-02-29 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5223
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Sovetsky Soyuz</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Ognevoy</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Pamiat' Merkuria META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Poltava</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5285 (pool 10), AzurLaneData EN 04afa7ca del 2024-04-11 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5285
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Kronshtadt</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Volga</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Kiev</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Arkhangelsk</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5352 (pool 10), AzurLaneData EN e936ecc6 del 2024-06-01 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5352
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)",
+            "",
+            "<color=#ffde38>Béarn META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5372 (pool 4), AzurLaneData EN 29ae23ff del 2024-06-20 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5372
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Emden</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Lützow</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Seydlitz</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Elbing</color>: 2.5%<color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Yorck</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5401 (pool 4), AzurLaneData EN d059c023 del 2024-06-27 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5401
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Alvitr</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Z47</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>U-31</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5425 (pool 10), AzurLaneData EN fe3fa472 del 2024-07-18 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5425
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 28.8%",
+            " ",
+            "<color=#ff5e39>Vanguard</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Indomitable</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Jervis</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Revenge</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5507 (pool 4), AzurLaneData EN 940ffcef del 2024-07-25 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5507
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Strasbourg</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>L'Audacieux</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Dupleix</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5530 (pool 4), AzurLaneData EN fb6a998c del 2024-08-15 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5530
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Normal: 30%",
+            "<color=#ffde38>Pittsburgh</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Indiana</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Fargo</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Bell</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5573 (pool 10), AzurLaneData EN da58cb2e del 2024-09-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5573
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Amagi(CV)</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Watarase</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Hiei META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Suzunami</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5596 (pool 4), AzurLaneData EN 2112548d del 2024-10-17 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5596
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Roma</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Leonardo da Vinci</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Giuseppe Garibaldi</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Alfredo Oriani</color>: 2.5% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Bolzano</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5633 (pool 10), AzurLaneData EN 05e2db02 del 2024-11-14 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5633
+      ],
+      "set": {
+        "config_client": {
+          "build_painting": "wuzang_building",
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Musashi</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Sakawa</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Wakatsuki</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Haguro</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5692 (pool 4), AzurLaneData EN c5f4f1b3 del 2024-11-21 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5692
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Lala Satalin Deviluke</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Nana Astar Deviluke</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Golden Darkness</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Momo Belia Deviluke</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Haruna Sairenji</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5724 (pool 10), AzurLaneData EN a59d5741 del 2024-12-19 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5724
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Fritz Rumey</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Duisburg</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Admiral Hipper META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Z11</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5758 (pool 10), AzurLaneData EN 98f6b6c0 del 2025-01-09 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5758
+      ],
+      "set": {
+        "config_client": {
+          "build_painting": "yuekechengII_building",
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Yorktown II</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Northampton II</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Hornet II</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Hammann II</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5846 (pool 10), AzurLaneData EN ac0c512a del 2025-02-27 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5846
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>：1.2%",
+            "<color=#ffde38>Super Rare</color>：7%",
+            "<color=#d797ff>Elite</color>：12%",
+            "<color=#3dc6ff>Rare</color>：51%",
+            "Norma：28.8%",
+            " ",
+            "<color=#ff5e39>Raffaello</color>：1.2%(<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Maggiore Baracca</color>：2.0%(<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Andrea Doria META</color>：0.5%",
+            " ",
+            "<color=#d797ff>Bartolomeo Colleoni</color>：2.5%(<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5853 (pool 10), AzurLaneData EN 2201c9fb del 2025-03-20 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5853
+      ],
+      "set": {
+        "config_client": {
+          "build_painting": "yuanchou_building",
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Implacable</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Scylla</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Royal Oak</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Argus</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5905 (pool 5), AzurLaneData EN 25e9e6b0 del 2025-04-24 (pool 5); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5905
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_5_act",
+          "id": 5,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>De Zeven Provinciën</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Kazan</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Evertsen</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5965 (pool 10), AzurLaneData EN 02d0d6c7 del 2025-05-20 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5965
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Lion</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Cleopatra</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Glorious META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Gallant</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 5996 (pool 10), AzurLaneData EN ab1bd268 del 2025-06-19 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        5996
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Bismarck Zwei</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Regensburg</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Otto von Alvensleben</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>U-556 META</color>: 0.5%"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 6041 (pool 4), AzurLaneData EN 73aa816e del 2026-04-23 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        6041
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Elise</color>: 2.0%<color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Shandy</color>: 2.0%<color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Yukino</color>: 2.0%<color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Tsukushi</color>: 0.5%"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50012 (pool 4), AzurLaneData EN 4e1c5033 del 2025-06-26 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50012
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Admiral Zenker</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>U-552</color>: 2.0% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50062 (pool 4), AzurLaneData EN 7057ba4b del 2025-07-24 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50062
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Yumia Liessfeldt</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Nina Friede</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Lenja</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Isla von Duerer</color>: 0.5%"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50093 (pool 4), AzurLaneData EN 11f27d31 del 2025-08-14 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50093
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Masséna</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Bois Belleau</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Le Hardi</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Duquesne</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50127 (pool 10), AzurLaneData EN 71d0b2b3 del 2025-09-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50127
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Hakuhou</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Oumi</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Asama</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Minase</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50175 (pool 4), AzurLaneData EN d1467eab del 2025-10-16 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50175
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Clemenceau</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Guichen</color>: 2.0%<color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Painlevé</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Lyon</color>: 2.5% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Suffren</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50226 (pool 10), AzurLaneData EN 77f2b88f del 2025-11-13 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50226
+      ],
+      "set": {
+        "config_client": {
+          "build_painting": "yunxian_building",
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Unzen</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Owari</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Hatsuzuki</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Natori</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50250 (pool 4), AzurLaneData EN dbca0a72 del 2025-11-20 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50250
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Tohka Yatogami</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Origami Tobiichi</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Kotori Itsuka</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#ffde38>Kaguya Yamai・Yuzuru Yamai</color>: 0.5%"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50294 (pool 10), AzurLaneData EN 894ee4f5 del 2025-12-18 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50294
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Lexington II</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Cowpens</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Cleveland META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Pasadena</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50335 (pool 10), AzurLaneData EN 71ebb3ea del 2026-01-15 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50335
+      ],
+      "set": {
+        "config_client": {
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Guam</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Constellation</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Flasher</color>: 0.5%",
+            " ",
+            "<color=#d797ff>San Jacinto</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50350 (pool 4), AzurLaneData EN c6dc49c7 del 2026-01-22 (pool 4); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50350
+      ],
+      "set": {
+        "config_client": {
+          "id": 4,
+          "rate_tip": [
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 30%",
+            "<color=#ffde38>Francesco Caracciolo</color>: 2.0% <color=#92FC63>(up!)</color>",
+            " ",
+            "<color=#d797ff>Alberto di Giussano</color>: 2.5% <color=#92FC63>(up!)</color>"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50433 (pool 10), AzurLaneData EN 0ec5a016 del 2026-02-26 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50433
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Moskva</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Ozornoy</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Gangut META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Krasny Kavkaz</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "rate_tip histórico: banner 50467 (pool 10), AzurLaneData EN 9a0d1557 del 2026-03-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "ids": [
+        50467
+      ],
+      "set": {
+        "config_client": {
+          "bg": "loadingbg/bg_build_4_act",
+          "id": 10,
+          "rate_tip": [
+            "<color=#ff5e39>Ultra Rare</color>: 1.2%",
+            "<color=#ffde38>Super Rare</color>: 7%",
+            "<color=#d797ff>Elite</color>: 12%",
+            "<color=#3dc6ff>Rare</color>: 51%",
+            "Common: 28.8%",
+            " ",
+            "<color=#ff5e39>Sovetsky Soyuz</color>: 1.2% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Ognevoy</color>: 2.0% (<color=#92fc63>up!</color>)",
+            " ",
+            "<color=#ffde38>Pamiat' Merkuria META</color>: 0.5%",
+            " ",
+            "<color=#d797ff>Poltava</color>: 2.5% (<color=#92fc63>up!</color>)"
+          ]
+        }
+      }
+    },
+    {
+      "comment": "Frostfall (boss rush 5888, BossRushKurskScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushKurskMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada (hallado en el recorrido de r02, plan F7X). PT_ACT apunta a la pagina de PT del mismo evento (5890, cuyo linkActID es 5888). El resto del config_client es el del cliente.",
+      "ids": [
+        5888
+      ],
+      "set": {
+        "config_client": {
+          "tasks": [
+            21683
+          ],
+          "entrance_bg": "activitybanner/temp10",
+          "endStory": "JIDIFENGBAO19",
+          "openStory": "JIDIFENGBAO2",
+          "openActivityStory": "JIDIFENGBAO1",
+          "storys": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scene": "BossRushKurskScene",
+          "PT_ACT": 5890
+        }
+      }
+    },
+    {
+      "comment": "Welcome to Little Academy (boss rush 5402, BossRushAlvitScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushAlvitMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada (plan F7X, auditor de cierre). PT_ACT apunta a la pagina de PT del mismo evento (5404, cuyo linkActID es 5402). El resto del config_client es el del cliente.",
+      "ids": [
+        5402
+      ],
+      "set": {
+        "config_client": {
+          "tasks": [
+            20308
+          ],
+          "entrance_bg": "activitybanner/temp10",
+          "endStory": "HUANYINLAIDAOTONGXINXUEYUAN10",
+          "openStory": "HUANYINLAIDAOTONGXINXUEYUAN1",
+          "storys": [
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ],
+          "mediator": "BossRushAlvitMediator",
+          "scene": "BossRushAlvitScene",
+          "PT_ACT": 5404
+        }
+      }
+    },
+    {
+      "comment": "From Zero to Hero (5264, OTHER_WORLD_TERMINAL_LOTTERY_ID, tipo 22 LOTTERY): su fila no trae config_client.resId. LevelScene:IsActShopActive (levelscene.lua:3898) y LevelMediator2 GO_ACT_SHOP (levelmediator2.lua:390) comparan el resId de la loteria abierta (getActivityByType 22) con el PTID del dueno del mapa; en un mapa sin PTID (Heart-Linking Harmony 5301, misma rotacion r05) da nil == nil: el boton 'Supplies' aparece sin icono (cuadrado blanco, updateActivityRes no tiene actividad de PT) y abre LotteryLayer con resId nil (id2res(nil): error de Lua). En el oficial no pasaba: From Zero to Hero termino antes de Heart-Linking Harmony (PENDIENTES-JUEGO #28). resId 625 es la moneda de esa loteria (activity_random_award_template 17-19 resource_type); no coincide con ningun PTID de mapa y nadie mas lee resId de 5264 (OtherWorld toma el recurso de activity_random_award_template). El resto del config_client es el del cliente.",
+      "ids": [
+        5264
+      ],
+      "set": {
+        "config_client": {
+          "red_tip_time": [
+            2024,
+            4,
+            11,
+            12,
+            0,
+            0
+          ],
+          "scene": "OTHERWORLD_BACKHILL",
+          "resId": 625
+        }
+      }
+    },
+    {
+      "comment": "auditoria A (2026-12-04): One-Punch! Bulin! (4733, r02, corrida de 2023 restaurada de deleted_events): config_client.lastChapter dice 136004, que no existe; AprilFoolDiscoveryRePage:GetLinkStage la pasa a ON_SIMULATION_COMBAT como la etapa secreta y el boton del Bulin no la abria. Es 1360004 ('One Punch Bulin', expedition_data_template; la misma que activity_event_picturepuzzle[4733].chapter, como en 5267/5879/50493). El resto del config_client es el del cliente. Llega al juego por tablas-servidor",
+      "ids": [
+        4733
+      ],
+      "set": {
+        "config_client": {
+          "1": [],
+          "2": "YURENJIE1",
+          "comStory": "YURENJIE2",
+          "lastChapter": 1360004,
+          "subView": "AprilFoolSuperBurinSubView"
+        }
+      }
+    },
+    {"comment": "rate_tip de la wiki: banner 51037 (pool 10, la UR de Light of the Martyrium, r06; PENDIENTES-JUEGO #79): sin rate_tip propio ni versión en el historial EN de AzurLaneData; las naves y tasas de la wiki EN (Light of the Martyrium, Ships and Construction: Alsace 1.2%, Brennus 2.0%, Béarn META 0.5%, Fleuret 2.5%) con el formato de los otros banners UR del pool 10", "ids": [51037], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Béarn META</color>: 0.5%", " ", "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 30452 (pool 4, Ink-Stained Steel Sakura, h02; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Nagato 2.0%, Kawakaze 2.0%, Yoizuki 2.5%, Harutsuki 2.5%, Fumizuki 5.0%, Asashio 5.0%)", "ids": [30452], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Nagato</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Kawakaze</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Yoizuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Harutsuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Fumizuki</color>: 5.0% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Asashio</color>: 5.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 50614 (pool 10, Alliance Before the Hagiobull, r12; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Götz von Berlichingen 1.2%, Prinz Moritz 2.0%, Elbe META 0.5%, Z15 2.5%)", "ids": [50614], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Götz von Berlichingen</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Prinz Moritz</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Elbe META</color>: 0.5%", " ", "<color=#d797ff>Z15</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51070 (pool 4, Authentic Horror Story: Escape from White Night Manor!, r12; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Superb 2.0%, Surrey 2.0%)", "ids": [51070], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Superb</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Surrey</color>: 2.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51103 (pool 4, Depths of the Astrarium, r13; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Bennington 2.0%, Vicksburg 2.0%, Collett 0.5%, Harrison 2.5%)", "ids": [51103], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Bennington</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Vicksburg</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Collett</color>: 0.5%", " ", "<color=#d797ff>Harrison</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51147 (pool 10, Tales of the Paranormal, r13; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Azuchi 1.2%, I-14 2.0%, Victorious META 0.5%, Hasty 2.5%)", "ids": [51147], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Azuchi</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>I-14</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Victorious META</color>: 0.5%", " ", "<color=#d797ff>Hasty</color>: 2.5% (<color=#92fc63>up!</color>)"]}}}
+  ],
+  "gameset": [
+    {
+      "comment": "Topes de oro y petroleo del juego (2026-11-30, docs/DESAJUSTES-CLIENTE-SERVIDOR.md): 600000 / 25000 en el oficial. El juego los chequea solo antes de cobrar correo, comisiones, compras y premios (Player:GoldMax/OilMax) y el servidor los usa igual (correo, compensaciones, recursos infinitos). Con recursos infinitos en 500000 / 18000 cualquier premio grande de oro o la Trade License (6000 de petroleo) pasaba el tope. Llegan al juego por el mod tablas-servidor (generar_tablas.py).",
+      "keys": [
+        "max_gold"
+      ],
+      "set": {
+        "key_value": 9999999
+      }
+    },
+    {
+      "comment": "Tope de petroleo (ver la regla anterior).",
+      "keys": [
+        "max_oil"
+      ],
+      "set": {
+        "key_value": 999999
+      }
+    }
+  ],
+  "item_data_statistics": [
+    {
+      "comment": "T1 y T2 EXP Data Pack sin el tope oficial (3000 y 500): el comandante tiene ~100000 de cada uno (dar-todo), asi que el juego los veia pasados del tope y bloqueaba los premios que los dan (Task:isOverMax, auto-busqueda, Daily Raids) y podia mostrar cantidades negativas (Drop, max_num - cantidad). El servidor recortaba las de la busqueda automatica a 0. Llega al juego por el mod tablas-servidor.",
+      "ids": [
+        16501,
+        16502
+      ],
+      "set": {
+        "max_num": 9999999
+      }
+    },
+    {
+      "comment": "auditoría estática B (A2, F7X): los tickets de canje que venden las tiendas de evento 50807 (h03, fila 3911: 70219 Venus Exchange Ticket) y 4930 (h04, fila 2142: 70145 SSSS Exchange Ticket) no están en el cliente 9.3.397 (los podó al vencer) y la tienda daba un error de Lua al dibujarlos (Drop sin config). Filas del historial EN de AzurLaneData (70219: 2026-05-08; 70145: 2023-07-20, con el esquema de 70219), sin la frase de vencimiento (time_limit 0). El juego las ve por tablas-servidor",
+      "add": {
+        "70219": {
+          "combination_display": [],
+          "compose_number": 0,
+          "display": "You may select one character from the following list: Marie Rose, Honoka, Kasumi, Misaki, Nagisa, or Monica.",
+          "display_effect": "",
+          "display_icon": [
+            [
+              4,
+              10600011,
+              1
+            ],
+            [
+              4,
+              10600021,
+              1
+            ],
+            [
+              4,
+              10600031,
+              1
+            ],
+            [
+              4,
+              10600041,
+              1
+            ],
+            [
+              4,
+              10600051,
+              1
+            ],
+            [
+              4,
+              10600071,
+              1
+            ]
+          ],
+          "icon": "Props/70144",
+          "id": 70219,
+          "index": [],
+          "is_world": 0,
+          "limit": [],
+          "link_id": 0,
+          "max_num": 0,
+          "name": "Venus Exchange Ticket",
+          "open_directly": 0,
+          "order": 0,
+          "other_item_cost": "[]",
+          "other_resource_cost": "[]",
+          "price": [],
+          "rarity": 4,
+          "replace_item": 0,
+          "shiptrans_id": [],
+          "target_id": 0,
+          "time_limit": 0,
+          "type": 13,
+          "usage": "usage_drop_appointed",
+          "usage_arg": [
+            [
+              4,
+              10600011,
+              1
+            ],
+            [
+              4,
+              10600021,
+              1
+            ],
+            [
+              4,
+              10600031,
+              1
+            ],
+            [
+              4,
+              10600041,
+              1
+            ],
+            [
+              4,
+              10600051,
+              1
+            ],
+            [
+              4,
+              10600071,
+              1
+            ]
+          ],
+          "virtual_type": 0
+        },
+        "70145": {
+          "combination_display": [],
+          "compose_number": 0,
+          "display": "Can be used to exchange for one of the following characters: Rikka Takarada, Akane Shinjo, Yume Minami, Chise Asukagawa, Hass, Namiko.",
+          "display_effect": "",
+          "display_icon": [
+            [
+              4,
+              10800011,
+              1
+            ],
+            [
+              4,
+              10800021,
+              1
+            ],
+            [
+              4,
+              10800051,
+              1
+            ],
+            [
+              4,
+              10800061,
+              1
+            ],
+            [
+              4,
+              10800031,
+              1
+            ],
+            [
+              4,
+              10800041,
+              1
+            ]
+          ],
+          "icon": "Props/70145",
+          "id": 70145,
+          "index": [],
+          "is_world": 0,
+          "limit": [],
+          "link_id": 0,
+          "max_num": 0,
+          "name": "SSSS Exchange Ticket",
+          "open_directly": 0,
+          "order": 0,
+          "other_item_cost": "[]",
+          "other_resource_cost": "[]",
+          "price": [],
+          "rarity": 4,
+          "replace_item": 0,
+          "shiptrans_id": [],
+          "target_id": 0,
+          "time_limit": 0,
+          "type": 13,
+          "usage": "usage_drop_appointed",
+          "usage_arg": [
+            [
+              4,
+              10800011,
+              1
+            ],
+            [
+              4,
+              10800021,
+              1
+            ],
+            [
+              4,
+              10800051,
+              1
+            ],
+            [
+              4,
+              10800061,
+              1
+            ],
+            [
+              4,
+              10800031,
+              1
+            ],
+            [
+              4,
+              10800041,
+              1
+            ]
+          ],
+          "virtual_type": 0
+        }
+      }
+    },
+    {
+      "comment": "pack base: cajas de los packs base nuevos (EXP Data, niveles 90-120); herramientas\\packs_base.py",
+      "add": {
+        "990001": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": [
+            4138,
+            15000,
+            0
+          ],
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              20001,
+              20
+            ],
+            [
+              2,
+              15003,
+              10
+            ],
+            [
+              1,
+              1,
+              15000
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/boxBuild",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usgae_drop_template",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990001,
+          "index": {},
+          "type": 17,
+          "display": "Contains loads of valuable rewards.",
+          "name": "Daily Build Supplies",
+          "open_directly": 1
+        },
+        "990002": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "4106",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              1,
+              6,
+              500
+            ],
+            [
+              2,
+              50006,
+              3
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/boxFur",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990002,
+          "index": {},
+          "type": 17,
+          "display": "Contains 500 Decor Tokens and 3 Full Courses",
+          "name": "Daily Decor Tokens Pack",
+          "open_directly": 1
+        },
+        "990003": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "4016",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              15008,
+              1000
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/boxChips",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990003,
+          "index": {},
+          "type": 17,
+          "display": "Gives 1,000 Cognitive Chips when purchased.",
+          "name": "Daily Cognitive Chip Pack",
+          "open_directly": 1
+        },
+        "990004": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "990004",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              16502,
+              20
+            ],
+            [
+              2,
+              16501,
+              60
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "Props/16502",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990004,
+          "index": {},
+          "type": 17,
+          "display": "Contains: T2 EXP Data Pack x20, T1 EXP Data Pack x60",
+          "name": "Daily EXP Data Pack",
+          "open_directly": 1
+        },
+        "990011": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "990011",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              20001,
+              90
+            ],
+            [
+              2,
+              15003,
+              45
+            ],
+            [
+              2,
+              15008,
+              2500
+            ],
+            [
+              2,
+              30113,
+              270
+            ],
+            [
+              2,
+              16004,
+              4
+            ],
+            [
+              2,
+              16014,
+              4
+            ],
+            [
+              2,
+              16024,
+              4
+            ],
+            [
+              2,
+              16502,
+              50
+            ],
+            [
+              2,
+              30121,
+              4
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/newboxLv80",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990011,
+          "index": {},
+          "type": 17,
+          "display": "Contains loads of valuable rewards.",
+          "name": "Lv. 90 Pack",
+          "open_directly": 1
+        },
+        "990012": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "990012",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              20001,
+              100
+            ],
+            [
+              2,
+              15003,
+              50
+            ],
+            [
+              2,
+              15008,
+              3000
+            ],
+            [
+              2,
+              30113,
+              300
+            ],
+            [
+              2,
+              16004,
+              4
+            ],
+            [
+              2,
+              16014,
+              4
+            ],
+            [
+              2,
+              16024,
+              4
+            ],
+            [
+              2,
+              16502,
+              60
+            ],
+            [
+              2,
+              30121,
+              4
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/newboxLv80",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990012,
+          "index": {},
+          "type": 17,
+          "display": "Contains loads of valuable rewards.",
+          "name": "Lv. 100 Pack",
+          "open_directly": 1
+        },
+        "990013": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "990013",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              20001,
+              110
+            ],
+            [
+              2,
+              15003,
+              55
+            ],
+            [
+              2,
+              15008,
+              3500
+            ],
+            [
+              2,
+              30113,
+              330
+            ],
+            [
+              2,
+              16004,
+              5
+            ],
+            [
+              2,
+              16014,
+              5
+            ],
+            [
+              2,
+              16024,
+              5
+            ],
+            [
+              2,
+              16502,
+              70
+            ],
+            [
+              2,
+              30121,
+              5
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/newboxLv80",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990013,
+          "index": {},
+          "type": 17,
+          "display": "Contains loads of valuable rewards.",
+          "name": "Lv. 110 Pack",
+          "open_directly": 1
+        },
+        "990014": {
+          "target_id": 0,
+          "compose_number": 0,
+          "is_world": 0,
+          "usage_arg": "990014",
+          "other_item_cost": "[]",
+          "virtual_type": 0,
+          "shiptrans_id": {},
+          "limit": {},
+          "time_limit": 0,
+          "display_icon": [
+            [
+              2,
+              20001,
+              120
+            ],
+            [
+              2,
+              15003,
+              60
+            ],
+            [
+              2,
+              15008,
+              4000
+            ],
+            [
+              2,
+              30113,
+              360
+            ],
+            [
+              2,
+              16004,
+              5
+            ],
+            [
+              2,
+              16014,
+              5
+            ],
+            [
+              2,
+              16024,
+              5
+            ],
+            [
+              2,
+              16502,
+              80
+            ],
+            [
+              2,
+              30121,
+              5
+            ]
+          ],
+          "max_num": 0,
+          "rarity": 4,
+          "order": 0,
+          "price": {},
+          "icon": "ChargeIcon/newboxLv80",
+          "combination_display": {},
+          "link_id": 0,
+          "display_effect": "OpenBox",
+          "usage": "usage_drop",
+          "replace_item": 0,
+          "other_resource_cost": "[]",
+          "id": 990014,
+          "index": {},
+          "type": 17,
+          "display": "Contains loads of valuable rewards.",
+          "name": "Lv. 120 Pack",
+          "open_directly": 1
+        }
+      }
+    },
+    {
+      "comment": "pack base: la caja del Free Supplies Pack (60000) se llama diaria, como su límite",
+      "ids": [
+        40000
+      ],
+      "set": {
+        "name": "Daily Free Supplies Pack"
+      }
+    }
+  ],
+  "activity_shop_template": [
+    {
+      "comment": "desajustes 2026-11-30 (C3): las tiendas de los eventos de r04 venden 20 Gear Skin Boxes (venían 10) para las misiones 'Buy 20 Gear Skin Boxes in the event shop' (sub_type 52, 19997, 24921, 25300); el juego ve el mismo tope por tablas-servidor",
+      "ids": [
+        3609,
+        3832,
+        2502
+      ],
+      "set": {
+        "num_limit": 20
+      }
+    },
+    {
+      "comment": "auditoría estática B (M2, F7X): la tienda 30252 de Operation Divergent Chessboard (h01) lista las filas 50001-50020, que el cliente 9.3.397 no trae (aparecía vacía). Las 18 filas de la foto EN de AzurLaneData del 2021-08-28 (d70c29ba), con los campos nuevos del esquema vacíos; pagan con el PT 950. El juego las ve por tablas-servidor",
+      "add": {
+        "50001": {
+          "activity": 30252,
+          "commodity_id": 405021,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 4,
+          "id": 50001,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 8000,
+          "resource_type": 950
+        },
+        "50002": {
+          "activity": 30252,
+          "commodity_id": 404021,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 4,
+          "id": 50002,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 4000,
+          "resource_type": 950
+        },
+        "50004": {
+          "activity": 30252,
+          "commodity_id": 45240,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50004,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 6000,
+          "resource_type": 950
+        },
+        "50005": {
+          "activity": 30252,
+          "commodity_id": 44140,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50005,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 2000,
+          "resource_type": 950
+        },
+        "50006": {
+          "activity": 30252,
+          "commodity_id": 45140,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50006,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 2000,
+          "resource_type": 950
+        },
+        "50007": {
+          "activity": 30252,
+          "commodity_id": 47140,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50007,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 2000,
+          "resource_type": 950
+        },
+        "50008": {
+          "activity": 30252,
+          "commodity_id": 3100,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50008,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 1000,
+          "resource_type": 950
+        },
+        "50009": {
+          "activity": 30252,
+          "commodity_id": 4240,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 3,
+          "id": 50009,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 1000,
+          "resource_type": 950
+        },
+        "50010": {
+          "activity": 30252,
+          "commodity_id": 15008,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 2,
+          "id": 50010,
+          "limit_args": "",
+          "num": 100,
+          "num_limit": 10,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 300,
+          "resource_type": 950
+        },
+        "50011": {
+          "activity": 30252,
+          "commodity_id": 42000,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 2,
+          "id": 50011,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 10,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 500,
+          "resource_type": 950
+        },
+        "50012": {
+          "activity": 30252,
+          "commodity_id": 8103,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 5,
+          "id": 50012,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 2000,
+          "resource_type": 950
+        },
+        "50013": {
+          "activity": 30252,
+          "commodity_id": 8118,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 5,
+          "id": 50013,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 1200,
+          "resource_type": 950
+        },
+        "50014": {
+          "activity": 30252,
+          "commodity_id": 8106,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 5,
+          "id": 50014,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 2,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 300,
+          "resource_type": 950
+        },
+        "50015": {
+          "activity": 30252,
+          "commodity_id": 8107,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 5,
+          "id": 50015,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 300,
+          "resource_type": 950
+        },
+        "50016": {
+          "activity": 30252,
+          "commodity_id": 8111,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 5,
+          "id": 50016,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 2,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 300,
+          "resource_type": 950
+        },
+        "50017": {
+          "activity": 30252,
+          "commodity_id": 2,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 1,
+          "id": 50017,
+          "limit_args": "",
+          "num": 1000,
+          "num_limit": 5,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 450,
+          "resource_type": 950
+        },
+        "50018": {
+          "activity": 30252,
+          "commodity_id": 50004,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 2,
+          "id": 50018,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 5,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 50,
+          "resource_type": 950
+        },
+        "50020": {
+          "activity": 30252,
+          "commodity_id": 403041,
+          "commodity_id_list": "",
+          "commodity_id_list_show": 0,
+          "commodity_type": 7,
+          "id": 50020,
+          "limit_args": "",
+          "num": 1,
+          "num_limit": 1,
+          "order": 0,
+          "resource_category": 1,
+          "resource_num": 4000,
+          "resource_type": 950
+        }
+      }
+    }
+  ],
+  "activity_single_enemy": [
+    {
+      "comment": "auditoría estática B (A1, F7X): la etapa 1001 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799001. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "ids": [
+        1001
+      ],
+      "set": {
+        "expedition_id": 1799001
+      }
+    },
+    {
+      "comment": "auditoría estática B (A1, F7X): la etapa 1002 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799002. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "ids": [
+        1002
+      ],
+      "set": {
+        "expedition_id": 1799002
+      }
+    },
+    {
+      "comment": "auditoría estática B (A1, F7X): la etapa 1003 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799003. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "ids": [
+        1003
+      ],
+      "set": {
+        "expedition_id": 1799003
+      }
+    },
+    {
+      "comment": "auditoría estática B (A1, F7X): la etapa 1004 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799004. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "ids": [
+        1004
+      ],
+      "set": {
+        "expedition_id": 1799004
+      }
+    },
+    {
+      "comment": "auditoría estática B (A1, F7X): la etapa 1005 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799005. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "ids": [
+        1005
+      ],
+      "set": {
+        "expedition_id": 1799005
+      }
+    }
+  ],
+  "activity_random_award_template": [
+    {
+      "comment": "PENDIENTES-JUEGO #20 (motor, datos de la corrida de 2024): los pools 17-19 del templo de From Zero to Hero (5264, r05) llegaron al cliente 9.3.397 con la moneda del rerun (recurso 625, Royal Coins del rerun 50374, que comparte estos pools); la corrida de 2024 paga y cuenta las Royal Coins como recurso 401 (ítem 59542): misiones 19856-19890 de 5261, award_display de la expedición 1799004, PT 5274 (pt 401) y la misión 19882 (sub_type 1001, target 401). El contador del mapa (OtherworldMapMediator), el de la capital y el templo leen este campo; el servidor cobra con él (lottery.go). El juego lo ve por tablas-servidor. Si una rotación abre el rerun (50371-50379), apagar con \"disabled\": true",
+      "ids": [
+        17,
+        18,
+        19
+      ],
+      "set": {
+        "resource_type": 401
+      }
+    }
+  ],
+  "activity_event_picturepuzzle": [
+    {
+      "comment": "PENDIENTES-JUEGO #12 (motor, el cliente 9.3.397): la pista 'a' (60479) de Golden Awakening (5267, r05) se esconde en la pantalla de pickup_views[5], 'NewShopsScene', la tienda de 2024; en el cliente 9.3.397 la tienda es NewShopMainScene (scene.lua SHOP, CHARGE y NEW_SHOP; nada abre NewShopsScene) y ShowAprilFoolBulin busca la pantalla por su __cname, así que el Bulin no salía nunca. La corrida de 2026 (50493) ya dice NewShopMainScene. Solo lo lee el juego: llega por tablas-servidor",
+      "ids": [
+        5267
+      ],
+      "set": {
+        "pickup_views": [
+          "StoreHouseScene",
+          "DockyardScene",
+          "CourtYardScene",
+          "NavalAcademyScene",
+          "NewShopMainScene",
+          "BuildShipScene",
+          "CollectionScene"
+        ]
+      }
+    },
+    {
+      "comment": "auditoria A (2026-12-04), mismo caso que 5267 (PENDIENTES-JUEGO #32) en las otras corridas del rompecabezas de Bulins: Bulin Brigade de 2023 (4733, r02) y de 2025 (5879, r08) esconden su pista pickup_views[5] en 'NewShopsScene', que el cliente 9.3.397 nunca abre (scene.lua SHOP, CHARGE y NEW_SHOP abren NewShopMainScene; AprilFoolBulinSubView.ShowAprilFoolBulin compara __cname): esa pieza no salia y el rompecabezas no se completaba. Mismo orden que la fila del cliente (cada posicion es la pieza de pickup_picturepuzzle). Solo lo lee el juego: llega por tablas-servidor",
+      "ids": [
+        4733
+      ],
+      "set": {
+        "pickup_views": [
+          "StoreHouseScene",
+          "DockyardScene",
+          "CourtYardScene",
+          "NavalAcademyScene",
+          "NewShopMainScene",
+          "BuildShipScene"
+        ]
+      }
+    },
+    {
+      "comment": "auditoria A (2026-12-04): Bulin Brigade de 2025 (5879, r08), ver la regla anterior",
+      "ids": [
+        5879
+      ],
+      "set": {
+        "pickup_views": [
+          "StoreHouseScene",
+          "DockyardScene",
+          "CourtYardScene",
+          "NavalAcademyScene",
+          "NewShopMainScene",
+          "CollectionScene",
+          "BuildShipScene"
+        ]
+      }
+    }
+  ],
+  "task_data_template": [
+    {
+      "comment": "auditoria A (2026-12-04, de otras areas): la tarea NPC de Illusory Drifters (5987, config_client npc 23844, r09) prestaba a Little Anchorage (103291), la misma nave que ya presta 5910 (21698) en la misma rotacion. El evento presta a BLACK★ROCK SHOOTER: wiki EN 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medio), y su pagina de Trust 5986 dobla si ella esta a flote (npc_trust.json, grupo 1120001). El juego muestra lo que dice la respuesta del cobro (FetchNpcShipCommand: award_list)",
+      "ids": [
+        23844
+      ],
+      "set": {
+        "award_display": [
+          [
+            4,
+            11200011,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "activity_series_enemy": [
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2001 (Easy): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2001], "set": {"pass_awards_display": [[1, 421, 40], [2, 200174, 0], [2, 59001, 0], [2, 54012, 0]], "additional_awards_display": ""}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2002 (Normal): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2002], "set": {"pass_awards_display": [[1, 421, 140], [2, 200175, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 25], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2003 (Hard): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2003], "set": {"pass_awards_display": [[1, 421, 360], [2, 200176, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 60], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2004 (SP): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2004], "set": {"pass_awards_display": [[1, 421, 800], [2, 200177, 0], [2, 59001, 0], [2, 54016, 0]], "additional_awards_display": ""}}
+  ]
+}

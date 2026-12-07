@@ -1,0 +1,235 @@
+//go:build !core
+
+package game
+
+// Every event's maps at once (local, 2026-11-30):
+// with event_rotation.json "all_map_events": true the
+// server lists every type 12 activity of the rotation (no "$ mapas" choice,
+// filterMapEvents) and the client finds each event's maps from its own page:
+//
+//   - each map activity's config_client.fightLinkActID is its event's map
+//     activity (the one its chapters' maps name as on_activity): the main
+//     pages' fight button (PreviewTemplatePage) then asks for those maps
+//     (SKIP_ACTIVITY_MAP) instead of the last event's (BATTLE_OPERA);
+//   - the main event's map activities get config_client.order 0: Campaign's
+//     event entrance (ActivityProxy.getEnterReadyActivity, sorted by order,
+//     default 1) and the buttons without an event (ChapterProxy
+//     getMapsByActivities) lead to it.
+//
+// The client mod eventos-juntos does the rest (the Heart-Linking PT page's
+// button, getLastMapForActivity keeping to the event asked for).
+//
+// The main event (the user's rule, 2026-11-30): the one with a UR (a limited
+// construction with a UR exchange, ship_data_create_exchange); among several,
+// the newest (official_start); none, the newest. A rotation entry's
+// "main_event" (its name) picks another.
+
+import (
+	"encoding/json"
+	"slices"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+)
+
+// allMapEvents is event_rotation.json's "all_map_events".
+func allMapEvents() bool {
+	_, raw, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		return false
+	}
+	var on bool
+	return json.Unmarshal(raw["all_map_events"], &on) == nil && on
+}
+
+// urExchanges are the activities with a UR construction exchange
+// (ship_data_create_exchange keyed by the construction's activity id).
+var urExchanges = sync.OnceValue(func() map[uint32]bool {
+	rows, err := gamedata.Table[struct {
+		ShipIDs []uint32 `json:"exchange_ship_id"`
+	}]("ship_data_create_exchange")
+	out := map[uint32]bool{}
+	if err != nil {
+		return out
+	}
+	for id, row := range rows {
+		for _, ship := range row.ShipIDs {
+			if ownableShips[ship].Rarity >= shipRarityUR {
+				out[id] = true
+			}
+		}
+	}
+	return out
+})
+
+// rotationMainEvent is the main event's name of the active rotation, "" for
+// none.
+func rotationMainEvent() string {
+	config, raw, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || config.Active == "" {
+		return ""
+	}
+	rotation, found := config.Find(config.Active)
+	if !found {
+		return ""
+	}
+	// an explicit choice in the rotation's entry
+	var entries []map[string]json.RawMessage
+	if json.Unmarshal(raw["rotations"], &entries) == nil {
+		for _, entry := range entries {
+			var id, main string
+			_ = json.Unmarshal(entry["id"], &id)
+			if id == rotation.ID && json.Unmarshal(entry["main_event"], &main) == nil && main != "" {
+				return main
+			}
+		}
+	}
+	_, mapped := rotationMapEvents()
+	withMaps := map[string]bool{}
+	for _, event := range mapped {
+		withMaps[event.name] = true
+	}
+	var best gamedata.RotationEvent
+	bestUR := false
+	for _, event := range rotation.Events {
+		if !withMaps[event.Name] {
+			continue
+		}
+		ur := slices.ContainsFunc(event.Activities, func(id uint32) bool { return urExchanges()[id] })
+		newer := event.OfficialStart > best.OfficialStart
+		if best.Name == "" || (ur && !bestUR) || (ur == bestUR && newer) {
+			best, bestUR = event, ur
+		}
+	}
+	return best.Name
+}
+
+// clientMapEvents sets the map activities' fightLinkActID, the main event's
+// order and every rotation activity's local_event.
+func clientMapEvents(set func(table, key, field string, value any), now time.Time) {
+	if !allMapEvents() {
+		return
+	}
+	_, events := rotationMapEvents()
+	main := rotationMainEvent()
+	links := map[string]uint32{}
+	defer func() { clientEventLinks(set, links) }()
+	for _, event := range events {
+		link := uint32(0)
+		for _, id := range event.maps {
+			if chapters := gamedata.IDs(activityConfigs[id].ConfigData); len(chapters) > 0 {
+				if template := chapterTemplates[chapters[0]]; template != nil && eventMapActivities()[template.mapID] == id {
+					link = id
+					break
+				}
+			}
+		}
+		if link == 0 && len(event.maps) > 0 {
+			link = event.maps[0]
+		}
+		links[event.name] = link
+		for _, id := range event.maps {
+			key := strconv.FormatUint(uint64(id), 10)
+			set("activity_template", key, "config_client.fightLinkActID", link)
+			if event.name == main {
+				set("activity_template", key, "config_client.order", 0)
+			}
+		}
+	}
+}
+
+// clientEventLinks gives every activity of the active rotation's events
+// activity_template.local_event = {map: its event's map activity (0 without
+// maps), shop: its event's shop (0 without one)}:
+// with several events open at once, the client's buttons
+// that go "to the event's maps" or "to the event shop" without naming one
+// (BATTLE_OPERA, the plazas, a task's ACTIVITY_MAP, an "Exchange" opening the
+// first event shop tab) took the main event's maps and the first shop. The
+// client mod eventos-juntos makes them read this for the event of the page,
+// plaza or task the player is on (LOCAL_EVENT_HINT). An event's shop is the
+// type 14 shop paid with one of its PT pages' PT, else its only shop.
+func clientEventLinks(set func(table, key, field string, value any), links map[string]uint32) {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || config.Active == "" {
+		return
+	}
+	rotation, found := config.Find(config.Active)
+	if !found {
+		return
+	}
+	pts := eventLinkPTs()
+	for _, event := range rotation.Events {
+		var shops []uint32
+		paid := map[uint32]bool{}
+		for _, id := range event.Activities {
+			if activityConfigs[id].Type == activityTypeEventShop {
+				shops = append(shops, id)
+			}
+			if pt := pts.pages[id]; pt != 0 {
+				paid[pt] = true
+			}
+		}
+		shop := uint32(0)
+		for _, id := range shops {
+			if slices.ContainsFunc(pts.shops[id], func(pt uint32) bool { return paid[pt] }) {
+				shop = id
+				break
+			}
+		}
+		if shop == 0 && len(shops) == 1 {
+			shop = shops[0]
+		}
+		value := map[string]uint32{"map": links[event.Name], "shop": shop}
+		for _, id := range event.Activities {
+			if _, known := activityConfigs[id]; known {
+				set("activity_template", strconv.FormatUint(uint64(id), 10), "local_event", value)
+			}
+		}
+	}
+}
+
+// eventLinkPTs are the PT item of each PT page (activity_event_pt pt, by
+// activity) and what each event shop charges: its config_client.pt_id and its
+// goods' resource_type (activity_shop_template, as the client's
+// GetShopActivityByRes finds a page's shop). The War Archives reruns' shops
+// (1000002 to 1000122) have no pt_id: by it alone, r09's A Rose on the High
+// Tower (1000082 and the villa's 5967) got no shop.
+var eventLinkPTs = sync.OnceValue(func() (out struct {
+	pages map[uint32]uint32
+	shops map[uint32][]uint32
+}) {
+	out.pages, out.shops = map[uint32]uint32{}, map[uint32][]uint32{}
+	if rows, err := gamedata.Table[struct {
+		PT uint32 `json:"pt"`
+	}]("activity_event_pt"); err == nil {
+		for id, row := range rows {
+			out.pages[id] = row.PT
+		}
+	}
+	if rows, err := gamedata.Table[struct {
+		Type         uint32          `json:"type"`
+		ConfigClient json.RawMessage `json:"config_client"`
+	}]("activity_template"); err == nil {
+		for id, row := range rows {
+			var client struct {
+				PT uint32 `json:"pt_id"`
+			}
+			if row.Type == activityTypeEventShop && json.Unmarshal(row.ConfigClient, &client) == nil && client.PT != 0 {
+				out.shops[id] = append(out.shops[id], client.PT)
+			}
+		}
+	}
+	if rows, err := gamedata.Table[struct {
+		Activity     uint32 `json:"activity"`
+		ResourceType uint32 `json:"resource_type"`
+	}]("activity_shop_template"); err == nil {
+		for _, row := range rows {
+			if row.Activity != 0 && row.ResourceType != 0 && !slices.Contains(out.shops[row.Activity], row.ResourceType) {
+				out.shops[row.Activity] = append(out.shops[row.Activity], row.ResourceType)
+			}
+		}
+	}
+	return out
+})

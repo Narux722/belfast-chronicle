@@ -4,13 +4,15 @@ package game
 
 import (
 	"context"
+	"regexp"
 	"slices"
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // La colaboración DATE A LANE (50256, tipo 132, r10):
@@ -260,6 +262,27 @@ func TestMotor_ColabDAL_SinSerieAjena(t *testing.T) {
 	}
 	if inicio, _ := dalBatalla(t, game, c.ID, 1980001, flota); inicio == 0 {
 		t.Error("CS_40001 del sistema 18 sin serie trazada: resultado 0")
+	}
+}
+
+// TestLocal_EventsCheck_ColabDAL: `events check` ve el 132 como el
+// despachador: el cliente lo opera con CS_11202 [cliente:
+// bossrushtracingcommand.lua] y, con su handler, "funciona"; antes figuraba
+// en checkOtherPackets y decía "funciona" sin poder jugarse. La misión
+// 426 se cuenta.
+func TestLocal_EventsCheck_ColabDAL(t *testing.T) {
+	traza := fuenteCliente(t, "controller/command/activity/bossrushtracingcommand.lua.lua")
+	if !regexp.MustCompile(`ACTIVITY_TYPE_BOSS_RUSH_DAL_COLLAB`).MatchString(traza) || !regexp.MustCompile(`Send\(11202,`).MatchString(traza) {
+		t.Fatal("bossrushtracingcommand.lua ya no manda CS_11202 para BOSS_RUSH_DAL_COLLAB")
+	}
+	if !checkClientOperated[activityTypeBossRushDalCollab] || checkOtherPackets[activityTypeBossRushDalCollab] {
+		t.Errorf("132: operado por el cliente %v, en checkOtherPackets %v", checkClientOperated[132], checkOtherPackets[132])
+	}
+	if activityOperation(activityTypeBossRushDalCollab) == nil || checkServer(activityTypeBossRushDalCollab) != checkWorks {
+		t.Errorf("132: el despachador no lo atiende o el chequeo dice %q", checkServer(132))
+	}
+	if !checkCountedSubTypes[TaskSubCollabBossDefeat] {
+		t.Error("426 no figura entre los sub_type contados")
 	}
 }
 

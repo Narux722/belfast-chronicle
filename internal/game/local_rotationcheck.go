@@ -1,0 +1,393 @@
+//go:build !core
+
+package game
+
+// `belfast events check <rotation>` (local, 2026-11-29): what of a rotation
+// works before activating it, piece by piece (phase
+// 0). For each activity: its type, its tab and page, whether the client has
+// the page's prefab (the $azhash$ bundle list in .cache/assets/hash, as the
+// 2026-11-28 validation did), whether the server
+// answers it, and what it needs (PT kind, shop currency, banner pool, maps,
+// missions counted). Then the warnings the client's own rules give: one
+// Campaign entry, one limited construction per pool, banners without
+// rate_tip, gem shop packs the client won't show.
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+)
+
+// how the server stands with an activity type
+const (
+	checkWorks   = "funciona"
+	checkPassive = "pasiva"
+	checkTry     = "probar"
+	checkMissing = "FALTA"   // sin handler: the client sends CS_11202 and the server refuses it
+	checkReview  = "revisar" // a type no list knows
+)
+
+// How the check sees an activity type:
+//   - the server answers its CS_11202 when the dispatcher has a handler for
+//     it: activityOperation, the function handleActivityOperation itself
+//     uses, so the list is the dispatcher's own (it was once a list
+//     here, which said 100 and 111 worked and they didn't);
+//   - "sin handler" (FALTA) when the client operates it with CS_11202 and
+//     the dispatcher has none: checkClientOperated;
+//   - the types other packets serve (their own requests or data the client
+//     reads), the passive ones (nothing to answer: buffs, rankings,
+//     displays) and the ones to try in the game;
+//   - any other type is to review.
+var (
+	// checkClientOperated are the types the client sends CS_11202 for: the
+	// branches of ActivityOperationCommand [cliente:
+	// controller/command/activity/activityoperationcommand.lua, its
+	// [ActivityConst.ACTIVITY_TYPE_*] keys, 47], and the other commands
+	// that send it, mapped type by type [cliente: each type's own
+	// command]: 15 FetchNpcShipActivity, 19 Vote, 134 the
+	// love letter mail (29 isn't operated: valentinemail.go), 32/53/106/109/112/114/118, 51 Monopoly, 117
+	// UnlockStory, 135 Town, 137 Reverse Pac-Man, 140 Mall; and 76, the
+	// event commissions, whose command sends it through
+	// EventProxy:SendEventRequest [cliente: activitycollectioneventcommand.lua]
+	// (missed before). Left out: 60 (Juustagram goes by CS_117xx; only the
+	// idol PT ranking sends cmd 6) and 56 (returning players,
+	// accepted for one player).
+	checkClientOperated = map[uint32]bool{
+		1: true, 3: true, 4: true, 5: true, 6: true, 8: true, 9: true, 14: true, 18: true, 20: true,
+		21: true, 22: true, 33: true, 40: true, 42: true, 45: true, 49: true, 50: true, 55: true, 59: true,
+		61: true, 63: true, 64: true, 67: true, 71: true, 72: true, 73: true, 75: true, 78: true, 81: true,
+		85: true, 87: true, 90: true, 91: true, 92: true, 97: true, 100: true, 102: true, 105: true, 111: true,
+		124: true, 125: true, 127: true, 131: true, 133: true, 142: true, 1001: true,
+		15: true, 19: true, 32: true, 51: true, 53: true, 106: true, 109: true, 112: true, 114: true,
+		117: true, 118: true, 134: true, 135: true, 137: true, 140: true, 76: true, 116: true, 96: true, 99: true, 95: true, 98: true,
+		107: true,
+		// local (DATE A LANE): the collab boss rush (132) sends cmd 1 and 2
+		// like the boss rush's [cliente: bossrushtracingcommand.lua,
+		// bossrushsettlementcommand.lua]; until collabbossrush.go it was in
+		// checkOtherPackets for its CS_26081, and the check said "funciona"
+		// while its series couldn't be fought
+		132: true,
+	}
+	// checkOtherPackets are the types other packets serve: 12 the maps
+	// (CS_13101), 13 the tasks (CS_20xxx), 16 and 94 the PT and boss rush
+	// rankings, 26 and 80 the build rate and free builds (construction), 27
+	// the general shop's item (CS_16001), 52 the event bosses
+	// (activitybosses.go), 57 the mini-games
+	// (CS_26xxx), 69 the PR-Catchup blueprints (the research commands),
+	// 83 and 120 shops, 86 and 89 task pools, 103 the collection, 123 the
+	// variable boss
+	checkOtherPackets = map[uint32]bool{
+		12: true, 13: true, 16: true, 26: true, 27: true, 52: true, 57: true, 69: true, 80: true,
+		83: true, 86: true, 89: true, 94: true, 103: true, 120: true, 123: true,
+		// local: the Atelier (88) synthesizes with CS_26051/53/55
+		// [cliente: ateliercompositecommand.lua], atelier.go
+		88: true,
+		// local: the commission merits (11, ACTIVITY_TYPE_EVENT)
+		// come with the commissions' own replies (commissionmerits.go); the
+		// colouring book (43) has its own requests CS_26002/04/06/08
+		// (coloring.go) and so does the auction game (136, CS_234xx,
+		// auction.go)
+		11: true, 43: true, 136: true,
+		// local (2026-12-06): Valentine's (29, ACTIVITY_TYPE_LOVE_LETTER) has no
+		// operation: the gift comes by mail at login (valentinemail.go)
+		29: true,
+		// local: 121 (NOT_TRACEABLE, the US Christmas 2024 page) is a
+		// list of tasks by day that come in SC_20201 and are claimed with
+		// CS_20205 (tasks.go taskActivityTypes) [cliente: totaltaskproxy.lua]
+		121: true,
+	}
+	// 10 (the UR ship's refetch once its banner ended) never applies in a
+	// rotation: the banner and it open and close together; 115 (the UR
+	// exchange page) doesn't operate: its exchange is a purchase in its shop
+	// (type 14) [cliente: config_client.shopId, ON_ACT_SHOPPING]. Pages
+	// that only read their activity [cliente: activityproxy.lua, activity.lua
+	// and their pages]: 38 the player summary, 101 the survey, 108 the gift
+	// shop's page; 128 (COMMON_BUFF) the client only names in
+	// activityconst.lua; 23 has no ActivityConst at all. 107 (TRAIN) is the
+	// Ninjutsu Dojo, operated by SenrankaguraTrainCommand (train.go).
+	checkPassiveTypes = map[uint32]bool{
+		0: true, 10: true, 23: true, 30: true, 36: true, 38: true, 41: true, 58: true, 101: true,
+		108: true, 115: true, 128: true,
+		// local: 70 (CLIENT_DISPLAY) only shows links to shops
+		// [cliente: activity.lua isShow, display_link]
+		70: true,
+		// local: 46 (BOSS_RANK) is a leaderboard the boss scene
+		// asks the billboard for (GET_POWERRANK, answered empty: billboard.go);
+		// 113 (STORE_DATE) the client only names in activityconst.lua
+		46: true, 113: true,
+		// local: 126 (DAILY_STAGE_BONUS) only shows a drop on the
+		// daily challenges' cards; the server adds it to their clears
+		// (dailystagebonus.go)
+		126: true,
+		// local: 122 is the counter of the US Christmas 2024 page
+		// (its Gacha Tokens, virtual_type 101, add to its data1: island_draw.go
+		// addDrawTickets) [cliente: uschristmas2024page.lua awardNum, drop.lua]
+		122: true,
+	}
+	// 57 (mini-games) is handled since phase 2: hub tickets, stages and the
+	// final reward tested on r04 (5310)
+	checkTryTypes  = map[uint32]bool{60: true}
+	checkTypeNames = map[uint32]string{
+		0: "nada", 1: "banner", 3: "login 7 días", 4: "premios por nivel", 6: "firma mensual",
+		10: "premio por construcciones", 12: "mapas", 13: "misiones", 14: "tienda del evento",
+		16: "ranking PT", 18: "lista de misiones", 19: "votación", 21: "rompecabezas",
+		26: "tasa de construcción", 27: "ítem Tienda general", 30: "buff", 36: "ranking EX",
+		41: "bolsa virtual", 51: "dados", 52: "jefe", 55: "pozo de deseos", 57: "minijuego",
+		58: "buff de naves", 60: "Juustagram", 68: "cupones", 74: "PT", 80: "construcción gratis",
+		85: "construcción (nuevos)", 86: "revista de skins", 87: "marco por PT", 88: "atelier",
+		93: "boss rush", 94: "ranking boss rush", 100: "aguas termales", 103: "colección",
+		110: "misiones al azar", 111: "jefe", 115: "canje UR", 117: "historia", 119: "tienda con elección",
+		123: "jefe", 124: "cupones (conteo)", 174: "PT", 1001: "rompecabezas (conectar)",
+		15: "nave prestada", 23: "sin constante", 38: "resumen", 67: "edificios", 69: "planos PR",
+		76: "comisiones del evento", 91: "aguas termales", 101: "encuesta", 107: "entrenamiento",
+		108: "regalos", 128: "buff", 135: "Town", 137: "Reverse Pac-Man", 140: "Mall",
+		11: "méritos de comisiones", 43: "colorear", 46: "ranking de jefe", 113: "fecha de tienda", 136: "subasta",
+		121: "misiones por día", 122: "contador de fichas", 116: "pueblo del oeste",
+		96: "banco de trabajo", 97: "edificios de la isla", 99: "regalos esculpidos", 95: "isla", 98: "campo de flores",
+		132: "boss rush de la colaboración",
+	}
+	// checkCountedSubTypes are the task sub types the server counts or works
+	// out (tx.event callers, clienttaskprogress.go, questprogress.go); the
+	// 2001-2999 ones the client reports
+	checkCountedSubTypes = map[uint32]bool{
+		2: true, 11: true, 12: true, 16: true, 18: true, 20: true, 21: true, 23: true, 24: true, 26: true, 27: true,
+		30: true, 31: true, 34: true, 36: true, 37: true, 40: true, 41: true, 42: true, 50: true, 52: true,
+		60: true, 61: true, 71: true, 80: true, 85: true, 90: true, 106: true, 107: true, 108: true, 110: true,
+		114: true, 120: true, 121: true, 130: true, 156: true, 161: true, 170: true, 182: true, 185: true,
+		186: true, 350: true, 400: true, 402: true, 403: true, 415: true, 417: true, 421: true, 422: true, 423: true,
+		424: true, 425: true, 430: true, 431: true, 432: true, 433: true, 500: true, 502: true, 1000: true,
+		1001: true, 1002: true, 1005: true, 1007: true, 1010: true, 1011: true, 1012: true, 1013: true, 1014: true,
+		1015: true, 1017: true, 1020: true, 1021: true, 1023: true, 1026: true, 1032: true, 1040: true,
+		1041: true, 1050: true, 9001: true, 9002: true, 9003: true, 1006: true,
+		// questmore.go, chapterfever.go
+		13: true, 109: true, 410: true, 411: true, 412: true, 413: true, 414: true, 434: true, 436: true, 1060: true,
+		// los que el código ya contaba y faltaban aquí
+		// (84, 211, 1027 questprogress.go; 418 singleevents.go; 180 y 306 META;
+		// 3001-3007 la subasta) y los nuevos (14 y 82 al pasar, 122 el oro
+		// gastado, 123 lo gastado en una actividad, questmore.go los demás)
+		84: true, 211: true, 1027: true, 418: true, 180: true, 306: true,
+		3001: true, 3002: true, 3003: true, 3004: true, 3005: true, 3006: true, 3007: true,
+		14: true, 33: true, 63: true, 82: true, 99: true, 122: true, 123: true, 131: true,
+		9005: true, 9007: true, 9008: true, 9009: true,
+		// A DATE A LANE sector seized (clienttaskprogress.go, collabbossrush.go)
+		426: true,
+	}
+)
+
+func checkTypeName(kind uint32) string {
+	if name, ok := checkTypeNames[kind]; ok {
+		return name
+	}
+	return fmt.Sprintf("tipo %d", kind)
+}
+
+func checkServer(kind uint32) string {
+	switch {
+	case activityOperation(kind) != nil, checkOtherPackets[kind]:
+		return checkWorks
+	case checkClientOperated[kind]:
+		return checkMissing
+	case checkPassiveTypes[kind]:
+		return checkPassive
+	case checkTryTypes[kind]:
+		return checkTry
+	}
+	return checkReview
+}
+
+// checkActivityRow is what the check reads of an activity_template row.
+type checkActivityRow struct {
+	Type         uint32          `json:"type"`
+	ConfigID     uint32          `json:"config_id"`
+	ConfigData   json.RawMessage `json:"config_data"`
+	ConfigClient json.RawMessage `json:"config_client"`
+	IsShow       uint32          `json:"is_show"`
+	PageCore     string          `json:"page_core"`
+	PageInfo     json.RawMessage `json:"page_info"`
+}
+
+// checkAddedBundles are the bundles the local CDN adds to the client's list
+// (local_cdn.json "added": the screens rescued from older official lists and
+// the Events bar images of the entradas-eventos mod), lowercase.
+func checkAddedBundles() map[string]bool {
+	path := os.Getenv("BELFAST_LOCAL_CDN")
+	if path == "" {
+		path = filepath.Join(gamedata.RegionDir(), "server", "local_cdn.json")
+	}
+	var cfg struct {
+		Added []string `json:"added"`
+	}
+	added := map[string]bool{}
+	if raw, err := os.ReadFile(path); err == nil && json.Unmarshal(raw, &cfg) == nil {
+		for _, name := range cfg.Added {
+			added[strings.ToLower(name)] = true
+		}
+	}
+	return added
+}
+
+// checkBarEntry tells whether the Events bar has an entry for one of the
+// activities (the entradas-eventos mod names its images
+// activitybanner/rot_<kind>_<activity>; the local CDN adds them).
+func checkBarEntry(added map[string]bool, kind string, ids ...uint32) bool {
+	for _, id := range ids {
+		if added[fmt.Sprintf("activitybanner/rot_%s_%d", kind, id)] {
+			return true
+		}
+	}
+	return false
+}
+
+// clientBundles is the client's bundle list ($azhash$ in .cache/assets/hash,
+// the newest one) plus the ones the local CDN adds, nil when there's none.
+func clientBundles() map[string]bool {
+	files, _ := filepath.Glob(filepath.Join(".cache", "assets", "hash", "$azhash$*"))
+	if len(files) == 0 {
+		return nil
+	}
+	sort.Strings(files)
+	f, err := os.Open(files[len(files)-1])
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	bundles := map[string]bool{}
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		name, _, _ := strings.Cut(scanner.Text(), ",")
+		bundles[name] = true
+	}
+	for name := range checkAddedBundles() {
+		bundles[name] = true
+	}
+	return bundles
+}
+
+// checkIDs reads every number of a config_data (nested lists too).
+func checkIDs(raw json.RawMessage) []uint32 {
+	var value any
+	if json.Unmarshal(raw, &value) != nil {
+		return nil
+	}
+	var ids []uint32
+	var walk func(any)
+	walk = func(v any) {
+		switch v := v.(type) {
+		case float64:
+			if v > 0 {
+				ids = append(ids, uint32(v))
+			}
+		case []any:
+			for _, item := range v {
+				walk(item)
+			}
+		}
+	}
+	walk(value)
+	return ids
+}
+
+// miniGameMissingUI lists the screens of a mini-game hub's games the client
+// doesn't have (local, 2026-11-29). A game's screen is its view's getUIName,
+// read from the client Lua as the view name without "View" plus "UI"
+// (MusicGameView: ui/musicgameui), or without "Game" too (TowerClimbingGameView:
+// ui/towerclimbingui). Nil without a bundle list.
+func miniGameMissingUI(hub uint32, bundles map[string]bool) []string {
+	if bundles == nil {
+		return nil
+	}
+	games, err := gamedata.Table[struct {
+		HubID    uint32 `json:"hub_id"`
+		ViewName string `json:"view_name"`
+	}]("mini_game")
+	if err != nil {
+		return nil
+	}
+	var missing []string
+	for _, game := range games {
+		if game.HubID != hub || game.ViewName == "" {
+			continue
+		}
+		base := strings.ToLower(strings.TrimSuffix(game.ViewName, "View"))
+		// or the view's own name (Fushun3GameView: ui/fushun3gameview)
+		candidates := []string{"ui/" + base + "ui", "ui/" + strings.Replace(base, "game", "", 1) + "ui", "ui/" + strings.ToLower(game.ViewName)}
+		if !slices.ContainsFunc(candidates, func(name string) bool { return bundles[name] }) {
+			missing = append(missing, candidates[0])
+		}
+	}
+	slices.Sort(missing)
+	return missing
+}
+
+// checkLinkButtons are activity_link_button's activities (time {"default",
+// id}) by button name: the main screen buttons, the client's own table
+// (added to ShareCfg, local, fase 5).
+func checkLinkButtons() map[string][]uint32 {
+	rows, err := gamedata.Table[struct {
+		Name string          `json:"name"`
+		Time json.RawMessage `json:"time"`
+	}]("activity_link_button")
+	buttons := map[string][]uint32{}
+	if err != nil {
+		return buttons
+	}
+	for _, row := range rows {
+		var time []json.RawMessage
+		var kind string
+		var id uint32
+		if json.Unmarshal(row.Time, &time) != nil || len(time) < 2 || json.Unmarshal(time[0], &kind) != nil || kind != "default" || json.Unmarshal(time[1], &id) != nil {
+			continue
+		}
+		buttons[row.Name] = append(buttons[row.Name], id)
+	}
+	return buttons
+}
+
+// checkCoreActivities are the rotation's activities with that page_core.
+func checkCoreActivities(core string, rotation map[uint32]bool, activities map[uint32]checkActivityRow) []uint32 {
+	var ids []uint32
+	for id := range rotation {
+		if activities[id].PageCore == core {
+			ids = append(ids, id)
+		}
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+// checkCoreEntry tells whether a core page can be opened: a main screen
+// core button (event_core*, MainCoreActivityBtn) points at an activity of the
+// rotation with that page_core.
+func checkCoreEntry(core string, rotation map[uint32]bool, activities map[uint32]checkActivityRow) bool {
+	for name, ids := range checkLinkButtons() {
+		if !strings.HasPrefix(name, "event_core") {
+			continue
+		}
+		for _, id := range ids {
+			if rotation[id] && activities[id].PageCore == core {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// checkSceneEntry tells whether an activity's scene (config_client.scene, a
+// "backhill" such as Heart-Linking's MUSIC_FESTIVAL3) can be opened: a main
+// screen button (MainActBackHillBtn and the like) points at that activity.
+func checkSceneEntry(activity uint32) bool {
+	for _, ids := range checkLinkButtons() {
+		if slices.Contains(ids, activity) {
+			return true
+		}
+	}
+	return false
+}
+

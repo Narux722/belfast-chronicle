@@ -1,0 +1,5 @@
+{
+  "_comment": "Eventos desbloqueados desde el primer dia (internal/gamedata/local_eventunlock.go): las ventanas de la rotacion activa empiezan days dias antes (el fin no cambia), asi lo que cada evento abre dia por dia (logins, fases de misiones, premios por dia, etapas de minijuegos, semanas del pase) esta todo desde el primer dia, para jugarlo y reclamarlo a mano. Al cambiarlo: reiniciar y rehacer las tablas del cliente (`client-tables`). enabled=false vuelve a las ventanas de la rotacion.",
+  "enabled": true,
+  "days": 60
+}
