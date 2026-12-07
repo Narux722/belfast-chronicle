@@ -102,6 +102,8 @@ func (game *Game) useStrategy(ctx context.Context, client *connection.Client, se
 	switch strategyTemplates()[strategy].Type {
 	case stgTypeConsume:
 		group = session.group(req.GetGroupId())
+	case stgTypeBindSupportConsume:
+		group = session.supportGroupByID(req.GetGroupId())
 	default:
 		return opReply(nil), nil
 	}
@@ -126,6 +128,10 @@ func (game *Game) useStrategy(ctx context.Context, client *connection.Client, se
 			return opReply(errRefused), nil
 		}
 		group.Pos, other.Pos = other.Pos, group.Pos
+	case strategyAirSupport:
+		reply = session.airSupport(req.GetActArg_2(), req.GetActArg_3())
+	case strategyExpel:
+		reply = session.expel([2]uint32{req.GetActArg_2(), req.GetActArg_3()}, [2]uint32{req.GetActArg_4(), req.GetActArg_5()})
 	}
 	if reply.GetResult() == 0 {
 		consumeStrategy(group, own, strategy)

@@ -2,6 +2,9 @@ package game
 
 import (
 	"math"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The submarine fleet's own turn in Attack Mode.
@@ -67,13 +70,127 @@ func subStrikeRate(hunter subHunter, enemyLevel uint32) uint32 {
 	return uint32(min(max(math.Round(percent*100), subStrikeMinRate), maxRate))
 }
 
+// subHuntable is an enemy the submarine hunts: standing, not a flagship,
+// not attacked yet.
+func subHuntable(cell *protobuf.CHAPTERCELLINFO_P13) bool {
+	return strikable(cell) && cell.GetItemData() == 0
+}
+
 // subOverlaps is whether a submarine on cell at would stand on a wreck, an
 // enemy it attacked or a surface fleet.
 func (session *chapterSession) subOverlaps(at [2]uint32) bool {
 	if cell := session.cell(at[0], at[1]); cell != nil {
 		switch cell.GetItemType() {
+		case attachEnemy, attachElite, attachBoss, attachAmbush:
+			if cell.GetItemFlag() == cellFlagDisabled || (strikable(cell) && cell.GetItemData() > 0) {
+				return true
+			}
 		}
 	}
 	return session.occupied(at[0], at[1])
+}
+
+// submarinePath is a shortest walk of a submarine over walkable cells (an
+// enemy doesn't block it), vertical steps first, without the start cell;
+// nil when there is none.
+func (session *chapterSession) submarinePath(from, to [2]uint32) [][2]uint32 {
+	return session.submarinePathIn(from, to, nil)
+}
+
+// submarinePathIn is submarinePath over the cells of within only (all when
+// nil).
+func (session *chapterSession) submarinePathIn(from, to [2]uint32, within map[[2]uint32]bool) [][2]uint32 {
+	previous := map[[2]uint32][2]uint32{from: from}
+	queue := [][2]uint32{from}
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		if current == to {
+			var path [][2]uint32
+			for step := to; step != from; step = previous[step] {
+				path = append([][2]uint32{step}, path...)
+			}
+			return path
+		}
+		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			next := [2]uint32{uint32(int(current[0]) + delta[0]), uint32(int(current[1]) + delta[1])}
+			if _, seen := previous[next]; seen || !session.walkableCell(next[0], next[1]) || within != nil && !within[next] {
+				continue
+			}
+			previous[next] = current
+			queue = append(queue, next)
+		}
+	}
+	return nil
+}
+
+// subTurn is the submarine fleet's turn in Attack Mode, the acts the client
+// plays (submarine_act_list); pick draws the cell it moves off to.
+func (session *chapterSession) subTurn(hunter subHunter, pick func(n int) int) []*protobuf.AI_ACT_P13 {
+	sub := session.submarineGroup()
+	if sub == nil || session.info.GetIsSubmarineAutoAttack() != 1 {
+		return nil
+	}
+	at := [2]uint32{sub.GetPos().GetRow(), sub.GetPos().GetColumn()}
+	// motor: it keeps to its hunting range, the one the client draws around
+	// start_pos (ChapterFleet:getHuntingRange): the path to a target goes
+	// over its cells when they connect (the target is always inside), and the
+	// step off a wreck or an attacked enemy stays inside
+	inRange := map[[2]uint32]bool{}
+	for _, c := range hunter.cells {
+		if c[0] >= 0 && c[1] >= 0 {
+			inRange[[2]uint32{uint32(c[0]), uint32(c[1])}] = true
+		}
+	}
+	var path [][2]uint32
+	hunting := false
+	if sub.GetBullet() > 0 {
+		for _, c := range hunter.cells {
+			target := [2]uint32{uint32(c[0]), uint32(c[1])}
+			if c[0] < 0 || c[1] < 0 || !subHuntable(session.cell(target[0], target[1])) {
+				continue
+			}
+			walk := session.submarinePathIn(at, target, inRange) // motor: inside its range when it can
+			if walk == nil {
+				walk = session.submarinePath(at, target)
+			}
+			if walk != nil || target == at {
+				path, hunting = walk[:min(len(walk), subTurnSteps)], true
+				break
+			}
+		}
+	}
+	if !hunting && session.subOverlaps(at) {
+		var free [][2]uint32
+		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			next := [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])}
+			if session.walkableCell(next[0], next[1]) && !session.subOverlaps(next) && inRange[next] { // motor: inside its range
+				free = append(free, next)
+			}
+		}
+		if len(free) > 0 {
+			path = [][2]uint32{free[pick(len(free))]}
+		}
+	}
+	var acts []*protobuf.AI_ACT_P13
+	if len(path) > 0 {
+		act := &protobuf.AI_ACT_P13{AiPos: cellPos(at[0], at[1]), TargetPos: cellPos(subNoTarget, subNoTarget)}
+		for _, step := range path {
+			act.MovePath = append(act.MovePath, cellPos(step[0], step[1]))
+		}
+		acts = append(acts, act)
+		at = path[len(path)-1]
+		sub.Pos = cellPos(at[0], at[1])
+	}
+	if cell := session.cell(at[0], at[1]); sub.GetBullet() > 0 && subHuntable(cell) {
+		damageEnemy(cell, subStrikeRate(hunter, expeditionTemplates[cell.GetItemId()].Level))
+		sub.Bullet = proto.Uint32(sub.GetBullet() - 1)
+		acts = append(acts, &protobuf.AI_ACT_P13{
+			AiPos:     cellPos(at[0], at[1]),
+			TargetPos: cellPos(at[0], at[1]),
+			MapUpdate: []*protobuf.CHAPTERCELLINFO_P13{proto.CloneOf(cell)},
+		})
+	}
+	return acts
 }
 
