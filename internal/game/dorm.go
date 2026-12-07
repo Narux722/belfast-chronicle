@@ -568,6 +568,7 @@ func (game *Game) handleDormShipExp(client *connection.Client, req *protobuf.CS_
 // starts the settlement clock, so the time nobody trained isn't paid.
 func (game *Game) handleDormAddShip(client *connection.Client, req *protobuf.CS_19002) error {
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualDormShip, 0, 1)) // motor: manualsteps.go, the Manual's "a shipgirl to train or rest in the dorms"
 		now := time.Now().Unix()
 		dorm, err := tx.dorm(now)
 		if err != nil {
@@ -1019,5 +1020,7 @@ func (tx *Tx) addDormFood(food uint32) error {
 	if err != nil {
 		return err
 	}
+	tx.event(TaskEvent{SubType: TaskSubDormFood, Count: 1}) // motor: dailyreset.go, "Restock snacks"
+	tx.event(questEvents(TaskEvent{SubType: taskSubDormFoodTotal, Count: food})...) // motor: questprogress.go
 	return tx.SetDormFood(tx.ctx, db.SetDormFoodParams{DormFood: uint32(min(uint64(commander.DormFood)+uint64(food), uint64(dormFoodMax(dorm)))), ID: tx.commanderID})
 }

@@ -152,6 +152,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.AddVirtualItem(id, count); err != nil {
 				return err
 			}
+			showStickerAsMedal(entry) // motor: a sticker shows as its medal, for the album (activitymedals.go)
 		case kind == dropTypeIconFrame || kind == dropTypeChatFrame || kind == dropTypeCover || kind == dropTypeCombatUI:
 			if err := tx.addAttireFrame(kind, id); err != nil {
 				return err

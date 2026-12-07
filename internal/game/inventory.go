@@ -47,6 +47,10 @@ func (tx *Tx) SpendResource(resourceID, amount uint32) error {
 	if err == nil && resourceID == ResourceOil {
 		tx.event(TaskEvent{SubType: TaskSubSpendOil, Count: amount})
 	}
+	// motor: "Spend 5,000 Coins during the collab event period" (sub_type 122, like the oil's 121)
+	if err == nil && resourceID == ResourceGold {
+		tx.event(TaskEvent{SubType: TaskSubSpendGold, Count: amount})
+	}
 	return err
 }
 

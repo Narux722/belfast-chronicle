@@ -576,6 +576,7 @@ func (game *Game) handleStartResearch(client *connection.Client, req *protobuf.C
 	ctx := context.Background()
 	var finish int64
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualResearchStart, 0, 1)) // motor: manualsteps.go, the Manual's "begin a research project"
 		offer, offers, err := tx.researchOffer(req.GetTechId(), req.GetRefreshId())
 		if err != nil {
 			return err
@@ -742,6 +743,7 @@ func (game *Game) handleRefreshResearch(client *connection.Client, req *protobuf
 func (game *Game) handleResearchFocus(client *connection.Client, req *protobuf.CS_63009) error {
 	ctx := context.Background()
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualResearchFocus, 0, 1)) // motor: manualsteps.go, the Manual's "change the Research Focus"
 		if req.GetId() != researchPool || req.GetTarget() > researchMaxVersion {
 			return errRefused
 		}

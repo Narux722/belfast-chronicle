@@ -8,11 +8,10 @@ import (
 	"sync"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // weekReset is what a new week changed in the commander's tasks.
@@ -104,7 +103,8 @@ func (game *Game) watchDays(client *connection.Client) {
 	if _, known := dayWatches.LoadOrStore(client, watch); known {
 		return
 	}
-	game.scheduleDay(client, watch)
+	// motor: the day's change once, the dailies renewed (dailyreset.go)
+	game.scheduleDay(client, watch, time.Now())
 	client.OnClose(func() {
 		dayWatches.Delete(client)
 		watch.mu.Lock()
@@ -114,8 +114,13 @@ func (game *Game) watchDays(client *connection.Client) {
 	})
 }
 
-func (game *Game) scheduleDay(client *connection.Client, watch *dayWatch) {
-	day := nextDay(time.Now())
+// motor: the day's change once, the dailies renewed (dailyreset.go)
+// scheduleDay pushes the first midnight after from. local: the next one is
+// counted from the midnight just pushed, not from the clock: the timer can
+// fire a little before midnight, and nextDay(now) was then that same
+// midnight, pushed twice (SC_20015 twice, seen 2026-11-30).
+func (game *Game) scheduleDay(client *connection.Client, watch *dayWatch, from time.Time) {
+	day := nextDay(from)
 	watch.mu.Lock()
 	defer watch.mu.Unlock()
 	if watch.closed {
@@ -124,7 +129,8 @@ func (game *Game) scheduleDay(client *connection.Client, watch *dayWatch) {
 	watch.timer = time.AfterFunc(time.Until(day), func() {
 		err := client.Run(func(client *connection.Client) error { return game.newDay(client, day) })
 		if err == nil {
-			game.scheduleDay(client, watch)
+			// motor: the day's change once, the dailies renewed (dailyreset.go)
+			game.scheduleDay(client, watch, day)
 		}
 	})
 }

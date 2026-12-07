@@ -489,6 +489,9 @@ func (game *Game) handleMailOperation(client *connection.Client, req *protobuf.C
 			if reply.DropList, err = tx.claimMails(commander, claims); err != nil {
 				return err
 			}
+			if len(claims) > 0 {
+				tx.event(manualEvent(taskSubManualMailClaim, 0, 1)) // motor: manualsteps.go, the Manual's "claim mail"
+			}
 			for _, mail := range claims {
 				mail.IsClaimed, mail.IsRead = true, true
 				changed = append(changed, mail)
@@ -512,6 +515,9 @@ func (game *Game) handleMailOperation(client *connection.Client, req *protobuf.C
 			}
 			if reply.DropList, err = tx.claimMails(commander, claims); err != nil {
 				return err
+			}
+			if len(claims) > 0 {
+				tx.event(manualEvent(taskSubManualMailClaim, 0, 1)) // motor: manualsteps.go, the Manual's "claim mail"
 			}
 			for _, mail := range picked {
 				mail.Archived = true

@@ -1,0 +1,214 @@
+package game
+
+// motor: event missions whose sub_type nothing counted.
+// The client computes none of them (Task:getProgress,
+// model/vo/task/task.lua, only items, PT, resources, stories, virtual items,
+// tech points, the guild and the DAL collab): their progress is the
+// server's, and it stayed 0, so the missions never finished. Each is a state
+// the server keeps, worked out like questprogress.go's (at login, after any
+// transaction with task events, on a claim):
+//   - 33 "Limit Break Little Prinz Eugen to 3 Stars", "Fully Limit Break
+//     Asuka" (target_id a ship group, target_num the star): the best star of
+//     the group, its archive's or an owned ship's (ship_data_template star);
+//   - 63 TASK_SUB_TYPE_COLLECT_FURNITURE (const.lua) "Collecting furniture:
+//     ...", "Obtain the commemorative event medal" (target_id a furniture):
+//     the furniture owned;
+//   - 131 "Collect 7 stickers in Toward Tulipa's Seas" (target_id the medal
+//     group): the stickers of the group held. A sticker is a virtual item
+//     whose album_config is {2, medal} (Task.MEDAL_TYPE_ACT,
+//     Task:OwnSpAward) and the medal's group (activity_medal_template) is
+//     its id / 100: so are the client's 204 rows;
+//   - 99 "Complete 3 days' worth of missions on the Mission Board" (target_id
+//     the turntable): the missives done (data3, less the one in course and
+//     the final prize, turntable.go);
+//   - 9005 "Complete the 3rd request of Help Me, Miss Lala!" (target_id the
+//     request's place in the page's config_data): that request connected
+//     (puzzleconnect.go);
+//   - 9007 "Synthesize 25 recipes in The Alchemist and the Tower of
+//     Horizons" (target_id the recipes, as many as target_num): the recipes
+//     of the list synthesized at least once (the 9001 counters, by recipe);
+//   - 9008 "Raise the Inn to Lv. 10" and 9009 "Raise the Restaurant to Lv. 6"
+//     (target_id the place's group): the Springtide Inn's level
+//     (TownActivity2:TownLevel) and the place's (town2.go).
+//
+// The second round, with the same
+// rule: nothing the client computes (Task:getProgress has none of them) and
+// a state the server keeps:
+//   - the base camp of Uncharted Summer (r03, task list 4867; islandcamp.go,
+//     island.go): 410 "Upgrade the Crafting Station to Lv. 2" with
+//     target_num 1 (target_id the building): the building's level - 1, a
+//     building starting at 1 (campLevels); 411 "Lush Jungle Exploration",
+//     "Find all the hidden treasure chests" (target_id the island's nodes):
+//     the nodes done (event 0, IslandNode:IsCompleted), and the treasure
+//     nodes open only once their exploration tasks are claimed
+//     (activity_map_event_list open_task, IslandNode:GetUnlock); 412 "Harvest
+//     from the Garden 1 time" (a daily, type 36): the flower field harvested
+//     this server day (its data1); 413 "Make furniture at the Crafting
+//     Station 10 times": the times the recipes whose item_id is furniture
+//     were made (the others make materials); 414 "Complete 8 Manjuu
+//     Papercraft gifts": the gifts finished, state 4, as the gift page counts
+//     them (SculptureActivity:GetAwardProgress);
+//   - Reverse Pac-Man (r13, 51131; reversepacman.go): 434 "Recruit 7
+//     companions": the roles hired; 436 "Clear any 8 stages", "Clear either
+//     Stage-1 or Stage-2 once" (target_id the levels): the levels of the list
+//     passed;
+//   - 1060 "Upgrade the Goldburn equipment to +10" (h04, target_id the +10 to
+//     +13 templates of the gear, equip_data_template next/prev): that gear
+//     owned, in the depot or on a ship; with no target_id (the manual's
+//     23049) it stays as it was;
+//   - 109 "Complete 5 laps in Yume's Journey" (h04): the laps of the open
+//     Monopoly board (data1_list[3] - 1, monopoly.go);
+//   - 90 "tasks of target_id claimed" for the tasks TaskProxy holds (a task
+//     list's, type 18: r12's hidden 27033, the 9th anniversary invitation's
+//     final reward, AnniversaryNineInvitationPage reads it): the targets
+//     claimed (submit_time). The activities' tasks keep theirs
+//     (activityTaskProgress).
+// None of these states comes with a task event of its own: the requests
+// that change them call questStateChanged, so the tasks go up at once.
+
+import (
+	"slices"
+	"sync"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+)
+
+const (
+	taskSubLimitBreak       = 33   // the stars of ship group target_id
+	taskSubOwnFurniture     = 63   // TASK_SUB_TYPE_COLLECT_FURNITURE: furniture target_id owned
+	taskSubTurntableDays    = 99   // missives done on turntable target_id
+	taskSubStickers         = 131  // stickers of medal group target_id held
+	taskSubPuzzleConnectReq = 9005 // request target_id (its place) of the Lala page connected
+	taskSubAtelierRecipes   = 9007 // recipes of target_id synthesized at least once
+	taskSubInnLevel         = 9008 // the Springtide Inn's level
+	taskSubInnPlace         = 9009 // the level of the inn's place of group target_id
+
+	taskSubCampBuilding  = 410  // building target_id of the camp raised: its level - 1
+	taskSubIslandNodes   = 411  // island nodes of target_id done
+	taskSubFlowerHarvest = 412  // the flower field harvested this server day
+	taskSubFurnitureMade = 413  // furniture made at the crafting station
+	taskSubGiftsFinished = 414  // gifts finished (SculptureActivity.STATE_FINSIH)
+	taskSubPacmanHired   = 434  // Reverse Pac-Man roles hired
+	taskSubPacmanLevels  = 436  // Reverse Pac-Man levels of target_id passed
+	taskSubGearOwned     = 1060 // gear of the templates of target_id owned
+	taskSubMonopolyLaps  = 109  // laps around the open Monopoly board
+
+	medalTypeActivity = 2 // Task.MEDAL_TYPE_ACT: album_config {2, activity_medal_template id}
+)
+
+// stickerGroups are the stickers (virtual items with album_config {2,
+// medal}), by item: their medal group.
+var stickerGroups = sync.OnceValue(func() map[uint32]uint32 {
+	rows, err := gamedata.Table[struct {
+		AlbumConfig []uint32 `json:"album_config"`
+	}]("item_virtual_data_statistics")
+	groups := map[uint32]uint32{}
+	if err != nil {
+		return groups
+	}
+	for id, row := range rows {
+		if len(row.AlbumConfig) == 2 && row.AlbumConfig[0] == medalTypeActivity {
+			groups[id] = row.AlbumConfig[1] / 100
+		}
+	}
+	return groups
+})
+
+// moreProgress is questState.progress for this file's sub types.
+func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
+	ids := gamedata.IDs(config.TargetID)
+	target := uint32(0)
+	if len(ids) > 0 {
+		target = ids[0]
+	}
+	switch config.SubType {
+	case taskSubLimitBreak:
+		return s.bestStar(target)
+	case taskSubOwnFurniture:
+		rows, err := s.queries.ListFurniture(s.ctx, s.commanderID)
+		for _, row := range rows {
+			if row.FurnitureID == target {
+				return row.Count, true, err
+			}
+		}
+		return 0, true, err
+	case taskSubStickers:
+		rows, err := s.queries.AdminListVirtualItems(s.ctx, s.commanderID)
+		held := uint32(0)
+		for _, row := range rows {
+			if row.Amount > 0 && target != 0 && stickerGroups()[row.ItemID] == target {
+				held++
+			}
+		}
+		return held, true, err
+	case taskSubAtelierRecipes:
+		counters, err := listTaskCounters(s.ctx, s.queries, s.commanderID)
+		done := uint32(0)
+		for _, recipe := range ids {
+			if counters[taskCounterKey{TaskSubAtelierComposite, recipe}] > 0 {
+				done++
+			}
+		}
+		return done, true, err
+	case taskSubGearOwned:
+		if len(ids) == 0 {
+			return 0, false, nil
+		}
+		return s.gearOwned(ids)
+	case TaskSubFinishTasks:
+		claimed, err := s.queries.ListSubmittedTasks(s.ctx, s.commanderID)
+		done := uint32(0)
+		for _, row := range claimed {
+			if slices.Contains(ids, row.TaskID) {
+				done++
+			}
+		}
+		return done, true, err
+	}
+	return 0, false, nil
+}
+
+// gearOwned is how many pieces of gear of the templates ids the commander
+// has, in the depot or on a ship.
+func (s *questState) gearOwned(ids []uint32) (uint32, bool, error) {
+	depot, err := s.queries.ListEquipments(s.ctx, s.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	owned := uint32(0)
+	for _, row := range depot {
+		if slices.Contains(ids, row.EquipID) {
+			owned += row.Count
+		}
+	}
+	equipped, err := s.queries.ListShipEquipmentsByCommander(s.ctx, s.commanderID)
+	for _, row := range equipped {
+		if slices.Contains(ids, row.EquipID) {
+			owned++
+		}
+	}
+	return owned, true, err
+}
+
+// bestStar is the best star of a ship group: its archive's (the best a ship
+// of it reached) or an owned ship's.
+func (s *questState) bestStar(group uint32) (uint32, bool, error) {
+	groups, err := s.queries.ListShipGroups(s.ctx, s.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	best := uint32(0)
+	for _, row := range groups {
+		if row.GroupID == group {
+			best = ownArchiveStar(row)
+		}
+	}
+	ships, err := s.loadShips()
+	for _, ship := range ships {
+		if shipGroup(ship.TemplateID) == group {
+			best = max(best, shipTemplates[ship.TemplateID].Star)
+		}
+	}
+	return best, true, err
+}
+

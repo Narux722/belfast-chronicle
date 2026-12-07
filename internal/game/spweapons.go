@@ -10,11 +10,12 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // spweapon_data_statistics row: an augment module level (SpWeapon,
@@ -510,6 +511,7 @@ func (game *Game) handleCompositeSpWeapon(client *connection.Client, req *protob
 		if err != nil {
 			return err
 		}
+		tx.event(manualEvent(taskSubManualAugmentCraft, spweapons[id].Rarity, 1)) // motor: manualsteps.go, the Manual's "craft an Augment Module"
 		reply.Spweapon = spweaponInfo(row)
 		return nil
 	})

@@ -200,6 +200,12 @@ var archiveStarExt = func(group db.CommanderShipGroup, star uint32) uint32 {
 	return star
 }
 
+// researchTaskClaimedExt may answer a claim of a research task itself,
+// telling whether it did (default: no).
+var researchTaskClaimedExt = func(client *connection.Client, id uint32, claim taskClaimed, claimable bool) (bool, error) {
+	return false, nil
+}
+
 // dailyRaidsAllDailyExt tells whether every raid's attempts start again each
 // day (default: no, each by its own period).
 var dailyRaidsAllDailyExt = func() bool {
@@ -355,10 +361,20 @@ var handbookPageRewardsExt = func(pageID, award uint32, vanilla []*protobuf.DROP
 	return vanilla
 }
 
+// handbookTaskRewardsExt is what a Handbook task gives (default: its drops).
+var handbookTaskRewardsExt = func(taskID uint32, vanilla []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return vanilla
+}
+
 // randomSkinPoolExt are the skins a Random Skin box draws from (default: its
 // whole pool).
 var randomSkinPoolExt = func(pool []randomSkinOption, owned map[uint32]bool) []randomSkinOption {
 	return pool
+}
+
+// pageTaskClaimedExt runs when a page's task is claimed (default: nothing).
+var pageTaskClaimedExt = func(tx *Tx, taskID uint32, now time.Time) error {
+	return nil
 }
 
 // chargeExt may answer a real-money purchase itself, telling whether it did;
@@ -403,10 +419,33 @@ var storiesSeenExt = func(stories []uint32) []uint32 {
 	return stories
 }
 
+// manualStepDoneExt tells whether a Manual step counts as done anyway
+// (default: no).
+var manualStepDoneExt = func(config taskConfig) bool {
+	return false
+}
+
+// taskLimitBreaksCountExt may count the limit breaks a task sees, telling
+// whether it did (default: no).
+var taskLimitBreaksCountExt = func(ships []db.Ship) (uint32, bool) {
+	return 0, false
+}
+
+// randomDailyPerDayExt is how many random daily missions a day (default:
+// the official count).
+var randomDailyPerDayExt = func(official int) int {
+	return official
+}
+
 // lessonBooksReadExt runs on the item table when it is read (default:
 // nothing).
 var lessonBooksReadExt = func(items map[uint32]itemConfig) {
 
+}
+
+// dailiesClaimedExt runs after a task claim's reply (default: nothing).
+var dailiesClaimedExt = func(game *Game, client *connection.Client) error {
+	return nil
 }
 
 // newShipLockExt may lock a new ship, telling whether it did (default: no,

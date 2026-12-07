@@ -240,6 +240,7 @@ func (game *Game) handleRemasterTickets(client *connection.Client, req *protobuf
 	ctx := context.Background()
 	now := time.Now()
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualDataKey, 0, 1)) // motor: manualsteps.go, the Manual's "obtain a Data Key"
 		state, err := remasterState(ctx, tx.Queries, client.CommanderID)
 		if err != nil {
 			return err

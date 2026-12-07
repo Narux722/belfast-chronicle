@@ -4,13 +4,14 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"slices"
-	"time"
+	"slices" // motor: strings, unicode and unicode/utf8 left with the name check (namecheck.go)
+	"time"   // motor: (the imports above)
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The Private Quarters (ApartmentProxy, protocol module 28): the rooms
@@ -684,6 +685,7 @@ func (game *Game) handleApartmentTalk(client *connection.Client, req *protobuf.C
 //
 //belfast:static
 func (game *Game) handleSelectDorm3dEnter(client *connection.Client, req *protobuf.CS_28017) error {
+	game.questRecord(client, TaskEvent{SubType: taskSubPrivateQuarters, Count: 1}) // motor: questprogress.go
 	return client.Send(&protobuf.SC_28018{Result: proto.Uint32(0)})
 }
 

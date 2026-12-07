@@ -7,10 +7,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // handbookLoginPush is SC_22300, CommanderManualProxy's state: the pages the
@@ -19,6 +20,9 @@ import (
 // client checks page and unlock tasks against that one list,
 // CommanderManualPage.finishedTaskIds).
 func (game *Game) handbookLoginPush(ctx context.Context, commander db.Commander) (*protobuf.SC_22300, error) {
+	if err := game.restoreHandbookUnlocksAtLogin(ctx, commander); err != nil { // motor: handbookunlock.go
+		return nil, err
+	}
 	pages, err := game.DB.ListHandbookPages(ctx, commander.ID)
 	if err != nil {
 		return nil, err

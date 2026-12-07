@@ -137,6 +137,7 @@ func (game *Game) handleRevertEquipment(client *connection.Client, req *protobuf
 func (game *Game) handleTransformShipEquipment(client *connection.Client, req *protobuf.CS_14013) error {
 	ctx := context.Background()
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualGearLab, 0, 1)) // motor: manualsteps.go, the Manual's "develop gear in the Gear Lab"
 		equips, err := shipEquipments(ctx, tx.Queries, client.CommanderID, req.GetShipId())
 		if err != nil {
 			return err
@@ -177,6 +178,7 @@ func (game *Game) handleTransformShipEquipment(client *connection.Client, req *p
 func (game *Game) handleTransformEquipment(client *connection.Client, req *protobuf.CS_14015) error {
 	ctx := context.Background()
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualGearLab, 0, 1)) // motor: manualsteps.go, the Manual's "develop gear in the Gear Lab"
 		if err := tx.SpendEquipment(req.GetEquipId(), 1); err != nil {
 			return err
 		}

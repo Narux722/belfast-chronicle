@@ -149,6 +149,7 @@ func remoulded(group uint32, levels map[uint32]uint32) bool {
 // the Lua alone.
 func (game *Game) handleRemouldShip(client *connection.Client, req *protobuf.CS_12011) error {
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualRetrofit, 0, 1)) // motor: manualsteps.go, the Manual's "a retrofit upgrade"
 		return tx.remouldShip(req.GetShipId(), req.GetRemouldId(), req.GetMaterialId())
 	})
 	if err != nil && !refused(err) {

@@ -210,7 +210,12 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	reply := &protobuf.SC_40004{Result: result(nil)}
 	var events []TaskEvent
 	if win {
-		events = append(events, TaskEvent{SubType: TaskSubWin, Count: 1})
+		// motor: the chapter as target ("Defeat 8-4", "Clear SP3 10
+		// times"); the tasks without one count any target
+		events = append(events, TaskEvent{SubType: TaskSubWin, Target: session.template.id, Count: 1})
+		events = append(events, manualScenarioEvents(session, expedition.isBoss())...) // motor: manualsteps.go, War Archives and Clearing Mode
+		// motor: a win with these ships, for the META missions (metatasks.go)
+		events = append(events, TaskEvent{SubType: metaSubWinWithShip, Target: expedition.Level, Count: 1, Fleet: statShips})
 		if score >= scoreA {
 			events = append(events, TaskEvent{SubType: TaskSubWinA, Count: 1})
 		}
@@ -223,6 +228,8 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if kills := uint32(len(req.GetKillIdList())); kills > 0 {
 			events = append(events, TaskEvent{SubType: TaskSubDefeatEnemy, Count: kills})
 		}
+	} else if kills := len(req.GetKillIdList()); kills > 0 {
+		events = append(events, campaignMetaLossEvent(kills)) // motor: a lost battle's kills, for the META "Defeat 1 enemy" (metatasks.go)
 	}
 	mvp := battleMVP(req.GetStatistics(), byID)
 	reply.Mvp = proto.Uint32(mvp)

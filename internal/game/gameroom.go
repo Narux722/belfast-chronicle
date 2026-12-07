@@ -8,12 +8,11 @@ import (
 	"math"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // GameRoomProxy.coin_res_id and ticket_res_id: the Arcade's coins (credits)
@@ -357,6 +356,7 @@ func (game *Game) handleGameRoomSuccess(client *connection.Client, req *protobuf
 		if err := tx.grantDrops(drops); err != nil {
 			return err
 		}
+		tx.event(manualEvent(taskSubManualArcadeTickets, 0, tickets)) // motor: manualsteps.go, the Manual's Arcade tickets
 		return tx.AddGameRoomMonthlyTickets(tx.ctx, db.AddGameRoomMonthlyTicketsParams{
 			CommanderID: tx.commanderID, TicketMonth: startOfMonth(now).Unix(), MonthlyTicket: tickets,
 		})

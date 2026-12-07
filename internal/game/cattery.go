@@ -323,6 +323,7 @@ func (game *Game) handleCatteryOp(client *connection.Client, req *protobuf.CS_25
 			homeExp := home.CleanExp
 			switch op {
 			case catteryClean:
+				tx.event(manualEvent(taskSubManualCatteryClean, 0, 1)) // motor: manualsteps.go, the Manual's "clean the Comf-Fort"
 				if flower := gamedata.IDs(home.Flower); len(flower) > 0 {
 					state.HomeClean += flower[0]
 				}

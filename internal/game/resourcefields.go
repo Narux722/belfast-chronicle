@@ -6,11 +6,12 @@ import (
 	"math"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // fieldUpgrade is what an academy field's template row asks to go from its
@@ -412,6 +413,9 @@ func (tx *Tx) addClassProficiency(exps []uint32, now time.Time) error {
 		// the client's float arithmetic, in its order
 		gain := math.Floor(float64(exp) * float64(config.GetPercent) * float64(extra) * 0.01)
 		proficiency = uint32(min(float64(proficiency)+gain, float64(config.Store)))
+	}
+	if proficiency > commander.ClassProficiency { // motor: manualsteps.go, the Manual's "accumulate Lecture Hall proficiency"
+		tx.event(manualEvent(taskSubManualProficiency, 0, proficiency-commander.ClassProficiency))
 	}
 	return tx.SetClassField(tx.ctx, db.SetClassFieldParams{
 		ClassProficiency: proficiency,

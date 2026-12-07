@@ -10,12 +10,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // task_data_template / weekly_task_template sub_type: what a task counts.
@@ -38,6 +37,7 @@ const (
 	TaskSubHandbookPhase = 114  // commander manual tasks claimed, target: page id
 	TaskSubUseItem       = 120  // items used, target: item id
 	TaskSubSpendOil      = 121  // oil spent
+	TaskSubSpendGold     = 122  // motor: coins spent
 	TaskSubObtainItem    = 130  // items obtained, target: item id
 	TaskSubWeeklyPt      = 161  // weekly mission points obtained
 	TaskSubLevel         = 1011 // commander level (absolute)
@@ -46,7 +46,34 @@ const (
 	TaskSubStars         = 1026 // main campaign stars (absolute)
 	TaskSubSortieExp     = 1041 // ship EXP earned from sorties
 	TaskSubTechPoints    = 1050 // Fleet Technology points (absolute), target: nation id, 0 for all
+
+	// motor: the sub types the current event's passes and missions count
+	// that nothing recorded (the Cruise Pass 7031, Black Friday 7306 and
+	// its Returnee's Stash 50663)
+	TaskSubOpenTechPack   = 50  // tech packs opened (derived from TaskSubUseItem)
+	TaskSubFinishTasks    = 90  // tasks of target_id claimed (computed, activityTaskProgress)
+	TaskSubMonthSign      = 106 // monthly login rewards collected
+	TaskSubBuySkin        = 156 // skins bought, target: shop_template id
+	TaskSubDailyChallenge = 186 // daily challenges completed (derived from TaskSubDailyStage)
 )
+
+// motor: task sub types, derived progress and the activities' tasks
+// derivedTaskEvents are the events an event also is for other sub types
+// (local): a tech pack used (item_data_statistics type 5, "Open 20 Tech
+// Boxes") and a daily challenge won ("Complete 6 Daily Challenges").
+func derivedTaskEvents(events []TaskEvent) []TaskEvent {
+	var derived []TaskEvent
+	for _, event := range events {
+		derived = append(derived, manualDerivedEvents(event)...) // motor: manualsteps.go, the Manual's steps the engine's events stand for
+		switch {
+		case event.SubType == TaskSubUseItem && itemUses[event.Target].pack != nil:
+			derived = append(derived, TaskEvent{SubType: TaskSubOpenTechPack, Count: event.Count})
+		case event.SubType == TaskSubDailyStage:
+			derived = append(derived, TaskEvent{SubType: TaskSubDailyChallenge, Count: event.Count})
+		}
+	}
+	return append(events, derived...)
+}
 
 // Sub types whose event carries the current value (a level, a total) rather
 // than an amount to add. Progress is counted by the server: neither the Lua
@@ -126,6 +153,36 @@ type TaskEvent struct {
 	SubType uint32 // task_data_template.sub_type, see TaskSub*
 	Target  uint32 // chapter id, item id...; 0 when the event has none
 	Count   uint32 // amount to add, or the new value for absolute sub types
+	// motor: the fleet's ships, for the META missions "with X in your
+	// fleet" (metatasks.go, Target is then the enemy's level)
+	Fleet []uint32
+	// motor: the ships afloat after a won boss battle, for the avatar
+	// frames' tasks (avatarframetasks.go)
+	Afloat []uint32
+}
+
+// motor: task sub types, derived progress and the activities' tasks
+// taskListClaimable are the tasks of the task list activities running at now
+// (ACTIVITY_TYPE_TASK_LIST, e.g. the Bulin Support Plan's 30726), whose
+// claimed ones taskList keeps (local fix): their pages look a task up with
+// TaskProxy:getTaskVO, the running or the finished ones
+// (UrExchangeTaskPage:OnDataSetting), and ask for the list again with
+// CS_11202 cmd 1 when they don't find it. Without the claimed tasks, a
+// claimed list made the page ask forever (hundreds of CS_11202 a second until
+// the client was killed).
+func taskListClaimable(now time.Time) map[uint32]bool {
+	ids := map[uint32]bool{}
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypeTaskList {
+			continue
+		}
+		for _, day := range taskListDays(config) {
+			for _, id := range day {
+				ids[id] = true
+			}
+		}
+	}
+	return ids
 }
 
 // taskList is SC_20001, TaskProxy's tasks: the running ones, then the
@@ -150,10 +207,15 @@ func taskList(ctx context.Context, queries *db.Queries, commanderID uint32) (*pr
 	}
 	maps.Copy(kept, reflux)
 	msg := &protobuf.SC_20001{Info: make([]*protobuf.TASKINFO, len(tasks))}
+	quests := newQuestState(ctx, queries, commanderID) // motor: questprogress.go
 	for i, task := range tasks {
+		progress := task.Progress
+		if config, ok := taskConfigs[task.TaskID]; ok { // motor: the progress a state gives (questprogress.go)
+			progress = quests.questListProgress(config, progress)
+		}
 		msg.Info[i] = &protobuf.TASKINFO{
 			Id:         proto.Uint32(task.TaskID),
-			Progress:   proto.Uint32(task.Progress),
+			Progress:   proto.Uint32(progress), // motor: the progress worked out (questprogress.go)
 			AcceptTime: proto.Uint32(task.AcceptTime),
 		}
 	}
@@ -393,6 +455,7 @@ func acceptTasks(ctx context.Context, queries *db.Queries, commanderID uint32, i
 	if err != nil {
 		return nil, err
 	}
+	quests := newQuestState(ctx, queries, commanderID) // motor: questprogress.go
 	added := &protobuf.SC_20003{}
 	for _, id := range ids {
 		config, ok := taskConfigs[id]
@@ -400,6 +463,8 @@ func acceptTasks(ctx context.Context, queries *db.Queries, commanderID uint32, i
 			continue
 		}
 		progress := initialProgress(config, counters)
+		progress = quests.questListProgress(config, progress) // motor: questprogress.go
+		progress = researchTaskProgressExt(id, progress)        // motor: an extension point (motor_ext.go)
 		created, err := queries.CreateTask(ctx, db.CreateTaskParams{CommanderID: commanderID, TaskID: id, Progress: progress, AcceptTime: now})
 		if err != nil {
 			return nil, err
@@ -438,6 +503,8 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 	if len(events) == 0 {
 		return nil, nil
 	}
+	// motor: task sub types, derived progress and the activities' tasks
+	events = derivedTaskEvents(events)
 	counters, err := listTaskCounters(ctx, queries, commanderID)
 	if err != nil {
 		return nil, err
@@ -517,6 +584,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			// TaskProxy tasks stop at their target (the second win re-sends
 			// "An Exercise" at 1/1)
 			value = min(value, config.TargetNum)
+			value = researchTaskProgressExt(task.TaskID, value) // motor: an extension point (motor_ext.go)
 			if err := queries.SetTaskProgress(ctx, db.SetTaskProgressParams{Progress: value, CommanderID: commanderID, TaskID: task.TaskID}); err != nil {
 				return nil, err
 			}
@@ -561,8 +629,10 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 		if len(unlocked) > 0 {
 			pushes = append(pushes, &protobuf.SC_20103{Id: unlocked})
 		}
-		// the research ships' opening tasks of the level
-		opened, err := acceptTasks(ctx, queries, commanderID, blueprintOpenTasksAt(level), uint32(time.Now().Unix()))
+		// motor: task sub types, derived progress and the activities' tasks
+		// the research ships' opening tasks of the level; motor: and the weekly
+		// fixed tasks it reaches (7311 at Lv.80, Private Quarters), as at login
+		opened, err := acceptTasks(ctx, queries, commanderID, append(blueprintOpenTasksAt(level), weeklyFixedTasksAt(level)...), uint32(time.Now().Unix()))
 		if err != nil {
 			return nil, err
 		}
@@ -572,7 +642,11 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 	}
 
 	// the same for the open activities' tasks
-	activities := openTaskActivities(time.Now())
+	// motor: and those the commander runs at its own time
+	activities, err := commanderTaskActivities(ctx, queries, commanderID, time.Now())
+	if err != nil {
+		return nil, err
+	}
 	activityCounts := false
 	for _, activity := range activities {
 		for _, task := range activity.tasks {
@@ -627,7 +701,11 @@ type taskActivity struct {
 // activityTaskLists are the open task activities with their tasks and the
 // commander's progress on them.
 func (game *Game) activityTaskLists(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) ([]taskActivity, error) {
-	activities := openTaskActivities(now)
+	// motor: and those the commander runs at its own time
+	activities, err := commanderTaskActivities(ctx, queries, commanderID, now)
+	if err != nil {
+		return nil, err
+	}
 	if err := activityTaskProgress(ctx, queries, commanderID, activities); err != nil {
 		return nil, err
 	}
@@ -651,6 +729,34 @@ func openTaskActivities(now time.Time) []taskActivity {
 	return activities
 }
 
+// commanderTaskActivities are openTaskActivities plus the task activities
+// the commander runs at its own time (commanderActivities: a Capsule Rerun's
+// chosen event, the new commander ones), which SC_11200 lists alike, so
+// their tasks come in SC_20201 too.
+// motor: the commander's own task activities
+func commanderTaskActivities(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) ([]taskActivity, error) {
+	activities := openTaskActivities(now)
+	own, err := commanderActivities(ctx, queries, commanderID, now)
+	if err != nil || len(own) == 0 {
+		return activities, err
+	}
+	listed := map[uint32]bool{}
+	for _, activity := range activities {
+		listed[activity.id] = true
+	}
+	for _, config := range taskActivities {
+		if _, runs := own[config.ID]; !runs || listed[config.ID] {
+			continue
+		}
+		activity := taskActivity{id: config.ID}
+		for _, taskID := range activityTaskIDs(config, now) {
+			activity.tasks = append(activity.tasks, activityTask{taskID: taskID})
+		}
+		activities = append(activities, activity)
+	}
+	return activities, nil
+}
+
 // activityTaskProgress fills in the commander's progress on activities' tasks.
 func activityTaskProgress(ctx context.Context, queries *db.Queries, commanderID uint32, activities []taskActivity) error {
 	rows, err := queries.ListActivityTasks(ctx, commanderID)
@@ -658,22 +764,50 @@ func activityTaskProgress(ctx context.Context, queries *db.Queries, commanderID 
 		return err
 	}
 	stored := map[[2]uint32]db.ListActivityTasksRow{}
+	claimed := map[uint32]bool{} // motor: a task claimed in any activity (TaskSubFinishTasks below)
 	for _, row := range rows {
 		stored[[2]uint32{row.ActID, row.TaskID}] = row
+		claimed[row.TaskID] = claimed[row.TaskID] || row.Finished // motor: claimed in any of the activities that list it
 	}
 	for _, activity := range activities {
+		quests := newQuestState(ctx, queries, commanderID) // motor: questprogress.go
 		for i, task := range activity.tasks {
 			row := stored[[2]uint32{activity.id, task.taskID}]
 			activity.tasks[i].progress, activity.tasks[i].finished = row.Progress, row.Finished
+			// motor: task sub types, derived progress and the activities' tasks
+			if config, ok := taskConfigs[task.taskID]; ok && !row.Finished { // motor: questprogress.go
+				activity.tasks[i].progress = quests.questListProgress(config, row.Progress)
+			}
+		}
+		// "Complete all other Week 1 Cruise Missions" (TaskSubFinishTasks):
+		// how many of its target_id tasks are claimed (local: nothing
+		// counted it, so it never finished)
+		for i, task := range activity.tasks {
+			config, ok := taskConfigs[task.taskID]
+			if !ok || task.finished || config.SubType != TaskSubFinishTasks {
+				continue
+			}
+			done := uint32(0)
+			for _, id := range config.target.ids {
+				// motor: claimed in its own activity: Valley Hospital's "Unlock all the
+				// clues" (21656, in 5875) names 5877's 105 clues
+				if claimed[id] {
+					done++
+				}
+			}
+			activity.tasks[i].progress = done
 		}
 	}
 	return nil
 }
 
 // activityTaskIDs lists an activity's tasks: config_data holds them, except
-// for the cruise pass where it holds battlepass_task_group ids, a group
-// opening each week (group_mask) since the activity started
-// (CrusingTaskLayer, GetServerOverWeek).
+// for the passes where it holds task group ids: the cruise pass's
+// battlepass_task_group, a group opening each week (group_mask) since the
+// activity started (CrusingTaskLayer, GetServerOverWeek), and the Black
+// Friday pass's black_friday_battlepass_task_group, a group a day
+// (PSSHei5TaskPage, GetServerDay; local: its config_data used to be taken
+// for task ids, handing out the main story tasks 41-53). See passes.go.
 func activityTaskIDs(config activityConfig, now time.Time) []uint32 {
 	if config.Type != activityTypeCruise {
 		return config.tasks
@@ -729,15 +863,21 @@ func (game *Game) handleSubmitTask(client *connection.Client, req *protobuf.CS_2
 		claim.drops = awardChoice(claim.config, req.GetChoiceAward())
 		ok = claim.drops != nil
 	}
+	if done, err := researchTaskClaimedExt(client, req.GetId(), claim, ok); done { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	if !ok {
-		logger.WithFields("Task", logger.FieldValue("id", req.GetId()), logger.FieldValue("progress", claim.task.Progress), logger.FieldValue("target", claim.config.TargetNum)).Warn("claim refused")
+		logger.WithFields("Task", logger.FieldValue("id", req.GetId()), logger.FieldValue("progress", claim.task.Progress), logger.FieldValue("target", claim.config.TargetNum), logger.FieldValue("submit_time", claim.task.SubmitTime)).Warn("claim refused") // motor: and its submit_time, to tell a claim twice
 		return client.Send(&protobuf.SC_20006{Result: result(errRefused)})
 	}
 	awards, err := game.claimTasks(ctx, client, []taskClaimed{claim}, nil)
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_20006{Result: result(err), AwardList: awards})
+	if err := client.Send(&protobuf.SC_20006{Result: result(err), AwardList: awards}); err != nil {
+		return err
+	}
+	return dailiesClaimedExt(game, client) // motor: an extension point (motor_ext.go)
 }
 
 // handleSubmitTasks claims several finished tasks at once
@@ -766,7 +906,10 @@ func (game *Game) handleSubmitTasks(client *connection.Client, req *protobuf.CS_
 		return err
 	}
 	reply.AwardList = awards
-	return client.Send(reply)
+	if err := client.Send(reply); err != nil {
+		return err
+	}
+	return dailiesClaimedExt(game, client) // motor: an extension point (motor_ext.go)
 }
 
 // taskClaimed is a finished, unclaimed task and the drops claiming it gives.
@@ -824,12 +967,19 @@ func (game *Game) claimTasks(ctx context.Context, client *connection.Client, cla
 			if err := tx.refluxTaskClaimed(claim.task.TaskID); err != nil {
 				return err
 			}
+			if err := tx.taskListTaskClaimed(claim.task.TaskID, time.Unix(int64(now), 0)); err != nil { // motor: the day a task list page shows (tasklistday.go)
+				return err
+			}
+			if err := pageTaskClaimedExt(tx, claim.task.TaskID, time.Unix(int64(now), 0)); err != nil { // motor: an extension point (motor_ext.go)
+				return err
+			}
 			if cost := taskGiveCost(claim.config); cost != nil {
 				if err := tx.payDrops([][]uint32{cost}); err != nil {
 					return err
 				}
 			}
-			drops := configDrops(claim.drops)
+			drops := resolveMysteryDrops(configDrops(claim.drops))     // motor: mysterydrops.go
+			drops = handbookTaskRewardsExt(claim.task.TaskID, drops) // motor: an extension point (motor_ext.go)
 			guildDrops, notices, err := game.guildTaskClaimed(tx, claim.task.TaskID, claim.config)
 			if err != nil {
 				return err
@@ -931,11 +1081,15 @@ func (tx *Tx) finishActivityTasks(actID uint32, tasks []activityTask) ([]*protob
 	var drops []*protobuf.DROPINFO
 	removed := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(actID)}
 	for _, task := range tasks {
-		if err := tx.FinishActivityTask(tx.ctx, db.FinishActivityTaskParams{CommanderID: tx.commanderID, ActID: actID, TaskID: task.taskID, Progress: task.progress}); err != nil {
+		// the drops first: a pass never stored starts from the pt of the
+		// tasks already claimed (passState), this one not among them yet
+		awards := resolveMysteryDrops(configDrops(taskConfigs[task.taskID].awards)) // motor: mysterydrops.go
+		awards = handbookTaskRewardsExt(task.taskID, awards)                      // motor: an extension point (motor_ext.go)
+		if err := tx.grantDrops(awards); err != nil {
 			return nil, nil, err
 		}
-		awards := configDrops(taskConfigs[task.taskID].awards)
-		if err := tx.grantDrops(awards); err != nil {
+		// motor: task sub types, derived progress and the activities' tasks
+		if err := tx.FinishActivityTask(tx.ctx, db.FinishActivityTaskParams{CommanderID: tx.commanderID, ActID: actID, TaskID: task.taskID, Progress: task.progress}); err != nil {
 			return nil, nil, err
 		}
 		drops = append(drops, awards...)

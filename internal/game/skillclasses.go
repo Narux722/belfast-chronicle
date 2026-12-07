@@ -284,6 +284,7 @@ func (game *Game) handleStartLesson(client *connection.Client, req *protobuf.CS_
 			FinishTime:  now + int64(book.time),
 			Exp:         lessonExp(book, skill.SkillID),
 		}
+		tx.event(questEvents(TaskEvent{SubType: taskSubTacticalTraining, Count: 1})...) // motor: questprogress.go
 		return tx.AddSkillClass(ctx, db.AddSkillClassParams(class))
 	})
 	if err != nil && !refused(err) {

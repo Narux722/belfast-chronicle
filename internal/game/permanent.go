@@ -157,6 +157,7 @@ func (game *Game) handlePermanentStart(client *connection.Client, req *protobuf.
 	}
 	now := time.Now()
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualMiniEvent, 0, 1)) // motor: manualsteps.go, the Manual's "replay a permanent mini-event"
 		rows, err := tx.ListPermanentActivities(ctx, client.CommanderID)
 		if err != nil {
 			return err

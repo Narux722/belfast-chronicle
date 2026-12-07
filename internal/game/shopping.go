@@ -325,6 +325,7 @@ func (game *Game) handleShopping(client *connection.Client, req *protobuf.CS_160
 	var drops []*protobuf.DROPINFO
 	err := game.tx(ctx, client, func(tx *Tx) (err error) {
 		drops, err = tx.buyGoods(req.GetId(), req.GetNumber(), time.Now())
+		tx.event(manualShopEvents(req.GetId())...) // motor: manualsteps.go, the Manual's shop steps
 		return err
 	})
 	if err != nil && !refused(err) {
@@ -367,6 +368,9 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		if discount, ok = streetDiscount(id); !ok || purchases[id] > 0 {
 			return nil, errRefused
 		}
+		// motor: (clienttaskprogress.go) "Buy 20 Gear Skin Boxes from the
+		// Supply Shop" (sub_type 52, target the item bought)
+		tx.event(TaskEvent{SubType: taskSubBuySupplyShop, Target: goods.target, Count: count})
 	case genreArenaShop:
 		// today's goods, once each (Goods.TYPE_MILITARY)
 		goods, _, err := meritShopGoods(tx.ctx, tx.Queries, tx.commanderID, now)

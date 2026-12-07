@@ -195,5 +195,8 @@ func (game *Game) finishLimitChallenge(client *connection.Client, req *protobuf.
 			return err
 		}
 	}
+	if manualHardChallenge(id) { // motor: manualsteps.go, the Manual's "attempt an Extreme Challenge on Hard"
+		game.questRecord(client, manualEvent(taskSubManualExtremeHard, 0, 1))
+	}
 	return client.Send(&protobuf.SC_40004{Result: result(nil), Mvp: proto.Uint32(battleMVP(req.GetStatistics(), byID))})
 }

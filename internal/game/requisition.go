@@ -135,6 +135,7 @@ func (game *Game) handleRequisition(client *connection.Client, req *protobuf.CS_
 	err := errRefused
 	if count >= 1 && count <= maxBuilds {
 		err = game.tx(ctx, client, func(tx *Tx) (err error) {
+			tx.event(manualEvent(taskSubManualRequisition, 0, 1)) // motor: manualsteps.go, the Manual's "perform requisition"
 			ships, err = tx.requisition(count, time.Now())
 			return err
 		})

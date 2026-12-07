@@ -1,8 +1,6 @@
 package game
 
-import (
-	"github.com/ggmolly/belfast/internal/gamedata"
-)
+import "github.com/ggmolly/belfast/internal/gamedata"
 
 // loadGameData reads every config table the handlers use, once at startup:
 // as is (gamedata.Load) or into what the handlers index (ships, construction,
@@ -19,6 +17,7 @@ func loadGameData() error {
 		loadExperienceData,
 		loadSignInData,
 		loadTaskData,
+		loadDailyMissions, // motor: the daily missions handed out again each day (dailyreset.go)
 		loadJuusData,
 		loadLimitChallengeData,
 		loadWorldBossData,

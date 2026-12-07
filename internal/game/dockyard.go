@@ -10,11 +10,12 @@ import (
 	"strconv"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // ship_data_breakout row: a limit break from the ship's template to
@@ -308,6 +309,7 @@ func (tx *Tx) saveShipGrowth(ship db.Ship) error {
 // has it: built from the Lua alone.
 func (game *Game) handleUpgradeStar(client *connection.Client, req *protobuf.CS_12027) error {
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualLimitBreak, 0, 1)) // motor: manualsteps.go, the Manual's "Limit Break any shipgirl"
 		ship, err := tx.modifiableShip(req.GetShipId())
 		if err != nil {
 			return err
@@ -559,6 +561,7 @@ func (game *Game) handleModShip(client *connection.Client, req *protobuf.CS_1201
 				return err
 			}
 		}
+		tx.event(questEvents(TaskEvent{SubType: taskSubShipEnhance, Count: 1})...) // motor: questprogress.go
 		return tx.consumeShips(materials)
 	})
 	if err != nil && !refused(err) {

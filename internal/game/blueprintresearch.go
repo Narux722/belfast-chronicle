@@ -181,6 +181,7 @@ func (game *Game) handleStartBlueprint(client *connection.Client, req *protobuf.
 	now := time.Now()
 	var start int64
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualBlueprintDev, 0, 1)) // motor: manualsteps.go, the Manual's "begin developing a blueprint shipgirl"
 		config, ok := blueprintConfigs[req.GetBlueprintId()]
 		if !ok {
 			return errRefused

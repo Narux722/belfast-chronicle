@@ -1,0 +1,36 @@
+package game
+
+// Activity task progress the client works out itself (local). For some
+// sub_types Task:getProgress (model/vo/task/task.lua) doesn't read the
+// progress the server sent but counts on its own: the PT an activity
+// gathered, the stories read... The client then shows the task done and
+// claims it (CS_20205), but nothing on the server records those, its stored
+// progress stays 0 and handleSubmitActivityTasks refused the claim
+// ("Collect a total of 10,000 Romantic Grails", 25756: 1032 on 51404, with
+// 200,300 PT gathered). Here the server counts them the client's way when a
+// claim comes:
+//   - 1032 TASK_SUB_TYPE_PT_PLUS: the total PT of activity target_id
+//     (ActivityPtData:GetTotalPtCount, what SC_11200 sends as its data1:
+//     ptTotal);
+//   - 1001 TASK_SUB_TYPE_PT: the same for the running PT activity whose PT is
+//     resource target_id (ActivityProxy:GetPTActivityByRes);
+//   - 1005 TASK_SUB_STROY: the stories of target_id read
+//     (NewStoryMgr:GetPlayedFlag, commander_stories).
+// The other client-side sub types (1000 items held, 1002 resources, 1003 /
+// 1006 / 1007 virtual items) hand items in or read activity data the server
+// doesn't keep yet: left as they are.
+
+
+// taskSubBuySupplyShop is task_data_template sub_type 52: goods bought in
+// the general (supply) shop, target the item (29211 "Buy 20 Gear Skin Boxes
+// (Romantic Academia) from the Supply Shop"). Nothing recorded it: buyGoods
+// (shopping.go) does now.
+const taskSubBuySupplyShop = 52
+
+const (
+	taskSubJoinGuild = 403 // TASK_SUB_TYPE_JOIN_GUILD: 1 while in a guild
+	taskSubPT        = 1001 // TASK_SUB_TYPE_PT
+	taskSubStories = 1005 // TASK_SUB_STROY
+	taskSubPTPlus  = 1032 // TASK_SUB_TYPE_PT_PLUS
+)
+

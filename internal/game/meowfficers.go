@@ -8,11 +8,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // meowfficerInfo is a COMMANDERINFO, read into a Commander
@@ -201,6 +202,7 @@ func (game *Game) handleTrainMeowfficerBox(client *connection.Client, req *proto
 				CommanderID: tx.commanderID, BoxID: id, PoolID: pool.ID, TemplateID: template,
 				BeginTime: begin, FinishTime: begin + waitTime64(timerMeowfficerBox, int64(meowfficerTimes[template])), // motor: a wait a build may shorten (timerExt, motor_ext.go)
 			}
+			tx.event(questEvents(TaskEvent{SubType: taskSubMeowfficerBox, Count: 1})...) // motor: questprogress.go
 			return tx.CreateMeowfficerBox(tx.ctx, db.CreateMeowfficerBoxParams{
 				CommanderID: tx.commanderID, BoxID: id, PoolID: pool.ID, TemplateID: template,
 				BeginTime: trained.BeginTime, FinishTime: trained.FinishTime,

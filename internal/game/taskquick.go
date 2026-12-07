@@ -44,7 +44,10 @@ func (game *Game) handleQuickTask(client *connection.Client, req *protobuf.CS_20
 	if err != nil {
 		return err
 	}
-	return client.Send(&protobuf.SC_20014{Result: result(nil), AwardList: awards})
+	if err := client.Send(&protobuf.SC_20014{Result: result(nil), AwardList: awards}); err != nil {
+		return err
+	}
+	return dailiesClaimedExt(game, client) // motor: an extension point (motor_ext.go)
 }
 
 // handleQuickActivityTask quick-finishes a task of a running task activity

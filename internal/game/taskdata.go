@@ -16,6 +16,7 @@ type taskConfig struct {
 	IsHead       uint32          `json:"is_head"` // first task of its chain
 	SubType      uint32          `json:"sub_type"`
 	TargetID     json.RawMessage `json:"target_id"`
+	TargetID2    json.RawMessage `json:"target_id_2"` // motor: questprogress.go (1017's level)
 	TargetNum    uint32          `json:"target_num"`
 	AwardDisplay json.RawMessage `json:"award_display"`
 	AwardChoice  json.RawMessage `json:"award_choice"`
@@ -183,6 +184,14 @@ func loadTaskData() error {
 			continue
 		}
 		config.tasks = gamedata.IDs(config.ConfigData)
+		if config.Type == activityTypeBossRushDalCollab {
+			// motor: the collab boss rush's config_data are its series, not tasks
+			// [cliente: model/vo/activityvos/collabratebossrushactivity.lua Ctor,
+			// GetActiveSeriesIds]: read as tasks they were the main story's 1-6,
+			// which TaskProxy:clearTimeOut then dropped as the activity's when it
+			// ended (auditoría estática C)
+			config.tasks = nil
+		}
 		activityConfigs[id] = config
 		if taskActivityTypes[config.Type] {
 			taskActivities = append(taskActivities, config)

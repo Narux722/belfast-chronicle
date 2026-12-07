@@ -304,6 +304,7 @@ func (game *Game) handleBuildExchange(client *connection.Client, req *protobuf.C
 	err := errRefused
 	if slices.Contains(regularBuildExchange.Ships, req.GetShipTid()) {
 		err = game.tx(ctx, client, func(tx *Tx) error {
+			tx.event(manualEvent(taskSubManualURExchange, 0, 1)) // motor: manualsteps.go, the Manual's "exchange for a permanent UR ship"
 			points, err := buildPoints(ctx, tx.Queries, client.CommanderID)
 			if err != nil {
 				return err

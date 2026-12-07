@@ -6,12 +6,13 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // CS_16201 types: the shop a purchase is from (ShamShoppingCommand.SHAM_SHOP,
@@ -134,6 +135,7 @@ func monthShopInfo(ctx context.Context, queries *db.Queries, commanderID uint32,
 func (game *Game) handleMonthShopping(client *connection.Client, req *protobuf.CS_16201) error {
 	var drops []*protobuf.DROPINFO
 	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
+		tx.event(manualEvent(taskSubManualCoreShop, 0, 1)) // motor: manualsteps.go, the Manual's "buy in the Core Shop (Mo.)"
 		drops, err = tx.buyMonthShopGoods(req.GetType(), req.GetId(), req.GetCount(), time.Now())
 		return err
 	})
