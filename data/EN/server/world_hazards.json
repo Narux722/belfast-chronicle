@@ -1,0 +1,6 @@
+{
+  "_comment": "Operación Sirena sin trampas (internal/game/local_worldhazards.go). El motor pone las trampas como el oficial (efectos 28 y 46 de las tablas): pisarlas deja su anomalía en la flota (Maelstrom: el movimiento puede fallar; fuego: 5 % de la vida actual por capa en cada paso, hasta 3 capas, nunca por debajo de 1; EMP: alcance corto o movimiento al azar; frío: menos FP y TRP en batalla). no_traps=false (desde el 2026-12-05 para probarlas): las trampas oficiales. no_traps=true: el servidor no pone trampas, como antes. Refuerzos de las Obscured: el motor manda una oleada de las tablas (1000011-1000013, hasta 20) cada 5 turnos mientras quede un Rally Point y otra al destruir uno (wiki JP); no_reinforcements=true: no llega ninguna. Desde el 2026-12-05: enabled=false, la función apagada: trampas y refuerzos como el oficial (motor). Se lee al arrancar.",
+  "enabled": false,
+  "no_traps": false,
+  "no_reinforcements": true
+}

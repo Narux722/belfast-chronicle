@@ -1,0 +1,11 @@
+{
+  "_comment": "Loot de la Operacion Sirena (internal/game/worldlootplus.go). multiplier: multiplica todas las cantidades del loot de Sirena (batallas, fases de jefes, nodos y cajas, busqueda de meowfficers, traspaso). chance_floor: lo que salia con menos de esa probabilidad (en %) sale con esa. containers_t3: los contenedores de materiales T1/T2 pasan a T3. lab_materials: ademas, materiales del laboratorio de equipo directo al inventario (materiales de desarrollo T3 y T2 en la proporcion que piden las mejoras del laboratorio, planos de diseno SR/UR y Ordnance Testing Reports T2/T3); lab_scale los multiplica. gear_parts: partes de mejora de equipo (T3/T4 y Prototype/Specialized Gear Upgrade Parts); parts_scale las multiplica. Materiales y partes suben con la corrosion de la zona (x1.5 en C1 a x4.5 en C7); planos y reportes no. Se lee la primera vez que se reparte loot: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "multiplier": 3,
+  "chance_floor": 50,
+  "containers_t3": true,
+  "lab_materials": true,
+  "lab_scale": 2,
+  "gear_parts": true,
+  "parts_scale": 1
+}

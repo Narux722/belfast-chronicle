@@ -1,0 +1,560 @@
+//go:build !core
+
+package game
+
+// Other commanders' META Showdown bosses, played by bots (local, 2026-12-05,
+// since the world bosses don't appear on their own).
+//
+// In the official game the META Showdown list fills by itself with the bosses
+// other players summon and share: each comes as SC_34507 (WorldProxy: the
+// boss goes to the cache, WorldBossTipMgr writes it in the chat), and the
+// commander joins them with the day's assists (joint_boss_ap_max 3, back to 3
+// each day: WorldBossProxy.increasePt) for Sync Points at the end of each
+// battle. This server has no other players (worldboss.go), so the list stays
+// empty. Here bots summon them:
+//   - up to bot_bosses.count bosses of the current season stand at a time; a
+//     new one comes every refresh_minutes once one is gone; each lives
+//     joint_boss_bonus_time seconds and its owner and other bots wear it down
+//     by hp_loss_percent_per_hour of its hp an hour;
+//   - they come as "world" bosses (WorldBoss.BOSS_TYPE_WORLD): the friends'
+//     and guild's lists ask CS_33503, which this server doesn't have;
+//   - a battle against one spends one of the day's assists (result 6, the
+//     client's "world_max_challenge_cnt", without any left) and pays its
+//     Sync Points at once: 30 + 3 x (level - 1) at most, 75 at level 15 (EN
+//     wiki, META Showdown: Boss Levels & Sync Point Gain), from 84 % of it
+//     with a small share of the hp to all of it from 75 % on (JP wiki:
+//     63 / 67-71 / 75 at level 15), times sync_pt_multiplier like the own
+//     boss's (world_boss.json).
+//
+// data/<region>/server/world_boss.json, "bot_bosses":
+//
+//	{"enabled": true, "count": 4, "refresh_minutes": 30, "level_min": 8,
+//	 "level_max": 15, "hp_percent_min": 40, "hp_percent_max": 100,
+//	 "hp_loss_percent_per_hour": 4}
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"math"
+	"math/rand/v2"
+	"slices"
+	"sync"
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+type worldBossBotBossesConfig struct {
+	Enabled              bool    `json:"enabled"`
+	Count                int     `json:"count"`
+	RefreshMinutes       int64   `json:"refresh_minutes"`
+	LevelMin             uint32  `json:"level_min"`
+	LevelMax             uint32  `json:"level_max"`
+	HPPercentMin         int     `json:"hp_percent_min"`
+	HPPercentMax         int     `json:"hp_percent_max"`
+	HPLossPercentPerHour float64 `json:"hp_loss_percent_per_hour"`
+}
+
+const (
+	worldBossBotBossesKey  = "local_world_boss_bot_bosses"
+	worldBossBotBossBase   = worldBossBotBase + 700_000 // a bot boss's id, its owner's too
+	worldBossBotHelperBase = worldBossBotBase + 800_000 // the other bots in its ranking
+	worldBossTypeWorld     = 3                          // WorldBoss.BOSS_TYPE_WORLD
+	worldBossNoAssists     = 6                          // world_max_challenge_cnt
+)
+
+var errNoAssists error = refusal{"no assists left today", worldBossNoAssists}
+
+// botBoss is a bot's boss.
+type botBoss struct {
+	ID         uint32             `json:"id"`
+	Owner      string             `json:"owner"`
+	FleetIndex int                `json:"fleet_index"`
+	Template   uint32             `json:"template"`
+	Level      uint32             `json:"level"`
+	HP         uint32             `json:"hp"`
+	MaxHP      uint32             `json:"max_hp"`
+	Last       int64              `json:"last"`    // when it leaves
+	Updated    int64              `json:"updated"` // the bots' last attack
+	Damage     uint32             `json:"damage"`  // the commander's
+	Ranks      []worldBossBotRank `json:"ranks"`   // the bots', the owner first
+}
+
+// botBossState is a commander's bot bosses and the day's assists.
+type botBossState struct {
+	Day     int64     `json:"day"`
+	Assists uint32    `json:"assists"`
+	Next    int64     `json:"next"`
+	Seq     uint32    `json:"seq"`
+	Bosses  []botBoss `json:"bosses"`
+}
+
+// worldBossGameset is joint_boss_ap_max and joint_boss_bonus_time.
+var worldBossGameset = sync.OnceValues(func() (uint32, int64) {
+	gameset, err := gamedata.Gameset()
+	if err != nil {
+		return 3, 86400
+	}
+	assists, life := gameset["joint_boss_ap_max"], gameset["joint_boss_bonus_time"]
+	if assists == 0 {
+		assists = 3
+	}
+	if life == 0 {
+		life = 86400
+	}
+	return assists, int64(life)
+})
+
+func botBossesOn() bool {
+	return worldBossPlus.Enabled && worldBossPlus.BotBosses.Enabled && worldBossPlus.BotBosses.Count > 0
+}
+
+func isBotBoss(id uint32) bool {
+	return id >= worldBossBotBossBase && id < worldBossBotHelperBase
+}
+
+func loadBotBossStates(ctx context.Context, queries *db.Queries) (map[uint32]*botBossState, error) {
+	raw, err := queries.GetLocalSetting(ctx, worldBossBotBossesKey)
+	if errors.Is(err, sql.ErrNoRows) || len(raw) == 0 {
+		return map[uint32]*botBossState{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var all map[uint32]*botBossState
+	if json.Unmarshal(raw, &all) != nil || all == nil {
+		return map[uint32]*botBossState{}, nil
+	}
+	return all, nil
+}
+
+// updateBotBosses runs fn on the commander's bot bosses as of now (the day's
+// assists back, the bots' attacks, the gone ones out, the new ones in) and
+// saves them.
+func updateBotBosses(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time, fn func(*botBossState) error) error {
+	all, err := loadBotBossStates(ctx, queries)
+	if err != nil {
+		return err
+	}
+	state := all[commanderID]
+	if state == nil {
+		state = &botBossState{}
+		all[commanderID] = state
+	}
+	state.refresh(now)
+	if fn != nil {
+		if err := fn(state); err != nil {
+			return err
+		}
+	}
+	raw, err := json.Marshal(all)
+	if err != nil {
+		return err
+	}
+	return queries.SetLocalSetting(ctx, worldBossBotBossesKey, raw)
+}
+
+func (state *botBossState) refresh(now time.Time) {
+	config := worldBossPlus.BotBosses
+	if day := startOfDay(now).Unix(); state.Day != day {
+		state.Day, state.Assists = day, 0
+	}
+	unix := now.Unix()
+	season := currentWorldBoss(now)
+	kept := state.Bosses[:0]
+	for _, boss := range state.Bosses {
+		boss.wearDown(unix, config.HPLossPercentPerHour)
+		if boss.HP > 0 && boss.Last > unix && boss.Template == season {
+			kept = append(kept, boss)
+		}
+	}
+	state.Bosses = kept
+	if season == 0 || len(worldBossBotPool()) == 0 {
+		return
+	}
+	for len(state.Bosses) < config.Count && unix >= state.Next {
+		state.Seq++
+		state.Bosses = append(state.Bosses, newBotBoss(state.Seq, season, unix))
+		if state.Next != 0 {
+			state.Next = unix + max(config.RefreshMinutes, 1)*60
+		}
+	}
+	if state.Next == 0 {
+		state.Next = unix + max(config.RefreshMinutes, 1)*60
+	}
+}
+
+// newBotBoss is a bot's boss of the season, some way into its life.
+func newBotBoss(seq, template uint32, now int64) botBoss {
+	config := worldBossPlus.BotBosses
+	_, life := worldBossGameset()
+	pool := worldBossBotPool()
+	owner := pool[rand.IntN(len(pool))]
+	low, high := max(config.LevelMin, 1), max(config.LevelMax, config.LevelMin, 1)
+	level := min(low+rand.Uint32N(high-low+1), 15)
+	maxHP := max(worldBossLevel(template, level).HP, 1)
+	percent := min(max(config.HPPercentMin, 1), 100)
+	if top := min(max(config.HPPercentMax, percent), 100); top > percent {
+		percent += rand.IntN(top - percent + 1)
+	}
+	hp := max(uint32(uint64(maxHP)*uint64(percent)/100), 1)
+	id := worldBossBotBossBase + seq%100_000
+	boss := botBoss{
+		ID: id, Owner: owner.name, FleetIndex: owner.fleetIndex, Template: template, Level: level,
+		HP: maxHP, MaxHP: maxHP, Last: now + life*int64(50+rand.IntN(51))/100, Updated: now,
+	}
+	boss.Ranks = []worldBossBotRank{{ID: id, Name: owner.name, FleetIndex: owner.fleetIndex}} // its owner, first
+	if lost := maxHP - hp; lost > 0 {
+		boss.hit(lost)
+	}
+	return boss
+}
+
+// wearDown is the bots' attacks since the last time.
+func (boss *botBoss) wearDown(now int64, percentPerHour float64) {
+	if percentPerHour <= 0 || now <= boss.Updated {
+		return
+	}
+	lost := uint32(math.Min(float64(boss.MaxHP)*percentPerHour/100*float64(now-boss.Updated)/3600, float64(boss.HP)))
+	boss.Updated = now
+	if lost > 0 {
+		boss.hit(lost)
+	}
+}
+
+// hit takes damage off the boss, shared by its owner and up to 3 other bots.
+func (boss *botBoss) hit(damage uint32) {
+	damage = min(damage, boss.HP)
+	boss.HP -= damage
+	if len(boss.Ranks) == 0 {
+		boss.Ranks = append(boss.Ranks, worldBossBotRank{ID: boss.ID, Name: boss.Owner, FleetIndex: boss.FleetIndex})
+	}
+	if len(boss.Ranks) < 4 && rand.IntN(2) == 0 {
+		pool := worldBossBotPool()
+		helper := pool[rand.IntN(len(pool))]
+		boss.Ranks = append(boss.Ranks, worldBossBotRank{
+			ID: worldBossBotHelperBase + (boss.ID-worldBossBotBossBase)*10 + uint32(len(boss.Ranks)), Name: helper.name, FleetIndex: helper.fleetIndex,
+		})
+	}
+	share := damage / uint32(len(boss.Ranks))
+	for i := range boss.Ranks {
+		boss.Ranks[i].Damage += share
+	}
+	boss.Ranks[0].Damage += damage - share*uint32(len(boss.Ranks))
+}
+
+func (state *botBossState) boss(id uint32) *botBoss {
+	for i := range state.Bosses {
+		if state.Bosses[i].ID == id {
+			return &state.Bosses[i]
+		}
+	}
+	return nil
+}
+
+func (boss *botBoss) info() *protobuf.WORLDBOSS_INFO_P34 {
+	ranks := uint32(len(boss.Ranks))
+	if boss.Damage > 0 {
+		ranks++
+	}
+	return &protobuf.WORLDBOSS_INFO_P34{
+		Id: proto.Uint32(boss.ID), TemplateId: proto.Uint32(boss.Template), Lv: proto.Uint32(boss.Level),
+		Hp: proto.Uint32(boss.HP), Owner: proto.Uint32(boss.ID), LastTime: proto.Uint32(uint32(boss.Last)),
+		KillTime: proto.Uint32(0), FightCount: proto.Uint32(ranks), RankCount: proto.Uint32(ranks),
+	}
+}
+
+func (boss *botBoss) owner() *protobuf.USERSIMPLEINFO {
+	display := &protobuf.DISPLAYINFO{
+		Icon: proto.Uint32(0), Skin: proto.Uint32(0), IconFrame: proto.Uint32(0), ChatFrame: proto.Uint32(0),
+		IconTheme: proto.Uint32(0), MarryFlag: proto.Uint32(0), TransformFlag: proto.Uint32(0),
+	}
+	if fleet := worldBossBotFormation(worldBossBotRank{ID: boss.ID, FleetIndex: boss.FleetIndex}); len(fleet) > 0 {
+		display.Icon = proto.Uint32(fleet[0].GetTemplateId())
+	}
+	return &protobuf.USERSIMPLEINFO{Id: proto.Uint32(boss.ID), Name: proto.String(boss.Owner), Lv: proto.Uint32(120), Display: display}
+}
+
+// assistSyncPt is what a battle against another's boss of this level pays,
+// by the share of its hp the battle took.
+func assistSyncPt(level, damage, maxHP uint32) uint32 {
+	top := 30 + 3*(max(level, 1)-1)
+	if level >= 15 {
+		top = 75
+	}
+	share := 0.0
+	if maxHP > 0 {
+		share = math.Min(float64(damage)/float64(maxHP)/0.75, 1)
+	}
+	pt := math.Round(float64(top) * (0.84 + 0.16*share))
+	if worldBossPlus.SyncPtMultiplier > 1 {
+		pt = math.Round(pt * worldBossPlus.SyncPtMultiplier)
+	}
+	return uint32(pt)
+}
+
+// localBotBossAssists is SC_34502.fight_count: the assists spent today
+// (handleWorldBoss's hook; 0 with the layer off or the state unreadable,
+// logged).
+func localBotBossAssists(ctx context.Context, queries *db.Queries, commanderID uint32) uint32 {
+	if !botBossesOn() {
+		return 0
+	}
+	spent := uint32(0)
+	if err := updateBotBosses(ctx, queries, commanderID, serverNow(), func(state *botBossState) error {
+		spent = state.Assists
+		return nil
+	}); err != nil {
+		logger.WithFields("WorldBossPlus", logger.FieldValue("commander", commanderID)).Warn("bot bosses unreadable: " + err.Error())
+	}
+	return spent
+}
+
+// localPushBotBosses announces the bot bosses standing after SC_34502
+// (handleWorldBoss's hook), as other players' come: SC_34507, "world".
+func localPushBotBosses(ctx context.Context, queries *db.Queries, client *connection.Client, err error) error {
+	if err != nil || !botBossesOn() {
+		return err
+	}
+	var pushes []*protobuf.SC_34507
+	if err := updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+		for i := range state.Bosses {
+			boss := &state.Bosses[i]
+			pushes = append(pushes, &protobuf.SC_34507{BossInfo: boss.info(), UserInfo: boss.owner(), Type: proto.Uint32(worldBossTypeWorld)})
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	for _, push := range pushes {
+		if err := client.PushAfterReply(push); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// localBotBossCheck answers CS_34515 for a bot boss (handled false for any
+// other id).
+func localBotBossCheck(ctx context.Context, queries *db.Queries, client *connection.Client, id uint32) (bool, error) {
+	if !isBotBoss(id) {
+		return false, nil
+	}
+	alive := false
+	if botBossesOn() {
+		if err := updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+			alive = state.boss(id) != nil
+			return nil
+		}); err != nil {
+			return true, err
+		}
+	}
+	if !alive {
+		return true, client.Send(&protobuf.SC_34516{Result: result(worldBossNone)})
+	}
+	return true, client.Send(&protobuf.SC_34516{Result: result(nil)})
+}
+
+// localBotBossSimples adds the bot bosses asked for to SC_34518 (gone ones
+// at 0 hp, as a killed boss).
+func localBotBossSimples(ctx context.Context, queries *db.Queries, commanderID uint32, ids []uint32, list *[]*protobuf.WORLDBOSS_SIMPLE) error {
+	if !botBossesOn() || !slices.ContainsFunc(ids, isBotBoss) {
+		return nil
+	}
+	return updateBotBosses(ctx, queries, commanderID, serverNow(), func(state *botBossState) error {
+		for _, id := range ids {
+			if !isBotBoss(id) {
+				continue
+			}
+			simple := &protobuf.WORLDBOSS_SIMPLE{Id: proto.Uint32(id), Hp: proto.Uint32(0), RankCount: proto.Uint32(0)}
+			if boss := state.boss(id); boss != nil {
+				info := boss.info()
+				simple.Hp, simple.RankCount = info.Hp, info.RankCount
+			}
+			*list = append(*list, simple)
+		}
+		return nil
+	})
+}
+
+// localBotBossRank answers CS_34505 for a bot boss: its bots and the
+// commander's damage.
+func (game *Game) localBotBossRank(ctx context.Context, client *connection.Client, id uint32) (bool, error) {
+	if !isBotBoss(id) {
+		return false, nil
+	}
+	reply := &protobuf.SC_34506{}
+	var mine uint32
+	var ranks []worldBossBotRank
+	if botBossesOn() {
+		if err := updateBotBosses(ctx, game.DB.Queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+			if boss := state.boss(id); boss != nil {
+				mine, ranks = boss.Damage, slices.Clone(boss.Ranks)
+			}
+			return nil
+		}); err != nil {
+			return true, err
+		}
+	}
+	for _, rank := range ranks {
+		reply.RankList = append(reply.RankList, &protobuf.WORLDBOSS_RANK_P34{Id: proto.Uint32(rank.ID), Name: proto.String(rank.Name), Damage: proto.Uint32(rank.Damage)})
+	}
+	if mine > 0 {
+		commander, err := game.DB.GetCommander(ctx, client.CommanderID)
+		if err != nil {
+			return true, err
+		}
+		reply.RankList = append(reply.RankList, &protobuf.WORLDBOSS_RANK_P34{Id: proto.Uint32(commander.ID), Name: proto.String(commander.Name), Damage: proto.Uint32(mine)})
+	}
+	slices.SortFunc(reply.RankList, func(a, b *protobuf.WORLDBOSS_RANK_P34) int { return int(b.GetDamage()) - int(a.GetDamage()) })
+	return true, client.Send(reply)
+}
+
+// localBotBossFormation answers CS_34519 for a bot of a bot boss's ranking.
+func localBotBossFormation(ctx context.Context, queries *db.Queries, client *connection.Client, req *protobuf.CS_34519) (bool, error) {
+	if !isBotBoss(req.GetBossId()) || req.GetUserId() == client.CommanderID {
+		return false, nil
+	}
+	var found *worldBossBotRank
+	if botBossesOn() {
+		if err := updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+			if boss := state.boss(req.GetBossId()); boss != nil {
+				for _, rank := range boss.Ranks {
+					if rank.ID == req.GetUserId() {
+						found = &rank
+					}
+				}
+			}
+			return nil
+		}); err != nil {
+			return true, err
+		}
+	}
+	if found == nil {
+		return true, client.Send(&protobuf.SC_34520{Result: result(errRefused)})
+	}
+	return true, client.Send(&protobuf.SC_34520{Result: result(nil), ShipList: worldBossBotFormation(*found)})
+}
+
+// localBeginBotBoss starts a battle against a bot boss (beginWorldBoss's
+// hook): the commander's ships, the boss standing, an assist left (spent
+// here, as the client's reducePt).
+func (game *Game) localBeginBotBoss(client *connection.Client, req *protobuf.CS_40001) (bool, error) {
+	if !isBotBoss(req.GetData()) {
+		return false, nil
+	}
+	ctx := context.Background()
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		owned, err := ownsShips(ctx, tx.Queries, client.CommanderID, req.GetShipIdList())
+		if err != nil {
+			return err
+		}
+		if !owned || len(req.GetShipIdList()) == 0 {
+			return errRefused
+		}
+		if !botBossesOn() {
+			return worldBossNone
+		}
+		assists, _ := worldBossGameset()
+		return updateBotBosses(ctx, tx.Queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+			if state.boss(req.GetData()) == nil {
+				return worldBossNone
+			}
+			if state.Assists >= assists {
+				return errNoAssists
+			}
+			state.Assists++
+			return nil
+		})
+	})
+	if refused(err) {
+		return true, client.Send(&protobuf.SC_40002{Result: result(err)})
+	}
+	if err != nil {
+		return true, err
+	}
+	return true, client.Send(&protobuf.SC_40002{Result: result(nil), Key: proto.Uint32(rand.Uint32N(10000))})
+}
+
+// localFinishBotBoss settles a battle against a bot boss (finishWorldBoss's
+// hook): its damage off the boss's hp and the assist's Sync Points in
+// drop_info, then SC_34508 with the hp left.
+func (game *Game) localFinishBotBoss(client *connection.Client, req *protobuf.CS_40003) (bool, error) {
+	if !isBotBoss(req.GetData()) {
+		return false, nil
+	}
+	ctx := context.Background()
+	now := serverNow()
+	statShips := make([]uint32, len(req.GetStatistics()))
+	for i, stat := range req.GetStatistics() {
+		statShips[i] = stat.GetShipId()
+	}
+	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, statShips)
+	if err != nil {
+		return true, err
+	}
+	var hp uint32
+	var drops []*protobuf.DROPINFO
+	var metaSkillUpdates []*protobuf.SKILL_INFO
+	err = game.tx(ctx, client, func(tx *Tx) error {
+		return localAfterMetaBattle(tx, &metaSkillUpdates, statShips, now, updateBotBosses(ctx, tx.Queries, client.CommanderID, now, func(state *botBossState) error {
+			boss := state.boss(req.GetData())
+			if boss == nil || !botBossesOn() {
+				return errRefused
+			}
+			tx.event(TaskEvent{SubType: metaSubShowdown, Count: 1}) // a META Showdown battle (metatasks.go)
+			tx.event(manualEvent(taskSubManualMetaSupport, 0, 1))   // the Manual's "support another commander's META boss" (manualsteps.go)
+			enemy := worldBossLevel(boss.Template, boss.Level).EnemyID
+			var damage, highest uint32
+			found := false
+			for _, info := range req.GetEnemyInfo() {
+				highest = max(highest, info.GetDamageTaken())
+				if info.GetEnemyId() == enemy {
+					damage, found = info.GetDamageTaken(), true
+				}
+			}
+			if !found {
+				damage = highest
+			}
+			damage = min(damage, boss.HP)
+			boss.HP -= damage
+			boss.Damage += damage
+			hp = boss.HP
+			meta := worldBossTemplates[boss.Template].MetaID
+			drops = []*protobuf.DROPINFO{dropInfo(dropTypeMetaPt, meta, assistSyncPt(boss.Level, damage, boss.MaxHP))}
+			return tx.grantDrops(drops)
+		}))
+	})
+	if refused(err) {
+		return true, client.Send(&protobuf.SC_40004{Result: result(err)})
+	}
+	if err != nil {
+		return true, err
+	}
+	if err := client.Send(&protobuf.SC_40004{Result: result(nil), DropInfo: drops, Mvp: proto.Uint32(battleMVP(req.GetStatistics(), byID))}); err != nil {
+		return true, err
+	}
+	if err := localPushMetaSkills(client, metaSkillUpdates); err != nil {
+		return true, err
+	}
+	return true, client.PushAfterReply(&protobuf.SC_34508{BossId: proto.Uint32(req.GetData()), Hp: proto.Uint32(hp)})
+}
+
+// The layer comes in through the engine's extension points.
+func init() {
+	otherBossAssistsExt = localBotBossAssists
+	otherBossesPushExt = localPushBotBosses
+	otherBossRankExt = (*Game).localBotBossRank
+	otherBossCheckExt = localBotBossCheck
+	otherBossListExt = localBotBossSimples
+	otherBossBeginExt = (*Game).localBeginBotBoss
+	otherBossFinishExt = (*Game).localFinishBotBoss
+}
