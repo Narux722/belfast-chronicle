@@ -508,6 +508,13 @@ var mapBoxExt = func(cellList, stageList []uint32) uint32 {
 	return 0
 }
 
+// enemyAirStrikeDamageExt is the damage an enemy airstrike does to each ship
+// afloat, in fullHP units (default: 5 %, the client's damage boxes'
+// effect_id).
+var enemyAirStrikeDamageExt = func() uint32 {
+	return 5 * fullHP / 100
+}
+
 // bossCoresExt are the Specialized Cores a campaign boss gives (default: one).
 var bossCoresExt = func() uint32 {
 	return 1

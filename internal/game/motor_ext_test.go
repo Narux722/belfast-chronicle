@@ -99,6 +99,7 @@ var extDefaults = map[string]func() func(){
 	"mapQuotaCountsExt":           extDefault(&mapQuotaCountsExt, mapQuotaCountsExt),
 	"mapQuotasLiftedExt":          extDefault(&mapQuotasLiftedExt, mapQuotasLiftedExt),
 	"mapBoxExt":                   extDefault(&mapBoxExt, mapBoxExt),
+	"enemyAirStrikeDamageExt":     extDefault(&enemyAirStrikeDamageExt, enemyAirStrikeDamageExt),
 	"bossCoresExt":                extDefault(&bossCoresExt, bossCoresExt),
 	"enhanceGainExt":              extDefault(&enhanceGainExt, enhanceGainExt),
 	"enhanceReplyExt":             extDefault(&enhanceReplyExt, enhanceReplyExt),

@@ -611,6 +611,10 @@ func groupEvasion(ctx context.Context, queries *db.Queries, commanderID uint32, 
 	if err != nil {
 		return fleetEvasion{}, err
 	}
+	tech, err := fleetTechAdditions(ctx, queries, commanderID) // motor: getProperties' Fleet Technology bonus (chapterrecon.go)
+	if err != nil {
+		return fleetEvasion{}, err
+	}
 	sum, avoidExtra := 0.0, 0.0
 	for _, member := range group.GetShipList() {
 		ship, ok := ships[member.GetId()]
@@ -635,7 +639,7 @@ func groupEvasion(ctx context.Context, queries *db.Queries, commanderID uint32, 
 			if err != nil {
 				return fleetEvasion{}, err
 			}
-			sum += shipDodge(ship, slots, retrofits, meowfficerDodge(cats, ship))
+			sum += shipReconProperty(reconShip{ship: ship, retrofits: retrofits, slots: slots}, cats, tech, reconDodge) // motor: getProperties, the Fleet Technology bonus too (chapterrecon.go)
 		}
 	}
 	return fleetEvasion{dodgeSums: math.Pow(sum, 2.0/3), equipRateUp: avoidExtra / 10000}, nil
