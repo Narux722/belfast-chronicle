@@ -8,12 +8,13 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
-	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/logger" // motor: why Join Queue was refused
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Research Academy (view/technology/technologyscene.lua, TechnologyProxy):
@@ -542,7 +543,13 @@ func (tx *Tx) claimResearch(config researchConfig) (*protobuf.TECHNOLOGYDROP, er
 	if err != nil {
 		return nil, err
 	}
-	return &protobuf.TECHNOLOGYDROP{CommonList: drops, CatchupList: catchup}, tx.dropResearchTask(config)
+	// motor: the open PR-Catchup activity's blueprints (blueprintcatchupact.go)
+	units := catchupActivityUnitsExt(config) // motor: an extension point (motor_ext.go)
+	catchupAct, err := tx.researchActivityCatchupDrop(units, time.Now())
+	if err != nil {
+		return nil, err
+	}
+	return &protobuf.TECHNOLOGYDROP{CommonList: drops, CatchupList: catchup, CatchupactList: catchupAct}, tx.dropResearchTask(config) // motor: catchupact_list
 }
 
 // rerollResearch draws new offers after a project left them (claimed or

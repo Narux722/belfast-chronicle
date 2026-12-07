@@ -492,6 +492,9 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 			if progress.Progress < 100 && progress.Progress+session.template.progressBoss >= 100 {
 				tx.event(TaskEvent{SubType: TaskSubClearStage, Target: session.template.id, Count: 1})
 			}
+			// motor: "Sortie and clear N non-event Hard Mode stages"
+			// (teccatchup.go)
+			tx.event(hardStageClears(session.template)...)
 			progress.Progress = min(progress.Progress+session.template.progressBoss, 100)
 			// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
 			// motor: the stars of type 3 to 6 the sortie met (chapterstars.go)

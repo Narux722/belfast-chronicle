@@ -70,6 +70,8 @@ func derivedTaskEvents(events []TaskEvent) []TaskEvent {
 			derived = append(derived, TaskEvent{SubType: TaskSubOpenTechPack, Count: event.Count})
 		case event.SubType == TaskSubDailyStage:
 			derived = append(derived, TaskEvent{SubType: TaskSubDailyChallenge, Count: event.Count})
+		case event.SubType == TaskSubHardStage: // motor: questprogress.go, "Clear any Hard Mode stage"
+			derived = append(derived, questEvents(TaskEvent{SubType: taskSubHardAny, Target: taskHardAnyStage, Count: event.Count})...)
 		}
 	}
 	return append(events, derived...)
@@ -251,7 +253,7 @@ func (game *Game) activityTasksList(ctx context.Context, queries *db.Queries, co
 				info.FinishIds = append(info.FinishIds, task.taskID)
 				continue
 			}
-			info.Tasks = append(info.Tasks, &protobuf.ACT_TASK{Id: proto.Uint32(task.taskID), Progress: proto.Uint32(task.progress)})
+			info.Tasks = append(info.Tasks, &protobuf.ACT_TASK{Id: proto.Uint32(task.taskID), Progress: proto.Uint32(islandSignProgress(activity.id, task.progress))}) // motor: islandsign.go
 		}
 		msg.Info = append(msg.Info, info)
 	}
@@ -665,7 +667,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 		info := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(activity.id)}
 		for _, task := range activity.tasks {
 			config, ok := taskConfigs[task.taskID]
-			if !ok || task.finished {
+			if !ok || task.finished || islandSignWaits(activity.id) { // motor: islandsign.go, signed by the page's submit
 				continue
 			}
 			value, counted := progress(config.SubType, config.target, task.progress)
@@ -809,7 +811,8 @@ func activityTaskProgress(ctx context.Context, queries *db.Queries, commanderID 
 // (PSSHei5TaskPage, GetServerDay; local: its config_data used to be taken
 // for task ids, handing out the main story tasks 41-53). See passes.go.
 func activityTaskIDs(config activityConfig, now time.Time) []uint32 {
-	if config.Type != activityTypeCruise {
+	// motor: task sub types, derived progress and the activities' tasks
+	if !isPassType(config.Type) {
 		return config.tasks
 	}
 	elapsed := now.Sub(periodStart(config.Time.Start, week)).Truncate(time.Second)
@@ -1000,6 +1003,7 @@ func (game *Game) claimTasks(ctx context.Context, client *connection.Client, cla
 			next, err = acceptTasks(ctx, tx.Queries, client.CommanderID, nextIDs, now)
 			return err
 		})
+		tx.questStateChanged() // motor: the tasks counting the claimed ones, 90 (questmore.go)
 		return nil
 	})
 	if err != nil {

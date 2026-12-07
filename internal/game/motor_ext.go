@@ -780,6 +780,18 @@ var randomSkinPoolExt = func(pool []randomSkinOption, owned map[uint32]bool) []r
 	return pool
 }
 
+// activityStateExt is an activity's state as the client gets it (default: as
+// stored).
+var activityStateExt = func(config activityConfig, state db.CommanderActivity) db.CommanderActivity {
+	return state
+}
+
+// pageStopTimeExt is when an event page ends for the client (default: its
+// window's end).
+var pageStopTimeExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, stopTime uint32, now time.Time) (uint32, error) {
+	return stopTime, nil
+}
+
 // pageTaskClaimedExt runs when a page's task is claimed (default: nothing).
 var pageTaskClaimedExt = func(tx *Tx, taskID uint32, now time.Time) error {
 	return nil
@@ -868,6 +880,12 @@ var dailiesClaimedExt = func(game *Game, client *connection.Client) error {
 	return nil
 }
 
+// catchupActivityUnitsExt are the PR catch-up activity's blueprints a
+// project gives (default: none, no source gives the amount).
+var catchupActivityUnitsExt = func(config researchConfig) uint32 {
+	return 0
+}
+
 // noWorldReinforcementsExt tells whether Obscured zones send no
 // reinforcements (default: no).
 var noWorldReinforcementsExt = func() bool {
@@ -877,6 +895,12 @@ var noWorldReinforcementsExt = func() bool {
 // noWorldTrapsExt tells whether Operation Siren has no traps (default: no).
 var noWorldTrapsExt = func() bool {
 	return false
+}
+
+// mapEventsExt are the open activities the client gets (default: all of
+// them).
+var mapEventsExt = func(ctx context.Context, queries *db.Queries, configs []activityConfig) ([]activityConfig, error) {
+	return configs, nil
 }
 
 // newShipLockExt may lock a new ship, telling whether it did (default: no,

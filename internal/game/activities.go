@@ -10,12 +10,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // ActivityConst.ACTIVITY_TYPE_* belfast operates (CS_11202)
@@ -97,6 +96,7 @@ func activityState(ctx context.Context, queries *db.Queries, commanderID uint32,
 		row, err = newActivityState(config), nil
 		row.CommanderID = commanderID
 	}
+	row = activityStateExt(config, row) // motor: an extension point (motor_ext.go)
 	return row, err
 }
 
@@ -137,6 +137,10 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 		return nil, err
 	}
 	configs := openActivities(now)
+	// motor: an extension point (motor_ext.go), the activities the client gets
+	if configs, err = mapEventsExt(ctx, game.DB.Queries, configs); err != nil {
+		return nil, err
+	}
 	listed := make(map[uint32]bool, len(configs))
 	for _, config := range configs {
 		listed[config.ID] = true
@@ -149,6 +153,7 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 	reply := &protobuf.SC_11200{}
 	for _, config := range configs {
 		state, ok := stored[config.ID]
+		state = activityStateExt(config, state) // motor: an extension point (motor_ext.go)
 		if !ok {
 			state = newActivityState(config)
 		}
@@ -165,6 +170,14 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 			stopTime, state.Data1 = uint32(start.Add(exerciseSeasonLength).Unix()-1), uint32(start.Unix())
 		case activityTypeMonthSign:
 			state = monthSignState(state, now)
+		case activityTypeTaskList: // motor: the day a task list page shows (tasklistday.go)
+			if state.Data3, err = taskListShownDay(ctx, game.DB.Queries, commander.ID, config, state, now); err != nil {
+				return nil, err
+			}
+		}
+
+		if stopTime, err = pageStopTimeExt(ctx, game.DB.Queries, commander.ID, config, state, stopTime, now); err != nil { // motor: an extension point (motor_ext.go)
+			return nil, err
 		}
 		info := activityInfo(config, state, stopTime, fleets[config.ID])
 		if config.Type == activityTypeCityRebuild {
@@ -177,6 +190,7 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 				list.ValueList = values
 			}
 		}
+		info.BuffList = activityBuffs(keyValues[config.ID]) // motor: the buffs earned as drops (activitybuffs.go)
 		if config.Type == activityTypeIslandDrawAward {
 			info.Data2List = islandDrawClaims(keyValues[config.ID])
 		}
@@ -239,8 +253,15 @@ func (game *Game) commanderActivity(ctx context.Context, commanderID, id uint32,
 //   - feast: FeastOpCommand's cmds, see feastOperation.
 //   - island outfit draw: islandDrawOperation; the sixth anniversary
 //     island and its flower field: islandOperation, flowerFieldOperation.
+//   - the passes (cruise, Black Friday): their levels' claims,
+//     passOperation (passes.go).
+//   - the event pages (eventpages.go): the skin bundle (131), the skin
+//     coupons (68, 124), the META shop (119) and the PT rewards (74, 174).
 //
-// Anything else, or a refused operation, gets result 1 (activity_op_error).
+// Anything else, or a refused operation, gets result 1 (activity_op_error),
+// motor: and an ended activity 3 (common_activity_end);
+// motor: every refusal is logged with the activity, its type and the
+// request's args (logActivityRefusal).
 func (game *Game) handleActivityOperation(client *connection.Client, req *protobuf.CS_11202) error {
 	ctx := context.Background()
 	now := time.Now()
@@ -302,6 +323,10 @@ func (game *Game) handleActivityOperation(client *connection.Client, req *protob
 			if err := tx.grantDrops(reply.AwardList); err != nil {
 				return err
 			}
+			// motor: the activity dispatcher and the passes (passes.go)
+			// "Collect monthly login rewards N times" (the cruise pass,
+			// Black Friday's "Log in to the game")
+			tx.event(TaskEvent{SubType: TaskSubMonthSign, Count: 1})
 			state.Data1List = append(days, today)
 			return queries.SaveActivity(ctx, db.SaveActivityParams(state))
 		})
@@ -310,6 +335,7 @@ func (game *Game) handleActivityOperation(client *connection.Client, req *protob
 		err = game.tx(ctx, client, func(tx *Tx) error {
 			return tx.openTaskListDays(config, now)
 		})
+	// motor: another cmd (once the dispatcher's own switch)
 	default:
 		err = errRefused
 	}

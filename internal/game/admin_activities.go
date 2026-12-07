@@ -208,7 +208,8 @@ func (game *Game) AdminActivity(ctx context.Context, commanderID, id uint32) (Ad
 		return view, false, err
 	}
 	switch config.Type {
-	case activityTypeCruise:
+	// motor: passes and activities in the back-office (passes.go)
+	case activityTypeCruise, activityTypeHei5:
 		view.Kind = AdminActivityCruise
 		if view.Cruise, err = adminCruise(ctx, q, commanderID, state, tables.passes[id], tables.passAwards); err != nil {
 			return view, false, err

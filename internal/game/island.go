@@ -7,11 +7,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The island map of the sixth anniversary (SixthAnniversaryIslandProxy,
@@ -198,6 +199,7 @@ func (game *Game) islandOperation(client *connection.Client, config activityConf
 			}
 			node.EventID = 0
 			reply.Number = []uint32{node.EventID}
+			tx.questStateChanged() // motor: the camp's exploration tasks, 411 (questmore.go)
 		case 2:
 			node.IsNew = false
 		default:
@@ -267,6 +269,7 @@ func (game *Game) flowerFieldOperation(client *connection.Client, config activit
 		}
 		state.Data2, state.Data1 = state.Data1, uint32(now.Unix())
 		reply.Number = []uint32{state.Data1, state.Data2}
+		tx.questStateChanged() // motor: the garden's daily task, 412 (questmore.go)
 		return tx.SaveActivity(ctx, db.SaveActivityParams(state))
 	})
 	if refused(err) {

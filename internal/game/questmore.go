@@ -190,6 +190,20 @@ func (s *questState) gearOwned(ids []uint32) (uint32, bool, error) {
 	return owned, true, err
 }
 
+// questStateChanged works the derived tasks out again once the request's
+// task events are applied, and pushes those that went up (SC_20002,
+// SC_20202): for a state this file reads that changed without a task event
+// of its own (a camp building raised, an island node done, a lap...).
+func (tx *Tx) questStateChanged() {
+	tx.afterEvents(func() error {
+		pushes, err := derivedQuestsAfterEvents(tx.ctx, tx.Queries, tx.commanderID, []TaskEvent{{}})
+		for _, push := range pushes {
+			tx.push(push)
+		}
+		return err
+	})
+}
+
 // bestStar is the best star of a ship group: its archive's (the best a ship
 // of it reached) or an owned ship's.
 func (s *questState) bestStar(group uint32) (uint32, bool, error) {
