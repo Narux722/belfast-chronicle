@@ -23,8 +23,10 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -170,6 +172,9 @@ func escribirServer(nombre string, contenido *string) error {
 	return os.WriteFile(ruta, []byte(*contenido), 0o644)
 }
 
+// texto es un contenido de conConfig; ausente borra el archivo.
+func texto(s string) *string { return &s }
+
 var ausente *string
 
 // hoyDelServidor es la fecha de hoy en el reloj del servidor, como la escribe
@@ -212,6 +217,42 @@ func conConfig(t *testing.T, nombre string, contenido *string, cargar func() err
 		return nil
 	}
 	return cargar()
+}
+
+// enProcesoAparte corre la prueba en otro proceso cuyo server\ tiene estos
+// archivos (nil: ausente) desde el arranque, así lo que se lee una sola vez
+// los ve. En el proceso de la prueba devuelve false (la prueba termina ahí);
+// en el otro, true: la prueba sigue con sus comprobaciones. Con -short se saltea.
+//
+//	if !enProcesoAparte(t, map[string]*string{"chapter_stars.json": texto(`{"enabled":false}`)}) {
+//		return
+//	}
+func enProcesoAparte(t *testing.T, archivos map[string]*string) bool {
+	t.Helper()
+	if esHijo {
+		return true
+	}
+	if testing.Short() {
+		t.Skip("corre en otro proceso: solo en la suite completa (sin -short)")
+	}
+	raw, err := json.Marshal(archivos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var partes []string
+	for _, parte := range strings.Split(t.Name(), "/") {
+		partes = append(partes, "^"+regexp.QuoteMeta(parte)+"$")
+	}
+	cmd := exec.Command(os.Args[0], "-test.run="+strings.Join(partes, "/"), "-test.count=1", "-test.v")
+	cmd.Env = append(os.Environ(), envHijo+"="+string(raw))
+	salida, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("la prueba en otro proceso falló (%v):\n%s", err, salida)
+	}
+	if !strings.Contains(string(salida), "--- PASS: "+t.Name()) {
+		t.Fatalf("la prueba en otro proceso no corrió:\n%s", salida)
+	}
+	return false
 }
 
 // nuevaBase abre una base vacía en una carpeta temporal, con las migraciones.

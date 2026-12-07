@@ -176,6 +176,26 @@ func (s *questState) loadChapters() (map[uint32]db.ChapterProgress, error) {
 	return s.chapters, nil
 }
 
+// threeStars tells whether a chapter's three stars are achieved: each
+// counter at what achieves its star (starNeed), the ones it doesn't have
+// counting as met.
+func threeStars(chapterID uint32, progress db.ChapterProgress) bool {
+	if progress.Progress < 100 {
+		return false
+	}
+	rules, ok := chapterStarRules()[chapterID]
+	if !ok {
+		return true
+	}
+	counters := [3]uint32{progress.KillBossCount, progress.KillEnemyCount, progress.TakeBoxCount}
+	for i, rule := range rules {
+		if rule[0] != 0 && counters[i] < starNeed(rule[0], rule[1]) {
+			return false
+		}
+	}
+	return true
+}
+
 // progress is a task's progress worked out from the commander's state, ok
 // false when its sub type isn't one of these.
 func (s *questState) progress(config taskConfig) (uint32, bool, error) {
@@ -190,6 +210,18 @@ func (s *questState) progress(config taskConfig) (uint32, bool, error) {
 	}
 	ids := gamedata.IDs(config.TargetID)
 	switch config.SubType {
+	case taskSubChapterStars:
+		chapters, err := s.loadChapters()
+		if err != nil || len(ids) == 0 {
+			return 0, true, err
+		}
+		done := uint32(0)
+		for _, id := range ids {
+			if row, ok := chapters[id]; ok && threeStars(id, row) {
+				done++
+			}
+		}
+		return done, true, nil
 	case taskSubShipsAtLevel:
 		ships, err := s.loadShips()
 		if err != nil {
@@ -306,6 +338,25 @@ func (s *questState) progress(config taskConfig) (uint32, bool, error) {
 			}
 		}
 		return best, true, nil
+	case taskSubCampaignStars: // motor: fixes "Gain N stars across Main Campaign stages" (22018...)
+		chapters, err := s.loadChapters()
+		if err != nil {
+			return 0, true, err
+		}
+		if lax, ok := taskStarsCountExt(chapters); ok { // motor: an extension point (motor_ext.go)
+			return lax, true, nil
+		}
+		// motor: the stars achieved (Chapter:Ctor, ChapterConst.IsAchieved) on
+		// the Main Campaign's normal maps only (Map.SCENARIO), as the task
+		// says; a chapter without star rules has none
+		total := uint32(0)
+		for id, row := range chapters {
+			if chapterQuotaRules()[id].mapType != mapTypeScenario {
+				continue
+			}
+			total += chapterStarsAchieved(id, row)
+		}
+		return total, true, nil
 	case taskSubLimitBreakCount: // motor: fixes "Possess N shipgirls at Limit Break stage X" (22031...)
 		ships, err := s.loadShips()
 		if err != nil {

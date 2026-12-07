@@ -77,6 +77,10 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 	if req.GetSystem() == systemWorld {
 		return game.beginWorld(client, req)
 	}
+	// motor: the boss rush's and the story mode's battles (bossrush.go)
+	switch req.GetSystem() {
+	}
+	var scenario *chapterSession // motor: the campaign battle's oil (scenariooil.go)
 	if req.GetSystem() == systemScenario {
 		session, err := loadChapter(ctx, game.DB.Queries, client.CommanderID)
 		if err != nil {
@@ -85,6 +89,7 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 		if session == nil || session.battleCell(req.GetData()) == nil {
 			return client.Send(&protobuf.SC_40002{Result: result(errRefused)})
 		}
+		scenario = session // motor: the sortie whose oil the battle charges (scenariooil.go)
 	}
 	if req.GetSystem() == systemRoutine || req.GetSystem() == systemSubRoutine {
 		err := checkDailyBegin(ctx, game.DB.Queries, client.CommanderID, req.GetData(), time.Now())
@@ -107,12 +112,20 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 				return err
 			}
 		}
+		// motor: a campaign battle costs its start oil now, its end oil on a
+		// win (scenariooil.go)
+		if scenario != nil {
+			start, _ := scenarioBattleOil(scenario, expeditionTemplates[req.GetData()], byID)
+			if err := tx.SpendResource(ResourceOil, start); err != nil {
+				return err
+			}
+		}
 		for _, id := range req.GetShipIdList() {
 			ship, ok := byID[id]
 			if !ok {
 				continue
 			}
-			ship.Energy -= min(ship.Energy, battleConsumeEnergy)
+			ship.Energy -= min(ship.Energy, battleMorale(scenario)) // motor: a campaign battle's x GetExtraCostRate, none on EX (scenariooil.go)
 			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
 				return err
 			}
@@ -256,6 +269,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	group.Bullet = proto.Uint32(group.GetBullet() - min(group.GetBullet(), 1))
 	reply.PlayerExp = proto.Uint32(playerBattleExp(expedition, score, uint32(len(updated)), commander.Level))
 
+	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {
 		if cell.GetItemType() == attachAmbush {
 			setCell(cell, attachNone, 0, 0)

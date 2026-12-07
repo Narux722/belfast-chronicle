@@ -3,6 +3,9 @@ package game
 import (
 	"context"
 	"math"
+	"slices"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -142,3 +145,24 @@ func (game *Game) subTeleport(ctx context.Context, client *connection.Client, se
 	return opReply(nil), nil
 }
 
+// subStrike is OPSubStrike (31) with the opening battle's score.
+func (session *chapterSession) subStrike(score uint32) *protobuf.SC_13104 {
+	reply := opReply(nil)
+	if buff := session.template.subStrikeBuffs[score]; buff != 0 && !slices.Contains(session.info.GetBuffList(), buff) {
+		session.info.BuffList = append(session.info.BuffList, buff)
+	}
+	reply.BuffList = session.info.GetBuffList()
+	if len(session.info.GetSupportGroupList()) > 0 && len(session.info.GetMainGroupList()) > 0 {
+		fleet := session.info.MainGroupList[0]
+		fleet.Bullet = proto.Uint32(max(fleet.GetBullet(), 1) - 1)
+		// writeBack's UpdateComboHistory: the battle's score and the combo
+		// (chapterstars.go)
+		session.recordBattleScore(score)
+		if score <= scoreC {
+			session.info.ContinuousKillCount = proto.Uint32(0)
+		} else {
+			session.info.ContinuousKillCount = proto.Uint32(session.info.GetContinuousKillCount() + 1)
+		}
+	}
+	return reply
+}

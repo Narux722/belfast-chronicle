@@ -490,6 +490,12 @@ var oldEventBossForceLoopExt = func(template *chapterTemplate, info *protobuf.CU
 
 }
 
+// allStarsExt tells whether a won sortie meets every star (default: no, each
+// by its rule).
+var allStarsExt = func(rules [3][2]uint32, counters [3]*uint32) bool {
+	return false
+}
+
 // mapQuotaCountsExt are the daily stage quotas the client gets (default: as
 // counted).
 var mapQuotaCountsExt = func(elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT) (uint32, []*protobuf.EXPEDITION_DAILY_COUNT) {
@@ -500,6 +506,18 @@ var mapQuotaCountsExt = func(elite uint32, chapters []*protobuf.EXPEDITION_DAILY
 // (default: no).
 var mapQuotasLiftedExt = func() bool {
 	return false
+}
+
+// enemyShipRollExt tells whether a battle without a sure ship drops one anyway
+// (default: no, only the sure ones).
+var enemyShipRollExt = func(boss bool) bool {
+	return false
+}
+
+// enemyShipPickExt may pick which of a pool's ships drops, -1 to let the
+// engine pick (default: -1).
+var enemyShipPickExt = func(ships []dropRef, boss bool) int {
+	return -1
 }
 
 // mapBoxExt is which box a map's box cell holds, 0 for none (default: none:
@@ -611,6 +629,12 @@ var storiesSeenExt = func(stories []uint32) []uint32 {
 // (default: no).
 var manualStepDoneExt = func(config taskConfig) bool {
 	return false
+}
+
+// taskStarsCountExt may count the campaign stars a task sees, telling
+// whether it did (default: no, as the client counts them).
+var taskStarsCountExt = func(chapters map[uint32]db.ChapterProgress) (uint32, bool) {
+	return 0, false
 }
 
 // taskLimitBreaksCountExt may count the limit breaks a task sees, telling

@@ -409,6 +409,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		if reply, err = game.subTeleport(ctx, client, session, req); err != nil {
 			return err
 		}
+	case opSubStrike: // motor: chaptersub.go
+		reply = session.subStrike(req.GetActArg_1())
 	}
 	if reply.GetResult() == 0 {
 		if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
@@ -440,6 +442,7 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 		return client.Send(opReply(nil))
 	}
 	reply := opReply(nil)
+	starsUp := false // motor: a star counter raised (chapterstars.go)
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		queries := tx.Queries
 		if session.won() {
@@ -461,6 +464,13 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 				tx.event(TaskEvent{SubType: TaskSubClearStage, Target: session.template.id, Count: 1})
 			}
 			progress.Progress = min(progress.Progress+session.template.progressBoss, 100)
+			// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
+			// motor: the stars of type 3 to 6 the sortie met (chapterstars.go)
+			raised, err := recordChapterStars(ctx, queries, client.CommanderID, session, &progress)
+			if err != nil {
+				return err
+			}
+			starsUp = raised
 			progress.DefeatCount++
 			progress.TodayDefeatCount++
 			if err := queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {
@@ -475,6 +485,13 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 	})
 	if err != nil {
 		return err
+	}
+	// motor: the stars the client didn't count itself, shown now
+	// (chapterstars.go)
+	if starsUp && !autoRepeat {
+		if err := pushChapterStars(ctx, game.DB.Queries, client); err != nil {
+			return err
+		}
 	}
 	return client.Send(reply)
 }

@@ -65,3 +65,19 @@ func bonoDeLaWiki(t *testing.T, capitulo int) map[uint32][2]uint32 {
 	return bonos
 }
 
+// TestOraculo_Limpieza_BonoDeLaWiki: el bono de cada etapa de los
+// capítulos 9 a 16 es el de la wiki EN (wiki débil).
+func TestOraculo_Limpieza_BonoDeLaWiki(t *testing.T) {
+	for capitulo := 9; capitulo <= 16; capitulo++ {
+		wiki := bonoDeLaWiki(t, capitulo)
+		if len(wiki) != 4 {
+			t.Errorf("capítulo %d: la wiki da %d etapas (%v)", capitulo, len(wiki), wiki)
+		}
+		for id, rango := range wiki {
+			if got := clearBonusCoins[id]; got != rango {
+				t.Errorf("%d: bono %v, la wiki %v", id, got, rango)
+			}
+		}
+	}
+}
+

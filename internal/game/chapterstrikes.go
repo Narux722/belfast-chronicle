@@ -62,6 +62,23 @@ const (
 	strikeHPFloor      = fullHP - 1 // a strike never sinks an enemy
 )
 
+// giveSupportStrategies puts the support carriers' strategies in the
+// support fleets' box_strategy_list (not for the support submarines of
+// 16-1 and 16-2).
+func giveSupportStrategies(session *chapterSession) {
+	if session.template.submarineSupport {
+		return
+	}
+	air := uint32(airSupportUses)
+	if session.loopMode() {
+		air = airSupportLoopUses
+	}
+	for _, group := range session.info.GetSupportGroupList() {
+		setStrategy(&group.BoxStrategyList, strategyAirSupport, air)
+		setStrategy(&group.BoxStrategyList, strategyExpel, expelUses)
+	}
+}
+
 // supportGroupByID is the sortie's support fleet with that id.
 func (session *chapterSession) supportGroupByID(id uint32) *protobuf.GROUPINCHAPTER_P13 {
 	for _, group := range session.info.GetSupportGroupList() {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 )
@@ -102,6 +103,24 @@ func scenarioOilRate(session *chapterSession) float64 {
 	return max(1, rate)
 }
 
+// scenarioBattleOil is getFleetCost for the session's fleet (ships, the
+// ones that fight) against expedition: the oil spent when the battle starts
+// and when it is won.
+func scenarioBattleOil(session *chapterSession, expedition expeditionTemplate, ships map[uint32]db.Ship) (start, end uint32) {
+	rule := chapterOilRules()[session.template.id]
+	if rule.extra {
+		return 0, 0
+	}
+	start, end = battleStartOil(ships), battleEndOil(ships)
+	limit := scenarioOilLimit(session, oilLimitFleet)
+	if expedition.isBoss() {
+		limit = scenarioOilLimit(session, oilLimitBoss)
+	}
+	end = min(end, limit-min(limit, start))
+	rate := scenarioOilRate(session)
+	return uint32(float64(start) * rate), uint32(float64(end) * rate)
+}
+
 // GetLimitOilCost's use_oil_limit index: a surface fleet, one against a
 // boss, the submarine fleet.
 const (
@@ -109,6 +128,30 @@ const (
 	oilLimitBoss
 	oilLimitSubmarine
 )
+
+// scenarioOilLimit is GetLimitOilCost: in clearing mode the chapter's
+// use_oil_limit[i], 9999 otherwise or without it [cliente: model/vo/
+// chapter.lua GetLimitOilCost]. No chapter_template_loop row has its own
+// use_oil_limit.
+func scenarioOilLimit(session *chapterSession, i int) uint32 {
+	rule := chapterOilRules()[session.template.id]
+	if session.loopMode() && i < len(rule.limit) {
+		return rule.limit[i]
+	}
+	return 9999
+}
+
+// scenarioSubmarineAidOil is the end oil the submarine fleet adds to a battle
+// it aided (Exit, submarineAid): its ships' end oil (ships, the ones in the
+// battle), at most GetLimitOilCost(true), x GetExtraCostRate; none on an EX
+// chapter [cliente: battlegatescenario.lua Exit].
+func scenarioSubmarineAidOil(session *chapterSession, ships map[uint32]db.Ship) uint32 {
+	if len(ships) == 0 || chapterOilRules()[session.template.id].extra {
+		return 0
+	}
+	oil := min(battleEndOil(ships), scenarioOilLimit(session, oilLimitSubmarine))
+	return uint32(float64(oil) * scenarioOilRate(session))
+}
 
 // battleMorale is the morale a battle takes from each ship that enters it.
 // A campaign battle's (scenario) is BattleGateScenario.Entrance's:
