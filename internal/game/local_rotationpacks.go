@@ -29,6 +29,8 @@ import (
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 type rotationPack struct {
@@ -163,3 +165,62 @@ func logRotationPacks() {
 // rotation activation whose packs were mailed ("<rotation>:<activated_at>").
 const rotationPacksMailed = "local_rotation_packs_mailed_%d"
 
+// mailRotationPacks mails the active rotation's packs, once per activation
+// (extra_packs.json "rotation_mail", asked for on 2026-11-29: "the boxes by
+// mail at the start of each event, with everything the packs hold"): each gem
+// pack's box free, each real-money pack's contents as "$ pack" gives them
+// (freepacks.go). Run at login; a rotation activated again (events use) is
+// mailed again. It returns how many packs were mailed.
+func (tx *Tx) mailRotationPacks() (int, error) {
+	config, err := extraPacks()
+	if err != nil || !config.Enabled || !config.RotationMail {
+		return 0, nil
+	}
+	rotations, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || rotations.Active == "" {
+		return 0, nil
+	}
+	rotation, found := rotations.Find(rotations.Active)
+	if !found {
+		return 0, nil
+	}
+	key := fmt.Sprintf(rotationPacksMailed, tx.commanderID)
+	mark := rotations.Active + ":" + rotations.ActivatedAt
+	raw, err := tx.GetLocalSetting(tx.ctx, key)
+	if err != nil || string(raw) == mark {
+		return 0, err
+	}
+	list, err := rotationPacks(rotation)
+	if err != nil {
+		return 0, err
+	}
+	sent := 0
+	for _, pack := range list.gift {
+		goods, ok := shopTemplate[pack.id]
+		if !ok || goods.target == 0 || goods.Num <= 0 || !mailStorable(goods.Type, goods.target) {
+			continue
+		}
+		box := &protobuf.DROPINFO{Type: proto.Uint32(goods.Type), Id: proto.Uint32(goods.target), Number: proto.Uint32(uint32(goods.Num))}
+		mail := Mail{
+			Title:       pack.name,
+			Sender:      "Shop",
+			Content:     fmt.Sprintf("Event pack (rotation %s), free when the rotation starts. It cost %d gems in the shop.", rotation.ID, pack.price),
+			Attachments: []*protobuf.DROPINFO{box},
+		}
+		if err := tx.SendMail(mail); err != nil {
+			return sent, err
+		}
+		sent++
+	}
+	for _, pack := range list.pay {
+		purchase, ok := openFreePack(pack.id)
+		if !ok {
+			continue
+		}
+		if _, err := tx.applyFreePack(purchase); err != nil {
+			return sent, err
+		}
+		sent++
+	}
+	return sent, tx.SetLocalSetting(tx.ctx, key, []byte(mark))
+}

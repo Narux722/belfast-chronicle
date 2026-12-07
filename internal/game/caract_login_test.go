@@ -9,12 +9,111 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
 	"testing"
 	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 )
+
+// conExtraPacks cambia la configuración de extra_packs.json (leída una vez)
+// durante la prueba.
+func conExtraPacks(t *testing.T, cambiar func(*extraPacksConfig)) {
+	t.Helper()
+	antes := extraPacks
+	config, err := antes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cambiar(&config)
+	extraPacks = func() (extraPacksConfig, error) { return config, nil }
+	t.Cleanup(func() { extraPacks = antes })
+}
+
+// conRotacion cambia campos de event_rotation.json (solo lo que se lee del
+// archivo en cada uso: ReadRotation; las tablas cargadas no cambian).
+func conRotacion(t *testing.T, cambios map[string]any) {
+	t.Helper()
+	raw, err := gamedata.ServerFile("event_rotation.json")
+	if err != nil || raw == nil {
+		t.Fatalf("event_rotation.json: %v", err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range cambios {
+		m[k] = v
+	}
+	out, _ := json.Marshal(m)
+	conConfig(t, "event_rotation.json", texto(string(out)), nil)
+}
+
+func mandarPacksRotacion(t *testing.T, game *Game, commanderID uint32) int {
+	t.Helper()
+	var sent int
+	enTx(t, game, commanderID, func(tx *Tx) error {
+		var err error
+		sent, err = tx.mailRotationPacks()
+		return err
+	})
+	return sent
+}
+
+func TestCaract_Login_PacksRotacion(t *testing.T) {
+	t.Run("config_real_apagado", func(t *testing.T) {
+		if c, _ := extraPacks(); c.RotationMail {
+			t.Skip("rotation_mail está encendido en la configuración real")
+		}
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, diaTienda)
+		if n := mandarPacksRotacion(t, game, c.ID); n != 0 {
+			t.Fatalf("mandó %d", n)
+		}
+	})
+	t.Run("encendido_una_vez_por_activacion", func(t *testing.T) {
+		conExtraPacks(t, func(c *extraPacksConfig) { c.Enabled, c.RotationMail = true, true })
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, diaTienda)
+		antes := buzon(t, game, c.ID)
+		n := mandarPacksRotacion(t, game, c.ID)
+		if n == 0 {
+			t.Fatal("la rotación activa no mandó packs")
+		}
+		correos := buzon(t, game, c.ID) - antes
+		if correos == 0 || correos > int64(n) {
+			t.Fatalf("%d packs, %d correos", n, correos)
+		}
+		t.Logf("rotación activa: %d packs, %d correos", n, correos)
+		if again := mandarPacksRotacion(t, game, c.ID); again != 0 {
+			t.Fatalf("la misma activación volvió a mandar %d", again)
+		}
+		// otra activación de la misma rotación: otra vez
+		conRotacion(t, map[string]any{"activated_at": "2026-12-01"})
+		if again := mandarPacksRotacion(t, game, c.ID); again != n {
+			t.Fatalf("la activación nueva mandó %d, la primera %d", again, n)
+		}
+	})
+	t.Run("sin_rotacion_activa", func(t *testing.T) {
+		conExtraPacks(t, func(c *extraPacksConfig) { c.Enabled, c.RotationMail = true, true })
+		conRotacion(t, map[string]any{"active": ""})
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, diaTienda)
+		if n := mandarPacksRotacion(t, game, c.ID); n != 0 {
+			t.Fatalf("mandó %d", n)
+		}
+	})
+	t.Run("extra_packs_apagado", func(t *testing.T) {
+		conExtraPacks(t, func(c *extraPacksConfig) { c.Enabled, c.RotationMail = false, true })
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, diaTienda)
+		if n := mandarPacksRotacion(t, game, c.ID); n != 0 {
+			t.Fatalf("mandó %d", n)
+		}
+	})
+}
 
 // barcos son las naves del comandante por id.
 func barcos(t *testing.T, game *Game, commanderID uint32) []db.Ship {

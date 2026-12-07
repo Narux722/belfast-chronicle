@@ -1,0 +1,9 @@
+{
+  "_comment": "Operaciones del gremio (internal/game/guildbossplus.go). daily_attempts: peleas por dia contra el jefe (el juego oficial permite 1). El juego lee su propio tope, asi que el servidor le informa 0 usados mientras queden intentos; despues de cada batalla le avisa que vuelva a pedir la operacion (salir y volver a entrar a Operations actualiza el contador). monthly_joins: operaciones por mes a las que se puede unir (oficial 2, guildset efficiency_param_times; 15 desde el 2026-11-30, pedido); con client_limit el juego lo sabe por `client-tables` (\"Monthly Attempts Available: 15/15\"). unlimited_monthly_joins: sin ningun tope (gana sobre monthly_joins; el servidor informa 0 usadas). Iniciar operaciones nunca tuvo tope (operation_monthly_time es solo un aviso). Se lee la primera vez que se usa: cambiarlo pide reiniciar y regenerar `client-tables`.",
+  "enabled": true,
+  "daily_attempts": 10,
+  "monthly_joins": 15,
+  "unlimited_monthly_joins": false,
+  "_client_limit": "true: el juego conoce daily_attempts (guildset operation_daily_boss_count por el mod tablas-servidor, clientsync.go) y el servidor informa las peleas hechas (\"7/10\"). false: juego oficial (tope 1), el servidor informa 0 mientras queden.",
+  "client_limit": true
+}

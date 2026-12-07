@@ -6,6 +6,7 @@ package game
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -75,6 +76,16 @@ func cobrarTodo(t *testing.T) map[uint32]int {
 	}
 	t.Logf("resultados de SC_11502: %v", resultados)
 	return resultados
+}
+
+// buzon cuenta los correos del comandante.
+func buzon(t *testing.T, game *Game, commanderID uint32) int64 {
+	t.Helper()
+	n, err := game.DB.CountInboxMails(context.Background(), commanderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
 }
 
 // Las reglas de table_overrides.json cambian las tablas cargadas en memoria;

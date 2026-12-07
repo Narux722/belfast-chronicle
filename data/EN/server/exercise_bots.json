@@ -1,0 +1,136 @@
+{
+  "comment": [
+    "Exercise (PvP) bots: made-up rivals with a defense fleet, so a single-player server has someone to fight.",
+    "ship: a ship_data_template id (the base one, ending in 1), limit_break: 0-3 steps from it.",
+    "gear: equip_data_statistics ids of slots 1-5 (0 empty, +10 is the id + 10); left out, the ship's starting gear.",
+    "Bot-level skill_level / affinity / enhanced / ship_level are the defaults of its ships.",
+    "Tiers by season score: easy 0-150, medium 300-650, hard 1000-1600. rival_pool: how many standings around you rivals are drawn from."
+  ],
+  "enabled": true,
+  "rival_pool": 5,
+  "bots": [
+    {
+      "id": 1, "tier": "easy", "name": "Cadet Mika", "score": 30,
+      "ship_level": 25, "skill_level": 1, "affinity": 50, "enhanced": false,
+      "vanguard": [
+        {"ship": 101171, "name": "Laffey"},
+        {"ship": 201211, "name": "Javelin", "level": 22}
+      ],
+      "main": [
+        {"ship": 106011, "name": "Long Island"}
+      ]
+    },
+    {
+      "id": 2, "tier": "easy", "name": "Cadet Rowan", "score": 80,
+      "ship_level": 35, "skill_level": 1,
+      "vanguard": [
+        {"ship": 101241, "name": "Sims"},
+        {"ship": 101251, "name": "Hammann"},
+        {"ship": 302041, "name": "Nagara", "level": 32}
+      ],
+      "main": [
+        {"ship": 205011, "name": "Queen Elizabeth"},
+        {"ship": 206031, "name": "Unicorn", "level": 33}
+      ]
+    },
+    {
+      "id": 3, "tier": "easy", "name": "Ensign Tilde", "score": 140,
+      "ship_level": 45, "skill_level": 2, "affinity": 60,
+      "vanguard": [
+        {"ship": 202261, "name": "Glasgow", "limit_break": 1},
+        {"ship": 102071, "name": "Juneau", "limit_break": 1},
+        {"ship": 301051, "name": "Ayanami"}
+      ],
+      "main": [
+        {"ship": 204031, "name": "Hood", "limit_break": 1},
+        {"ship": 207021, "name": "Ark Royal"}
+      ]
+    },
+
+    {
+      "id": 11, "tier": "medium", "name": "Lt. Corwin", "score": 320,
+      "ship_level": 70, "skill_level": 4, "affinity": 80,
+      "vanguard": [
+        {"ship": 102091, "name": "Cleveland", "limit_break": 2},
+        {"ship": 102051, "name": "Helena", "limit_break": 2},
+        {"ship": 401231, "name": "Z23", "limit_break": 2}
+      ],
+      "main": [
+        {"ship": 205021, "name": "Warspite", "limit_break": 2},
+        {"ship": 207031, "name": "Illustrious", "limit_break": 2}
+      ]
+    },
+    {
+      "id": 12, "tier": "medium", "name": "Lt. Cmdr. Vesna", "score": 480,
+      "ship_level": 80, "skill_level": 6, "affinity": 100,
+      "vanguard": [
+        {"ship": 202081, "name": "Sheffield", "limit_break": 3},
+        {"ship": 201211, "name": "Javelin", "limit_break": 3},
+        {"ship": 301051, "name": "Ayanami", "limit_break": 3}
+      ],
+      "main": [
+        {"ship": 205061, "name": "Prince of Wales", "limit_break": 3},
+        {"ship": 207051, "name": "Formidable", "limit_break": 3},
+        {"ship": 206031, "name": "Unicorn", "limit_break": 3}
+      ]
+    },
+    {
+      "id": 13, "tier": "medium", "name": "Commander Hale", "score": 640,
+      "ship_level": 90, "skill_level": 7, "affinity": 100, "enhanced": true,
+      "vanguard": [
+        {"ship": 202121, "name": "Belfast", "limit_break": 3},
+        {"ship": 403031, "name": "Prinz Eugen", "limit_break": 3},
+        {"ship": 101171, "name": "Laffey", "limit_break": 3}
+      ],
+      "main": [
+        {"ship": 307011, "name": "Akagi", "limit_break": 3},
+        {"ship": 307021, "name": "Kaga", "limit_break": 3},
+        {"ship": 405011, "name": "Bismarck", "limit_break": 3}
+      ]
+    },
+
+    {
+      "id": 21, "tier": "hard", "name": "Captain Ishara", "score": 1050,
+      "secretary": 202121,
+      "ship_level": 115, "skill_level": 10, "affinity": 100, "enhanced": true,
+      "vanguard": [
+        {"ship": 301161, "name": "Yukikaze", "limit_break": 3, "gear": [31050, 35250, 26550, 2650, 1550]},
+        {"ship": 301051, "name": "Ayanami", "limit_break": 3, "gear": [31050, 35250, 26550, 2650, 1550]},
+        {"ship": 202121, "name": "Belfast", "limit_break": 3, "gear": [22250, 5250, 26650, 2650, 1550]}
+      ],
+      "main": [
+        {"ship": 305101, "name": "Musashi", "limit_break": 3, "gear": [34250, 22250, 26550, 630, 1550]},
+        {"ship": 307081, "name": "Shinano", "limit_break": 3, "gear": [17350, 19150, 18190, 1450, 1350]},
+        {"ship": 307071, "name": "Taihou", "limit_break": 3, "gear": [17350, 19150, 18190, 1450, 1350]}
+      ]
+    },
+    {
+      "id": 22, "tier": "hard", "name": "Rear Adm. Graves", "score": 1300,
+      "ship_level": 120, "skill_level": 10, "affinity": 100, "enhanced": true,
+      "vanguard": [
+        {"ship": 403031, "name": "Prinz Eugen", "limit_break": 3, "gear": [13170, 45250, 16450, 2650, 1350]},
+        {"ship": 401231, "name": "Z23", "limit_break": 3, "gear": [21550, 45250, 26550, 2650, 1550]},
+        {"ship": 202081, "name": "Sheffield", "limit_break": 3, "gear": [22250, 5250, 26650, 2650, 1550]}
+      ],
+      "main": [
+        {"ship": 405011, "name": "Bismarck", "limit_break": 3, "gear": [44150, 22250, 16450, 630, 1550]},
+        {"ship": 205061, "name": "Prince of Wales", "limit_break": 3, "gear": [24250, 21550, 26650, 630, 1350]},
+        {"ship": 107061, "name": "Enterprise", "limit_break": 3, "gear": [17450, 19070, 18190, 1450, 1350]}
+      ]
+    },
+    {
+      "id": 23, "tier": "hard", "name": "Admiral Nyx", "score": 1600,
+      "ship_level": 125, "skill_level": 10, "affinity": 200, "enhanced": true,
+      "vanguard": [
+        {"ship": 102091, "name": "Cleveland", "limit_break": 3, "gear": [12150, 11150, 16450, 1350, 1550]},
+        {"ship": 102051, "name": "Helena", "limit_break": 3, "gear": [12150, 11150, 16450, 2450, 1550]},
+        {"ship": 101171, "name": "Laffey", "limit_break": 3, "gear": [31050, 15250, 26550, 2650, 1550]}
+      ],
+      "main": [
+        {"ship": 105171, "name": "New Jersey", "limit_break": 3, "gear": [14450, 11150, 16450, 630, 1550]},
+        {"ship": 107061, "name": "Enterprise", "limit_break": 3, "gear": [17450, 19070, 18190, 1450, 1350]},
+        {"ship": 307081, "name": "Shinano", "limit_break": 3, "gear": [17350, 19150, 18190, 1450, 1350]}
+      ]
+    }
+  ]
+}

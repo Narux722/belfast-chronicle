@@ -29,6 +29,7 @@ package game
 // live and whichever rotation opens that activity finds them.
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -37,10 +38,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -245,6 +248,184 @@ func rotationSlotKey(prefix, generation, id string) string {
 	return prefix + generation + "/" + id
 }
 
+func readSlotJSON(ctx context.Context, queries *db.Queries, key string, into any) (bool, error) {
+	raw, err := queries.GetLocalSetting(ctx, key)
+	if err != nil || raw == nil {
+		return false, err
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	return true, decoder.Decode(into)
+}
+
+func writeSlotJSON(ctx context.Context, queries *db.Queries, key string, value any) error {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	return queries.SetLocalSetting(ctx, key, raw)
+}
+
+// startLocal runs the rotation switch and then starts the layer's background
+// loops (Register calls it right after loading the game data): the switch
+// first, alone with the base, and a failed one stops the server.
+func (game *Game) startLocal() {
+	if err := game.rotationSwitch(); err != nil {
+		panic(err.Error())
+	}
+	go game.infiniteResourcesLoop() // local_infiniteresources.go
+	go game.shopRefreshLoop()       // local_shoprefresh.go
+	go game.guildBotsLoop()         // local_guildbots.go
+}
+
+// rotationSwitch runs once at startup, before anyone can log in and before
+// the background loops (the guild bots' would contend for the base). A
+// failure stops the start (auditoría estática C, M1): the base is as it was
+// (one transaction) but the tables are already the new rotation's, and a
+// session played that way would mix both rotations' state at the next switch.
+func (game *Game) rotationSwitch() error {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || game.DB == nil {
+		return nil
+	}
+	ctx := context.Background()
+	err = game.DB.InTx(ctx, func(queries *db.Queries) error {
+		return switchRotation(ctx, queries, config, time.Now())
+	})
+	if err != nil {
+		logger.WithFields("Rotation").Warn("ROTATION SWITCH FAILED, the base was left as it was: " + err.Error())
+		return fmt.Errorf("rotation switch to %q failed (the base was left as it was; start again, or `events use` the rotation before): %w", config.Active, err)
+	}
+	return nil
+}
+
+// switchRotation moves the event state between the live tables and the
+// rotation slots when the active rotation changed, and closes what can't
+// outlive its event.
+func switchRotation(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, now time.Time) error {
+	var active rotationCurrent
+	if rotation, found := config.Find(config.Active); found {
+		active = rotationCurrent{ID: rotation.ID, Generation: config.Generation, Since: now.In(gamedata.Zone()).Format(time.DateOnly),
+			Scope: rotationScopeOf(rotation, config.Rotations)}
+	}
+	var current rotationCurrent
+	known, err := readSlotJSON(ctx, queries, rotationCurrentKey, &current)
+	if err != nil {
+		return err
+	}
+	// a restart asked with `events use <id> --restart`: once per token
+	restart := false
+	if config.Restart.Token != "" && config.Restart.ID == active.ID {
+		raw, err := queries.GetLocalSetting(ctx, rotationRestartKey)
+		if err != nil {
+			return err
+		}
+		restart = string(raw) != config.Restart.Token
+	}
+	same := known && current.ID == active.ID && current.Generation == active.Generation
+	if same && !restart {
+		// the same rotation: its scope follows the file (an activity added to it)
+		if !slices.Equal(current.Scope.Activities, active.Scope.Activities) || !slices.Equal(current.Scope.Tasks, active.Scope.Tasks) {
+			active.Since = current.Since
+			return writeSlotJSON(ctx, queries, rotationCurrentKey, active)
+		}
+		return nil
+	}
+	saved, restored := 0, 0
+	universe := rotationTaskUniverse()
+	if known && current.ID != "" {
+		// leaving current: its state to its slot (on top of what the slot had
+		// of tables the base no longer fills). A scope stored by an older
+		// binary may name main story tasks (rotationTasksOf): they stay live
+		current.Scope.Tasks = slices.DeleteFunc(current.Scope.Tasks, func(task uint32) bool { return !universe[task] })
+		slot, err := takeRotationRows(ctx, queries, current.Scope)
+		if err != nil {
+			return err
+		}
+		slot.SavedAt = now.Format(time.RFC3339)
+		for _, rows := range slot.Tables {
+			saved += len(rows)
+		}
+		prefix := rotationSlotPrefix
+		if same && restart {
+			// started over: what there was is kept apart, never restored
+			prefix = rotationOldSlotPrefix + now.Format("20060102-150405") + "/"
+		}
+		if err := writeSlotJSON(ctx, queries, rotationSlotKey(prefix, current.Generation, current.ID), slot); err != nil {
+			return err
+		}
+	}
+	if active.ID != "" {
+		key := rotationSlotKey(rotationSlotPrefix, active.Generation, active.ID)
+		var slot rotationSlot
+		found, err := readSlotJSON(ctx, queries, key, &slot)
+		if err != nil {
+			return err
+		}
+		switch {
+		case found && restart && !same:
+			// started over while away: the saved state is set apart
+			if err := writeSlotJSON(ctx, queries, rotationSlotKey(rotationOldSlotPrefix+now.Format("20060102-150405")+"/", active.Generation, active.ID), slot); err != nil {
+				return err
+			}
+			if err := queries.SetLocalSetting(ctx, key, []byte("{}")); err != nil {
+				return err
+			}
+		case found && !restart:
+			for _, table := range restoreSlotTables(slot) {
+				rows := slot.Tables[table]
+				if has, err := queries.HasTable(ctx, table); err != nil {
+					return err
+				} else if !has {
+					continue
+				}
+				if table == "commander_tasks" {
+					// main story tasks an older binary saved here (rotationTasksOf)
+					// come back only where the live table has no row of theirs:
+					// never on top of the commander's progress since
+					var err error
+					if rows, err = keepForeignTaskRows(ctx, queries, rows, universe); err != nil {
+						return err
+					}
+				}
+				if err := queries.PutRows(ctx, table, rows); err != nil {
+					return err
+				}
+				restored += len(rows)
+			}
+			// restored: the slot is empty until the rotation is left again
+			if err := queries.SetLocalSetting(ctx, key, []byte("{}")); err != nil {
+				return err
+			}
+		}
+	}
+	if restart {
+		if err := queries.SetLocalSetting(ctx, rotationRestartKey, []byte(config.Restart.Token)); err != nil {
+			return err
+		}
+	}
+	dropped, err := closeForeignSorties(ctx, queries, now)
+	if err != nil {
+		return err
+	}
+	if err := writeSlotJSON(ctx, queries, rotationCurrentKey, active); err != nil {
+		return err
+	}
+	from := current.ID
+	if !known {
+		from = "(first run with rotation slots)"
+	} else if from == "" {
+		from = "official calendar"
+	}
+	to := active.ID
+	if to == "" {
+		to = "official calendar"
+	}
+	logger.WithFields("Rotation").Info(fmt.Sprintf("switched %s -> %s%s: %d rows of event state saved to the slot left, %d restored, %d sorties on closed event maps dropped",
+		from, to, map[bool]string{true: " (started over)", false: ""}[restart], saved, restored, dropped))
+	return nil
+}
+
 // restoreSlotTables is the order to put a slot's tables back: rotationSlotTables
 // in reverse (a parent before the tables that reference it), then any other
 // table the slot holds, sorted.
@@ -384,3 +565,7 @@ func closeForeignSorties(ctx context.Context, queries *db.Queries, now time.Time
 	return dropped, nil
 }
 
+// The layer comes in through the engine's extension points.
+func init() {
+	serverStartExt = (*Game).startLocal
+}

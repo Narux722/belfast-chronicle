@@ -9,15 +9,17 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // --- chapterstars.go: estrellas de tipo 3 a 6 (motor) y all_stars_on_win (capa)
@@ -306,6 +308,53 @@ func TestCaract_Mixtos_PTPorMapa(t *testing.T) {
 }
 
 // --- guildbossplus.go: aviso al juego (motor) e intentos y uniones (capa)
+
+func TestCaract_Mixtos_JefeGremio(t *testing.T) {
+	t.Run("config_real", func(t *testing.T) {
+		s := guildBossSettings()
+		if s.attempts == 0 {
+			t.Fatal("guild_boss.json real sin daily_attempts")
+		}
+		if guildBossDailyLimit() != max(s.attempts, guildBossDailyCount) {
+			t.Errorf("límite diario %d", guildBossDailyLimit())
+		}
+		if !s.unlimitedJoins && s.monthlyJoins > 0 && guildJoinsCap() != s.monthlyJoins {
+			t.Errorf("uniones al mes %d", guildJoinsCap())
+		}
+		if s.clientLimit && (guildClientJoinsCap() != s.monthlyJoins || guildBossReportedCount(2) != 2) {
+			t.Errorf("con client_limit: tope %d, conteo %d", guildClientJoinsCap(), guildBossReportedCount(2))
+		}
+		t.Logf("%d intentos, %d uniones al mes, client_limit %v", s.attempts, guildJoinsCap(), s.clientLimit)
+	})
+	t.Run("sin_client_limit", func(t *testing.T) {
+		conValor(t, &guildBossSettings, guildBossConfig{attempts: 10, monthlyJoins: 15})
+		if guildClientJoinsCap() != 0 {
+			t.Error("el juego no tiene que saber el tope")
+		}
+		if guildBossReportedCount(2) != 0 || guildBossReportedCount(guildBossDailyLimit()) != guildBossDailyLimit() {
+			t.Errorf("conteo: %d con 2, %d al límite", guildBossReportedCount(2), guildBossReportedCount(guildBossDailyLimit()))
+		}
+	})
+	t.Run("uniones_ilimitadas", func(t *testing.T) {
+		conValor(t, &guildBossSettings, guildBossConfig{attempts: 10, unlimitedJoins: true, clientLimit: true})
+		if guildJoinsCap() != math.MaxUint32 || guildReportedJoins(5) != 0 || guildClientJoinsCap() != 0 {
+			t.Errorf("tope %d, informadas %d, tope del juego %d", guildJoinsCap(), guildReportedJoins(5), guildClientJoinsCap())
+		}
+	})
+	t.Run("apagado", func(t *testing.T) {
+		conValor(t, &guildBossSettings, guildBossConfig{})
+		if guildBossDailyLimit() != guildBossDailyCount || guildJoinsCap() != guildJoinsPerMonth || guildClientJoinsCap() != 0 {
+			t.Errorf("límite %d, uniones %d, tope del juego %d", guildBossDailyLimit(), guildJoinsCap(), guildClientJoinsCap())
+		}
+		for _, n := range []uint32{0, 1, 5} {
+			if guildBossReportedCount(n) != n || guildReportedJoins(n) != n {
+				t.Errorf("conteos cambiados con %d", n)
+			}
+		}
+	})
+}
+
+// --- npctrust.go: PT de las páginas de confianza por jefes
 
 func TestCaract_Mixtos_ConfianzaNPC(t *testing.T) {
 	now := diaTienda

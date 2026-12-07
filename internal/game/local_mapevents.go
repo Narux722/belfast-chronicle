@@ -23,11 +23,19 @@ package game
 // event stays open (their battles, PT and tasks).
 
 import (
+	"context"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 const (
@@ -68,6 +76,46 @@ func rotationMapEvents() (string, []mapEvent) {
 	return rotation.ID, events
 }
 
+// mapEventChoice is the event picked (1-based) for the active rotation, 0
+// for none.
+func mapEventChoice(ctx context.Context, queries *db.Queries) (string, []mapEvent, int, error) {
+	rotation, events := rotationMapEvents()
+	if rotation == "" || len(events) < 2 {
+		return rotation, events, 0, nil
+	}
+	raw, err := queries.GetLocalSetting(ctx, mapEventSetting)
+	if err != nil || raw == nil {
+		return rotation, events, 0, err
+	}
+	saved, index, found := strings.Cut(string(raw), ":")
+	n, convErr := strconv.Atoi(index)
+	if !found || saved != rotation || convErr != nil || n < 1 || n > len(events) {
+		return rotation, events, 0, nil
+	}
+	return rotation, events, n, nil
+}
+
+// filterMapEvents drops from SC_11200's activities the type 12 activities
+// of the events not picked.
+func filterMapEvents(ctx context.Context, queries *db.Queries, configs []activityConfig) ([]activityConfig, error) {
+	if allMapEvents() { // local: local_mapeventsall.go, every event's maps at once
+		return configs, nil
+	}
+	_, events, choice, err := mapEventChoice(ctx, queries)
+	if err != nil || choice == 0 {
+		return configs, err
+	}
+	var hidden []uint32
+	for i, event := range events {
+		if i+1 != choice {
+			hidden = append(hidden, event.maps...)
+		}
+	}
+	return slices.DeleteFunc(configs, func(config activityConfig) bool {
+		return slices.Contains(hidden, config.ID)
+	}), nil
+}
+
 // mapEventsList is the events with maps as "1 name, 2 name...", for the logs.
 func mapEventsList(events []mapEvent) string {
 	var parts []string
@@ -90,3 +138,44 @@ func logMapEvents() {
 	logger.WithFields("MapEvents").Info(fmt.Sprintf("rotation %s has %d events with maps; the client opens one: \"$ mapas <n>\" in the world chat picks it (%s; 0: all listed)", rotation, len(events), mapEventsList(events)))
 }
 
+// mapEventCommand answers "$ mapas <n>"; handled is false for any other
+// command.
+func (game *Game) mapEventCommand(client *connection.Client, req *protobuf.CS_11100) (handled bool, err error) {
+	if req.GetCmd() != mapEventCmd {
+		return false, nil
+	}
+	ctx := context.Background()
+	rotation, events := rotationMapEvents()
+	n, convErr := strconv.Atoi(strings.TrimSpace(req.GetArg1()))
+	fields := logger.WithFields("MapEvents", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("arg", req.GetArg1()))
+	if rotation == "" || len(events) < 2 || convErr != nil || n < 0 || n > len(events) {
+		msg := fmt.Sprintf("CMD:%s Result:use $ mapas <n>: %s (0 all)", mapEventCmd, mapEventsList(events))
+		fields.Warn("refused: " + msg)
+		return true, client.Send(&protobuf.SC_11101{Result: result(errRefused), Msg: proto.String(msg)})
+	}
+	if err := game.DB.SetLocalSetting(ctx, mapEventSetting, []byte(fmt.Sprintf("%s:%d", rotation, n))); err != nil {
+		return true, err
+	}
+	commander, err := game.DB.GetCommander(ctx, client.CommanderID)
+	if err != nil {
+		return true, err
+	}
+	list, err := game.activityList(ctx, commander)
+	if err != nil {
+		return true, err
+	}
+	what := "all events with maps listed"
+	if n > 0 {
+		what = fmt.Sprintf("maps of %s (%v)", events[n-1].name, events[n-1].maps)
+	}
+	fields.Info(fmt.Sprintf("rotation %s: %s, %d activities pushed", rotation, what, len(list.GetActivityList())))
+	if err := client.Send(&protobuf.SC_11101{Result: result(nil), Msg: proto.String(fmt.Sprintf("CMD:%s Result:ok %s", mapEventCmd, what))}); err != nil {
+		return true, err
+	}
+	return true, client.Send(list)
+}
+
+// The layer comes in through the engine's extension points.
+func init() {
+	mapEventsExt = filterMapEvents
+}
