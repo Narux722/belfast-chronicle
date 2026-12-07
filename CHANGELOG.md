@@ -163,3 +163,4 @@ What this fork adds to the server, in terms of the game. The engine section is t
 
 - `belfast client-tables` lists what a patched client must read to match the server; a local CDN can serve patched bundles.
 - The local CDN can also serve those table changes as a file the game downloads when it starts (`server_tables` in `local_cdn.json`): a change of rotation or of a rule then reaches the game with nothing rebuilt on the client side.
+- The local CDN can keep what the official CDN served (`mirror`) and serve the bundles of a client's files directory (`client_files`): the game then needs the official CDN only for what was never downloaded here.

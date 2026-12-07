@@ -20,7 +20,10 @@ package gateway
 //   - "server_tables": a file the server makes itself, listed like an added
 //     bundle: what it changes in the client's tables (game.ClientTablesFile),
 //     which a client mod reads at start. The game then follows a change of
-//     rotation or of a rule without anything rebuilt on the client side.
+//     rotation or of a rule without anything rebuilt on the client side;
+//   - "mirror" and "client_files": what the official CDN served is kept and
+//     served back, and so are the bundles of a client's files directory, so
+//     the official CDN is asked only for what is not here (local_cdnmirror.go).
 //
 // It listens on 127.0.0.1 only. The config and the override files are
 // reloaded when they change: a tool may edit the overrides
@@ -63,6 +66,12 @@ type localCDNConfig struct {
 	// ServerTables names the file of the server's table changes in the
 	// bundle list ("servidor/tablas"); "" leaves it out
 	ServerTables string `json:"server_tables"`
+	// Mirror is the directory where what the official CDN serves is kept
+	// and served back from; "" keeps nothing
+	Mirror string `json:"mirror"`
+	// ClientFiles is a copy of a client's files directory (AssetBundles and
+	// hashes*.csv) whose bundles are served by their md5; "" for none
+	ClientFiles string `json:"client_files"`
 	// BuiltFor is the rotation the client's tables were built for
 	// (written along with the patched bundles)
 	BuiltFor *struct {
@@ -96,6 +105,7 @@ type localCDN struct {
 	added     map[string]bool // overrides appended to the main list
 	tables    *cdnOverride    // the server tables file, made once
 	tablesKey string          // what it was made for
+	mirror    *cdnMirror      // what is kept of the official CDN, never nil once loaded
 	sig       string
 	running   atomic.Bool
 	client    *http.Client
@@ -176,6 +186,7 @@ func (c *localCDN) load() error {
 	raw, err := os.ReadFile(localCDNPath())
 	if os.IsNotExist(err) {
 		c.cfg, c.overrides, c.byMD5, c.added = localCDNConfig{}, nil, nil, nil
+		c.mirror = newCDNMirror(c.cfg, "", nil)
 		c.sig = c.signature()
 		return nil
 	}
@@ -209,6 +220,7 @@ func (c *localCDN) load() error {
 		added[name] = true
 	}
 	c.cfg, c.overrides, c.byMD5, c.added = cfg, overrides, byMD5, added
+	c.mirror = newCDNMirror(cfg, filepath.Dir(localCDNPath()), c.mirror)
 	c.sig = c.signature()
 	names := make([]string, 0, len(overrides))
 	for name, o := range overrides {
@@ -227,7 +239,7 @@ func (c *localCDN) load() error {
 }
 
 // snapshot reloads when the files changed and returns the current state.
-func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[string]*cdnOverride, map[string]bool) {
+func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[string]*cdnOverride, map[string]bool, *cdnMirror) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.signature() != c.sig {
@@ -237,7 +249,10 @@ func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[stri
 		}
 	}
 	c.withServerTables()
-	return c.cfg, c.overrides, c.byMD5, c.added
+	if c.mirror == nil {
+		c.mirror = newCDNMirror(c.cfg, filepath.Dir(localCDNPath()), nil)
+	}
+	return c.cfg, c.overrides, c.byMD5, c.added, c.mirror
 }
 
 // withServerTables lists the server tables file with the overrides when the
@@ -327,7 +342,7 @@ func withLocalCDN(msg *protobuf.SC_10801) *protobuf.SC_10801 {
 	if msg == nil || !cdn.running.Load() {
 		return msg
 	}
-	cfg, _, _, _ := cdn.snapshot()
+	cfg, _, _, _, _ := cdn.snapshot()
 	if !cfg.Enabled || cfg.PublicURL == "" {
 		return msg
 	}
@@ -337,17 +352,30 @@ func withLocalCDN(msg *protobuf.SC_10801) *protobuf.SC_10801 {
 }
 
 func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
-	cfg, overrides, byMD5, added := c.snapshot()
+	cfg, overrides, byMD5, added, mirror := c.snapshot()
 	path := r.URL.Path
 
+	sum := ""
 	if i := strings.Index(path, "/resource/"); i >= 0 {
-		if o, ok := byMD5[path[i+len("/resource/"):]]; ok {
+		sum = path[i+len("/resource/"):]
+		if o, ok := byMD5[sum]; ok {
 			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: patched %s (range %q)", path, o.name, r.Header.Get("Range")), logger.LOG_LEVEL_INFO)
 			if o.data != nil {
 				http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(o.data))
 				return
 			}
 			http.ServeFile(w, r, o.path)
+			return
+		}
+		if file := mirror.resource(path, sum); file != "" {
+			http.ServeFile(w, r, file)
+			return
+		}
+	}
+	isList := strings.Contains(path, "/hash/")
+	if isList {
+		if body, ok := mirror.list(path); ok {
+			c.writeList(w, nil, path, body, overrides, added)
 			return
 		}
 	}
@@ -370,23 +398,14 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 
-	if strings.Contains(path, "/hash/") && resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Encoding") == "" && len(overrides) > 0 {
-		if !strings.Contains(path, "$azhash$") {
-			added = nil // the rescued bundles belong to the main list only
-		}
+	if isList && resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Encoding") == "" && (len(overrides) > 0 || mirror.on()) {
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return
 		}
-		patched, changed, appended := patchHashList(body, overrides, added)
-		if changed > 0 || appended > 0 {
-			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: %d bundle line(s) patched, %d added", path, changed, appended), logger.LOG_LEVEL_INFO)
-		}
-		copyCDNHeaders(w, resp)
-		w.Header().Set("Content-Length", strconv.Itoa(len(patched)))
-		w.WriteHeader(resp.StatusCode)
-		_, _ = w.Write(patched)
+		mirror.storeList(path, body)
+		c.writeList(w, resp, path, body, overrides, added)
 		return
 	}
 
@@ -395,7 +414,38 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", strconv.FormatInt(resp.ContentLength, 10))
 	}
 	w.WriteHeader(resp.StatusCode)
+	if sum != "" {
+		mirror.relayResource(w, r, resp, path, sum)
+		return
+	}
 	_, _ = io.Copy(w, resp.Body)
+}
+
+// writeList sends a hash list with the overrides' lines in it. resp is the
+// official answer the list came in, nil for the mirror's copy.
+func (c *localCDN) writeList(w http.ResponseWriter, resp *http.Response, path string, body []byte, overrides map[string]*cdnOverride, added map[string]bool) {
+	if !strings.Contains(path, "$azhash$") {
+		added = nil // the rescued bundles belong to the main list only
+	}
+	changed, appended := 0, 0
+	if len(overrides) > 0 {
+		body, changed, appended = patchHashList(body, overrides, added)
+	}
+	from := ""
+	status := http.StatusOK
+	if resp != nil {
+		copyCDNHeaders(w, resp)
+		status = resp.StatusCode
+	} else {
+		from = " (the list from the mirror)"
+		w.Header().Set("Content-Type", "application/octet-stream")
+	}
+	if changed > 0 || appended > 0 || resp == nil {
+		logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: %d bundle line(s) patched, %d added%s", path, changed, appended, from), logger.LOG_LEVEL_INFO)
+	}
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
 }
 
 func copyCDNHeaders(w http.ResponseWriter, resp *http.Response) {
