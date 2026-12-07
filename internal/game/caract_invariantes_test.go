@@ -9,10 +9,73 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"testing"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
+
+// idsDePago son los packs de pago (pay_data_display.json de la copia) más
+// ids que no existen.
+func idsDePago(t *testing.T) []uint32 {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(datosPrueba, "EN", "server", "pay_data_display.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var filas map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &filas); err != nil {
+		t.Fatal(err)
+	}
+	ids := []uint32{0, 1, 999999}
+	for k := range filas {
+		if id, err := strconv.ParseUint(k, 10, 32); err == nil {
+			ids = append(ids, uint32(id))
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	return ids
+}
+
+// cobrarTodo pide cada pack de pago (CS_11501) y su devolución (CS_11513) y
+// comprueba que la respuesta nunca es 0: con 0 el juego llamaría al SDK de
+// la tienda y cobraría de verdad. Hoy es 5002, salvo que la
+// tienda por rotación rechace un canje de gemas por petróleo (6 límite, 1
+// sin petróleo). Devuelve cuántas respuestas hubo de cada resultado.
+func cobrarTodo(t *testing.T) map[uint32]int {
+	t.Helper()
+	game := nuevoJuego(t)
+	commander := nuevoComandante(t, game.DB, fecha(2026, 12, 1, 12, 0))
+	resultados := map[uint32]int{}
+	for _, id := range idsDePago(t) {
+		client := clienteFalso(commander.ID)
+		if err := game.handleCharge(client, &protobuf.CS_11501{ShopId: proto.Uint32(id)}); err != nil {
+			t.Fatalf("CS_11501 %d: %v", id, err)
+		}
+		r := primero[*protobuf.SC_11502](t, client, 11502).GetResult()
+		resultados[r]++
+		switch r {
+		case 5002, chargeLimitReached, chargeNoOil:
+		default:
+			t.Errorf("CS_11501 %d: SC_11502 result %d", id, r)
+		}
+		client = clienteFalso(commander.ID)
+		if err := game.handleRefundCharge(client, &protobuf.CS_11513{ShopId: proto.Uint32(id)}); err != nil {
+			t.Fatal(err)
+		}
+		if r := primero[*protobuf.SC_11514](t, client, 11514).GetResult(); r != 5002 {
+			t.Errorf("CS_11513 %d: SC_11514 result %d", id, r)
+		}
+	}
+	if resultados[0] > 0 {
+		t.Fatalf("CS_11501 respondió 0 %d veces", resultados[0])
+	}
+	t.Logf("resultados de SC_11502: %v", resultados)
+	return resultados
+}
 
 // Las reglas de table_overrides.json cambian las tablas cargadas en memoria;
 // los archivos de las tablas quedan como estaban. Con la regla apagada

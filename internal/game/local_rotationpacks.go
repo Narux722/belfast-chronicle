@@ -23,6 +23,12 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
 
 type rotationPack struct {
@@ -68,6 +74,89 @@ func tableStart(raw json.RawMessage) string {
 		return ""
 	}
 	return fmt.Sprintf("%04d-%02d-%02d", start[0][0], start[0][1], start[0][2])
+}
+
+// rotationPacks lists a rotation's packs.
+func rotationPacks(rotation gamedata.RotationEntry) (rotationPackList, error) {
+	var list rotationPackList
+	shop, err := gamedata.Table[struct {
+		Genre       string          `json:"genre"`
+		ResourceNum int             `json:"resource_num"`
+		EffectArgs  json.RawMessage `json:"effect_args"`
+		Time        json.RawMessage `json:"time"`
+	}]("shop_template")
+	if err != nil {
+		return list, err
+	}
+	// pay_data_display is the client's table kept in server/ (freepacks.go)
+	var pay map[string]struct {
+		Name string          `json:"name"`
+		Time json.RawMessage `json:"time"`
+	}
+	if raw, err := gamedata.ServerFile("pay_data_display.json"); err != nil {
+		return list, err
+	} else if raw != nil {
+		if err := json.Unmarshal(raw, &pay); err != nil {
+			return list, fmt.Errorf("server/pay_data_display.json: %w", err)
+		}
+	}
+	extra, _ := extraPacks()
+	starts := map[string]bool{}
+	for _, event := range rotation.Events {
+		if event.OfficialStart != "" {
+			starts[event.OfficialStart] = true
+		}
+		for _, id := range event.Tables["shop_template"] {
+			row, ok := shop[id]
+			if !ok {
+				continue
+			}
+			if start := tableStart(row.Time); start != "" {
+				starts[start] = true
+			}
+			switch {
+			case strings.HasPrefix(row.Genre, "skin_shop"):
+				list.skins++
+			}
+		}
+	}
+	for key, row := range pay {
+		id, err := strconv.ParseUint(key, 10, 32)
+		if err != nil || !starts[tableStart(row.Time)] {
+			continue
+		}
+		list.pay = append(list.pay, rotationPack{id: uint32(id), name: strings.TrimSpace(row.Name), sold: slices.Contains(extra.Pay, uint32(id))})
+	}
+	slices.SortFunc(list.gift, func(a, b rotationPack) int { return int(a.id) - int(b.id) })
+	slices.SortFunc(list.pay, func(a, b rotationPack) int { return int(a.id) - int(b.id) })
+	return list, nil
+}
+
+// logRotationPacks logs the active rotation's packs at startup, the ids to
+// type after "$ pack".
+func logRotationPacks() {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || config.Active == "" {
+		return
+	}
+	rotation, found := config.Find(config.Active)
+	if !found {
+		return
+	}
+	list, err := rotationPacks(rotation)
+	if err != nil {
+		logger.WithFields("RotationPacks").Warn(err.Error())
+		return
+	}
+	joined := func(packs []rotationPack) string {
+		var parts []string
+		for _, pack := range packs {
+			parts = append(parts, pack.String())
+		}
+		return strings.Join(parts, ", ")
+	}
+	logger.WithFields("RotationPacks").Info(fmt.Sprintf("rotation %s, buy with \"$ pack <id>\" in the world chat: gem packs %s; real-money packs (free) %s; %d skin shop rows (every skin is given already)",
+		rotation.ID, joined(list.gift), joined(list.pay), list.skins))
 }
 
 // rotationPacksMailed is the settings key keeping, per commander, the

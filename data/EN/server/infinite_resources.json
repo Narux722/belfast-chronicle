@@ -1,0 +1,10 @@
+{
+  "_comment": "Recursos infinitos (internal/game/infiniteresources.go). El oro y el petroleo se mantienen fijos en estos valores: se rellenan al entrar y cada refill_seconds mientras jugas. Tienen que quedar por debajo de los topes que el juego chequea (gameset max_gold / max_oil: 9.999.999 / 999.999 desde el 2026-11-30, en table_overrides.json; 600.000 / 25.000 en el oficial), con margen para cobrar correo, comisiones y premios sin el aviso de tope: oro 9.000.000 y petroleo 900.000 desde el 2026-11-30 (antes 500.000 / 18.000, con los topes viejos). Si un valor llega al tope, el servidor usa 5/6 del tope. Si cambias los topes, revisa estos valores. empty_academy vacia el comedor y el mercader para que no avisen que estan llenos. enabled=false lo apaga. guild_coins: monedas de gremio que se mantienen como minimo (se suben, nunca se bajan), para la tienda del gremio ampliada; 0 no las toca. ship_morale: moral a la que vuelven todas las naves (al entrar y en cada relleno; maximo 150; 0 no la toca). Sin esto la moral solo bajaba en el servidor.",
+  "enabled": true,
+  "gold": 9000000,
+  "oil": 900000,
+  "refill_seconds": 60,
+  "empty_academy": true,
+  "guild_coins": 50000,
+  "ship_morale": 150
+}

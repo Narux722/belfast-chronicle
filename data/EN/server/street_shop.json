@@ -1,0 +1,7 @@
+{
+  "_comment": "Tienda general (de oro) ampliada: all_goods pone a la venta los 131 articulos distintos de shop_template (genero shopping_street; la fila en oro de cada uno), incluidas las Gear Skin Boxes de los eventos pasados. purchases: cuantas veces se puede comprar cada uno entre dos refrescos (el periodo 'street' de shop_refresh.json). extra_goods: ids de shop_template para agregar. Ver internal/game/streetplus.go.",
+  "enabled": true,
+  "all_goods": true,
+  "purchases": 20,
+  "extra_goods": []
+}
