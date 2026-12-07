@@ -558,6 +558,9 @@ var (
 const worldRallyName = "Siren Rally Point"
 
 func placeObscuredZone(m *worldMap, template *worldTemplate, rng *rand.Rand) {
+	if placeObscuredAreas(m, template, rng) { // motor: worldobscured.go, by areas
+		return
+	}
 	n := obscuredRallyCount[worldRandomMaps[m.RandomID].HazardLevel]
 	if n == 0 {
 		n = 1

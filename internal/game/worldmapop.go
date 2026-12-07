@@ -232,6 +232,7 @@ func (op *worldOp) finish() error {
 	if err := tx.grantWorldDrops(state, drops); err != nil {
 		return err
 	}
+	op.reinforceRallyDown() // motor: worldreinforce.go, a Rally Point destroyed brings a wave
 	if exit := obscuredExit(op.m, op.rng); exit != nil {
 		op.mark([2]uint32{exit.Row, exit.Column})
 	}
@@ -362,13 +363,16 @@ func (op *worldOp) move(row, column uint32) error {
 	}
 	from, to := fleetCell(fleet), [2]uint32{row, column}
 	if from == to {
-		return errRefused
+		return op.lostMove(fleet) // motor: worldtraps.go, a move a Maelstrom made fail
 	}
 	path := op.m.findPath(from, to, op.state.Fleets, fleet)
 	if path == nil {
 		return errRefused
 	}
 	path = op.m.slide(path, op.state.Fleets, fleet)
+	op.spendMove(fleet)       // motor: worldtraps.go, the buffs counted in moves
+	op.trapSteps(fleet, path) // motor: worldtraps.go, the traps on the way and the fire
+	op.commMove()             // motor: worldtriggers.go, the Communication Device's reinforcements
 	end := path[len(path)-1]
 	op.mark(from)
 	fleet.Row, fleet.Column = end[0], end[1]

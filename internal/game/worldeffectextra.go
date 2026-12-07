@@ -18,9 +18,7 @@ package game
 // says more); they used to be false, so the fleets always ended on the
 // Explorable zone.
 
-import (
-	"slices"
-)
+import "slices"
 
 const (
 	worldEffectClearTerrain = 15
@@ -38,6 +36,16 @@ func (op *worldOp) clearTerrain(types []uint32) {
 		if !slices.Contains(op.lands, cell) {
 			op.lands = append(op.lands, cell)
 		}
+	}
+}
+
+// fleetBuff adds one floor of each buff to the acting fleet.
+func (op *worldOp) fleetBuff(ids []uint32) {
+	if op.fleet == nil {
+		return
+	}
+	for _, id := range ids {
+		op.applyFleetBuff(op.fleet, id) // its floors, rounds and moves (worldtraps.go)
 	}
 }
 

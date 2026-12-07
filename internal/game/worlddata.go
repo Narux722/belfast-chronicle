@@ -282,6 +282,9 @@ func loadWorldData() error {
 		gamedata.Load("box_data_template", &boxTemplates),
 		gamedata.Load("world_catsearch_node", &worldCatSearchNodes),
 		gamedata.Load("world_collection_file_group", &fileGroups),
+		// motor: worldtraps.go, the traps and the anomalies they leave
+		gamedata.Load("world_trap_data", &worldTraps),
+		gamedata.Load("world_SLGbuff_data", &worldSLGBuffs),
 		func() (err error) {
 			gameset, err = gamedata.Gameset()
 			return err

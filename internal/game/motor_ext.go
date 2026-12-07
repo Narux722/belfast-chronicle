@@ -862,6 +862,17 @@ var dailiesClaimedExt = func(game *Game, client *connection.Client) error {
 	return nil
 }
 
+// noWorldReinforcementsExt tells whether Obscured zones send no
+// reinforcements (default: no).
+var noWorldReinforcementsExt = func() bool {
+	return false
+}
+
+// noWorldTrapsExt tells whether Operation Siren has no traps (default: no).
+var noWorldTrapsExt = func() bool {
+	return false
+}
+
 // newShipLockExt may lock a new ship, telling whether it did (default: no,
 // only the client's setting).
 var newShipLockExt = func(ctx context.Context, queries *db.Queries, ship *db.Ship) (bool, error) {

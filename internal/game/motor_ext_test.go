@@ -160,6 +160,8 @@ var extDefaults = map[string]func() func(){
 	"randomDailyPerDayExt":        extDefault(&randomDailyPerDayExt, randomDailyPerDayExt),
 	"lessonBooksReadExt":          extDefault(&lessonBooksReadExt, lessonBooksReadExt),
 	"dailiesClaimedExt":           extDefault(&dailiesClaimedExt, dailiesClaimedExt),
+	"noWorldReinforcementsExt":    extDefault(&noWorldReinforcementsExt, noWorldReinforcementsExt),
+	"noWorldTrapsExt":             extDefault(&noWorldTrapsExt, noWorldTrapsExt),
 	"newShipLockExt":              extDefault(&newShipLockExt, newShipLockExt),
 	"chargeListExt":               extDefault(&chargeListExt, chargeListExt),
 }

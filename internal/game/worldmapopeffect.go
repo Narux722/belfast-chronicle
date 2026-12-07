@@ -5,7 +5,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
-	"strings"
+	"strings" // motor: the terrain effect's flat form
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -215,6 +215,12 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		op.dropAwards(params)
 	case worldEffectClearTerrain: // motor: worldeffectextra.go
 		op.clearTerrain(paramUints(params))
+	case worldEffectFleetBuff: // motor: worldeffectextra.go
+		op.fleetBuff(paramUints(params))
+	case worldEffectPlaceTraps: // motor: worldtraps.go
+		op.placeTraps(ev, params)
+	case worldEffectRemoveTraps: // motor: worldtraps.go
+		op.removeTraps(params)
 	case worldEffectShipBuff:
 		if op.fleet != nil {
 			for i := range op.fleet.Ships {
@@ -350,6 +356,9 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		op.happened.Accepted = append(op.happened.Accepted, first())
 	case worldEffectTrigger:
 		op.happened.Triggers = append(op.happened.Triggers, paramUints(params)...)
+		op.fireTriggers(ev, paramUints(params)) // motor: worldtriggers.go, what an armed trigger brings
+	case worldEffectTriggerCondition: // motor: worldtriggers.go, 31 disarms
+		op.triggerEffect(effect.EffectType, ev, paramUints(params))
 	case worldEffectTriggerReset, worldEffectTriggerWait:
 		// server-only (WorldMapAttachment has no Effect for them, the
 		// client just asks for the next effect): they name type 21
@@ -362,6 +371,8 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		// refused would only stall the event. They run through, the story
 		// chains they end (GWORLD104: 20260, 20261, 20280, 20281, progress
 		// 20 and task 2000) going on as their other effects say.
+		// motor: the Obscured Zones' and the Communication Device's arm and disarm (worldtriggers.go)
+		op.triggerEffect(effect.EffectType, ev, paramUints(params))
 	case worldEffectTerrain:
 		// motor: any event's (164 outside strongholds and the Arbiter: the
 		// Explorable zones' currents, weather and fog; the client only

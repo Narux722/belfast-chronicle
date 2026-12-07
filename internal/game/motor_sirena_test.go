@@ -941,6 +941,46 @@ func TestMotor_Sirena_SalidaReiniciaMapas(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_EfectosYCondicionesNuevos: el efecto 15 saca del mapa
+// todo el terreno de un tipo, el 34 pone un buff en la flota que actúa, y
+// las condiciones completerandom/activerandom del 35 eligen la Safe Zone
+// cuando la zona está asegurada (o la Safe Zone ya existe).
+func TestMotor_Sirena_EfectosYCondicionesNuevos(t *testing.T) {
+	m := &worldMap{RandomID: 22, Lands: []worldLand{{Row: 1, Column: 1, Type: 1}, {Row: 2, Column: 2, Type: 4}, {Row: 3, Column: 3, Type: 1}}}
+	ev := newWorldEvent(1, 0, 0)
+	m.addAttachment(ev)
+	flota := &worldFleet{ID: 7}
+	op := &worldOp{state: &worldState{Fleets: []*worldFleet{flota}}, m: m, fleet: flota, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	if err := op.runEffect(ev, 823801, 0); err != nil { // 15 [1]: las corrientes
+		t.Fatal(err)
+	}
+	if len(m.Lands) != 1 || m.Lands[0].Type != 4 || len(op.lands) != 2 {
+		t.Errorf("tras el 15 [1]: terreno %v, celdas avisadas %v", m.Lands, op.lands)
+	}
+	if err := op.runEffect(ev, 800032, 0); err != nil { // 34 [307]
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(flota.Buffs, func(b worldBuff) bool { return b.ID == 307 }) || !slices.Contains(op.groups, 7) {
+		t.Errorf("tras el 34 [307]: buffs %v, flotas avisadas %v", flota.Buffs, op.groups)
+	}
+	cond := json.RawMessage(`["completerandom", 22]`)
+	if op.condition(cond, ev) {
+		t.Error("completerandom 22 con la 22 sin asegurar")
+	}
+	op.state.CleanChapters = []uint32{22}
+	if !op.condition(cond, ev) {
+		t.Error("completerandom 22 con la 22 asegurada")
+	}
+	act := json.RawMessage(`["activerandom", 1066]`)
+	if op.condition(act, ev) {
+		t.Error("activerandom 1066 sin la Safe Zone")
+	}
+	op.state.Maps = []worldMapID{{RandomID: 1066}}
+	if !op.condition(act, ev) {
+		t.Error("activerandom 1066 con la Safe Zone")
+	}
+}
+
 // TestMotor_Sirena_SeAbrenSolos: lo comprado con open_directly (los 21
 // usage_drop que venden los puertos) llega abierto: un logger R5 da
 // coordenadas, no el logger; lo que no lo tiene llega tal cual.
@@ -991,6 +1031,347 @@ func TestMotor_Sirena_MisionesMetaConEmisor(t *testing.T) {
 	}
 	if diarias != len(worldTaskSettings.dailyPool) || diarias == 0 {
 		t.Errorf("las diarias del pool tienen que ser server_type 3: %d de %d", diarias, len(worldTaskSettings.dailyPool))
+	}
+}
+
+// TestMotor_Sirena_ObscuredPorAreas: cada Obscured tiene 1, 4 o 9 áreas
+// según su plantilla (9×9, 15×15, 21×21; wiki JP) con los Rally Points de las
+// wikis (1, 1, 2, 2, 3, 3 por corrosión) y un artilugio en cada área libre;
+// el controlador de su tamaño arma 100000 y 100003.
+func TestMotor_Sirena_ObscuredPorAreas(t *testing.T) {
+	esperados := map[uint32]int{20001: 1, 20002: 1, 20003: 2, 20004: 2, 20005: 3, 20006: 3}
+	for id, rallies := range esperados {
+		for _, tids := range worldRandomMaps[id].Templates[:min(3, len(worldRandomMaps[id].Templates))] {
+			tid := tids[0]
+			template := worldTemplates[tid]
+			m := &worldMap{RandomID: id, TemplateID: tid}
+			placeObscuredZone(m, template, worldRand(uint64(tid)))
+			if got := int(obscuredRallies(m)); got != rallies {
+				t.Errorf("%d/%d: %d Rally Points, la wiki dice %d", id, tid, got, rallies)
+			}
+			areas := len(obscuredAreas(template))
+			contenido := 0
+			for _, a := range m.Attachments {
+				if a.Type == worldAttachEvent && esContenidoDeArea(a.ID) {
+					contenido++
+				}
+			}
+			if contenido != areas-rallies {
+				t.Errorf("%d/%d: %d áreas con contenido en %d áreas con %d Rally Points", id, tid, contenido, areas, rallies)
+			}
+			if !m.armed(100000) || !m.armed(100003) {
+				t.Errorf("%d/%d: disparadores armados %v", id, tid, m.Armed)
+			}
+		}
+	}
+}
+
+// TestMotor_Sirena_DisparadoresDeObscured: el Rally Point de viento pide su
+// dispositivo (25 [100012] → 1000202, que aparece en otra área); el primer
+// Rally Point destruido pone 1000030 (arma 100004) y el segundo 1000031, que
+// trae una flota Mk. II DEFMOD (la élite de la wiki JP).
+func TestMotor_Sirena_DisparadoresDeObscured(t *testing.T) {
+	oficial(t)
+	tid := worldRandomMaps[20005].Templates[0][0]
+	m := &worldMap{RandomID: 20005, TemplateID: tid}
+	placeObscuredZone(m, worldTemplates[tid], worldRand(5))
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	var rally *worldAttachment
+	for _, a := range m.Attachments {
+		if a.Type == worldAttachEvent && worldEvents[a.ID].Name == worldRallyName {
+			rally = a
+			break
+		}
+	}
+	if rally == nil {
+		t.Fatal("sin Rally Point")
+	}
+	viento := newWorldEvent(1000200, rally.Row, rally.Column)
+	if err := op.runEffect(viento, 10002013, 0); err != nil { // 25 [100012]
+		t.Fatal(err)
+	}
+	if !m.hasEvent(1000202) || m.armed(100012) {
+		t.Errorf("tras 25 [100012]: dispositivo %v, armados %v", m.hasEvent(1000202), m.Armed)
+	}
+	if err := op.runEffect(rally, 10000320, 0); err != nil { // 21 [100003, 100004, 100005]
+		t.Fatal(err)
+	}
+	if !m.armed(100004) || m.armed(100003) {
+		t.Fatalf("tras el primer Rally Point: armados %v", m.Armed)
+	}
+	if err := op.runEffect(rally, 10000320, 0); err != nil {
+		t.Fatal(err)
+	}
+	elite := slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool { return a.ID >= 1000021 && a.ID <= 1000025 })
+	if !elite || m.armed(100004) {
+		t.Errorf("tras el segundo Rally Point: élite %v, armados %v", elite, m.Armed)
+	}
+	// la oleada promovida: una de cada tres
+	for range 3 {
+		op.reinforce()
+	}
+	if !slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool { return a.ID >= 1000015 && a.ID <= 1000017 }) {
+		t.Error("sin oleada promovida tras 3 oleadas")
+	}
+}
+
+
+// TestMotor_Sirena_CorrienteFrenaEnElEnemigo: una corriente que lleva a una
+// casilla con enemigo deja la flota sobre él aunque esa casilla también
+// tenga corriente (reporte de juego: el enemigo quedaba inalcanzable porque
+// el deslizamiento lo pasaba por encima).
+func TestMotor_Sirena_CorrienteFrenaEnElEnemigo(t *testing.T) {
+	tid := worldRandomMaps[22].Templates[0][0]
+	template := worldTemplates[tid]
+	var a [2]uint32
+	encontrada := false
+	for _, cell := range template.Grids {
+		if cell.Column+2 < 30 && template.isWalkable(cell.Row, cell.Column) && template.isWalkable(cell.Row, cell.Column+1) && template.isWalkable(cell.Row, cell.Column+2) {
+			a, encontrada = [2]uint32{cell.Row, cell.Column}, true
+			break
+		}
+	}
+	if !encontrada {
+		t.Skip("sin tres casillas seguidas")
+	}
+	b, c := [2]uint32{a[0], a[1] + 1}, [2]uint32{a[0], a[1] + 2}
+	m := &worldMap{RandomID: 22, TemplateID: tid, Lands: []worldLand{
+		{Row: a[0], Column: a[1], Type: worldTerrainStream, DirColumn: 1, Distance: 1},
+		{Row: b[0], Column: b[1], Type: worldTerrainStream, DirColumn: 1, Distance: 1},
+	}}
+	m.addAttachment(&worldAttachment{Row: b[0], Column: b[1], Type: worldAttachEnemy, ID: 1, Data: 1})
+	got := m.slide([][2]uint32{a}, nil, nil)
+	if len(got) != 2 || got[1] != b {
+		t.Errorf("deslizamiento %v: tenía que frenar en el enemigo %v (no seguir a %v)", got, b, c)
+	}
+	// sin enemigo, la corriente sigue
+	m.Attachments = nil
+	if got := m.slide([][2]uint32{a}, nil, nil); len(got) < 3 {
+		t.Errorf("sin enemigo la corriente no siguió: %v", got)
+	}
+}
+
+// esContenidoDeArea: un dispositivo, un artilugio de área o de borde, o la
+// baliza.
+func esContenidoDeArea(id uint32) bool {
+	for _, d := range obscuredDevices {
+		if d == id {
+			return true
+		}
+	}
+	return (slices.Contains(obscuredDraw, id) && !slices.Contains(obscuredWeatherRallies, id)) || slices.Contains(obscuredEdge, id) || id == obscuredGuideBeacon
+}
+
+// TestMotor_Sirena_ObscuredSorteoDeLasTablas: el armado de las tablas
+// (controladores 1000001-1000003 y eventos de área 10000401-403) en 300
+// zonas de cada tamaño: la mediana tiene 2 Rally Points, 1 artilugio de borde
+// y un dispositivo (si salió un Rally Point con clima) o un artilugio de
+// área; la grande 3 Rally Points, tantos dispositivos como Rally Points con
+// clima, 3 - esos artilugios de área, 2 de borde y la baliza; ninguna tiene
+// 1002100; los Rally Points que faltan son los simples (1000090).
+func TestMotor_Sirena_ObscuredSorteoDeLasTablas(t *testing.T) {
+	for _, id := range []uint32{20003, 20005} {
+		tid := worldRandomMaps[id].Templates[0][0]
+		template := worldTemplates[tid]
+		grande := len(obscuredAreas(template)) >= 9
+		for semilla := range uint64(300) {
+			m := &worldMap{RandomID: id, TemplateID: tid}
+			placeObscuredZone(m, template, worldRand(semilla))
+			var clima, simples, dispositivos, areaG, borde, baliza int
+			for _, a := range m.Attachments {
+				if a.Type != worldAttachEvent {
+					continue
+				}
+				switch {
+				case a.ID == 1002100:
+					t.Fatalf("%d semilla %d: 1002100, que ningún sorteo trae", id, semilla)
+				case slices.Contains(obscuredWeatherRallies, a.ID):
+					clima++
+				case a.ID == obscuredPlainRally:
+					simples++
+				case slices.Contains(obscuredDraw, a.ID):
+					areaG++
+				case slices.Contains(obscuredEdge, a.ID):
+					borde++
+				case a.ID == obscuredGuideBeacon:
+					baliza++
+				default:
+					for _, d := range obscuredDevices {
+						if d == a.ID {
+							dispositivos++
+						}
+					}
+				}
+			}
+			if dispositivos != clima {
+				t.Fatalf("%d semilla %d: %d dispositivos para %d Rally Points con clima", id, semilla, dispositivos, clima)
+			}
+			if grande {
+				if clima+simples != 3 || areaG != 3-clima || borde != 2 || baliza != 1 {
+					t.Fatalf("grande, semilla %d: clima %d simples %d área %d borde %d baliza %d", semilla, clima, simples, areaG, borde, baliza)
+				}
+			} else if clima+simples != 2 || clima+areaG != 1 || borde != 1 || baliza != 0 {
+				t.Fatalf("mediana, semilla %d: clima %d simples %d área %d borde %d baliza %d", semilla, clima, simples, areaG, borde, baliza)
+			}
+		}
+	}
+}
+
+// TestMotor_Sirena_EliteSoloEnLasGrandes: el segundo Rally Point destruido
+// trae la élite DEFMOD solo en una zona grande, y ahí la cuenta de 5 turnos
+// sigue (wiki JP); en una mediana no hay élite.
+func TestMotor_Sirena_EliteSoloEnLasGrandes(t *testing.T) {
+	oficial(t)
+	for _, caso := range []struct {
+		id    uint32
+		elite bool
+	}{{20003, false}, {20005, true}} {
+		tid := worldRandomMaps[caso.id].Templates[0][0]
+		m := &worldMap{RandomID: caso.id, TemplateID: tid}
+		placeObscuredZone(m, worldTemplates[tid], worldRand(7))
+		op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		var rally *worldAttachment
+		for _, a := range m.Attachments {
+			if a.Type == worldAttachEvent && worldEvents[a.ID].Name == worldRallyName {
+				rally = a
+				break
+			}
+		}
+		for range 2 {
+			if err := op.runEffect(rally, 10000320, 0); err != nil { // 21 [100003, 100004, 100005]
+				t.Fatal(err)
+			}
+		}
+		elite := slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool { return a.ID >= 1000021 && a.ID <= 1000025 })
+		if elite != caso.elite {
+			t.Errorf("zona %d: élite %v (%v)", caso.id, elite, caso.elite)
+		}
+	}
+	// la grande: con el segundo Rally Point caído la cuenta no vuelve a 0
+	tid := worldRandomMaps[20005].Templates[0][0]
+	m := &worldMap{RandomID: 20005, TemplateID: tid}
+	placeObscuredZone(m, worldTemplates[tid], worldRand(7))
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	m.Rallies = obscuredRallies(m)
+	quitar := func() {
+		i := slices.IndexFunc(m.Attachments, func(a *worldAttachment) bool { return worldEvents[a.ID].Name == worldRallyName })
+		m.removeAttachment(m.Attachments[i])
+	}
+	quitar()
+	m.ReinforceRounds = 3
+	op.reinforceRallyDown()
+	if m.ReinforceRounds != 0 {
+		t.Errorf("el primero: cuenta %d (0)", m.ReinforceRounds)
+	}
+	m.ReinforceRounds = 3
+	quitar()
+	op.reinforceRallyDown()
+	if m.ReinforceRounds != 3 {
+		t.Errorf("el segundo en una grande: cuenta %d (3, sigue)", m.ReinforceRounds)
+	}
+}
+
+// TestMotor_Sirena_OleadaPromovida: con la fase 100001 armada (cayó el primer
+// Rally Point) la oleada es la promovida (1000014); antes, la común.
+func TestMotor_Sirena_OleadaPromovida(t *testing.T) {
+	oficial(t)
+	tid := worldRandomMaps[20005].Templates[0][0]
+	m := &worldMap{RandomID: 20005, TemplateID: tid}
+	placeObscuredZone(m, worldTemplates[tid], worldRand(3))
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	cuenta := func(desde, hasta uint32) int {
+		n := 0
+		for _, a := range m.Attachments {
+			if a.ID >= desde && a.ID <= hasta {
+				n++
+			}
+		}
+		return n
+	}
+	op.reinforce()
+	if cuenta(1000015, 1000017) != 0 || cuenta(1000011, 1000013) == 0 {
+		t.Errorf("antes de la fase 100001: promovidas %d, comunes %d", cuenta(1000015, 1000017), cuenta(1000011, 1000013))
+	}
+	m.arm(worldPhasePromoted)
+	comunes := cuenta(1000011, 1000013)
+	op.reinforce()
+	if cuenta(1000015, 1000017) == 0 || cuenta(1000011, 1000013) != comunes {
+		t.Errorf("con la fase 100001: promovidas %d, comunes %d → %d", cuenta(1000015, 1000017), comunes, cuenta(1000011, 1000013))
+	}
+}
+
+// TestMotor_Sirena_RestosTresDeCinco: los restos a la deriva (5900 arma 1020)
+// se hunden al recoger el tercero (5903 saca los otros dos), no antes.
+func TestMotor_Sirena_RestosTresDeCinco(t *testing.T) {
+	tid := worldRandomMaps[20003].Templates[0][0]
+	m := &worldMap{RandomID: 20003, TemplateID: tid}
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	m.arm(1020)
+	var nodos []*worldAttachment
+	for i := range 5 {
+		id := uint32(5901)
+		if i == 4 {
+			id = 5902
+		}
+		a := newWorldEvent(id, uint32(1+i), 1)
+		m.addAttachment(a)
+		nodos = append(nodos, a)
+	}
+	recoger := func(a *worldAttachment) {
+		if err := op.runEffect(a, 5904, 0); err != nil { // 21 [1020]
+			t.Fatal(err)
+		}
+		m.removeAttachment(a)
+	}
+	recoger(nodos[0])
+	recoger(nodos[1])
+	quedan := func() int {
+		n := 0
+		for _, a := range m.Attachments {
+			if a.ID == 5901 || a.ID == 5902 {
+				n++
+			}
+		}
+		return n
+	}
+	if quedan() != 3 || !m.armed(1020) {
+		t.Fatalf("tras dos: quedan %d (3), armado %v", quedan(), m.armed(1020))
+	}
+	recoger(nodos[2])
+	if quedan() != 0 || m.armed(1020) {
+		t.Errorf("tras el tercero: quedan %d (0), armado %v", quedan(), m.armed(1020))
+	}
+}
+
+// TestMotor_Sirena_DispositivoDeComunicaciones: el segundo, el cuarto y el
+// quinto movimiento con el dispositivo armado lo pasan a 5702, 5703 y 5704
+// (los eventos 5706-5708 de las tablas); después se apaga.
+func TestMotor_Sirena_DispositivoDeComunicaciones(t *testing.T) {
+	oficial(t)
+	tid := worldRandomMaps[20003].Templates[0][0]
+	m := &worldMap{RandomID: 20003, TemplateID: tid}
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	m.addAttachment(newWorldEvent(worldCommDevice, 3, 3))
+	for _, t := range worldCommTriggers {
+		m.arm(t)
+	}
+	estado := func() uint32 {
+		for _, a := range m.Attachments {
+			if a.ID >= 5701 && a.ID <= 5705 {
+				return a.ID
+			}
+		}
+		return 0
+	}
+	quiero := []uint32{5701, 5702, 5702, 5703, 5704}
+	for i, w := range quiero {
+		op.commMove()
+		if got := estado(); got != w {
+			t.Errorf("movimiento %d: dispositivo %d (%d)", i+1, got, w)
+		}
+	}
+	if slices.ContainsFunc(worldCommTriggers, m.armed) {
+		t.Errorf("tras el quinto siguen armados %v", m.Armed)
 	}
 }
 

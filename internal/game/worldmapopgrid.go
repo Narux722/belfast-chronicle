@@ -1,8 +1,6 @@
 package game
 
-import (
-	"slices"
-)
+import "slices"
 
 // The rules of a world map's cells the map operations follow
 // (mod/experiment/world/model/worldmapcell.lua, worldmap.lua,
@@ -56,6 +54,8 @@ func (a *worldAttachment) allows(key uint32) bool {
 		return key == worldObstacleArrive
 	case worldAttachEvent:
 		return worldObstacleMasks[worldEvents[a.ID].Obstacle]&key != 0
+	case worldAttachTrap: // motor: worldtraps.go, the trap's obstacle
+		return trapAllows(a.ID, key)
 	}
 	return true
 }
@@ -169,6 +169,12 @@ func (m *worldMap) findPath(from, to [2]uint32, fleets []*worldFleet, self *worl
 func (m *worldMap) slide(path [][2]uint32, fleets []*worldFleet, self *worldFleet) [][2]uint32 {
 	for range 64 {
 		end := path[len(path)-1]
+		// motor: a stream or ice doesn't carry a fleet past what it can't
+		// pass (an enemy, a blocking event): it stops on it, as a path
+		// never goes through one (WorldMapAttachment:CanPass)
+		if !m.attachmentsAllow(end, worldObstaclePass) {
+			return path
+		}
 		land, ok := m.land(end)
 		if !ok {
 			return path
