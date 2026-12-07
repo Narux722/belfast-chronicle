@@ -78,7 +78,8 @@ func loadChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (
 	if err := proto.Unmarshal(row.State, info); err != nil {
 		return nil, err
 	}
-	template := chapterTemplates[info.GetId()]
+	// motor: a Clearing Mode sortie runs on its chapter_template_loop row (chapterloop.go)
+	template := chapterTemplateFor(info.GetId(), info.GetLoopFlag() == 1)
 	if template == nil {
 		return nil, fmt.Errorf("active chapter %d has no template", info.GetId())
 	}
