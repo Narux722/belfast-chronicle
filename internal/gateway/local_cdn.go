@@ -16,7 +16,11 @@ package gateway
 //   - the "added" bundles (2026-12-02: screens rescued from older
 //     official lists):
 //     overrides the client's list doesn't name, appended as new lines to the
-//     main list ($azhash$) so the game downloads them like any other bundle.
+//     main list ($azhash$) so the game downloads them like any other bundle;
+//   - "server_tables": a file the server makes itself, listed like an added
+//     bundle: what it changes in the client's tables (game.ClientTablesFile),
+//     which a client mod reads at start. The game then follows a change of
+//     rotation or of a rule without anything rebuilt on the client side.
 //
 // It listens on 127.0.0.1 only. The config and the override files are
 // reloaded when they change: a tool may edit the overrides
@@ -39,6 +43,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/game"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -55,6 +60,9 @@ type localCDNConfig struct {
 	Upstream  string            `json:"upstream"`
 	Overrides map[string]string `json:"overrides"`
 	Added     []string          `json:"added"`
+	// ServerTables names the file of the server's table changes in the
+	// bundle list ("servidor/tablas"); "" leaves it out
+	ServerTables string `json:"server_tables"`
 	// BuiltFor is the rotation the client's tables were built for
 	// (written along with the patched bundles)
 	BuiltFor *struct {
@@ -70,6 +78,14 @@ type cdnOverride struct {
 	name, path string
 	size       int64
 	md5        string
+	data       []byte // a file the server makes itself: no path
+}
+
+// serverTablesFile makes the file of the server's table changes; bundles are
+// the overrides' names.
+var serverTablesFile = func(bundles []string) ([]byte, error) {
+	game.WaitDataLoaded() // this starts before the game server loads its tables
+	return game.ClientTablesFile(time.Now(), bundles)
 }
 
 type localCDN struct {
@@ -78,6 +94,8 @@ type localCDN struct {
 	overrides map[string]*cdnOverride // by bundle name
 	byMD5     map[string]*cdnOverride
 	added     map[string]bool // overrides appended to the main list
+	tables    *cdnOverride    // the server tables file, made once
+	tablesKey string          // what it was made for
 	sig       string
 	running   atomic.Bool
 	client    *http.Client
@@ -95,11 +113,40 @@ func localCDNPath() string {
 	return filepath.Join(gamedata.RegionDir(), "server", localCDNFile)
 }
 
+// overrideNames are the names of the bundles served from local files, sorted.
+func overrideNames(cfg localCDNConfig) []string {
+	names := make([]string, 0, len(cfg.Overrides))
+	for name := range cfg.Overrides {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// LocalCDNBundles are the bundles local_cdn.json serves from local files
+// (none without the file): what the server tables file is made for.
+func LocalCDNBundles() ([]string, error) {
+	raw, err := os.ReadFile(localCDNPath())
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var cfg localCDNConfig
+	if err := gamedata.DecodeStrict(raw, &cfg); err != nil {
+		return nil, err
+	}
+	return overrideNames(cfg), nil
+}
+
 // signature describes the config and the override files on disk.
 func (c *localCDN) signature() string {
 	paths := []string{}
 	for _, o := range c.overrides {
-		paths = append(paths, o.path)
+		if o.data == nil { // a file the server makes is not on disk
+			paths = append(paths, o.path)
+		}
 	}
 	sort.Strings(paths)
 	var b strings.Builder
@@ -189,7 +236,39 @@ func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[stri
 			c.sig = c.signature()
 		}
 	}
+	c.withServerTables()
 	return c.cfg, c.overrides, c.byMD5, c.added
+}
+
+// withServerTables lists the server tables file with the overrides when the
+// config asks for it; c.mu is held. The file is made the first time and when
+// the overrides' names change: the rules are read when the server starts, so
+// the same bundles give the same file.
+func (c *localCDN) withServerTables() {
+	if !c.cfg.Enabled || c.cfg.ServerTables == "" {
+		return
+	}
+	bundles := overrideNames(c.cfg)
+	key := c.cfg.ServerTables + "\n" + strings.Join(bundles, "\n")
+	if c.tablesKey != key {
+		c.tables, c.tablesKey = nil, key
+		start := time.Now()
+		data, err := serverTablesFile(bundles)
+		if err != nil {
+			logger.LogEvent("LocalCDN", "Tables", "server tables file: "+err.Error()+": the client keeps its own tables", logger.LOG_LEVEL_ERROR)
+			return
+		}
+		sum := md5.Sum(data)
+		c.tables = &cdnOverride{name: c.cfg.ServerTables, size: int64(len(data)), md5: hex.EncodeToString(sum[:]), data: data}
+		logger.LogEvent("LocalCDN", "Tables", fmt.Sprintf("server tables %s: %d bytes, md5 %s (made in %s)",
+			c.tables.name, c.tables.size, c.tables.md5, time.Since(start).Round(time.Millisecond)), logger.LOG_LEVEL_INFO)
+	}
+	if c.tables == nil || c.overrides[c.tables.name] == c.tables {
+		return
+	}
+	// the maps are the ones load made: a reader holds the previous ones
+	c.overrides[c.tables.name], c.byMD5[c.tables.md5] = c.tables, c.tables
+	c.added[c.tables.name] = true
 }
 
 // StartLocalCDN starts the local CDN when local_cdn.json enables it.
@@ -211,6 +290,9 @@ func StartLocalCDN() {
 		return
 	}
 	checkBuiltFor(cfg)
+	// the server tables file takes seconds: made now, off the start's path;
+	// a client asking for the list meanwhile waits for it
+	go cdn.snapshot()
 	go func() {
 		cdn.running.Store(true)
 		logger.LogEvent("LocalCDN", "Run", fmt.Sprintf("on: http://%s (client: %s) -> %s", cfg.Listen, cfg.PublicURL, cfg.Upstream), logger.LOG_LEVEL_INFO)
@@ -261,6 +343,10 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 	if i := strings.Index(path, "/resource/"); i >= 0 {
 		if o, ok := byMD5[path[i+len("/resource/"):]]; ok {
 			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: patched %s (range %q)", path, o.name, r.Header.Get("Range")), logger.LOG_LEVEL_INFO)
+			if o.data != nil {
+				http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(o.data))
+				return
+			}
 			http.ServeFile(w, r, o.path)
 			return
 		}

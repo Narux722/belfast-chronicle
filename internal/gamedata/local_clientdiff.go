@@ -30,7 +30,15 @@ type TableDiff struct {
 
 // ClientDiff is every table's TableDiff, for the tables some rule touches.
 func ClientDiff() (map[string]TableDiff, error) {
+	out, _, err := ClientDiffRows()
+	return out, err
+}
+
+// ClientDiffRows is ClientDiff with the client's own rows of those tables
+// (ClientRows), which it reads anyway.
+func ClientDiffRows() (map[string]TableDiff, map[string]map[string]map[string]json.RawMessage, error) {
 	out := map[string]TableDiff{}
+	clientRows := map[string]map[string]map[string]json.RawMessage{}
 	names := make([]string, 0, len(tableRules()))
 	for name := range tableRules() {
 		names = append(names, name)
@@ -43,33 +51,34 @@ func ClientDiff() (map[string]TableDiff, error) {
 		}
 		raw, err := rawFile(name)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		base := raw
 		if overlay := overlayRule(name); overlay != nil {
 			if base, _, _, err = applyRules(name, raw, []Rule{*overlay}); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 		effective, _, _, err := applyRules(name, base, rules)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		before, err := rowsByKey(base)
 		if err != nil {
-			return nil, fmt.Errorf("config table %s: %w", name, err)
+			return nil, nil, fmt.Errorf("config table %s: %w", name, err)
 		}
 		after, err := rowsByKey(effective)
 		if err != nil {
-			return nil, fmt.Errorf("config table %s: %w", name, err)
+			return nil, nil, fmt.Errorf("config table %s: %w", name, err)
 		}
+		clientRows[name] = before
 		diff := TableDiff{Changed: map[string]map[string]json.RawMessage{}, Added: map[string]json.RawMessage{}}
 		for key, row := range after {
 			old, ok := before[key]
 			if !ok {
 				whole, err := json.Marshal(row)
 				if err != nil {
-					return nil, err
+					return nil, nil, err
 				}
 				diff.Added[key] = whole
 				continue
@@ -88,7 +97,22 @@ func ClientDiff() (map[string]TableDiff, error) {
 		}
 		out[name] = diff
 	}
-	return out, nil
+	return out, clientRows, nil
+}
+
+// ClientRows is the client's own copy of a table: the data dir plus the
+// overlay, without the server's rules, keyed like rowsByKey.
+func ClientRows(name string) (map[string]map[string]json.RawMessage, error) {
+	raw, err := rawFile(name)
+	if err != nil {
+		return nil, err
+	}
+	if overlay := overlayRule(name); overlay != nil {
+		if raw, _, _, err = applyRules(name, raw, []Rule{*overlay}); err != nil {
+			return nil, err
+		}
+	}
+	return rowsByKey(raw)
 }
 
 // rowsByKey reads a table's rows (either layout) keyed by their id, or by

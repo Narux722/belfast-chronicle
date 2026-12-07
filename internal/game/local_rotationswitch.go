@@ -270,6 +270,7 @@ func writeSlotJSON(ctx context.Context, queries *db.Queries, key string, value a
 // loops (Register calls it right after loading the game data): the switch
 // first, alone with the base, and a failed one stops the server.
 func (game *Game) startLocal() {
+	dataLoadedOnce.Do(func() { close(dataLoaded) }) // local_clientfile.go
 	if err := game.rotationSwitch(); err != nil {
 		panic(err.Error())
 	}
