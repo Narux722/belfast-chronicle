@@ -27,10 +27,11 @@ import (
 	"strconv"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 type rotationPack struct {
@@ -117,6 +118,12 @@ func rotationPacks(rotation gamedata.RotationEntry) (rotationPackList, error) {
 				starts[start] = true
 			}
 			switch {
+			case strings.HasPrefix(row.Genre, "gift_package"):
+				name := fmt.Sprintf("Pack %d", id)
+				if items := gamedata.IDs(row.EffectArgs); len(items) > 0 && itemNames()[items[0]] != "" {
+					name = strings.TrimSpace(itemNames()[items[0]])
+				}
+				list.gift = append(list.gift, rotationPack{id: id, name: name, price: row.ResourceNum, sold: slices.Contains(extra.Gift, id)})
 			case strings.HasPrefix(row.Genre, "skin_shop"):
 				list.skins++
 			}

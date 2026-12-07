@@ -1,0 +1,16 @@
+{
+  "_comment": "Tienda por rotación (internal/game/shopscheme.go). Se arma sola con la rotación activa; se lee al arrancar (reiniciar después de cambiar esto o la rotación) y llega al juego con `client-tables` y el cliente rehecho. money_free: los packs con dinero real de la rotación salen gratis (el pedido de pago sigue rechazado con 5002 y el pack se entrega igual: correo + efectos, y SC_11503). paid_to_akashi: esos packs van a Akashi Recommends. gems_to_packs: los packs con gemas de la rotación van a Packs. rotation_only: se esconden los packs de otros eventos (los que tienen fecha) que el juego mostraría; permanent: los packs permanentes ('always': nuevo comandante, series PR del astillero, packs de nivel…) se quedan, con las mismas reglas (gratis en Akashi los de pago, en Packs los de gemas, sin repetidos); keep / keep_pay: ids de shop_template / pay_data_display que se dejan como están; hide: packs con gemas que se esconden igual (2026-12-06: los Lv. 10/20/30/50 Pack (Old), 60001-60004). dedupe: un pack por contenido (los eventos de una rotación repiten las mismas cajas). no_countdown: fecha 'always' (sin contador de días). month_card_free: la Trade License gratis. oil_per_gem: las gemas de la pestaña Gems se compran con petróleo a este precio por gema (0: precio original). Los límites de compra son los del pack.",
+  "enabled": true,
+  "money_free": true,
+  "paid_to_akashi": true,
+  "gems_to_packs": true,
+  "rotation_only": true,
+  "permanent": true,
+  "dedupe": true,
+  "no_countdown": true,
+  "month_card_free": true,
+  "oil_per_gem": 1,
+  "keep": [],
+  "keep_pay": [],
+  "hide": [60001, 60002, 60003, 60004]
+}

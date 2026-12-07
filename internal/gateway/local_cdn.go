@@ -1,0 +1,368 @@
+//go:build !core
+
+package gateway
+
+// Local asset CDN (local, 2026-11-30): what lets the client load patched bundles.
+//
+// At every start the client downloads the bundle list of its version
+// (<cdn>/android/hash/<version>, lines "name,size,md5") and repairs any bundle
+// whose md5 differs, so a patched scripts32/scripts64 is replaced by the
+// official one. With data/<region>/server/local_cdn.json enabled, SC_10801's
+// cdn_list points the client at this server (public_url, http://10.0.2.2:<port>
+// on an emulator), which relays everything to the official CDN except:
+//   - the hash lists, where the lines of the "overrides" bundles get their
+//     local file's size and md5;
+//   - /android/resource/<md5> of an override, served from the local file;
+//   - the "added" bundles (2026-12-02: screens rescued from older
+//     official lists):
+//     overrides the client's list doesn't name, appended as new lines to the
+//     main list ($azhash$) so the game downloads them like any other bundle.
+//
+// It listens on 127.0.0.1 only. The config and the override files are
+// reloaded when they change: a tool may edit the overrides
+// while the server runs. cdn_list is only sent while it is up, so a disabled or
+// failed local CDN leaves the client on the official one.
+
+import (
+	"bytes"
+	"crypto/md5"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"github.com/ggmolly/belfast/internal/region"
+	"google.golang.org/protobuf/proto"
+)
+
+const localCDNFile = "local_cdn.json"
+
+type localCDNConfig struct {
+	Enabled   bool              `json:"enabled"`
+	Listen    string            `json:"listen"`
+	PublicURL string            `json:"public_url"`
+	Upstream  string            `json:"upstream"`
+	Overrides map[string]string `json:"overrides"`
+	Added     []string          `json:"added"`
+	// BuiltFor is the rotation the client's tables were built for
+	// (written along with the patched bundles)
+	BuiltFor *struct {
+		Rotation    string `json:"rotation"`
+		Generation  string `json:"generation"`
+		ActivatedAt string `json:"activated_at"`
+		ResumedAt   string `json:"resumed_at"`
+		Built       string `json:"built,omitempty"` // when, informative
+	} `json:"built_for,omitempty"`
+}
+
+type cdnOverride struct {
+	name, path string
+	size       int64
+	md5        string
+}
+
+type localCDN struct {
+	mu        sync.Mutex
+	cfg       localCDNConfig
+	overrides map[string]*cdnOverride // by bundle name
+	byMD5     map[string]*cdnOverride
+	added     map[string]bool // overrides appended to the main list
+	sig       string
+	running   atomic.Bool
+	client    *http.Client
+}
+
+var cdn = &localCDN{client: &http.Client{Timeout: 15 * time.Minute}}
+
+// localCDNPath is the config file: $BELFAST_LOCAL_CDN when set (a second,
+// test server with its own port and overrides next to the main one),
+// else the region's server/local_cdn.json.
+func localCDNPath() string {
+	if path := os.Getenv("BELFAST_LOCAL_CDN"); path != "" {
+		return path
+	}
+	return filepath.Join(gamedata.RegionDir(), "server", localCDNFile)
+}
+
+// signature describes the config and the override files on disk.
+func (c *localCDN) signature() string {
+	paths := []string{}
+	for _, o := range c.overrides {
+		paths = append(paths, o.path)
+	}
+	sort.Strings(paths)
+	var b strings.Builder
+	for _, p := range append([]string{localCDNPath()}, paths...) {
+		if st, err := os.Stat(p); err == nil {
+			fmt.Fprintf(&b, "%s|%d|%d;", p, st.Size(), st.ModTime().UnixNano())
+		} else {
+			fmt.Fprintf(&b, "%s|-;", p)
+		}
+	}
+	return b.String()
+}
+
+func fileMD5(path string) (string, int64, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", 0, err
+	}
+	defer f.Close()
+	h := md5.New()
+	n, err := io.Copy(h, f)
+	return hex.EncodeToString(h.Sum(nil)), n, err
+}
+
+// load reads the config and hashes the override files; c.mu is held.
+func (c *localCDN) load() error {
+	raw, err := os.ReadFile(localCDNPath())
+	if os.IsNotExist(err) {
+		c.cfg, c.overrides, c.byMD5, c.added = localCDNConfig{}, nil, nil, nil
+		c.sig = c.signature()
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var cfg localCDNConfig
+	if err := gamedata.DecodeStrict(raw, &cfg); err != nil {
+		return err
+	}
+	if cfg.Upstream == "" {
+		cfg.Upstream = AssetCDN[region.Current()]
+	}
+	overrides, byMD5 := map[string]*cdnOverride{}, map[string]*cdnOverride{}
+	for name, path := range cfg.Overrides {
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(filepath.Dir(localCDNPath()), path)
+		}
+		sum, size, err := fileMD5(path)
+		if err != nil {
+			return fmt.Errorf("override %s: %w", name, err)
+		}
+		o := &cdnOverride{name: name, path: path, size: size, md5: sum}
+		overrides[name], byMD5[sum] = o, o
+	}
+	added := map[string]bool{}
+	for _, name := range cfg.Added {
+		if _, ok := overrides[name]; !ok {
+			return fmt.Errorf("added bundle %s has no override file", name)
+		}
+		added[name] = true
+	}
+	c.cfg, c.overrides, c.byMD5, c.added = cfg, overrides, byMD5, added
+	c.sig = c.signature()
+	names := make([]string, 0, len(overrides))
+	for name, o := range overrides {
+		names = append(names, fmt.Sprintf("%s md5 %s", name, o.md5))
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		names = []string{"none (lists pass unchanged)"}
+	}
+	if len(added) > 0 {
+		// hundreds of rescued screens: the count, not each md5
+		names = []string{fmt.Sprintf("%d bundles (%d added to the main list)", len(overrides), len(added))}
+	}
+	logger.LogEvent("LocalCDN", "Load", "overrides: "+strings.Join(names, ", "), logger.LOG_LEVEL_INFO)
+	return nil
+}
+
+// snapshot reloads when the files changed and returns the current state.
+func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[string]*cdnOverride, map[string]bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.signature() != c.sig {
+		if err := c.load(); err != nil {
+			logger.LogEvent("LocalCDN", "Load", err.Error()+" (keeping the previous overrides)", logger.LOG_LEVEL_ERROR)
+			c.sig = c.signature()
+		}
+	}
+	return c.cfg, c.overrides, c.byMD5, c.added
+}
+
+// StartLocalCDN starts the local CDN when local_cdn.json enables it.
+func StartLocalCDN() {
+	cdn.mu.Lock()
+	err := cdn.load()
+	cfg := cdn.cfg
+	cdn.mu.Unlock()
+	if err != nil {
+		logger.LogEvent("LocalCDN", "Load", localCDNFile+": "+err.Error()+": this feature stays off", logger.LOG_LEVEL_ERROR)
+		return
+	}
+	if !cfg.Enabled {
+		logger.LogEvent("LocalCDN", "Load", "off: the client uses the official CDN", logger.LOG_LEVEL_INFO)
+		return
+	}
+	if !strings.HasPrefix(cfg.Listen, "127.0.0.1:") || cfg.PublicURL == "" {
+		logger.LogEvent("LocalCDN", "Load", "listen must be 127.0.0.1:<port> and public_url set: this feature stays off", logger.LOG_LEVEL_ERROR)
+		return
+	}
+	checkBuiltFor(cfg)
+	go func() {
+		cdn.running.Store(true)
+		logger.LogEvent("LocalCDN", "Run", fmt.Sprintf("on: http://%s (client: %s) -> %s", cfg.Listen, cfg.PublicURL, cfg.Upstream), logger.LOG_LEVEL_INFO)
+		err := http.ListenAndServe(cfg.Listen, http.HandlerFunc(cdn.serve))
+		cdn.running.Store(false)
+		logger.LogEvent("LocalCDN", "Run", err.Error()+": the client goes back to the official CDN", logger.LOG_LEVEL_ERROR)
+	}()
+}
+
+// checkBuiltFor tells, at startup, when the patched client was built for
+// another rotation than the one the server runs: the game would read other
+// dates than the server's (events and shops it hides or shows by its own
+// tables). Rebuilding the client's tables when the
+// rotation changes keeps both in step.
+func checkBuiltFor(cfg localCDNConfig) {
+	rotation, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || cfg.BuiltFor == nil {
+		return
+	}
+	built := cfg.BuiltFor
+	if built.Rotation == rotation.Active && built.Generation == rotation.Generation && built.ActivatedAt == rotation.ActivatedAt && built.ResumedAt == rotation.ResumedAt {
+		logger.LogEvent("LocalCDN", "Rotation", fmt.Sprintf("the client was built for the running rotation (%s since %s)", built.Rotation, built.ActivatedAt), logger.LOG_LEVEL_INFO)
+		return
+	}
+	logger.LogEvent("LocalCDN", "Rotation", fmt.Sprintf("THE CLIENT WAS BUILT FOR ANOTHER ROTATION: client %q (since %s, resumed %s), server %q (since %s, resumed %s). The game shows other events and dates than the server's: rebuild the client's tables for rotation %s",
+		built.Rotation, built.ActivatedAt, built.ResumedAt, rotation.Active, rotation.ActivatedAt, rotation.ResumedAt, rotation.Active), logger.LOG_LEVEL_ERROR)
+}
+
+// withLocalCDN returns msg with cdn_list pointing at the local CDN while it
+// runs (a copy: msg may be the cached or pinned reply).
+func withLocalCDN(msg *protobuf.SC_10801) *protobuf.SC_10801 {
+	if msg == nil || !cdn.running.Load() {
+		return msg
+	}
+	cfg, _, _, _ := cdn.snapshot()
+	if !cfg.Enabled || cfg.PublicURL == "" {
+		return msg
+	}
+	out := proto.Clone(msg).(*protobuf.SC_10801)
+	out.CdnList = []string{cfg.PublicURL}
+	return out
+}
+
+func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
+	cfg, overrides, byMD5, added := c.snapshot()
+	path := r.URL.Path
+
+	if i := strings.Index(path, "/resource/"); i >= 0 {
+		if o, ok := byMD5[path[i+len("/resource/"):]]; ok {
+			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: patched %s (range %q)", path, o.name, r.Header.Get("Range")), logger.LOG_LEVEL_INFO)
+			http.ServeFile(w, r, o.path)
+			return
+		}
+	}
+
+	req, err := http.NewRequest(r.Method, cfg.Upstream+r.URL.RequestURI(), nil)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	for _, h := range []string{"Range", "User-Agent", "Accept", "Accept-Encoding", "If-None-Match", "If-Modified-Since"} {
+		if v := r.Header.Get(h); v != "" {
+			req.Header.Set(h, v)
+		}
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		logger.LogEvent("LocalCDN", "Relay", path+": "+err.Error(), logger.LOG_LEVEL_WARN)
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+
+	if strings.Contains(path, "/hash/") && resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Encoding") == "" && len(overrides) > 0 {
+		if !strings.Contains(path, "$azhash$") {
+			added = nil // the rescued bundles belong to the main list only
+		}
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		patched, changed, appended := patchHashList(body, overrides, added)
+		if changed > 0 || appended > 0 {
+			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: %d bundle line(s) patched, %d added", path, changed, appended), logger.LOG_LEVEL_INFO)
+		}
+		copyCDNHeaders(w, resp)
+		w.Header().Set("Content-Length", strconv.Itoa(len(patched)))
+		w.WriteHeader(resp.StatusCode)
+		_, _ = w.Write(patched)
+		return
+	}
+
+	copyCDNHeaders(w, resp)
+	if resp.ContentLength >= 0 {
+		w.Header().Set("Content-Length", strconv.FormatInt(resp.ContentLength, 10))
+	}
+	w.WriteHeader(resp.StatusCode)
+	_, _ = io.Copy(w, resp.Body)
+}
+
+func copyCDNHeaders(w http.ResponseWriter, resp *http.Response) {
+	for _, h := range []string{"Content-Type", "Content-Range", "Accept-Ranges", "ETag", "Last-Modified", "Cache-Control", "Content-Encoding"} {
+		if v := resp.Header.Get(h); v != "" {
+			w.Header().Set(h, v)
+		}
+	}
+}
+
+// patchHashList sets "name,size,md5" for each override, keeping line endings,
+// and appends a line for each added bundle the list doesn't name yet (in name
+// order, with the list's own line ending).
+func patchHashList(body []byte, overrides map[string]*cdnOverride, added map[string]bool) ([]byte, int, int) {
+	lines := bytes.SplitAfter(body, []byte("\n"))
+	changed := 0
+	seen := map[string]bool{}
+	newline := "\n"
+	for i, line := range lines {
+		end := ""
+		if bytes.HasSuffix(line, []byte("\r\n")) {
+			end, newline = "\r\n", "\r\n"
+		} else if bytes.HasSuffix(line, []byte("\n")) {
+			end = "\n"
+		}
+		comma := bytes.IndexByte(line, ',')
+		if comma <= 0 {
+			continue
+		}
+		o, ok := overrides[string(line[:comma])]
+		if !ok {
+			continue
+		}
+		seen[o.name] = true
+		lines[i] = []byte(fmt.Sprintf("%s,%d,%s%s", o.name, o.size, o.md5, end))
+		changed++
+	}
+	names := []string{}
+	for name := range added {
+		if !seen[name] {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	out := bytes.Join(lines, nil)
+	if len(names) > 0 && len(out) > 0 && out[len(out)-1] != '\n' {
+		out = append(out, newline...)
+	}
+	for _, name := range names {
+		o := overrides[name]
+		out = append(out, fmt.Sprintf("%s,%d,%s%s", o.name, o.size, o.md5, newline)...)
+	}
+	return out, changed, len(names)
+}
+
+func init() { versionReplyExt = withLocalCDN }

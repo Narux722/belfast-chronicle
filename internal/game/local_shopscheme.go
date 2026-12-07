@@ -37,12 +37,21 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 type shopSchemeConfig struct {
@@ -103,6 +112,19 @@ type shopSchemeState struct {
 	queues [][]uint32
 }
 
+// schemeSellsGift is whether the scheme sells gem pack id with no countdown
+// (the client sees its time as "always", clientRows): the server sells it
+// whatever its own table window says (local, 2026-11-30: "Lv. 10 Pack" 60001
+// and "Lv. 50 Pack" 60004, of the rotation's period, were shown and refused).
+func schemeSellsGift(id uint32) bool {
+	state := shopScheme()
+	if state == nil || !state.config.NoCountdown {
+		return false
+	}
+	_, sold := state.rankGift[id]
+	return sold
+}
+
 // packageSortLevel is shop_template package_sort_id 2, the Level tab
 // (shop_package_sort_2)
 const packageSortLevel = 2
@@ -116,6 +138,221 @@ const (
 	payCountDay        = 2
 	payCountDayKey     = 3
 )
+
+var shopScheme = sync.OnceValue(func() *shopSchemeState {
+	raw, err := gamedata.ServerFile("shop_scheme.json")
+	if err != nil || raw == nil {
+		return nil
+	}
+	var config shopSchemeConfig
+	if err := gamedata.DecodeStrict(raw, &config); err != nil {
+		logger.WithFields("ShopScheme").Warn(fmt.Sprintf("server/shop_scheme.json: %v (ignored)", err))
+		return nil
+	}
+	if !config.Enabled {
+		return nil
+	}
+	state, err := buildShopScheme(config, time.Now())
+	if err != nil {
+		logger.WithFields("ShopScheme").Warn(err.Error())
+		return nil
+	}
+	count := func(ranks map[uint32]uint32) [5]int {
+		var n [5]int
+		for _, r := range ranks {
+			n[r]++
+		}
+		return n
+	}
+	g, p := count(state.rankGift), count(state.rankPay)
+	period := "no rotation"
+	if !state.period[0].IsZero() {
+		period = state.period[0].Format(time.DateOnly) + " to " + state.period[1].Format(time.DateOnly)
+	}
+	logger.WithFields("ShopScheme").Info(fmt.Sprintf("on: rotation period %s; gem packs in Packs %d (base that come back %d, base %d, rotation %d, kept %d), real-money packs free in Akashi Recommends %d (base that come back %d, base %d, rotation %d, kept %d); %d gem packs and %d real-money packs hidden, %d gem items for oil (%d oil a gem), %d monthly cards free; %d kinds of repeated rotation gem packs sold one after another",
+		period, len(state.gift), g[1], g[2], g[3], g[4], len(state.pay), p[1], p[2], p[3], p[4], len(state.hideGift), len(state.hidePay), len(state.gemOil), config.OilPerGem, len(state.monthCard), len(state.queues)))
+	return state
+})
+
+func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, error) {
+	state := &shopSchemeState{config: config, gemOil: map[uint32]uint32{}, rows: map[uint32]payRow{}}
+	var pay map[string]payRow
+	if raw, err := gamedata.ServerFile("pay_data_display.json"); err != nil || raw == nil {
+		return nil, fmt.Errorf("server/pay_data_display.json: %v", err)
+	} else if err := json.Unmarshal(raw, &pay); err != nil {
+		return nil, fmt.Errorf("server/pay_data_display.json: %w", err)
+	}
+	for key, row := range pay {
+		if id, err := strconv.ParseUint(key, 10, 32); err == nil {
+			state.rows[uint32(id)] = row
+		}
+	}
+	shop, err := gamedata.Table[struct {
+		Genre       string          `json:"genre"`
+		ResourceNum int             `json:"resource_num"`
+		EffectArgs  json.RawMessage `json:"effect_args"`
+		Time        json.RawMessage `json:"time"`
+		LimitArgs   json.RawMessage `json:"limit_args"`
+		Group       uint32          `json:"group"`
+		GroupType   uint32          `json:"group_type"`
+		SortID      uint32          `json:"package_sort_id"`
+	}]("shop_template")
+	if err != nil {
+		return nil, err
+	}
+
+	// what is sold, with its place in the list (rank): 1 the base packs that
+	// come back (daily, weekly, monthly), 2 the other base packs, 3 the
+	// rotation's period, 4 the kept ones
+	state.rankGift, state.rankPay = map[uint32]uint32{}, map[uint32]uint32{}
+	giftOK := func(genre string) bool { return genre == genreGiftPackage || genre == "gift_package_act" }
+	payOK := func(row payRow) bool {
+		return row.Service == payServiceItem || row.Service == payServicePass || row.Service == payServiceSkin
+	}
+	// the rotation's own rows are "always" here (rotation.go opens them):
+	// they aren't base packs
+	rotationRows := map[uint32]bool{}
+	if rotation, ok := activeRotation(); ok {
+		for _, event := range rotation.Events {
+			for _, id := range event.Tables["shop_template"] {
+				rotationRows[id] = true
+			}
+		}
+	}
+	if config.Permanent {
+		for id, row := range shop {
+			if giftOK(row.Genre) && tableAlways(row.Time) && !rotationRows[id] {
+				state.rankGift[id] = 2
+				if row.Group > 0 && row.GroupType >= groupDaily && row.GroupType <= groupMonthly {
+					state.rankGift[id] = 1
+				}
+			}
+		}
+		for id, row := range state.rows {
+			if payOK(row) && tableAlways(row.Time) {
+				state.rankPay[id] = 2
+				if row.LimitType == 4 {
+					state.rankPay[id] = 1
+				}
+			}
+		}
+	}
+	if config.RotationOnly {
+		if rotation, ok := activeRotation(); ok {
+			if list, err := rotationPacks(rotation); err == nil {
+				for _, pack := range list.gift {
+					if _, base := state.rankGift[pack.id]; !base {
+						state.rankGift[pack.id] = 3
+					}
+				}
+				for _, pack := range list.pay {
+					if _, base := state.rankPay[pack.id]; !base {
+						state.rankPay[pack.id] = 3
+					}
+				}
+			}
+			// every pack of the rotation's whole period
+			if first, last, ok := gamedata.RotationPeriod(rotation); ok {
+				state.period = [2]time.Time{first, last}
+				in := func(raw json.RawMessage) bool {
+					start, ok := tableWindowStart(raw)
+					return ok && !start.Before(first) && !start.After(last)
+				}
+				for id, row := range shop {
+					if _, sold := state.rankGift[id]; !sold && giftOK(row.Genre) && in(row.Time) {
+						state.rankGift[id] = 3
+					}
+				}
+				for id, row := range state.rows {
+					if _, sold := state.rankPay[id]; !sold && payOK(row) && in(row.Time) {
+						state.rankPay[id] = 3
+					}
+				}
+			}
+		}
+	}
+	for _, id := range config.Keep {
+		if _, sold := state.rankGift[id]; !sold {
+			state.rankGift[id] = 4
+		}
+	}
+	for _, id := range config.Hide {
+		delete(state.rankGift, id)
+	}
+	for _, id := range config.KeepPay {
+		if _, sold := state.rankPay[id]; !sold {
+			state.rankPay[id] = 4
+		}
+	}
+	// duplicates are only a pack reached twice (base and rotation, the
+	// rotation's list and its period): the maps keep one per id. The packs
+	// of the rotation's events are each their own, even holding the same
+	state.gift = slices.Sorted(maps.Keys(state.rankGift))
+	state.pay = slices.Sorted(maps.Keys(state.rankPay))
+	// dedupe (2026-12-06: no pack of a kind shows while the one
+	// before it is unclaimed): a chronological rotation holds months
+	// of events, each with its Limited Build Supplies, Decor Tokens... (r05: 10
+	// of each). The packs of the rotation's period with the same box and price
+	// are sold one after another: the next shows once the one before reached
+	// its purchase limit (schemeChargeList)
+	if config.Dedupe {
+		kinds := map[string][]uint32{}
+		for _, id := range state.gift {
+			box := gamedata.IDs(shop[id].EffectArgs)
+			if state.rankGift[id] != 3 || len(box) == 0 {
+				continue
+			}
+			key := strings.TrimSpace(itemNames()[box[0]]) + "|" + strconv.Itoa(shop[id].ResourceNum)
+			kinds[key] = append(kinds[key], id)
+		}
+		for _, key := range slices.Sorted(maps.Keys(kinds)) {
+			if len(kinds[key]) > 1 {
+				state.queues = append(state.queues, kinds[key])
+			}
+		}
+	}
+	// the level packs go to the Level tab (package_sort_id 2), the old ones
+	// of an event period too ("Lv. 10 Pack (Old)" has 0, so it showed in the
+	// first tab)
+	for _, id := range state.gift {
+		if box := gamedata.IDs(shop[id].EffectArgs); len(box) > 0 && shop[id].SortID != packageSortLevel &&
+			strings.HasPrefix(strings.TrimSpace(itemNames()[box[0]]), "Lv.") {
+			state.levelTab = append(state.levelTab, id)
+		}
+	}
+
+	// what else the client would show is hidden
+	if config.RotationOnly {
+		for id, row := range shop {
+			if (row.Genre == genreGiftPackage || row.Genre == "gift_package_act") && !slices.Contains(state.gift, id) &&
+				!slices.Contains(config.Keep, id) && tableWindowLive(row.Time, now) {
+				state.hideGift = append(state.hideGift, id)
+			}
+		}
+		for id, row := range state.rows {
+			if (row.Service == payServiceItem || row.Service == payServicePass || row.Service == payServiceSkin) &&
+				!slices.Contains(state.pay, id) && !slices.Contains(config.KeepPay, id) && tableWindowLive(row.Time, now) {
+				state.hidePay = append(state.hidePay, id)
+			}
+		}
+	}
+	// the Gems tab
+	for id, row := range state.rows {
+		if !tableWindowLive(row.Time, now) {
+			continue
+		}
+		switch {
+		case row.Service == payServiceMonthCard && config.MonthCardFree:
+			state.monthCard = append(state.monthCard, id)
+		case row.Service == payServiceGem && config.OilPerGem > 0 && row.Gem > 0:
+			state.gemOil[id] = row.Gem * config.OilPerGem
+		}
+	}
+	slices.Sort(state.hideGift)
+	slices.Sort(state.hidePay)
+	slices.Sort(state.monthCard)
+	return state, nil
+}
 
 func activeRotation() (gamedata.RotationEntry, bool) {
 	config, _, ok, err := gamedata.ReadRotation()
@@ -263,6 +500,32 @@ func payCounts(ctx context.Context, queries *db.Queries, commanderID uint32, row
 	return counts, nil
 }
 
+// schemeChargeList fills SC_16105's pay lists from the counted purchases.
+func schemeChargeList(ctx context.Context, queries *db.Queries, commanderID uint32, reply *protobuf.SC_16105, now time.Time) error {
+	state := shopScheme()
+	if state == nil {
+		return nil
+	}
+	counts, err := payCounts(ctx, queries, commanderID, state.rows, now)
+	if err != nil {
+		return err
+	}
+	all, err := queries.ActivityKeyList(ctx, commanderID, shopSchemeActivity, payCountAll)
+	if err != nil {
+		return err
+	}
+	for _, id := range slices.Sorted(maps.Keys(all)) {
+		if all[id] > 0 && state.rows[id].FirstPayDouble != 0 {
+			reply.FirstPayList = append(reply.FirstPayList, id)
+		}
+		if counts[id] > 0 {
+			reply.PayList = append(reply.PayList, &protobuf.SHOPINFO{ShopId: proto.Uint32(id), PayCount: proto.Uint32(counts[id])})
+		}
+	}
+	queuedSoldOut(state, reply)
+	return nil
+}
+
 // queuedSoldOut reports the packs waiting in a dedupe queue as bought up to
 // their limit: the client shows a gem pack only while it can still be bought
 // (ShopsProxy:GetAllShowGiftPackages, canPurchase), so of each queue only the
@@ -301,3 +564,134 @@ const (
 	chargeNoOil        uint32 = 1
 )
 
+// localCharge is handleCharge's hook (charge.go, CS_11501). The rotation's
+// shop answers the purchase itself: free packs and gems for oil, delivered
+// through SC_11503, and a reply that is never 0 (0 would make the client call
+// the store's SDK and charge real money). Otherwise a real-money pack's
+// contents are mailed for free (local_freepacks.go) and the engine refuses
+// the purchase as always. It tells whether the reply was sent.
+func (game *Game) localCharge(client *connection.Client, req *protobuf.CS_11501) (bool, error) {
+	if handled, res := game.shopSchemeCharge(client, req.GetShopId()); handled {
+		if res == 0 {
+			res = *result(errChargeDisabled)
+		}
+		return true, client.Send(&protobuf.SC_11502{Result: proto.Uint32(res), PayId: proto.String(""), Url: proto.String(""), OrderSign: proto.String("")})
+	}
+	game.mailFreePack(client, req.GetShopId())
+	return false, nil
+}
+
+// shopSchemeCharge buys pack id the scheme sells (free, or gems for oil).
+// handled false: not one of them, charge.go goes on as before.
+func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, uint32) {
+	state := shopScheme()
+	if state == nil {
+		return false, 0
+	}
+	row, ok := state.rows[id]
+	free := slices.Contains(state.pay, id) || slices.Contains(state.monthCard, id)
+	oil := state.gemOil[id]
+	if !ok || (!free && oil == 0) {
+		return false, 0
+	}
+	now := time.Now()
+	res := *result(errChargeDisabled)
+	var what string
+	err := game.tx(context.Background(), client, func(tx *Tx) error {
+		counts, err := payCounts(tx.ctx, tx.Queries, tx.commanderID, state.rows, now)
+		if err != nil {
+			return err
+		}
+		if (row.LimitType == 2 || row.LimitType == 4) && row.LimitArg > 0 && counts[id] >= row.LimitArg {
+			res, what = chargeLimitReached, "limit reached"
+			return nil
+		}
+		// the Trade License: again only in its last week (monthcard.go)
+		if left, _, err := monthCardState(tx.ctx, tx.Queries, tx.commanderID); err != nil {
+			return err
+		} else if row.Service == payServiceMonthCard && !monthCardBuyable(left, now) {
+			res, what = chargeLimitReached, "Trade License still running"
+			return nil
+		}
+		all, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, shopSchemeActivity, payCountAll)
+		if err != nil {
+			return err
+		}
+		success := &protobuf.SC_11503{ShopId: proto.Uint32(id), PayId: proto.String(fmt.Sprintf("local-%d-%d", id, now.Unix())), Gem: proto.Uint32(0), GemFree: proto.Uint32(0)}
+		if free {
+			purchase, ok := openFreePack(id)
+			if ok {
+				effect, err := tx.applyFreePack(purchase)
+				if err != nil {
+					return err
+				}
+				what = "free: " + purchase.pack.Name + effect
+			} else {
+				what = "free (nothing to deliver)"
+			}
+		} else {
+			if err := tx.SpendResource(ResourceOil, oil); err != nil {
+				res, what = chargeNoOil, fmt.Sprintf("not enough oil for %d", oil)
+				return nil
+			}
+			gems := row.Gem + row.ExtraGem
+			if row.FirstPayDouble != 0 && all[id] == 0 {
+				gems = row.Gem * 2 // the first purchase's double, as the client shows it
+			}
+			if err := tx.grantDrops([]*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeResource), Id: proto.Uint32(ResourceGem), Number: proto.Uint32(gems)}}); err != nil {
+				return err
+			}
+			success.Gem = proto.Uint32(gems)
+			what = fmt.Sprintf("%d gems for %d oil", gems, oil)
+		}
+		// count it: all of them, and today's
+		day := schemeDay(now)
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, shopSchemeActivity, payCountAll, id, all[id]+1); err != nil {
+			return err
+		}
+		days, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, shopSchemeActivity, payCountDayKey)
+		if err != nil {
+			return err
+		}
+		todays, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, shopSchemeActivity, payCountDay)
+		if err != nil {
+			return err
+		}
+		today := uint32(0)
+		if days[id] == day {
+			today = todays[id]
+		}
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, shopSchemeActivity, payCountDay, id, today+1); err != nil {
+			return err
+		}
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, shopSchemeActivity, payCountDayKey, id, day); err != nil {
+			return err
+		}
+		tx.push(success)
+		if !free {
+			rows, err := tx.ListResources(tx.ctx, tx.commanderID)
+			if err != nil {
+				return err
+			}
+			tx.push(&protobuf.SC_11004{ResourceList: resourceList(rows)})
+		}
+		return nil
+	})
+	if err != nil {
+		logger.WithFields("ShopScheme", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("shop", id)).Warn(err.Error())
+		return true, res
+	}
+	logger.WithFields("ShopScheme", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("shop", id), logger.FieldValue("result", res)).Info(what)
+	return true, res
+}
+
+// The layer comes in through the engine's extension points.
+func init() {
+	chargeExt = (*Game).localCharge
+	giftSoldOutOfTimeExt = schemeSellsGift
+}
+
+// The layer comes in through the engine's extension points.
+func init() {
+	chargeListExt = schemeChargeList
+}

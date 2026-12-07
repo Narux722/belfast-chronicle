@@ -28,11 +28,12 @@ import (
 	"strconv"
 	"sync"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // extraPackCmd is the GM command: "$ pack <id>".
@@ -58,6 +59,21 @@ var extraPacks = sync.OnceValues(func() (extraPacksConfig, error) {
 		return config, fmt.Errorf("server/extra_packs.json: %w", err)
 	}
 	return config, nil
+})
+
+// itemNames are item_data_statistics names, for the gem packs' mail title.
+var itemNames = sync.OnceValue(func() map[uint32]string {
+	names := map[uint32]string{}
+	rows, err := gamedata.Table[struct {
+		Name string `json:"name"`
+	}]("item_data_statistics")
+	if err != nil {
+		return names
+	}
+	for id, row := range rows {
+		names[id] = row.Name
+	}
+	return names
 })
 
 var (
@@ -122,8 +138,46 @@ func (tx *Tx) claimExtraPack(id uint32) (string, error) {
 			effect = " (" + effect + ")"
 		}
 		return purchase.pack.Name + effect, nil
+	case slices.Contains(config.Gift, id):
+		return tx.claimGiftPackage(id)
 	}
 	return "", errExtraPackUnset
+}
+
+// claimGiftPackage pays a gift_package's price and mails its box.
+func (tx *Tx) claimGiftPackage(id uint32) (string, error) {
+	goods, ok := shopTemplate[id]
+	if !ok || goods.Genre != genreGiftPackage || goods.target == 0 || goods.Num <= 0 {
+		return "", errRefused
+	}
+	if !mailStorable(goods.Type, goods.target) {
+		return "", errExtraPackEmpty
+	}
+	price := uint32(max(goods.ResourceNum, 0))
+	if err := tx.SpendShopResource(goods.ResourceType, price); err != nil {
+		return "", err
+	}
+	name := itemNames()[goods.target]
+	if name == "" {
+		name = fmt.Sprintf("Pack %d", id)
+	}
+	content := "Off-season pack bought with \"$ pack\" in the chat."
+	if price > 0 {
+		content += fmt.Sprintf(" %d gems were charged.", price)
+	}
+	box := &protobuf.DROPINFO{Type: proto.Uint32(goods.Type), Id: proto.Uint32(goods.target), Number: proto.Uint32(uint32(goods.Num))}
+	if err := tx.SendMail(Mail{Title: name, Sender: "Shop", Content: content, Attachments: []*protobuf.DROPINFO{box}}); err != nil {
+		return "", err
+	}
+	if price > 0 {
+		// the client doesn't take the gems itself (it never asked to buy)
+		rows, err := tx.ListResources(tx.ctx, tx.commanderID)
+		if err != nil {
+			return "", err
+		}
+		tx.push(&protobuf.SC_11004{ResourceList: resourceList(rows)})
+	}
+	return fmt.Sprintf("%s for %d of resource %d", name, price, goods.ResourceType), nil
 }
 
 // localGMCommand answers the local layer's world chat commands

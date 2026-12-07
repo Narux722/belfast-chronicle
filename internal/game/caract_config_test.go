@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -146,3 +147,63 @@ func TestCaract_Config_Cargadores(t *testing.T) {
 	}
 }
 
+// leidosUnaVez son las funciones de la capa que leen su JSON la primera vez
+// que se usan (sync.OnceValue), con lo que dice si están encendidas.
+var leidosUnaVez = []struct {
+	archivo   string
+	encendido func() bool
+}{
+	{"shop_scheme.json", func() bool { return shopScheme() != nil }},
+	{"chapter_stars.json", func() bool { return allStarsOnWin() }},
+	// La otra opción del mismo archivo
+	{"chapter_stars.json", func() bool { return deployedShipsCountSubmarines() }},
+	{"map_boxes.json", func() bool { return mapBoxes() != nil }},
+	{"map_strikes.json", func() bool { return mapStrikes().Enabled }},
+	{"map_ships.json", func() bool { return mapShips() != nil }},
+	{"chapter_handover.json", func() bool { return handoverAtMostClient() }},
+	{"npc_loans.json", func() bool { return npcLoansLayer() != nil }},
+	{"monopoly.json", func() bool { return monopolyLayer() != nil }},
+	{"puzzle_connect.json", func() bool { return puzzleConnectLayer() != nil }},
+	{"town.json", func() bool { return townLayer() != nil }},
+	{"mall.json", func() bool { return mallLayer() }},
+	// Quests.json solo enciende la parte de la capa (manual_autocomplete);
+	// los contadores en vivo y el progreso calculado son motor, siempre encendidos
+	{"quests.json", func() bool { return questSettings().manualAuto }},
+	{"event_pt.json", func() bool { return !reflect.ValueOf(eventPTSettings()).IsZero() }},
+	{"guild_boss.json", func() bool { return !reflect.ValueOf(guildBossSettings()).IsZero() }},
+	{"npc_trust.json", func() bool { return !reflect.ValueOf(npcTrustSettings()).IsZero() }},
+	{"drop_rates.json", func() bool { return dropRates().on }},
+	{"exp_rates.json", func() bool { return expRates() != expRatesConfig{multiplier: 1, skillBookMult: 1} }},
+	{"random_daily_tasks.json", func() bool { return !reflect.ValueOf(randomDailySettings()).IsZero() }},
+	{"build_rates.json", func() bool { return buildRateTargets() != nil }},
+	{"extra_packs.json", func() bool { c, err := extraPacks(); return err == nil && c.Enabled }},
+	{"world_loot.json", func() bool { return !reflect.ValueOf(worldLootPlus()).IsZero() }},
+}
+
+func TestCaract_Config_LeidosUnaVez(t *testing.T) {
+	for _, estado := range []string{"encendido", "apagado", "ausente", "roto"} {
+		t.Run(estado, func(t *testing.T) {
+			archivos := map[string]*string{}
+			for _, c := range leidosUnaVez {
+				switch estado {
+				case "encendido":
+					archivos[c.archivo] = conEnabled(t, c.archivo, true)
+				case "apagado":
+					archivos[c.archivo] = conEnabled(t, c.archivo, false)
+				case "ausente":
+					archivos[c.archivo] = ausente
+				case "roto":
+					archivos[c.archivo] = jsonRoto
+				}
+			}
+			if !enProcesoAparte(t, archivos) {
+				return
+			}
+			for _, c := range leidosUnaVez {
+				if got := c.encendido(); got != (estado == "encendido") {
+					t.Errorf("%s %s: encendido %v", c.archivo, estado, got)
+				}
+			}
+		})
+	}
+}
