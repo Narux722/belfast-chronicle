@@ -1,0 +1,20 @@
+{
+  "_comment": "Capa (internal/game/local_buildtimes.go): el tiempo de construcción de las naves de banners limitados que no tienen tiempo en ninguna fuente (ni build_times.json ni build_times.wiki.json): la mediana de su rareza (1680, 4800 o 7200 s). Elección de la capa. Nunca reemplaza un tiempo del motor. enabled=false: esas naves no salen de los pools (el motor no las sortea sin tiempo). Con fast_timers.json los tiempos no se notan.",
+  "enabled": true,
+  "102321": 4800,
+  "105121": 7200,
+  "108031": 7200,
+  "205071": 7200,
+  "207141": 7200,
+  "301801": 4800,
+  "302241": 7200,
+  "304011": 4800,
+  "304031": 4800,
+  "304081": 4800,
+  "305061": 4800,
+  "403151": 7200,
+  "705111": 4800,
+  "801011": 7200,
+  "802011": 4800,
+  "9701141": 4800
+}

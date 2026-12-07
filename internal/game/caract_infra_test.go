@@ -76,3 +76,22 @@ func TestCaract_Infra_TablaCliente(t *testing.T) {
 	}
 }
 
+// conConfig cambia un JSON de server\ en la copia y lo devuelve al terminar.
+func TestCaract_Infra_ConConfig(t *testing.T) {
+	antes := len(fastTimers.rules)
+	if antes == 0 {
+		t.Fatal("fast_timers.json real sin reglas: la prueba no sirve")
+	}
+	t.Run("apagado", func(t *testing.T) {
+		if err := conConfig(t, "fast_timers.json", texto(`{"enabled": false}`), loadFastTimers); err != nil {
+			t.Fatal(err)
+		}
+		if len(fastTimers.rules) != 0 {
+			t.Fatalf("fast_timers apagado sigue con %d reglas", len(fastTimers.rules))
+		}
+	})
+	if len(fastTimers.rules) != antes {
+		t.Fatalf("fast_timers no volvió: %d reglas, antes %d", len(fastTimers.rules), antes)
+	}
+}
+

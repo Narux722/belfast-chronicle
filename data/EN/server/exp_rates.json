@@ -1,0 +1,7 @@
+{
+  "_comment": "Experiencia de capitan (comandante) por batalla y de libros de habilidades (internal/game/exprates.go). commander_exp_multiplier: multiplica la experiencia que da cada batalla (mapas, eventos, boss rush, Operacion Sirena). ignore_level_gap: sin la penalidad oficial por diferencia de nivel (x0.6 con mas de 20 niveles sobre el enemigo, x0.12 con mas de 40). skill_book_exp_multiplier: multiplica la experiencia de los libros de habilidades en la Clase Tactica (skillclasses.go). La experiencia de las naves no cambia. Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "commander_exp_multiplier": 10,
+  "ignore_level_gap": true,
+  "skill_book_exp_multiplier": 3.5
+}

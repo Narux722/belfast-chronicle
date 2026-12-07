@@ -1,0 +1,4 @@
+{
+  "_comment": "Auto-lock (internal/game/autolock.go): se mantiene bloqueada una nave de cada tipo (la primera que conseguis queda bloqueada; al entrar al juego se bloquea la mejor de cada tipo que no tenga ninguna). Las copias no se tocan. enabled=false lo apaga.",
+  "enabled": true
+}

@@ -15,6 +15,115 @@ import (
 	"github.com/ggmolly/belfast/internal/db"
 )
 
+// barcos son las naves del comandante por id.
+func barcos(t *testing.T, game *Game, commanderID uint32) []db.Ship {
+	t.Helper()
+	ships, err := game.DB.ListShipsByCommander(context.Background(), commanderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ships
+}
+
+func TestCaract_Login_AutoLock(t *testing.T) {
+	const laffey = 101171
+	preparar := func(t *testing.T) (*Game, db.Commander) {
+		t.Helper()
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, diaTienda)
+		enTx(t, game, c.ID, func(tx *Tx) error {
+			_, err := tx.AddShip(laffey)
+			return err
+		})
+		// sin trabas, para ver qué traba el login
+		for _, s := range barcos(t, game, c.ID) {
+			if err := game.DB.SetShipLocked(context.Background(), db.SetShipLockedParams{IsLocked: false, ID: s.ID, CommanderID: c.ID}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return game, c
+	}
+	t.Run("login_encendido", func(t *testing.T) {
+		if !autoLockOn {
+			t.Fatal("auto_lock está apagado en la configuración real")
+		}
+		game, c := preparar(t)
+		ships := barcos(t, game, c.ID)
+		n, err := lockOnePerGroup(context.Background(), game.DB.Queries, ships)
+		if err != nil {
+			t.Fatal(err)
+		}
+		grupos := map[uint32]bool{}
+		for _, s := range ships {
+			grupos[s.TemplateID/10] = true
+		}
+		if n != len(grupos) {
+			t.Fatalf("trabó %d, hay %d grupos", n, len(grupos))
+		}
+		// de las dos Laffey (mismo nivel y plantilla), la más nueva
+		var laffeys []db.Ship
+		for _, s := range barcos(t, game, c.ID) {
+			if s.TemplateID == laffey {
+				laffeys = append(laffeys, s)
+			}
+		}
+		if len(laffeys) != 2 || laffeys[0].IsLocked == laffeys[1].IsLocked {
+			t.Fatalf("Laffey: %+v", laffeys)
+		}
+		nueva := laffeys[0]
+		if laffeys[1].ID > nueva.ID {
+			nueva = laffeys[1]
+		}
+		if !nueva.IsLocked {
+			t.Fatal("quedó trabada la más vieja")
+		}
+		if n, _ := lockOnePerGroup(context.Background(), game.DB.Queries, barcos(t, game, c.ID)); n != 0 {
+			t.Fatalf("el segundo login trabó %d", n)
+		}
+	})
+	t.Run("login_apagado", func(t *testing.T) {
+		if err := conConfig(t, "auto_lock.json", texto(`{"enabled": false}`), loadAutoLock); err != nil {
+			t.Fatal(err)
+		}
+		game, c := preparar(t)
+		if n, _ := lockOnePerGroup(context.Background(), game.DB.Queries, barcos(t, game, c.ID)); n != 0 {
+			t.Fatalf("apagado trabó %d", n)
+		}
+	})
+	t.Run("nave_nueva", func(t *testing.T) {
+		for _, on := range []bool{true, false} {
+			if !on {
+				if err := conConfig(t, "auto_lock.json", texto(`{"enabled": false}`), loadAutoLock); err != nil {
+					t.Fatal(err)
+				}
+			}
+			game, c := preparar(t)
+			var primera, segunda uint32
+			enTx(t, game, c.ID, func(tx *Tx) error {
+				a, err := tx.AddShip(201211) // Javelin: grupo nuevo
+				if err != nil {
+					return err
+				}
+				b, err := tx.AddShip(201211)
+				primera, segunda = a.GetId(), b.GetId()
+				return err
+			})
+			for _, s := range barcos(t, game, c.ID) {
+				switch s.ID {
+				case primera:
+					if s.IsLocked != on {
+						t.Errorf("encendido %v: la primera de su grupo trabada %v", on, s.IsLocked)
+					}
+				case segunda:
+					if s.IsLocked {
+						t.Errorf("encendido %v: la segunda de su grupo quedó trabada", on)
+					}
+				}
+			}
+		}
+	})
+}
+
 // tareaAceptada es la hora en que se aceptó la tarea (0 si no la tiene).
 func tareaAceptada(t *testing.T, game *Game, commanderID, id uint32) uint32 {
 	t.Helper()

@@ -1,0 +1,7 @@
+{
+  "_comment": "Mejora de naves (Enhance, internal/game/shipenhance.go). multiplier: multiplica la experiencia que da cada nave material (ej. 20 = x20). full_in_ships: opcional (0 = apagado); si es > 0, garantiza que N naves cualquiera llenen todos los atributos mejorables. push_ship: manda SC_12010 despues de SC_12018 para que el cliente actualice la nave en memoria (se ve al salir y volver a entrar a la ficha de la nave). OJO: SC_12010 con una nave que el juego ya tiene le suma el equipo otra vez (BayProxy:UpdateShipEquipAndSkinCount); desde el 2026-11-30 el juego calcula el Enhance con attr_exp x multiplier (clientsync.go, `client-tables`), asi que push_ship va apagado. Se lee al arrancar.",
+  "enabled": true,
+  "multiplier": 20,
+  "full_in_ships": 0,
+  "push_ship": false
+}
