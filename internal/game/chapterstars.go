@@ -41,12 +41,13 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // chapter star types (ChapterConst.AchieveType*)
@@ -127,6 +128,8 @@ func recordChapterStars(ctx context.Context, queries *db.Queries, commanderID ui
 		kind, num := rule[0], rule[1]
 		met := false
 		switch kind {
+		case starAllEnemies:
+			met = session.enemiesLeft() == 0
 		case starMaxShips:
 			met = session.info.GetInitShipCount() <= num
 		case starNoShipType:
@@ -182,6 +185,18 @@ func pushChapterStars(ctx context.Context, queries *db.Queries, client *connecti
 		return err
 	}
 	return client.PushAfterReply(msg)
+}
+
+// enemiesLeft counts the enemy cells and the Siren fleets (chapterchampions.go)
+// still on the map.
+func (session *chapterSession) enemiesLeft() int {
+	left := session.championsLeft()
+	for _, cell := range session.info.CellList {
+		if isEnemyCell(cell) {
+			left++
+		}
+	}
+	return left
 }
 
 // deployedShipTypes are the ship types (ship_data_statistics type) of the

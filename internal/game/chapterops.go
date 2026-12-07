@@ -16,9 +16,10 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -128,6 +129,8 @@ func (game *Game) useStrategy(ctx context.Context, client *connection.Client, se
 			return opReply(errRefused), nil
 		}
 		group.Pos, other.Pos = other.Pos, group.Pos
+	case strategyMissile:
+		reply = session.missileStrike(req.GetActArg_2(), req.GetActArg_3())
 	case strategyAirSupport:
 		reply = session.airSupport(req.GetActArg_2(), req.GetActArg_3())
 	case strategyExpel:

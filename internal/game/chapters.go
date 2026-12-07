@@ -124,7 +124,7 @@ func (session *chapterSession) group(id uint32) *protobuf.GROUPINCHAPTER_P13 {
 // enemy, else the first.
 func (session *chapterSession) activeGroup() *protobuf.GROUPINCHAPTER_P13 {
 	for _, group := range session.info.MainGroupList {
-		if isEnemyCell(session.cell(group.GetPos().GetRow(), group.GetPos().GetColumn())) {
+		if session.enemyAt(group.GetPos().GetRow(), group.GetPos().GetColumn()) != nil { // motor: a Siren fleet too (chapterchampions.go)
 			return group
 		}
 	}
@@ -174,6 +174,17 @@ func (session *chapterSession) won() bool {
 		case 2: // enemies defeated
 			if session.info.GetKillCount() >= condition.param {
 				return true
+			}
+		case 6: // motor: a normal fleet still standing on a cell (CheckChapterWin type 6, chapterleveldata.lua: FleetType.Normal, isValid, line)
+			for _, group := range session.info.MainGroupList {
+				if group.GetPos().GetRow() != condition.row || group.GetPos().GetColumn() != condition.column {
+					continue
+				}
+				for _, ship := range group.GetShipList() {
+					if ship.GetHpRant() > 0 {
+						return true
+					}
+				}
 			}
 		}
 	}
@@ -548,7 +559,7 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 			}
 			return path
 		}
-		if current != start && isEnemyCell(session.cell(current[0], current[1])) {
+		if current != start && session.enemyAt(current[0], current[1]) != nil { // motor: a Siren fleet too (chapterchampions.go)
 			continue
 		}
 		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
@@ -790,33 +801,31 @@ func (session *chapterSession) freeCells(kind uint32) []*protobuf.CHAPTERCELLINF
 // enemy and elite grids against the running sum of these to tell which wave
 // the map is on. 1-1 has one wave, 1-2 two of one enemy each (boss_refresh 2).
 func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
-	spawned := uint32(0)
-	for _, grid := range session.template.grids {
-		if grid.kind != gridEnemy && grid.kind != gridElite {
-			continue
+	waves := len(session.template.enemyRefresh)
+	placed := session.wavesPlaced()               // motor: chapterwaves.go
+	due := min(int(session.mapFleetBattles())+1, waves) // motor: chapterwaves.go
+	if placed >= waves {
+		for _, grid := range session.template.grids {
+			if grid.kind != gridEnemy && grid.kind != gridElite {
+				continue
+			}
+			if cell := session.cell(grid.row, grid.column); cell != nil && cell.GetItemType() == attachEnemy && cell.GetItemFlag() != cellFlagDisabled {
+				return nil // an enemy of the last wave still stands
+			}
 		}
-		cell := session.cell(grid.row, grid.column)
-		if cell == nil || cell.GetItemType() != attachEnemy {
-			continue
-		}
-		if cell.GetItemFlag() != cellFlagDisabled {
-			return nil // the current wave isn't cleared yet
-		}
-		spawned++
+		session.spawnChampions(waves, true) // motor: the Siren fleets left, a map without waves too (chapterchampions.go)
+		return refillWaveExt(session)    // motor: an extension point (motor_ext.go), the enemies the boss still lacks once every wave is down
 	}
-	wave, total := 0, uint32(0)
-	for ; wave < len(session.template.enemyRefresh); wave++ {
-		total += uint32(max(session.template.enemyRefresh[wave], 0))
-		if wave < len(session.template.eliteRefresh) {
-			total += uint32(max(session.template.eliteRefresh[wave], 0))
-		}
-		if total > spawned {
-			break
-		}
+	var cells []*protobuf.CHAPTERCELLINFO_P13
+	for wave := placed; wave < due; wave++ { // motor: every wave due by now (chapterwaves.go)
+		cells = append(cells, session.placeWave(wave)...)
 	}
-	if wave >= len(session.template.enemyRefresh) {
-		return nil
-	}
+	session.setMarker(markWaves, uint32(max(placed, due))) // motor: chapterwaves.go
+	return cells
+}
+
+// placeWave puts wave on the map, as far as its free cells go.
+func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P13 {
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for i, cell := range session.freeCells(gridEnemy) {
 		if i >= session.template.enemyRefresh[wave] {
@@ -837,6 +846,10 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 			setCell(cell, attachEnemy, session.template.elites[rand.IntN(len(session.template.elites))], cellFlagActive)
 			cells = append(cells, cell)
 		}
+	}
+	session.spawnChampions(wave, wave == len(session.template.enemyRefresh)-1) // motor: the wave's Siren fleets, ai_refresh (chapterchampions.go)
+	if wave > 0 { // motor: the wave's boxes, the first ones when the map is laid out (chaptercells.go)
+		cells = append(cells, session.spawnBoxes(wave)...)
 	}
 	return cells
 }

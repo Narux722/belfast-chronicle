@@ -138,6 +138,108 @@ func TestMotor_Mapa_PetroleoApoyoSubmarino(t *testing.T) {
 	}
 }
 
+// configLimpieza es Chapter:getConfig con isLoop (model/vo/chapter.lua): el
+// campo de chapter_template_loop salvo que falte o sea "&&", si no el de
+// chapter_template.
+func configLimpieza(base, loop map[string]any, campo string) any {
+	if v, ok := loop[campo]; ok && v != "&&" {
+		return v
+	}
+	return base[campo]
+}
+
+// listaNormal es una lista de enteros del motor como la deja normalizar.
+func listaNormal[T ~int | ~uint32](lista []T) map[string]any {
+	m := map[string]any{}
+	for i, v := range lista {
+		m[strconv.Itoa(i+1)] = float64(v)
+	}
+	return m
+}
+
+// TestOraculo_Mapa_ModoLimpieza: cada capítulo con fila en
+// chapter_template_loop tiene su plantilla de modo limpieza y en ella cada
+// campo que el motor usa vale lo que Chapter:getConfig devuelve con isLoop:
+// casillas, oleadas, jefe, emboscadas y evasión.
+func TestOraculo_Mapa_ModoLimpieza(t *testing.T) {
+	bases := tablaCliente(t, "chapter_template")
+	loops := tablaCliente(t, "chapter_template_loop")
+	revisadas := 0
+	for _, id := range clavesNumericas(loops) {
+		clave := strconv.Itoa(id)
+		base, ok := bases[clave].(map[string]any)
+		if !ok {
+			continue // capítulo que el cliente ya no tiene
+		}
+		loop := loops[clave].(map[string]any)
+		plantilla := chapterLoopTemplates[uint32(id)]
+		if plantilla == nil {
+			t.Errorf("%d: sin plantilla de modo limpieza", id)
+			continue
+		}
+		revisadas++
+		casillas := map[string]any{}
+		for i, g := range plantilla.grids {
+			casillas[strconv.Itoa(i+1)] = map[string]any{"1": float64(g.row), "2": float64(g.column), "3": g.walkable, "4": float64(g.kind)}
+		}
+		pesos := map[string]any{}
+		for i, e := range plantilla.enemies {
+			pesos[strconv.Itoa(i+1)] = map[string]any{"1": float64(e.id), "2": float64(e.weight)}
+		}
+		esperado := func(campo string) any {
+			v := configLimpieza(base, loop, campo)
+			switch campo {
+			case "grids": // el transitable del cliente es booleano o 0/1
+				casillas := map[string]any{}
+				for k, g := range v.(map[string]any) {
+					fila := g.(map[string]any)
+					copia := map[string]any{"1": fila["1"], "2": fila["2"], "3": fila["3"], "4": fila["4"]}
+					if n, ok := fila["3"].(float64); ok {
+						copia["3"] = n != 0
+					}
+					casillas[k] = copia
+				}
+				return casillas
+			case "expedition_id_weight_list": // el motor guarda id y peso
+				pesos := map[string]any{}
+				for k, e := range v.(map[string]any) {
+					fila := e.(map[string]any)
+					pesos[k] = map[string]any{"1": fila["1"], "2": fila["2"]}
+				}
+				return pesos
+			}
+			return v
+		}
+		ambush := 0.0
+		if plantilla.isAmbush {
+			ambush = 1
+		}
+		for _, c := range []struct {
+			campo string
+			motor any
+		}{
+			{"grids", casillas},
+			{"expedition_id_weight_list", pesos},
+			{"enemy_refresh", listaNormal(plantilla.enemyRefresh)},
+			{"elite_refresh", listaNormal(plantilla.eliteRefresh)},
+			{"elite_expedition_list", listaNormal(plantilla.elites)},
+			{"boss_expedition_id", listaNormal(plantilla.bosses)},
+			{"boss_refresh", float64(plantilla.bossRefresh)},
+			{"is_ambush", ambush},
+			{"ambush_expedition_list", listaNormal(plantilla.ambushes)},
+			{"avoid_ratio", float64(plantilla.avoidRatio)},
+			{"ammo_total", float64(plantilla.ammoTotal)},
+		} {
+			if !igualNormal(c.motor, esperado(c.campo)) {
+				t.Errorf("%d %s: el motor tiene %v, el cliente lee %v", id, c.campo, c.motor, esperado(c.campo))
+			}
+		}
+	}
+	if revisadas < 1000 {
+		t.Fatalf("solo %d capítulos con modo limpieza (el cliente tiene 1015)", revisadas)
+	}
+}
+
 // beneficioDeItem es ActivityBuff.GetBenefitCondition para un "desc": el
 // ítem de su benefit_condition (un número), 0 sin él.
 func beneficioDeItem(fila map[string]any) float64 {
@@ -151,5 +253,56 @@ func beneficioDeItem(fila map[string]any) float64 {
 		return v
 	}
 	return 0
+}
+
+// TestOraculo_Mapa_ItemDeOperacion (parte C): qué etapas aceptan el
+// plan de alta eficiencia (61001) es Chapter:GetSpItems (model/vo/
+// chapter.lua): una fila "desc" de benefit_buff_template en su
+// special_operation_list (leída con getConfig: en limpieza, la de
+// chapter_template_loop) cuya benefit_condition es el ítem. Sus buffs, los
+// de usage_arg (los que lee TrackingCommand.CalculateSpItemMoreCostRate).
+func TestOraculo_Mapa_ItemDeOperacion(t *testing.T) {
+	const plan = 61001
+	bases := tablaCliente(t, "chapter_template")
+	loops := tablaCliente(t, "chapter_template_loop")
+	buffs := tablaCliente(t, "benefit_buff_template")
+	items := tablaCliente(t, "item_data_statistics")
+	acepta := func(lista any) bool {
+		for i := 1; ; i++ {
+			id, hay := elementoLua(lista, i)
+			if !hay {
+				return false
+			}
+			fila, ok := buffs[strconv.Itoa(int(id))].(map[string]any)
+			if ok && fila["benefit_type"] == "desc" && beneficioDeItem(fila) == plan {
+				return true
+			}
+		}
+	}
+	conPlan := 0
+	for _, id := range clavesNumericas(bases) {
+		base := bases[strconv.Itoa(id)].(map[string]any)
+		if got, want := stageTakesItem(chapterTemplates[uint32(id)], plan), acepta(base["special_operation_list"]); got != want {
+			t.Errorf("%d normal: el motor acepta el plan %v, el cliente %v", id, got, want)
+		}
+		loop, ok := loops[strconv.Itoa(id)].(map[string]any)
+		if !ok || chapterLoopTemplates[uint32(id)] == nil {
+			continue
+		}
+		want := acepta(configLimpieza(base, loop, "special_operation_list"))
+		if got := stageTakesItem(chapterLoopTemplates[uint32(id)], plan); got != want {
+			t.Errorf("%d limpieza: el motor acepta el plan %v, el cliente %v", id, got, want)
+		}
+		if want {
+			conPlan++
+		}
+	}
+	if conPlan < 800 { // 879 en 9.3.397: las 1155 filas con [47, 48] menos las de capítulos que el cliente ya no tiene
+		t.Errorf("solo %d etapas aceptan el plan en limpieza", conPlan)
+	}
+	fila := items[strconv.Itoa(plan)].(map[string]any)
+	if got, want := fmt.Sprint(operationItems()[plan]), fmt.Sprint([]uint32{5, 8, 9, 47, 48}); got != want || fila["usage_arg"] != "[5,8,9,47,48]" {
+		t.Errorf("buffs del plan: %s, el cliente %v", got, fila["usage_arg"])
+	}
 }
 

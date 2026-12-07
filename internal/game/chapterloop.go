@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"maps"
 	"math"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
 
 // Clearing Mode's chapters. A sortie with loop_flag 1 runs
@@ -30,6 +33,47 @@ const loopSameAsBase = `"&&"`
 
 // chapterLoopTemplates are the Clearing Mode templates by chapter id.
 var chapterLoopTemplates map[uint32]*chapterTemplate
+
+// loadChapterLoopTemplates builds chapterLoopTemplates from each loop row
+// merged over its chapter_template row (chapterLoopRow). A region without
+// the table has none: Clearing Mode then runs on chapter_template.
+func loadChapterLoopTemplates() error {
+	var base, loop map[uint32]map[string]json.RawMessage
+	chapterLoopTemplates = nil
+	on, err := gamedata.Feature(gamedata.Load("chapter_template_loop", &loop))
+	if err != nil || !on {
+		return err
+	}
+	if err := gamedata.Load("chapter_template", &base)(); err != nil {
+		return err
+	}
+	chapterLoopTemplates = make(map[uint32]*chapterTemplate, len(loop))
+	unreadable := 0
+	for id, row := range loop {
+		merged := chapterLoopRow(base[id], row)
+		if merged == nil {
+			continue
+		}
+		raw, err := json.Marshal(merged)
+		if err != nil {
+			return err
+		}
+		var config chapterConfig
+		if json.Unmarshal(raw, &config) != nil {
+			unreadable++ // a row the table reader would skip too (gamedata rows)
+			continue
+		}
+		template, err := newChapterTemplate(id, config)
+		if err != nil {
+			return err
+		}
+		chapterLoopTemplates[id] = template
+	}
+	if unreadable > 0 {
+		logger.WithFields("Chapter", logger.FieldValue("rows", unreadable)).Warn("chapter_template_loop rows that don't read: those chapters' Clearing Mode runs on chapter_template")
+	}
+	return nil
+}
 
 // chapterLoopRow is Chapter:getConfig in Clearing Mode for every field: the
 // loop row's value unless absent, null or "&&", else the chapter_template

@@ -147,8 +147,8 @@ func (session *chapterSession) battleCell(id uint32) *protobuf.CHAPTERCELLINFO_P
 	if group == nil {
 		return nil
 	}
-	cell := session.cell(group.GetPos().GetRow(), group.GetPos().GetColumn())
-	if !isEnemyCell(cell) || cell.GetItemId() != id {
+	cell := session.enemyAt(group.GetPos().GetRow(), group.GetPos().GetColumn()) // motor: a Siren fleet too (chapterchampions.go)
+	if cell == nil || cell.GetItemId() != id {
 		return nil
 	}
 	return cell
@@ -271,6 +271,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {
+		session.mapFleetBattleWon(cell) // motor: the battle brings the next wave (chapterwaves.go)
 		if cell.GetItemType() == attachAmbush {
 			setCell(cell, attachNone, 0, 0)
 		} else {

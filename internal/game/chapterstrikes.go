@@ -1,8 +1,9 @@
 package game
 
 import (
-	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // The attack strategies: before, OpStrategy answered 0 with
@@ -109,6 +110,27 @@ func strikeReply(row, column uint32, hit []*protobuf.CHAPTERCELLINFO_P13) *proto
 	}
 	reply.AiActList = []*protobuf.AI_ACT_P13{act}
 	return reply
+}
+
+// missileStrike is the missile (18) on (row, column), with the local
+// layer's damage: every enemy fleet in the 3×3 around the cell, each once,
+// never a boss (motor: the official notes, chapterwaves.go).
+func (session *chapterSession) missileStrike(row, column uint32) *protobuf.SC_13104 {
+	var hit []*protobuf.CHAPTERCELLINFO_P13
+	damage := missileDamageExt() // motor: an extension point (motor_ext.go)
+	if damage == 0 {
+		return strikeReply(row, column, hit)
+	}
+	for _, cell := range session.info.GetCellList() {
+		r, c := int(cell.GetPos().GetRow()), int(cell.GetPos().GetColumn())
+		if r < int(row)-1 || r > int(row)+1 || c < int(column)-1 || c > int(column)+1 || !strikable(cell) || session.missiled(cell) {
+			continue
+		}
+		damageEnemy(cell, damage)
+		session.setMissiled(cell)
+		hit = append(hit, cell)
+	}
+	return strikeReply(row, column, hit)
 }
 
 // airSupport is the airstrike (1000) on (row, column): rows row - 1 and

@@ -160,3 +160,19 @@ func TestOraculo_Mapa_ValorAereo(t *testing.T) {
 	}
 }
 
+// TestMotor_Mapa_ControlAereoEnLaTasa: lo que resta el control aéreo se
+// suma a la reducción del equipo en una casilla común; una casilla con su
+// ambush_ratio_extra (la del tutorial de 1-1) no cambia.
+func TestMotor_Mapa_ControlAereoEnLaTasa(t *testing.T) {
+	s := &chapterSession{template: chapterTemplates[304]}
+	sin := s.ambushRate(groupRecon{afloat: 40}, 6, 5, 5)
+	con := s.ambushRate(groupRecon{afloat: 40, airReduce: 0.08}, 6, 5, 5)
+	if math.Abs(sin-con-0.08) > 1e-12 {
+		t.Errorf("3-4: sin control %v, con Air Supremacy %v (8 %% menos)", sin, con)
+	}
+	tutorial := &chapterSession{template: chapterTemplates[101]}
+	if r := tutorial.ambushRate(groupRecon{airReduce: 0.08}, 0, 4, 3); r != 1 {
+		t.Errorf("1-1 (4,3) con Air Supremacy: %v (segura)", r)
+	}
+}
+

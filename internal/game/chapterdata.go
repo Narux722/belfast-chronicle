@@ -38,6 +38,7 @@ type weightedExpedition struct {
 
 type chapterWinCondition struct {
 	kind, param uint32
+	row, column uint32 // motor: the cell of kind 6, [row, column] (Chapter:CheckChapterWin, chapterleveldata.lua)
 }
 
 // ambushRatio is a chapter_template.ambush_ratio_extra row, ratio in 1/10000;
@@ -280,73 +281,16 @@ func loadChapterData() error {
 	}
 	chapterTemplates = make(map[uint32]*chapterTemplate, len(chapters))
 	for id, row := range chapters {
-		template := &chapterTemplate{
-			id:           id,
-			mapID:        row.Map,
-			oil:          row.Oil,
-			time:         row.Time,
-			ammoTotal:    row.AmmoTotal,
-			progressBoss: row.ProgressBoss,
-			bosses:       row.BossExpeditionID,
-			bossRefresh:  row.BossRefresh,
-			isAmbush:     row.IsAmbush != 0,
-			ambushes:     row.AmbushExpeditionList,
-			avoidRatio:   row.AvoidRatio,
-		}
-		for _, grid := range row.Grids {
-			cellRow, _ := grid[0].(float64)
-			cellColumn, _ := grid[1].(float64)
-			kind, _ := grid[3].(float64)
-			walkable, ok := grid[2].(bool)
-			if !ok {
-				number, _ := grid[2].(float64)
-				walkable = number != 0
-			}
-			template.grids = append(template.grids, chapterGrid{uint32(cellRow), uint32(cellColumn), walkable, uint32(kind)})
-		}
-		for _, entry := range row.ExpeditionIDWeightList {
-			if len(entry) >= 2 {
-				template.enemies = append(template.enemies, weightedExpedition{entry[0], entry[1]})
-			}
-		}
-		template.enemyRefresh, template.eliteRefresh, template.elites = row.EnemyRefresh, row.EliteRefresh, row.EliteExpeditionList
-		for _, extra := range row.AmbushRatioExtra {
-			switch len(extra) {
-			case 1:
-				template.ambushRatios = append(template.ambushRatios, ambushRatio{anyCell: true, ratio: extra[0]})
-			case 3:
-				template.ambushRatios = append(template.ambushRatios, ambushRatio{row: uint32(extra[0]), column: uint32(extra[1]), ratio: extra[2]})
-			}
-		}
-		for _, condition := range row.WinCondition {
-			kind, _ := condition[0].(float64)
-			param, _ := condition[1].(float64)
-			template.winConditions = append(template.winConditions, chapterWinCondition{uint32(kind), uint32(param)})
-		}
-		for _, award := range row.Awards {
-			template.awards = append(template.awards, award[1])
-		}
-		template.fleetType, template.formation = row.Type, row.Formation
-		template.groupNum, template.submarineNum, template.supportNum = row.GroupNum, row.SubmarineNum, row.SupportGroupNum
-		for _, fleet := range row.Limitation {
-			var limits [2][]shipLimit
-			for half, slots := range fleet {
-				for _, slot := range slots {
-					limit, err := parseShipLimit(slot)
-					if err != nil {
-						return fmt.Errorf("chapter_template %d limitation: %w", id, err)
-					}
-					limits[half] = append(limits[half], limit)
-				}
-			}
-			template.limitation = append(template.limitation, limits)
-		}
-		for _, arg := range row.MiscArg {
-			if len(arg) == 2 && arg[0] == "submarine_support" {
-				template.submarineSupport = arg[1] != nil // a ship template id
-			}
+		// motor: newChapterTemplate, shared with Clearing Mode's rows (chapterloop.go)
+		template, err := newChapterTemplate(id, row)
+		if err != nil {
+			return err
 		}
 		chapterTemplates[id] = template
+	}
+	// motor: Clearing Mode's chapters (chapterloop.go)
+	if err := loadChapterLoopTemplates(); err != nil {
+		return err
 	}
 
 	dropPools = map[uint32][]dropRef{}
@@ -377,4 +321,92 @@ func loadChapterData() error {
 		}
 	}
 	return nil
+}
+
+// newChapterTemplate builds chapter id's template from its chapter_template
+// row, or from a Clearing Mode row (chapterLoopTemplates).
+// motor: split from loadChapterData for Clearing Mode's rows (chapterloop.go)
+func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) {
+	template := &chapterTemplate{
+		id:           id,
+		mapID:        row.Map,
+		oil:          row.Oil,
+		time:         row.Time,
+		ammoTotal:    row.AmmoTotal,
+		progressBoss: row.ProgressBoss,
+		bosses:       row.BossExpeditionID,
+		bossRefresh:  row.BossRefresh,
+		isAmbush:     row.IsAmbush != 0,
+		ambushes:     row.AmbushExpeditionList,
+		avoidRatio:   row.AvoidRatio,
+	}
+	for _, grid := range row.Grids {
+		cellRow, _ := grid[0].(float64)
+		cellColumn, _ := grid[1].(float64)
+		kind, _ := grid[3].(float64)
+		walkable, ok := grid[2].(bool)
+		if !ok {
+			number, _ := grid[2].(float64)
+			walkable = number != 0
+		}
+		template.grids = append(template.grids, chapterGrid{uint32(cellRow), uint32(cellColumn), walkable, uint32(kind)})
+	}
+	for _, entry := range row.ExpeditionIDWeightList {
+		if len(entry) >= 2 {
+			template.enemies = append(template.enemies, weightedExpedition{entry[0], entry[1]})
+		}
+	}
+	template.enemyRefresh, template.eliteRefresh, template.elites = row.EnemyRefresh, row.EliteRefresh, row.EliteExpeditionList
+	for _, extra := range row.AmbushRatioExtra {
+		switch len(extra) {
+		case 1:
+			template.ambushRatios = append(template.ambushRatios, ambushRatio{anyCell: true, ratio: extra[0]})
+		case 3:
+			template.ambushRatios = append(template.ambushRatios, ambushRatio{row: uint32(extra[0]), column: uint32(extra[1]), ratio: extra[2]})
+		}
+	}
+	for _, condition := range row.WinCondition {
+		kind, _ := condition[0].(float64)
+		param, _ := condition[1].(float64)
+		win := chapterWinCondition{kind: uint32(kind), param: uint32(param)}
+		if cell, ok := condition[1].([]any); ok && len(cell) == 2 { // motor: kind 6 names a cell, [[6, [7, 6]]] (TS2/HTS2 1410008/1410028)
+			row, _ := cell[0].(float64)
+			column, _ := cell[1].(float64)
+			win.row, win.column = uint32(row), uint32(column)
+		}
+		template.winConditions = append(template.winConditions, win)
+	}
+	for _, award := range row.Awards {
+		template.awards = append(template.awards, award[1])
+	}
+	template.fleetType, template.formation = row.Type, row.Formation
+	template.groupNum, template.submarineNum, template.supportNum = row.GroupNum, row.SubmarineNum, row.SupportGroupNum
+	template.ammoSubmarine = row.AmmoSubmarine                          // motor: (chapterfleets.go)
+	template.specialOperations = gamedata.IDs(row.SpecialOperationList) // motor: (chapteroperation.go)
+	template.boxes = newChapterBoxRules(row)                            // motor: (chaptercells.go)
+	for _, fleet := range row.Limitation {
+		var limits [2][]shipLimit
+		for half, slots := range fleet {
+			for _, slot := range slots {
+				limit, err := parseShipLimit(slot)
+				if err != nil {
+					return nil, fmt.Errorf("chapter_template %d limitation: %w", id, err)
+				}
+				limits[half] = append(limits[half], limit)
+			}
+		}
+		template.limitation = append(template.limitation, limits)
+	}
+	for _, arg := range row.MiscArg {
+		if len(arg) == 2 && arg[0] == "submarine_support" {
+			template.submarineSupport = arg[1] != nil // a ship template id
+		}
+	}
+	template.subStrikeBuffs = subStrikeBuffs(row.MiscArg) // motor: (chaptersub.go)
+	// motor: the encounters (chapterrecon.go)
+	template.investigationRatio, template.avoidRequire = row.InvestigationRatio, row.AvoidRequire
+	template.isAirAttack, template.airStrikes = row.IsAirAttack == 1, row.AmbushEventRatio
+	template.airDominance = row.AirDominance // motor: (chapterrecon.go)
+	template.aiRefresh, template.champions = championRules(row) // motor: the Siren fleets (chapterchampions.go)
+	return template, nil
 }

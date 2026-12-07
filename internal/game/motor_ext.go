@@ -490,6 +490,12 @@ var oldEventBossForceLoopExt = func(template *chapterTemplate, info *protobuf.CU
 
 }
 
+// refillWaveExt are the enemies a map brings once every wave is down and the
+// boss is still due (default: none).
+var refillWaveExt = func(session *chapterSession) []*protobuf.CHAPTERCELLINFO_P13 {
+	return nil
+}
+
 // allStarsExt tells whether a won sortie meets every star (default: no, each
 // by its rule).
 var allStarsExt = func(rules [3][2]uint32, counters [3]*uint32) bool {
@@ -531,6 +537,12 @@ var mapBoxExt = func(cellList, stageList []uint32) uint32 {
 // effect_id).
 var enemyAirStrikeDamageExt = func() uint32 {
 	return 5 * fullHP / 100
+}
+
+// missileDamageExt is the damage the missile strategy does to an enemy fleet,
+// in fullHP units (default: none, no source gives it).
+var missileDamageExt = func() uint32 {
+	return 0
 }
 
 // bossCoresExt are the Specialized Cores a campaign boss gives (default: one).

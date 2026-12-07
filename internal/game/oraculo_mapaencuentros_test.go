@@ -35,6 +35,43 @@ func tasaEmboscadaCliente(fila map[string]any, reconocimiento, reduccion float64
 	return math.Min(math.Max(tasa, 0), 1)
 }
 
+// TestOraculo_Mapa_TasaEmboscada: la tasa de cada casilla de cada
+// etapa con encuentros es la de getAmbushRate del cliente, con distintos
+// reconocimientos, pasos y reducción del equipo (1-1: solo (4,3), segura).
+func TestOraculo_Mapa_TasaEmboscada(t *testing.T) {
+	capitulos := tablaCliente(t, "chapter_template")
+	revisadas := 0
+	for _, id := range clavesNumericas(capitulos) {
+		template := chapterTemplates[uint32(id)]
+		fila := capitulos[strconv.Itoa(id)].(map[string]any)
+		if template == nil || !template.isAmbush {
+			continue
+		}
+		session := &chapterSession{template: template}
+		for _, grid := range template.grids {
+			for _, recon := range []float64{0, 40, 160} {
+				for _, pasos := range []int{0, 1, 3, 8} {
+					for _, reduccion := range []float64{0, 0.05} {
+						got := session.ambushRate(groupRecon{afloat: recon, ambushReduce: reduccion}, uint32(pasos), grid.row, grid.column)
+						want := tasaEmboscadaCliente(fila, recon, reduccion, pasos, int(grid.row), int(grid.column))
+						if math.Abs(got-want) > 1e-9 {
+							t.Fatalf("%d (%d,%d) recon %v pasos %d red %v: %v, el cliente %v", id, grid.row, grid.column, recon, pasos, reduccion, got, want)
+						}
+					}
+				}
+			}
+		}
+		revisadas++
+	}
+	if revisadas < 100 {
+		t.Errorf("solo %d etapas con emboscadas", revisadas)
+	}
+	s := &chapterSession{template: chapterTemplates[101]}
+	if s.ambushRate(groupRecon{}, 0, 4, 3) != 1 || s.ambushRate(groupRecon{}, 5, 4, 4) != 0 {
+		t.Errorf("1-1: (4,3) %v (segura), (4,4) %v (nunca)", s.ambushRate(groupRecon{}, 0, 4, 3), s.ambushRate(groupRecon{}, 5, 4, 4))
+	}
+}
+
 // TestOraculo_Mapa_HabilidadDelGato: lo que un gato suma a un
 // atributo es getAbilitysAddition del cliente: sus habilidades al nivel
 // (updateAbilitys) por las tasas de commander_attribute_template, en la
