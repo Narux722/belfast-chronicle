@@ -125,17 +125,18 @@ func serve(dbPath string, opts serveOptions) {
 
 	// wait for SIGINT
 	sigChannel := make(chan os.Signal, 1)
-	signal.Notify(sigChannel, os.Interrupt)
+	signal.Notify(sigChannel, stopSignals...) // motor: a closed console or a service stop too (shutdown.go)
 	go func() {
 		<-sigChannel
 		fmt.Printf("\r")
-		server.DisconnectAll(consts.DR_CONNECTION_TO_SERVER_LOST)
-		exitExt() // motor: an extension point (motor_ext.go)
+		stop(server, store, sigChannel, consts.DR_CONNECTION_TO_SERVER_LOST) // motor: an orderly stop instead of only disconnecting (shutdown.go)
+		exitExt()                                                            // motor: an extension point (motor_ext.go)
 		os.Exit(0)
 	}()
 	if err := server.Run(); err != nil {
 		fatal(err)
 	}
+	select {} // motor: Run returned because the server is stopping; the stop ends the process (shutdown.go)
 }
 
 func fatal(err error) {

@@ -38,6 +38,8 @@ type Server struct {
 
 	clientsMu sync.Mutex
 	clients   map[uint64]*Client
+
+	shutdownState // motor: an orderly stop (shutdown.go)
 }
 
 func NewServer(address string, dispatcher Dispatcher) *Server {
@@ -55,11 +57,15 @@ func (server *Server) Run() error {
 		return err
 	}
 	defer listener.Close()
+	server.listening(listener) // motor: Shutdown closes it (shutdown.go)
 	logger.LogEvent("Server", "Run", fmt.Sprintf("listening on %s", server.address), logger.LOG_LEVEL_INFO)
 
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
+			if server.stopping.Load() { // motor: Shutdown closed the listener: no more connections (shutdown.go)
+				return nil
+			}
 			logger.LogEvent("Server", "Run", fmt.Sprintf("error accepting: %v", err), logger.LOG_LEVEL_ERROR)
 			continue
 		}
