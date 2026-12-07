@@ -59,6 +59,17 @@ func ServerFile(name string) ([]byte, error) {
 // file reads a table's file, an error when it is missing (errAbsent when the
 // region has no such file at all) or has no rows.
 func file(name string) ([]byte, error) {
+	// motor: the overlay applied when a table is read (overrides.go)
+	raw, err := rawFile(name)
+	if err != nil {
+		return nil, err
+	}
+	return applyOverrides(name, raw)
+}
+
+// rawFile is file without the local overrides: the table as the data dir
+// has it.
+func rawFile(name string) ([]byte, error) {
 	var raw []byte
 	var err error
 	found := false
