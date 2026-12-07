@@ -284,6 +284,7 @@ func (client *Client) dispatchLoop() {
 		client.queueCond.Signal()
 		client.queueMu.Unlock()
 
+		client.server.handling.Add(1) // motor: an orderly stop waits for it (shutdown.go)
 		var err error
 		switch item := item.(type) {
 		case []byte:
@@ -293,6 +294,7 @@ func (client *Client) dispatchLoop() {
 		case func(*Client) error:
 			err = client.runQueued(item)
 		}
+		client.server.handling.Add(-1) // motor: handled (shutdown.go)
 		if err != nil {
 			client.closeWithError(err)
 			return
