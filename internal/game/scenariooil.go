@@ -58,6 +58,26 @@ var chapterOilRules = sync.OnceValue(func() map[uint32]chapterOilRule {
 	return rules
 })
 
+// moreOilBuffs are the benefit_buff_template rows of type more_oil, their
+// benefit_effect (a percentage, held as text: tonumber) by id.
+var moreOilBuffs = sync.OnceValue(func() map[uint32]float64 {
+	rows, err := gamedata.Table[struct {
+		BenefitType   string          `json:"benefit_type"`
+		BenefitEffect json.RawMessage `json:"benefit_effect"`
+	}]("benefit_buff_template")
+	buffs := map[uint32]float64{}
+	if err != nil {
+		logger.WithFields("Battle").Warn("operation buffs: " + err.Error())
+		return buffs
+	}
+	for id, row := range rows {
+		if row.BenefitType == benefitMoreOil {
+			buffs[id] = luaNumber(row.BenefitEffect)
+		}
+	}
+	return buffs
+})
+
 // luaNumber is tonumber of a table value that is a number or its text (0
 // when it is neither).
 func luaNumber(raw json.RawMessage) float64 {
@@ -72,6 +92,16 @@ func luaNumber(raw json.RawMessage) float64 {
 	return number
 }
 
+// scenarioOilRate is GetExtraCostRate: 1 plus the session's more_oil
+// operation buffs, at least 1.
+func scenarioOilRate(session *chapterSession) float64 {
+	rate := 1.0
+	for _, buff := range session.info.GetOperationBuff() {
+		rate += moreOilBuffs()[buff] * 0.01
+	}
+	return max(1, rate)
+}
+
 // GetLimitOilCost's use_oil_limit index: a surface fleet, one against a
 // boss, the submarine fleet.
 const (
@@ -79,6 +109,21 @@ const (
 	oilLimitBoss
 	oilLimitSubmarine
 )
+
+// battleMorale is the morale a battle takes from each ship that enters it.
+// A campaign battle's (scenario) is BattleGateScenario.Entrance's:
+// battle_consume_energy x GetExtraCostRate, none on an EX chapter, as
+// battle_cost_template[1].enter_energy_cost is 1 [cliente: mod/battle/
+// command/gate/battlegatescenario.lua]; another system's, battle_consume_energy.
+func battleMorale(scenario *chapterSession) uint32 {
+	if scenario == nil {
+		return battleConsumeEnergy
+	}
+	if chapterOilRules()[scenario.template.id].extra {
+		return 0
+	}
+	return uint32(float64(battleConsumeEnergy) * scenarioOilRate(scenario))
+}
 
 // spendBattleEndOil spends a won battle's end oil; the client checked the
 // start and end oil before the battle, so a shortfall (oil spent meanwhile)

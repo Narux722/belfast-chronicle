@@ -338,7 +338,8 @@ func meowfficerMapBonus(template *chapterTemplate) uint32 {
 // so does the server (addMeowfficerExp). A lost battle gives none: the
 // formula has no rank term and no source says a loss earns EXP. Built from
 // the Lua and the wiki: no capture has a meowfficer in a battle.
-func (tx *Tx) grantBattleMeowfficerExp(template *chapterTemplate, expedition expeditionTemplate, group *protobuf.GROUPINCHAPTER_P13, ships []db.Ship) ([]*protobuf.COMMANDER_EXP, error) {
+// motor: up multiplies the EXP (the operation item's chapter_up; chapteroperation.go)
+func (tx *Tx) grantBattleMeowfficerExp(template *chapterTemplate, expedition expeditionTemplate, group *protobuf.GROUPINCHAPTER_P13, ships []db.Ship, up float64) ([]*protobuf.COMMANDER_EXP, error) {
 	if !meowfficerBattleExp.loaded {
 		return nil, nil
 	}
@@ -355,6 +356,7 @@ func (tx *Tx) grantBattleMeowfficerExp(template *chapterTemplate, expedition exp
 		rate = meowfficerBattleExp.boss
 	}
 	base := uint32(calcFloor(shares*rate)) + meowfficerMapBonus(template)
+	base = uint32(float64(base) * max(up, 1)) // motor: (chapteroperation.go)
 	var list []*protobuf.COMMANDER_EXP
 	for _, cat := range cats {
 		ratio := talentBonus(cat, talentAdditionRatio, talentAttrBattleExp, 0, 0)

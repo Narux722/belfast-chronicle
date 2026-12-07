@@ -304,7 +304,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		}
 		if win {
 			var err error
-			if reply.CommanderExp, err = tx.grantBattleMeowfficerExp(session.template, expedition, group, updated); err != nil {
+			if reply.CommanderExp, err = tx.grantBattleMeowfficerExp(session.template, expedition, group, updated, chapterUpRate(session)); err != nil { // motor: chapter_up (chapteroperation.go)
 				return err
 			}
 		}

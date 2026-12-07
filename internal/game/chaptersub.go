@@ -1,6 +1,10 @@
 package game
 
 import (
+	"context"
+	"math"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -101,5 +105,40 @@ func (session *chapterSession) submarineSteps(from, to [2]uint32) int {
 		}
 	}
 	return -1
+}
+
+// subTeleportOil is the oil a teleport of steps costs a fleet with afloat
+// ships afloat.
+func subTeleportOil(afloat, steps int) uint32 {
+	return uint32(math.Ceil(strategyArg(strategySubTeleport, subTeleportArgPos)*float64(afloat)*float64(steps) - 1e-05))
+}
+
+// subTeleport is OpSubTeleport (19).
+func (game *Game) subTeleport(ctx context.Context, client *connection.Client, session *chapterSession, req *protobuf.CS_13103) (*protobuf.SC_13104, error) {
+	group := session.submarineGroupByID(req.GetGroupId())
+	if group == nil {
+		return opReply(errRefused), nil
+	}
+	from := [2]uint32{group.GetStartPos().GetRow(), group.GetStartPos().GetColumn()}
+	to := [2]uint32{req.GetActArg_1(), req.GetActArg_2()}
+	steps := session.submarineSteps(from, to)
+	if from == to || steps <= 0 {
+		return opReply(errRefused), nil
+	}
+	afloat := 0
+	for _, ship := range group.GetShipList() {
+		if ship.GetHpRant() > 0 {
+			afloat++
+		}
+	}
+	oil := subTeleportOil(afloat, steps)
+	if err := game.tx(ctx, client, func(tx *Tx) error { return tx.SpendResource(ResourceOil, oil) }); refused(err) {
+		return opReply(err), nil
+	} else if err != nil {
+		return nil, err
+	}
+	group.Pos = cellPos(to[0], to[1])
+	group.StartPos = cellPos(to[0], to[1])
+	return opReply(nil), nil
 }
 

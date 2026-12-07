@@ -388,6 +388,19 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		session.info.IsSubmarineAutoAttack = proto.Uint32(req.GetActArg_1())
 	case opRequest:
 		reply = session.resync(req.GetGroupId())
+	// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
+	case opRepair: // motor: chapterops.go
+		if reply, err = game.chapterRepair(ctx, client, session, req.GetGroupId(), req.GetActArg_1()); err != nil {
+			return err
+		}
+	case opStrategy: // motor: chapterops.go, chapterstrategies.go
+		if reply, err = game.useStrategy(ctx, client, session, req); err != nil {
+			return err
+		}
+	case opSubTeleport: // motor: chaptersub.go
+		if reply, err = game.subTeleport(ctx, client, session, req); err != nil {
+			return err
+		}
 	}
 	if reply.GetResult() == 0 {
 		if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
@@ -869,6 +882,11 @@ func chapterList(ctx context.Context, queries *db.Queries, commanderID uint32, s
 // motor: and the day's map repairs (chapterops.go)
 func currentChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobuf.SC_13000, error) {
 	msg := &protobuf.SC_13000{}
+	repairs, err := queries.ChapterRepairs(ctx, commanderID, startOfDay(time.Now()).Unix()) // motor: (chapterops.go)
+	if err != nil {
+		return nil, err
+	}
+	msg.DailyRepairCount = proto.Uint32(repairs) // motor: (chapterops.go)
 	session, err := loadChapter(ctx, queries, commanderID)
 	if err != nil {
 		return nil, err
