@@ -1,0 +1,107 @@
+# Changelog
+
+What this fork adds to the server, in terms of the game. The engine section is the official behavior the EN client 9.3.397 expects; the layer section is optional single-player conveniences, each with its own switch in `data/<region>/server`.
+
+## Engine
+
+### Data
+
+- The server knows the content of the EN client 9.3.397: its newer ships, items, events, shops and maps.
+- Tables can be patched from `server/overlay` without touching the shipped data.
+
+### Server
+
+- Names follow the client's own rule (spaces allowed, minimum and maximum width).
+- Retrofitted ships are accepted in Hard-mode fleets.
+- The log says why a sortie or a reply was refused.
+- The admin panel refuses requests from other hosts and other web pages.
+- The gateway can hold the client on a version instead of sending it to update.
+
+### Ships and equipment
+
+- Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time.
+- Morale recovers while the player is away.
+- "Automatically Lock New Characters" works.
+- Chat stickers and event sticker albums are earned and shown.
+- Random Skin boxes give a skin of their pool, gems when all are owned.
+- A repeated META ship becomes crystals.
+
+### Dorm
+
+- Dorm meals (Naval Curry, Royal Gourmet, Full Course) give their EXP buff, and event dorm bonuses apply.
+
+### Missions
+
+- Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters.
+- Daily missions renew at every day change.
+- Random daily event missions are handed out.
+- Mystery reward items are opened when claimed.
+- Handbook pages unlock as their tasks are done.
+- META Tactical Research missions count.
+
+### Shops
+
+- Shops refresh on their official periods.
+- Event items appear in the general shop and can be bought.
+- The monthly card delivers its daily items.
+
+### Commissions, guild and island
+
+- The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
+- The island reports market prices and visiting characters while the player is there.
+
+### Campaign maps
+
+- Hard maps and SP stages have their daily quota.
+- Campaign battles cost oil.
+- Event maps close with their event.
+- Specialized Cores have their monthly cap.
+- Clearing Mode uses its own enemy layout and air control.
+- Submarine fleets enter the map, support battles within their hunting range and can be repositioned.
+- In attack mode a submarine moves and torpedoes on its own.
+- Map repairs heal one ship: one free a day, three more for gems.
+- Fleet strategies are counted and used as in the game.
+- The High-Efficiency Combat Logistics Plan doubles EXP and drops.
+- The missile strategy and air support work on the map.
+- Ammo supplies and "?" boxes appear on their map cells and can be opened.
+- Ambushes use the game's formula: reconnaissance and air control lower them.
+- Enemy air raids can happen instead of an ambush.
+- Map enemies can drop ships; the boss drops one on an S rank.
+- Map stars are judged and shown as in the game.
+- Chapters 9 to 16 give their clear bonus.
+- Enemy waves arrive as battles are won.
+- Siren fleets appear on event maps, chase the fleet and count for the boss.
+- Meowfficer map skills take effect.
+
+### Operation Siren
+
+- The Operation Siren story advances chapter by chapter, tutorial included.
+- Story stages open in order and survive the monthly reset.
+- Operation Siren zones no longer wall in enemies or rewards behind islands.
+- Weather and fog zones can be secured.
+- Archive zones and abyssal zones are playable.
+- Obscured Zones have their Rally Points, devices and reinforcements.
+- Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them.
+- Ports sell their goods, the voucher shop included.
+- Fleets heal, submarines follow their order, and loot matches what the game shows.
+- Siren Strongholds have their layout, allied nodes and one retake.
+- Zone records and achievements are kept.
+
+### Events
+
+- Cruise passes work: PT, weekly missions and rewards.
+- Event pages work: PT rewards, collections, coupons, magazines, sign-ins.
+- Level rewards and the research catch-up can be claimed.
+- Event maps pay PT, with the first-wins-of-the-day bonus.
+- PT pages, rankings and avatar frames follow the PT earned.
+- Limited construction banners work, with their rate-ups, pity exchange and tickets.
+- Boss rush events are playable, auto-battle included.
+- Picture puzzles and their map clues work.
+- Event boss battles and boss stages are playable, with their rewards.
+- Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards.
+- Event hubs are playable: buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
+- More event pages work: the Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
+
+### Extension points
+
+- Other code can change the server's rules through extension points without editing the engine; `go build -tags core` builds the engine alone.
