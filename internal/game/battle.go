@@ -81,6 +81,10 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 	switch req.GetSystem() {
 	case systemBossRush, systemBossRushEX, systemBossRushCollab: // motor: and the DATE A LANE collab's (collabbossrush.go)
 		return game.beginBossRush(client, req)
+	case systemBossSingle, systemBossSingleVariable: // motor: the boss stages' battles (bosssinglebattle.go, 17: bosssinglevariable.go)
+		return game.beginBossSingle(client, req)
+	case systemActBoss, systemHPShareActBoss, systemActBossSP: // motor: the boss battle events (activitybossbattle.go)
+		return game.beginActBoss(client, req)
 	case systemPerform:
 		return game.beginPerform(client, req)
 	}

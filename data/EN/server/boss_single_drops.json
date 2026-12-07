@@ -1,0 +1,35 @@
+{
+ "_comment": "Datos del motor (auditoría estática B): lo que da cada batalla ganada de las etapas de jefe (SYSTEM_BOSS_SINGLE 16, páginas tipo 111), por expedición. Fuente: wiki EN, From Zero to Hero, 'Fantasy Battlefield' (medio: los rangos y probabilidades son los que la wiki midió). El cliente solo trae award_display (qué puede salir, sin cantidades). gold [mín, máx]; resources [[recurso, cantidad]]; rolls [[tipo, id, mín, máx, probabilidad]] (un id de item_virtual_data_statistics con display_icon sale como uno de esos al azar, como los premios de los mapas). Sin 'enabled': es el juego oficial.",
+ "stages": {
+  "1799001": {
+   "name": "Western fortress (Lv. 20)",
+   "gold": [10, 20],
+   "resources": [[402, 30]],
+   "rolls": [[2, 200111, 1, 1, 0.2], [2, 54012, 1, 4, 1], [2, 50001, 1, 1, 0.1]]
+  },
+  "1799002": {
+   "name": "Central fortress (Lv. 50)",
+   "gold": [20, 40],
+   "resources": [[402, 70]],
+   "rolls": [[2, 200112, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]]
+  },
+  "1799003": {
+   "name": "Eastern fortress (Lv. 90)",
+   "gold": [80, 120],
+   "resources": [[402, 120]],
+   "rolls": [[2, 200113, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [3, 24160, 1, 1, 0.1]]
+  },
+  "1799004": {
+   "name": "Demon King's Castle (Lv. 110, una vez por día; Royal Coins 300 en el estreno, 600 en el rerun)",
+   "gold": [150, 270],
+   "resources": [[402, 450], [401, 300]],
+   "rolls": [[2, 200114, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [3, 24160, 1, 1, 0.1]]
+  },
+  "1799005": {
+   "name": "Dragon's Dwelling (Lv. 125)",
+   "gold": [150, 250],
+   "resources": [[402, 150]],
+   "rolls": [[2, 200115, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [3, 24160, 1, 1, 0.1]]
+  }
+ }
+}

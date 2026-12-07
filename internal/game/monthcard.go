@@ -16,16 +16,19 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strconv"
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -115,3 +118,78 @@ func monthCardBuyable(left uint32, now time.Time) bool {
 	return left == 0 || end <= now.Unix() || (end-now.Unix())/86400 <= monthCard().limitArg
 }
 
+// buyMonthCard starts or extends the card at now and mails what it owes
+// (today's package for a new one). False when it can't be bought yet.
+func (tx *Tx) buyMonthCard(now time.Time) (bool, error) {
+	left, mailed, err := monthCardState(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil || !monthCardBuyable(left, now) {
+		return false, err
+	}
+	if left != 0 && monthCardEnd(left) > now.Unix() {
+		left += monthCardLength
+	} else {
+		left = uint32(nextDay(now).Unix() + monthCardFirst)
+		mailed = serverDayNumber(now) - 1
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, monthCardStore, 1, monthCardMailedKey, mailed); err != nil {
+			return false, err
+		}
+	}
+	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, monthCardStore, 1, monthCardLeftKey, left); err != nil {
+		return false, err
+	}
+	_, err = tx.monthCardMails(now)
+	return true, err
+}
+
+// monthCardMails mails the package of every day since the last one mailed,
+// up to today, while the card runs. It returns how many it mailed.
+func (tx *Tx) monthCardMails(now time.Time) (int, error) {
+	left, mailed, err := monthCardState(tx.ctx, tx.Queries, tx.commanderID)
+	config := monthCard()
+	if err != nil || left == 0 || len(config.daily) == 0 {
+		return 0, err
+	}
+	last := min(serverDayNumber(now), serverDayNumber(time.Unix(monthCardEnd(left)-1, 0)))
+	sent := 0
+	for day := mailed + 1; day <= last; day++ {
+		if _, err := SendMail(tx.ctx, tx.Queries, tx.commanderID, Mail{
+			Title:       "Trade License",
+			Sender:      "Akashi",
+			Content:     fmt.Sprintf("Your Trade License's supplies for %s.", time.Unix(int64(day)*86400, 0).UTC().Format(time.DateOnly)),
+			Attachments: config.daily,
+		}, now); err != nil {
+			return sent, err
+		}
+		sent++
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, monthCardStore, 1, monthCardMailedKey, day); err != nil {
+			return sent, err
+		}
+	}
+	return sent, nil
+}
+
+// monthCardLogin mails, at login, the packages owed since the last one.
+func (game *Game) monthCardLogin(ctx context.Context, commander db.Commander, now time.Time) error {
+	return game.DB.InTx(ctx, func(queries *db.Queries) error {
+		_, err := newTx(ctx, queries, commander.ID).monthCardMails(now)
+		return err
+	})
+}
+
+// monthCardNewDay mails the new day's package to a player in the game and
+// tells the mailbox.
+func (game *Game) monthCardNewDay(ctx context.Context, client *connection.Client, day time.Time) error {
+	var counts *protobuf.SC_30001
+	err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		sent, err := newTx(ctx, queries, client.CommanderID).monthCardMails(day)
+		if err != nil || sent == 0 {
+			return err
+		}
+		counts, err = mailCounts(ctx, queries, client.CommanderID)
+		return err
+	})
+	if err != nil || counts == nil {
+		return err
+	}
+	return client.Push(counts)
+}

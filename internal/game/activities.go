@@ -315,6 +315,12 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
 	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
 		return (*Game).signOperation
+	// motor: the event's boss stages won (bosssingle.go)
+	case activityTypeBossSingle:
+		return (*Game).bossSingleOperation
+	// motor: a ticket for an extra bonus clear of a boss battle stage (activitybossbattle.go)
+	case activityTypeBossBattleMark2:
+		return (*Game).actBossOperation
 	}
 	return nil
 }

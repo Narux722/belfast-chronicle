@@ -164,6 +164,8 @@ func loadTaskData() error {
 			continue
 		}
 		config.target = parseTaskTarget(config.TargetID)
+		config.target = bossAfloatTarget(id, config) // motor: bossafloat.go (sub_type 16 counts by task id)
+		config.target = clueTaskTarget(id, config)   // motor: bosssinglevariable.go (sub_type 9006 counts by task id)
 		config.next = gamedata.IDs(config.NextTask)
 		taskConfigs[id] = config
 		taskIDsBySubType[config.SubType] = append(taskIDsBySubType[config.SubType], id)

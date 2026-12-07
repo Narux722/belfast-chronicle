@@ -8,10 +8,11 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // weekReset is what a new week changed in the commander's tasks.
@@ -212,6 +213,10 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 		if err := client.Push(added); err != nil {
 			return err
 		}
+	}
+	// motor: the Trade License's package of the new day (monthcard.go)
+	if err := game.monthCardNewDay(ctx, client, day); err != nil {
+		return err
 	}
 	return client.Push(&protobuf.SC_20015{Time: proto.Uint32(uint32(day.Unix()))})
 }
