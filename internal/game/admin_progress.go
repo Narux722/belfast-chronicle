@@ -574,11 +574,11 @@ func (game *Game) UnlockBlueprint(ctx context.Context, id, blueprintID uint32) (
 		for _, ship := range ships {
 			if ship.TemplateID/10 == blueprintID {
 				row.ShipID, row.StartTime, row.Duration = ship.ID, 0, 0
-				return tx.saveBlueprint(row)
+				return tx.claimBuiltTasks(config, tx.saveBlueprint(row), now) // motor: its tasks recorded claimed (blueprintbuilt.go)
 			}
 		}
 		_, err = tx.buildBlueprintShip(config, row)
-		return err
+		return tx.claimBuiltTasks(config, err, now) // motor: its tasks recorded claimed (blueprintbuilt.go)
 	})
 }
 

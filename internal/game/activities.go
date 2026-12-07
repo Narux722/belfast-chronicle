@@ -264,26 +264,68 @@ func (game *Game) commanderActivity(ctx context.Context, commanderID, id uint32,
 // request's args (logActivityRefusal).
 func (game *Game) handleActivityOperation(client *connection.Client, req *protobuf.CS_11202) error {
 	ctx := context.Background()
-	now := time.Now()
-	reply := &protobuf.SC_11203{Result: result(nil)}
-	config, open, err := game.commanderActivity(ctx, client.CommanderID, req.GetActivityId(), now)
+	config, open, err := game.commanderActivity(ctx, client.CommanderID, req.GetActivityId(), time.Now()) // motor: now moved to signOperation
 	if err != nil {
 		return err
 	}
-	if open {
-		switch config.Type {
-		case activityTypeFeast:
-			return game.feastOperation(client, config, req)
-		case activityTypeIslandDrawAward:
-			return game.islandDrawOperation(client, config, req)
-		case activityTypeIsland:
-			return game.islandOperation(client, config, req)
-		case activityTypeFlowerField:
-			return game.flowerFieldOperation(client, config, req)
-		}
+	// motor: each type's handler, the same activityOperation that events
+	// check reads
+	if operation := activityOperation(config.Type); open && operation != nil {
+		return operation(game, client, config, req)
 	}
+	// motor: why, for the log
+	err = errActivityUnhandled
+	if !open {
+		err = errActivityNotOpen
+	}
+	return game.refuseActivityOperation(client, req, config, open, err)
+}
+
+// motor: activityOperationFunc is a CS_11202 handler. The dispatcher's
+// branches are activityOperation's: events check reads the same
+// function, so the types it calls handled are the server's own.
+type activityOperationFunc func(game *Game, client *connection.Client, config activityConfig, req *protobuf.CS_11202) error
+
+// activityOperation is the handler of CS_11202 for an open activity of that
+// type, nil when the server has none, in the order the dispatcher tried
+// them:
+func activityOperation(kind uint32) activityOperationFunc {
+	switch kind {
+	case activityTypeFeast:
+		return (*Game).feastOperation
+	case activityTypeIslandDrawAward:
+		return (*Game).islandDrawOperation
+	case activityTypeIsland:
+		return (*Game).islandOperation
+	case activityTypeFlowerField:
+		return (*Game).flowerFieldOperation
+	}
+	switch {
+	// the commander level rewards (levelaward.go)
+	case kind == activityTypeLevelAward:
+		return (*Game).levelAwardOperation
+	// the research catch-up's series (teccatchup.go)
+	case kind == activityTypeTecCatchup:
+		return (*Game).tecCatchupOperation
+	}
+	switch kind {
+	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
+	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
+		return (*Game).signOperation
+	}
+	return nil
+}
+
+// motor: signOperation is CS_11202 cmd 1 of the 7-day login, the monthly
+// sign-in and the task lists (once the dispatcher's own switch); any
+// other cmd is refused.
+func (game *Game) signOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	var err error
 	activityType := config.Type
-	if !open || req.GetCmd() != 1 {
+	if req.GetCmd() != 1 { // motor: an open activity here
 		activityType = 0
 	}
 	switch activityType {
@@ -337,15 +379,28 @@ func (game *Game) handleActivityOperation(client *connection.Client, req *protob
 		})
 	// motor: another cmd (once the dispatcher's own switch)
 	default:
-		err = errRefused
+		err = errActivityUnhandled // motor: a cmd the page doesn't have
 	}
 	if refused(err) {
-		return client.Send(&protobuf.SC_11203{Result: result(errRefused)})
+		return game.refuseActivityOperation(client, req, config, true, err) // motor: refused, with its reason in the log
 	}
 	if err != nil {
 		return err
 	}
 	return client.Send(reply)
+}
+
+// motor: refuseActivityOperation answers a refused CS_11202. The client only
+// shows "activity_op_error"; the log says which activity and what it asked
+// (eventpages.go). An ended activity answers 3 ("common_activity_end"), an
+// ended construction 1 ("activity_build_end_tip") [cliente:
+// activityoperationcommand.lua, callback de 11203].
+func (game *Game) refuseActivityOperation(client *connection.Client, req *protobuf.CS_11202, config activityConfig, open bool, err error) error {
+	logActivityRefusal(req, config, open, err)
+	if err != errActivityNotOpen || isActivityBuild(config.Type) {
+		err = errRefused
+	}
+	return client.Send(&protobuf.SC_11203{Result: result(err)})
 }
 
 // taskListDays are a task list activity's config_data: the tasks of each

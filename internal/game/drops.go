@@ -144,6 +144,14 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.addDrawTickets(islandDraw.tickets[id], count); err != nil {
 				return err
 			}
+		// motor: passes' PT, META duplicates, event build tickets
+		case kind == dropTypeVItem && buildTickets[id] != 0:
+			// the event build tickets (virtual_type 22), their ticket
+			// activity's data1 as well
+			// motor: as the client adds it [cliente: model/vo/drop.lua, virtual_type 22]
+			if err := tx.addDrawTickets(buildTickets[id], count); err != nil {
+				return err
+			}
 		case kind == dropTypeMetaPt:
 			if err := tx.addMetaPt(id, count); err != nil {
 				return err

@@ -9,11 +9,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // blueprintColdTime is how long after a research starts another one may
@@ -540,6 +541,9 @@ func (tx *Tx) triggerBlueprintTask(id uint32, now time.Time) (*protobuf.TASK_ADD
 		return nil, err
 	}
 	opens, ok := config.taskOpensAt(id, row.StartTime)
+	if ok && row.ShipID != 0 { // motor: a built research's task given claimed (blueprintbuilt.go)
+		return tx.builtBlueprintTask(id, config, now)
+	}
 	if !ok || row.ShipID != 0 || row.StartTime == 0 || now.Unix()+blueprintTaskDrift < opens {
 		return nil, errRefused
 	}

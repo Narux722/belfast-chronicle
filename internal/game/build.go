@@ -428,7 +428,7 @@ func (game *Game) handleCollectBuilds(client *connection.Client, req *protobuf.C
 			if build.FinishTime > now {
 				continue
 			}
-			ship, err := tx.AddShip(build.TemplateID)
+			ship, err := tx.collectBuiltShip(build.TemplateID) // motor: metabuild.go, a META copy turns into its items
 			if err != nil {
 				return err
 			}

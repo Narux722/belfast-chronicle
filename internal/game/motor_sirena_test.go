@@ -1368,6 +1368,77 @@ func TestMotor_Sirena_MisionesMetaConEmisor(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_MetaRepetidaEnConstruccion: una META construida cuando
+// ya se tiene una de su grupo no queda en el muelle: da sus cristales; y
+// con la poseída en su última activación, los 10 Crystal Fragments
+// (common_item), como Player.metaShip2Res.
+func TestMotor_Sirena_MetaRepetidaEnConstruccion(t *testing.T) {
+	var primera, ultima uint32
+	for _, id := range slices.Sorted(maps.Keys(metaBreakouts)) {
+		group := id / 10
+		if _, ok := metaTransforms[group]; !ok || len(metaTransforms[group].CommonItem) == 0 {
+			continue
+		}
+		if primera == 0 && metaBreakouts[id].BreakoutID != 0 {
+			primera = id
+		}
+		if primera != 0 && id/10 == primera/10 && metaBreakouts[id].BreakoutID == 0 {
+			ultima = id
+			break
+		}
+	}
+	if primera == 0 || ultima == 0 {
+		t.Fatal("sin META con cadena de activación en las tablas")
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		if _, err := tx.collectBuiltShip(primera); err != nil {
+			return err
+		}
+		if _, err := tx.collectBuiltShip(primera); err != nil {
+			return err
+		}
+		ships, err := tx.ListShipsByCommander(tx.ctx, c.ID)
+		if err != nil {
+			return err
+		}
+		n := 0
+		for _, ship := range ships {
+			if ship.TemplateID/10 == primera/10 {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("%d copias de la META en el muelle tras construir dos (1)", n)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// con la poseída en su última plantilla: el common_item
+	c2 := nuevoComandante(t, game.DB, now)
+	_, _, err = game.commit(context.Background(), c2.ID, func(tx *Tx) error {
+		if _, err := tx.AddShip(ultima); err != nil {
+			return err
+		}
+		drop, dup, err := tx.metaDuplicateDrop(ultima)
+		if err != nil {
+			return err
+		}
+		common := metaTransforms[ultima/10].CommonItem[0]
+		if !dup || drop.GetId() != common[1] || drop.GetNumber() != common[2] {
+			t.Errorf("copia con la activación máxima: %v, se esperaba %v", drop, common)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestMotor_Sirena_FortalezasDeLasTablas: cada plantilla de fortaleza encaja
 // con una familia de disposición de las tablas (6102-6107); la fortaleza
 // generada tiene el nodo final y los 4 nodos Sirena en las casillas de su
