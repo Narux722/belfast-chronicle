@@ -5,12 +5,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Tactical Research (META Lab -> a META ship -> its skills,
@@ -26,8 +25,7 @@ import (
 // skill_levelup_task missions up to gameset meta_skill_exp_max a day.
 //
 // No official capture has any of it: the replies are built from the Lua
-// alone. Belfast doesn't count the research missions yet, so the exp only
-// ever stays at 0.
+// alone. The research missions are counted (metatasks.go).
 
 // metaSwitchesPerDay is how many times a day a ship may change the skill it
 // studies: the client sets switchCountLeft to 1 when the first unlocked skill
@@ -43,6 +41,8 @@ type metaSkillTask struct {
 	NeedExp uint32 `json:"need_exp"`
 	// [drop type, id, count] per choice, picked by CS_63311.index (1-based)
 	SkillUnlock [][]uint32 `json:"skill_unlock"`
+	// [task_meta_data_template id, times it counts (0 no limit), EXP each]
+	LevelupTasks [][]uint32 `json:"skill_levelup_task"` // motor: the missions (metatasks.go)
 }
 
 // metaSkillTasksByLevel is ship_meta_skilltask by skill then level.
@@ -230,7 +230,7 @@ func (game *Game) handleMetaTacticsInfo(client *connection.Client, req *protobuf
 // today's research exp ("exp / meta_skill_exp_max"), double_exp the part of
 // it earned at double rate (the double tag shows while it is below
 // meta_skill_exp_double), switch_cnt the switches left today, tasks the
-// finish counts of the studied skill's missions (none counted yet). The
+// finish counts of the research skills' missions (metatasks.go). The
 // reply has no result: a ship that isn't the commander's META ship gets an
 // empty state.
 func (game *Game) handleMetaTactics(client *connection.Client, req *protobuf.CS_63313) error {
@@ -244,7 +244,7 @@ func (game *Game) handleMetaTactics(client *connection.Client, req *protobuf.CS_
 		reply.Exp = proto.Uint32(t.state.DayExp)
 		reply.DoubleExp = proto.Uint32(t.state.DoubleExp)
 		reply.SkillId = proto.Uint32(t.state.SkillID)
-		reply.SwitchCnt = proto.Uint32(metaSwitchesPerDay - min(t.state.Switches, metaSwitchesPerDay))
+		reply.SwitchCnt = proto.Uint32(metaSwitchesPerDayExt() - min(t.state.Switches, metaSwitchesPerDayExt())) // motor: an extension point (motor_ext.go)
 		reply.SkillExp = t.skillExp()
 		return nil
 	})
@@ -308,12 +308,12 @@ func (game *Game) handleMetaTacticsSwitch(client *connection.Client, req *protob
 		}
 		skill := req.GetSkillId()
 		if !t.isResearchSkill(skill) || t.skillLevel(skill) == 0 || skill == t.state.SkillID ||
-			t.state.Switches >= metaSwitchesPerDay {
+			t.state.Switches >= metaSwitchesPerDayExt() { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		t.state.SkillID = skill
 		t.state.Switches++
-		left = metaSwitchesPerDay - t.state.Switches
+		left = metaSwitchesPerDayExt() - t.state.Switches // motor: an extension point (motor_ext.go)
 		return tx.saveMetaTactics(t.state)
 	})
 	if err != nil && !refused(err) {

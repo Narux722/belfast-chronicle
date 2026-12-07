@@ -10,12 +10,11 @@ import (
 	"math/rand/v2"
 	"slices"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // spweapon_data_statistics row: an augment module level (SpWeapon,
@@ -125,7 +124,7 @@ func (config spweaponConfig) fits(ship db.Ship) bool {
 	}
 	template, ok := ownableShips[ship.TemplateID]
 	if !ok {
-		template = shipTemplates[ship.TemplateID/10*10+1]
+		template = shipTemplateOf(ship.TemplateID) // motor: shipstats.go (retrofits)
 	}
 	if !slices.Contains(types, template.Type) {
 		return false

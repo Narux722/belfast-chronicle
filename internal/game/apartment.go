@@ -5,16 +5,12 @@ import (
 	"database/sql"
 	"errors"
 	"slices"
-	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
-
-	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The Private Quarters (ApartmentProxy, protocol module 28): the rooms
@@ -36,7 +32,7 @@ const (
 
 // TaskSubPrivateQuarters is task 7311's sub type (gameset
 // weekly_fixed_task, "Interact with shipgirls in the Private Quarters for 3
-// days"): the days the commander visited a room. GUESS: no table says what
+// days"): the days the commander visited a room. sin fuente: no table says what
 // counts as a day's interaction; a visit (CS_28036) is the first one of any.
 const TaskSubPrivateQuarters = 500
 
@@ -727,6 +723,10 @@ func (game *Game) handleApartmentInvite(client *connection.Client, req *protobuf
 // maxCallNameLength is Dorm3dLevelLayer.NAME_LONG_SIZE.
 const maxCallNameLength = 14
 
+// minCallNameLength is Dorm3dLevelLayer.NAME_MIN_SIZE.
+// motor: the client's lower bound [cliente: dorm3dlevellayer.lua]
+const minCallNameLength = 4
+
 // handleApartmentSetCall answers DormSetCallCommand (CS_28021): what a
 // shipgirl calls the commander ("" her default_appellation), changed once
 // every drom3d_appellation_time hours.
@@ -737,7 +737,8 @@ func (game *Game) handleApartmentSetCall(client *connection.Client, req *protobu
 			return err
 		}
 		name := req.GetName()
-		if !utf8.ValidString(name) || utf8.RuneCountInString(name) > maxCallNameLength || strings.ContainsFunc(name, unicode.IsSpace) || int64(ship.NameCd) > now.Unix() {
+		// motor: "" is her default; any other name passes nameValidityCheck(name, 4, 14) (namecheck.go)
+		if name != "" && !nameValidityCheck(name, minCallNameLength, maxCallNameLength) || int64(ship.NameCd) > now.Unix() {
 			return errRefused
 		}
 		ship.Name = name

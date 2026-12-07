@@ -39,6 +39,9 @@ var errChargeDisabled error = refusal{"charging disabled", 5002}
 //belfast:static
 func (game *Game) handleCharge(client *connection.Client, req *protobuf.CS_11501) error {
 	logger.WithFields("Charge", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("shop", req.GetShopId()), logger.FieldValue("device", req.GetDevice())).Info("purchase refused: no payment provider")
+	if handled, err := chargeExt(game, client, req); handled { // motor: an extension point (motor_ext.go), the reply is never 0
+		return err
+	}
 	return client.Send(&protobuf.SC_11502{Result: result(errChargeDisabled), PayId: proto.String(""), Url: proto.String(""), OrderSign: proto.String("")})
 }
 

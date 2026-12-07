@@ -9,12 +9,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // blueprintColdTime is how long after a research starts another one may
@@ -200,7 +199,7 @@ func (game *Game) handleStartBlueprint(client *connection.Client, req *protobuf.
 		if err != nil {
 			return err
 		}
-		if now.Unix() < state.ColdTime {
+		if now.Unix() < state.ColdTime && !blueprintNoCooldownExt() { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		rows, err := tx.ListBlueprints(tx.ctx, tx.commanderID)
@@ -213,17 +212,21 @@ func (game *Game) handleStartBlueprint(client *connection.Client, req *protobuf.
 			}
 		}
 		start = now.Unix() - row.Duration
+		start = blueprintStartExt(config, start, now) // motor: an extension point (motor_ext.go)
 		row.StartTime, row.Duration = start, 0
 		if err := tx.saveBlueprint(row); err != nil {
 			return err
 		}
 		state.ColdTime = now.Add(blueprintColdTime).Unix()
+		if err := blueprintStartedExt(tx, config, start, &state, now); err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
 		return tx.saveBlueprintState(state)
 	})
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_63201{Result: result(err), Time: proto.Uint32(uint32(start))})
+	return blueprintStartReplyExt(game, client, &protobuf.SC_63201{Result: result(err), Time: proto.Uint32(uint32(start))}, err, now) // motor: an extension point (motor_ext.go)
 }
 
 // handleStopBlueprint answers StopBluePrintCommand
@@ -510,6 +513,7 @@ func (game *Game) handleBlueprintSpeedup(client *connection.Client, req *protobu
 			return err
 		}
 		progress := min(task.Progress+req.GetNumber()*speedup[1], target)
+		progress = researchTaskProgressExt(task.TaskID, progress) // motor: an extension point (motor_ext.go)
 		if err := tx.SetTaskProgress(tx.ctx, db.SetTaskProgressParams{Progress: progress, CommanderID: tx.commanderID, TaskID: task.TaskID}); err != nil {
 			return err
 		}
@@ -540,7 +544,7 @@ func (tx *Tx) triggerBlueprintTask(id uint32, now time.Time) (*protobuf.TASK_ADD
 	}
 	task, err := tx.GetTask(tx.ctx, db.GetTaskParams{CommanderID: tx.commanderID, TaskID: id})
 	if err == nil {
-		return &protobuf.TASK_ADD{Id: proto.Uint32(task.TaskID), Progress: proto.Uint32(task.Progress), AcceptTime: proto.Uint32(task.AcceptTime), SubmitTime: proto.Uint32(task.SubmitTime)}, nil
+		return blueprintTaskTriggeredExt(tx, &protobuf.TASK_ADD{Id: proto.Uint32(task.TaskID), Progress: proto.Uint32(task.Progress), AcceptTime: proto.Uint32(task.AcceptTime), SubmitTime: proto.Uint32(task.SubmitTime)}, now) // motor: an extension point (motor_ext.go)
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
@@ -554,7 +558,7 @@ func (tx *Tx) triggerBlueprintTask(id uint32, now time.Time) (*protobuf.TASK_ADD
 	if added == nil {
 		return nil, errRefused
 	}
-	return added.Info[0], nil
+	return blueprintTaskTriggeredExt(tx, added.Info[0], now) // motor: an extension point (motor_ext.go)
 }
 
 // blueprintOpenTasksAt are the research ships' opening tasks
@@ -610,6 +614,6 @@ func (game *Game) syncBlueprintTasks(ctx context.Context, commanderID, level uin
 				return err
 			}
 		}
-		return nil
+		return blueprintTasksAtLoginExt(ctx, queries, commanderID) // motor: an extension point (motor_ext.go)
 	})
 }

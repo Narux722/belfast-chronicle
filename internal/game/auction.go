@@ -35,7 +35,7 @@ import (
 // Built from the Lua alone (only 23430/23431 were captured): the commands
 // in controller/command/auctiongame, the proxies, the views in
 // view/activity/auctiongame. What the client doesn't decide is marked
-// GUESS.
+// marco: cada regla de abajo lleva su clase.
 
 const activityTypeAuctionGame = 136
 
@@ -329,7 +329,7 @@ func auctionState(ctx context.Context, queries *db.Queries, commanderID, activit
 		return state, err
 	}
 	if today := startOfDay(now).Unix(); state.ResetDay < today {
-		// GUESS: the relief payments are daily (auction_relief_tip_2
+		// cliente: the relief payments are daily (auction_relief_tip_2
 		// "Claims remaining today"), so are the inactivity counts here
 		state.InactiveNum, state.InactiveState, state.GetReliefNum, state.ResetDay = 0, 0, 0, today
 	}
@@ -419,7 +419,7 @@ func (game *Game) handleAuctionGameInit(client *connection.Client, req *protobuf
 // auction_preorder_open is off, and on the activity's last day (the
 // entrance hides the button then, uiPreorderEndGo).
 //
-// GUESS: the box opens at the next midnight, server time (the entrance
+// sin fuente: the box opens at the next midnight, server time (the entrance
 // counts down to it in hours; no order on the last day so that it opens
 // before the activity ends). Its items are drawn from the game_type 0
 // auction_session row when ordered and kept.
@@ -465,7 +465,7 @@ func (game *Game) handleAuctionGamePreorderBox(client *connection.Client, req *p
 // coins itself) and its grid lines. The commander's coins get their value
 // and the box is gone (pre_buy_state 0: another one can be ordered).
 //
-// GUESS: the items join the item logbook (item_list) like won ones.
+// sin fuente: the items join the item logbook (item_list) like won ones.
 func (game *Game) handleAuctionGameOpenBox(client *connection.Client, req *protobuf.CS_23422) error {
 	ctx := context.Background()
 	now := time.Now()

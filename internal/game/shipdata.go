@@ -20,6 +20,7 @@ type shipTemplate struct {
 	// base templates but not for every template (shipGroup)
 	GroupType uint32   `json:"group_type"`
 	Star      uint32   `json:"star"`
+	StarMax   uint32   `json:"star_max"` // motor: Ship:isMaxStar, the fleet tech's stats (chapterrecon.go)
 	Energy    uint32   `json:"energy"`
 	MaxLevel  uint32   `json:"max_level"`
 	Equip1    uint32   `json:"equip_id_1"`
@@ -88,6 +89,16 @@ type shipStatisticsConfig struct {
 	Attrs            []float64 `json:"attrs"`
 	AttrsGrowth      []float64 `json:"attrs_growth"`
 	AttrsGrowthExtra []float64 `json:"attrs_growth_extra"`
+	// motor: AttributeType.Ammo, the ship's part of its fleet's ammo on a map (chapterfleets.go)
+	Ammo uint32 `json:"ammo"`
+	// motor: the map strategies the ship brings, [id, count] (getOwnStrategies; chapterstrategies.go)
+	StrategyList [][2]uint32 `json:"strategy_list"`
+	// motor: a submarine's hunting range by level, [row, column] offsets, and its base level (getHuntingRange; chapterhunting.go)
+	HuntingRange      [][][2]int `json:"hunting_range"`
+	HuntingRangeLevel uint32     `json:"huntingrange_level"`
+	// motor: the planes of slots 1-3 and the gear an empty slot counts as (getAircraftCount; chapterrecon.go)
+	BaseList         []uint32 `json:"base_list"`
+	DefaultEquipList []uint32 `json:"default_equip_list"`
 
 	// the usage_favorability gifts it dislikes (giftDislikes)
 	GiftDislike json.RawMessage `json:"gift_dislike"`
@@ -97,6 +108,15 @@ type shipStatisticsConfig struct {
 const (
 	attributeDodge = "dodge"
 	propertyDodge  = 8
+	// motor: AttributeType.Air, the 5th (chapterrecon.go)
+	attributeAir = "air"
+	propertyAir  = 4
+	// motor: AttributeType.AntiAircraft, the 4th (chapterrecon.go)
+	attributeAntiAir = "antiaircraft"
+	propertyAntiAir  = 3
+	// motor: AttributeType.Durability, the 1st (worldhealing.go)
+	attributeDurability = "durability"
+	propertyDurability  = 0
 )
 
 // shipDodgeGrowth is a ship_data_statistics row's evasion: attrs,
@@ -135,6 +155,8 @@ type equipStatisticsConfig struct {
 	Value3          json.RawMessage `json:"value_3"`
 	PropertyRate    json.RawMessage `json:"property_rate"`
 	EquipParameters json.RawMessage `json:"equip_parameters"`
+	SkillID         json.RawMessage `json:"skill_id"` // motor: [[skill, level]] (chapterfleets.go)
+	Type            json.RawMessage `json:"type"`     // motor: EquipType, the planes of getAircraftCount (chapterrecon.go)
 }
 
 // equip_data_template row: what upgrading it costs and gives, and its
@@ -160,6 +182,19 @@ type equipEvasion struct {
 	dodge, dodgeRate float64
 	avoidExtra       float64
 	limit            uint32
+	// motor: its equip_parameters.ammo and its skill_id's first [skill, level], a ship's ammo (chapterfleets.go)
+	ammo  uint32
+	skill [2]uint32
+	// motor: its equip_parameters.hunting_lv (getHuntingLv; chapterhunting.go)
+	huntingLv uint32
+	// motor: its air, its air rate and its equip_parameters.ambush_extra (a fleet's recon and ambush rate; chapterrecon.go)
+	air, airRate, ambushExtra float64
+	// motor: its AA and AA rate (the air dominance's AA sums; chapterrecon.go)
+	antiAir, antiAirRate float64
+	// motor: its EquipType (getAircraftCount; chapterrecon.go)
+	kind uint32
+	// motor: its durability (getProperties; worldhealing.go)
+	durability float64
 }
 
 // ship_data_group row: description lists where the ship can be obtained,
@@ -204,11 +239,33 @@ type buildPool struct {
 	candidates map[uint32][]uint32
 	rates      []rarityRate
 	total      float64
+	// motor: event pools' featured ships (buildevents.go)
+	// featured are the ships with a rate of their own (an event pool's
+	// rate-up and limited ships, rate_tip's ship lines), by rarity: their
+	// rate is a part of their rarity's, the rest of it is shared evenly by
+	// the candidates of the rarity (which don't list them)
+	featured map[uint32][]featuredShip
 }
 
 type rarityRate struct {
 	rarity uint32
 	rate   float64
+}
+
+// motor: event pools' featured ships (buildevents.go)
+// featuredShip is a ship drawn at its own rate, in percent of every draw.
+type featuredShip struct {
+	template uint32
+	rate     float64
+}
+
+// shipCount is how many ships the pool can yield.
+func (pool buildPool) shipCount() int {
+	count := 0
+	for _, rate := range pool.rates {
+		count += len(pool.candidates[rate.rarity]) + len(pool.featured[rate.rarity])
+	}
+	return count
 }
 
 // equipUpgrade is an equip_data_template row: what upgrading it costs and
@@ -406,7 +463,10 @@ var buildPoolNames = map[uint32]string{1: "special", 2: "light", 3: "heavy"}
 // are): "<color=#ffde38>Super Rare</color>: 7%", "Common: 28.8%". Every
 // region translates the labels (超稀有舰船：7%, SSレア：7%, SSR：7%), so the
 // rarity comes from the color (rarityByRateColor), the uncolored line being
-// Common.
+// Common. The event pools' lines go on with their ships, labelled with the
+// ship's name in its rarity's color: "<color=#ffde38>Bennington</color>:
+// 2.0% <color=#92FC63>(up!)</color>" (readRateTip). Pool 10 writes "Elite::
+// 12%". Groups: color, colored label, uncolored label, rate.
 var (
 	rateTipTags = regexp.MustCompile(`<[^>]*>`)
 	rateTipLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>[^<]*</color>|[^<]*?)\s*[:：]\s*([0-9.]+)%`)
@@ -624,6 +684,7 @@ func loadShipData() error {
 	}
 	readItemUses(items, techPackGear(equips, equipStats))
 	readLessonBooks(items)
+	lessonBooksReadExt(items) // motor: an extension point (motor_ext.go)
 	readMetaLessonBooks(items)
 	if err := readShipExpBooks(items); err != nil {
 		return err
@@ -715,7 +776,7 @@ func loadEquipEvasions(stats map[uint32]equipStatisticsConfig, templates map[uin
 		for i := range 3 {
 			var attribute string
 			raw := inherited(id, func(row equipStatisticsConfig) json.RawMessage { attribute, _ := row.stat(i); return attribute })
-			if json.Unmarshal(raw, &attribute) != nil || attribute != attributeDodge {
+			if json.Unmarshal(raw, &attribute) != nil || attribute != attributeDodge && attribute != attributeAir && attribute != attributeAntiAir && attribute != attributeDurability { // motor: and the air, AA and durability (chapterrecon.go, worldhealing.go)
 				continue
 			}
 			// a number, or a string tonumber reads
@@ -727,18 +788,39 @@ func loadEquipEvasions(stats map[uint32]equipStatisticsConfig, templates map[uin
 					value, _ = strconv.ParseFloat(text, 64)
 				}
 			}
+			if attribute == attributeAir { // motor: (chapterrecon.go)
+				evasion.air += value
+				continue
+			}
+			if attribute == attributeAntiAir { // motor: (chapterrecon.go)
+				evasion.antiAir += value
+				continue
+			}
+			if attribute == attributeDurability { // motor: (worldhealing.go)
+				evasion.durability += value
+				continue
+			}
 			evasion.dodge += value
 		}
 		// a {attribute: rate} table, or an empty list
 		var rates map[string]float64
 		if json.Unmarshal(inherited(id, func(row equipStatisticsConfig) json.RawMessage { return row.PropertyRate }), &rates) == nil {
 			evasion.dodgeRate = rates[attributeDodge]
+			evasion.airRate = rates[attributeAir]         // motor: (chapterrecon.go)
+			evasion.antiAirRate = rates[attributeAntiAir] // motor: (chapterrecon.go)
 		}
 		var parameters struct {
 			AvoidExtra float64 `json:"avoid_extra"`
+			Ammo       uint32  `json:"ammo"`       // motor: (chapterfleets.go)
+			HuntingLv  uint32  `json:"hunting_lv"` // motor: (chapterhunting.go)
+			// motor: the fleet's ambush rate cut, getEquipAmbushRateReduce (chapterrecon.go)
+			AmbushExtra float64 `json:"ambush_extra"`
 		}
 		if json.Unmarshal(inherited(id, func(row equipStatisticsConfig) json.RawMessage { return row.EquipParameters }), &parameters) == nil {
 			evasion.avoidExtra = parameters.AvoidExtra
+			evasion.ammo = parameters.Ammo               // motor: (chapterfleets.go)
+			evasion.huntingLv = parameters.HuntingLv     // motor: (chapterhunting.go)
+			evasion.ambushExtra = parameters.AmbushExtra // motor: (chapterrecon.go)
 		}
 		if template, ok := templates[id]; ok {
 			if template.EquipLimit == nil {

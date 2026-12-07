@@ -40,7 +40,7 @@ import (
 // reveal; the next round comes bar_punishment_turntable_time after a spin
 // (+ bar_punishment_eliminate_time after an elimination, when the
 // eliminated commander gets its result). A commander
-// running out of time is put on delegate (SC_23115, a GUESS): its puts are
+// running out of time is put on delegate (SC_23115, sin fuente): its puts are
 // the first card by key (return_list[1] = 1, which the client mirrors with
 // GetMainPlayerAutoPutCard), made barbot_automatic_hosting seconds into its
 // turn, until it cancels (CS_23113). Ranks are the order of elimination;
@@ -64,7 +64,7 @@ const (
 
 // SC_23105.next_type: 1 put or challenge, 2 the liar caught spins, 3 the
 // challenger mistaken spins (UpdateCurrentBoutDisplay: 1 PutCardOrQuery, 2
-// ShootByOther, else ShootByOwn; which spin is which is a GUESS).
+// ShootByOther, else ShootByOwn; which spin is which is sin fuente).
 const (
 	barNextPut         = 1
 	barNextShootCaught = 2
@@ -88,14 +88,14 @@ var barRules struct {
 	turntableTime time.Duration
 	eliminateTime time.Duration
 	rotateTime    time.Duration
-	hostingTime   time.Duration // barbot_automatic_hosting: GUESS, when a delegated commander's turn is played
+	hostingTime   time.Duration // motor: barbot_automatic_hosting: sin fuente, when a delegated commander's turn is played
 	botCardTime   [2]uint32     // barbot_card_time: seconds a bot takes to put, min max
 	botShootTime  [2]uint32     // barbot_punishment_rotate_time: to spin
-	botWeights    [3]uint32     // barbot_card1..3_weight: GUESS, how many cards a bot puts
-	botBase       uint32        // barbot_initial_probability_X: GUESS, % a bot challenges
-	botClaim      []uint32      // barbot_increase_probability_M: GUESS, + per cards claimed (1, 2, 3)
-	botHold       uint32        // barbot_increase_probability_Y: GUESS, + per real card or joker the bot holds
-	botTurn       uint32        // barbot_increase_probability_Z: GUESS, + per put this round
+	botWeights    [3]uint32     // motor: barbot_card1..3_weight: sin fuente, how many cards a bot puts
+	botBase       uint32        // motor: barbot_initial_probability_X: sin fuente, % a bot challenges
+	botClaim      []uint32      // motor: barbot_increase_probability_M: sin fuente, + per cards claimed (1, 2, 3)
+	botHold       uint32        // motor: barbot_increase_probability_Y: sin fuente, + per real card or joker the bot holds
+	botTurn       uint32        // motor: barbot_increase_probability_Z: sin fuente, + per put this round
 }
 
 // cheatBarSettings are the gameset descriptions of the cheat bar, read with
@@ -452,7 +452,7 @@ func (bar *cheatBar) act(box *playOutbox, now time.Time, smart bool) {
 	bar.put(box, now, cards, !seat.bot)
 }
 
-// botChallenges is a bot's call on the cards just put: GUESS from the
+// botChallenges is a bot's call on the cards just put: sin fuente from the
 // barbot_* probabilities, the more cards claimed, the more real cards it
 // holds itself and the later in the round, the likelier.
 func (bar *cheatBar) botChallenges(seat *barSeat) bool {

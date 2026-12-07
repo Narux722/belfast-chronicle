@@ -23,6 +23,9 @@ import (
 //
 //belfast:static
 func (game *Game) handleGMCommand(client *connection.Client, req *protobuf.CS_11100) error {
+	if handled, err := chatCommandExt(game, client, req); handled { // motor: an extension point (motor_ext.go), "$ pack" and "$ mapas"
+		return err
+	}
 	cmd := req.GetCmd()
 	switch cmd {
 	case "time", "nowtime":

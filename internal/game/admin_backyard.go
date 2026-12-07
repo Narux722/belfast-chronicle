@@ -203,7 +203,7 @@ func (game *Game) BackyardAdmin(ctx context.Context, id uint32) (BackyardAdmin, 
 	admin.MinSlots = dormMinSlots(inDorm)
 	training := 0
 	for _, ship := range inDorm {
-		if ship.Floor == dormFloorTrain {
+		if dormTrains(ship.Floor) { // motor: dormTrains
 			training++
 		}
 	}
@@ -211,11 +211,11 @@ func (game *Game) BackyardAdmin(ctx context.Context, id uint32) (BackyardAdmin, 
 	if err != nil {
 		return admin, err
 	}
-	level := dormLevels[dorm.Level]
+	level := dormLevel(dorm.Level) // motor: dormLevel
 	admin.TickSeconds = level.Time
 	admin.TickExp = dormTickExp(dorm, max(training, 1), dormComfort(dorm, owned), commander.Level)
 	admin.TickFood = dormTickFood(dorm, max(training, 1))
-	admin.ExpCap = dormSettings.onceLimitBase + dormSettings.onceLimitByLevel*commander.Level
+	admin.ExpCap = dormRules().onceLimitBase + dormRules().onceLimitByLevel*commander.Level // motor: dormRules
 	t, err := newTx(ctx, queries, id).dormTraining(dorm, commander, training, time.Now().Unix())
 	if err != nil {
 		return admin, err
@@ -236,7 +236,7 @@ func (game *Game) BackyardAdmin(ctx context.Context, id uint32) (BackyardAdmin, 
 	for _, row := range view.Ships {
 		ship := ships[row.ID]
 		entry := BackyardShip{DormShipView: row, Exp: ship.Exp, ExpMax: shipExpMax(ship), MaxLevel: ship.MaxLevel, Intimacy: ship.Intimacy}
-		if row.Floor == dormFloorTrain && ship.Level < ship.MaxLevel {
+		if dormTrains(row.Floor) && ship.Level < ship.MaxLevel { // motor: dormTrains
 			entry.PendingExp = t.exp
 		}
 		admin.Ships = append(admin.Ships, entry)
@@ -356,7 +356,7 @@ func placedFurniture(layouts map[uint32]*protobuf.FURFLOORPUTINFO) map[uint32]ui
 // the client's default name.
 func (game *Game) SetDormName(ctx context.Context, id uint32, name string) (bool, error) {
 	if name != "" && !validNameUpTo(name, dormNameMax) {
-		return false, adminRefused("the name takes 1 to %d characters, no spaces", dormNameMax)
+		return false, adminRefused("the name takes 1 to %d (letters, digits, spaces, _ - ( ); CJK counts 2)", dormNameMax) // motor: the client's rule
 	}
 	return game.editDorm(ctx, id, func(tx *Tx, _ db.CommanderDorm) error {
 		return tx.SetDormName(tx.ctx, db.SetDormNameParams{Name: name, CommanderID: id})
@@ -390,7 +390,7 @@ func (game *Game) SetDormSlots(ctx context.Context, id, slots uint32) (bool, err
 		if err != nil {
 			return err
 		}
-		least, most := dormMinSlots(ships), dormLevels[dorm.Level].TrainingShips
+		least, most := dormMinSlots(ships), dormLevel(dorm.Level).TrainingShips // motor: dormLevel
 		if slots < least || slots > most {
 			return adminRefused("the slots go from %d to %d", least, most)
 		}
@@ -451,7 +451,7 @@ func dormFloorRoom(dorm db.CommanderDorm, ships []db.DormShip, floor uint32) err
 // startTraining starts the settlement clock when the first trainee comes,
 // so the time nobody trained isn't paid (AddShipCommand).
 func (tx *Tx) startTraining(dorm db.CommanderDorm, ships []db.DormShip, now int64) error {
-	if slices.ContainsFunc(ships, func(ship db.DormShip) bool { return ship.Floor == dormFloorTrain }) {
+	if slices.ContainsFunc(ships, func(ship db.DormShip) bool { return dormTrains(ship.Floor) }) { // motor: dormTrains
 		return nil
 	}
 	return tx.SetDormSettlement(tx.ctx, db.SetDormSettlementParams{LoadTime: now, NextTimestamp: dorm.NextTimestamp, CommanderID: tx.commanderID})
@@ -484,7 +484,7 @@ func (game *Game) AddDormShip(ctx context.Context, id, shipID, floor uint32) (bo
 			return err
 		}
 		now := time.Now().Unix()
-		if floor == dormFloorTrain {
+		if dormTrains(floor) { // motor: dormTrains
 			if err := tx.startTraining(dorm, ships, now); err != nil {
 				return err
 			}
@@ -511,7 +511,7 @@ func (game *Game) MoveDormShip(ctx context.Context, id, shipID, floor uint32) (b
 		if err := dormFloorRoom(dorm, ships, floor); err != nil {
 			return err
 		}
-		if floor == dormFloorTrain {
+		if dormTrains(floor) { // motor: dormTrains
 			if err := tx.startTraining(dorm, ships, time.Now().Unix()); err != nil {
 				return err
 			}

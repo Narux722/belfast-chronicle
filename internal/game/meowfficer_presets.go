@@ -3,11 +3,8 @@ package game
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"strings"
-	"time"
-	"unicode"
-	"unicode/utf8"
+	"errors" // motor: strings, unicode and unicode/utf8 left with the name check (namecheck.go)
+	"time"   // motor: (the imports above)
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -97,11 +94,10 @@ func (game *Game) handleSetMeowfficerPreset(client *connection.Client, req *prot
 }
 
 // validMeowfficerPresetName mirrors what the client checks before renaming a
-// preset: not empty, no spaces (spece_illegal_tip), at most
-// maxMeowfficerPresetName characters.
+// preset: not empty, nameValidityCheck(name, 0, 12).
+// motor: the client's check (namecheck.go) [cliente: setcommanderprefabfleetnamecommand.lua]
 func validMeowfficerPresetName(name string) bool {
-	return name != "" && utf8.ValidString(name) && utf8.RuneCountInString(name) <= maxMeowfficerPresetName &&
-		!strings.ContainsFunc(name, unicode.IsSpace)
+	return validNameUpTo(name, maxMeowfficerPresetName) // motor: the client's check
 }
 
 // handleRenameMeowfficerPreset renames a preset

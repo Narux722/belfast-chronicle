@@ -54,7 +54,8 @@ import (
 // required multiplier, the items will be sold to the highest bidder. In
 // round 5, the highest bidder will immediately win"): the highest bid wins
 // the lot when it is more than one_hit times the second highest (or the
-// only bid, GUESS), ties going to who bid first (GUESS). The winner pays
+// only bid: sin fuente), ties going to who bid first (sin fuente, the one_hit rule is the tutorial's, cliente).
+// The winner pays
 // its bid and gets the lot's value; when that is a loss, every other
 // commander still in the match gets auction_divided percent of the
 // difference (the tutorial: "If it is negative, the other participants
@@ -77,7 +78,7 @@ const (
 	auctionOptForfeit = 3
 )
 
-// SC_23429 state: AuctionGameEntranceMediator stops matching on 3. GUESS: 1
+// SC_23429 state: AuctionGameEntranceMediator stops matching on 3. sin fuente: 1
 // still queued, 2 in a match.
 const (
 	auctionQueued   = 1
@@ -87,11 +88,11 @@ const (
 )
 
 // auctionBotBase is where bot user ids start, above any commander id
-// (GUESS: how official bots are numbered is unknown).
+// (sin fuente: how official bots are numbered is unknown).
 const auctionBotBase = 4_000_000_000
 
 // auctionInactivityBan is how long matchmaking is closed after the second
-// removal for inactivity in a day, and each one after (GUESS).
+// removal for inactivity in a day, and each one after (sin fuente).
 const auctionInactivityBan = 30 * time.Minute
 
 var errAuctionKicked error = refusal{"removed from the auction", auctionKickCode}
@@ -378,7 +379,7 @@ func (game *Game) startAuction(hall *auctionHall, seats []*auctionSeat, out *auc
 // the opponents of the rules' screenshots (gametip auction_help, helpbg
 // auction_help_2..6: Participant514, Participant643...).
 //
-// GUESS: the number is 3 random digits, the level random.
+// cliente en parte, el resto sin fuente: the number is 3 random digits, the level random.
 func auctionBotPlayer(id uint32, ship auctionBotShip) *protobuf.PTGC_PLAYER {
 	return &protobuf.PTGC_PLAYER{
 		Id:        proto.Uint32(id),
@@ -434,7 +435,7 @@ func (match *auctionMatch) checkLoaded(out *auctionOutbox) {
 // startRound starts the next round's event phase (SC_23401).
 //
 // One group (public) event and three individual events per auction (wiki,
-// Recent News, Top Bidder, 16 July 2026). GUESS: the public event is any
+// Recent News, Top Bidder, 16 July 2026). wiki EN, débil, y sin fuente en el valor: the public event is any
 // group 2 auction_event, the personal ones three distinct group 1 events,
 // drawn uniformly (the wiki doesn't say how they are picked).
 func (match *auctionMatch) startRound(out *auctionOutbox) {
@@ -547,7 +548,7 @@ func (match *auctionMatch) checkBids(out *auctionOutbox) {
 }
 
 // endBids ends the round (SC_23407): commanders who neither picked an event
-// nor bid are removed (SC_23411, GUESS: "The auction has ended due to
+// nor bid are removed (SC_23411, cliente en parte, el resto sin fuente: "The auction has ended due to
 // extended inactivity"), the winner if any is told, and after the
 // publicity the lot is settled, the next round starts or, nobody having
 // bid, the auction ends.
@@ -702,7 +703,7 @@ func (game *Game) recordAuctionSettlement(client *connection.Client, match *auct
 
 // recordAuctionInactivity counts a removal for inactivity (inactive_num,
 // which the entrance warns about once, then auction_game_punishment);
-// from the second one in a day matchmaking closes for a while (GUESS:
+// from the second one in a day matchmaking closes for a while (sin fuente:
 // auctionInactivityBan per removal past the first).
 func (game *Game) recordAuctionInactivity(client *connection.Client, activityID uint32) error {
 	ctx := context.Background()
@@ -721,8 +722,8 @@ func (game *Game) recordAuctionInactivity(client *connection.Client, activityID 
 }
 
 // leave takes a commander out of its match (it exited, or its connection
-// closed): it bids no more and the others see it gone (SC_23411, GUESS).
-// GUESS: leaving isn't punished, only inactivity is.
+// closed): it bids no more and the others see it gone (SC_23411, sin fuente).
+// sin fuente: leaving isn't punished, only inactivity is.
 func (match *auctionMatch) leave(player *auctionPlayer, out *auctionOutbox) {
 	if match.phase == auctionOver || player.left {
 		return
@@ -849,7 +850,7 @@ func (game *Game) handleAuctionEventSelected(client *connection.Client, req *pro
 // coins and at least the house's bottom_price, once per round; the others
 // see it bid (SC_23412) but not how much until SC_23407.
 //
-// GUESS: a bid may be lower than the commander's previous one.
+// cliente en parte, el resto sin fuente: a bid may be lower than the commander's previous one.
 func (game *Game) handleAuctionBid(client *connection.Client, req *protobuf.CS_23405) error {
 	err := game.inMatch(client, func(match *auctionMatch, player *auctionPlayer, out *auctionOutbox) error {
 		price := req.GetPrice()
@@ -888,7 +889,7 @@ func (game *Game) handleAuctionForfeit(client *connection.Client, req *protobuf.
 	if !inMatch && errors.Is(err, errRefused) {
 		// the tutorial (AuctionGameMainGuideScene, which shares
 		// AuctionGameMainMediator) withdraws for real outside any match,
-		// then waits for the reply to show its close button (GUESS: the
+		// then waits for the reply to show its close button (cliente en parte, el resto sin fuente: the
 		// official server accepts it, there is nothing to withdraw from)
 		err = nil
 	}
@@ -900,7 +901,7 @@ func (game *Game) handleAuctionForfeit(client *connection.Client, req *protobuf.
 // every auction_emoji_cd seconds, shown above the commander's portrait to
 // the match's commanders (SC_23415).
 //
-// GUESS: the sender gets it too: the client shows its own emoji only from
+// cliente en parte, el resto sin fuente: the sender gets it too: the client shows its own emoji only from
 // SC_23415 (AuctionGameMainRightPlayerInfo:ShowEmoji).
 func (game *Game) handleAuctionEmoji(client *connection.Client, req *protobuf.CS_23413) error {
 	err := game.inMatch(client, func(match *auctionMatch, player *auctionPlayer, out *auctionOutbox) error {

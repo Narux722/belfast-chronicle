@@ -194,7 +194,7 @@ func (tx *Tx) dockHasRoom(count uint32) error {
 	}
 	occupied := uint32(0)
 	for _, ship := range owned {
-		if !slices.Contains(unoccupiedNationalities, shipTemplates[ship.TemplateID/10*10+1].Nationality) {
+		if !slices.Contains(unoccupiedNationalities, shipTemplateOf(ship.TemplateID).Nationality) { // motor: shipstats.go
 			occupied++
 		}
 	}

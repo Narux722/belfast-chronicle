@@ -6,11 +6,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // player_resource ids, next to ResourceGold / ResourceOil
@@ -103,7 +102,13 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 	if err != nil {
 		return nil, err
 	}
+	if err := loginTimersExt(game, ctx, commander.ID); err != nil { // motor: an extension point (motor_ext.go)
+		return nil, err
+	}
 	if err := game.fillResourceFields(ctx, commander, time.Now()); err != nil {
+		return nil, err
+	}
+	if err := loginResourcesExt(game, ctx, commander.ID); err != nil { // motor: an extension point (motor_ext.go)
 		return nil, err
 	}
 	resources, err := game.DB.ListResources(ctx, commander.ID)
@@ -183,7 +188,7 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 		LoadingPicIdList_1: look.GalleryPics,
 		LoadingPicIdList_2: look.MangaPics,
 		NewGuideIndex:      proto.Uint32(commander.NewGuideIndex),
-		StoryList:          stories,
+		StoryList:          storiesSeenExt(stories), // motor: an extension point (motor_ext.go)
 		FlagList:           flags,
 		BuyOilCount:        proto.Uint32(oilBought(purchases)),
 		RandomShipMode:     proto.Uint32(randomShipMode),

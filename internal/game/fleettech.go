@@ -244,13 +244,13 @@ func (game *Game) handleStartFleetTech(client *connection.Client, req *protobuf.
 			return err
 		}
 		tech.StudyTechID = req.GetTechId()
-		tech.StudyFinishAt = time.Now().Unix() + int64(level.Time)
+		tech.StudyFinishAt = time.Now().Unix() + waitTime64(timerFleetTech, int64(level.Time)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		return tx.saveFleetTech(tech)
 	})
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_64002{Result: result(err)})
+	return fleetTechReplyExt(game, client, &protobuf.SC_64002{Result: result(err)}, err) // motor: an extension point (motor_ext.go)
 }
 
 // handleFinishFleetTech ends the research of the group tech_group_id once
@@ -273,6 +273,9 @@ func (game *Game) handleFinishFleetTech(client *connection.Client, req *protobuf
 	})
 	if err != nil && !refused(err) {
 		return err
+	}
+	if handled, sendErr := fleetTechRefusalExt(game, client, err); handled { // motor: an extension point (motor_ext.go)
+		return sendErr
 	}
 	return client.Send(&protobuf.SC_64004{Result: result(err)})
 }

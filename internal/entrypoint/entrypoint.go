@@ -49,7 +49,7 @@ func rootCommand() *cobra.Command {
 		Args:         cobra.NoArgs,
 		SilenceUsage: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-			return region.Set(regionName)
+			return startupExt(cmd, region.Set(regionName)) // motor: an extension point (motor_ext.go)
 		},
 		Run: func(cmd *cobra.Command, args []string) {
 			serve(dbPath, opts)
@@ -61,7 +61,7 @@ func rootCommand() *cobra.Command {
 	root.RegisterFlagCompletionFunc("region", cobra.FixedCompletions(region.All, cobra.ShellCompDirectiveNoFileComp))
 
 	flags := root.Flags()
-	flags.StringVar(&opts.listen, "listen", "0.0.0.0:80", "listen address (gateway and game server share it)")
+	flags.StringVar(&opts.listen, "listen", "127.0.0.1:80", "listen address (gateway and game server share it)") // motor: solo loopback por defecto (upstream: 0.0.0.0:80)
 	flags.StringVar(&opts.serverHost, "server-host", "127.0.0.1", "game server host handed to clients in the server list")
 	flags.UintVar(&opts.serverPort, "server-port", 80, "game server port handed to clients in the server list")
 	flags.StringVar(&opts.upstream, "upstream-gateway", "", "official gateway, CS_10800 is relayed there for the asset hashes (default: the region's official gateway)")
@@ -69,6 +69,9 @@ func rootCommand() *cobra.Command {
 	flags.StringVar(&opts.adminPassword, "admin-password", os.Getenv("BELFAST_ADMIN_PASSWORD"), "back-office password (default $BELFAST_ADMIN_PASSWORD)")
 
 	root.AddCommand(mailCommand(&dbPath), noticeCommand(&dbPath))
+	for _, command := range commandsExt { // motor: an extension point (motor_ext.go)
+		root.AddCommand(command(&dbPath))
+	}
 	return root
 }
 
@@ -96,6 +99,7 @@ func serve(dbPath string, opts serveOptions) {
 		Servers:   []gateway.Server{{ID: 1, Name: "Belfast", Host: opts.serverHost, Port: uint32(opts.serverPort)}},
 	}
 	gw.Register()
+	serveExt() // motor: an extension point (motor_ext.go)
 	gameServer := &game.Game{DB: store, Live: &live.Broker{}}
 	gameServer.Register()
 	if opts.admin != "" {
@@ -126,6 +130,7 @@ func serve(dbPath string, opts serveOptions) {
 		<-sigChannel
 		fmt.Printf("\r")
 		server.DisconnectAll(consts.DR_CONNECTION_TO_SERVER_LOST)
+		exitExt() // motor: an extension point (motor_ext.go)
 		os.Exit(0)
 	}()
 	if err := server.Run(); err != nil {
@@ -135,5 +140,6 @@ func serve(dbPath string, opts serveOptions) {
 
 func fatal(err error) {
 	logger.LogEvent("Server", "Run", fmt.Sprintf("%v", err), logger.LOG_LEVEL_ERROR)
+	exitExt() // motor: an extension point (motor_ext.go)
 	os.Exit(1)
 }

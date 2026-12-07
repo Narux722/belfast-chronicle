@@ -162,7 +162,7 @@ func (gateway *Gateway) handleVersionCheck(client *connection.Client, req *proto
 	if err != nil {
 		return err
 	}
-	return client.Send(msg)
+	return client.Send(versionReplyExt(msg)) // motor: an extension point (motor_ext.go)
 }
 
 //belfast:static

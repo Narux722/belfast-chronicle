@@ -11,13 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // TaskSubCommission is task_data_template sub_type 80: commissions completed
@@ -47,11 +46,11 @@ const (
 	// commissionDailyPerDay is how many of a day's daily-slot commissions are
 	// Daily Resource Extraction ones, the extra ones (type 1) coming after
 	// (the wiki's Commissions page: "The first 10 daily commissions
-	// generated in a day will be of this type").
+	// generated in a day will be of this type"; wiki EN + JP + CN, medio).
 	commissionDailyPerDay = 10
 	// commissionNightCount is how many night commissions the night window
 	// brings (the wiki's Commissions page: "four of these commissions will
-	// automatically appear in the Urgent tab").
+	// automatically appear in the Urgent tab"; wiki EN + JP + CN, medio).
 	commissionNightCount = 4
 	// commissionDailyGrace is how long into the new day the previous day's
 	// daily commissions stay offered: the capture gave them an over_time of
@@ -64,7 +63,7 @@ const (
 	// great success (SC_13006.is_cri, the "perfect" grade of
 	// ShipExpLayer), which also gives its special_drop. The rate is
 	// server-side, nothing captured shows it and the wiki's Commissions
-	// page doesn't say: this is a GUESS.
+	// page doesn't say: this is sin fuente.
 	commissionGreatSuccessPercent = 10
 	// itemShipExpDisplay is the "Ship EXP" placeholder of drop_display
 	// (item_virtual_data_statistics 59000): SC_13006.exp, not a drop.
@@ -72,7 +71,8 @@ const (
 )
 
 // gameset night_collection_begin / night_collection_end: the server hours
-// night commissions are offered between (EventProxy:checkNightEvent).
+// night commissions are offered between (EventProxy:checkNightEvent; the
+// client's own window, 19 to 3 in 9.3.397, wins over the wikis' hours).
 var nightCommissionBegin, nightCommissionEnd uint32
 
 // player_resource row: the placeholder item the client shows the resource as
@@ -412,7 +412,7 @@ func (game *Game) handleStartCommission(client *connection.Client, req *protobuf
 		if err := tx.SpendResource(ResourceOil, config.Oil); err != nil {
 			return err
 		}
-		if err := tx.SetCommissionFinishTime(tx.ctx, db.SetCommissionFinishTimeParams{FinishTime: now + config.CollectTime, CommanderID: tx.commanderID, CollectionID: req.GetId()}); err != nil {
+		if err := tx.SetCommissionFinishTime(tx.ctx, db.SetCommissionFinishTimeParams{FinishTime: now + waitTime(timerCommission, config.CollectTime), CommanderID: tx.commanderID, CollectionID: req.GetId()}); err != nil { // motor: a wait a build may shorten (timerExt, motor_ext.go)
 			return err
 		}
 		for pos, id := range ids {
@@ -425,7 +425,7 @@ func (game *Game) handleStartCommission(client *connection.Client, req *protobuf
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_13004{Result: result(err)})
+	return startCommissionReplyExt(game, client, &protobuf.SC_13004{Result: result(err)}, err, req) // motor: an extension point (motor_ext.go)
 }
 
 // handleFinishCommission answers EventFinishCommand

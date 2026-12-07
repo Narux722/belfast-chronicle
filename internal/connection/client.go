@@ -57,6 +57,7 @@ type Client struct {
 	pushBuffer  []byte
 	trailBuffer []byte
 	packetIndex int // index of the packet being handled, echoed in replies
+	requestID   int // motor: the CS being handled, for the refusals' log line
 
 	packetQueue  *queue.Queue
 	queueMu      sync.Mutex
@@ -104,6 +105,7 @@ func (client *Client) logRefusal(msg proto.Message) {
 	}
 	id, _ := protocol.ServerPacketID(msg)
 	logger.WithFields("Client",
+		logger.FieldValue("request", client.requestID), // motor: which CS was refused (0 for a push of no request)
 		logger.FieldValue("reply", id),
 		logger.FieldValue("result", reflect.Get(field).Uint()),
 		logger.FieldValue("commander", client.CommanderID),
@@ -303,6 +305,7 @@ func (client *Client) handlePacket(packet []byte) error {
 	header := protocol.ParseHeader(packet)
 	client.writeMu.Lock()
 	client.packetIndex = header.Index
+	client.requestID = header.ID // motor: for the refusals' log line
 	client.writeMu.Unlock()
 	if err := client.server.dispatcher(client, header.ID, packet[protocol.HeaderSize:]); err != nil {
 		client.metrics.handlerErrors.Add(1)
@@ -316,6 +319,7 @@ func (client *Client) handlePacket(packet []byte) error {
 func (client *Client) runQueued(fn func(*Client) error) error {
 	client.writeMu.Lock()
 	client.packetIndex = 0
+	client.requestID = 0 // motor: the request a refused reply is logged with
 	client.writeMu.Unlock()
 	if err := fn(client); err != nil {
 		client.metrics.handlerErrors.Add(1)

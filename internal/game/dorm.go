@@ -14,13 +14,12 @@ import (
 	"strconv"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The backyard (DormProxy, model/vo/dorm/dorm.lua). Ships train on floor 1
@@ -47,6 +46,11 @@ const (
 	dormThemeSlots = 10
 	// themeTemplateCustom is BackYardConst.THEME_TEMPLATE_TYPE_CUSTOM.
 	themeTemplateCustom = 2
+
+	// motor: dormStarvedRate is the exp of a tick the food doesn't cover: "If
+	// there are no supplies, the shipgirls will still gain experience at a
+	// reduced rate ... EXP per hour × 0.25" [wiki EN: Dorm § Training (medio)]
+	dormStarvedRate = 0.25
 
 	// dormMaxPopRolls bounds the pop rolls made for a ship in one CS_19009
 	// (a day of dorm_pop_time periods).
@@ -231,6 +235,25 @@ func ratio(values []uint32, n int) uint32 {
 	return values[min(max(n, 1), len(values))-1]
 }
 
+// motor: the level's row, the gameset rows and the training floors in one
+// place each, where the layer hooks
+
+// dormLevel is a level's dorm_data_template row as the server counts with it.
+func dormLevel(level uint32) dormConfig {
+	return dormLevelExt(level, dormLevels[level]) // motor: an extension point (motor_ext.go)
+}
+
+// dormRules are the backyard's gameset rows as the server counts with them.
+func dormRules() dormGameset {
+	return dormRulesExt(dormSettings) // motor: an extension point (motor_ext.go)
+}
+
+// dormTrains is whether the ships of a floor train, eating the food and
+// getting exp: the first floor's (DormShip.FLOOR_1).
+func dormTrains(floor uint32) bool {
+	return floor == dormFloorTrain || dormRestTrainsExt(floor) // motor: an extension point (motor_ext.go)
+}
+
 // dormState is the commander's backyard row, created on first use with
 // nothing settled before since.
 func dormState(ctx context.Context, queries *db.Queries, commanderID uint32, since int64) (db.CommanderDorm, error) {
@@ -246,7 +269,7 @@ func (tx *Tx) dorm(now int64) (db.CommanderDorm, error) {
 
 // dormFoodMax is how much food the backyard holds (Dorm:GetCapcity).
 func dormFoodMax(dorm db.CommanderDorm) uint32 {
-	return dormLevels[dorm.Level].Capacity + dorm.FoodMaxIncrease
+	return dormLevel(dorm.Level).Capacity + dorm.FoodMaxIncrease // motor: dormLevel
 }
 
 // typeForComfortable is Furniture:getTypeForComfortable: the comfort group
@@ -272,7 +295,7 @@ func dormComfort(dorm db.CommanderDorm, owned []db.ListFurnitureRow) uint32 {
 			groups[group] = append(groups[group], config.Comfortable)
 		}
 	}
-	level := dormLevels[dorm.Level]
+	level := dormLevel(dorm.Level) // motor: dormLevel
 	comfort := level.Comfortable
 	for _, count := range level.ComfortableCount {
 		values := groups[count[0]]
@@ -290,25 +313,29 @@ func dormComfort(dorm db.CommanderDorm, owned []db.ListFurnitureRow) uint32 {
 // dormTickExp is the exp a training ship gets each dorm_data_template time
 // (BackYardShipCard:GetBaseExp, view/backyard/ship/cards/): the ratio for
 // the training ship count times dorm_exp_base plus the level's exp scaled
-// by comfort, times 1 + 5% per commander level. Belfast has no backyard exp
-// buffs.
+// by comfort, times 1 + 5% per commander level. The buffs (1 + Σ
+// benefit_effect/100) multiply it tick by tick in dormTraining
+// (playerbuffs.go).
 func dormTickExp(dorm db.CommanderDorm, training int, comfort, commanderLevel uint32) float64 {
-	level := dormLevels[dorm.Level]
-	scaled := float64(level.Exp) * float64(comfort) / float64(comfort+dormSettings.comfortDegree)
-	return float64(ratio(dormSettings.expRatio, training)) / 100 * (float64(dormSettings.expBase) + scaled) * (1 + 0.05*float64(commanderLevel))
+	level, rules := dormLevel(dorm.Level), dormRules() // motor: dormLevel, dormRules
+	scaled := float64(level.Exp) * float64(comfort) / float64(comfort+rules.comfortDegree)
+	scaled = dormComfortExpExt(level.Exp, comfort, scaled) // motor: an extension point (motor_ext.go)
+	return float64(ratio(rules.expRatio, training)) / 100 * (float64(rules.expBase) + scaled) * (1 + 0.05*float64(commanderLevel))
 }
 
 // dormTickFood is the food the training ships eat each tick
 // (Dorm:getFoodLeftTime): the level's consume times the ratio for their
 // count.
 func dormTickFood(dorm db.CommanderDorm, training int) uint32 {
-	return ratio(dormSettings.foodRatio, training) * dormLevels[dorm.Level].Consume / 100
+	return ratio(dormRules().foodRatio, training) * dormLevel(dorm.Level).Consume / 100 // motor: dormLevel, dormRules
 }
 
 // dormTraining is what the training ships earn since the last settlement:
 // the ticks elapsed (the tick count, those the food lasts) and the exp each
-// ship gets, capped at dorm_exp_once_limit_base + _by_level per commander
-// level.
+// ship gets, each tick with the dorm_exp buffs active at its end
+// (dormExpBuffs) and those the food doesn't cover at a quarter
+// (dormStarvedRate), capped at dorm_exp_once_limit_base + _by_level per
+// commander level.
 type dormTraining struct {
 	ticks, fed int64
 	exp, food  uint32
@@ -382,7 +409,7 @@ func (tx *Tx) settleDorm(now int64) (*protobuf.SC_19027, error) {
 	}
 	var training []uint32
 	for _, ship := range ships {
-		if ship.Floor == dormFloorTrain {
+		if dormTrains(ship.Floor) { // motor: dormTrains
 			training = append(training, ship.ShipID)
 		}
 	}
@@ -409,7 +436,7 @@ func (tx *Tx) settleDorm(now int64) (*protobuf.SC_19027, error) {
 			return nil, err
 		}
 	}
-	period := int64(dormLevels[dorm.Level].Time)
+	period := int64(dormLevel(dorm.Level).Time) // motor: dormLevel
 	loaded := max(dorm.LoadTime, 0) + t.ticks*period
 	if loaded > now || loaded == 0 {
 		loaded = now
@@ -559,7 +586,7 @@ func (game *Game) handleDormAddShip(client *connection.Client, req *protobuf.CS_
 		if err != nil {
 			return err
 		}
-		onFloor := 0
+		onFloor, trainees := 0, 0 // motor: dormTrains, the first trainee of any training floor
 		for _, ship := range ships {
 			if ship.ShipID == req.GetShipId() {
 				return errRefused
@@ -567,11 +594,14 @@ func (game *Game) handleDormAddShip(client *connection.Client, req *protobuf.CS_
 			if ship.Floor == floor {
 				onFloor++
 			}
+			if dormTrains(ship.Floor) { // motor: dormTrains
+				trainees++
+			}
 		}
 		if onFloor >= int(dorm.ExpPos) {
 			return errRefused
 		}
-		if floor == dormFloorTrain && onFloor == 0 {
+		if dormTrains(floor) && trainees == 0 { // motor: dormTrains
 			if err := tx.SetDormSettlement(tx.ctx, db.SetDormSettlementParams{LoadTime: now, NextTimestamp: dorm.NextTimestamp, CommanderID: tx.commanderID}); err != nil {
 				return err
 			}
@@ -605,10 +635,10 @@ func (game *Game) handleDormShipExit(client *connection.Client, req *protobuf.CS
 		if i < 0 {
 			return errRefused
 		}
-		if ships[i].Floor == dormFloorTrain {
+		if dormTrains(ships[i].Floor) { // motor: dormTrains
 			training := 0
 			for _, ship := range ships {
-				if ship.Floor == dormFloorTrain {
+				if dormTrains(ship.Floor) { // motor: dormTrains
 					training++
 				}
 			}
@@ -673,7 +703,7 @@ func (game *Game) handleDormPopEvents(client *connection.Client, req *protobuf.C
 				for rolls := 0; ship.PopAt <= now && rolls < dormMaxPopRolls; rolls++ {
 					ship.PopAt += dormSettings.popTime
 					ship.PopIcon += rollPop(dormSettings.coinPop)
-					ship.PopIntimacy += rollPop(dormSettings.intimacyPop)
+					ship.PopIntimacy += affinityGainExt(rollPop(dormSettings.intimacyPop)) // motor: an extension point (motor_ext.go)
 				}
 				if ship.PopAt <= now {
 					ship.PopAt = now + dormSettings.popTime
@@ -944,9 +974,10 @@ func (tx *Tx) extendDorm(goods shopGoods, amount uint32) (bool, error) {
 	if err != nil {
 		return true, err
 	}
+	goods, amount = dormExtensionExt(goods, amount) // motor: an extension point (motor_ext.go)
 	switch goods.effect {
 	case effectDormExpPos:
-		if !goods.countAllows(dorm.ExpPos) || dorm.ExpPos >= dormLevels[dorm.Level].TrainingShips {
+		if !goods.countAllows(dorm.ExpPos) || dorm.ExpPos >= dormLevel(dorm.Level).TrainingShips { // motor: dormLevel
 			return true, errRefused
 		}
 		return true, tx.SetDormExpPos(tx.ctx, db.SetDormExpPosParams{ExpPos: dorm.ExpPos + 1, CommanderID: tx.commanderID})

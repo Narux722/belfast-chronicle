@@ -7,13 +7,12 @@ import (
 	"fmt"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/live"
 	"github.com/ggmolly/belfast/internal/packets"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 type Game struct {
@@ -64,6 +63,7 @@ func (game *Game) Register() {
 	if err := loadGameData(); err != nil {
 		panic(fmt.Sprintf("game data: %v", err))
 	}
+	serverStartExt(game) // motor: an extension point (motor_ext.go)
 	// the player, settings and guild
 	packets.Handle(game.handleLoadPlayerData)
 	// the backyard
@@ -585,7 +585,7 @@ func (game *Game) Register() {
 	packets.Handle(game.handleCompensations)
 	packets.Handle(game.handleClaimCompensation)
 	// friends, world chat and reports
-	packets.Handle(game.handleSearchPlayer)
+	packets.Handle(func(client *connection.Client, req *protobuf.CS_50001) error { return searchPlayerExt(game, client, req) }) // motor: an extension point (motor_ext.go)
 	packets.Handle(game.handleRecommendPlayers)
 	packets.Handle(game.handleBatchGetPlayers)
 	packets.Handle(game.handleSendFriendRequest)
@@ -808,6 +808,9 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 	if err != nil {
 		return err
 	}
+	if err := loginExt(game, ctx, commander.ID, ships); err != nil { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	if err := game.startRefluxIfReturning(ctx, commander, len(ships), now); err != nil {
 		return err
 	}
@@ -825,5 +828,6 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 		}
 	}
 	game.watchDays(client)
+	game.watchFields(client, commander.RegisteredAt) // motor: the fields' ticks pushed (fieldwatch.go)
 	return game.connect(ctx, client)
 }

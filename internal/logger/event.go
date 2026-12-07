@@ -59,6 +59,7 @@ func Log(scope, message string, level int, fields ...Field) {
 	remember(scope, message, level, fields)
 	line := formatLine(scope, message, level, fields...)
 	fmt.Fprintln(os.Stdout, line)
+	lineExt(scope, message, level, fields) // motor: an extension point (motor_ext.go)
 }
 
 func shouldLog(level int) bool {

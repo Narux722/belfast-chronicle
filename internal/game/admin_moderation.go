@@ -95,11 +95,11 @@ type GuildEdit struct {
 }
 
 // EditGuild changes a guild with the checks the client's pages make (a name
-// of 1 to 20 characters without spaces nobody else has, texts up to
+// motor: nameValidityCheck(name, 0, 20) that nobody else has, texts up to
 // guildTextLength), without their costs.
 func (game *Game) EditGuild(ctx context.Context, guildID uint32, edit GuildEdit) error {
 	if edit.Name != nil && !validNameUpTo(*edit.Name, guildNameLength) {
-		return AdminError{Msg: "a name is 1 to 20 characters, without spaces"}
+		return AdminError{Msg: "a name takes 1 to 20 (letters, digits, spaces, _ - ( ); CJK counts 2)"} // motor: the client's rule
 	}
 	for _, text := range []*string{edit.Announce, edit.Manifesto} {
 		if text != nil && (!utf8.ValidString(*text) || utf8.RuneCountInString(*text) > guildTextLength) {

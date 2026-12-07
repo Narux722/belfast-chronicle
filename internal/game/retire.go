@@ -96,8 +96,8 @@ func (tx *Tx) retireShips(ids []uint32) error {
 			drops = mergeDrop(drops, item.GetType(), item.GetId(), item.GetNumber())
 		}
 	}
-	// belfast keeps no Specialized Core limit counter (SC_15001 limit_list
-	// says 0), so all of urpt_chapter_max is left
+	// motor: one delivery is at most urpt_chapter_max; grantDrops caps it by
+	// the month's count, as CalcDestoryRes does on the client (corelimit.go)
 	drops = slices.DeleteFunc(drops, func(drop *protobuf.DROPINFO) bool {
 		if drop.GetType() != dropTypeVItem || drop.GetId() != vitemSpecializedCore {
 			return false

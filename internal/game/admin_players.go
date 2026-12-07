@@ -23,7 +23,7 @@ func (game *Game) EditCommanderRows(ctx context.Context, id uint32, fn func(*db.
 // commander has.
 func (game *Game) RenameCommander(ctx context.Context, id uint32, name string) (bool, error) {
 	if !validName(name) {
-		return false, adminRefused("a name is 1 to %d characters without spaces", maxNameLength)
+		return false, adminRefused("a name is %d to %d wide (CJK counts 2): letters, digits, spaces, _ - ( )", minNameLength, maxNameLength) // motor: the client's rule
 	}
 	return game.AdminWrite(ctx, id, func(tx *Tx) error {
 		taken, err := tx.CommanderNameTaken(ctx, db.CommanderNameTakenParams{Name: name, ID: id})

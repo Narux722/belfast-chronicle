@@ -3,11 +3,10 @@ package game
 import (
 	"context"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // player_resource ids
@@ -146,8 +145,8 @@ func resourceList(rows []db.ListResourcesRow) []*protobuf.RESOURCE {
 	return list
 }
 
-// bag is SC_15001, BagProxy's items. limit_list is as captured: the
-// Specialized Core with nothing counted against its limit.
+// bag is SC_15001, BagProxy's items. limit_list is the Specialized Core's
+// count of the month (motor: corelimit.go, upstream sent 0, as captured).
 func bag(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobuf.SC_15001, error) {
 	rows, err := queries.ListItems(ctx, commanderID)
 	if err != nil {

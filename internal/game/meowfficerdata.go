@@ -36,6 +36,10 @@ type meowfficerTemplate struct {
 	GroupType          uint32 `json:"group_type"`
 	AbilityRefreshType uint32 `json:"ability_refresh_type"`
 	Nationality        uint32 `json:"nationality"`
+	// motor: its abilities at level 1, Commander:updateAbilitys (chapterrecon.go)
+	CommandValue uint32 `json:"command_value"`
+	TacticValue  uint32 `json:"tactic_value"`
+	SupportValue uint32 `json:"support_value"`
 }
 
 // meowfficerBoxPool is a commander_data_create_material row: training a box

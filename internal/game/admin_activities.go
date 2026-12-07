@@ -140,7 +140,8 @@ type islandRankRow struct {
 	UpperLimit uint32 `json:"upper_limit"`
 }
 
-// adminActivityData are the tables only the back-office reads.
+// adminActivityData are the tables only the back-office reads (the
+// passes' are passData, passes.go).
 type adminActivityData struct {
 	passes      map[uint32]battlepassConfig
 	passAwards  map[uint32]battlepassAward
@@ -309,8 +310,9 @@ func cruiseWeeks(config activityConfig, now time.Time) uint32 {
 	return uint32((elapsed + week - 1) / week)
 }
 
-// adminCruiseGroups are the pass's battlepass_task_group tabs by
-// group_mask (WorldCruiseTaskPage): locked until their week when is_ontime.
+// adminCruiseGroups are the pass's task group tabs by group_mask
+// (WorldCruiseTaskPage, PSSHei5TaskPage): locked until their week (the
+// cruise) or day (Black Friday) when is_ontime (passGroups).
 func adminCruiseGroups(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, now time.Time) ([]AdminTaskGroup, error) {
 	stored, err := storedActivityTasks(ctx, q, commanderID, config.ID)
 	if err != nil {
@@ -476,9 +478,9 @@ func adminActivityOf(ctx context.Context, q *db.Queries, commanderID, id, kind u
 }
 
 // AdminSetCruise sets the pass's pt (nil keeps it) and whether the bonus
-// track is bought (nil keeps it). The pt are the server's counter, which
-// the tasks counting them follow, and the page's data1; base levels
-// claimed above the new pt are unclaimed.
+// track is bought (nil keeps it). The pt are the pass's data1 (and, for the
+// cruise, the TaskSubCruisePt counter the tasks counting them follow);
+// levels of both tracks claimed above the new pt are unclaimed.
 func (game *Game) AdminSetCruise(ctx context.Context, commanderID, id uint32, pt *uint32, paid *bool) (bool, error) {
 	tables, err := adminActivityTables()
 	if err != nil {
@@ -510,7 +512,9 @@ func (game *Game) AdminSetCruise(ctx context.Context, commanderID, id uint32, pt
 
 // AdminSetCruiseAward marks a base level of the pass claimed or not
 // (data1_list, CrusingActivity:AddAwardRecord): level 0 is every level the
-// pt reach. A level is claimed once its pt are reached.
+// pt reach. A level is claimed once its pt are reached. The bonus track's
+// claims follow when it is bought (data2_list, AddPayAwardRecord). No
+// reward is given.
 func (game *Game) AdminSetCruiseAward(ctx context.Context, commanderID, id, level uint32, claimed bool) (bool, error) {
 	tables, err := adminActivityTables()
 	if err != nil {

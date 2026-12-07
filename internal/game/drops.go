@@ -3,11 +3,10 @@ package game
 import (
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // DROP_TYPE_* (const.lua): what a reward's id refers to.
@@ -27,7 +26,7 @@ const (
 // grantDrops stores rewards: resources, bag items, equipment, ships (with
 // their default equipment, skills and archive entry, pushed in SC_12042), and
 // backyard furniture, virtual items (the Specialized Core is stored as its
-// link item, the cruise pass points as their task counter, the Handover
+// link item, the passes' points as their running pass's data1, the Handover
 // Permits by expiry, the META Showdown coordinates with their daily caps,
 // the rest as virtual item counters), META Sync Points (by group) and ship
 // skins (for good or for a time, as the client adds them: Drop's
@@ -61,6 +60,10 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 		case kind == dropTypeShip:
+			count, err := lentShipDropExt(tx, id, count) // motor: an extension point (motor_ext.go), the lent ship becomes the commander's own
+			if err != nil {
+				return err
+			}
 			for range count {
 				ship, err := tx.AddShip(id)
 				if err != nil {

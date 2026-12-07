@@ -11,12 +11,11 @@ import (
 	"strconv"
 	"strings"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // item_data_statistics usage (ItemUsage, model/const/itemusage.lua) of the
@@ -71,6 +70,10 @@ type itemUse struct {
 	invitations []uint32
 	// usage_food: the food one item adds to the backyard (AddFoodCommand)
 	food uint32
+	// motor: a meal's buff and its seconds, usage_food's usage_arg[2..3]
+	// (playerbuffs.go)
+	mealBuff uint32
+	mealTime int64
 	// usage_favorability: the affection one gift gives (giveShipGift)
 	affection uint32
 	// the skin items' usage_arg (skinitems.go)
@@ -356,6 +359,9 @@ func readItemUses(items map[uint32]itemConfig, gear []packGear) {
 			if food := gamedata.IDs(row.UsageArg); len(food) > 0 {
 				use.food = food[0]
 			}
+			if meal := gamedata.IDs(row.UsageArg); len(meal) >= 3 { // motor: the meal's buff (playerbuffs.go)
+				use.mealBuff, use.mealTime = meal[1], int64(meal[2])
+			}
 		case usageShipGift:
 			use.affection = readShipGift(row.UsageArg)
 		case usageBlueprint:
@@ -528,7 +534,9 @@ func (tx *Tx) useItem(id, count uint32, arg []uint32) ([]*protobuf.DROPINFO, err
 // item entry that isn't an item is a placeholder for what the server draws:
 // a "Mystery" one of dropPacks, or a container virtual item whose own
 // display_icon lists what it turns into (dropPools: 150001 T2 Development
-// Materials Container...), drawn once per unit. What can't be resolved is
+// Materials Container...), drawn once per unit, each element alike (sin
+// fuente, the client lists them without rates, and so does the wiki;
+// kept as it was). What can't be resolved is
 // left as is, for storableDrop to refuse.
 func resolveContent(drops []*protobuf.DROPINFO, kind, id, number uint32) []*protobuf.DROPINFO {
 	if _, item := itemUses[id]; kind != dropTypeItem || item {

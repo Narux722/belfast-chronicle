@@ -6,13 +6,12 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // CS_16201 types: the shop a purchase is from (ShamShoppingCommand.SHAM_SHOP,
@@ -89,6 +88,9 @@ func loadMonthShops() error {
 // monthKey is the month purchases of the monthly shops count in: year * 100
 // + month, server time.
 func monthKey(now time.Time) uint32 {
+	if key, ok := monthShopKeyExt(now); ok { // motor: an extension point (motor_ext.go)
+		return key
+	}
 	now = now.In(gamedata.Zone())
 	return uint32(now.Year()*100 + int(now.Month()))
 }

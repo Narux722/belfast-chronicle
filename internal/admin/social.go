@@ -111,6 +111,10 @@ func (server *Server) handleCombat(r *http.Request) (any, error) {
 	view.Exercise.Main = server.socialShips(view.Exercise.ExerciseView.Main)
 	view.Exercise.Rivals = []exerciseRival{}
 	for _, rival := range view.Exercise.ExerciseView.Rivals {
+		if row, ok := rivalRowExt(server, rival); ok { // motor: an extension point (motor_ext.go)
+			view.Exercise.Rivals = append(view.Exercise.Rivals, row)
+			continue
+		}
 		row, err := server.friendRow(r, rival.ID, rival.Name, rival.Level)
 		if err != nil {
 			return nil, err

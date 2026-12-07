@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"time"
-
-	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -63,7 +63,29 @@ func loadBuildTimes() error {
 	if err := json.Unmarshal(raw, &buildTimes); err != nil {
 		return fmt.Errorf("build times: %w", err)
 	}
-	return nil
+	// motor: build_times.wiki.json adds the limited banners' ships the
+	// official file lacks, from the wikis with each one's source; it
+	// never replaces one
+	wiki, err := gamedata.ServerFile("build_times.wiki.json")
+	if err != nil {
+		return err
+	}
+	if wiki != nil {
+		var file struct {
+			Times map[string]struct {
+				Seconds uint32 `json:"seconds"`
+			} `json:"times"`
+		}
+		if err := json.Unmarshal(wiki, &file); err != nil {
+			return fmt.Errorf("build times (wiki): %w", err)
+		}
+		for key, entry := range file.Times {
+			if id, err := strconv.ParseUint(key, 10, 32); err == nil && entry.Seconds > 0 && buildTimes[uint32(id)] == 0 {
+				buildTimes[uint32(id)] = entry.Seconds
+			}
+		}
+	}
+	return buildTimesExt(buildTimes) // motor: an extension point (motor_ext.go)
 }
 
 // regularBuildExchangeID is REGULAR_BUILD_POOL_EXCHANGE_ID (const.lua): the
@@ -139,20 +161,36 @@ func buildInfo(build db.Build) *protobuf.BUILDINFO {
 
 // pickBuildShip decides what a build yields: a rarity drawn with the pool's
 // rate_tip, then one of the pool's ships of that rarity (ship_data_group
-// descriptions linking to the pool), built in its buildTimes time.
+// descriptions linking to the pool), built in its buildTimes time. An event
+// pool's featured ships (buildevents.go) take their own rate out of their
+// rarity's, the other ships share the rest evenly.
 func pickBuildShip(pool buildPool) (template uint32, duration uint32, ok bool) {
 	if len(pool.rates) == 0 {
 		return 0, 0, false
 	}
 	roll := rand.Float64() * pool.total
-	rarity := pool.rates[len(pool.rates)-1].rarity // if rounding leaves the roll positive
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
+	picked := pool.rates[len(pool.rates)-1] // if rounding leaves the roll positive
 	for _, r := range pool.rates {
 		if roll -= r.rate; roll < 0 {
-			rarity = r.rarity
+			// motor: event build pools, their featured ships and tickets (buildevents.go)
+			picked = r
 			break
 		}
 	}
-	ships := pool.candidates[rarity]
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
+	ships, featured := pool.candidates[picked.rarity], pool.featured[picked.rarity]
+	roll = rand.Float64() * picked.rate
+	for _, ship := range featured {
+		if roll -= ship.rate; roll < 0 {
+			return ship.template, buildTimes[ship.template], true
+		}
+	}
+	if len(ships) == 0 {
+		// newBuildPool makes featured add up to the rarity's rate then
+		template = featured[len(featured)-1].template
+		return template, buildTimes[template], true
+	}
 	template = ships[rand.IntN(len(ships))]
 	return template, buildTimes[template], true
 }
@@ -174,12 +212,13 @@ func buildStart(placed []db.Build, now int64) int64 {
 }
 
 // handleBuildShip starts constructions (BuildShipCommand, CS_12002): count
-// builds in pool id (ship_data_create_material), paid with use_gold gold and
-// number_1 use_item each; costtype 1 pays with an event build ticket, there
-// is none. Each build adds exchange_count build points (1 per Wisdom Cube in
-// the permanent pools, none in those with a limited UR), up to the UR
-// exchange's request as the client clamps them. The client takes the costs
-// off its own state on result 0.
+// builds in pool id (ship_data_create_material: a permanent pool, or an
+// event pool while its activity runs, buildPoolAt), paid with use_gold gold
+// and number_1 use_item each, or with costtype 1 one event build ticket
+// each (spendBuildTickets). Each build adds exchange_count build points (1
+// per Wisdom Cube in the permanent pools, none in those with a limited UR),
+// up to the UR exchange's request as the client clamps them. The client
+// takes the costs off its own state on result 0.
 func (game *Game) handleBuildShip(client *connection.Client, req *protobuf.CS_12002) error {
 	ctx := context.Background()
 	now := time.Now().Unix()
@@ -328,7 +367,7 @@ func (game *Game) handleBuildQuickFinish(client *connection.Client, req *protobu
 			finished = append(finished, positions[i])
 		}
 		if len(finished) == 0 {
-			return errRefused
+			return quickFinishLateExt(len(picked)) // motor: an extension point (motor_ext.go)
 		}
 		return rescheduleBuilds(ctx, tx.Queries, builds, now)
 	})

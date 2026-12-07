@@ -243,7 +243,8 @@ func (game *Game) handleMetaTacticsLevelUp(client *connection.Client, req *proto
 		if err != nil {
 			return err
 		}
-		left = metaSwitchesPerDay - min(t.state.Switches, metaSwitchesPerDay)
+		switchesMax := metaSwitchesPerDayExt() // motor: an extension point (motor_ext.go)
+		left = switchesMax - min(t.state.Switches, switchesMax)
 		skill := req.GetSkillId()
 		level := t.skillLevel(skill)
 		if !t.isResearchSkill(skill) || level == 0 || level >= metaSkillMaxLevel(skill) {
@@ -300,7 +301,7 @@ func (game *Game) handleMetaQuickTactics(client *connection.Client, req *protobu
 			if err := tx.SpendItem(book.GetId(), book.GetNum()); err != nil {
 				return err
 			}
-			award += exp * book.GetNum()
+			award += metaBookExpExt(exp) * book.GetNum() // motor: an extension point (motor_ext.go)
 		}
 		if award == 0 {
 			return errRefused

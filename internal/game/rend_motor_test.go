@@ -1,0 +1,155 @@
+package game
+
+// Benchmarks of the engine: the baseline that later changes are measured
+// against. Run alone, without the tests:
+//
+//	go test ./internal/game/ -run '^$' -bench Rend -benchmem -count 6
+//
+// Each one uses a temporary database; BenchmarkRend_Entrada reads a copy of a
+// real one only if PERF_DB names it (and is skipped otherwise).
+
+import (
+	"context"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
+)
+
+// BenchmarkRend_Tablas_CargaCompleta: every table the engine loads at start.
+func BenchmarkRend_Tablas_CargaCompleta(b *testing.B) {
+	for b.Loop() {
+		if err := loadGameData(); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_Premios_GrantDrops: one reward of the usual kinds (gold, an
+// item, gems) in its own transaction, as a request grants it.
+func BenchmarkRend_Premios_GrantDrops(b *testing.B) {
+	game := nuevoJuego(b)
+	commander := nuevoComandante(b, game.DB, time.Now())
+	drops := []*protobuf.DROPINFO{
+		{Type: proto.Uint32(1), Id: proto.Uint32(1), Number: proto.Uint32(100)},
+		{Type: proto.Uint32(2), Id: proto.Uint32(rendItem(b)), Number: proto.Uint32(1)},
+		{Type: proto.Uint32(1), Id: proto.Uint32(14), Number: proto.Uint32(1)},
+	}
+	for b.Loop() {
+		enTx(b, game, commander.ID, func(tx *Tx) error { return tx.grantDrops(drops) })
+	}
+}
+
+// rendItem is the lowest id of a plain inventory item (type 1 of
+// item_data_statistics), so the benchmark doesn't depend on a fixed id.
+func rendItem(b *testing.B) uint32 {
+	b.Helper()
+	items, err := gamedata.Table[struct {
+		Type uint32 `json:"type"`
+	}]("item_data_statistics")
+	if err != nil {
+		b.Fatal(err)
+	}
+	var ids []uint32
+	for id, item := range items {
+		if item.Type == 1 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		b.Fatal("no plain items")
+	}
+	return slices.Min(ids)
+}
+
+// BenchmarkRend_SQL_GetTask: one task read, the query every task change does.
+func BenchmarkRend_SQL_GetTask(b *testing.B) {
+	game := nuevoJuego(b)
+	commander := nuevoComandante(b, game.DB, time.Now())
+	ctx := context.Background()
+	tasks, err := game.DB.ListTasks(ctx, commander.ID)
+	if err != nil || len(tasks) == 0 {
+		b.Fatalf("a new commander has no tasks (%v)", err)
+	}
+	params := db.GetTaskParams{CommanderID: commander.ID, TaskID: tasks[0].TaskID}
+	for b.Loop() {
+		if _, err := game.DB.GetTask(ctx, params); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_SQL_RaiseShipGroup: the archive row a ship change raises.
+func BenchmarkRend_SQL_RaiseShipGroup(b *testing.B) {
+	game := nuevoJuego(b)
+	commander := nuevoComandante(b, game.DB, time.Now())
+	ctx := context.Background()
+	ships, err := game.DB.ListShipsByCommander(ctx, commander.ID)
+	if err != nil || len(ships) == 0 {
+		b.Fatalf("a new commander has no ships (%v)", err)
+	}
+	best, ok := shipGroupBest(ships[0])
+	if !ok {
+		b.Fatal("the starter ship has no group")
+	}
+	for b.Loop() {
+		if _, err := game.DB.RaiseShipGroup(ctx, best); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_Entrada: a commander's login (CS_11001) on a copy of a real
+// database: PERF_DB is its path (the -wal and -shm next to it are copied too)
+// and PERF_COMMANDER the commander (1 by default).
+func BenchmarkRend_Entrada(b *testing.B) {
+	origen := os.Getenv("PERF_DB")
+	if origen == "" {
+		b.Skip("PERF_DB is not set")
+	}
+	copia := filepath.Join(b.TempDir(), "belfast.db")
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		if err := copyFile(origen+suffix, copia+suffix); err != nil && !(suffix != "" && os.IsNotExist(err)) {
+			b.Fatal(err)
+		}
+	}
+	game := &Game{DB: abrirBase(b, copia)}
+	commanderID := uint32(1)
+	if v := os.Getenv("PERF_COMMANDER"); v != "" {
+		n, err := strconv.ParseUint(v, 10, 32)
+		if err != nil {
+			b.Fatal(err)
+		}
+		commanderID = uint32(n)
+	}
+	for b.Loop() {
+		if err := game.handleLoadPlayerData(clienteFalso(commanderID), &protobuf.CS_11001{Timestamp: proto.Uint32(0)}); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func copyFile(from, to string) error {
+	in, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.Create(to)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}

@@ -1,0 +1,126 @@
+package game
+
+import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"sort"
+	"testing"
+)
+
+// extDefault da la función que deja un punto de extensión en el valor con el
+// que nació (el comportamiento oficial) y devuelve cómo volver al que estaba.
+func extDefault[T any](punto *T, valor T) func() func() {
+	return func() func() {
+		registrado := *punto
+		*punto = valor
+		return func() { *punto = registrado }
+	}
+}
+
+// extDefaults tiene cada punto de extensión del paquete con su valor por
+// defecto: el inicializador corre antes que cualquier init, así que cada valor
+// es el que declara motor_ext.go.
+var extDefaults = map[string]func() func(){
+	"timerExt":                    extDefault(&timerExt, timerExt),
+	"quickFinishLateExt":          extDefault(&quickFinishLateExt, quickFinishLateExt),
+	"startCommissionReplyExt":     extDefault(&startCommissionReplyExt, startCommissionReplyExt),
+	"fleetTechReplyExt":           extDefault(&fleetTechReplyExt, fleetTechReplyExt),
+	"fleetTechRefusalExt":         extDefault(&fleetTechRefusalExt, fleetTechRefusalExt),
+	"loginTimersExt":              extDefault(&loginTimersExt, loginTimersExt),
+	"metaSwitchesPerDayExt":       extDefault(&metaSwitchesPerDayExt, metaSwitchesPerDayExt),
+	"metaBookExpExt":              extDefault(&metaBookExpExt, metaBookExpExt),
+	"searchPlayerExt":             extDefault(&searchPlayerExt, searchPlayerExt),
+	"monthShopKeyExt":             extDefault(&monthShopKeyExt, monthShopKeyExt),
+	"researchUnlimitedRefreshExt": extDefault(&researchUnlimitedRefreshExt, researchUnlimitedRefreshExt),
+	"researchConditionsDoneExt":   extDefault(&researchConditionsDoneExt, researchConditionsDoneExt),
+	"researchFocusOffersExt":      extDefault(&researchFocusOffersExt, researchFocusOffersExt),
+	"researchConsumeExt":          extDefault(&researchConsumeExt, researchConsumeExt),
+	"researchCatchupCapExt":       extDefault(&researchCatchupCapExt, researchCatchupCapExt),
+	"researchCatchupUnitsExt":     extDefault(&researchCatchupUnitsExt, researchCatchupUnitsExt),
+	"researchShuffleExt":          extDefault(&researchShuffleExt, researchShuffleExt),
+	"researchDropsExt":            extDefault(&researchDropsExt, researchDropsExt),
+	"researchRefreshReplyExt":     extDefault(&researchRefreshReplyExt, researchRefreshReplyExt),
+	"blueprintNoCooldownExt":      extDefault(&blueprintNoCooldownExt, blueprintNoCooldownExt),
+	"blueprintStartExt":           extDefault(&blueprintStartExt, blueprintStartExt),
+	"blueprintStartedExt":         extDefault(&blueprintStartedExt, blueprintStartedExt),
+	"blueprintStartReplyExt":      extDefault(&blueprintStartReplyExt, blueprintStartReplyExt),
+	"researchTaskProgressExt":     extDefault(&researchTaskProgressExt, researchTaskProgressExt),
+	"blueprintTaskTriggeredExt":   extDefault(&blueprintTaskTriggeredExt, blueprintTaskTriggeredExt),
+	"blueprintTasksAtLoginExt":    extDefault(&blueprintTasksAtLoginExt, blueprintTasksAtLoginExt),
+	"archiveStarExt":              extDefault(&archiveStarExt, archiveStarExt),
+	"dailyRaidsAllDailyExt":       extDefault(&dailyRaidsAllDailyExt, dailyRaidsAllDailyExt),
+	"dailyRaidsAllDaysExt":        extDefault(&dailyRaidsAllDaysExt, dailyRaidsAllDaysExt),
+	"dailyRaidCountsExt":          extDefault(&dailyRaidCountsExt, dailyRaidCountsExt),
+	"dailyRaidLimitExt":           extDefault(&dailyRaidLimitExt, dailyRaidLimitExt),
+	"dailyRaidReplyExt":           extDefault(&dailyRaidReplyExt, dailyRaidReplyExt),
+	"dailyQuickSystemExt":         extDefault(&dailyQuickSystemExt, dailyQuickSystemExt),
+	"dailyQuickRewardsExt":        extDefault(&dailyQuickRewardsExt, dailyQuickRewardsExt),
+	"streetPurchaseLimitExt":      extDefault(&streetPurchaseLimitExt, streetPurchaseLimitExt),
+	"rivalExtraExt":               extDefault(&rivalExtraExt, rivalExtraExt),
+	"standingNotCommanderExt":     extDefault(&standingNotCommanderExt, standingNotCommanderExt),
+	"exerciseStandingsExt":        extDefault(&exerciseStandingsExt, exerciseStandingsExt),
+	"exerciseTargetExt":           extDefault(&exerciseTargetExt, exerciseTargetExt),
+	"exerciseRivalPoolExt":        extDefault(&exerciseRivalPoolExt, exerciseRivalPoolExt),
+	"exerciseArenaRankExt":        extDefault(&exerciseArenaRankExt, exerciseArenaRankExt),
+	"dormLevelExt":                extDefault(&dormLevelExt, dormLevelExt),
+	"dormRulesExt":                extDefault(&dormRulesExt, dormRulesExt),
+	"dormRestTrainsExt":           extDefault(&dormRestTrainsExt, dormRestTrainsExt),
+	"dormComfortExpExt":           extDefault(&dormComfortExpExt, dormComfortExpExt),
+	"dormExtensionExt":            extDefault(&dormExtensionExt, dormExtensionExt),
+	"skillBookExpExt":             extDefault(&skillBookExpExt, skillBookExpExt),
+	"affinityGainExt":             extDefault(&affinityGainExt, affinityGainExt),
+	"buildTimesExt":               extDefault(&buildTimesExt, buildTimesExt),
+	"enhanceGainExt":              extDefault(&enhanceGainExt, enhanceGainExt),
+	"enhanceReplyExt":             extDefault(&enhanceReplyExt, enhanceReplyExt),
+	"lentShipDropExt":             extDefault(&lentShipDropExt, lentShipDropExt),
+	"handbookPageRewardsExt":      extDefault(&handbookPageRewardsExt, handbookPageRewardsExt),
+	"chargeExt":                   extDefault(&chargeExt, chargeExt),
+	"loadExtrasExt":               extDefault(&loadExtrasExt, loadExtrasExt),
+	"serverStartExt":              extDefault(&serverStartExt, serverStartExt),
+	"loginExt":                    extDefault(&loginExt, loginExt),
+	"chatCommandExt":              extDefault(&chatCommandExt, chatCommandExt),
+	"loginResourcesExt":           extDefault(&loginResourcesExt, loginResourcesExt),
+	"storiesSeenExt":              extDefault(&storiesSeenExt, storiesSeenExt),
+	"lessonBooksReadExt":          extDefault(&lessonBooksReadExt, lessonBooksReadExt),
+}
+
+// TestMotor_Ext_TodosConSuDefecto: cada punto de extensión que declara
+// motor_ext.go está en extDefaults, y no hay ninguno de más.
+func TestMotor_Ext_TodosConSuDefecto(t *testing.T) {
+	archivo, err := parser.ParseFile(token.NewFileSet(), "motor_ext.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	declarados := map[string]bool{}
+	for _, decl := range archivo.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.VAR {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			for _, nombre := range spec.(*ast.ValueSpec).Names {
+				declarados[nombre.Name] = true
+			}
+		}
+	}
+	if len(declarados) == 0 {
+		t.Fatal("motor_ext.go no declara ningún punto de extensión")
+	}
+	var faltan, sobran []string
+	for nombre := range declarados {
+		if _, ok := extDefaults[nombre]; !ok {
+			faltan = append(faltan, nombre)
+		}
+	}
+	for nombre := range extDefaults {
+		if !declarados[nombre] {
+			sobran = append(sobran, nombre)
+		}
+	}
+	sort.Strings(faltan)
+	sort.Strings(sobran)
+	if len(faltan) > 0 || len(sobran) > 0 {
+		t.Fatalf("extDefaults: faltan %v, sobran %v", faltan, sobran)
+	}
+}

@@ -66,7 +66,7 @@ func (tx *Tx) giveShipGift(id, count, affection uint32, arg []uint32) error {
 	if slices.Contains(giftDislikes[ship.TemplateID], id) {
 		return nil
 	}
-	ship.Intimacy = min(ship.Intimacy+affection*count, limit)
+	ship.Intimacy = min(ship.Intimacy+affinityGainExt(affection)*count, limit) // motor: an extension point (motor_ext.go)
 	if err := tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
 		Level: ship.Level, Exp: ship.Exp, Intimacy: ship.Intimacy, Energy: ship.Energy, ID: ship.ID, CommanderID: tx.commanderID,
 	}); err != nil {

@@ -79,12 +79,12 @@ var (
 )
 
 // playLoadTime is how long the players get to load the game scene
-// (SC_23094.time): a GUESS, the auction's auction_match_loading_timeout is
+// (SC_23094.time): sin fuente, the auction's auction_match_loading_timeout is
 // 15 s and the cheat bar has no setting of its own; whoever hasn't loaded
 // by then starts delegated.
 const playLoadTime = 30 * time.Second
 
-// playRankSize is how many commanders CS_23025 ranks: a GUESS.
+// playRankSize is how many commanders CS_23025 ranks: sin fuente.
 const playRankSize = 100
 
 // playBotBase is where the bots' ids start, far above any commander id.
@@ -135,10 +135,10 @@ var playRoomRules struct {
 	defaultShip uint32        // bar_default_character, the view without a CS_23029
 	roomMax     int           // game_room_remax, rooms at once
 	refuseTime  time.Duration // match_refuseCD: to accept a table (the slider of PlayRoomInfoScene), and between two invitations to the same commander
-	penalty     time.Duration // match_time_limit: GUESS, the matchmaking cooldown after refusing a table or quitting a ranked game
-	matchGap    uint32        // match_expand: GUESS, the score gap a table starts with
-	gapGrowth   [][2]uint32   // match_time_expand [seconds waited, gap added]: GUESS
-	botWait     [][3]uint32   // barbot_match_waittime [integral rank id, min s, max s]: GUESS, the wait before bots fill a table
+	penalty     time.Duration // motor: match_time_limit: sin fuente, the matchmaking cooldown after refusing a table or quitting a ranked game
+	matchGap    uint32        // motor: match_expand: sin fuente, the score gap a table starts with
+	gapGrowth   [][2]uint32   // motor: match_time_expand [seconds waited, gap added]: sin fuente
+	botWait     [][3]uint32   // motor: barbot_match_waittime [integral rank id, min s, max s]: sin fuente, the wait before bots fill a table
 }
 
 func loadPlayRoomData() error {
@@ -531,7 +531,7 @@ func playRoomViews(stored []db.CommanderPlayRoomView, ship uint32) []*protobuf.P
 }
 
 // newPlayBot is a bot seated in room: a random island character's look and
-// name, at level (the commander it plays with: a GUESS).
+// name, at level (the commander it plays with: sin fuente).
 func (pr *playRooms) newPlayBot(level uint32) *protobuf.PTGC_PLAYER {
 	pr.nextBot++
 	id := playBotBase + pr.nextBot%0x0FFFFFFF
@@ -864,7 +864,7 @@ func (pr *playRooms) handOver(box *playOutbox, room *playRoom, id uint32) {
 
 // quitRanked charges a commander leaving a ranked game: the last rank's
 // points (bar_tips_game6: eliminated, no points) and a matchmaking
-// cooldown, both GUESSes; the new score comes as SC_23117.
+// cooldown, both sin fuentees; the new score comes as SC_23117.
 func (game *Game) quitRanked(box *playOutbox, room *playRoom, id uint32, now time.Time) {
 	if room.kind != playRoomMatch {
 		return
@@ -1470,7 +1470,7 @@ func botWait(score uint32) time.Duration {
 		}
 	}
 	seconds := row[1] + uint32(rand.IntN(int(row[2]-row[1])+1))
-	return time.Duration(seconds) * time.Second
+	return waitDuration(timerPlayRoomBots, time.Duration(seconds)*time.Second) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 }
 
 // handlePlayRoomMatchReady answers PlayRoomMatchReadyCommand (CS_23019): a

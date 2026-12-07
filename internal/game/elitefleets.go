@@ -159,7 +159,7 @@ func checkEliteFleet(ctx context.Context, queries *db.Queries, commanderID uint3
 			}
 			// a ship_data_template id is its group and star: the type is
 			// ship_data_statistics' of the group's first star
-			shipType := shipTemplates[ship.TemplateID/10*10+1].Type
+			shipType := shipTemplateOf(ship.TemplateID).Type // motor: shipstats.go (retrofits)
 			team := shipTeams[shipType]
 			types[team] = append(types[team], shipType)
 		}

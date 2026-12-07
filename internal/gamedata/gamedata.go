@@ -57,7 +57,9 @@ func ServerFile(name string) ([]byte, error) {
 }
 
 // file reads a table's file, an error when it is missing (errAbsent when the
-// region has no such file at all) or has no rows.
+// region has no such file at all) or has no rows. The local overrides
+// (overrides.go: server/table_overrides.json and the event rotation) are
+// applied to what it returns.
 func file(name string) ([]byte, error) {
 	// motor: the overlay applied when a table is read (overrides.go)
 	raw, err := rawFile(name)

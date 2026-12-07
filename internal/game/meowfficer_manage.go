@@ -226,8 +226,8 @@ func (game *Game) handleLockMeowfficer(client *connection.Client, req *protobuf.
 // handleRenameMeowfficer renames a cat (RenameCommanderCommand, CS_25020):
 // once every commander_rename_coldtime (Commander:canModifyName, counted from
 // rename_time, the last rename), a name that isn't its current one (its
-// template's when it has none) and passes nameValidityCheck(name, 0, 20):
-// not empty, no spaces, at most 20 characters. The client's word filter
+// template's when it has none) and passes nameValidityCheck(name, 0, 20)
+// (namecheck.go; motor: spaces allowed on EN). The client's word filter
 // (playerinfo_mask_word) isn't mirrored. On result 0 the client sets the
 // name and the cooldown itself. Built from the Lua alone.
 func (game *Game) handleRenameMeowfficer(client *connection.Client, req *protobuf.CS_25020) error {

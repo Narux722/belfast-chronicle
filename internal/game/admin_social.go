@@ -36,6 +36,8 @@ type ExerciseRival struct {
 	Score    uint32 `json:"score"`
 	Standing uint32 `json:"standing"`
 	Rank     string `json:"rank"`
+
+	rivalExtra // motor: what a build adds to a rival (motor_ext.go)
 }
 
 // AdminShip is a ship as the back-office lists it.
@@ -120,7 +122,8 @@ func (game *Game) Exercise(ctx context.Context, id uint32) (ExerciseView, error)
 				score := uint32(row.Score)
 				view.Rivals = append(view.Rivals, ExerciseRival{
 					ID: row.ID, Name: row.Name, Level: row.Level, Score: score, Standing: uint32(i + 1),
-					Rank: militaryRank(score, uint32(i+1)).Name,
+					Rank:       militaryRank(score, uint32(i+1)).Name,
+					rivalExtra: rivalExtraExt(row.ID), // motor: an extension point (motor_ext.go)
 				})
 			}
 		}
@@ -509,7 +512,7 @@ func (game *Game) Dorm(ctx context.Context, id uint32) (DormView, error) {
 	}
 	view := DormView{
 		Name: dorm.Name, Level: dorm.Level, MaxLevel: dormMaxLevel, Floors: dorm.FloorNum, MaxFloors: dormMaxFloor,
-		Slots: dorm.ExpPos, MaxSlots: dormLevels[dorm.Level].TrainingShips, Food: commander.DormFood, FoodMax: dormFoodMax(dorm),
+		Slots: dorm.ExpPos, MaxSlots: dormLevel(dorm.Level).TrainingShips, Food: commander.DormFood, FoodMax: dormFoodMax(dorm), // motor: dormLevel
 		FoodExtensions: dorm.FoodMaxIncreaseCount, Comfort: dormComfort(dorm, owned), NextSettle: dorm.NextTimestamp,
 		Ships: []DormShipView{}, FloorList: []DormFloorView{}, Themes: []DormThemeView{},
 	}
@@ -571,7 +574,8 @@ func (game *Game) Dorm(ctx context.Context, id uint32) (DormView, error) {
 func DormLevels() []DormLevel {
 	levels := []DormLevel{}
 	for id := uint32(1); id <= dormMaxLevel; id++ {
-		if row, ok := dormLevels[id]; ok {
+		if _, ok := dormLevels[id]; ok {
+			row := dormLevel(id) // motor: dormLevel
 			levels = append(levels, DormLevel{ID: id, Capacity: row.Capacity, Slots: row.TrainingShips})
 		}
 	}

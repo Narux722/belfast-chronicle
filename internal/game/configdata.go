@@ -1,12 +1,14 @@
 package game
 
-import "github.com/ggmolly/belfast/internal/gamedata"
+import (
+	"github.com/ggmolly/belfast/internal/gamedata"
+)
 
 // loadGameData reads every config table the handlers use, once at startup:
 // as is (gamedata.Load) or into what the handlers index (ships, construction,
 // the campaign, tasks...).
 func loadGameData() error {
-	return gamedata.LoadAll(
+	return loadExtrasExt(gamedata.LoadAll( // motor: an extension point (motor_ext.go)
 		loadShipData,
 		gamedata.Load("equip_upgrade_data", &equipTransforms),
 		loadBuildExchange,
@@ -83,5 +85,5 @@ func loadGameData() error {
 		loadAuctionData,
 		loadPlayRoomData,
 		loadApartmentInsData,
-	)
+	))
 }

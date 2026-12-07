@@ -8,12 +8,11 @@ import (
 	"strconv"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The Tactical Class (view/navalacademy/newtactics/, NavalAcademyProxy
@@ -124,7 +123,7 @@ func lessonExp(book lessonBook, skillID uint32) uint32 {
 	if skills[skillID].Type == book.skillType {
 		rate += book.bonus
 	}
-	return book.exp * rate / 100
+	return skillBookExpExt(book.exp * rate / 100) // motor: an extension point (motor_ext.go)
 }
 
 // skillMaxLevel is the level a skill stops at: its max_level, and never past

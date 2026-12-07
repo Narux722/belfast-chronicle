@@ -2369,8 +2369,8 @@ type MeowfficerEdit struct {
 	SkillExp   *uint32
 }
 
-// EditMeowfficer edits one of the commander's cats: its name (no spaces, at
-// most 20 characters, RenameCommanderCommand's check; no cooldown), its
+// EditMeowfficer edits one of the commander's cats: its name
+// (RenameCommanderCommand's check, motor: namecheck.go, no cooldown), its
 // level up to the last commander_level and its EXP below the level's,
 // its skill's level (the chain's skill id, CommanderSkill:addExp moving
 // along next_id) and EXP below the level's, its lock.
@@ -2385,7 +2385,7 @@ func (game *Game) EditMeowfficer(ctx context.Context, commanderID, catID uint32,
 		if edit.Name != nil && *edit.Name != cat.Name {
 			name := *edit.Name
 			if name != "" && !validMeowfficerName(name) {
-				return adminRefused("a meowfficer name takes at most %d characters and no spaces", meowfficerNameMaxLength)
+				return adminRefused("a meowfficer name takes 1 to %d (letters, digits, spaces, _ - ( ); CJK counts 2)", meowfficerNameMaxLength) // motor: the client's rule
 			}
 			if err := tx.AdminDockSetMeowfficerName(ctx, db.AdminDockSetMeowfficerNameParams{Name: name, CommanderID: commanderID, ID: cat.ID}); err != nil {
 				return err
@@ -2445,18 +2445,10 @@ func (game *Game) EditMeowfficer(ctx context.Context, commanderID, catID uint32,
 }
 
 // validMeowfficerName is RenameCommanderCommand's nameValidityCheck(name,
-// 0, 20): not empty, no spaces, at most 20 characters.
+// 0, 20), not empty.
+// motor: the client's check (namecheck.go) [cliente: renamecommandercommand.lua]
 func validMeowfficerName(name string) bool {
-	return validLabel(name, 1, meowfficerNameMaxLength) && !containsSpace(name)
-}
-
-func containsSpace(name string) bool {
-	for _, r := range name {
-		if r == ' ' || r == '\t' || r == '\n' || r == '　' {
-			return true
-		}
-	}
-	return false
+	return validNameUpTo(name, meowfficerNameMaxLength) // motor: the client's check
 }
 
 // FinishMeowfficerBox finishes a box now, as a quick finisher would: the

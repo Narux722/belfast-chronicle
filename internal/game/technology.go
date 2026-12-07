@@ -8,12 +8,12 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Research Academy (view/technology/technologyscene.lua, TechnologyProxy):
@@ -38,6 +38,7 @@ import (
 // rewards).
 type researchConfig struct {
 	Version    uint32     `json:"blueprint_version"`
+	Rarity     uint32     `json:"rarity"` // motor: what researchShuffleExt may weigh (motor_ext.go)
 	Time       uint32     `json:"time"`
 	LvLimit    uint32     `json:"lv_limit"`
 	Condition  uint32     `json:"condition"`
@@ -225,7 +226,7 @@ func researchInfo(ctx context.Context, queries *db.Queries, commanderID uint32, 
 			Target:  proto.Uint32(state.CatchupTarget),
 		},
 	}
-	if state.RefreshedAt != 0 && sameServerDay(time.Unix(state.RefreshedAt, 0), now) {
+	if !researchUnlimitedRefreshExt() && state.RefreshedAt != 0 && sameServerDay(time.Unix(state.RefreshedAt, 0), now) { // motor: an extension point (motor_ext.go)
 		msg.RefreshFlag = proto.Uint32(1)
 	}
 	pursuings := map[uint32]*protobuf.TECHPURSUING{}
@@ -328,10 +329,10 @@ func (tx *Tx) rollResearch(level uint32) error {
 	}
 	var picks []uint32
 	if state.Focus != 0 {
-		shuffle(focused)
-		picks = append(picks, focused[:min(researchFocusOffers, len(focused))]...)
+		researchShuffleExt(focused) // motor: an extension point (motor_ext.go)
+		picks = append(picks, focused[:min(researchFocusOffersExt(), len(focused))]...)
 	}
-	shuffle(all)
+	researchShuffleExt(all) // motor: an extension point (motor_ext.go)
 	for _, id := range all {
 		if len(picks) >= researchOffers {
 			break
@@ -372,7 +373,7 @@ func (tx *Tx) researchOffer(techID, poolID uint32) (db.TechnologyOffer, []db.Tec
 // researchTaskDone is Technology:finishCondition outside of the queue: no
 // condition, or its task completed.
 func (tx *Tx) researchTaskDone(config researchConfig) (bool, error) {
-	if config.Condition == 0 {
+	if config.Condition == 0 || researchConditionsDoneExt() { // motor: an extension point (motor_ext.go)
 		return true, nil
 	}
 	task, err := tx.GetTask(tx.ctx, db.GetTaskParams{CommanderID: tx.commanderID, TaskID: config.Condition})
@@ -409,7 +410,7 @@ func (tx *Tx) dropResearchTask(config researchConfig) error {
 // zero (SC_20003), the one a previous run left dropped first: TechnologyScene
 // and the commission panel read it (TaskProxy:getTaskVO) while it runs.
 func (tx *Tx) startResearchTask(config researchConfig, now time.Time) error {
-	if config.Condition == 0 {
+	if config.Condition == 0 || researchConditionsDoneExt() { // motor: an extension point (motor_ext.go) (the game sees no condition)
 		return nil
 	}
 	if err := tx.dropResearchTask(config); err != nil {
@@ -429,6 +430,8 @@ func (tx *Tx) startResearchTask(config researchConfig, now time.Time) error {
 // what it is: these amounts are server-side and guessed from the project's
 // time (one blueprint per two hours, one design per four hours, ten
 // Cognitive Chips per hour, at least one), the rest one each.
+// sin fuente: the wiki lists what a project gives, not how many; kept
+// as they are.
 func researchUnits(config researchConfig, kind, id uint32) uint32 {
 	hours := config.Time / 3600
 	itemType := uint32(0)
@@ -450,10 +453,11 @@ func researchUnits(config researchConfig, kind, id uint32) uint32 {
 
 // researchDrops is what a claimed project gives (common_list): its
 // drop_client, each random placeholder drawn (resolveContent) per unit,
-// the "Coins" placeholder as coins (guessed 100 per hour of the project)
-// and the "Random Gear Design T2" one among the Elite designs, plus
-// Specialized Cores, one per 30 minutes of the project (wiki, Core Shop:
-// Specialized Core Collection Plan, "Research Academy: Per 30 mins 1").
+// the "Coins" placeholder as coins (guessed 100 per hour of the project:
+// sin fuente, kept as it was) and the "Random Gear
+// Design T2" one among the Elite designs, plus Specialized Cores, one per 30
+// minutes of the project (wiki EN: Core Shop § Specialized Core Collection
+// Plan, "Research Academy: Per 30 mins 1" (débil)).
 func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 	var drops []*protobuf.DROPINFO
 	for _, entry := range config.DropClient {
@@ -479,14 +483,16 @@ func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 			}
 		}
 	}
-	return mergeDrop(drops, dropTypeVItem, vitemSpecializedCore, max(1, config.Time/1800))
+	drops = mergeDrop(drops, dropTypeVItem, vitemSpecializedCore, max(1, config.Time/1800))
+	return researchDropsExt(config, drops) // motor: an extension point (motor_ext.go)
 }
 
 // researchCatchupDrop is the catch-up blueprints a claimed project adds
 // (catchup_list) for the ship the commander picked (wiki: extra blueprints
 // with every research done, 300 priority ones per series shared by its
 // priority ships, 150 per decisive ship: obtain_max / obtain_max_per_ur),
-// guessed as many as the project's own blueprints (one per two hours).
+// guessed as many as the project's own blueprints (one per two hours:
+// sin fuente, kept as it was).
 // TechnologyProxy:addCatupPrintsNum counts them on the client.
 func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, error) {
 	state, err := researchState(tx.ctx, tx.Queries, tx.commanderID)
@@ -498,9 +504,9 @@ func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, 
 	if !ok || item == 0 {
 		return nil, nil
 	}
-	group, top := uint32(0), catchup.ObtainMax
+	group, top := uint32(0), researchCatchupCapExt(catchup.ObtainMax) // motor: an extension point (motor_ext.go)
 	if slices.Contains(catchup.URChar, state.CatchupTarget) {
-		group, top = state.CatchupTarget, catchup.ObtainMaxPerUR
+		group, top = state.CatchupTarget, researchCatchupCapExt(catchup.ObtainMaxPerUR) // motor: an extension point (motor_ext.go)
 	}
 	rows, err := tx.ListTechnologyCatchups(tx.ctx, tx.commanderID)
 	if err != nil {
@@ -515,7 +521,7 @@ func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, 
 	if got >= top {
 		return nil, nil
 	}
-	count := min(max(1, config.Time/7200), top-got)
+	count := min(researchCatchupUnitsExt(max(1, config.Time/7200)), top-got) // motor: an extension point (motor_ext.go)
 	err = tx.AddTechnologyCatchup(tx.ctx, db.AddTechnologyCatchupParams{CommanderID: tx.commanderID, Version: state.CatchupVersion, ShipGroup: group, Number: count})
 	if err != nil {
 		return nil, err
@@ -580,7 +586,7 @@ func (game *Game) handleStartResearch(client *connection.Client, req *protobuf.C
 			}
 		}
 		config := researchProjects[offer.TechID]
-		if err := tx.payDrops(config.Consume); err != nil {
+		if err := tx.payDrops(researchConsumeExt(config.Consume)); err != nil { // motor: an extension point (motor_ext.go)
 			return err
 		}
 		queue, err := tx.ListTechnologyQueue(ctx, tx.commanderID)
@@ -592,7 +598,7 @@ func (game *Game) handleStartResearch(client *connection.Client, req *protobuf.C
 		for _, entry := range queue {
 			begin = max(begin, entry.FinishAt)
 		}
-		finish = begin + int64(config.Time)
+		finish = begin + waitTime64(timerResearch, int64(config.Time)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		err = tx.SetTechnologyOfferFinish(ctx, db.SetTechnologyOfferFinishParams{FinishAt: finish, CommanderID: tx.commanderID, Pos: offer.Pos})
 		if err != nil {
 			return err
@@ -635,6 +641,7 @@ func (game *Game) handleFinishResearch(client *connection.Client, req *protobuf.
 			return err
 		}
 		reply.CommonList, reply.CatchupList = drop.CommonList, drop.CatchupList
+		reply.CatchupactList = drop.CatchupactList // motor: the PR-Catchup activity's blueprints
 		reply.RefreshList, err = tx.rerollResearch()
 		return err
 	})
@@ -699,7 +706,7 @@ func (game *Game) handleRefreshResearch(client *connection.Client, req *protobuf
 			return err
 		}
 		now := time.Now()
-		if state.RefreshedAt != 0 && sameServerDay(time.Unix(state.RefreshedAt, 0), now) {
+		if !researchUnlimitedRefreshExt() && state.RefreshedAt != 0 && sameServerDay(time.Unix(state.RefreshedAt, 0), now) { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		offers, err := tx.ListTechnologyOffers(ctx, tx.commanderID)
@@ -724,7 +731,7 @@ func (game *Game) handleRefreshResearch(client *connection.Client, req *protobuf
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_63008{Result: result(err), RefreshList: list})
+	return researchRefreshReplyExt(game, client, &protobuf.SC_63008{Result: result(err), RefreshList: list}, err) // motor: an extension point (motor_ext.go)
 }
 
 // handleResearchFocus sets the series pool id favours, target 0 for none
@@ -772,9 +779,9 @@ func (game *Game) handleResearchCatchup(client *connection.Client, req *protobuf
 		if !ok || !slices.Contains(catchup.CharChoice, req.GetTarget()) || researchBlueprintItems[req.GetTarget()] == 0 {
 			return errRefused
 		}
-		group, top := uint32(0), catchup.ObtainMax
+		group, top := uint32(0), researchCatchupCapExt(catchup.ObtainMax) // motor: an extension point (motor_ext.go)
 		if slices.Contains(catchup.URChar, req.GetTarget()) {
-			group, top = req.GetTarget(), catchup.ObtainMaxPerUR
+			group, top = req.GetTarget(), researchCatchupCapExt(catchup.ObtainMaxPerUR) // motor: an extension point (motor_ext.go)
 		}
 		rows, err := tx.ListTechnologyCatchups(ctx, tx.commanderID)
 		if err != nil {
@@ -810,21 +817,21 @@ func (game *Game) handleJoinResearchQueue(client *connection.Client, req *protob
 			return err
 		}
 		if offer.FinishAt <= time.Now().Unix() {
-			return errRefused
+			return refusal{"the project's time is up (claim it instead)", resultFailed} // motor: the reason in the log
 		}
 		done, err := tx.researchTaskDone(researchProjects[offer.TechID])
 		if err != nil {
 			return err
 		}
 		if !done {
-			return errRefused
+			return refusal{"its condition task is not done", resultFailed} // motor: the reason in the log
 		}
 		queue, err := tx.ListTechnologyQueue(ctx, tx.commanderID)
 		if err != nil {
 			return err
 		}
 		if len(queue) >= researchQueueSize {
-			return errRefused
+			return refusal{"the queue is full", resultFailed} // motor: the reason in the log
 		}
 		err = tx.AddTechnologyQueue(ctx, db.AddTechnologyQueueParams{CommanderID: tx.commanderID, TechID: offer.TechID, FinishAt: offer.FinishAt})
 		if err != nil {
@@ -835,6 +842,10 @@ func (game *Game) handleJoinResearchQueue(client *connection.Client, req *protob
 	})
 	if err != nil && !refused(err) {
 		return err
+	}
+	// motor: the refusal's reason in the log
+	if err != nil {
+		logger.WithFields("Research", logger.FieldValue("tech_id", req.GetTechId()), logger.FieldValue("refresh_id", req.GetRefreshId())).Warn("join queue refused: " + err.Error())
 	}
 	return client.Send(&protobuf.SC_63014{Result: result(err), RefreshList: list})
 }

@@ -86,7 +86,8 @@ func (server *Server) Run() error {
 		logger.LogEvent("Admin", "Listen", "no password set (-admin-password, BELFAST_ADMIN_PASSWORD): anyone reaching "+server.Addr+" can use the back-office", logger.LOG_LEVEL_WARN)
 	}
 	logger.LogEvent("Admin", "Listen", "back-office on http://"+server.Addr, logger.LOG_LEVEL_INFO)
-	return (&http.Server{Addr: server.Addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}).ListenAndServe()
+	handler := localGuard(server.Addr, mux) // motor: localguard.go
+	return (&http.Server{Addr: server.Addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second}).ListenAndServe()
 }
 
 // app serves the built web app, index.html for the paths it routes itself.

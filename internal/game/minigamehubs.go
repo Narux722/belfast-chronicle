@@ -9,12 +9,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // The event mini-games (MiniGameProxy, view/minigame): each mini_game
@@ -78,6 +77,7 @@ type miniGameConfig struct {
 	stages [][]uint32
 	// a shrine's config_data: {gold an offering costs, wishes, wishes a day}
 	shrineCost, shrineWishes uint32
+	shrineBuffs              []uint32 // motor: the blessings a wish may grant, config_data[2] (shrine.go)
 }
 
 // mini_game_hub row
@@ -122,6 +122,7 @@ func loadMiniGameData() error {
 		if json.Unmarshal(game.ConfigData, &shrine) == nil && len(shrine) >= 3 {
 			json.Unmarshal(shrine[0], &game.shrineCost)
 			json.Unmarshal(shrine[2], &game.shrineWishes)
+			json.Unmarshal(shrine[1], &game.shrineBuffs) // motor: (shrine.go)
 		}
 		miniGames[id] = game
 		if hub, ok := miniGameHub[game.HubID]; ok {
@@ -442,8 +443,7 @@ func saveMiniGameScore(tx *Tx, gameID, score, extra uint32) error {
 //     drawn, op 2 {game, 2, ship, slot, card} draws card into slot.
 //
 // The wishes come back every server day (config_data's third value, a
-// guess). The buff a commander's wish grants is not given: the player's
-// buff_list isn't kept yet.
+// guess). motor: a wish grants the blessing chosen (shrine.go).
 func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, now time.Time) (*protobuf.MINIGAMEDATA, error) {
 	ctx := tx.ctx
 	data, err := tx.GetMiniGameData(ctx, db.GetMiniGameDataParams{CommanderID: tx.commanderID, GameID: config.ID})

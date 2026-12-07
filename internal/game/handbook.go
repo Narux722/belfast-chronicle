@@ -7,11 +7,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // handbookLoginPush is SC_22300, CommanderManualProxy's state: the pages the
@@ -161,7 +160,7 @@ func (game *Game) handleHandbookPtAward(client *connection.Client, req *protobuf
 		if claimed == 0 {
 			return errRefused
 		}
-		awards = configDrops(page.DropClient[award])
+		awards = handbookPageRewardsExt(page.ID, award, configDrops(page.DropClient[award])) // motor: an extension point (motor_ext.go)
 		return tx.grantDrops(awards)
 	})
 	if err != nil && !refused(err) {

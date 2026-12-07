@@ -1,0 +1,405 @@
+package game
+
+import (
+	"context"
+	"math/rand/v2"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
+)
+
+// Extension points of the game server: what a build changes without touching
+// the engine's code, each one with the official behavior as its default.
+
+// The game's waits a build may shorten (timerExt), by kind.
+const (
+	timerBuild            = "build"              // construction (build.go)
+	timerLesson           = "lesson"             // Tactical Class lessons (skillclasses.go)
+	timerResearch         = "research"           // Research Academy projects and queue (technology.go)
+	timerBlueprint        = "blueprint"          // research ships' (PR/DR) task delays (blueprintresearch.go)
+	timerBlueprintCold    = "blueprint_cooldown" // the Dev. Dock's 24 h between two researches
+	timerFleetTech        = "fleet_tech"         // Fleet Technology levels (fleettech.go)
+	timerCommission       = "commission"         // commissions (commissions_run.go)
+	timerMeowfficerBox    = "meowfficer_box"     // cat boxes (meowfficers.go)
+	timerAcademyField     = "academy_field"      // oil field, merchant, lecture hall upgrades (shopping.go)
+	timerHandover         = "handover"           // campaign Operational Handover sorties (chapterauto.go)
+	timerWorldHandover    = "world_handover"     // Operation Siren delegated sectors (worldauto.go)
+	timerWorldBossAuto    = "world_boss_auto"    // Dossier auto-deploy (worldbossbattle.go)
+	timerGuildMission     = "guild_mission"      // guild operation missions (guildevents.go)
+	timerIslandPlant      = "island_plant"       // island fields sown by hand (island_production_collect.go)
+	timerIslandGather     = "island_gather"      // island gathering nodes growing back (island_production_collect.go)
+	timerIslandDelegation = "island_delegation"  // island delegations and technologies (island_production_ship.go)
+	timerIslandRestaurant = "island_restaurant"  // island restaurant openings (island_order_manage.go)
+	timerIslandOrder      = "island_order"       // the next island order's arrival (island_order.go)
+	timerIslandShipOrder  = "island_ship_order"  // island transport ships sailing (island_order_ship.go)
+	timerPlayRoomBots     = "playroom_bots"      // the wait before bots fill a play room table (playroom.go)
+)
+
+// timerExt is how long a wait of a kind lasts, in seconds (default: as long
+// as the client's tables say).
+var timerExt = func(kind string, seconds int64) int64 { return seconds }
+
+// waitTime64, waitTime and waitDuration are a wait through timerExt.
+func waitTime64(kind string, seconds int64) int64 { return timerExt(kind, seconds) }
+
+func waitTime(kind string, seconds uint32) uint32 {
+	return uint32(timerExt(kind, int64(seconds)))
+}
+
+// waitDuration rounds a wait up to the second for timerExt; never longer than d.
+func waitDuration(kind string, d time.Duration) time.Duration {
+	if d <= time.Second {
+		return d
+	}
+	seconds := int64((d + time.Second - 1) / time.Second)
+	return min(time.Duration(timerExt(kind, seconds))*time.Second, d)
+}
+
+// quickFinishLateExt answers a Quick Finisher request whose builds had all
+// finished already, given how many of its positions were builds (default:
+// refused).
+var quickFinishLateExt = func(picked int) error { return errRefused }
+
+// startCommissionReplyExt sends CS_13003's reply (default: the reply alone).
+var startCommissionReplyExt = func(game *Game, client *connection.Client, reply *protobuf.SC_13004, err error, req *protobuf.CS_13003) error {
+	return client.Send(reply)
+}
+
+// fleetTechReplyExt sends CS_64001's reply (default: the reply alone).
+var fleetTechReplyExt = func(game *Game, client *connection.Client, reply *protobuf.SC_64002, err error) error {
+	return client.Send(reply)
+}
+
+// fleetTechRefusalExt may answer a refused CS_64003 itself, telling whether
+// it did (default: no, the refusal is sent).
+var fleetTechRefusalExt = func(game *Game, client *connection.Client, err error) (bool, error) {
+	return false, nil
+}
+
+// loginTimersExt runs on the commander's running timers at login, before
+// the login packets read them (default: nothing).
+var loginTimersExt = func(game *Game, ctx context.Context, commanderID uint32) error { return nil }
+
+// metaSwitchesPerDayExt is how many times a day a META ship's Tactical
+// Research skill can be changed (default: the official one).
+var metaSwitchesPerDayExt = func() uint32 {
+	return metaSwitchesPerDay
+}
+
+// metaBookExpExt is the EXP a META skill book gives (default: its own).
+var metaBookExpExt = func(base uint32) uint32 {
+	return base
+}
+
+// searchPlayerExt answers a player search (default: the official handler).
+var searchPlayerExt = (*Game).handleSearchPlayer
+
+// monthShopKeyExt may set the monthly shops' period key, telling whether it
+// did (default: no, the calendar month).
+var monthShopKeyExt = func(now time.Time) (uint32, bool) {
+	return 0, false
+}
+
+// researchUnlimitedRefreshExt tells whether the Research Academy's projects
+// can be refreshed more than once a day (default: no).
+var researchUnlimitedRefreshExt = func() bool {
+	return false
+}
+
+// researchConditionsDoneExt tells whether a project's condition task counts as
+// done (default: no, it has to be done).
+var researchConditionsDoneExt = func() bool {
+	return false
+}
+
+// researchFocusOffersExt is how many of a refresh's offers come from the
+// focused series (default: the official three).
+var researchFocusOffersExt = func() int {
+	return researchFocusOffers
+}
+
+// researchConsumeExt is what starting a project costs (default: its row's).
+var researchConsumeExt = func(consume [][]uint32) [][]uint32 {
+	return consume
+}
+
+// researchCatchupCapExt is a catch-up's cap (default: its row's).
+var researchCatchupCapExt = func(base uint32) uint32 {
+	return base
+}
+
+// researchCatchupUnitsExt are the catch-up units a project gives (default:
+// one every two hours of it).
+var researchCatchupUnitsExt = func(base uint32) uint32 {
+	return base
+}
+
+// researchShuffleExt orders the candidate projects before the offers are
+// taken from the front (default: a uniform shuffle).
+var researchShuffleExt = func(ids []uint32) {
+	rand.Shuffle(len(ids), func(i, j int) { ids[i], ids[j] = ids[j], ids[i] })
+}
+
+// researchDropsExt is what a finished project gives (default: its drops).
+var researchDropsExt = func(config researchConfig, drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return drops
+}
+
+// researchRefreshReplyExt sends CS_63007's reply (default: the reply alone).
+var researchRefreshReplyExt = func(game *Game, client *connection.Client, reply *protobuf.SC_63008, err error) error {
+	return client.Send(reply)
+}
+
+// blueprintNoCooldownExt tells whether the Dev. Dock lets a research start
+// before its 24 hours since the last one (default: no).
+var blueprintNoCooldownExt = func() bool {
+	return false
+}
+
+// blueprintStartExt is when a starting research counts as started (default:
+// the official start).
+var blueprintStartExt = func(config blueprintConfig, start int64, now time.Time) int64 {
+	return start
+}
+
+// blueprintStartedExt runs when a research starts, after the official
+// cooldown is set (default: nothing more).
+var blueprintStartedExt = func(tx *Tx, config blueprintConfig, start int64, state *db.CommanderBlueprintState, now time.Time) error {
+	return nil
+}
+
+// blueprintStartReplyExt sends CS_63200's reply (default: the reply alone).
+var blueprintStartReplyExt = func(game *Game, client *connection.Client, reply *protobuf.SC_63201, err error, now time.Time) error {
+	return client.Send(reply)
+}
+
+// researchTaskProgressExt is a research ship task's progress (default: as
+// counted).
+var researchTaskProgressExt = func(id, progress uint32) uint32 {
+	return progress
+}
+
+// blueprintTaskTriggeredExt is a research task the client triggered, as it
+// is answered (default: as accepted).
+var blueprintTaskTriggeredExt = func(tx *Tx, task *protobuf.TASK_ADD, now time.Time) (*protobuf.TASK_ADD, error) {
+	return task, nil
+}
+
+// blueprintTasksAtLoginExt runs on the research tasks at login, after their
+// progress is brought up to date (default: nothing).
+var blueprintTasksAtLoginExt = func(ctx context.Context, queries *db.Queries, commanderID uint32) error {
+	return nil
+}
+
+// archiveStarExt is the star an Archive entry shows for Fleet Tech (default:
+// the owned ship's).
+var archiveStarExt = func(group db.CommanderShipGroup, star uint32) uint32 {
+	return star
+}
+
+// dailyRaidsAllDailyExt tells whether every raid's attempts start again each
+// day (default: no, each by its own period).
+var dailyRaidsAllDailyExt = func() bool {
+	return false
+}
+
+// dailyRaidsAllDaysExt tells whether every raid is open every day (default:
+// no, by its weekdays).
+var dailyRaidsAllDaysExt = func() bool {
+	return false
+}
+
+// dailyRaidCountsExt are the raids' attempts the client gets (default: as
+// counted).
+var dailyRaidCountsExt = func(list []*protobuf.EXPEDITION_DAILY_COUNT, counts map[uint32]uint32) []*protobuf.EXPEDITION_DAILY_COUNT {
+	return list
+}
+
+// dailyRaidLimitExt is a raid's attempts a period (default: its limit_time).
+var dailyRaidLimitExt = func(level *dailyLevel) uint32 {
+	return level.limit
+}
+
+// dailyRaidReplyExt sends a raid battle's or Quick Battle's reply (default:
+// the reply alone).
+var dailyRaidReplyExt = func(game *Game, client *connection.Client, reply proto.Message, now time.Time) error {
+	return client.Send(reply)
+}
+
+// dailyQuickSystemExt tells whether a Quick Battle of a system other than
+// SYSTEM_ROUTINE is taken (default: no, the client sends only that one).
+var dailyQuickSystemExt = func(system uint32) bool {
+	return false
+}
+
+// dailyQuickRewardsExt are a Quick Battle's rewards as the client gets them
+// (default: one per attempt).
+var dailyQuickRewardsExt = func(list []*protobuf.QUICK_REWARD) []*protobuf.QUICK_REWARD {
+	return list
+}
+
+// streetPurchaseLimitExt is how many times each general shop good can be
+// bought between two refreshes (default: once).
+var streetPurchaseLimitExt = func() uint32 {
+	return 1
+}
+
+// rivalExtra is what a build adds to an exercise rival in the panel (default:
+// nothing, every rival is a commander).
+type rivalExtra struct {
+	Bot      bool   `json:"bot,omitempty"`
+	Tier     string `json:"tier,omitempty"`
+	IconShip uint32 `json:"-"`
+	IconSkin uint32 `json:"-"`
+}
+
+// rivalExtraExt is a rival's rivalExtra (default: empty).
+var rivalExtraExt = func(id uint32) rivalExtra { return rivalExtra{} }
+
+// standingNotCommanderExt tells whether an exercise standing is not a
+// commander's, and so has no collection to rank (default: they all are).
+var standingNotCommanderExt = func(id uint32) bool { return false }
+
+// exerciseStandingsExt are the season's standings, best first (default: the
+// commanders as stored).
+var exerciseStandingsExt = func(rows []db.ListExerciseStandingsRow, err error) (exerciseStandings, error) {
+	return exerciseStandings(rows), err
+}
+
+// exerciseTargetExt may give the rival info of a standing that is not a
+// commander, telling whether it did (default: no).
+var exerciseTargetExt = func(standings exerciseStandings, id uint32) (*protobuf.TARGETINFO, uint32, bool) {
+	return nil, 0, false
+}
+
+// exerciseRivalPoolExt is how many standings around the commander the rivals
+// are drawn from (default: twice the rivals).
+var exerciseRivalPoolExt = func() int {
+	return 2 * exerciseRivals
+}
+
+// exerciseArenaRankExt may give the ranking row of a standing that is not a
+// commander, telling whether it did (default: no).
+var exerciseArenaRankExt = func(row db.ListExerciseStandingsRow) (*protobuf.ARENARANK, bool) {
+	return nil, false
+}
+
+// dormLevelExt is a dorm level's row (default: the client's table).
+var dormLevelExt = func(level uint32, row dormConfig) dormConfig {
+	return row
+}
+
+// dormRulesExt are the dorm's gameset values (default: the client's).
+var dormRulesExt = func(rules dormGameset) dormGameset {
+	return rules
+}
+
+// dormRestTrainsExt tells whether ships on the rest floor train too
+// (default: no, only the training floor).
+var dormRestTrainsExt = func(floor uint32) bool {
+	return false
+}
+
+// dormComfortExpExt is the comfort term of a training tick's EXP (default:
+// the client's formula, as computed).
+var dormComfortExpExt = func(levelExp, comfort uint32, scaled float64) float64 {
+	return scaled
+}
+
+// dormExtensionExt is a dorm extension's goods and amount (default: as
+// bought).
+var dormExtensionExt = func(goods shopGoods, amount uint32) (shopGoods, uint32) {
+	return goods, amount
+}
+
+// skillBookExpExt is the EXP a skill book gives a lesson (default: its own).
+var skillBookExpExt = func(exp uint32) uint32 {
+	return exp
+}
+
+// affinityGainExt is the affinity a ship gains, given the official gain
+// (default: as is).
+var affinityGainExt = func(gain uint32) uint32 {
+	return gain
+}
+
+// buildTimesExt may add construction times the official sources lack
+// (default: nothing).
+var buildTimesExt = func(times map[uint32]uint32) error {
+	return nil
+}
+
+// enhanceGainExt is the Enhance EXP an attribute gets (default: the official,
+// ShipModLayer.getModExpAdditions).
+var enhanceGainExt = func(attr, official uint32, base, buff float64, ceiling uint32, materials int) uint32 {
+	return official
+}
+
+// enhanceReplyExt runs after an Enhance's reply (default: nothing).
+var enhanceReplyExt = func(ctx context.Context, queries *db.Queries, client *connection.Client, shipID uint32, materials int) error {
+	return nil
+}
+
+// lentShipDropExt is how many of a dropped ship are added, given the lent
+// ones (default: as dropped).
+var lentShipDropExt = func(tx *Tx, templateID, count uint32) (uint32, error) {
+	return count, nil
+}
+
+// handbookPageRewardsExt is what a Handbook page's milestone gives (default:
+// its drops).
+var handbookPageRewardsExt = func(pageID, award uint32, vanilla []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return vanilla
+}
+
+// chargeExt may answer a real-money purchase itself, telling whether it did;
+// its reply is never 0 (default: no, the purchase is refused).
+var chargeExt = func(game *Game, client *connection.Client, req *protobuf.CS_11501) (bool, error) {
+	return false, nil
+}
+
+// loadExtrasExt loads what a build adds once the tables are loaded, given
+// their error (default: nothing more).
+var loadExtrasExt = func(tables error) error {
+	return tables
+}
+
+// serverStartExt runs once the game server registered its handlers (default:
+// nothing).
+var serverStartExt = func(game *Game) {
+
+}
+
+// loginExt runs at a commander's login, before the login packets (default:
+// nothing).
+var loginExt = func(game *Game, ctx context.Context, commanderID uint32, ships []db.Ship) error {
+	return nil
+}
+
+// chatCommandExt may answer a world chat message as a command, telling
+// whether it did (default: no).
+var chatCommandExt = func(game *Game, client *connection.Client, req *protobuf.CS_11100) (bool, error) {
+	return false, nil
+}
+
+// loginResourcesExt runs on a commander's resources at login (default:
+// nothing).
+var loginResourcesExt = func(game *Game, ctx context.Context, commanderID uint32) error {
+	return nil
+}
+
+// storiesSeenExt are the stories the client gets as seen (default: the ones
+// seen).
+var storiesSeenExt = func(stories []uint32) []uint32 {
+	return stories
+}
+
+// lessonBooksReadExt runs on the item table when it is read (default:
+// nothing).
+var lessonBooksReadExt = func(items map[uint32]itemConfig) {
+
+}
+

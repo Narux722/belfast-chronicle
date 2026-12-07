@@ -36,6 +36,9 @@ func Current() string {
 
 // Zone is the current region's server clock.
 func Zone() *time.Location {
+	if zone := zoneOverride.Load(); zone != nil { // motor: an extension point (motor_ext.go)
+		return zone
+	}
 	return zones[current]
 }
 

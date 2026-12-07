@@ -5,11 +5,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // PowerRank.TYPE_* (model/vo/powerrank.lua): the leaderboards. The exercise
@@ -36,6 +35,9 @@ func (game *Game) rankPoints(ctx context.Context, kind uint32) ([]*protobuf.RANK
 	}
 	var list []*protobuf.RANK_INFO_P18
 	for _, row := range standings {
+		if standingNotCommanderExt(row.ID) { // motor: an extension point (motor_ext.go)
+			continue // an exercise rival only, it has no collection
+		}
 		points, err := collectionCount(ctx, game.DB.Queries, row.ID)
 		if err != nil {
 			return nil, false, err

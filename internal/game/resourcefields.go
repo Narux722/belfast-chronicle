@@ -6,12 +6,11 @@ import (
 	"math"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // fieldUpgrade is what an academy field's template row asks to go from its
@@ -495,9 +494,9 @@ func (game *Game) fillResourceFields(ctx context.Context, commander db.Commander
 // as much as fits, from the player it read before asking; the server
 // settles the field first and moves as much. The official server replies
 // only that (captured): it pushes SC_11004 at every tick, so the client's
-// count is current. Belfast doesn't push the ticks yet, so it corrects the
-// client with SC_11004 after the reply (one sent before would be
-// overwritten).
+// count is current (fieldwatch.go pushes them). The
+// SC_11004 after the reply (one sent before would be overwritten) also
+// covers a harvest between two ticks.
 func (game *Game) handleHarvestResource(client *connection.Client, req *protobuf.CS_11013) error {
 	var resources []*protobuf.RESOURCE
 	err := game.tx(context.Background(), client, func(tx *Tx) error {

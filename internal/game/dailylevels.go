@@ -10,13 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // const.lua SYSTEM_*: the daily challenges (BattleGateRoutine, and
@@ -283,6 +282,9 @@ func (level *dailyLevel) periodStart(now time.Time) int64 {
 	case dailyResetDay:
 		return startOfDay(now).Unix()
 	case dailyResetWeek:
+		if dailyRaidsAllDailyExt() { // motor: an extension point (motor_ext.go)
+			return startOfDay(now).Unix()
+		}
 		return periodStart(now, week).Unix()
 	}
 	return 0
@@ -291,6 +293,9 @@ func (level *dailyLevel) periodStart(now time.Time) int64 {
 // open is whether the challenge can be played now: in its time window, on
 // one of its days (DailyLevelScene locks it otherwise).
 func (level *dailyLevel) open(now time.Time) bool {
+	if dailyRaidsAllDaysExt() && level.limit > 0 { // motor: an extension point (motor_ext.go)
+		return true
+	}
 	if level.period != nil && !level.period.Open(now) {
 		return false
 	}
@@ -327,6 +332,7 @@ func dailyLevelState(ctx context.Context, queries *db.Queries, commanderID uint3
 	for id, count := range counts {
 		msg.CountList = append(msg.CountList, &protobuf.EXPEDITION_DAILY_COUNT{Id: proto.Uint32(id), Count: proto.Uint32(count)})
 	}
+	msg.CountList = dailyRaidCountsExt(msg.CountList, counts) // motor: an extension point (motor_ext.go)
 	slices.SortFunc(msg.CountList, func(a, b *protobuf.EXPEDITION_DAILY_COUNT) int { return int(a.GetId()) - int(b.GetId()) })
 	if msg.QuickExpeditionList, err = queries.ListDailyQuickStages(ctx, commanderID); err != nil {
 		return nil, err
@@ -371,7 +377,7 @@ func checkDailyBegin(ctx context.Context, queries *db.Queries, commanderID, stag
 	if err != nil {
 		return err
 	}
-	if used >= stage.level.limit {
+	if used >= dailyRaidLimitExt(stage.level) { // motor: an extension point (motor_ext.go)
 		return errRefused
 	}
 	return nil
@@ -421,8 +427,10 @@ func battleEndOil(ships map[uint32]db.Ship) uint32 {
 // affinity, as a campaign battle without its x2 (scenarioExpRate): the
 // wiki's S-rank EXP of every daily stage it lists is the stage's exp x 1.2.
 // A loss gives nothing (the wiki: no exp). Commander exp is not given (no
-// table, capture or wiki number for a daily battle), nor meowfficer exp
-// (the client's Exit never reads commander_exp).
+// table, capture or wiki number for a daily battle, the client adds
+// player_exp: BattleGateRoutine.Exit, GeneralPlayerCosume): the local layer
+// may give one. Nor meowfficer exp (the client's Exit
+// never reads commander_exp).
 func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003) error {
 	ctx, now := context.Background(), time.Now()
 	stage := dailyStages[req.GetData()]
@@ -501,7 +509,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	if err != nil {
 		return err
 	}
-	return client.Send(reply)
+	return dailyRaidReplyExt(game, client, reply, now) // motor: an extension point (motor_ext.go)
 }
 
 // handleQuitBattle answers QuitBattleCommand (controller/command/stage/
@@ -530,7 +538,7 @@ func (game *Game) handleQuitBattle(client *connection.Client, req *protobuf.CS_4
 func (game *Game) handleDailyQuickBattle(client *connection.Client, req *protobuf.CS_40007) error {
 	ctx, now := context.Background(), time.Now()
 	stage := dailyStages[req.GetId()]
-	if req.GetSystem() != systemRoutine || stage == nil || req.GetCnt() == 0 {
+	if (req.GetSystem() != systemRoutine && !dailyQuickSystemExt(req.GetSystem())) || stage == nil || req.GetCnt() == 0 { // motor: an extension point (motor_ext.go)
 		return client.Send(&protobuf.SC_40008{Result: result(errRefused)})
 	}
 	reply := &protobuf.SC_40008{Result: result(nil)}
@@ -546,7 +554,7 @@ func (game *Game) handleDailyQuickBattle(client *connection.Client, req *protobu
 		if err != nil {
 			return err
 		}
-		if used+req.GetCnt() > stage.level.limit {
+		if used+req.GetCnt() > dailyRaidLimitExt(stage.level) { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
 		if err := saveDailyAttempts(ctx, tx.Queries, client.CommanderID, stage.level, used+req.GetCnt(), now); err != nil {
@@ -559,6 +567,10 @@ func (game *Game) handleDailyQuickBattle(client *connection.Client, req *protobu
 				return err
 			}
 		}
+		reply.RewardList = dailyQuickRewardsExt(reply.RewardList) // motor: an extension point (motor_ext.go), one popup
+		// motor: a Quick Battle counts for the daily challenge missions as the
+		// fights it stands for (questprogress.go live counters; sin verificar)
+		tx.event(TaskEvent{SubType: TaskSubDailyStage, Target: stage.id, Count: req.GetCnt()})
 		return nil
 	})
 	if refused(err) {
@@ -567,5 +579,5 @@ func (game *Game) handleDailyQuickBattle(client *connection.Client, req *protobu
 	if err != nil {
 		return err
 	}
-	return client.Send(reply)
+	return dailyRaidReplyExt(game, client, reply, now) // motor: an extension point (motor_ext.go)
 }

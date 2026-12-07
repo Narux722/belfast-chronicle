@@ -484,7 +484,9 @@ func ShopRotations(now time.Time) []ShopRotation {
 }
 
 // BuildPool is a construction pool's rates by ship rarity (rate_tip, the
-// rarities it has ships of), in percent.
+// rarities it has ships of), in percent, and its featured ships (an event
+// pool's rate-up and limited ships). Activity is the build activity running
+// it (buildevents.go), 0 for a permanent pool as is.
 type BuildPool struct {
 	ID    uint32
 	Name  string

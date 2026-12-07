@@ -177,7 +177,7 @@ func shipBattleExp(expedition expeditionTemplate, systemRate float64, score uint
 	return uint32(math.Floor(exp))
 }
 
-// playerBattleExp is the commander exp of a campaign battle (SC_40004
+// playerBattleExpBase is the commander exp of a campaign battle (SC_40004
 // player_exp): the A-rank exp of the fleet's size, x the rank's rate when the
 // commander is at most 20 levels above the enemy, the level gap's otherwise,
 // x scenarioExpRate, rounded (the capture's 65 = 27 x 1.2 x 2). Sizes the

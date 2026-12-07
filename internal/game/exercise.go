@@ -9,12 +9,11 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // SeasonInfo (model/vo/seasoninfo.lua): MAX_FIGHTCOUNT, the attempts a
@@ -150,7 +149,7 @@ func saveExercise(ctx context.Context, queries *db.Queries, state db.CommanderEx
 type exerciseStandings []db.ListExerciseStandingsRow
 
 func listExerciseStandings(ctx context.Context, queries *db.Queries, now time.Time) (exerciseStandings, error) {
-	return queries.ListExerciseStandings(ctx, periodStart(now, exerciseSeasonLength).Unix())
+	return exerciseStandingsExt(queries.ListExerciseStandings(ctx, periodStart(now, exerciseSeasonLength).Unix())) // motor: an extension point (motor_ext.go)
 }
 
 // rank is the commander's place, 1 for the best (0 when unknown).
@@ -196,7 +195,7 @@ func defenseFleet(ctx context.Context, queries *db.Queries, state db.CommanderEx
 
 // shipTeam is the ship's TeamType (Ship:getTeamType): its type's team_type.
 func shipTeam(ship db.Ship) string {
-	return shipTeams[shipTemplates[ship.TemplateID/10*10+1].Type]
+	return shipTeams[shipTemplateOf(ship.TemplateID).Type] // motor: a retrofit's type is its own row's (shipstats.go)
 }
 
 // shipIDs are the ids of ships.
@@ -212,6 +211,9 @@ func shipIDs(ships []db.Ship) []uint32 {
 // portrait and defense fleet with gear and skills (RivalShip). ok is false
 // when it has no fleet to fight.
 func (game *Game) targetInfo(ctx context.Context, queries *db.Queries, standings exerciseStandings, commanderID uint32, now time.Time) (*protobuf.TARGETINFO, uint32, bool, error) {
+	if info, levels, ok := exerciseTargetExt(standings, commanderID); ok { // motor: an extension point (motor_ext.go)
+		return info, levels, true, nil
+	}
 	commander, err := queries.GetCommander(ctx, commanderID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, false, nil
@@ -290,10 +292,10 @@ func (game *Game) targetInfo(ctx context.Context, queries *db.Queries, standings
 func (game *Game) pickRivals(ctx context.Context, queries *db.Queries, standings exerciseStandings, commanderID uint32, now time.Time) ([]*protobuf.TARGETINFO, error) {
 	place := int(standings.rank(commanderID)) - 1
 	var pool []uint32
-	for i := place - 1; i >= 0 && len(pool) < 2*exerciseRivals; i-- {
+	for i := place - 1; i >= 0 && len(pool) < exerciseRivalPoolExt(); i-- { // motor: an extension point (motor_ext.go) (rival_pool)
 		pool = append(pool, standings[i].ID)
 	}
-	for i := place + 1; i < len(standings) && len(pool) < 2*exerciseRivals; i++ {
+	for i := place + 1; i < len(standings) && len(pool) < exerciseRivalPoolExt(); i++ { // motor: an extension point (motor_ext.go)
 		pool = append(pool, standings[i].ID)
 	}
 	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
@@ -426,6 +428,10 @@ func (game *Game) handleArenaRank(client *connection.Client, req *protobuf.CS_18
 	}
 	reply := &protobuf.SC_18007{}
 	for _, row := range standings[:min(len(standings), exerciseRankListMax)] {
+		if rank, ok := exerciseArenaRankExt(row); ok { // motor: an extension point (motor_ext.go)
+			reply.ArenaRankLsit = append(reply.ArenaRankLsit, rank)
+			continue
+		}
 		commander, err := game.DB.GetCommander(ctx, row.ID)
 		if err != nil {
 			return err

@@ -31,6 +31,12 @@ func loadCollectionData() error {
 // max_star): the best star a ship of the group reached, its base template's
 // at least.
 func archiveStar(group db.CommanderShipGroup) uint32 {
+	return archiveStarExt(group, ownArchiveStar(group)) // motor: an extension point (motor_ext.go) (fleet_tech, off by default)
+}
+
+// ownArchiveStar is archiveStar without the stars blueprint_tasks.json's
+// fleet_tech shows (local: blueprinttasks.go).
+func ownArchiveStar(group db.CommanderShipGroup) uint32 {
 	return max(group.Star, shipTemplates[group.GroupID*10+1].Star)
 }
 

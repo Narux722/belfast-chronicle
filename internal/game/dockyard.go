@@ -10,12 +10,11 @@ import (
 	"strconv"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // ship_data_breakout row: a limit break from the ship's template to
@@ -549,7 +548,7 @@ func (game *Game) handleModShip(client *connection.Client, req *protobuf.CS_1201
 				continue
 			}
 			ceiling := limit * shipModExpRatio(ship, strengthen, i)
-			exp := current[attr.id] + uint32(math.Floor(gains[i]*(1+buff)))
+			exp := current[attr.id] + enhanceGainExt(attr.id, uint32(math.Floor(gains[i]*(1+buff))), gains[i], buff, ceiling, len(materials)) // motor: an extension point (motor_ext.go)
 			if exp > ceiling {
 				exp = ceiling
 			}
@@ -564,6 +563,11 @@ func (game *Game) handleModShip(client *connection.Client, req *protobuf.CS_1201
 	})
 	if err != nil && !refused(err) {
 		return err
+	}
+	if err == nil {
+		if err := enhanceReplyExt(context.Background(), game.DB.Queries, client, req.GetShipId(), len(req.GetMaterialIdList())); err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
 	}
 	return client.Send(&protobuf.SC_12018{Result: result(err)})
 }

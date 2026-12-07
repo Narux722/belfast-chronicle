@@ -3,12 +3,11 @@ package game
 import (
 	"context"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/live"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Tx is a request's unit of work: its queries run in one transaction, and
@@ -25,6 +24,11 @@ type Tx struct {
 	after    []func() error
 	pushes   []proto.Message      // SC_17002 archive updates... in the order they happened
 	newShips []*protobuf.SHIPINFO // ships obtained outside of a reply, pushed in SC_12042
+
+	// motor: pushes sent after the reply (pushAfterReply), when the client
+	// changes the same state itself on reading the reply: the server's value
+	// has to land last
+	pushesAfterReply []proto.Message
 
 	// newShipsAfterReply sends the SC_12042 after the reply instead of
 	// before it (the battle result, as captured).
@@ -48,6 +52,11 @@ func (game *Game) tx(ctx context.Context, client *connection.Client, fn func(tx 
 	}
 	for _, push := range append(progress, tx.pushes...) {
 		if err := client.Push(push); err != nil {
+			return err
+		}
+	}
+	for _, push := range tx.pushesAfterReply { // motor: see Tx.pushesAfterReply
+		if err := client.PushAfterReply(push); err != nil {
 			return err
 		}
 	}
@@ -130,4 +139,12 @@ func (tx *Tx) afterEvents(fn func() error) {
 // push queues a message to send ahead of the reply once tx commits.
 func (tx *Tx) push(msg proto.Message) {
 	tx.pushes = append(tx.pushes, msg)
+}
+// motor: pushAfterReply and the progress worked out after the events
+
+// pushAfterReply queues a message to send after the reply once tx commits
+// (local, see Tx.pushesAfterReply). Without a reply (commit alone) it goes
+// with the other pushes.
+func (tx *Tx) pushAfterReply(msg proto.Message) {
+	tx.pushesAfterReply = append(tx.pushesAfterReply, msg)
 }
