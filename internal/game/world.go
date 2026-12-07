@@ -7,10 +7,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren (protocol module p33): the world's state, its activation,
@@ -386,8 +387,8 @@ func (game *Game) handleWorldKill(client *connection.Client, req *protobuf.CS_33
 			if !state.activated() {
 				return errRefused
 			}
-			if uint32(now.Unix()) < state.ExpiredTime {
-				reply.Time = proto.Uint32(state.ExpiredTime)
+			if uint32(now.Unix()) < state.expiry() { // motor: worldcalendar.go, the month in the zone now
+				reply.Time = proto.Uint32(state.expiry())
 				return nil
 			}
 			if state.Count.Progress < worldSettings.resetStage {

@@ -8,9 +8,10 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's saved state. Nothing of it was captured (the official
@@ -362,7 +363,7 @@ func (stamina *worldStamina) recover(now time.Time) {
 			stamina.Power = uint32(min(int64(stamina.Power)+points, int64(worldSettings.maxStamina)))
 		}
 	}
-	if start := periodStart(now, week).Unix(); stamina.ExchangeWeek != start {
+	if start := calendarWeek(now); weekKey(stamina.ExchangeWeek) != start { // motor: worldcalendar.go, a week index a zone change doesn't move
 		stamina.ExchangeWeek = start
 		stamina.Exchanges = 0
 	}
@@ -530,7 +531,7 @@ func (state *worldState) worldInfo() *protobuf.WORLDINFO {
 		LastRecoverTimestamp: proto.Uint32(state.Stamina.LastRecover),
 		// WorldStaminaManager:Setup reads it as staminaExchangeTimes
 		ActionPowerFetchCount:    proto.Uint32(state.Stamina.Exchanges),
-		LastChangeGroupTimestamp: proto.Uint32(state.ExpiredTime),
+		LastChangeGroupTimestamp: proto.Uint32(state.expiry()), // motor: worldcalendar.go
 		EnterMapId:               proto.Uint32(state.EnterMapID),
 		BuffList:                 worldBuffInfos(state.Buffs),
 		SairenChapter:            state.SairenChapters,

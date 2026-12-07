@@ -7,10 +7,11 @@ import (
 	"strings"
 	"unicode"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's achievements (world_target_data, WorldAchievement):
@@ -95,6 +96,12 @@ var worldTriggerAnchors = []struct {
 	{worldTriggerEvent, []uint32{1405}, []uint32{1401}, func(event worldAchieveEvent) bool {
 		return event.Icon == "laohuji"
 	}, true},
+	// motor: worldachieveextra.go, the two kinds no anchor had (21
+	// achievements that never moved): Retrieve sources from enhanced
+	// fleets N (the Siren Alarm raised) and Repel Promoted "Pawn" fleet
+	// ambushes N (an Ambush Node's or a Scavenger's fleet beaten)
+	{worldTriggerEvent, []uint32{worldSourcesTarget}, []uint32{6103}, nil, false},
+	{worldTriggerEvent, []uint32{worldAmbushTarget}, []uint32{6102, 5601}, nil, false},
 }
 
 const (
@@ -375,7 +382,7 @@ func worldTriggerCounts(happened *worldHappenings) (map[worldTriggerKind]uint32,
 	var seen []uint32
 	for _, id := range happened.Events {
 		event, ok := worldEvents[id]
-		if !ok || len(event.Effect) == 0 || slices.Contains(seen, id) || !slices.Contains(happened.Effects, event.Effect[0]) {
+		if !ok || len(event.Effect) == 0 || slices.Contains(seen, id) || !slices.Contains(happened.Effects, worldCountedEffect(id, event.Effect)) { // motor: worldachieveextra.go, the effect that counts
 			continue
 		}
 		seen = append(seen, id)
@@ -396,6 +403,11 @@ func (tx *Tx) worldTargetsUpdated(state *worldState, happened *worldHappenings) 
 	// the wiki: only the Explorable and Secured zones count, not the
 	// Obscured, Abyssal ones or the Strongholds
 	if zone := worldZones[state.MapID]; zone == worldZoneObscured || zone == worldZoneAbyssal || worldRandomMaps[state.MapID].HazardLevel == 7 {
+		return nil
+	}
+	// motor: worldachieveextra.go, "Only Explorable and Secured/Safe Zones
+	// will count" (the story maps, research facilities, File Zones no more)
+	if !worldAchievementZone(state.MapID) {
 		return nil
 	}
 	kinds, events := worldTriggerCounts(happened)

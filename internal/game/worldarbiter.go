@@ -89,8 +89,8 @@ type worldArbiter struct {
 // arbiterMonth is the "month" a branch effect compares: 0 in the first
 // Arbiter month, else the month of the year.
 func (state *worldState) arbiterMonth(now time.Time) uint32 {
-	start := uint32(startOfMonth(now).Unix())
-	if state.Arbiter.First == 0 || state.Arbiter.First == start {
+	start := calendarMonth(now) // motor: worldcalendar.go, a month key a zone change doesn't move
+	if state.Arbiter.First == 0 || storedMonthKey(state.Arbiter.First) == start {
 		return 0
 	}
 	return uint32(now.In(gamedata.Zone()).Month())
@@ -107,12 +107,18 @@ func (state *worldState) arbiterOpen() bool {
 // battle zones started over (the one the fleets are in left as it is).
 // It tells whether the world changed.
 func (tx *Tx) updateArbiter(state *worldState, now time.Time) (bool, error) {
-	start := uint32(startOfMonth(now).Unix())
-	if !state.arbiterOpen() || state.Arbiter.Month == start {
+	start := calendarMonth(now) // motor: worldcalendar.go, a month key a zone change doesn't move
+	if !state.arbiterOpen() || storedMonthKey(state.Arbiter.Month) == start {
 		return false, nil
 	}
 	if state.Arbiter.First == 0 {
 		state.Arbiter.First = start
+	}
+	// motor: the month the Forward Base opened in began with the story's
+	// next_task already (the 4200 given): it is noted, not started again
+	if state.Arbiter.Month == 0 && state.task(worldArbiterTaskNormal) != nil {
+		state.Arbiter.Month = start
+		return true, nil
 	}
 	state.Arbiter.Month = start
 	state.MonthBoss = nil

@@ -4,17 +4,18 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"math"
+	"math" // motor: guildSupplyCount counts as the client
 	"math/rand/v2"
 	"slices"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The guild office: donations (guild_contribution_template), the weekly
@@ -361,10 +362,10 @@ func (tx *Tx) addGuildRankScore(guildID, commanderID, kind, n uint32, now time.T
 		return err
 	}
 	weekStart, monthStart := guildWeek(now), uint32(startOfMonth(now).Unix())
-	if score.WeekStart != weekStart {
+	if !sameWeekAs(int64(score.WeekStart), now) { // motor: as calendar keys (worldcalendar.go)
 		score.Week = 0
 	}
-	if score.MonthStart != monthStart {
+	if !sameMonthAs(int64(score.MonthStart), now) { // motor: worldcalendar.go
 		score.Month = 0
 	}
 	return tx.SetGuildRankScore(tx.ctx, db.SetGuildRankScoreParams{
@@ -882,8 +883,7 @@ func (game *Game) handleGuildRank(client *connection.Client, req *protobuf.CS_62
 	if err != nil {
 		return err
 	}
-	now := serverNow()
-	weekStart, monthStart := guildWeek(now), uint32(startOfMonth(now).Unix())
+	now := serverNow() // motor: the periods compared as calendar keys below (worldcalendar.go)
 	periods := map[uint32]*protobuf.RANK_INFO_P62{}
 	for _, period := range []uint32{guildRankWeek, guildRankMonth, guildRankTotal} {
 		periods[period] = &protobuf.RANK_INFO_P62{Period: proto.Uint32(period)}
@@ -894,10 +894,10 @@ func (game *Game) handleGuildRank(client *connection.Client, req *protobuf.CS_62
 	}
 	for _, score := range scores {
 		week, month := score.Week, score.Month
-		if score.WeekStart != weekStart {
+		if !sameWeekAs(int64(score.WeekStart), now) { // motor: as calendar keys (worldcalendar.go)
 			week = 0
 		}
-		if score.MonthStart != monthStart {
+		if !sameMonthAs(int64(score.MonthStart), now) { // motor: worldcalendar.go
 			month = 0
 		}
 		add(guildRankWeek, score.CommanderID, week)

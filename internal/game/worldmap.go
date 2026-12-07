@@ -7,9 +7,10 @@ import (
 	"errors"
 	"slices"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // WorldMapAttachment types (WORLDITEMINFO.item_type).
@@ -308,7 +309,7 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 	if _, ok := worldRandomMaps[randomID]; !ok {
 		return nil, nil
 	}
-	seed := worldSeed(tx.commanderID, state.Count.Activations, randomID)
+	seed := worldSeed(tx.commanderID, state.Count.Activations, randomID) ^ state.remakeSalt(randomID) // motor: a zone started over gets another layout
 	templateID := state.mapTemplate(randomID)
 	if m != nil {
 		templateID = m.TemplateID
@@ -318,6 +319,8 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 	}
 	old := m
 	m = generateWorldMap(randomID, templateID, seed)
+	m.Reset = old != nil // motor: a stored map made again tells the client once
+	placeRecordSpawners(m, worldRand(seed^0x7f4a7c15)) // motor: worldrecordfiles.go, the zone's record files
 	if old != nil {
 		// the events tasks put there (task_event) stay
 		for _, a := range old.Attachments {

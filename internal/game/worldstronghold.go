@@ -326,7 +326,10 @@ func strongholdSites(template *worldTemplate, n int, rng *rand.Rand) [][2]uint32
 // (four of the five variants) and the node counter (5 nodes left); false
 // when its structures don't fit the template.
 func placeStronghold(m *worldMap, template *worldTemplate, rng *rand.Rand) bool {
-	sites := strongholdSites(template, 4, rng)
+	family, sites := strongholdLayout(m.TemplateID, template) // motor: worldstrongholdlayout.go, the tables' layout
+	if family == 0 {
+		sites = strongholdSites(template, 4, rng)
+	}
 	if sites == nil {
 		return false
 	}
@@ -334,12 +337,17 @@ func placeStronghold(m *worldMap, template *worldTemplate, rng *rand.Rand) bool 
 	sh := &worldStrongholdMap{Final: sites[0]}
 	op.buildStructure(strongholdFinal, sites[0])
 	variants := slices.Clone(strongholdNodes)
-	rng.Shuffle(len(variants), func(i, j int) { variants[i], variants[j] = variants[j], variants[i] })
+	if family == 0 { // motor: the layout's nodes are the variants 1 to 4 in order
+		rng.Shuffle(len(variants), func(i, j int) { variants[i], variants[j] = variants[j], variants[i] })
+	}
 	for i, site := range sites[1:] {
 		op.buildStructure(variants[i], site)
 		sh.Nodes = append(sh.Nodes, worldStrongholdNode{Root: site, Structure: variants[i]})
 	}
 	m.Stronghold = sh
+	if family != 0 {
+		op.placeStrongholdAllied(template, family) // motor: worldstrongholdallied.go, the allied nodes from the start
+	}
 	// the counter, out of the way (its grid is the top left corner):
 	// on a rock when there is one
 	counter := strongholdCounter + uint32(len(sh.Nodes)) + 1
@@ -357,6 +365,9 @@ func placeStronghold(m *worldMap, template *worldTemplate, rng *rand.Rand) bool 
 	}
 	if len(spots) > 0 {
 		m.addAttachment(newWorldEvent(counter, spots[0][0], spots[0][1]))
+	}
+	if family != 0 { // motor: worldstrongholdlayout.go, its content
+		op.placeStrongholdContent(template, family, rng)
 	}
 	return true
 }
@@ -496,7 +507,7 @@ func (op *worldOp) strongholdStep() {
 			sh.Retake = nil
 		}
 	}
-	if sh.Retake == nil && sh.Retakes < 2 && captured >= sh.Retakes+2 && int(sh.Retakes) < len(strongholdAllied) {
+	if !op.alliedRetakeDue(captured) && sh.Retake == nil && sh.Retakes < 2 && captured >= sh.Retakes+2 && int(sh.Retakes) < len(strongholdAllied) { // motor: worldstrongholdallied.go, a Stronghold made with its allied nodes
 		op.beginRetake()
 	}
 	if 2*m.infection() < template.IsSairen {

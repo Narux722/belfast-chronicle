@@ -446,6 +446,9 @@ func worldStartCells(m *worldMap, n int) [][2]uint32 {
 	if template == nil || n == 0 {
 		return nil
 	}
+	if cells := strongholdStartCells(m, n); cells != nil { // motor: worldstrongholdallied.go, by the allied nodes
+		return cells
+	}
 	var cells, port [][2]uint32
 	for _, cell := range template.Grids {
 		c := [2]uint32{cell.Row, cell.Column}

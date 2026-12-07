@@ -9,10 +9,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's map operations: CS_33103 (WorldMapOpCommand) and its
@@ -428,6 +429,9 @@ func (op *worldOp) salvageSet(fleet *worldFleet) (uint32, error) {
 // action: BuildFleetAction moves it along move_path).
 func (op *worldOp) round() error {
 	op.state.Round++
+	op.spendRound()        // motor: worldtraps.go, the buffs counted in rounds
+	op.reinforceRound()    // motor: worldreinforce.go, the Obscured Zones' waves
+	op.alliedRetakeRound() // motor: worldstrongholdallied.go, a retake's turns
 	template := worldTemplates[op.m.TemplateID]
 	for _, fleet := range op.state.Fleets {
 		if fleet.Submarine {

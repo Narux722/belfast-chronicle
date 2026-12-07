@@ -8,11 +8,12 @@ import (
 	"math"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // GameRoomProxy.coin_res_id and ticket_res_id: the Arcade's coins (credits)
@@ -130,12 +131,12 @@ func loadGameRoomState(ctx context.Context, queries *db.Queries, commanderID uin
 		return gameRoomState{}, err
 	}
 	state := gameRoomState{firstEnter: row.FirstEnter}
-	thisWeek := periodStart(now, week).Unix()
-	state.weeklyFree = row.WeeklyFreeWeek >= thisWeek
-	if row.PayWeek == thisWeek {
+	// motor: weeks and months as calendar keys, a zone change doesn't start them again (worldcalendar.go)
+	state.weeklyFree = row.WeeklyFreeWeek != 0 && weekKey(row.WeeklyFreeWeek) >= calendarWeek(now)
+	if sameWeekAs(row.PayWeek, now) {
 		state.payCoinCount = row.PayCoinCount
 	}
-	if row.TicketMonth == startOfMonth(now).Unix() {
+	if sameMonthAs(row.TicketMonth, now) { // motor: worldcalendar.go
 		state.monthlyTicket = row.MonthlyTicket
 	}
 	return state, nil

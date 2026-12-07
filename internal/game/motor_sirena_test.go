@@ -840,6 +840,36 @@ func TestMotor_Sirena_CargasAlCambiarDeMapa(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_ArchivosDeZona: los 72 archivos de zona tienen su zona en
+// los datos (uno por mapa) y su spawner existe en la tabla del cliente; al
+// generar su zona aparece el del archivo 1 de la carpeta 1 (110000).
+func TestMotor_Sirena_ArchivosDeZona(t *testing.T) {
+	total := 0
+	for mapa, ids := range worldRecordSpawners() {
+		for _, id := range ids {
+			total++
+			if _, ok := worldEvents[id]; !ok {
+				t.Errorf("mapa %d: spawner %d no está en world_event_data", mapa, id)
+			}
+		}
+	}
+	if total != 72 {
+		t.Fatalf("%d archivos con zona, se esperaban 72", total)
+	}
+	var mapa uint32
+	for id, ids := range worldRecordSpawners() {
+		if slices.Contains(ids, 110000) {
+			mapa = id
+		}
+	}
+	random := worldRandomMaps[mapa]
+	m := generateWorldMap(mapa, random.Templates[0][0], 1)
+	placeRecordSpawners(m, worldRand(1))
+	if !slices.Contains(eventosDe(m), 110000) {
+		t.Errorf("la zona %d no tiene el spawner 110000: %v", mapa, eventosDe(m))
+	}
+}
+
 // TestMotor_Sirena_ZonasDeArchivo: cada plantilla de las File Zones
 // empieza con su familia (200000-200040 → 301-305, 200100-200140 →
 // 311-315, 200200 → 321): los muros y los generadores de flotas, sin el
@@ -1338,6 +1368,262 @@ func TestMotor_Sirena_MisionesMetaConEmisor(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_FortalezasDeLasTablas: cada plantilla de fortaleza encaja
+// con una familia de disposición de las tablas (6102-6107); la fortaleza
+// generada tiene el nodo final y los 4 nodos Sirena en las casillas de su
+// familia (variantes 1 a 4) y su contenido (lo que no es nodo) puesto.
+func TestMotor_Sirena_FortalezasDeLasTablas(t *testing.T) {
+	plantillas, encajan := 0, 0
+	var zona, tid uint32
+	for _, id := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[id] != worldZoneStronghold {
+			continue
+		}
+		for _, entry := range worldRandomMaps[id].Templates {
+			plantillas++
+			if family, _ := strongholdLayout(entry[0], worldTemplates[entry[0]]); family != 0 {
+				encajan++
+				if zona == 0 {
+					zona, tid = id, entry[0]
+				}
+			}
+		}
+	}
+	if plantillas == 0 || encajan != plantillas {
+		t.Fatalf("%d de %d plantillas de fortaleza encajan con una familia de las tablas", encajan, plantillas)
+	}
+	family, sites := strongholdLayout(tid, worldTemplates[tid])
+	m := generateWorldMap(zona, tid, 5)
+	if m.Stronghold == nil || m.Stronghold.Final != sites[0] || len(m.Stronghold.Nodes) != 4 {
+		t.Fatalf("fortaleza %d: %+v, se esperaba el final en %v", tid, m.Stronghold, sites[0])
+	}
+	for i, node := range m.Stronghold.Nodes {
+		if node.Root != sites[i+1] || node.Structure != strongholdNodes[i] {
+			t.Errorf("nodo %d: %v/%d, se esperaba %v/%d", i+1, node.Root, node.Structure, sites[i+1], strongholdNodes[i])
+		}
+	}
+	contenido := 0
+	for _, id := range eventosDe(m) {
+		if id/10000 == 603 || id/10000 == 604 {
+			contenido++
+		}
+	}
+	if contenido == 0 {
+		t.Errorf("la fortaleza %d (familia %d) sin su contenido: %v", tid, family, eventosDe(m))
+	}
+}
+
+// TestMotor_Sirena_LogrosConClase: los logros "Retrieve sources from
+// enhanced fleets" y "Repel Promoted 'Pawn' fleet ambushes" tienen clase
+// (antes ninguno avanzaba); la emboscada cuenta con su último efecto (el
+// premio tras la batalla), la alarma con el primero; y solo cuentan las
+// zonas Explorable y Safe.
+func TestMotor_Sirena_LogrosConClase(t *testing.T) {
+	sinClase := 0
+	for id, config := range worldTargets {
+		for _, condition := range config.Condition {
+			if worldTriggers[condition[0]].kind == worldTriggerNone {
+				sinClase++
+				t.Logf("logro %d sin clase", id)
+			}
+		}
+	}
+	for _, id := range []uint32{worldSourcesTarget, worldAmbushTarget} {
+		for _, condition := range worldTargets[id].Condition {
+			if worldTriggers[condition[0]].kind != worldTriggerEvent {
+				t.Errorf("el logro %d no tiene clase de evento", id)
+			}
+		}
+	}
+	if got := worldCountedEffect(6102, worldEvents[6102].Effect); got != worldEvents[6102].Effect[len(worldEvents[6102].Effect)-1] {
+		t.Errorf("la emboscada cuenta con %d, se esperaba su último efecto", got)
+	}
+	if got := worldCountedEffect(6103, worldEvents[6103].Effect); got != worldEvents[6103].Effect[0] {
+		t.Errorf("la alarma cuenta con %d, se esperaba su primer efecto", got)
+	}
+	if worldAchievementZone(20020) || worldAchievementZone(202) || !worldAchievementZone(22) || !worldAchievementZone(1022) {
+		t.Error("las zonas que cuentan son las Explorable y las Safe")
+	}
+	if sinClase > 0 {
+		t.Logf("%d condiciones sin clase (las que no son de exploración)", sinClase)
+	}
+}
+
+// casillaCon5x5 es una casilla de la plantilla con su 5×5 caminable (sin
+// ninguna, la prueba se saltea).
+func casillaCon5x5(t *testing.T, template *worldTemplate) [2]uint32 {
+	t.Helper()
+	for _, cell := range template.Grids {
+		ok := true
+		for dr := int32(-2); dr <= 2 && ok; dr++ {
+			for dc := int32(-2); dc <= 2 && ok; dc++ {
+				r, c := int32(cell.Row)+dr, int32(cell.Column)+dc
+				ok = r >= 0 && c >= 0 && template.isWalkable(uint32(r), uint32(c))
+			}
+		}
+		if ok {
+			return [2]uint32{cell.Row, cell.Column}
+		}
+	}
+	t.Skip("la plantilla no tiene un 5×5 caminable")
+	return [2]uint32{}
+}
+
+// TestMotor_Sirena_Trampas: el efecto 28 pone trampas alrededor del evento
+// (el 5×5 de fuego del contenedor de las Obscured, 10023007), pisarlas deja
+// su anomalía en la flota (una capa más, sus rondas y movimientos), el fuego
+// quema por paso un 5 % de la vida actual por capa (wiki JP: 状態異常), las
+// rondas y los movimientos la gastan, un Maelstrom deja perder el turno
+// (mover a la propia casilla), una trampa de un solo uso desaparece y el 46
+// las saca del rectángulo.
+func TestMotor_Sirena_Trampas(t *testing.T) {
+	oficial(t)
+
+	tid := worldRandomMaps[22].Templates[0][0]
+	template := worldTemplates[tid]
+	centro := casillaCon5x5(t, template)
+	m := &worldMap{RandomID: 22, TemplateID: tid}
+	ev := newWorldEvent(1, centro[0], centro[1])
+	m.addAttachment(ev)
+	flota := &worldFleet{ID: 7, Row: centro[0], Column: centro[1], Ships: []worldShip{{ID: 1, HPRant: 10000}, {ID: 2, HPRant: 1}}}
+	op := &worldOp{state: &worldState{Fleets: []*worldFleet{flota}}, m: m, fleet: flota, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	if err := op.runEffect(ev, 10023007, 0); err != nil { // 28: el 5×5 de la trampa 1005 (fuego, buff 315)
+		t.Fatal(err)
+	}
+	trampas := 0
+	for _, a := range m.Attachments {
+		if a.Type == worldAttachTrap && a.ID == 1005 {
+			trampas++
+		}
+	}
+	if trampas < 24 {
+		t.Fatalf("el 28 puso %d trampas de fuego (el 5×5 menos la casilla del medio, o entero)", trampas)
+	}
+	// dos pasos dentro del fuego: capa 1 y 5 %, capa 2 y 10 % de lo que queda
+	destino := [2]uint32{centro[0], centro[1] + 2}
+	if err := op.move(destino[0], destino[1]); err != nil {
+		t.Fatal(err)
+	}
+	fuego := slices.IndexFunc(flota.Buffs, func(b worldBuff) bool { return b.ID == 315 })
+	if fuego < 0 || flota.Buffs[fuego].Stack != 2 || flota.Buffs[fuego].Round != 2 {
+		t.Fatalf("buffs tras dos pasos en el fuego: %+v", flota.Buffs)
+	}
+	if got := flota.Ships[0].HPRant; got != 8550 {
+		t.Errorf("vida tras dos pasos: %d (10000 → 9500 → 8550)", got)
+	}
+	if flota.Ships[1].HPRant != 1 {
+		t.Errorf("una nave en 1 no baja: %d", flota.Ships[1].HPRant)
+	}
+	if !slices.Contains(op.groups, 7) || !slices.Contains(op.ships, 1) {
+		t.Errorf("flotas avisadas %v, naves avisadas %v", op.groups, op.ships)
+	}
+	// las rondas lo gastan: 2 rondas
+	for range 2 {
+		if err := op.round(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fleetTrapFloors(flota, worldTrapFire) != 0 {
+		t.Errorf("el fuego sigue tras sus 2 rondas: %+v", flota.Buffs)
+	}
+	// el 46 del Obscured limpio saca las trampas 1005-1007 del mapa
+	if err := op.runEffect(ev, 10000352, 0); err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool {
+		return a.Type == worldAttachTrap && a.Row <= 20 && a.Column <= 20
+	}) {
+		t.Error("quedan trampas en el rectángulo del 46")
+	}
+	m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a.Type == worldAttachTrap })
+	// Maelstrom (1007 en la casilla del evento): pisarlo y perder el turno
+	if err := op.runEffect(ev, 10023010, 0); err != nil { // 28 [[[0], [0], 1007]]
+		t.Fatal(err)
+	}
+	if err := op.move(centro[0], centro[1]); err != nil {
+		t.Fatal(err)
+	}
+	if fleetTrapFloors(flota, worldTrapVortex) != 1 {
+		t.Fatalf("sin Maelstrom tras pisarlo: %+v", flota.Buffs)
+	}
+	ronda := op.state.Round
+	if err := op.move(centro[0], centro[1]); err != nil {
+		t.Fatalf("movimiento fallido por el Maelstrom rechazado: %v", err)
+	}
+	if op.state.Round != ronda+1 || fleetTrapFloors(flota, worldTrapVortex) != 0 {
+		t.Errorf("turno perdido: ronda %d (antes %d), buffs %+v", op.state.Round, ronda, flota.Buffs)
+	}
+	if err := op.move(centro[0], centro[1]); err == nil {
+		t.Error("mover a la propia casilla sin Maelstrom se aceptó")
+	}
+	// EMP de un solo uso (1014, obstáculo 1): deja su buff y desaparece
+	if err := op.runEffect(ev, 224500, 0); err != nil { // 28 [[[0], [0], 1014]]
+		t.Fatal(err)
+	}
+	if trapAllows(1014, worldObstacleLeave) || !trapAllows(1014, worldObstacleArrive) {
+		t.Error("obstáculo 1: se llega, no se sale")
+	}
+	flota.Row, flota.Column = centro[0], centro[1]+1
+	if err := op.move(centro[0], centro[1]); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(flota.Buffs, func(b worldBuff) bool { return b.ID == 324 }) {
+		t.Errorf("sin el EMP 324: %+v", flota.Buffs)
+	}
+	if m.attachment(centro[0], centro[1], worldAttachTrap, 1014) != nil {
+		t.Error("la trampa de un solo uso sigue")
+	}
+}
+
+// TestMotor_Sirena_RefuerzosDeObscured: en una Obscured con Rally Points
+// llega una oleada de las tablas (1000011-1000013, una de cada una) cada 5
+// turnos, y otra al destruir un Rally Point, que vuelve a empezar la cuenta
+// (wiki JP 秘密海域).
+func TestMotor_Sirena_RefuerzosDeObscured(t *testing.T) {
+	oficial(t)
+
+	tid := worldRandomMaps[20003].Templates[0][0]
+	m := &worldMap{RandomID: 20003, TemplateID: tid}
+	placeObscuredZone(m, worldTemplates[tid], worldRand(3))
+	if obscuredRallies(m) < 2 {
+		t.Fatalf("R3 con %d Rally Points", obscuredRallies(m))
+	}
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	refuerzos := func() int {
+		n := 0
+		for _, a := range m.Attachments {
+			if a.Type == worldAttachEvent && a.ID >= 1000011 && a.ID <= 1000013 {
+				n++
+			}
+		}
+		return n
+	}
+	op.reinforceRallyDown() // la primera cuenta de Rally Points
+	for i := 1; i <= 4; i++ {
+		if err := op.round(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if refuerzos() != 0 {
+		t.Fatalf("refuerzos antes del quinto turno: %d", refuerzos())
+	}
+	if err := op.round(); err != nil {
+		t.Fatal(err)
+	}
+	if refuerzos() != 3 || m.ReinforceRounds != 0 {
+		t.Fatalf("tras 5 turnos: %d refuerzos (3), cuenta %d", refuerzos(), m.ReinforceRounds)
+	}
+	op.round()
+	op.round()
+	// un Rally Point destruido: oleada y la cuenta vuelve a 0
+	i := slices.IndexFunc(m.Attachments, func(a *worldAttachment) bool { return worldEvents[a.ID].Name == worldRallyName })
+	m.removeAttachment(m.Attachments[i])
+	op.reinforceRallyDown()
+	if refuerzos() < 4 || m.ReinforceRounds != 0 {
+		t.Errorf("tras destruir un Rally Point: %d refuerzos, cuenta %d", refuerzos(), m.ReinforceRounds)
+	}
+}
+
 // TestMotor_Sirena_ObscuredPorAreas: cada Obscured tiene 1, 4 o 9 áreas
 // según su plantilla (9×9, 15×15, 21×21; wiki JP) con los Rally Points de las
 // wikis (1, 1, 2, 2, 3, 3 por corrosión) y un artilugio en cada área libre;
@@ -1679,3 +1965,87 @@ func TestMotor_Sirena_DispositivoDeComunicaciones(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_FortalezaNodosAliados: en cada plantilla de
+// fortaleza los dos nodos aliados están desde el comienzo en X020/X021, las
+// flotas entran repartidas entre ellos, la única retoma llega a la 2.ª o 3.ª
+// captura contra uno de ellos (Obstructor o Navigator) y, si no se la vence,
+// retoma el nodo en 1 a 5 turnos.
+func TestMotor_Sirena_FortalezaNodosAliados(t *testing.T) {
+	probadas := 0
+	for _, id := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[id] != worldZoneStronghold {
+			continue
+		}
+		for _, entry := range worldRandomMaps[id].Templates {
+			tid := entry[0]
+			family, _ := strongholdLayout(tid, worldTemplates[tid])
+			if family == 0 {
+				continue
+			}
+			m := generateWorldMap(id, tid, uint64(tid))
+			sh := m.Stronghold
+			if len(sh.Allied) != 2 || sh.RetakeAt < 2 || sh.RetakeAt > 3 {
+				t.Fatalf("%d: aliados %v, retoma a la captura %d", tid, sh.Allied, sh.RetakeAt)
+			}
+			for i, node := range sh.Allied {
+				cell, _ := eventCell(family*1000 + 20 + uint32(i))
+				if node.Root != cell || !m.hasEvent(node.Structure+structureFlagship-10) {
+					t.Errorf("%d: nodo aliado %d en %v (X02%d en %v), marcador %v", tid, i, node.Root, i, cell, m.hasEvent(node.Structure+structureFlagship-10))
+				}
+			}
+			cells := strongholdStartCells(m, 4)
+			if len(cells) != 4 || chebyshev(cells[0], sh.Allied[0].Root) > chebyshev(cells[0], sh.Allied[1].Root) || chebyshev(cells[1], sh.Allied[1].Root) > chebyshev(cells[1], sh.Allied[0].Root) {
+				t.Errorf("%d: entrada %v con aliados en %v y %v", tid, cells, sh.Allied[0].Root, sh.Allied[1].Root)
+			}
+			probadas++
+		}
+	}
+	if probadas == 0 {
+		t.Fatal("ninguna fortaleza con familia")
+	}
+	// la retoma, en una
+	var zona, tid uint32
+	for _, id := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[id] == worldZoneStronghold {
+			zona, tid = id, worldRandomMaps[id].Templates[0][0]
+			break
+		}
+	}
+	m := generateWorldMap(zona, tid, 9)
+	sh := m.Stronghold
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(4)}
+	retomas := func() int {
+		n := 0
+		for _, a := range m.Attachments {
+			if a.Type == worldAttachEvent && (a.ID%1000 == 410 || a.ID%1000 == 411) && (a.ID/1000 == 6020 || a.ID/1000 == 6021) {
+				n++
+			}
+		}
+		return n
+	}
+	sh.RetakeAt = 2
+	op.alliedRetakeDue(1)
+	if retomas() != 0 || sh.Retake != nil {
+		t.Fatal("retoma con una captura")
+	}
+	op.alliedRetakeDue(2)
+	if retomas() != 1 || sh.Retake == nil || !sh.Retake.Allied || sh.Retake.Turns < 1 || sh.Retake.Turns > 5 {
+		t.Fatalf("a la 2.ª captura: %d flotas, %+v", retomas(), sh.Retake)
+	}
+	node := sh.Allied[sh.Retake.Node]
+	turnos := sh.Retake.Turns
+	for range turnos - 1 {
+		op.alliedRetakeRound()
+	}
+	if m.hasEvent(node.Structure + structureRetake) {
+		t.Fatal("retomado antes de tiempo")
+	}
+	op.alliedRetakeRound()
+	if !m.hasEvent(node.Structure+structureRetake) || sh.Retake != nil {
+		t.Errorf("tras %d turnos: retoma %v, %+v", turnos, m.hasEvent(node.Structure+structureRetake), sh.Retake)
+	}
+	op.alliedRetakeDue(3)
+	if sh.Retake != nil || sh.Retakes != 1 {
+		t.Errorf("una segunda retoma: %+v (%d)", sh.Retake, sh.Retakes)
+	}
+}
