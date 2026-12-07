@@ -17,6 +17,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - The admin panel refuses requests from other hosts and other web pages.
 - The gateway can hold the client on a version instead of sending it to update.
 - Stopping the server (Ctrl-C, a closed console) lets the requests being handled finish, tells the clients and leaves the database in one file.
+- `belfast backup --to <dir>` copies the database while the server runs, into one file checked before the command ends, with the server's config files and its binary.
 
 ### Ships and equipment
 

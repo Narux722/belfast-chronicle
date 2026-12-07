@@ -69,6 +69,7 @@ func rootCommand() *cobra.Command {
 	flags.StringVar(&opts.adminPassword, "admin-password", os.Getenv("BELFAST_ADMIN_PASSWORD"), "back-office password (default $BELFAST_ADMIN_PASSWORD)")
 
 	root.AddCommand(mailCommand(&dbPath), noticeCommand(&dbPath))
+	root.AddCommand(backupCommand(&dbPath)) // motor: a copy of the database while the server runs (backup.go)
 	for _, command := range commandsExt { // motor: an extension point (motor_ext.go)
 		root.AddCommand(command(&dbPath))
 	}
