@@ -1,10 +1,12 @@
 package game
 
 import (
+	"context"
 	"encoding/json"
 	"slices"
 	"sync"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"google.golang.org/protobuf/proto"
@@ -85,6 +87,28 @@ func stageTakesItem(template *chapterTemplate, item uint32) bool {
 	return slices.ContainsFunc(template.specialOperations, func(buff uint32) bool {
 		return operationDescBuffs()[buff] == item
 	})
+}
+
+// sortieOperationBuffs are the operation_buff of a sortie with item on
+// template (nil without one), or a refusal: an item that isn't a special
+// operation ticket, that the stage doesn't take, or a chapter with daily
+// bonus left. Whether the player has one is checked when it is spent.
+func sortieOperationBuffs(ctx context.Context, queries *db.Queries, commanderID uint32, template *chapterTemplate, item uint32) ([]uint32, error) {
+	if item == 0 {
+		return nil, nil
+	}
+	buffs, ok := operationItems()[item]
+	if !ok || !stageTakesItem(template, item) {
+		return nil, errRefused
+	}
+	progress, err := chapterProgress(ctx, queries, commanderID, template.id)
+	if err != nil {
+		return nil, err
+	}
+	if rest, _ := chapterDailyBonus(template, progress.TodayDefeatCount); rest > 0 {
+		return nil, errRefused
+	}
+	return buffs, nil
 }
 
 // sortieOil is what a sortie costs (TrackingCommand sendProto): the stage's

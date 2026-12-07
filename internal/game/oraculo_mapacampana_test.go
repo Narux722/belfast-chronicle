@@ -5,7 +5,9 @@ package game
 // contra el motor.
 
 import (
+	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"testing"
@@ -306,3 +308,37 @@ func TestOraculo_Mapa_ItemDeOperacion(t *testing.T) {
 	}
 }
 
+// TestMotor_Mapa_PlanConBonoDelDia (parte C): el cliente no deja usar
+// el plan en una etapa a la que le queda bono del día (GetActiveSPItemID:
+// GetRestDailyBonus > 0); con el bono gastado, sí.
+func TestMotor_Mapa_PlanConBonoDelDia(t *testing.T) {
+	ctx := context.Background()
+	var etapa *chapterTemplate
+	var veces uint32
+	for _, id := range slices.Sorted(maps.Keys(chapterLoopTemplates)) {
+		template := chapterLoopTemplates[id]
+		if rest, _ := chapterDailyBonus(template, 0); rest > 0 && stageTakesItem(template, 61001) {
+			etapa, veces = template, rest
+			break
+		}
+	}
+	if etapa == nil {
+		t.Fatal("ninguna etapa con bono del día que acepte el plan")
+	}
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, fecha(2026, 12, 2, 12, 0))
+	if _, err := sortieOperationBuffs(ctx, game.DB.Queries, c.ID, etapa, 61001); !refused(err) {
+		t.Errorf("%d con bono del día: el plan entra (%v), el cliente no lo deja", etapa.id, err)
+	}
+	progreso, err := chapterProgress(ctx, game.DB.Queries, c.ID, etapa.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	progreso.TodayDefeatCount = veces
+	if err := game.DB.Queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progreso)); err != nil {
+		t.Fatal(err)
+	}
+	if buffs, err := sortieOperationBuffs(ctx, game.DB.Queries, c.ID, etapa, 61001); err != nil || len(buffs) == 0 {
+		t.Errorf("%d con el bono gastado: %v, %v; el cliente deja usar el plan", etapa.id, buffs, err)
+	}
+}

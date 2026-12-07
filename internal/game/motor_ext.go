@@ -757,6 +757,12 @@ var lentShipDropExt = func(tx *Tx, templateID, count uint32) (uint32, error) {
 	return count, nil
 }
 
+// battleEventPTExt is the event PT a campaign or event battle gives, given
+// the official drops (default: those).
+var battleEventPTExt = func(template *chapterTemplate, expedition uint32, boss bool, now time.Time, official []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return official
+}
+
 // guildMissionDoneExt runs when the guild's weekly mission is done (default:
 // nothing more).
 var guildMissionDoneExt = func(tx *Tx, guildID uint32, logistics db.GuildLogistic, notices *guildNotices) error {

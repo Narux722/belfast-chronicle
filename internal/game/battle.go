@@ -245,7 +245,8 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			events = append(events, TaskEvent{SubType: TaskSubWinS, Count: 1})
 		}
 		if expedition.isBoss() {
-			events = append(events, TaskEvent{SubType: TaskSubDefeatBoss, Count: 1})
+			// motor: the chapter as target; the ships afloat, for the avatar frames' tasks (avatarframetasks.go)
+			events = append(events, TaskEvent{SubType: TaskSubDefeatBoss, Target: session.template.id, Count: 1, Afloat: shipsAfloat(req.GetStatistics())})
 		}
 		if kills := uint32(len(req.GetKillIdList())); kills > 0 {
 			events = append(events, TaskEvent{SubType: TaskSubDefeatEnemy, Count: kills})

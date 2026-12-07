@@ -142,6 +142,7 @@ var extDefaults = map[string]func() func(){
 	"enhanceGainExt":              extDefault(&enhanceGainExt, enhanceGainExt),
 	"enhanceReplyExt":             extDefault(&enhanceReplyExt, enhanceReplyExt),
 	"lentShipDropExt":             extDefault(&lentShipDropExt, lentShipDropExt),
+	"battleEventPTExt":            extDefault(&battleEventPTExt, battleEventPTExt),
 	"guildMissionDoneExt":         extDefault(&guildMissionDoneExt, guildMissionDoneExt),
 	"handbookPageRewardsExt":      extDefault(&handbookPageRewardsExt, handbookPageRewardsExt),
 	"handbookTaskRewardsExt":      extDefault(&handbookTaskRewardsExt, handbookTaskRewardsExt),
