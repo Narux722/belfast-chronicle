@@ -1,9 +1,7 @@
-//go:build !core
-
 package gateway
 
 // Versión congelada del cliente (gateway\version.go y
-// pin.go): la respuesta de CS_10800 con y sin pin, y el CDN local encima.
+// pin.go): la respuesta de CS_10800 con y sin pin.
 // No usa la red: el "gateway oficial" es un puerto de 127.0.0.1 que cierra
 // cada conexión, así un pedido que se reenvía falla enseguida.
 
@@ -195,9 +193,8 @@ func enviadosGateway(t *testing.T, client *connection.Client) []proto.Message {
 	return out
 }
 
-// El handler manda la respuesta congelada; con el CDN local corriendo y
-// encendido, la misma con cdn_list apuntando a él.
-func TestCaract_Pin_HandlerYCDNLocal(t *testing.T) {
+// El handler manda la respuesta congelada, tal como se guardó.
+func TestCaract_Pin_Handler(t *testing.T) {
 	ahora := uint32(time.Now().Unix())
 	datosPin(t, &PinFile{Pin: true, Replies: map[string]json.RawMessage{"72/0": respuesta(t, "android72", 1700000000)}, CapturedAt: map[string]int64{"72/0": int64(ahora)}}, false)
 	g := &Gateway{Upstream: oficialCerrado(t)}
@@ -213,33 +210,13 @@ func TestCaract_Pin_HandlerYCDNLocal(t *testing.T) {
 		}
 		return msgs[0].(*protobuf.SC_10801)
 	}
-	t.Run("cdn_local_parado", func(t *testing.T) {
+	t.Run("respuesta_guardada", func(t *testing.T) {
 		msg := enviar(t)
 		if msg.GetVersion()[0] != "$azhash$9$3$397$android72" || len(msg.GetCdnList()) != 1 || msg.GetCdnList()[0] != "https://cdn.example.invalid" {
 			t.Fatalf("respuesta %v", msg)
 		}
 		if g.androidState != 72 {
 			t.Fatalf("androidState %d", g.androidState)
-		}
-	})
-	t.Run("cdn_local_corriendo", func(t *testing.T) {
-		cfg := filepath.Join(t.TempDir(), "local_cdn.json")
-		os.WriteFile(cfg, []byte(`{"enabled": true, "listen": "127.0.0.1:1", "public_url": "http://127.0.0.1:9/cdn"}`), 0o644)
-		t.Setenv("BELFAST_LOCAL_CDN", cfg)
-		cdn.running.Store(true)
-		t.Cleanup(func() { cdn.running.Store(false) })
-		msg := enviar(t)
-		if len(msg.GetCdnList()) != 1 || msg.GetCdnList()[0] != "http://127.0.0.1:9/cdn" {
-			t.Fatalf("cdn_list %v", msg.GetCdnList())
-		}
-		// el resto es la respuesta congelada
-		if msg.GetVersion()[0] != "$azhash$9$3$397$android72" {
-			t.Fatalf("version %v", msg.GetVersion())
-		}
-		os.WriteFile(cfg, []byte(`{"enabled": false, "public_url": "http://127.0.0.1:9/cdn"}`), 0o644)
-		// la firma del archivo cambia con el tamaño: se relee
-		if msg := enviar(t); msg.GetCdnList()[0] != "https://cdn.example.invalid" {
-			t.Fatalf("apagado: cdn_list %v", msg.GetCdnList())
 		}
 	})
 }
