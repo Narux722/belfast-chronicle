@@ -14,12 +14,13 @@ import (
 	"strconv"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The backyard (DormProxy, model/vo/dorm/dorm.lua). Ships train on floor 1
@@ -342,7 +343,7 @@ type dormTraining struct {
 }
 
 func (tx *Tx) dormTraining(dorm db.CommanderDorm, commander db.Commander, training int, now int64) (dormTraining, error) {
-	period := int64(dormLevels[dorm.Level].Time)
+	period := int64(dormLevel(dorm.Level).Time) // motor: dormLevel
 	var t dormTraining
 	if now > dorm.LoadTime {
 		t.ticks = (now - dorm.LoadTime) / period
@@ -360,8 +361,17 @@ func (tx *Tx) dormTraining(dorm db.CommanderDorm, commander db.Commander, traini
 		t.fed = min(t.ticks, int64(commander.DormFood/perTick))
 	}
 	t.food = uint32(t.fed) * perTick
-	exp := math.Floor(dormTickExp(dorm, training, dormComfort(dorm, owned), commander.Level) * float64(t.fed))
-	t.exp = uint32(min(exp, float64(dormSettings.onceLimitBase+dormSettings.onceLimitByLevel*commander.Level)))
+	// motor: the dorm_exp buffs [cliente: backyardshipcard.lua GetBaseExp]
+	buffs, err := tx.dormExpBuffs(commander, time.Unix(now, 0))
+	if err != nil {
+		return t, err
+	}
+	ticks := float64(t.fed) + dormBuffTicks(buffs, dorm.LoadTime, period, 1, t.fed)
+	// motor: without food, a quarter [wiki EN: Dorm § Training (medio)]
+	ticks += dormStarvedRate * (float64(t.ticks-t.fed) + dormBuffTicks(buffs, dorm.LoadTime, period, t.fed+1, t.ticks))
+	exp := math.Floor(dormTickExp(dorm, training, dormComfort(dorm, owned), commander.Level) * ticks)
+	rules := dormRules()
+	t.exp = uint32(min(exp, float64(rules.onceLimitBase+rules.onceLimitByLevel*commander.Level)))
 	return t, nil
 }
 

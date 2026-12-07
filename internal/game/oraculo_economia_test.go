@@ -126,6 +126,49 @@ func TestOraculo_Economia_RevertirEquipo(t *testing.T) {
 	}
 }
 
+// TestOraculo_Economia_CostoDeConstruir: BuildShipCommand cobra use_gold de
+// oro y number_1 de use_item por construcción (ship_data_create_material);
+// el pool permanente y los de los banners de evento tienen que tener los
+// mismos valores en cada fila del cliente.
+func TestOraculo_Economia_CostoDeConstruir(t *testing.T) {
+	cliente := tablaCliente(t, "ship_data_create_material")
+	if len(cliente) == 0 {
+		t.Fatal("tabla del cliente vacía")
+	}
+	for id, fila := range cliente {
+		row, _ := fila.(map[string]any)
+		n, err := strconv.ParseUint(id, 10, 32)
+		if err != nil || row == nil {
+			continue
+		}
+		// el pool permanente (1 a 3) o el de cada banner de evento que
+		// construye en él (buildPoolAt)
+		var pools []buildPool
+		if pool, ok := buildPools[uint32(n)]; ok {
+			pools = append(pools, pool)
+		}
+		for _, banner := range buildBanners[uint32(n)] {
+			pools = append(pools, banner.pool)
+		}
+		for _, pray := range prayPools() { // el Wishing Well construye en 6 a 8 (prayBuildPool)
+			if pray.CreateID == uint32(n) {
+				pools = append(pools, prayMaterials()[uint32(n)])
+				break
+			}
+		}
+		if len(pools) == 0 {
+			t.Logf("pool %s: ninguna actividad construye en él", id)
+			continue
+		}
+		oro, item, cantidad := row["use_gold"].(float64), row["use_item"].(float64), row["number_1"].(float64)
+		for _, pool := range pools {
+			if pool.Gold != uint32(oro) || pool.Item != uint32(item) || pool.ItemCount != uint32(cantidad) {
+				t.Errorf("pool %s: motor %d oro + %d×%d, cliente %v oro + %v×%v", id, pool.Gold, pool.ItemCount, pool.Item, oro, cantidad, item)
+			}
+		}
+	}
+}
+
 // primeras junta las primeras n líneas de una lista de fallas.
 func primeras(fallas []string, n int) string {
 	out := ""

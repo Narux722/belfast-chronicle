@@ -12,6 +12,7 @@ import (
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // TestOraculo_Sirena_RaicesDeLaHistoria: las misiones de
@@ -103,6 +104,121 @@ func eventosEn(t *testing.T, game *Game, commanderID, randomID uint32) []uint32 
 		}
 	}
 	return ids
+}
+
+// TestMotor_Sirena_HistoriaSigueTrasElCapitulo: entregar "Chapter
+// 1-6 Outpost" (2004) pone 20900 en el mapa activo y se lo avisa al juego
+// (SC_33105); sus efectos automáticos dan la 2010 (1-SP). Antes la historia
+// terminaba ahí. Con la 2004 sin entregar, o la 2010 ya dada, no se pone.
+func TestMotor_Sirena_HistoriaSigueTrasElCapitulo(t *testing.T) {
+	const zona = 32 // el fin del 1-6 deja la flota en la zona 32
+	if _, ok := worldRandomMaps[zona]; !ok {
+		t.Fatal("sin el mapa 32 en world_chapter_random")
+	}
+	now := time.Now()
+
+	t.Run("al entregar la 2004", func(t *testing.T) {
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, now)
+		mundoDePrueba(t, game, c.ID, zona, worldTask{ID: 2004, AcceptTime: 1, Progress: 1})
+		client := clienteFalso(c.ID)
+		if err := game.handleWorldSubmitTask(client, &protobuf.CS_33207{TaskId: proto.Uint32(2004)}); err != nil {
+			t.Fatal(err)
+		}
+		if r := primero[*protobuf.SC_33208](t, client, 33208); r.GetResult() != 0 {
+			t.Fatalf("entregar la 2004: result %d", r.GetResult())
+		}
+		if got := eventosEn(t, game, c.ID, zona); !slices.Contains(got, 20900) {
+			t.Fatalf("el mapa 32 no tiene 20900 tras entregar la 2004: %v", got)
+		}
+		push := primero[*protobuf.SC_33105](t, client, 33105)
+		if push == nil || len(push.GetPosList()) == 0 {
+			t.Fatal("sin SC_33105 con la casilla de 20900")
+		}
+		// otra vez el estado del mundo (CS_33000): no lo duplica
+		if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, id := range eventosEn(t, game, c.ID, zona) {
+			if id == 20900 {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("20900 está %d veces en el mapa 32", n)
+		}
+		// el juego corre los efectos automáticos de la casilla uno por uno
+		// (OpReqEvent) hasta que 20900 termina: las dos historias, la 2010, las
+		// 3101-3103 y las marcas del mapa (en un mapa recién hecho, antes los
+		// del controlador de la zona, que está en la misma casilla)
+		celda := push.GetPosList()[0]
+		for i := 0; i < 80 && slices.Contains(eventosEn(t, game, c.ID, zona), 20900); i++ {
+			op := clienteFalso(c.ID)
+			if err := game.handleWorldMapOp(op, &protobuf.CS_33103{
+				Act:     proto.Uint32(worldReqEvent),
+				GroupId: proto.Uint32(0),
+				PosList: []*protobuf.CHAPTERCELLPOS_P33{{Row: proto.Uint32(celda.GetPos().GetRow()), Column: proto.Uint32(celda.GetPos().GetColumn())}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if r := primero[*protobuf.SC_33104](t, op, 33104); r.GetResult() != 0 {
+				t.Fatalf("operación %d en la casilla de 20900: result %d", i+1, r.GetResult())
+			}
+		}
+		_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+			state, err := tx.worldState(time.Now())
+			if err != nil {
+				return err
+			}
+			if task := state.task(2010); task == nil || !task.alive() {
+				t.Errorf("la 2010 (1-SP) no quedó en curso: %+v", task)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := eventosEn(t, game, c.ID, zona); slices.Contains(got, 20900) {
+			t.Errorf("20900 sigue en el mapa con todos sus efectos corridos: %v", got)
+		}
+	})
+
+	t.Run("con la 2004 en curso", func(t *testing.T) {
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, now)
+		mundoDePrueba(t, game, c.ID, zona, worldTask{ID: 2004, AcceptTime: 1})
+		if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+			t.Fatal(err)
+		}
+		if got := eventosEn(t, game, c.ID, zona); slices.Contains(got, 20900) {
+			t.Errorf("20900 puesto con la 2004 sin entregar: %v", got)
+		}
+	})
+
+	t.Run("con la 2010 ya dada", func(t *testing.T) {
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, now)
+		mundoDePrueba(t, game, c.ID, zona, worldTask{ID: 2004, AcceptTime: 1, SubmitTime: 2, Progress: 1}, worldTask{ID: 2010, AcceptTime: 3})
+		if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+			t.Fatal(err)
+		}
+		if got := eventosEn(t, game, c.ID, zona); slices.Contains(got, 20900) {
+			t.Errorf("20900 puesto con la 2010 ya dada: %v", got)
+		}
+	})
+
+	t.Run("un mundo trabado de antes", func(t *testing.T) {
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, now)
+		mundoDePrueba(t, game, c.ID, zona, worldTask{ID: 2004, AcceptTime: 1, SubmitTime: 2, Progress: 1})
+		if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+			t.Fatal(err)
+		}
+		if got := eventosEn(t, game, c.ID, zona); !slices.Contains(got, 20900) {
+			t.Errorf("el mundo trabado tras la 2004 no recibe 20900 al entrar: %v", got)
+		}
+	})
 }
 
 // TestMotor_Sirena_ExpansionDeFlotasEnLiverpool: con "Chapter 2-1
@@ -784,6 +900,40 @@ func TestMotor_Sirena_ZonaQueEmpiezaDeNuevo(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_AvisoDeMapaRehecho: un mapa guardado que se rehace por un
+// generador más nuevo avisa una vez (SC_33107.is_reset 1, el gametip
+// world_map_version); el pedido siguiente ya no.
+func TestMotor_Sirena_AvisoDeMapaRehecho(t *testing.T) {
+	game := nuevoJuego(t)
+	now := time.Now()
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, 1)
+	tid := worldRandomMaps[22].Templates[0][0]
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		state.Maps = append(state.Maps, worldMapID{RandomID: 22, TemplateID: tid})
+		if err := tx.saveWorldState(state); err != nil {
+			return err
+		}
+		return tx.saveWorldMap(&worldMap{RandomID: 22, TemplateID: tid, Generation: 1})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []uint32{1, 0} {
+		client := clienteFalso(c.ID)
+		if err := game.handleWorldMapReq(client, &protobuf.CS_33106{Id: proto.Uint32(22)}); err != nil {
+			t.Fatal(err)
+		}
+		if got := primero[*protobuf.SC_33107](t, client, 33107).GetIsReset(); got != want {
+			t.Errorf("pedido %d: is_reset %d, se esperaba %d", i+1, got, want)
+		}
+	}
+}
+
 // TestMotor_Sirena_SafeZoneLimpiaDeNuevo: una Safe Zone ya asegurada que
 // vuelve a quedar sin infección recibe su evento de cierre (familia + 401,
 // el que pone la marca de limpia) y solo con esa marca empieza de nuevo al
@@ -888,6 +1038,86 @@ func TestMotor_Sirena_ArchivosDeZona(t *testing.T) {
 	placeRecordSpawners(m, worldRand(1))
 	if !slices.Contains(eventosDe(m), 110000) {
 		t.Errorf("la zona %d no tiene el spawner 110000: %v", mapa, eventosDe(m))
+	}
+}
+
+// TestMotor_Sirena_TiendaDeVales: la tienda de canje de Operación Sirena
+// (géneros "world" y "world_collection_task") vende con CS_16001: cobra los
+// vales, cuenta la compra en out_shop_buy_list y respeta el límite; el
+// logger da su ítem de mundo y acepta su misión de archivo, y no se vende
+// otro mientras esa misión siga viva. Antes se rechazaba todo ("genre not
+// sold"). El reinicio mensual repone los "world" y conserva los loggers.
+func TestMotor_Sirena_TiendaDeVales(t *testing.T) {
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, 1)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		return tx.AddResource(worldResource, 5000)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	comprar := func(id, n uint32) uint32 {
+		t.Helper()
+		client := clienteFalso(c.ID)
+		if err := game.handleShopping(client, &protobuf.CS_16001{Id: proto.Uint32(id), Number: proto.Uint32(n)}); err != nil {
+			t.Fatal(err)
+		}
+		return primero[*protobuf.SC_16002](t, client, 16002).GetResult()
+	}
+	estado := func() *worldState {
+		t.Helper()
+		var state *worldState
+		_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) (err error) {
+			state, err = tx.worldState(now)
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return state
+	}
+	if r := comprar(100003, 3); r != 0 { // R5 logger, límite 3
+		t.Fatalf("comprar 3 del 100003: result %d", r)
+	}
+	if r := comprar(100003, 1); r == 0 {
+		t.Error("el 100003 pasó su límite de 3")
+	}
+	s := estado()
+	if s.outShopBought(100003) != 3 || s.Items == nil {
+		t.Errorf("compras %d (3), ítems %v", s.outShopBought(100003), s.Items)
+	}
+	if r := comprar(100100, 1); r != 0 { // logger X1: misión 10000
+		t.Fatalf("comprar el logger X1: result %d", r)
+	}
+	s = estado()
+	if task := s.task(10000); task == nil || !task.alive() {
+		t.Fatalf("el logger no dio su misión 10000: %v", task)
+	}
+	if r := comprar(100101, 1); r == 0 {
+		t.Error("se vendió otro logger con una misión de archivo viva")
+	}
+	gastado := uint32(3*80 + 800)
+	var vales uint32
+	_, _, err = game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		rows, err := tx.ListResources(tx.ctx, c.ID)
+		for _, row := range rows {
+			if row.ResourceID == worldResource {
+				vales = row.Amount
+			}
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if vales != 5000-gastado {
+		t.Errorf("vales: %d, se esperaban %d", vales, 5000-gastado)
+	}
+	next := s.reset(now)
+	if next.outShopBought(100003) != 0 || next.outShopBought(100100) != 1 {
+		t.Errorf("tras el reinicio: 100003 %d (0), logger %d (1)", next.outShopBought(100003), next.outShopBought(100100))
 	}
 }
 
@@ -1208,6 +1438,57 @@ func TestMotor_Sirena_KitsPorValor(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_DataLogger: el Data Logger (102, usage_world_clean)
+// cobra los premios de zona pendientes (flag 0) pero no da las zonas por
+// aseguradas: clean_chapter no cambia (antes se las agregaba y figuraban
+// como Secured).
+func TestMotor_Sirena_DataLogger(t *testing.T) {
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, 1)
+	var award uint32
+	for id := range worldEventCompletes {
+		award = id
+		break
+	}
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		state.ChapterAwards = []worldChapterAward{{ID: 22, Award: award, Flag: 1}}
+		state.addItem(102, 1)
+		return tx.saveWorldState(state)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := clienteFalso(c.ID)
+	if err := game.handleWorldItemUse(client, &protobuf.CS_33301{Id: proto.Uint32(102), Count: proto.Uint32(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if r := primero[*protobuf.SC_33302](t, client, 33302); r.GetResult() != 0 {
+		t.Fatalf("usar el Data Logger: result %d", r.GetResult())
+	}
+	_, _, err = game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		if state.ChapterAwards[0].Flag != 0 {
+			t.Errorf("el premio de zona sigue sin cobrar: %v", state.ChapterAwards)
+		}
+		if len(state.CleanChapters) != 0 {
+			t.Errorf("el Data Logger aseguró zonas: %v", state.CleanChapters)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestMotor_Sirena_SeAbrenSolos: lo comprado con open_directly (los 21
 // usage_drop que venden los puertos) llega abierto: un logger R5 da
 // coordenadas, no el logger; lo que no lo tiene llega tal cual.
@@ -1457,6 +1738,44 @@ func TestMotor_Sirena_MetaRepetidaEnConstruccion(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_VictoriasDeProyeccion: las batallas ganadas con una nave
+// de investigación suman a su contador de la proyección tipo 3
+// (ship_count_list); las de otras naves no.
+func TestMotor_Sirena_VictoriasDeProyeccion(t *testing.T) {
+	var research uint32
+	for _, id := range slices.Sorted(maps.Keys(ownableShips)) {
+		if ownableShips[id].blueprint {
+			research = id
+			break
+		}
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	var ids []uint32
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		for _, tid := range []uint32{research, 101171} {
+			info, err := tx.AddShip(tid)
+			if err != nil {
+				return err
+			}
+			ids = append(ids, info.GetId())
+		}
+		tx.event(TaskEvent{SubType: metaSubWinWithShip, Count: 1, Fleet: ids}, TaskEvent{SubType: metaSubSirenWin, Count: 1, Fleet: ids})
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wins, err := phantomWins(context.Background(), game.DB.Queries, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if wins[ids[0]] != 1 || wins[ids[1]] != 0 {
+		t.Errorf("victorias: investigación %d (1: una por batalla con eventos de los dos tipos), otra %d (0)", wins[ids[0]], wins[ids[1]])
 	}
 }
 

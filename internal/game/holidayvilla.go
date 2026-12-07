@@ -44,11 +44,12 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -289,6 +290,74 @@ func vitemsTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 		}
 	}
 	return 1, nil
+}
+
+// finishActivityTasksHandingIn is finishActivityTasks for a claim that may
+// hold tasks that hand in an activity's items: the items leave the bag, a
+// pier fleet's award comes with the drops and a task that repeats is open
+// again. It returns as well what to tell the client after the reply.
+func (tx *Tx) finishActivityTasksHandingIn(actID uint32, tasks []activityTask) ([]*protobuf.DROPINFO, *protobuf.ACT_TASK_LIST, []uint32, error) {
+	var extra []*protobuf.DROPINFO
+	var bags []uint32
+	for _, task := range tasks {
+		config := taskConfigs[task.taskID]
+		// motor: a frontier town's ingots handed in (frontiertown.go)
+		if town, amount := frontierGoldTask(config); town != 0 {
+			if err := tx.spendFrontierGold(town, amount, time.Now()); err != nil {
+				return nil, nil, nil, err
+			}
+			if !slices.Contains(bags, town) {
+				bags = append(bags, town)
+			}
+			continue
+		}
+		// motor: any other activity's bag item, one kind (virtualbag.go, sub type 1006)
+		if _, _, _, _, ok := vitemTask(config); ok {
+			bag, err := tx.spendVitemTask(config)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			if bag != 0 && !slices.Contains(bags, bag) {
+				bags = append(bags, bag)
+			}
+			continue
+		}
+		activityID, items := taskVitems(config)
+		if activityID == 0 {
+			continue
+		}
+		for _, item := range items {
+			if len(item) < 2 { // a malformed target_id_2 entry (auditoría estática A, B3)
+				continue
+			}
+			if err := tx.spendActivityItem(activityID, item[0], item[1]); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+		if award := villaTransports()[task.taskID]; len(award) > 0 {
+			drops := configDrops(award)
+			if err := tx.grantDrops(drops); err != nil {
+				return nil, nil, nil, err
+			}
+			extra = append(extra, drops...)
+		}
+		if !slices.Contains(bags, activityID) {
+			bags = append(bags, activityID)
+		}
+	}
+	drops, removed, err := tx.finishActivityTasks(actID, tasks)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	for _, task := range tasks {
+		if !taskRepeats(taskConfigs[task.taskID]) {
+			continue
+		}
+		if err := tx.AdminActivityDeleteTask(tx.ctx, db.AdminActivityDeleteTaskParams{CommanderID: tx.commanderID, ActID: actID, TaskID: task.taskID}); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	return append(drops, extra...), removed, bags, nil
 }
 
 // pushHandedIn tells the client, after a claim's reply, the bags the claim

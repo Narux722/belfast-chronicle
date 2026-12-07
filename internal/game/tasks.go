@@ -8,13 +8,16 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
+	// motor: task sub types, derived progress and the activities' tasks
+	"strconv"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // task_data_template / weekly_task_template sub_type: what a task counts.
@@ -272,7 +275,10 @@ func (game *Game) activityTasksList(ctx context.Context, queries *db.Queries, co
 		}
 		msg.Info = append(msg.Info, info)
 	}
-	return msg, nil
+	// motor: the avatar frames' tasks (avatarframetasks.go)
+	frames, err := frameTaskLists(ctx, queries, commanderID, now)
+	msg.Info = append(msg.Info, frames...)
+	return msg, err
 }
 
 // weeklyInfo is SC_20101.info, the weekly missions: their progress, the
@@ -830,17 +836,8 @@ func activityTaskIDs(config activityConfig, now time.Time) []uint32 {
 	if !isPassType(config.Type) {
 		return config.tasks
 	}
-	elapsed := now.Sub(periodStart(config.Time.Start, week)).Truncate(time.Second)
-	weeks := uint32((elapsed + week - 1) / week)
-	var tasks []uint32
-	for _, groupID := range config.tasks {
-		group, ok := battlepassTaskGroups[groupID]
-		if !ok || (group.IsOntime == 1 && group.GroupMask > weeks) {
-			continue
-		}
-		tasks = append(tasks, group.tasks...)
-	}
-	return tasks
+	// motor: task sub types, derived progress and the activities' tasks
+	return passTaskIDs(config, now)
 }
 
 // awardChoice picks the award_choice option the client chose (CS_20005
@@ -1064,43 +1061,109 @@ func (game *Game) handleClientTaskEvent(client *connection.Client, req *protobuf
 // auto_commit ones): the progress the rewards cause, then the claimed tasks'
 // removal (SC_20204), then the rewards.
 func (game *Game) handleSubmitActivityTasks(client *connection.Client, req *protobuf.CS_20205) error {
+	if isFrameActivity(req.GetActId()) { // motor: the avatar frames' tasks (avatarframetasks.go)
+		return game.submitFrameTasks(client, req)
+	}
 	ctx := context.Background()
 	activities, err := game.activityTaskLists(ctx, game.DB.Queries, client.CommanderID, time.Now())
 	if err != nil {
 		return err
 	}
-	var claimed []activityTask
+	// motor: task sub types, derived progress and the activities' tasks
+	var claimed, before []activityTask
 	for _, activity := range activities {
 		if activity.id != req.GetActId() {
 			continue
 		}
+		// motor: task sub types, derived progress and the activities' tasks
+		before = activity.tasks
 		for _, task := range activity.tasks {
-			if slices.Contains(req.GetTaskIds(), task.taskID) {
+			// motor: task sub types, derived progress and the activities' tasks
+			if slices.Contains(req.GetTaskIds(), task.taskID) && !slices.ContainsFunc(claimed, func(c activityTask) bool { return c.taskID == task.taskID }) {
 				claimed = append(claimed, task)
 			}
 		}
 	}
-	if len(claimed) != len(req.GetTaskIds()) {
+	// motor: say why, the client only shows "Invalid Input."
+	refuse := func(why string, task uint32) error {
+		logger.WithFields("Task", logger.FieldValue("act", req.GetActId()), logger.FieldValue("tasks", req.GetTaskIds()), logger.FieldValue("task", task)).Warn("activity task claim refused: " + why)
 		return client.Send(&protobuf.SC_20206{Result: result(errRefused)})
 	}
-	for _, task := range claimed {
-		if config, ok := taskConfigs[task.taskID]; !ok || task.finished || task.progress < config.TargetNum {
-			return client.Send(&protobuf.SC_20206{Result: result(errRefused)})
+	// motor: task sub types, derived progress and the activities' tasks
+	if before == nil {
+		return refuse("activity not running or without tasks", 0)
+	}
+	for _, id := range req.GetTaskIds() {
+		if !slices.ContainsFunc(claimed, func(c activityTask) bool { return c.taskID == id }) {
+			return refuse("not one of the activity's open tasks", id)
+		}
+	}
+	for i, task := range claimed {
+		config, ok := taskConfigs[task.taskID]
+		// motor: clienttaskprogress.go, a sub type the client counts itself
+		if ok && !task.finished {
+			if progress, computed, err := clientTaskProgress(ctx, game.DB.Queries, client.CommanderID, config, time.Now()); err != nil {
+				return err
+			} else if computed {
+				task.progress = max(task.progress, min(progress, config.TargetNum))
+				claimed[i] = task
+			}
+		}
+		if ok && !task.finished && islandSignWaits(req.GetActId()) { // motor: islandsign.go, the submit is the sign-in
+			task.progress = config.TargetNum
+			claimed[i] = task
+		}
+		switch {
+		case !ok:
+			return refuse("unknown task", task.taskID)
+		case task.finished:
+			// a second auto_commit submit of a task already claimed
+			// (TaskProxy:checkAutoSubmitTask)
+			return refuse("already claimed", task.taskID)
+		case task.progress < config.TargetNum:
+			return refuse("progress "+strconv.FormatUint(uint64(task.progress), 10)+" < target "+strconv.FormatUint(uint64(config.TargetNum), 10), task.taskID)
 		}
 	}
 	reply := &protobuf.SC_20206{Result: result(nil)}
 	var removed *protobuf.ACT_TASK_LIST
+	var bags []uint32 // motor: the bags a claim took items from (holidayvilla.go)
 	err = game.tx(ctx, client, func(tx *Tx) (err error) {
-		reply.AwardList, removed, err = tx.finishActivityTasks(req.GetActId(), claimed)
+		// motor: tasks that hand in an activity's items, and those that repeat (holidayvilla.go)
+		reply.AwardList, removed, bags, err = tx.finishActivityTasksHandingIn(req.GetActId(), claimed)
 		return err
 	})
+	if errors.Is(err, ErrNotEnough) || refused(err) {
+		// motor: several hand-ins at once whose items together pass the bag:
+		// a refusal, not a dropped connection (auditoría estática A, M2)
+		return refuse(err.Error(), 0)
+	}
 	if err != nil {
 		return err
 	}
 	if err := client.Push(&protobuf.SC_20204{Info: []*protobuf.ACT_TASK_LIST{removed}}); err != nil {
 		return err
 	}
-	return client.Send(reply)
+	// motor: task sub types, derived progress and the activities' tasks
+	// the "complete the other missions" tasks the claims moved on
+	after, err := game.activityTaskLists(ctx, game.DB.Queries, client.CommanderID, time.Now())
+	if err != nil {
+		return err
+	}
+	for _, activity := range after {
+		if activity.id != req.GetActId() {
+			continue
+		}
+		if push := passTaskProgressPush(before, activity.tasks, activity.id); push != nil {
+			if err := client.Push(push); err != nil {
+				return err
+			}
+		}
+	}
+	if err := client.Send(reply); err != nil {
+		return err
+	}
+	// motor: after the reply, the bags items were taken from and the tasks open again (holidayvilla.go)
+	return game.pushHandedIn(client, req.GetActId(), claimed, bags)
 }
 
 // finishActivityTasks claims an activity's tasks: they are stored finished

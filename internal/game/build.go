@@ -6,16 +6,18 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
 	"math/rand/v2"
 	"slices"
-	"strconv"
+	"strconv" // motor: build_times.wiki.json
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -221,48 +223,22 @@ func buildStart(placed []db.Build, now int64) int64 {
 // takes the costs off its own state on result 0.
 func (game *Game) handleBuildShip(client *connection.Client, req *protobuf.CS_12002) error {
 	ctx := context.Background()
-	now := time.Now().Unix()
-	pool, ok := buildPools[req.GetId()]
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
+	clock := time.Now()
+	pool, ok, err := buildPoolAt(ctx, game.DB.Queries, client.CommanderID, req.GetId(), clock)
+	if err != nil {
+		return err
+	}
 	count := req.GetCount()
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
+	costType := req.GetCosttype()
 	var started []db.Build
-	err := errRefused
-	if ok && req.GetCosttype() == 0 && count >= 1 && count <= maxBuilds {
-		err = game.tx(ctx, client, func(tx *Tx) error {
-			builds, err := tx.ListBuilds(ctx, client.CommanderID)
-			if err != nil {
-				return err
-			}
-			if len(builds)+int(count) > maxBuilds {
-				return errRefused
-			}
-			if err := tx.SpendResource(ResourceGold, pool.Gold*count); err != nil {
-				return err
-			}
-			if err := tx.SpendItem(pool.Item, pool.ItemCount*count); err != nil {
-				return err
-			}
-			for range count {
-				template, duration, ok := pickBuildShip(pool)
-				if !ok {
-					return errRefused
-				}
-				start := buildStart(builds, now)
-				build, err := tx.CreateBuild(ctx, db.CreateBuildParams{
-					CommanderID: client.CommanderID,
-					PoolID:      req.GetId(),
-					TemplateID:  template,
-					Duration:    duration,
-					FinishTime:  start + int64(duration),
-				})
-				if err != nil {
-					return err
-				}
-				builds = append(builds, build)
-				started = append(started, build)
-			}
-			// capture: the task progress (SC_20102, SC_20202) comes before SC_12003
-			tx.event(TaskEvent{SubType: TaskSubBuild, Count: count})
-			return tx.addBuildPoints(int64(pool.ExchangeCount) * int64(count))
+	// motor: event build pools, their featured ships and tickets (buildevents.go)
+	err = errRefused
+	if ok {
+		err = game.tx(ctx, client, func(tx *Tx) (err error) {
+			started, err = tx.startBuilds(req.GetId(), pool, count, costType, clock)
+			return err
 		})
 	}
 	if err != nil && !refused(err) {
@@ -275,6 +251,63 @@ func (game *Game) handleBuildShip(client *connection.Client, req *protobuf.CS_12
 		}
 	}
 	return client.Send(reply)
+}
+
+// motor: event build pools, their featured ships and tickets (buildevents.go)
+// startBuilds starts count builds in pool poolID (pool, as buildPoolAt gives
+// it), paid with gold and cubes or with build tickets (costType): the
+// builds queued behind the commander's, at the pool's draw. Shared by
+// BuildShipCommand (CS_12002) and the activity builds (CS_11202 cmd 1 on a
+// limited construction activity, activitybuild.go).
+func (tx *Tx) startBuilds(poolID uint32, pool buildPool, count, costType uint32, clock time.Time) ([]db.Build, error) {
+	ctx := tx.ctx
+	now := clock.Unix()
+	if (costType != buildCostMaterials && costType != buildCostTicket) || count < 1 || count > maxBuilds {
+		return nil, errRefused
+	}
+	builds, err := tx.ListBuilds(ctx, tx.commanderID)
+	if err != nil {
+		return nil, err
+	}
+	if len(builds)+int(count) > maxBuilds {
+		return nil, errRefused
+	}
+	if costType == buildCostTicket {
+		if err := tx.spendBuildTickets(poolID, count, clock); err != nil {
+			return nil, err
+		}
+	} else {
+		if err := tx.SpendResource(ResourceGold, pool.Gold*count); err != nil {
+			return nil, err
+		}
+		if err := tx.SpendItem(pool.Item, pool.ItemCount*count); err != nil {
+			return nil, err
+		}
+	}
+	var started []db.Build
+	for range count {
+		template, duration, ok := pickBuildShip(pool)
+		if !ok {
+			return nil, errRefused
+		}
+		duration = waitTime(timerBuild, duration) // motor: a wait a build may shorten (timerExt, motor_ext.go)
+		start := buildStart(builds, now)
+		build, err := tx.CreateBuild(ctx, db.CreateBuildParams{
+			CommanderID: tx.commanderID,
+			PoolID:      poolID,
+			TemplateID:  template,
+			Duration:    duration,
+			FinishTime:  start + int64(duration),
+		})
+		if err != nil {
+			return nil, err
+		}
+		builds = append(builds, build)
+		started = append(started, build)
+	}
+	// capture: the task progress (SC_20102, SC_20202) comes before SC_12003
+	tx.event(TaskEvent{SubType: TaskSubBuild, Count: count})
+	return started, tx.addBuildPoints(int64(pool.ExchangeCount) * int64(count))
 }
 
 // addBuildPoints changes the commander's build points by delta, kept

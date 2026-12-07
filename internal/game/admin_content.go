@@ -488,21 +488,64 @@ func ShopRotations(now time.Time) []ShopRotation {
 // pool's rate-up and limited ships). Activity is the build activity running
 // it (buildevents.go), 0 for a permanent pool as is.
 type BuildPool struct {
-	ID    uint32
-	Name  string
-	Rates map[uint32]float64
-	Ships int
+	// motor: the build pools in the back-office (buildevents.go)
+	ID       uint32
+	Name     string
+	Activity uint32
+	Rates    map[uint32]float64
+	Ships    int
+	Featured []BuildPoolShip
 }
 
-// BuildPools are the pools handleBuildShip draws from.
-func BuildPools() []BuildPool {
+// motor: the build pools in the back-office (buildevents.go)
+// BuildPoolShip is a featured ship of a pool and its rate, in percent.
+type BuildPoolShip struct {
+	Template uint32
+	Name     string
+	Rarity   uint32
+	Rate     float64
+}
+
+// BuildPools are the pools handleBuildShip draws from at now: the permanent
+// ones (with a running rate-up's ships) and the event pools whose activity
+// runs at its activity_template time (openActivity; the activities a
+// commander runs at their own time, a Capsule Rerun's, aren't listed), one
+// per pool id.
+func BuildPools(now time.Time) []BuildPool {
 	pools := make([]BuildPool, 0, len(buildPools))
-	for id, pool := range buildPools {
+	// motor: the build pools in the back-office (buildevents.go)
+	ids := slices.Collect(maps.Keys(buildPools))
+	for id := range buildBanners {
+		if _, permanent := buildPools[id]; !permanent {
+			ids = append(ids, id)
+		}
+	}
+	for _, id := range ids {
+		pool, ok := buildPools[id]
 		row := BuildPool{ID: id, Name: buildPoolNames[id], Rates: map[uint32]float64{}}
+		// motor: the build pools in the back-office (buildevents.go)
+		for _, banner := range buildBanners[id] {
+			if _, open := openActivity(banner.activity, now); open {
+				pool, ok, row.Activity = banner.pool, true, banner.activity
+				if row.Name == "" {
+					row.Name = banner.pool.Name
+				}
+				break
+			}
+		}
+		if !ok {
+			continue
+		}
 		for _, rate := range pool.rates {
 			row.Rates[rate.rarity] = rate.rate
-			row.Ships += len(pool.candidates[rate.rarity])
+			// motor: the build pools in the back-office (buildevents.go)
+			for _, ship := range pool.featured[rate.rarity] {
+				row.Featured = append(row.Featured, BuildPoolShip{ship.template, shipStatistics[ship.template].Name, rate.rarity, ship.rate})
+			}
 		}
+		// motor: the build pools in the back-office (buildevents.go)
+		row.Ships = pool.shipCount()
+		slices.SortStableFunc(row.Featured, func(a, b BuildPoolShip) int { return cmp.Compare(b.Rarity, a.Rarity) })
 		pools = append(pools, row)
 	}
 	slices.SortFunc(pools, func(a, b BuildPool) int { return cmp.Compare(a.ID, b.ID) })

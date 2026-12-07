@@ -10,12 +10,13 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // const.lua SYSTEM_*: the daily challenges (BattleGateRoutine, and
@@ -272,7 +273,8 @@ func (stage *dailyStage) roll(score uint32) []*protobuf.DROPINFO {
 			}
 		}
 	}
-	return slices.DeleteFunc(drops, func(drop *protobuf.DROPINFO) bool { return !storableDrop(drop.GetType(), drop.GetId()) })
+	drops = dailyStageBonus(stage.level.id, drops, time.Now()) // motor: the limited bonus of a running bonus activity (dailystagebonus.go)
+	return dailyRaidDropsExt(stage, slices.DeleteFunc(drops, func(drop *protobuf.DROPINFO) bool { return !storableDrop(drop.GetType(), drop.GetId()) })) // motor: an extension point (motor_ext.go)
 }
 
 // periodStart is when the running attempt period of the challenge began
@@ -463,8 +465,13 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	if req.GetSystem() == systemRoutine && len(stats) > 0 {
 		flagship = stats[0].GetShipId()
 	}
+	// motor: the ship_battle_exp buffs, "Campaign/Event/Raid XP" (benefitbuffs.go)
+	expBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleExp, 0, time.Now())
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(stats, byID, func(ship db.Ship) uint32 {
-		return shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)
+		return uint32(float64(shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)) * (1 + expBuff/100)) // motor: ship_battle_exp (benefitbuffs.go)
 	}, true, flagship, mvp)
 	reply.ShipExpList = ships.exps
 	err = game.tx(ctx, client, func(tx *Tx) error {
@@ -504,6 +511,9 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 			if err != nil {
 				return err
 			}
+		}
+		if err := dailyRaidCommanderExpExt(tx, reply, expedition, score, uint32(len(ships.updated))); err != nil { // motor: an extension point (motor_ext.go)
+			return err
 		}
 		reply.DropInfo = stage.roll(score)
 		return tx.grantDrops(reply.DropInfo)

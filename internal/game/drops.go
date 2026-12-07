@@ -3,10 +3,11 @@ package game
 import (
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // DROP_TYPE_* (const.lua): what a reward's id refers to.
@@ -56,8 +57,16 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.AddResource(id, count); err != nil {
 				return err
 			}
+			// motor: a resource PT counts on its page (eventpt.go)
+			if err := tx.creditResourcePT(id, count); err != nil {
+				return err
+			}
 		case kind == dropTypeItem:
 			if err := tx.AddItem(id, count); err != nil {
+				return err
+			}
+		case kind == dropTypeLoveLetter: // motor: a Valentine gift, count its ship group (valentinemail.go)
+			if err := tx.addLoveLetterGift(id, count); err != nil {
 				return err
 			}
 		case kind == dropTypeEquip:
@@ -115,12 +124,14 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if _, err := tx.grantSpecializedCores(count, time.Now()); err != nil {
 				return err
 			}
-		case kind == dropTypeVItem && id == VirtualItemCruisePt:
-			total, err := tx.cruisePt()
-			if err != nil {
+		// motor: passes' PT, META duplicates, event build tickets
+		case kind == dropTypeVItem && isPassPt(id):
+			// a pass's pt (the cruise's 59599, Black Friday's 65107): the
+			// running pass's data1 (passes.go)
+			if err := tx.addPassPt(id, count); err != nil {
 				return err
 			}
-			tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: total + count})
+		// motor: passes' PT, META duplicates, event build tickets
 		case kind == dropTypeVItem && id == vitemRemasterTicket:
 			// the War Archives tickets, capped as the client caps them
 			if err := tx.addRemasterTickets(count); err != nil {
@@ -178,6 +189,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.addTownCoins(id, count, time.Now()); err != nil {
 				return err
 			}
+		// motor: ballots, virtual_type 2, to the open vote pages' data1 (voting.go)
+		case kind == dropTypeVItem && ballotItems()[id]:
+			if err := tx.addBallots(id, count, time.Now()); err != nil {
+				return err
+			}
 		// motor: a Reverse Pac-Man page's items, virtual_type 103, to its bag (reversepacman.go)
 		case kind == dropTypeVItem && pacmanItems()[id] != 0:
 			if err := tx.addPacmanItem(id, count, time.Now()); err != nil {
@@ -186,6 +202,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 		// motor: a hot spring's coins, virtual_type 24, to its open pool's data2 (hotspring.go)
 		case kind == dropTypeVItem && hotSpringCoins()[id] != 0:
 			if err := tx.addHotSpringCoins(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: red envelopes, virtual_type 11, to their open activity's data1 (redpackets.go)
+		case kind == dropTypeVItem && redPacketItems()[id] != 0:
+			if err := tx.addRedPackets(id, count, time.Now()); err != nil {
 				return err
 			}
 		// motor: a firework, virtual_type 25, made in its open activity (fireworks.go)
@@ -198,14 +219,36 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.addWorldPicturePoints(id, count, time.Now()); err != nil {
 				return err
 			}
+		// motor: a dojo's Teachings, virtual_type 99, to its data1 (train.go)
+		case kind == dropTypeVItem && trainPoints()[id] != 0:
+			if err := tx.addTrainPoints(id, count, time.Now()); err != nil {
+				return err
+			}
 		// motor: a castle's die, virtual_type 99, to its data2 (castle.go)
 		case kind == dropTypeVItem && castleDice()[id] != 0:
 			if err := tx.addCastleDice(id, count, time.Now()); err != nil {
 				return err
 			}
+		// motor: a delegation's exp item, virtual_type 30, to the medal of the character chosen (loveletterup.go)
+		case kind == dropTypeVItem && loveLetterExpItems()[id] != 0:
+			if err := tx.addLoveLetterExp(id, count, time.Now()); err != nil {
+				return err
+			}
 		// motor: a holiday villa's item, its link_id the villa, to its bag (holidayvilla.go)
 		case kind == dropTypeVItem && villaItems()[id] != 0:
 			if err := tx.addVillaItem(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a frontier town's Prosperity and Ingots, virtual_type 27 and 28 (frontiertown.go)
+		case kind == dropTypeVItem && frontierItems()[id] != 0:
+			shown, err := tx.addFrontierItem(id, count, time.Now())
+			if err != nil {
+				return err
+			}
+			entry.Number = proto.Uint32(shown) // motor: Ingots in the town's units, as the client reads the award
+		// motor: the lent ship given for good, virtual_type 17 (npcloans.go)
+		case kind == dropTypeVItem && npcGiftItems()[id] != 0:
+			if err := tx.grantNpcGift(npcGiftItems()[id]); err != nil {
 				return err
 			}
 		case kind == dropTypeVItem:
@@ -299,7 +342,9 @@ func configDrops(drops [][]uint32) []*protobuf.DROPINFO {
 	var list []*protobuf.DROPINFO
 	for _, entry := range drops {
 		if len(entry) >= 3 {
-			list = append(list, dropInfo(entry[0], entry[1], entry[2]))
+			// motor: a resource's placeholder item is its resource (eventpt.go)
+			kind, id := placeholderDrop(entry[0], entry[1])
+			list = append(list, dropInfo(kind, id, entry[2]))
 		}
 	}
 	return list

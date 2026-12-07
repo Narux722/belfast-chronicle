@@ -1,12 +1,12 @@
 package game
 
 import (
+	"context" // motor: the commander's votes (voting.go)
 	"encoding/json"
 	"fmt"
 	"slices"
 
-	"google.golang.org/protobuf/proto"
-
+	// motor: the ranking's values are built in voting.go
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -122,15 +122,10 @@ func loadVoteData() error {
 // every candidate has 0. 17203 was never captured: the reply is built from
 // the Lua alone. An unknown stage gets an empty list (SC_17204 has no result).
 func (game *Game) handleFetchVoteRank(client *connection.Client, req *protobuf.CS_17203) error {
-	ranking := voteRankings[req.GetType()]
-	reply := &protobuf.SC_17204{List: make([]*protobuf.MULKEYVALUE_P17, 0, len(ranking))}
-	for _, key := range ranking {
-		reply.List = append(reply.List, &protobuf.MULKEYVALUE_P17{
-			Key:    proto.Uint32(key),
-			Value1: proto.Uint32(0),
-			Value2: proto.Uint32(0),
-			Value3: proto.Uint32(0),
-		})
+	// motor: the commander's own votes, best first (voting.go)
+	list, err := voteRanking(context.Background(), game.DB.Queries, client.CommanderID, req.GetType())
+	if err != nil {
+		return err
 	}
-	return client.Send(reply)
+	return client.Send(&protobuf.SC_17204{List: list}) // motor: (voting.go)
 }

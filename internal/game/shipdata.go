@@ -81,6 +81,9 @@ func (template shipTemplate) slotTypes(pos uint32) []uint32 {
 var shipStatistics map[uint32]shipStatisticsConfig
 
 type shipStatisticsConfig struct {
+	// motor: event pools' featured ships (buildevents.go)
+	// the name the event pools' rate_tip lines give (buildShipNames)
+	Name             string    `json:"name"`
 	Type             uint32    `json:"type"`
 	Rarity           uint32    `json:"rarity"`
 	Nationality      uint32    `json:"nationality"`
@@ -227,11 +230,14 @@ type shipStarConfig struct {
 
 // buildPool is a ship_data_create_material row with its candidates.
 type buildPool struct {
-	Gold          uint32   `json:"use_gold"`
-	Item          uint32   `json:"use_item"`
-	ItemCount     uint32   `json:"number_1"`
-	ExchangeCount uint32   `json:"exchange_count"`
-	RateTip       []string `json:"rate_tip"`
+	// motor: event pools' featured ships (buildevents.go)
+	Name          string          `json:"name"`
+	Gold          uint32          `json:"use_gold"`
+	Item          uint32          `json:"use_item"`
+	ItemCount     uint32          `json:"number_1"`
+	ExchangeCount uint32          `json:"exchange_count"`
+	RateTip       []string        `json:"rate_tip"`
+	ShipIcon      json.RawMessage `json:"ship_icon"` // "1".."3", the permanent pool it looks like
 
 	// the ships it yields (ship_data_group descriptions linking to it) by
 	// rarity, the rate_tip rate of the rarities that have ships (by rarity)
@@ -469,8 +475,107 @@ var buildPoolNames = map[uint32]string{1: "special", 2: "light", 3: "heavy"}
 // 12%". Groups: color, colored label, uncolored label, rate.
 var (
 	rateTipTags = regexp.MustCompile(`<[^>]*>`)
-	rateTipLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>[^<]*</color>|[^<]*?)\s*[:：]\s*([0-9.]+)%`)
+	// motor: event pools' featured ships (buildevents.go)
+	rateTipLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*([0-9.]+)%`)
 )
+
+// motor: event pools' featured ships (buildevents.go)
+// rateTipShip is a ship line of a rate_tip: a name, its rarity (its color)
+// and its rate in percent of every draw.
+type rateTipShip struct {
+	name   string
+	rarity uint32
+	rate   float64
+}
+
+// readRateTip reads a rate_tip: the rate of each rarity (the first line in
+// its color, rate_tip lists the rarities first) and the ship lines after
+// them (the lines of a rarity already read).
+func readRateTip(lines []string) (map[uint32]float64, []rateTipShip) {
+	rates := map[uint32]float64{}
+	var ships []rateTipShip
+	for _, tip := range lines {
+		match := rateTipLine.FindStringSubmatch(tip)
+		if match == nil {
+			continue
+		}
+		rate, err := strconv.ParseFloat(match[4], 64)
+		rarity, named := uint32(shipRarityGray), true
+		if match[1] != "" {
+			rarity, named = rarityByRateColor[strings.ToLower(match[1])]
+		}
+		if err != nil || !named {
+			continue
+		}
+		if _, seen := rates[rarity]; !seen {
+			rates[rarity] = rate
+			continue
+		}
+		ships = append(ships, rateTipShip{name: strings.TrimSpace(match[2] + match[3]), rarity: rarity, rate: rate})
+	}
+	return rates, ships
+}
+
+// newBuildPool is a pool of material's costs drawing candidates (by rarity)
+// and featured at tipRates (rate_tip's by rarity), the rarities without a
+// ship left out. The Ultra Rare rate of a pool without one goes to Common
+// (the wiki's Building page, as the pools without URs show in their
+// rate_tip: Common 30% where those with URs have 28.8%). The featured ships
+// are taken out of candidates; a rarity's featured rates are scaled down to
+// its rate when they add up to more, or up to it when it has no other ship
+// (a rerun's UR, config_data weight 10000, is its rarity's whole 1.2%).
+func newBuildPool(material buildPool, tipRates map[uint32]float64, candidates map[uint32][]uint32, featured []featuredShip) buildPool {
+	pool := material
+	pool.rates, pool.total = nil, 0
+	pool.featured = map[uint32][]featuredShip{}
+	isFeatured := map[uint32]bool{}
+	for _, ship := range featured {
+		if isFeatured[ship.template] {
+			continue
+		}
+		isFeatured[ship.template] = true
+		rarity := shipTemplates[ship.template].Rarity
+		pool.featured[rarity] = append(pool.featured[rarity], ship)
+	}
+	pool.candidates = map[uint32][]uint32{}
+	for rarity, ships := range candidates {
+		for _, ship := range ships {
+			if !isFeatured[ship] {
+				pool.candidates[rarity] = append(pool.candidates[rarity], ship)
+			}
+		}
+	}
+	tipRates = maps.Clone(tipRates)
+	if len(pool.candidates[shipRarityUR])+len(pool.featured[shipRarityUR]) == 0 {
+		tipRates[shipRarityGray] += tipRates[shipRarityUR]
+		delete(tipRates, shipRarityUR)
+	}
+	for rarity, rate := range tipRates {
+		if len(pool.candidates[rarity])+len(pool.featured[rarity]) > 0 && rate > 0 {
+			pool.rates = append(pool.rates, rarityRate{rarity, rate})
+			pool.total += rate
+		}
+	}
+	slices.SortFunc(pool.rates, func(a, b rarityRate) int { return cmp.Compare(a.rarity, b.rarity) })
+	for rarity, ships := range pool.featured {
+		rate, ok := tipRates[rarity]
+		if !ok || rate <= 0 {
+			// a rarity the pool has no rate for: never drawn
+			delete(pool.featured, rarity)
+			continue
+		}
+		sum := 0.0
+		for _, ship := range ships {
+			sum += ship.rate
+		}
+		if sum > 0 && (sum > rate || len(pool.candidates[rarity]) == 0) {
+			for i := range ships {
+				ships[i].rate *= rate / sum
+			}
+		}
+	}
+	return buildRatesExt(pool) // motor: an extension point (motor_ext.go)
+}
 
 // rarityByRateColor are the rate_tip colors by ship rarity, the same in every
 // region: COLOR_BLUE, COLOR_PURPLE and COLOR_YELLOW of const.lua, and the
@@ -495,7 +600,16 @@ func loadShipData() error {
 	var shipTypes map[uint32]shipTypeConfig
 	var shipStars map[uint32]shipStarConfig
 	var metas map[uint32]json.RawMessage
+	// motor: event pools' featured ships (buildevents.go)
+	// what the event pools are read from (loadBuildBanners)
+	var buildActivities map[uint32]buildActivityConfig
+	var nameCodes map[uint32]nameCodeConfig
+	var buildVitems map[uint32]buildVitemConfig
 	err := gamedata.LoadAll(
+		// motor: event pools' featured ships (buildevents.go)
+		gamedata.Load("activity_template", &buildActivities),
+		gamedata.Load("name_code", &nameCodes),
+		gamedata.Load("item_virtual_data_statistics", &buildVitems),
 		gamedata.Load("ship_data_template", &templates),
 		gamedata.Load("ship_data_by_type", &shipTypes),
 		gamedata.Load("ship_data_by_star", &shipStars),
@@ -617,7 +731,8 @@ func loadShipData() error {
 			}
 		}
 		slices.Sort(poolGroups)
-		pool.candidates = map[uint32][]uint32{}
+		// motor: event pools' featured ships (buildevents.go)
+		candidates := map[uint32][]uint32{}
 		for _, group := range poolGroups {
 			ship, ok := shipTemplates[group*10+1]
 			if !ok {
@@ -627,45 +742,19 @@ func loadShipData() error {
 				untimed++
 				continue
 			}
-			pool.candidates[ship.Rarity] = append(pool.candidates[ship.Rarity], group*10+1)
+			// motor: event pools' featured ships (buildevents.go)
+			candidates[ship.Rarity] = append(candidates[ship.Rarity], group*10+1)
 		}
-		// the first rate of each rarity: rate_tip lists the rarities first,
-		// then the rate-up ships
-		tipRates := map[uint32]float64{}
-		for _, tip := range pool.RateTip {
-			match := rateTipLine.FindStringSubmatch(tip)
-			if match == nil {
-				continue
-			}
-			rate, err := strconv.ParseFloat(match[2], 64)
-			rarity, named := uint32(shipRarityGray), true
-			if match[1] != "" {
-				rarity, named = rarityByRateColor[strings.ToLower(match[1])]
-			}
-			if _, seen := tipRates[rarity]; err != nil || !named || seen {
-				continue
-			}
-			tipRates[rarity] = rate
-		}
-		// the Ultra Rare rate of a pool without one goes to Common (the
-		// wiki's Building page, as the pools without URs show in their
-		// rate_tip: Common 30% where those with URs have 28.8%)
-		if len(pool.candidates[shipRarityUR]) == 0 {
-			tipRates[shipRarityGray] += tipRates[shipRarityUR]
-			delete(tipRates, shipRarityUR)
-		}
-		for rarity, rate := range tipRates {
-			if len(pool.candidates[rarity]) > 0 && rate > 0 {
-				pool.rates = append(pool.rates, rarityRate{rarity, rate})
-				pool.total += rate
-			}
-		}
-		slices.SortFunc(pool.rates, func(a, b rarityRate) int { return cmp.Compare(a.rarity, b.rarity) })
-		buildPools[id] = pool
+		// motor: event pools' featured ships (buildevents.go)
+		// a permanent pool's rate_tip has no ship lines
+		tipRates, _ := readRateTip(pool.RateTip)
+		buildPools[id] = newBuildPool(pool, tipRates, candidates, nil)
 	}
 	if untimed > 0 {
 		logger.WithFields("Build", logger.FieldValue("left out", untimed)).Warn("pool ships without a construction time in server/build_times.json")
 	}
+	// motor: event pools' featured ships (buildevents.go)
+	loadBuildBanners(buildActivities, pools, stats, nameCodes, buildVitems)
 
 	// only the equipment that upgrades into another
 	equipUpgrades = map[uint32]equipUpgrade{}

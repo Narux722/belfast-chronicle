@@ -3,11 +3,15 @@ package game
 // Oráculos y pruebas de los encuentros del mapa.
 
 import (
+	"context"
 	"math"
 	"strconv"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // tasaEmboscadaCliente es Chapter:getAmbushRate portado de
@@ -196,3 +200,100 @@ func TestMotor_Mapa_EvasionConTecnologia(t *testing.T) {
 	}
 }
 
+// salidaConFlota sale a la etapa con las naves (plantillas) y devuelve el
+// juego, el comandante y la sesión guardada.
+func salidaConFlota(t *testing.T, etapa uint32, plantillas []uint32) (*Game, uint32, []uint32) {
+	t.Helper()
+	game, cid, flota := salidaDePrueba(t, etapa, plantillas, 0)
+	return game, cid, flota
+}
+
+// TestMotor_Mapa_SinEncuentrosConReconocimiento: con una flota cuyo
+// reconocimiento (todas sus naves) llega a avoid_require no hay encuentros
+// en la salida (GetWillActiveAmbush); por debajo, sí; en limpieza, nunca.
+func TestMotor_Mapa_SinEncuentrosConReconocimiento(t *testing.T) {
+	ctx := context.Background()
+	game, cid, flota := salidaConFlota(t, 304, []uint32{101171})
+	session, _ := loadChapter(ctx, game.DB.Queries, cid)
+	odds, err := game.readEncounterOdds(ctx, cid, session, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !odds.active || odds.recon.all <= 0 || odds.recon.all >= float64(session.template.avoidRequire) {
+		t.Fatalf("una Laffey de nivel 1 en 3-4 (avoid_require %d): activos %v, reconocimiento %v", session.template.avoidRequire, odds.active, odds.recon)
+	}
+	// la misma nave en nivel 120 con afecto alto alcanza el umbral
+	ship, _ := shipsByID(ctx, game.DB.Queries, cid, flota)
+	s := reconShip{ship: ship[flota[0]], slots: make([]uint32, shipEquipSlots)}
+	low := shipReconProperty(s, nil, nil, reconAir) + shipReconProperty(s, nil, nil, reconDodge)
+	s.ship.Level = 120
+	high := shipReconProperty(s, nil, nil, reconAir) + shipReconProperty(s, nil, nil, reconDodge)
+	if high <= low {
+		t.Errorf("aviación + evasión a nivel 120 (%v) no supera la de nivel 1 (%v)", high, low)
+	}
+	session.template = &chapterTemplate{}
+	*session.template = *chapterTemplates[304]
+	session.template.avoidRequire = uint32(odds.recon.all)
+	if odds, _ := game.readEncounterOdds(ctx, cid, session, 1); odds.active {
+		t.Error("con el reconocimiento en avoid_require hubo encuentros")
+	}
+	session.template.avoidRequire = chapterTemplates[304].avoidRequire
+	session.info.LoopFlag = proto.Uint32(1)
+	if odds, _ := game.readEncounterOdds(ctx, cid, session, 1); odds.active {
+		t.Error("en limpieza hubo encuentros")
+	}
+}
+
+// TestMotor_Mapa_AtaqueAereo: con ambush_event_ratio el encuentro es
+// la caja 3001 (BoxAirStrike) en su peso; OpBox le saca a cada nave a flote
+// lo de la capa (5 %, el effect_id de la caja 3001) sin hundirla, y el movimiento con
+// encuentro deja step_count en 0 (NeedClearStep).
+func TestMotor_Mapa_AtaqueAereo(t *testing.T) {
+	ctx := context.Background()
+	game, cid, flota := salidaConFlota(t, 304, []uint32{101171, 101171})
+	session, _ := loadChapter(ctx, game.DB.Queries, cid)
+	cierto := &chapterTemplate{}
+	*cierto = *session.template
+	cierto.airStrikes = [][2]uint32{{3001, 10000}}
+	cierto.ambushRatios = []ambushRatio{{anyCell: true, ratio: 10000}}
+	session.template = cierto
+	group := session.info.MainGroupList[0]
+	group.StepCount = proto.Uint32(4)
+	for _, cell := range session.info.CellList { // los enemigos al azar pueden cerrar el paso
+		if isEnemyCell(cell) {
+			setCell(cell, attachNone, 0, cellFlagActive)
+		}
+	}
+	var destino [2]uint32
+	for _, grid := range cierto.grids {
+		if grid.kind == 0 && grid.walkable && session.encounterCell(grid.row, grid.column) != nil && session.findPath(group.GetPos().GetRow(), group.GetPos().GetColumn(), grid.row, grid.column) != nil {
+			destino = [2]uint32{grid.row, grid.column}
+			break
+		}
+	}
+	r := session.move(1, destino[0], destino[1], encounterOdds{active: true})
+	if len(r.GetMapUpdate()) != 1 || r.GetMapUpdate()[0].GetItemType() != attachBox || r.GetMapUpdate()[0].GetItemId() != 3001 {
+		t.Fatalf("encuentro: %v", r.GetMapUpdate())
+	}
+	if group.GetStepCount() != 0 {
+		t.Errorf("step_count %d tras el encuentro (el cliente lo pone en 0)", group.GetStepCount())
+	}
+	session.template = chapterTemplates[304]
+	group.ShipList[0].HpRant = proto.Uint32(5000)
+	group.ShipList[1].HpRant = proto.Uint32(500)
+	if err := session.save(ctx, game.DB.Queries, cid); err != nil {
+		t.Fatal(err)
+	}
+	box := operacion(t, game, cid, &protobuf.CS_13103{Act: proto.Uint32(opBox), GroupId: proto.Uint32(1)})
+	if box.GetResult() != 0 || len(box.GetShipUpdate()) != 2 {
+		t.Fatalf("abrir el ataque aéreo: result %d, %v", box.GetResult(), box.GetShipUpdate())
+	}
+	vidas := map[uint32]uint32{}
+	for _, s := range box.GetShipUpdate() {
+		vidas[s.GetId()] = s.GetHpRant()
+	}
+	// 5 % de la vida máxima (map_strikes.json, el effect_id 5 de la caja 3001)
+	if vidas[flota[0]] != 4500 || vidas[flota[1]] != 1 {
+		t.Errorf("tras el ataque aéreo: %v (4500 y 1: nunca hunde)", vidas)
+	}
+}

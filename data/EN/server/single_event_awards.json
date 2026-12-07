@@ -1,0 +1,8 @@
+{
+  "_comment": "Datos del motor (internal/game/singleevents.go): lo que da cada evento del mapa de los eventos de una batalla (actividad tipo 112), por actividad y tipo de evento (1 principal, 2 pedido del día), como [[tipo, id, cantidad], ...]. El cliente no lo trae (activity_single_event no tiene premios; el juego muestra el award_list de SC_11203, SingleEventTriggerCommand). Fuente: wiki EN, From Zero to Hero, 'Daily Quests': cada pedido da 50 Adventure EXP y 100 Royal Coins (medio). Recursos de la corrida de 2024: 402 Adventure EXP, 401 Royal Coins. Los principales no dan nada (sus premios son las misiones del Adventurer's Guild, 5261). Sin 'enabled': es el juego oficial. Se lee la primera vez que se usa.",
+  "activities": {
+    "5265": {
+      "2": [[1, 402, 50], [1, 401, 100]]
+    }
+  }
+}

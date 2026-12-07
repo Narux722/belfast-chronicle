@@ -3,6 +3,7 @@ package game
 // Oráculos y pruebas del control aéreo del mapa.
 
 import (
+	"context"
 	"math"
 	"slices"
 	"strconv"
@@ -176,3 +177,50 @@ func TestMotor_Mapa_ControlAereoEnLaTasa(t *testing.T) {
 	}
 }
 
+// TestMotor_Mapa_ControlAereoEnLaSalida: en una salida con tres
+// portaaviones de nivel 120, lo que el motor resta es el del estado que da
+// su valor aéreo y su antiaérea contra el air_dominance de la etapa.
+func TestMotor_Mapa_ControlAereoEnLaSalida(t *testing.T) {
+	var cv uint32
+	for id, template := range ownableShips {
+		if template.Type == 7 && (cv == 0 || id < cv) {
+			cv = id
+		}
+	}
+	ctx := context.Background()
+	game, cid, flota := salidaDePrueba(t, 304, []uint32{cv, cv, cv}, 0)
+	for _, id := range flota {
+		if err := game.DB.UpdateShipGrowth(ctx, db.UpdateShipGrowthParams{TemplateID: cv, Level: 120, MaxLevel: 120, ID: id, CommanderID: cid}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	session, _ := loadChapter(ctx, game.DB.Queries, cid)
+	session.template = &chapterTemplate{}
+	*session.template = *chapterTemplates[304]
+	session.template.avoidRequire = 100000 // que no corte los encuentros
+	odds, err := game.readEncounterOdds(ctx, cid, session, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recon, err := readGroupRecon(ctx, game.DB.Queries, cid, session.info.MainGroupList[0], nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if recon.airDominance <= 0 {
+		t.Fatalf("el portaaviones %d de nivel 120 no tiene valor aéreo", cv)
+	}
+	estado := airDominanceStatus(recon.airDominance, float64(session.template.airDominance), recon.antiAir)
+	if got, want := odds.recon.airReduce, airControlReduce(estado); got != want {
+		t.Errorf("valor aéreo %v contra %d (AA %v): estado %d, resta %v, el motor %v", recon.airDominance, session.template.airDominance, recon.antiAir, estado, want, got)
+	}
+	// un enemigo casi sin aviones: con más de x (150) de valor la flota domina
+	// el aire (con x o menos, el cliente da "sin disputa")
+	session.template.airDominance = 1
+	if odds, _ := game.readEncounterOdds(ctx, cid, session, 1); odds.recon.airReduce != airControlReduce(4) && odds.recon.airReduce != airControlReduce(5) {
+		t.Errorf("contra un enemigo casi sin aire (valor %v): resta %v, Superiority o Supremacy", recon.airDominance, odds.recon.airReduce)
+	}
+	session.template.airDominance = 0
+	if odds, _ := game.readEncounterOdds(ctx, cid, session, 1); odds.recon.airReduce != 0 {
+		t.Error("una etapa sin air_dominance restó por control aéreo")
+	}
+}

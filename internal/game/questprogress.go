@@ -37,6 +37,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -210,6 +211,8 @@ func (s *questState) progress(config taskConfig) (uint32, bool, error) {
 	}
 	ids := gamedata.IDs(config.TargetID)
 	switch config.SubType {
+	case TaskSubTownLevel, TaskSubTownPlace: // motor: the frontier town's level and its worksites' (frontiertown.go)
+		return frontierTaskProgress(s.ctx, s.queries, s.commanderID, config, time.Now())
 	case taskSubChapterStars:
 		chapters, err := s.loadChapters()
 		if err != nil || len(ids) == 0 {

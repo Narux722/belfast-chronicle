@@ -36,16 +36,20 @@ package game
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"maps"
 	"slices"
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -420,6 +424,10 @@ func (tx *Tx) operateTown(config activityConfig, req *protobuf.CS_11202, now tim
 		s.sycee -= uint32(cost(1))
 		s.places[row.Group], s.starts[row.Group] = next, stamp
 		number = []uint32{stamp}
+	case 3: // CHANGE_SHIPS
+		if err := tx.setTownSlots(&s, rows, req.GetKvargs1(), stamp); err != nil {
+			return nil, nil, err
+		}
 	case 4: // CLICK_BUBBLE
 		interval, most, _, _ := town.bubbles()
 		total := uint64(0)
@@ -468,3 +476,37 @@ func (tx *Tx) operateTown(config activityConfig, req *protobuf.CS_11202, now tim
 	return number, drops, nil
 }
 
+// setTownSlots puts each ship of slots in its slot (0 empties it): slots of
+// the parlor, ships the commander has, not lent, none in two slots; a slot's
+// clock starts with its first ship (TownBubbleSlot2:ChangeShip).
+func (tx *Tx) setTownSlots(s *townState, rows map[uint32]townPlaceRow, slots []*protobuf.KVDATA, stamp uint32) error {
+	open := uint32(s.placeOf(townPlaceSlots, rows).TypeParam)
+	for _, entry := range slots {
+		slot, ship := entry.GetKey(), entry.GetValue()
+		if slot < 1 || slot > open {
+			return errTownSlot
+		}
+		if ship != 0 {
+			if _, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: ship, CommanderID: tx.commanderID}); errors.Is(err, sql.ErrNoRows) {
+				return errTownSlot
+			} else if err != nil {
+				return err
+			}
+			if npcLoanOf(tx.commanderID, ship) != 0 {
+				return errTownSlot
+			}
+		}
+		s.ships[slot] = ship
+		if s.clocks[slot] == 0 {
+			s.clocks[slot] = stamp
+		}
+	}
+	seen := map[uint32]bool{}
+	for _, ship := range s.ships {
+		if ship != 0 && seen[ship] {
+			return errTownSlot
+		}
+		seen[ship] = true
+	}
+	return nil
+}

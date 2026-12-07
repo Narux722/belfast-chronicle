@@ -33,11 +33,13 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protocol"
 	"github.com/ggmolly/belfast/internal/region"
-	"google.golang.org/protobuf/proto"
 )
 
 // datosReales es data\ del repo, relativo a internal\game (donde corre go test).
@@ -329,6 +331,77 @@ func clienteFalso(commanderID uint32) *connection.Client {
 	return &connection.Client{CommanderID: commanderID, AccountID: 1}
 }
 
+// enviado es un mensaje que el servidor mandó, ya decodificado.
+type enviado struct {
+	ID  int
+	Msg proto.Message
+}
+
+// enviados decodifica lo que el cliente falso tiene para mandar, en el orden
+// en que saldría (connection.Client.flush: respuestas con sus pushes, los
+// pushes que quedan y los de después de la respuesta). Lee los búferes no
+// exportados por reflexión: si connection los cambia, esto falla en voz alta.
+func enviados(t *testing.T, client *connection.Client) []enviado {
+	t.Helper()
+	v := reflect.ValueOf(client).Elem()
+	var raw []byte
+	for _, campo := range []string{"writeBuffer", "pushBuffer", "trailBuffer"} {
+		f := v.FieldByName(campo)
+		if !f.IsValid() {
+			t.Fatalf("connection.Client ya no tiene %s: actualizar enviados", campo)
+		}
+		raw = append(raw, f.Bytes()...)
+	}
+	var salida []enviado
+	for len(raw) > 0 {
+		largo, err := protocol.FrameSize(raw)
+		if err != nil || largo > len(raw) {
+			t.Fatalf("marco inválido: %v", err)
+		}
+		frame := raw[:largo]
+		raw = raw[largo:]
+		id := protocol.ParseHeader(frame).ID
+		payload := frame[protocol.HeaderSize:]
+		if frame[2] == 0x01 {
+			t.Fatalf("SC_%d comprimido: no soportado en las pruebas", id)
+		}
+		proto0 := protocol.ServerMessage(id)
+		if proto0 == nil {
+			t.Fatalf("SC_%d desconocido", id)
+		}
+		msg := proto0.ProtoReflect().New().Interface()
+		if err := proto.Unmarshal(payload, msg); err != nil {
+			t.Fatalf("SC_%d: %v", id, err)
+		}
+		salida = append(salida, enviado{ID: id, Msg: msg})
+	}
+	return salida
+}
+
+// primero devuelve el primer mensaje SC_<id> que el cliente tiene para
+// mandar, o falla.
+func primero[M proto.Message](t *testing.T, client *connection.Client, id int) M {
+	t.Helper()
+	for _, e := range enviados(t, client) {
+		if e.ID == id {
+			return e.Msg.(M)
+		}
+	}
+	t.Fatalf("no se mandó SC_%d (se mandó %v)", id, idsEnviados(t, client))
+	var cero M
+	return cero
+}
+
+// idsEnviados son los SC que el cliente tiene para mandar, en orden.
+func idsEnviados(t *testing.T, client *connection.Client) []int {
+	t.Helper()
+	var ids []int
+	for _, e := range enviados(t, client) {
+		ids = append(ids, e.ID)
+	}
+	return ids
+}
+
 // tablasCliente es la carpeta con las tablas del cliente en JSON, para los
 // oráculos: BELFAST_TABLAS_CLIENTE o, por defecto, .client/tables en la raíz
 // del repo (fuera de git).
@@ -337,6 +410,16 @@ func tablasCliente() string {
 		return dir
 	}
 	return filepath.Join("..", "..", ".client", "tables")
+}
+
+// fuenteLuaCliente es la carpeta con el Lua del cliente, para las pruebas que
+// leen una función suya: BELFAST_FUENTE_CLIENTE o, por defecto, .client/lua en
+// la raíz del repo (fuera de git).
+func fuenteLuaCliente() string {
+	if dir := os.Getenv("BELFAST_FUENTE_CLIENTE"); dir != "" {
+		return dir
+	}
+	return filepath.Join("..", "..", ".client", "lua")
 }
 
 // tablaCliente lee una tabla del cliente 9.3.397 para los oráculos:

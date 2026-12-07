@@ -18,7 +18,12 @@ package game
 //     taskActivityTypes), not this request.
 
 import (
+	"context"
 	"encoding/json"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // hotSpring2Places is config_data[2], the pool's places.
@@ -31,3 +36,31 @@ func hotSpring2Places(config activityConfig) uint32 {
 	return places
 }
 
+// hotSpring2Operation is the pool's CS_11202.
+func (game *Game) hotSpring2Operation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		if req.GetCmd() != 1 { // Spring2Activity.OPERATION_SETSHIP
+			return errActivityUnhandled
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		// every place is open: the same rules as the first hot spring's, with
+		// no places opened on top
+		bound := state
+		bound.Data1 = 0
+		if state.Data1List, err = tx.setHotSpringShips(bound, hotSpringRules{first: hotSpring2Places(config)}, req.GetKvargs1()); err != nil {
+			return err
+		}
+		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(&protobuf.SC_11203{Result: result(nil)})
+}

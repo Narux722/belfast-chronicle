@@ -442,10 +442,20 @@ type shopRotationRow struct {
 }
 
 type buildPoolRow struct {
-	ID    uint32             `json:"id"`
-	Name  string             `json:"name"`
-	Rates map[string]float64 `json:"rates"` // by ship rarity
-	Ships int                `json:"ships"`
+	// motor: the build pools in the back-office (buildevents.go)
+	ID       uint32             `json:"id"`
+	Name     string             `json:"name"`
+	Activity uint32             `json:"activity"` // the build activity running it, 0 for a permanent pool as is
+	Rates    map[string]float64 `json:"rates"`    // by ship rarity
+	Ships    int                `json:"ships"`
+	Featured []buildPoolShipRow `json:"featured"` // the rate-up and limited ships
+}
+
+type buildPoolShipRow struct {
+	Template uint32  `json:"template"`
+	Name     string  `json:"name"`
+	Rarity   uint32  `json:"rarity"`
+	Rate     float64 `json:"rate"`
 }
 
 // handleEvents is the server's schedule: the activities with a timer
@@ -481,10 +491,15 @@ func (server *Server) handleEvents(r *http.Request) (any, error) {
 		rotations = append(rotations, shopRotationRow{rotation.Name, rotation.Rule, rotation.Next.Unix()})
 	}
 	pools := []buildPoolRow{}
-	for _, pool := range game.BuildPools() {
-		row := buildPoolRow{ID: pool.ID, Name: pool.Name, Rates: map[string]float64{}, Ships: pool.Ships}
+	// motor: the build pools in the back-office (buildevents.go)
+	for _, pool := range game.BuildPools(now) {
+		row := buildPoolRow{ID: pool.ID, Name: pool.Name, Activity: pool.Activity, Rates: map[string]float64{}, Ships: pool.Ships, Featured: []buildPoolShipRow{}}
 		for rarity, rate := range pool.Rates {
 			row.Rates[strconv.FormatUint(uint64(rarity), 10)] = rate
+		}
+		// motor: the build pools in the back-office (buildevents.go)
+		for _, ship := range pool.Featured {
+			row.Featured = append(row.Featured, buildPoolShipRow{ship.Template, strings.TrimSpace(ship.Name), ship.Rarity, ship.Rate})
 		}
 		pools = append(pools, row)
 	}

@@ -3,11 +3,12 @@ package game
 import (
 	"context"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/live"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Tx is a request's unit of work: its queries run in one transaction, and
@@ -97,6 +98,37 @@ func (game *Game) commit(ctx context.Context, commanderID uint32, fn func(tx *Tx
 				return err
 			}
 		}
+		// motor: pushAfterReply and the progress worked out after the events
+		// motor: the research catch-up tasks worked out from the
+		// commander's state (teccatchup.go)
+		catchup, err := tecCatchupAfterEvents(ctx, queries, commanderID, tx.events)
+		if err != nil {
+			return err
+		}
+		progress = append(progress, catchup...)
+		// motor: the tasks whose progress is a state, worked out again
+		// (derivedquests.go)
+		derived, err := derivedQuestsAfterEvents(ctx, queries, commanderID, tx.events)
+		if err != nil {
+			return err
+		}
+		progress = append(progress, derived...)
+		// motor: the META ships' Tactical Research missions (metatasks.go)
+		meta, err := metaTasksAfterEvents(ctx, queries, commanderID, tx.events)
+		if err != nil {
+			return err
+		}
+		progress = append(progress, meta...)
+		// motor: the research ships' victories, the type 3 skin projection (phantomwins.go)
+		if err := countPhantomWins(ctx, queries, commanderID, tx.events); err != nil {
+			return err
+		}
+		// motor: the avatar frames' tasks (avatarframetasks.go)
+		frames, err := tx.frameTasksAfterEvents()
+		if err != nil {
+			return err
+		}
+		progress = append(progress, frames...)
 		return tx.saveOwnIsland()
 	})
 	if err != nil {

@@ -5,11 +5,12 @@ import (
 	"database/sql"
 	"errors"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // technology_shadow_unlock types, what a phantom quest's progress is
@@ -68,12 +69,16 @@ func (game *Game) handleGetPhantomQuestProgress(client *connection.Client, req *
 		return err
 	}
 	reply := &protobuf.SC_12213{}
+	wins, err := phantomWins(context.Background(), game.DB.Queries, client.CommanderID) // motor: phantomwins.go, the victories counted
+	if err != nil {
+		return err
+	}
 	for _, id := range req.GetShipIdList() {
 		ship, ok := ships[id]
 		if !ok || !ownableShips[ship.TemplateID].blueprint {
 			continue
 		}
-		reply.ShipCountList = append(reply.ShipCountList, &protobuf.KVDATA{Key: proto.Uint32(id), Value: proto.Uint32(0)})
+		reply.ShipCountList = append(reply.ShipCountList, &protobuf.KVDATA{Key: proto.Uint32(id), Value: proto.Uint32(wins[id])}) // motor: phantomwins.go
 		delete(ships, id) // once per ship
 	}
 	return client.Send(reply)
@@ -126,6 +131,14 @@ func (game *Game) handleFinishPhantomQuest(client *connection.Client, req *proto
 			}
 		case phantomQuestOath:
 			if ship.Propose == 0 && quest.TargetNum > 0 {
+				return errRefused
+			}
+		case phantomQuestVictories: // motor: phantomwins.go, the victories counted
+			wins, err := phantomWins(ctx, tx.Queries, client.CommanderID)
+			if err != nil {
+				return err
+			}
+			if wins[ship.ID] < quest.TargetNum {
 				return errRefused
 			}
 		case phantomQuestGems:

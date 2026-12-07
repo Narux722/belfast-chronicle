@@ -1,10 +1,14 @@
 package game
 
 import (
+	"context"
+	"encoding/json"
 	"sync"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // The event maps' bonus of the day's first wins.
@@ -70,3 +74,101 @@ func chapterDailyBonus(template *chapterTemplate, todayWins uint32) (rest, rate 
 	return times - todayWins, rate
 }
 
+// eventMapPTDrop is the PT the map's bonus icon shows: the map activity's
+// (expedition_data_by_map on_activity) config_client PT_ACT and that
+// activity's PT drop (PtBuffActivity:GetPTDrop: activity_event_pt pt, a
+// resource for its types 1 and 2, a virtual item for 8 and 9;
+// PtRankActivity:GetPTDrop: config_data[1] or a resource, id config_id), else
+// PTID or ptId as a resource (Activity:GetConfigClientPTDrop).
+func eventMapPTDrop(template *chapterTemplate, now time.Time) (kind, id uint32) {
+	if template == nil {
+		return 0, 0
+	}
+	activity, ok := eventMapActivities()[template.mapID]
+	if !ok {
+		return 0, 0
+	}
+	if _, open := openActivity(activity, now); !open {
+		return 0, 0
+	}
+	var client map[string]json.RawMessage
+	if json.Unmarshal(activityClients()[activity], &client) != nil {
+		return 0, 0
+	}
+	read := func(key string) uint32 {
+		var v uint32
+		if raw, ok := client[key]; ok {
+			_ = json.Unmarshal(raw, &v)
+		}
+		return v
+	}
+	if act := read("PT_ACT"); act != 0 {
+		config, ok := activityConfigs[act]
+		if !ok {
+			return 0, 0
+		}
+		if config.Type == activityTypePtRank {
+			kind := uint32(dropTypeResource)
+			var data []uint32
+			if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 {
+				kind = data[0]
+			}
+			return kind, config.ConfigID
+		}
+		tables := eventPages()
+		if tables == nil {
+			return 0, 0
+		}
+		row, ok := tables.pts[config.ConfigID]
+		if !ok {
+			return 0, 0
+		}
+		switch row.Type {
+		case 1, 2:
+			return dropTypeResource, row.Pt
+		case 8, 9:
+			return dropTypeVItem, row.Pt
+		}
+		return 0, 0
+	}
+	if id := read("PTID"); id != 0 {
+		return dropTypeResource, id
+	}
+	if id := read("ptId"); id != 0 {
+		return dropTypeResource, id
+	}
+	return 0, 0
+}
+
+// eventDailyBonusDrops multiplies the map's PT in a won boss battle's drops
+// by the day's bonus while the chapter has one left.
+func (game *Game) eventDailyBonusDrops(ctx context.Context, commanderID uint32, template *chapterTemplate, boss bool, now time.Time, drops []*protobuf.DROPINFO) ([]*protobuf.DROPINFO, error) {
+	if !boss || template == nil || len(drops) == 0 {
+		return drops, nil
+	}
+	progress, err := chapterProgress(ctx, game.DB.Queries, commanderID, template.id)
+	if err != nil {
+		return nil, err
+	}
+	rest, rate := chapterDailyBonus(template, progress.TodayDefeatCount)
+	if rest == 0 {
+		return drops, nil
+	}
+	return applyDailyBonus(drops, template, rate, now), nil
+}
+
+// applyDailyBonus multiplies the drop of the map's PT by rate.
+func applyDailyBonus(drops []*protobuf.DROPINFO, template *chapterTemplate, rate uint32, now time.Time) []*protobuf.DROPINFO {
+	kind, id := eventMapPTDrop(template, now)
+	if id == 0 {
+		return drops
+	}
+	out := make([]*protobuf.DROPINFO, len(drops))
+	for i, drop := range drops {
+		out[i] = drop
+		if drop.GetType() == kind && drop.GetId() == id {
+			out[i] = dropInfo(kind, id, drop.GetNumber()*rate)
+		}
+	}
+	return out
+}

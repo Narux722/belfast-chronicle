@@ -50,10 +50,11 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -590,6 +591,35 @@ func (tx *Tx) operateMall(config activityConfig, req *protobuf.CS_11202, now tim
 		}
 		s.levelUp(t)
 		number = []uint32{s.level()}
+	case 3: // SETTLE_ROUND
+		if err := tx.mallRoundAllowed(config, s, now); err != nil {
+			return nil, nil, err
+		}
+		level := s.level()
+		total := uint32(0)
+		number = []uint32{0}
+		for _, id := range slices.Sorted(maps.Keys(t.floors)) {
+			income := uint32(0)
+			if level >= t.floors[id].NeedMallLevel {
+				var attrs [][]uint32
+				for _, staff := range s.floors[id] {
+					if staff != 0 {
+						attrs = append(attrs, s.attrs[staff])
+					}
+				}
+				income = t.floorIncome(t.floors[id], level, attrs)
+			}
+			s.income[id] = income
+			total += income
+			number = append(number, income)
+		}
+		s.fields[mallFieldRound]++
+		s.fields[mallFieldBalance] = uint32(min(uint64(s.fields[mallFieldGold])+uint64(total), mallMaxGold))
+		s.levelUp(t)
+		number[0] = s.level()
+		if total > 0 {
+			drops = []*protobuf.DROPINFO{dropInfo(dropTypeVItem, goldItem, total)}
+		}
 	case 4: // INPUT_GOLD
 		if req.GetArg1() == 0 || req.GetArg1() > s.fields[mallFieldGold] {
 			return nil, nil, ErrNotEnough
@@ -700,3 +730,39 @@ func (s *mallState) setFloors(t mallTablesT, list []uint32) error {
 	return nil
 }
 
+// mallRoundAllowed is mallscene's start button: no round once the gold and
+// the PT earned reach the PT page's last open target while a target is
+// still locked.
+func (tx *Tx) mallRoundAllowed(config activityConfig, s mallState, now time.Time) error {
+	pt, ok := activityConfigs[config.ConfigID]
+	tables := eventPages()
+	if !ok || tables == nil {
+		return nil
+	}
+	row, ok := tables.pts[pt.ConfigID]
+	if !ok || len(row.Target) == 0 {
+		return nil
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, pt)
+	if err != nil {
+		return err
+	}
+	earned, err := ptTotal(tx.ctx, tx.Queries, tx.commanderID, state, row)
+	if err != nil {
+		return err
+	}
+	for i := range row.Target {
+		if ptUnlocked(row, state, i, now) {
+			continue
+		}
+		// the first target is locked: the client compares with nothing
+		if i == 0 {
+			return nil
+		}
+		if row.Target[i-1] <= earned+s.fields[mallFieldGold] {
+			return errMallRound
+		}
+		return nil
+	}
+	return nil
+}

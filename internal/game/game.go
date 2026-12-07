@@ -7,12 +7,13 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/live"
 	"github.com/ggmolly/belfast/internal/packets"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 type Game struct {
@@ -805,6 +806,9 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 		return err
 	}
 	if _, err := game.resetWeekIfDue(ctx, commander.ID, now); err != nil {
+		return err
+	}
+	if err := game.engineOnLogin(ctx, commander, now); err != nil { // motor: loginupkeep.go, what the official server keeps up at login
 		return err
 	}
 	// a weekly fixed task the commander reached the level of this week

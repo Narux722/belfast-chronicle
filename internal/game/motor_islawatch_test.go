@@ -2,7 +2,46 @@ package game
 
 import (
 	"testing"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
+
+// TestMotor_Isla_AvisaElPrecioDelDia: con el dueño en la isla, cuando
+// empieza un día de mercado el servidor saca el precio nuevo y lo manda
+// (SC_21242), una sola vez.
+func TestMotor_Isla_AvisaElPrecioDelDia(t *testing.T) {
+	game := nuevoJuego(t)
+	commander := nuevoComandante(t, game.DB, time.Now())
+	client := clienteFalso(commander.ID)
+	ahora := serverNow()
+	watch := &islandWatch{tradeDay: islandTradeDay(ahora).Add(-day).Unix()}
+	if err := game.islandWatchTick(client, watch, ahora); err != nil {
+		t.Fatal(err)
+	}
+	var precios []*protobuf.SC_21242
+	for _, e := range enviados(t, client) {
+		if msg, ok := e.Msg.(*protobuf.SC_21242); ok {
+			precios = append(precios, msg)
+		}
+	}
+	fin := uint32(islandTradeDay(ahora).Add(day).Unix())
+	if len(precios) != 1 || precios[0].GetIslandId() != commander.ID || precios[0].GetTodayPrice().GetTimestamp() != fin || precios[0].GetTodayPrice().GetPrice() == 0 {
+		t.Fatalf("avisos de precio: %v (fin del día %d)", precios, fin)
+	}
+	if watch.tradeDay != islandTradeDay(ahora).Unix() {
+		t.Errorf("el vigilante no recuerda el día avisado")
+	}
+	otro := clienteFalso(commander.ID)
+	if err := game.islandWatchTick(otro, watch, ahora); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range enviados(t, otro) {
+		if _, ok := e.Msg.(*protobuf.SC_21242); ok {
+			t.Errorf("el mismo día se avisó dos veces")
+		}
+	}
+}
 
 // TestMotor_Isla_CambiosDeNPC: de un conjunto de personajes de evento al
 // siguiente salen las altas (2), los cambios de objeto (1) y las bajas (3).

@@ -59,12 +59,13 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // ActivityConst.ACTIVITY_TYPE_* of this file
@@ -851,10 +852,22 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		for _, id := range gamedata.IDs(config.ConfigData) {
 			info.Data1List = append(info.Data1List, sorties[id])
 		}
+	case activityTypePtRank:
+		earned, ok, err := ptRankEarned(ctx, q, commanderID, config, now)
+		if err != nil {
+			return err
+		}
+		if ok {
+			info.Data1 = proto.Uint32(earned)
+		}
+	case activityTypePuzzle:
+		return puzzleInfo(ctx, q, commanderID, config, state, info, keyValues)
 	case activityTypeMonopoly: // motor: the board's lists kept aside (monopoly.go)
 		monopolyInfo(config, state, info, keyValues[config.ID])
 	case activityTypePuzzleConnect: // motor: the steps' lists kept aside (puzzleconnect.go)
 		puzzleConnectInfo(state, info, keyValues[config.ID])
+	case activityTypeRedPackets: // motor: the envelopes' counts from the start (redpackets.go)
+		redPacketInfo(state, info)
 	case activityTypeFirework: // motor: the fireworks that can be made today (fireworks.go)
 		fireworkInfo(config, info, now)
 	case activityTypeWorldInPicture: // motor: the board and the landmarks placed (worldinpicture.go)
@@ -871,8 +884,16 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		cardPuzzleInfo(info, keyValues[config.ID])
 	case activityTypeHolidayVilla: // motor: the villa's first materials (holidayvilla.go)
 		return villaInfo(ctx, q, commanderID, config, info, keyValues[config.ID])
+	case activityTypeLiner: // motor: the cruise's step, rooms, clues and prizes (liner.go)
+		linerInfo(config, info, keyValues[config.ID])
 	case activityTypeShrine: // motor: the day the shrine's count starts (shrine.go)
 		shrineInfo(config, info)
+	case activityTypeLottery: // motor: what was drawn of each pool (lottery.go)
+		lotteryInfo(config, info, keyValues[config.ID])
+	case activityTypeSingleEvent: // motor: the day's requests and the ones not done (singleevents.go)
+		singleEventInfo(state, info, keyValues[config.ID], now)
+	case activityTypePacketLottery: // motor: the day the count starts and the places opened (packetlottery.go)
+		packetLotteryInfo(config, info, keyValues[config.ID])
 	case activityTypeHotSpring, activityTypeHotspring2: // motor: a ship no longer owned leaves its place (hotspring.go, hotspring2.go)
 		return hotSpringInfo(ctx, q, commanderID, info)
 	case activityTypeReversePacman: // motor: the bag, the levels' times and the favorability (reversepacman.go)
@@ -886,8 +907,14 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		townInfo(config, info, keyValues[config.ID])
 	case activityTypeBuildingBuff2: // motor: the camp's buildings and its own level (islandcamp.go)
 		campInfo(config, info, keyValues[config.ID])
+	case activityTypeFrontierTown: // motor: the frontier town's level and lists (frontiertown.go)
+		frontierInfo(config, state, info, keyValues[config.ID])
 	case activityTypeMall: // motor: ACTIVITYINFO.mall (mall.go)
 		mallInfo(config, info, keyValues[config.ID])
+	case activityTypeCollectionEvent: // motor: the running commission, data1 (eventcommissions.go)
+		eventCommissionInfo(config, info, keyValues[config.ID])
+	case activityTypeTrain: // motor: the dojo's levels and rewards taken (train.go)
+		trainInfo(config, state, info, keyValues[config.ID])
 	}
 	return nil
 }
@@ -902,3 +929,98 @@ func keyValueKeys(list []*protobuf.KEYVALUE_P11) []uint32 {
 	return keys
 }
 
+// ptRankEarned is a PT ranking's data1 (PTRankActivity:GetTotalPtCount)
+// when its PT is a virtual item (config_data [8, ...], config_id the item):
+// the PT earned as the PT activity of that item counts it (ptTotal), or the
+// item held without one. A resource PT (config_id the resource) is the PT
+// activity's earned PT as well (local, 2026-11-30): the client was meant
+// to count it itself (PlayerResChangeCommand) but compares a Drop with a
+// number and never does, so data1 stayed 0 and the "Collect a total of N
+// PT" missions (sub_type 1001, Task:getProgress) never finished.
+func ptRankEarned(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, now time.Time) (uint32, bool, error) {
+	data := gamedata.IDs(config.ConfigData)
+	isItem := len(data) > 0 && data[0] == dropTypeVItem
+	if config.ConfigID == 0 {
+		return 0, false, nil
+	}
+	if tables := eventPages(); tables != nil {
+		for _, pt := range openActivities(now) {
+			if pt.Type != activityTypePTBuff && pt.Type != activityTypePTBuffMark2 {
+				continue
+			}
+			row, ok := tables.pts[pt.ConfigID]
+			if !ok || row.Pt != config.ConfigID || ptIsItem(row) != isItem {
+				continue
+			}
+			state, err := activityState(ctx, q, commanderID, pt)
+			if err != nil {
+				return 0, false, err
+			}
+			total, err := ptTotal(ctx, q, commanderID, state, row)
+			return total, true, err
+		}
+	}
+	if !isItem {
+		return 0, false, nil
+	}
+	held, err := ptHeld(ctx, q, commanderID, eventPtRow{Pt: config.ConfigID, Type: dropTypeVItem})
+	return held, true, err
+}
+
+// rankPointsFor is rankPoints for a page of the billboard (local): the PT
+// and boss rush EX rankings of activity actID (0: the running one of the
+// ranking's type) list the commander alone, with the activity's data1 as
+// the client counts it (GetPowerRankCommand); the others are rankPoints'.
+func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID uint32) ([]*protobuf.RANK_INFO_P18, bool, error) {
+	var activityType uint32
+	switch kind {
+	case rankPT:
+		activityType = activityTypePtRank
+	case rankBossRush:
+		activityType = activityTypeExtraBossRushRank
+	default:
+		return game.rankPoints(ctx, kind)
+	}
+	now := time.Now()
+	config, open := openActivity(actID, now)
+	if !open || config.Type != activityType {
+		open = false
+		for _, candidate := range openActivities(now) {
+			if candidate.Type == activityType {
+				config, open = candidate, true
+				break
+			}
+		}
+	}
+	if !open {
+		return nil, true, nil
+	}
+	state, err := activityState(ctx, game.DB.Queries, commanderID, config)
+	if err != nil {
+		return nil, false, err
+	}
+	points := state.Data1
+	if kind == rankPT {
+		if earned, ok, err := ptRankEarned(ctx, game.DB.Queries, commanderID, config, now); err != nil {
+			return nil, false, err
+		} else if ok {
+			points = earned
+		}
+	}
+	commander, err := game.DB.GetCommander(ctx, commanderID)
+	if err != nil {
+		return nil, false, err
+	}
+	exercise, err := loadExercise(ctx, game.DB.Queries, commanderID, now)
+	if err != nil {
+		return nil, false, err
+	}
+	return []*protobuf.RANK_INFO_P18{{
+		UserId:    proto.Uint32(commanderID),
+		Point:     proto.Uint32(points),
+		Name:      proto.String(commander.Name),
+		Lv:        proto.Uint32(commander.Level),
+		ArenaRank: proto.Uint32(exercise.BestRank),
+		Display:   game.displayInfo(commander),
+	}}, true, nil
+}

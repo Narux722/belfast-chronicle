@@ -114,21 +114,7 @@ type AdminActivity struct {
 	Score  *AdminScore
 }
 
-// battlepass_event_pt row (CrusingActivity:GetCrusingInfo): the pt each
-// level needs, its battlepass_event_award ids on both tracks and the
-// levels shown larger.
-type battlepassConfig struct {
-	Pt        uint32   `json:"pt"`
-	Target    []uint32 `json:"target"`
-	Award     []uint32 `json:"award"`
-	AwardPay  []uint32 `json:"award_pay"`
-	KeyPoints []uint32 `json:"key_point_display"`
-}
-
-type battlepassAward struct {
-	Drop []uint32 `json:"drop_client"`
-}
-
+// motor: passes and activities in the back-office (passes.go)
 // taskDesc is what a task's page shows of it (task_data_template desc).
 type taskDesc struct {
 	Desc string `json:"desc"`
@@ -143,8 +129,7 @@ type islandRankRow struct {
 // adminActivityData are the tables only the back-office reads (the
 // passes' are passData, passes.go).
 type adminActivityData struct {
-	passes      map[uint32]battlepassConfig
-	passAwards  map[uint32]battlepassAward
+	// motor: passes and activities in the back-office (passes.go)
 	sevenDays   map[uint32]sevenDaySignConfig
 	islandRanks map[uint32]islandRankRow
 	taskDescs   map[uint32]taskDesc
@@ -154,8 +139,7 @@ type adminActivityData struct {
 var adminActivityTables = sync.OnceValues(func() (*adminActivityData, error) {
 	tables := &adminActivityData{}
 	err := gamedata.LoadAll(
-		gamedata.Load("battlepass_event_pt", &tables.passes),
-		gamedata.Load("battlepass_event_award", &tables.passAwards),
+		// motor: passes and activities in the back-office (passes.go)
 		gamedata.Load("activity_7_day_sign", &tables.sevenDays),
 		gamedata.Load("island_integral_rank", &tables.islandRanks),
 		gamedata.Load("task_data_template", &tables.taskDescs),
@@ -211,7 +195,8 @@ func (game *Game) AdminActivity(ctx context.Context, commanderID, id uint32) (Ad
 	// motor: passes and activities in the back-office (passes.go)
 	case activityTypeCruise, activityTypeHei5:
 		view.Kind = AdminActivityCruise
-		if view.Cruise, err = adminCruise(ctx, q, commanderID, state, tables.passes[id], tables.passAwards); err != nil {
+		// motor: passes and activities in the back-office (passes.go)
+		if view.Cruise, err = adminCruise(ctx, q, commanderID, config); err != nil {
 			return view, false, err
 		}
 		view.Groups, err = adminCruiseGroups(ctx, q, commanderID, config, now)
@@ -319,14 +304,12 @@ func adminCruiseGroups(ctx context.Context, q *db.Queries, commanderID uint32, c
 	if err != nil {
 		return nil, err
 	}
-	weeks := cruiseWeeks(config, now)
+	// motor: passes and activities in the back-office (passes.go)
+	rows, open := passGroups(config, now)
 	var groups []AdminTaskGroup
-	for _, groupID := range config.tasks {
-		row, ok := battlepassTaskGroups[groupID]
-		if !ok {
-			continue
-		}
-		group := AdminTaskGroup{ID: row.GroupMask, Locked: row.IsOntime == 1 && row.GroupMask > weeks}
+	// motor: passes and activities in the back-office (passes.go)
+	for i, row := range rows {
+		group := AdminTaskGroup{ID: row.GroupMask, Locked: !open[i]}
 		for _, chain := range row.TaskGroup {
 			for _, task := range chain {
 				if _, ok := taskConfigs[task]; ok {
@@ -341,23 +324,37 @@ func adminCruiseGroups(ctx context.Context, q *db.Queries, commanderID uint32, c
 	return groups, nil
 }
 
-// adminCruise is the pass (CrusingActivity:GetCrusingInfo): data1 the pt
-// its page shows, data2 1 once the bonus track is bought, data1_list the
-// pt of the base levels claimed. The bonus track's claims (data2_list)
-// aren't stored.
-func adminCruise(ctx context.Context, q *db.Queries, commanderID uint32, state db.CommanderActivity, pass battlepassConfig, awards map[uint32]battlepassAward) (*AdminCruise, error) {
-	pt, err := taskCounter(ctx, q, commanderID, TaskSubCruisePt, 0)
+// motor: passes and activities in the back-office (passes.go)
+// adminCruise is the pass (CrusingActivity:GetCrusingInfo,
+// Hei5Activity:GetHei5Info, see passes.go): data1 the pt earned, data2 1
+// once the bonus track is bought, data1_list the pt of the base levels
+// claimed, data2_list (the key-value list passPaidList) those of the bonus
+// levels claimed.
+func adminCruise(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig) (*AdminCruise, error) {
+	pass, kind, ok := passOf(config)
+	if !ok {
+		return &AdminCruise{}, nil
+	}
+	state, err := passState(ctx, q, commanderID, config, pass)
 	if err != nil {
 		return nil, err
 	}
-	cruise := &AdminCruise{Item: pass.Pt, Pt: pt, Shown: state.Data1, Paid: state.Data2 == 1}
+	// motor: passes and activities in the back-office (passes.go)
+	paid, err := storedPassPaidClaims(ctx, q, commanderID, config.ID)
+	if err != nil {
+		return nil, err
+	}
+	cruise := &AdminCruise{Item: pass.Pt, Pt: state.Data1, Shown: state.Data1, Paid: state.Data2 == 1}
 	for i, target := range pass.Target {
-		level := AdminCruiseLevel{Level: uint32(i + 1), Pt: target, Key: slices.Contains(pass.KeyPoints, uint32(i+1)), FreeClaimed: slices.Contains(state.Data1List, target)}
-		if i < len(pass.Award) {
-			level.Free = drop3(awards[pass.Award[i]].Drop)
+		// motor: passes and activities in the back-office (passes.go)
+		level := AdminCruiseLevel{Level: uint32(i + 1), Pt: target, Key: slices.Contains(pass.KeyPoints, uint32(i+1)),
+			FreeClaimed: slices.Contains(state.Data1List, target), PaidClaimed: slices.Contains(paid, target)}
+		if drop := passAward(kind, pass.Award, i); drop != nil {
+			level.Free = drop3(drop)
 		}
-		if i < len(pass.AwardPay) {
-			level.Paid = drop3(awards[pass.AwardPay[i]].Drop)
+		// motor: passes and activities in the back-office (passes.go)
+		if drop := passAward(kind, pass.AwardPay, i); drop != nil {
+			level.Paid = drop3(drop)
 		}
 		cruise.Levels = append(cruise.Levels, level)
 	}
@@ -478,28 +475,61 @@ func adminActivityOf(ctx context.Context, q *db.Queries, commanderID, id, kind u
 	return config, state, err
 }
 
+// motor: passes and activities in the back-office (passes.go)
+// adminPassOf is pass activity id's config, pass and state (passState).
+func adminPassOf(ctx context.Context, q *db.Queries, commanderID, id uint32) (activityConfig, battlepassConfig, db.CommanderActivity, error) {
+	config, ok := activityConfigs[id]
+	if !ok || !isPassType(config.Type) {
+		return config, battlepassConfig{}, db.CommanderActivity{}, adminRefused("activity %d isn't a pass", id)
+	}
+	pass, _, ok := passOf(config)
+	if !ok {
+		return config, pass, db.CommanderActivity{}, adminRefused("activity %d has no pass levels", id)
+	}
+	state, err := passState(ctx, q, commanderID, config, pass)
+	return config, pass, state, err
+}
+
 // AdminSetCruise sets the pass's pt (nil keeps it) and whether the bonus
 // track is bought (nil keeps it). The pt are the pass's data1 (and, for the
 // cruise, the TaskSubCruisePt counter the tasks counting them follow);
 // levels of both tracks claimed above the new pt are unclaimed.
 func (game *Game) AdminSetCruise(ctx context.Context, commanderID, id uint32, pt *uint32, paid *bool) (bool, error) {
-	tables, err := adminActivityTables()
-	if err != nil {
-		return false, err
+	// motor: passes and activities in the back-office (passes.go)
+	config, ok := activityConfigs[id]
+	if !ok || !isPassType(config.Type) {
+		return false, adminRefused("activity %d isn't a pass", id)
 	}
-	pass := tables.passes[id]
+	// motor: passes and activities in the back-office (passes.go)
+	pass, _, _ := passOf(config)
 	if pt != nil && len(pass.Target) > 0 && *pt > pass.Target[len(pass.Target)-1] {
 		return false, adminRefused("pt at most %d", pass.Target[len(pass.Target)-1])
 	}
 	return game.AdminWrite(ctx, commanderID, func(tx *Tx) error {
-		_, state, err := adminActivityOf(ctx, tx.Queries, commanderID, id, activityTypeCruise)
+		// motor: passes and activities in the back-office (passes.go)
+		config, _, state, err := adminPassOf(ctx, tx.Queries, commanderID, id)
 		if err != nil {
 			return err
 		}
 		if pt != nil {
-			tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: *pt})
+			// motor: passes and activities in the back-office (passes.go)
+			if config.Type == activityTypeCruise {
+				tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: *pt})
+			}
 			state.Data1 = *pt
 			state.Data1List = slices.DeleteFunc(state.Data1List, func(target uint32) bool { return target > *pt })
+			// motor: passes and activities in the back-office (passes.go)
+			claimed, err := storedPassPaidClaims(ctx, tx.Queries, commanderID, id)
+			if err != nil {
+				return err
+			}
+			for _, target := range claimed {
+				if target > *pt {
+					if err := setPassPaidClaimed(ctx, tx.Queries, commanderID, id, target, false, claimed); err != nil {
+						return err
+					}
+				}
+			}
 		}
 		if paid != nil {
 			state.Data2 = 0
@@ -517,16 +547,19 @@ func (game *Game) AdminSetCruise(ctx context.Context, commanderID, id uint32, pt
 // claims follow when it is bought (data2_list, AddPayAwardRecord). No
 // reward is given.
 func (game *Game) AdminSetCruiseAward(ctx context.Context, commanderID, id, level uint32, claimed bool) (bool, error) {
-	tables, err := adminActivityTables()
-	if err != nil {
-		return false, err
+	// motor: passes and activities in the back-office (passes.go)
+	config, ok := activityConfigs[id]
+	if !ok || !isPassType(config.Type) {
+		return false, adminRefused("activity %d isn't a pass", id)
 	}
-	pass := tables.passes[id]
+	// motor: passes and activities in the back-office (passes.go)
+	pass, _, _ := passOf(config)
 	if int(level) > len(pass.Target) {
 		return false, adminRefused("the pass has %d levels", len(pass.Target))
 	}
 	return game.AdminWrite(ctx, commanderID, func(tx *Tx) error {
-		_, state, err := adminActivityOf(ctx, tx.Queries, commanderID, id, activityTypeCruise)
+		// motor: passes and activities in the back-office (passes.go)
+		_, pass, state, err := adminPassOf(ctx, tx.Queries, commanderID, id)
 		if err != nil {
 			return err
 		}
@@ -548,6 +581,18 @@ func (game *Game) AdminSetCruiseAward(ctx context.Context, commanderID, id, leve
 			list = append(list, targets...)
 		}
 		state.Data1List = slices.Sorted(slices.Values(list))
+		// motor: passes and activities in the back-office (passes.go)
+		if state.Data2 == 1 || !claimed {
+			paid, err := storedPassPaidClaims(ctx, tx.Queries, commanderID, id)
+			if err != nil {
+				return err
+			}
+			for _, target := range targets {
+				if err := setPassPaidClaimed(ctx, tx.Queries, commanderID, id, target, claimed, paid); err != nil {
+					return err
+				}
+			}
+		}
 		return tx.SaveActivity(ctx, db.SaveActivityParams(state))
 	})
 }

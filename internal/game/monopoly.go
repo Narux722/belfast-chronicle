@@ -37,11 +37,13 @@ package game
 // lap give. Off, the board refuses to roll.
 
 import (
+	"context"
 	"encoding/json"
 	"slices"
 	"sync"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -98,6 +100,33 @@ type monopolyCell struct {
 	Icon string `json:"icon"`
 	Type uint32 `json:"type"` // 1 the start
 }
+
+// activity_event_monopoly_event row
+type monopolyEvent struct {
+	Drop   uint32          `json:"drop"`   // a server drop id, 0 none
+	Effect json.RawMessage `json:"effect"` // ["go_forward", n], ["reroll"] or none
+}
+
+var monopolyTables = sync.OnceValues(func() (struct {
+	configs map[uint32]monopolyConfig
+	cells   map[uint32]monopolyCell
+	events  map[uint32]monopolyEvent
+}, error) {
+	var tables struct {
+		configs map[uint32]monopolyConfig
+		cells   map[uint32]monopolyCell
+		events  map[uint32]monopolyEvent
+	}
+	var err error
+	if tables.configs, err = gamedata.Table[monopolyConfig]("activity_event_monopoly"); err != nil {
+		return tables, err
+	}
+	if tables.cells, err = gamedata.Table[monopolyCell]("activity_event_monopoly_map"); err != nil {
+		return tables, err
+	}
+	tables.events, err = gamedata.Table[monopolyEvent]("activity_event_monopoly_event")
+	return tables, err
+})
 
 // board is the cells in walking order (the pages sort them by id).
 func (config monopolyConfig) board() []uint32 {
@@ -187,6 +216,21 @@ func (config monopolyConfig) lapAwardAt(n, claimed uint32) ([]uint32, bool) {
 		return nil, false
 	}
 	return shown[n-1], true
+}
+
+// effect is an event's effect: its name and its number.
+func (event monopolyEvent) effect() (string, uint32) {
+	var parts []json.RawMessage
+	if json.Unmarshal(event.Effect, &parts) != nil || len(parts) == 0 {
+		return "", 0
+	}
+	var name string
+	_ = json.Unmarshal(parts[0], &name)
+	var n uint32
+	if len(parts) > 1 {
+		_ = json.Unmarshal(parts[1], &n)
+	}
+	return name, n
 }
 
 // monopolyState is a commander's board: the activity row and the lists
@@ -307,6 +351,154 @@ func (s *monopolyState) arrive(config activityConfig, row monopolyConfig, cells 
 	if len(path) > 0 {
 		s.Data4 = monopolyCellEventExt(config.ConfigID, cells[board[s.Data2-1]].Icon) // motor: an extension point (motor_ext.go), the event a cell holds
 	}
+}
+
+// monopolyOperation is the board's CS_11202.
+func (game *Game) monopolyOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		number, drops, err := tx.operateMonopoly(config, req.GetCmd(), req.GetArg1(), now)
+		if err != nil {
+			return err
+		}
+		tx.questStateChanged() // motor: the laps' tasks, 109 (questmore.go)
+		reply.Number, reply.AwardList = number, drops
+		return tx.grantDrops(drops)
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(reply)
+}
+
+// operateMonopoly runs a board command: the reply's number and drops.
+func (tx *Tx) operateMonopoly(config activityConfig, cmd, arg uint32, now time.Time) ([]uint32, []*protobuf.DROPINFO, error) {
+	tables, err := monopolyTables()
+	if err != nil {
+		return nil, nil, err
+	}
+	row, ok := tables.configs[config.ConfigID]
+	if !ok {
+		return nil, nil, errMonopolyNoConfig
+	}
+	stored, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return nil, nil, err
+	}
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return nil, nil, err
+	}
+	s := monopolyStateOf(stored, config, lists[config.ID])
+	var move monopolyMove
+	var drops []*protobuf.DROPINFO
+	switch cmd {
+	case 1: // MONOPOLY_OP_THROW
+		if s.Data3 > 0 || s.Data4 > 0 {
+			return nil, nil, errMonopolyBusy
+		}
+		if s.rollsLeft(row, now) <= 0 {
+			return nil, nil, errMonopolyNoRoll
+		}
+		roll, ok := monopolyRollExt() // motor: an extension point (motor_ext.go), the roll
+		if !ok {
+			return nil, nil, errMonopolyNoDice
+		}
+		s.Data3 = roll
+		s.Data1List[monopolyUsedRolls]++
+		s.awards[0] = 0
+		if row.RewardTime > 0 {
+			used := s.Data1List[monopolyUsedRolls]
+			if row.EffectiveTimes != 0 {
+				used = min(used, row.EffectiveTimes)
+			}
+			s.awards[0] = used / row.RewardTime
+		}
+	case 2: // MONOPOLY_OP_MOVE
+		if s.Data3 == 0 || s.Data4 > 0 {
+			return nil, nil, errMonopolyIdle
+		}
+		steps := s.Data3
+		s.Data3 = 0
+		s.arrive(config, row, tables.cells, steps, &move)
+	case 3: // MONOPOLY_OP_TRIGGER
+		if s.Data4 == 0 {
+			return nil, nil, errMonopolyIdle
+		}
+		event := tables.events[s.Data4]
+		s.Data4 = 0
+		if event.Drop != 0 {
+			drops = append(drops, monopolyDropsExt(event.Drop)...) // motor: an extension point (motor_ext.go), what a server drop id gives
+		}
+		switch name, n := event.effect(); name {
+		case "go_forward":
+			s.arrive(config, row, tables.cells, n, &move)
+		case "reroll":
+			roll, ok := monopolyRollExt() // motor: an extension point (motor_ext.go), the roll
+			if !ok {
+				return nil, nil, errMonopolyNoDice
+			}
+			s.Data3 = roll
+		}
+	case 4: // MONOPOLY_OP_AWARD
+		if s.awards[0] <= s.awards[1] {
+			return nil, nil, errMonopolyBadArg
+		}
+		at := int(s.awards[1])
+		s.awards[1]++
+		rewards, extra := gamedata.IDs(row.Reward), gamedata.IDs(row.RewardExtra)
+		drop := uint32(0)
+		if at < len(rewards) {
+			drop = rewards[at]
+		} else if len(extra) > 0 {
+			drop = extra[min(at-len(rewards), len(extra)-1)]
+		}
+		drops = append(drops, monopolyDropsExt(drop)...) // motor: an extension point (motor_ext.go), what a server drop id gives
+	case 6: // MONOPOLY_OP_PICK
+		ships, shipDrops := row.ships()
+		if !slices.Contains(ships, arg) || (len(s.picked) < len(ships) && slices.Contains(s.picked, arg)) {
+			return nil, nil, errMonopolyBadArg
+		}
+		s.Data1List[monopolyShip] = arg
+		if !slices.Contains(s.picked, arg) {
+			s.picked = append(s.picked, arg)
+			drops = append(drops, monopolyDropsExt(shipDrops[arg])...) // motor: an extension point (motor_ext.go), what a server drop id gives
+		}
+	case 7: // MONOPOLY_OP_AUTO
+		if arg > 1 || (arg == 1 && s.Data1List[monopolyUsedRolls] < monopolyAutoRolls) {
+			return nil, nil, errMonopolyBadArg
+		}
+		s.Data1List[monopolyAuto] = arg
+	case 8: // MONOPOLY_OP_DIALOGUE
+		if !slices.Contains(row.dialogues(), arg) {
+			return nil, nil, errMonopolyBadArg
+		}
+		if !slices.Contains(s.dialogues, arg) {
+			s.dialogues = append(s.dialogues, arg)
+		}
+	case 9: // MONOPOLY_OP_ROUND_AWD
+		award, ok := row.lapAward(arg)
+		if monopolyLapsInOrder()[config.ID] {
+			award, ok = row.lapAwardAt(arg, s.Data1List[monopolyLapAward])
+		}
+		if !ok || s.Data1List[monopolyLaps]-1 < arg || s.Data1List[monopolyLapAward] >= arg {
+			return nil, nil, errMonopolyBadArg
+		}
+		s.Data1List[monopolyLapAward] = arg
+		drops = append(drops, dropInfo(award[0], award[1], award[2]))
+	default:
+		return nil, nil, errActivityUnhandled
+	}
+	if err := tx.saveMonopoly(config, s); err != nil {
+		return nil, nil, err
+	}
+	number := append([]uint32{s.Data3, s.Data4}, move.path...)
+	return number, append(drops, move.drops...), nil
 }
 
 // saveMonopoly stores the board: the row and the lists aside.

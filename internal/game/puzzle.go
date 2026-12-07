@@ -33,8 +33,16 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
+	"sync"
+	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -55,6 +63,44 @@ const (
 	puzzleHintsList  = 2 // data3_list
 )
 
+// activity_event_picturepuzzle row (PuzzleActivity)
+type puzzleRow struct {
+	CD     uint32     `json:"cd"` // seconds between two hints
+	Pickup []uint32   `json:"pickup_picturepuzzle"`
+	Drop   []uint32   `json:"drop_picturepuzzle"`
+	Awards [][]uint32 `json:"awards"` // what each pickup piece gives
+}
+
+// pieces are every piece of the puzzle, pickups first.
+func (row puzzleRow) pieces() []uint32 {
+	return append(slices.Clone(row.Pickup), row.Drop...)
+}
+
+// puzzleTables are activity_event_picturepuzzle (by activity) and the
+// config_client of the puzzle activities, read on first use; nil rows when
+// the region has no puzzle table.
+type puzzleTables struct {
+	rows    map[uint32]puzzleRow
+	clients map[uint32]json.RawMessage
+}
+
+var puzzleData = sync.OnceValues(func() (*puzzleTables, error) {
+	tables := &puzzleTables{clients: map[uint32]json.RawMessage{}}
+	if _, err := gamedata.Feature(gamedata.Load("activity_event_picturepuzzle", &tables.rows)); err != nil {
+		return nil, err
+	}
+	var templates map[uint32]eventActivityTemplate
+	if err := gamedata.Load("activity_template", &templates)(); err != nil {
+		return nil, err
+	}
+	for id, row := range templates {
+		if row.Type == activityTypePuzzle {
+			tables.clients[id] = row.ConfigClient
+		}
+	}
+	return tables, nil
+})
+
 var (
 	errPuzzleData     error = refusal{"no activity_event_picturepuzzle row", resultFailed}
 	errPuzzlePiece    error = refusal{"not a piece of the puzzle, or a drop piece not held", resultFailed}
@@ -63,6 +109,109 @@ var (
 	errPuzzleUnfinish error = refusal{"pieces left to place", resultFailed}
 	errPuzzleDone     error = refusal{"puzzle already completed / extra already earned", resultFailed}
 )
+
+// puzzleOperation answers a puzzle's CS_11202 (ActivityPuzzlePicecOPCommand
+// for cmd 2 and 3, ActivityOperationCommand for 1 and 4). On result 0 the
+// client updates the activity itself (data1, data2_list, data3_list and
+// data2) and shows award_list.
+func (game *Game) puzzleOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	tables, err := puzzleData()
+	if err != nil {
+		logger.WithFields("Puzzle").Warn(err.Error())
+	}
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	now := time.Now()
+	err = game.tx(context.Background(), client, func(tx *Tx) error {
+		if tables == nil {
+			return errPuzzleData
+		}
+		row, ok := tables.rows[config.ID]
+		if !ok {
+			return errPuzzleData
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		placed, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, puzzlePlacedList)
+		if err != nil {
+			return err
+		}
+		piece := req.GetArg1()
+		switch req.GetCmd() {
+		case puzzleComplete:
+			if state.Data1 != 0 {
+				return errPuzzleDone
+			}
+			for _, id := range row.pieces() {
+				if _, ok := placed[id]; !ok {
+					return errPuzzleUnfinish
+				}
+			}
+			state.Data1 = 1
+			reply.AwardList = puzzleCompletionDrops(tables.clients[config.ID])
+			if len(reply.AwardList) == 0 {
+				reply.AwardList = puzzleCompleteDrops(config.ID) // motor: puzzle_clues.json "complete" (puzzleclues.go, W EN)
+			}
+		case puzzleActivate:
+			held, err := puzzlePieceHeld(tx.ctx, tx.Queries, tx.commanderID, piece)
+			if err != nil {
+				return err
+			}
+			index := slices.Index(row.Pickup, piece)
+			if index < 0 && !(slices.Contains(row.Drop, piece) && held) {
+				return errPuzzlePiece
+			}
+			if _, ok := placed[piece]; ok {
+				return errPuzzlePlaced
+			}
+			if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, puzzlePlacedList, piece, 1); err != nil {
+				return err
+			}
+			if index >= 0 && index < len(row.Awards) && len(row.Awards[index]) >= 3 {
+				award := row.Awards[index]
+				reply.AwardList = []*protobuf.DROPINFO{dropInfo(award[0], award[1], award[2])}
+			}
+		case puzzleHint:
+			hints, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, puzzleHintsList)
+			if err != nil {
+				return err
+			}
+			if !slices.Contains(row.pieces(), piece) {
+				return errPuzzlePiece
+			}
+			if _, ok := hints[piece]; ok || uint32(now.Unix()) < state.Data2 {
+				return errPuzzleHint
+			}
+			if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, puzzleHintsList, piece, 1); err != nil {
+				return err
+			}
+			state.Data2 = uint32(now.Unix()) + row.CD
+		case puzzleExtra:
+			if state.Data1 != 1 {
+				return errPuzzleDone
+			}
+			state.Data1 = 2
+		default:
+			return errEventPageCmd
+		}
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		return tx.grantDrops(reply.AwardList)
+	})
+	if refused(err) {
+		logActivityRefusal(req, config, true, err)
+		return client.Send(&protobuf.SC_11203{Result: result(err)})
+	}
+	if err != nil {
+		return err
+	}
+	logger.WithFields("Puzzle", logger.FieldValue("act_id", config.ID), logger.FieldValue("cmd", req.GetCmd()),
+		logger.FieldValue("piece", req.GetArg1()), logger.FieldValue("awards", len(reply.AwardList)),
+	).Info("puzzle op done")
+	return client.Send(reply)
+}
 
 // puzzlePieceHeld tells whether the commander holds a drop piece (the
 // virtual item Drop adds to data1_list).
@@ -88,3 +237,29 @@ func puzzleCompletionDrops(raw json.RawMessage) []*protobuf.DROPINFO {
 	return []*protobuf.DROPINFO{dropInfo(drop[0], drop[1], drop[2])}
 }
 
+// puzzleInfo fills in a puzzle's ACTIVITYINFO lists: the drop pieces held,
+// the pieces placed and the hints unlocked.
+func puzzleInfo(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, info *protobuf.ACTIVITYINFO, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) error {
+	tables, err := puzzleData()
+	if err != nil || tables == nil {
+		return nil
+	}
+	row, ok := tables.rows[config.ID]
+	if !ok {
+		return nil
+	}
+	info.Data1List = nil
+	for _, piece := range row.Drop {
+		held, err := puzzlePieceHeld(ctx, q, commanderID, piece)
+		if err != nil {
+			return err
+		}
+		if held {
+			info.Data1List = append(info.Data1List, piece)
+		}
+	}
+	info.Data2List = keyValueKeys(keyValues[config.ID][puzzlePlacedList])
+	info.Data3List = keyValueKeys(keyValues[config.ID][puzzleHintsList])
+	info.Data1 = proto.Uint32(state.Data1)
+	return nil
+}

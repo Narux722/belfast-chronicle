@@ -133,6 +133,10 @@ func (game *Game) hotSpringOperation(client *connection.Client, config activityC
 			}
 			state.Data1++
 			state.Data2 -= rules.cost
+		case 2: // SpringActivity.OPERATION_SETSHIP
+			if state.Data1List, err = tx.setHotSpringShips(state, rules, req.GetKvargs1()); err != nil {
+				return err
+			}
 		default:
 			return errActivityUnhandled
 		}
@@ -147,3 +151,44 @@ func (game *Game) hotSpringOperation(client *connection.Client, config activityC
 	return client.Send(&protobuf.SC_11203{Result: result(nil)})
 }
 
+// setHotSpringShips puts each ship of places in its place (0 empties it):
+// places of the pool, ships the commander has, not lent, none in two
+// places once set. A ship no longer the commander's leaves its place.
+func (tx *Tx) setHotSpringShips(state db.CommanderActivity, rules hotSpringRules, places []*protobuf.KVDATA) (db.IDList, error) {
+	count := rules.first + state.Data1
+	ships := make(db.IDList, count)
+	copy(ships, state.Data1List)
+	for _, place := range places {
+		at, ship := place.GetKey(), place.GetValue()
+		if at < 1 || at > count {
+			return nil, errHotSpringBadPlace
+		}
+		if ship != 0 {
+			if _, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: ship, CommanderID: tx.commanderID}); errors.Is(err, sql.ErrNoRows) {
+				return nil, errHotSpringBadPlace
+			} else if err != nil {
+				return nil, err
+			}
+			if npcLoanOf(tx.commanderID, ship) != 0 {
+				return nil, errHotSpringBadPlace
+			}
+		}
+		ships[at-1] = ship
+	}
+	seen := map[uint32]bool{}
+	for i, ship := range ships {
+		if ship == 0 {
+			continue
+		}
+		if seen[ship] {
+			return nil, errHotSpringBadPlace
+		}
+		seen[ship] = true
+		if _, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: ship, CommanderID: tx.commanderID}); errors.Is(err, sql.ErrNoRows) {
+			ships[i] = 0
+		} else if err != nil {
+			return nil, err
+		}
+	}
+	return ships, nil
+}

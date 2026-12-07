@@ -25,9 +25,12 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
 const (
@@ -36,6 +39,62 @@ const (
 	benefitShipBattleIntimacy  = "ship_battle_intimacy"
 	benefitConditionChapterKey = "chapter"
 )
+
+// benefitSum is Σ benefit_effect of the commander's buffs of kind active now,
+// in a battle of chapter (0: outside a chapter, whose "chapter" buffs don't
+// count).
+func benefitSum(ctx context.Context, queries *db.Queries, commanderID uint32, kind string, chapter uint32, now time.Time) (float64, error) {
+	all := benefitBuffs()
+	sum := 0.0
+	stored, err := queries.ActivityKeyList(ctx, commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return 0, err
+	}
+	for _, id := range slices.Sorted(maps.Keys(stored)) {
+		if buff := all[id]; buff.kind == kind && int64(stored[id]) > now.Unix() && benefitInChapter(buff.condition, chapter) {
+			sum += buff.effect
+		}
+	}
+	commander, err := queries.GetCommander(ctx, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	own, err := commanderActivities(ctx, queries, commanderID, now)
+	if err != nil {
+		return 0, err
+	}
+	running := func(id uint32) bool {
+		if _, open := openActivity(id, now); open {
+			return true
+		}
+		_, ok := own[id]
+		return ok
+	}
+	lists, err := activityKeyValues(ctx, queries, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	resources, err := resourceMap(ctx, queries, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	configs := openActivities(now)
+	for _, id := range slices.Sorted(maps.Keys(own)) {
+		if config, ok := activityConfigs[id]; ok && (own[id] == 0 || int64(own[id]) > now.Unix()) && !slices.ContainsFunc(configs, func(c activityConfig) bool { return c.ID == id }) {
+			config.Time = gamedata.Window{Always: true}
+			configs = append(configs, config)
+		}
+	}
+	for _, config := range configs {
+		for _, id := range activityBuffIDs(config, lists[config.ID], now) {
+			buff := all[id]
+			if buff.kind == kind && benefitConditionHolds(buff.condition, config, commander, running, resources) && benefitInChapter(buff.condition, chapter) {
+				sum += buff.effect
+			}
+		}
+	}
+	return sum, nil
+}
 
 // benefitInChapter is ActivityBuff:checkChaper: a buff without a "chapter"
 // condition counts everywhere, one with it only in its chapters.

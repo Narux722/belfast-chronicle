@@ -48,11 +48,12 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -147,6 +148,113 @@ func (tx *Tx) addMealBuff(use itemUse, count uint32) error {
 type dormBuff struct {
 	effect   float64
 	from, to int64
+}
+
+// dormExpBuffs are the dorm_exp buffs of the commander at now
+// (BuffHelper.GetBackYardExpBuffs): the player's, until their timestamp, and
+// the running activities', for their window.
+func (tx *Tx) dormExpBuffs(commander db.Commander, now time.Time) ([]dormBuff, error) {
+	all := benefitBuffs()
+	var buffs []dormBuff
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range slices.Sorted(maps.Keys(stored)) {
+		if buff := all[id]; buff.kind == benefitDormExp {
+			effect := dormMealEffectExt(id, buff.effect) // motor: an extension point (motor_ext.go)
+			buffs = append(buffs, dormBuff{effect: effect, to: int64(stored[id])})
+		}
+	}
+	own, err := commanderActivities(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return nil, err
+	}
+	running := func(id uint32) bool {
+		if _, open := openActivity(id, now); open {
+			return true
+		}
+		_, ok := own[id]
+		return ok
+	}
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return nil, err
+	}
+	resources, err := resourceMap(tx.ctx, tx.Queries, tx.commanderID) // motor: the "pt" conditions
+	if err != nil {
+		return nil, err
+	}
+	configs := openActivities(now)
+	for _, id := range slices.Sorted(maps.Keys(own)) {
+		if config, ok := activityConfigs[id]; ok && !slices.ContainsFunc(configs, func(c activityConfig) bool { return c.ID == id }) {
+			config.Time = gamedata.Window{End: time.Unix(int64(own[id]), 0)}
+			if own[id] == 0 {
+				config.Time = gamedata.Window{Always: true}
+			}
+			configs = append(configs, config)
+		}
+	}
+	for _, config := range configs {
+		from, to := int64(0), int64(0)
+		if !config.Time.Always {
+			if !config.Time.Start.IsZero() {
+				from = config.Time.Start.Unix()
+			}
+			if !config.Time.End.IsZero() {
+				to = config.Time.End.Unix()
+			}
+		}
+		for _, id := range activityBuffIDs(config, lists[config.ID], now) {
+			buff := all[id]
+			if buff.kind != benefitDormExp || !benefitConditionHolds(buff.condition, config, commander, running, resources) {
+				continue
+			}
+			buffs = append(buffs, dormBuff{effect: buff.effect, from: from, to: to})
+		}
+	}
+	return buffs, nil
+}
+
+// activityBuffIDs are the buffs an activity gives (GenBuffsForActivity): the
+// ones earned as drops and its type's own; none from a PT page out of its
+// buff_time.
+func activityBuffIDs(config activityConfig, lists map[uint32][]*protobuf.KEYVALUE_P11, now time.Time) []uint32 {
+	var ids []uint32
+	for _, entry := range lists[activityBuffList] {
+		ids = append(ids, entry.GetKey())
+	}
+	switch config.Type {
+	case activityTypeBuff:
+		if config.ConfigID != 0 {
+			ids = append(ids, config.ConfigID)
+		} else {
+			ids = append(ids, gamedata.IDs(config.ConfigData)...)
+		}
+	case activityTypeBuildingBuff:
+		for _, building := range gamedata.IDs(config.ConfigData) {
+			ids = append(ids, buildingLevelBuff(building, lists)...) // motor: its level's buff only (buildingLevelBuff)
+		}
+	case activityTypeBuildingBuff2:
+		var data []json.RawMessage
+		var buildings []uint32
+		if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 {
+			buildings = gamedata.IDs(data[0])
+		}
+		if config.ConfigID > 0 {
+			buildings = append(buildings, config.ConfigID)
+		}
+		for _, building := range buildings {
+			ids = append(ids, buildingLevelBuff(building, lists)...) // motor: its level's buff only (buildingLevelBuff)
+		}
+	case activityTypePTBuff, activityTypePTBuffMark2:
+		row, ok := eventPages().pts[config.ConfigID]
+		if !ok || !ptInBuffTime(row, now) {
+			return nil // ActivityBuff:isActivate, isInBuffTime
+		}
+		ids = append(ids, ptBuffsInForce(ptBuffGroups(row), lists[ptBuffLevelList])...)
+	}
+	return ids
 }
 
 // buildingLevelBuff is the buff of a building at its level (motor, buff audit

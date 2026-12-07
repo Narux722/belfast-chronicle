@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"math/rand/v2"
 	"time"
 
@@ -418,6 +419,11 @@ var researchTaskClaimedExt = func(client *connection.Client, id uint32, claim ta
 	return false, nil
 }
 
+// dailyRaidDropsExt is what a Daily Raid battle gives (default: its drops).
+var dailyRaidDropsExt = func(stage *dailyStage, drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return drops
+}
+
 // dailyRaidsAllDailyExt tells whether every raid's attempts start again each
 // day (default: no, each by its own period).
 var dailyRaidsAllDailyExt = func() bool {
@@ -486,6 +492,17 @@ var monopolyLapDropsExt = func(board, lap uint32) []*protobuf.DROPINFO {
 // monopolyCellEventExt is the event a Monopoly cell holds (default: none).
 var monopolyCellEventExt = func(board uint32, icon string) uint32 {
 	return 0
+}
+
+// monopolyRollExt may set a Monopoly roll, telling whether it did (default:
+// no, the official roll).
+var monopolyRollExt = func() (uint32, bool) {
+	return 0, false
+}
+
+// monopolyDropsExt is what a Monopoly server drop id gives (default: nothing).
+var monopolyDropsExt = func(drop uint32) []*protobuf.DROPINFO {
+	return nil
 }
 
 // streetStockExt is the general shop's stock at now, [shop_template id,
@@ -702,6 +719,18 @@ var affinityGainExt = func(gain uint32) uint32 {
 	return gain
 }
 
+// battleTrustDropsExt are what a campaign battle adds for the companion pages
+// (default: nothing).
+var battleTrustDropsExt = func(template *chapterTemplate, expedition uint32, boss bool, stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, now time.Time) []*protobuf.DROPINFO {
+	return nil
+}
+
+// battleFragmentsExt are the page fragments a campaign boss adds (default:
+// nothing).
+var battleFragmentsExt = func(template *chapterTemplate, boss bool, now time.Time) []*protobuf.DROPINFO {
+	return nil
+}
+
 // buildTimesExt may add construction times the official sources lack
 // (default: nothing).
 var buildTimesExt = func(times map[uint32]uint32) error {
@@ -768,6 +797,12 @@ var mapQuotasLiftedExt = func() bool {
 	return false
 }
 
+// pageShipKeptExt tells whether a page reward ship is skipped because the
+// commander already keeps it (default: no).
+var pageShipKeptExt = func(tx *Tx, templateID uint32) (bool, error) {
+	return false, nil
+}
+
 // enemyShipRollExt tells whether a battle without a sure ship drops one anyway
 // (default: no, only the sure ones).
 var enemyShipRollExt = func(boss bool) bool {
@@ -804,9 +839,20 @@ var missileDamageExt = func() uint32 {
 	return 0
 }
 
+// enemyItemDropsExt is a common enemy fleet's loot (default: its gold).
+var enemyItemDropsExt = func(template *chapterTemplate, drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	return drops
+}
+
 // bossCoresExt are the Specialized Cores a campaign boss gives (default: one).
 var bossCoresExt = func() uint32 {
 	return 1
+}
+
+// bossItemDrawsExt are a campaign boss's draws from a pool (default: the
+// official count).
+var bossItemDrawsExt = func(base int) int {
+	return base
 }
 
 // enhanceGainExt is the Enhance EXP an attribute gets (default: the official,
@@ -826,10 +872,22 @@ var lentShipDropExt = func(tx *Tx, templateID, count uint32) (uint32, error) {
 	return count, nil
 }
 
+// framePointsExt are an avatar frame's points as counted (default: as
+// stored).
+var framePointsExt = func(points, target uint32) uint32 {
+	return points
+}
+
 // battleEventPTExt is the event PT a campaign or event battle gives, given
 // the official drops (default: those).
 var battleEventPTExt = func(template *chapterTemplate, expedition uint32, boss bool, now time.Time, official []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	return official
+}
+
+// frontierBubbleIngotsExt are the Ingots a frontier town's bubbles give
+// (default: none).
+var frontierBubbleIngotsExt = func(count uint32) uint32 {
+	return 0
 }
 
 // townCollectOnUpgradeExt tells whether raising a town place collects its
@@ -864,6 +922,12 @@ var handbookTaskRewardsExt = func(taskID uint32, vanilla []*protobuf.DROPINFO) [
 // whether it did (default: no).
 var mallStaffAttrsExt = func(ranges [][]uint32) ([]uint32, bool) {
 	return nil, false
+}
+
+// passPtEveryPurchaseExt tells whether every pass purchase gives its PT
+// (default: no, only the one that unlocks it).
+var passPtEveryPurchaseExt = func() bool {
+	return false
 }
 
 // randomSkinPoolExt are the skins a Random Skin box draws from (default: its
@@ -961,10 +1025,26 @@ var randomDailyPerDayExt = func(official int) int {
 	return official
 }
 
+// redPacketExtrasExt is what a red packet adds (default: nothing).
+var redPacketExtrasExt = func() []*protobuf.DROPINFO {
+	return nil
+}
+
+// buildRatesExt is a construction pool as it is drawn (default: its rates).
+var buildRatesExt = func(pool buildPool) buildPool {
+	return pool
+}
+
 // lessonBooksReadExt runs on the item table when it is read (default:
 // nothing).
 var lessonBooksReadExt = func(items map[uint32]itemConfig) {
 
+}
+
+// singleEventsPerDayExt is how many single-battle event orders a day
+// (default: all offered).
+var singleEventsPerDayExt = func(official int) int {
+	return official
 }
 
 // dailiesClaimedExt runs after a task claim's reply (default: nothing).
@@ -992,6 +1072,12 @@ var noWorldTrapsExt = func() bool {
 // zumaDropsExt is what a Zuma stage gives (default: nothing).
 var zumaDropsExt = func(id uint32) [][]uint32 {
 	return nil
+}
+
+// bannerFeaturedExt may set the featured ships of a limited banner without a
+// rate_tip of its own, telling whether it did (default: no, the pool's).
+var bannerFeaturedExt = func(activity uint32, tipRates map[uint32]float64, lines []rateTipShip, named func(rateTipShip) (uint32, bool)) (json.RawMessage, bool) {
+	return nil, false
 }
 
 // mapEventsExt are the open activities the client gets (default: all of

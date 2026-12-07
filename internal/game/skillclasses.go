@@ -5,14 +5,16 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"math" // motor: skill_learncost_up (benefitbuffs.go)
 	"strconv"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The Tactical Class (view/navalacademy/newtactics/, NavalAcademyProxy
@@ -274,6 +276,12 @@ func (game *Game) handleStartLesson(client *connection.Client, req *protobuf.CS_
 			return err
 		}
 		now := time.Now().Unix()
+		// motor: the skill_learncost_up buffs shorten the lesson (benefitbuffs.go)
+		cut, err := benefitSum(ctx, tx.Queries, client.CommanderID, benefitSkillLearnCostUp, 0, time.Unix(now, 0))
+		if err != nil {
+			return err
+		}
+		length := int64(math.Floor(float64(book.time) * max(0, 1-cut/10000))) // motor: skill_learncost_up (benefitbuffs.go)
 		class = db.CommanderSkillClass{
 			CommanderID: client.CommanderID,
 			RoomID:      req.GetRoomId(),
@@ -281,7 +289,7 @@ func (game *Game) handleStartLesson(client *connection.Client, req *protobuf.CS_
 			SkillID:     skill.SkillID,
 			ItemID:      req.GetItemId(),
 			StartTime:   now,
-			FinishTime:  now + int64(book.time),
+			FinishTime:  now + waitTime64(timerLesson, length), // motor: a wait a build may shorten (timerExt, motor_ext.go)
 			Exp:         lessonExp(book, skill.SkillID),
 		}
 		tx.event(questEvents(TaskEvent{SubType: taskSubTacticalTraining, Count: 1})...) // motor: questprogress.go

@@ -1,11 +1,20 @@
 package game
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
+	"unicode"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
 
 // Event construction: the pools of ship_data_create_material past the 3
@@ -105,6 +114,18 @@ type buildActivityConfig struct {
 	ConfigClient json.RawMessage `json:"config_client"`
 }
 
+// buildActivityClient is a build activity's config_client object: the pool
+// and the rate_tip its help window shows.
+type buildActivityClient struct {
+	ID      uint32   `json:"id"`
+	RateTip []string `json:"rate_tip"`
+}
+
+// name_code row: what a "{namecode:N}" in a name stands for
+type nameCodeConfig struct {
+	Name string `json:"name"`
+}
+
 // item_virtual_data_statistics row, the fields of the build tickets
 type buildVitemConfig struct {
 	VirtualType uint32 `json:"virtual_type"`
@@ -129,6 +150,202 @@ var (
 	// whose data1 counts them
 	buildTickets map[uint32]uint32
 )
+
+// buildShipName is a ship name as rate_tip and ship_data_statistics are
+// compared: "{namecode:N}" as name_code writes it, lower case, letters and
+// digits only (ship_data_statistics writes "Foch " and "Kaga(BB)", rate_tip
+// "Foch" and "Kaga BB"), the micro sign as the Greek mu (rate_tip writes
+// "Formidable µ", ship_data_statistics "Formidable μ").
+func buildShipName(name string, codes map[uint32]nameCodeConfig) string {
+	name = nameCodePattern.ReplaceAllStringFunc(name, func(code string) string {
+		n, _ := strconv.ParseUint(nameCodePattern.FindStringSubmatch(code)[1], 10, 32)
+		if row, ok := codes[uint32(n)]; ok {
+			return row.Name
+		}
+		return code
+	})
+	name = strings.ReplaceAll(strings.ToLower(name), "µ", "μ")
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return r
+		}
+		return -1
+	}, name)
+}
+
+// buildShipNames indexes the base templates (shipTemplates) by buildShipName.
+func buildShipNames(stats map[uint32]shipStatisticsConfig, codes map[uint32]nameCodeConfig) map[string][]uint32 {
+	names := map[string][]uint32{}
+	for id := range shipTemplates {
+		if name := buildShipName(stats[id].Name, codes); name != "" {
+			names[name] = append(names[name], id)
+		}
+	}
+	return names
+}
+
+// rateTipTemplate is the base template a rate_tip ship line names: of its
+// rarity if any is, then one with a construction time, then one with an
+// archive entry (Washington, Baltimore and Gallant have an NPC variant of
+// the same name), then the lowest id.
+func rateTipTemplate(names map[string][]uint32, ship rateTipShip, codes map[uint32]nameCodeConfig) (uint32, bool) {
+	found := names[buildShipName(ship.name, codes)]
+	if len(found) == 0 {
+		return 0, false
+	}
+	prefer := func(ids []uint32, keep func(uint32) bool) []uint32 {
+		kept := slices.DeleteFunc(slices.Clone(ids), func(id uint32) bool { return !keep(id) })
+		if len(kept) == 0 {
+			return ids
+		}
+		return kept
+	}
+	found = prefer(found, func(id uint32) bool { return shipTemplates[id].Rarity == ship.rarity })
+	found = prefer(found, func(id uint32) bool { _, timed := buildTimes[id]; return timed })
+	found = prefer(found, func(id uint32) bool { return archiveGroups[shipTemplates[id].GroupType] })
+	return slices.Min(found), true
+}
+
+// loadBuildBanners builds buildBanners, freeBuilds and buildTickets from the
+// activities and pools (ship_data_create_material), once the permanent
+// pools are built. A featured ship without a construction time or a
+// template is left out, its rate shared by the other ships of its rarity.
+func loadBuildBanners(activities map[uint32]buildActivityConfig, materials map[uint32]buildPool, stats map[uint32]shipStatisticsConfig, codes map[uint32]nameCodeConfig, vitems map[uint32]buildVitemConfig) {
+	names := buildShipNames(stats, codes)
+	// every ship of the permanent pools but the URs, and the Light pool's
+	limited := map[uint32][]uint32{}
+	for _, id := range slices.Sorted(maps.Keys(buildPoolNames)) {
+		for rarity, ships := range buildPools[id].candidates {
+			if rarity == shipRarityUR {
+				continue
+			}
+			for _, ship := range ships {
+				if !slices.Contains(limited[rarity], ship) {
+					limited[rarity] = append(limited[rarity], ship)
+				}
+			}
+		}
+	}
+	for rarity := range limited {
+		slices.Sort(limited[rarity])
+	}
+	light := map[uint32][]uint32{}
+	for rarity, ships := range buildPools[2].candidates {
+		if rarity != shipRarityUR {
+			light[rarity] = ships
+		}
+	}
+
+	untimed := map[uint32]bool{}
+	unknown := map[string]bool{}
+	featuredShips := func(lines []rateTipShip, data json.RawMessage) []featuredShip {
+		var featured []featuredShip
+		// a Capsule Rerun's: [[template, rate in 1/10000], ...]
+		var pairs [][]uint32
+		if json.Unmarshal(data, &pairs) == nil {
+			for _, pair := range pairs {
+				if len(pair) == 2 {
+					featured = append(featured, featuredShip{template: pair[0], rate: float64(pair[1]) / 100})
+				}
+			}
+		}
+		if len(featured) == 0 {
+			for _, line := range lines {
+				template, ok := rateTipTemplate(names, line, codes)
+				if !ok {
+					unknown[line.name] = true
+					continue
+				}
+				featured = append(featured, featuredShip{template: template, rate: line.rate})
+			}
+		}
+		return slices.DeleteFunc(featured, func(ship featuredShip) bool {
+			if _, ok := shipTemplates[ship.template]; !ok {
+				unknown[strconv.FormatUint(uint64(ship.template), 10)] = true
+				return true
+			}
+			if _, timed := buildTimes[ship.template]; !timed {
+				untimed[ship.template] = true
+				return true
+			}
+			return false
+		})
+	}
+
+	buildBanners = map[uint32][]buildBanner{}
+	freeBuilds = map[uint32][]uint32{}
+	ownFeatured := 0 // motor: an extension point (motor_ext.go)
+	for _, id := range slices.Backward(slices.Sorted(maps.Keys(activities))) {
+		activity := activities[id]
+		var client buildActivityClient
+		switch activity.Type {
+		case activityTypeBuildShip, activityTypeNewUserBuild:
+			_ = json.Unmarshal(activity.ConfigClient, &client) // "" when it has none
+			poolID := cmp.Or(activity.ConfigID, client.ID)
+			material, ok := materials[poolID]
+			if _, permanent := buildPoolNames[poolID]; !ok || permanent {
+				continue
+			}
+			tips := material.RateTip
+			if len(client.RateTip) > 0 {
+				tips = client.RateTip
+			}
+			tipRates, lines := readRateTip(tips)
+			candidates := limited
+			if string(material.ShipIcon) == shipIconLight {
+				candidates = light
+			}
+			data := activity.ConfigData
+			// motor: an extension point (motor_ext.go): a build may set the featured
+			// ships of a banner without its own rate_tip (otherwise the pool's latest
+			// banner's)
+			if len(client.RateTip) == 0 {
+				named := func(line rateTipShip) (uint32, bool) { return rateTipTemplate(names, line, codes) }
+				if own, ok := bannerFeaturedExt(id, tipRates, lines, named); ok { // motor: an extension point (motor_ext.go)
+					lines, data = nil, own
+					ownFeatured++
+				}
+			}
+			pool := newBuildPool(material, tipRates, candidates, featuredShips(lines, data))
+			buildBanners[poolID] = append(buildBanners[poolID], buildBanner{activity: id, pool: pool})
+		case activityTypeBuildRateUp:
+			if json.Unmarshal(activity.ConfigClient, &client) != nil {
+				continue
+			}
+			permanent, ok := buildPools[client.ID]
+			if !ok {
+				continue
+			}
+			_, lines := readRateTip(client.RateTip)
+			featured := featuredShips(lines, nil)
+			if len(featured) == 0 {
+				continue
+			}
+			tipRates, _ := readRateTip(permanent.RateTip)
+			pool := newBuildPool(permanent, tipRates, permanent.candidates, featured)
+			buildBanners[client.ID] = append(buildBanners[client.ID], buildBanner{activity: id, pool: pool})
+		case activityTypeBuildFree:
+			for _, poolID := range gamedata.IDs(activity.ConfigData) {
+				freeBuilds[poolID] = append(freeBuilds[poolID], id)
+			}
+		}
+	}
+	buildTickets = map[uint32]uint32{}
+	for id, vitem := range vitems {
+		if vitem.VirtualType == vitemTypeBuildTicket && activities[vitem.LinkID].Type == activityTypeBuildFree {
+			buildTickets[id] = vitem.LinkID
+		}
+	}
+	if ownFeatured > 0 { // motor: an extension point (motor_ext.go)
+		logger.WithFields("Build").Info(fmt.Sprintf("%d limited banners without a rate_tip of their own feature their limited UR", ownFeatured))
+	}
+	if len(untimed) > 0 {
+		logger.WithFields("Build", logger.FieldValue("templates", slices.Sorted(maps.Keys(untimed)))).Warn("event pool ships without a construction time in server/build_times.json, never drawn")
+	}
+	if len(unknown) > 0 {
+		logger.WithFields("Build", logger.FieldValue("names", slices.Sorted(maps.Keys(unknown)))).Warn("event pool ships with no ship template, never drawn")
+	}
+}
 
 // runningBuildActivity is the first of ids running for the commander at
 // now: at its activity_template time (openActivity), else at the

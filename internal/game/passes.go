@@ -45,16 +45,21 @@ package game
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"slices"
 	"strconv"
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // payServiceCruisePass is pay_data_display.extra_service of the cruise
@@ -77,9 +82,89 @@ const (
 	passCmdClaimAllNew = 4 // every level reached (CrusingMediator, WorldCruiseMediator)
 )
 
+// battlepass_event_pt / black_friday_battlepass_event_pt row
+// (CrusingActivity:GetCrusingInfo, Hei5Activity:GetHei5Info): the pass's pt
+// item, the pt each level needs, its award ids on both tracks and the
+// levels shown larger.
+type battlepassConfig struct {
+	Pt        uint32   `json:"pt"`
+	Target    []uint32 `json:"target"`
+	Award     []uint32 `json:"award"`
+	AwardPay  []uint32 `json:"award_pay"`
+	KeyPoints []uint32 `json:"key_point_display"`
+}
+
+// battlepass_event_award / black_friday_battlepass_event_award row
+type battlepassAward struct {
+	Drop []uint32 `json:"drop_client"`
+}
+
+// passTables are one kind of pass's tables.
+type passTables struct {
+	passes map[uint32]battlepassConfig // by activity id
+	awards map[uint32]battlepassAward
+	groups map[uint32]battlepassTaskGroup
+}
+
+// passData are both kinds' tables. The Black Friday ones are optional
+// (gamedata.Feature): belfast's data had none, data/EN/ShareCfg has them
+// converted from the client Lua (EN/sharecfg/black_friday_battlepass_*.lua).
+var passData = sync.OnceValues(func() (map[uint32]*passTables, error) {
+	cruise := &passTables{groups: battlepassTaskGroups}
+	hei5 := &passTables{}
+	err := gamedata.LoadAll(
+		gamedata.Load("battlepass_event_pt", &cruise.passes),
+		gamedata.Load("battlepass_event_award", &cruise.awards),
+	)
+	if err != nil {
+		return nil, err
+	}
+	on, err := gamedata.Feature(
+		gamedata.Load("black_friday_battlepass_event_pt", &hei5.passes),
+		gamedata.Load("black_friday_battlepass_event_award", &hei5.awards),
+		gamedata.Load("black_friday_battlepass_task_group", &hei5.groups),
+	)
+	if err != nil {
+		return nil, err
+	}
+	for id, group := range hei5.groups {
+		group.tasks = nil
+		for _, chain := range group.TaskGroup {
+			group.tasks = append(group.tasks, chain...)
+		}
+		slices.Reverse(group.tasks)
+		hei5.groups[id] = group
+	}
+	tables := map[uint32]*passTables{activityTypeCruise: cruise}
+	if on {
+		tables[activityTypeHei5] = hei5
+	} else {
+		logger.WithFields("Passes").Warn("black_friday_battlepass_* tables missing: the Black Friday pass has no levels nor tasks")
+	}
+	return tables, nil
+})
+
 // isPassType tells whether an activity_template type is a pass.
 func isPassType(kind uint32) bool {
 	return kind == activityTypeCruise || kind == activityTypeHei5
+}
+
+// passOf is the pass an activity is, with its tables.
+func passOf(config activityConfig) (battlepassConfig, *passTables, bool) {
+	if !isPassType(config.Type) {
+		return battlepassConfig{}, nil, false
+	}
+	tables, err := passData()
+	if err != nil {
+		logger.WithFields("Passes").Warn(err.Error())
+		return battlepassConfig{}, nil, false
+	}
+	kind, ok := tables[config.Type]
+	if !ok {
+		return battlepassConfig{}, nil, false
+	}
+	pass, ok := kind.passes[config.ID]
+	return pass, kind, ok
 }
 
 // passPeriods is how many task groups of the pass are open at now: weeks
@@ -94,6 +179,86 @@ func passPeriods(config activityConfig, now time.Time) uint32 {
 	}
 	elapsed := now.Sub(config.Time.Start).Truncate(time.Second)
 	return uint32((elapsed + day - 1) / day)
+}
+
+// passGroups are the pass's task groups, config_data order, and whether
+// each is open at now.
+func passGroups(config activityConfig, now time.Time) ([]battlepassTaskGroup, []bool) {
+	_, kind, ok := passOf(config)
+	if !ok {
+		return nil, nil
+	}
+	periods := passPeriods(config, now)
+	var groups []battlepassTaskGroup
+	var open []bool
+	for _, groupID := range config.tasks {
+		group, ok := kind.groups[groupID]
+		if !ok {
+			continue
+		}
+		groups = append(groups, group)
+		open = append(open, group.IsOntime != 1 || group.GroupMask <= periods)
+	}
+	return groups, open
+}
+
+// passTaskIDs are the tasks of the pass's open groups (activityTaskIDs).
+func passTaskIDs(config activityConfig, now time.Time) []uint32 {
+	groups, open := passGroups(config, now)
+	var tasks []uint32
+	for i, group := range groups {
+		if open[i] {
+			tasks = append(tasks, group.tasks...)
+		}
+	}
+	return tasks
+}
+
+// passAward is a level's reward on a track, nil when the table has none.
+func passAward(kind *passTables, ids []uint32, level int) []uint32 {
+	if level >= len(ids) {
+		return nil
+	}
+	drop := kind.awards[ids[level]].Drop
+	if len(drop) < 3 {
+		return nil
+	}
+	return drop
+}
+
+// claimedPassPt are the pt the commander's claimed tasks of a pass gave:
+// where a pass never stored starts (the pt used to be kept only as the
+// TaskSubCruisePt counter).
+func claimedPassPt(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, pass battlepassConfig) (uint32, error) {
+	rows, err := q.AdminActivityListTasks(ctx, db.AdminActivityListTasksParams{CommanderID: commanderID, ActID: config.ID})
+	if err != nil {
+		return 0, err
+	}
+	total := uint32(0)
+	for _, row := range rows {
+		if !row.Finished {
+			continue
+		}
+		for _, drop := range taskConfigs[row.TaskID].awards {
+			if len(drop) >= 3 && drop[0] == dropTypeVItem && drop[1] == pass.Pt {
+				total += drop[2]
+			}
+		}
+	}
+	return total, nil
+}
+
+// passState is the commander's state of a pass: the stored one, or for a
+// pass never stored a new one with the pt its claimed tasks gave.
+func passState(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, pass battlepassConfig) (db.CommanderActivity, error) {
+	row, err := q.GetActivity(ctx, db.GetActivityParams{CommanderID: commanderID, ActivityID: config.ID})
+	if !errors.Is(err, sql.ErrNoRows) {
+		return row, err
+	}
+	row = newActivityState(config)
+	row.CommanderID = commanderID
+	row.Data1, err = claimedPassPt(ctx, q, commanderID, config, pass)
+	return row, err
 }
 
 // passPaidClaims are the target pt of the bonus levels claimed
@@ -143,12 +308,177 @@ func passInfo(config activityConfig, state db.CommanderActivity, paid []uint32) 
 	return info
 }
 
+// passOperation answers a pass's CS_11202 (see the file comment). Other
+// cmds (updateCrusingActivityTask's, whose
+// source isn't available) are answered with nothing
+// to give: the pass tasks are all handed out in SC_20201 already.
+func (game *Game) passOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	switch req.GetCmd() {
+	case passCmdClaimAll, passCmdClaimAllNew, passCmdClaimFree, passCmdClaimPaid:
+	default:
+		logger.WithFields("Passes", logger.FieldValue("activity", config.ID), logger.FieldValue("cmd", req.GetCmd()), logger.FieldValue("arg1", req.GetArg1())).Info("pass op with nothing to do")
+		return client.Send(reply)
+	}
+	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
+		reply.AwardList, err = tx.claimPass(config, req.GetCmd(), req.GetArg1())
+		return err
+	})
+	if refused(err) {
+		logActivityRefusal(req, config, true, err) // eventpages.go
+		return client.Send(&protobuf.SC_11203{Result: result(err)})
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(reply)
+}
+
 var (
 	errPassNotReached  error = refusal{"level not reached", resultFailed}
 	errPassClaimed     error = refusal{"level already claimed", resultFailed}
 	errPassNotPaid     error = refusal{"bonus track not bought", resultFailed}
 	errPassUnknownStep error = refusal{"no level with that target", resultFailed}
 )
+
+// claimPass claims levels of a pass (cmd, arg1 as CS_11202 sends them) and
+// gives their rewards, merged as one list.
+func (tx *Tx) claimPass(config activityConfig, cmd, target uint32) ([]*protobuf.DROPINFO, error) {
+	pass, kind, ok := passOf(config)
+	if !ok {
+		return nil, errRefused
+	}
+	state, err := passState(tx.ctx, tx.Queries, tx.commanderID, config, pass)
+	if err != nil {
+		return nil, err
+	}
+	paidClaims, err := storedPassPaidClaims(tx.ctx, tx.Queries, tx.commanderID, config.ID)
+	if err != nil {
+		return nil, err
+	}
+	paid := state.Data2 == 1
+	var drops []*protobuf.DROPINFO
+	give := func(drop []uint32) {
+		if drop != nil {
+			drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+		}
+	}
+	var newPaid []uint32
+	switch cmd {
+	case passCmdClaimAll, passCmdClaimAllNew:
+		var reached []uint32
+		for i, step := range pass.Target {
+			if step > state.Data1 {
+				break
+			}
+			reached = append(reached, step)
+			if !slices.Contains(state.Data1List, step) {
+				give(passAward(kind, pass.Award, i))
+			}
+			if paid && !slices.Contains(paidClaims, step) {
+				give(passAward(kind, pass.AwardPay, i))
+				newPaid = append(newPaid, step)
+			}
+		}
+		// SyncAwardRecords: every level reached is claimed
+		state.Data1List = reached
+	case passCmdClaimFree, passCmdClaimPaid:
+		level := slices.Index(pass.Target, target)
+		switch {
+		case level < 0:
+			return nil, errPassUnknownStep
+		case target > state.Data1:
+			return nil, errPassNotReached
+		case cmd == passCmdClaimFree && slices.Contains(state.Data1List, target):
+			return nil, errPassClaimed
+		case cmd == passCmdClaimPaid && !paid:
+			return nil, errPassNotPaid
+		case cmd == passCmdClaimPaid && slices.Contains(paidClaims, target):
+			return nil, errPassClaimed
+		case cmd == passCmdClaimFree:
+			give(passAward(kind, pass.Award, level))
+			state.Data1List = append(state.Data1List, target)
+		default:
+			give(passAward(kind, pass.AwardPay, level))
+			newPaid = append(newPaid, target)
+		}
+	default:
+		return nil, errRefused
+	}
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return nil, err
+	}
+	for _, step := range newPaid {
+		if err := setPassPaidClaimed(tx.ctx, tx.Queries, tx.commanderID, config.ID, step, true, paidClaims); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, err
+	}
+	return drops, nil
+}
+
+// runningPass is the pass whose pt are item, running at now.
+func runningPass(item uint32, now time.Time) (activityConfig, battlepassConfig, bool) {
+	for _, config := range openActivities(now) {
+		if pass, _, ok := passOf(config); ok && pass.Pt == item {
+			return config, pass, true
+		}
+	}
+	return activityConfig{}, battlepassConfig{}, false
+}
+
+// isPassPt tells whether a virtual item is a pass's pt (grantDrops sends
+// them to addPassPt).
+func isPassPt(item uint32) bool {
+	if item == VirtualItemCruisePt {
+		return true
+	}
+	tables, err := passData()
+	if err != nil {
+		return false
+	}
+	for _, kind := range tables {
+		for _, pass := range kind.passes {
+			if pass.Pt == item {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// addPassPt adds pt to the running pass they are of (its data1, as Drop
+// adds them on the client); the cruise's also count for TaskSubCruisePt.
+// With no such pass running they are kept as before: the cruise's as the
+// TaskSubCruisePt counter, others as a virtual item.
+func (tx *Tx) addPassPt(item, count uint32) error {
+	config, pass, ok := runningPass(item, time.Now())
+	if !ok {
+		if item == VirtualItemCruisePt {
+			total, err := tx.cruisePt()
+			if err != nil {
+				return err
+			}
+			tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: total + count})
+			return nil
+		}
+		return tx.AddVirtualItem(item, count)
+	}
+	state, err := passState(tx.ctx, tx.Queries, tx.commanderID, config, pass)
+	if err != nil {
+		return err
+	}
+	state.Data1 += count
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return err
+	}
+	if config.Type == activityTypeCruise {
+		tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: state.Data1})
+	}
+	return nil
+}
 
 // passPack is a pass's real-money pack (pay_data_display extra_service 4):
 // sub_display is [activity id, pt it gives].
@@ -188,6 +518,75 @@ var passPacks = sync.OnceValue(func() map[uint32]passPack {
 	}
 	return packs
 })
+
+// UnlockCruisePaid does what buying the pass pack payID (pay_data_display
+// 1030 "Fair Winds Cruise Pass (2026.10)", 1306 "Black Friday Cruise
+// Pass"...) does, in tx: the pass it sells (sub_display[1]) gets its bonus
+// track (data2 1) and the pack's pt (sub_display[2], ChargeCommodity's
+// GetExtraDrop). The activity is pushed (SC_11201) so the client's pass
+// page shows it right away. It tells whether payID is a pass pack whose
+// pass is running.
+//
+// The official limit is one purchase (pay_data_display limit_arg 1): the
+// pack's pt comes with the one that unlocks the track. The free packs of the
+// local layer don't enforce the limit, and can add the pt again on every
+// purchase.
+func (tx *Tx) UnlockCruisePaid(payID uint32) (bool, error) {
+	pack, ok := passPacks()[payID]
+	if !ok {
+		return false, nil
+	}
+	config, open := openActivity(pack.activity, time.Now())
+	pass, _, isPass := passOf(config)
+	if !open || !isPass {
+		return false, nil
+	}
+	state, err := passState(tx.ctx, tx.Queries, tx.commanderID, config, pass)
+	if err != nil {
+		return false, err
+	}
+	unlocked := state.Data2 != 1
+	state.Data2 = 1
+	if unlocked || passPtEveryPurchaseExt() { // motor: an extension point (motor_ext.go)
+		state.Data1 += pack.pt
+	}
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return false, err
+	}
+	if config.Type == activityTypeCruise {
+		tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: state.Data1})
+	}
+	paid, err := storedPassPaidClaims(tx.ctx, tx.Queries, tx.commanderID, config.ID)
+	if err != nil {
+		return false, err
+	}
+	tx.push(&protobuf.SC_11201{ActivityInfo: passInfo(config, state, paid)})
+	logger.WithFields("Passes", logger.FieldValue("commander", tx.commanderID), logger.FieldValue("activity", config.ID), logger.FieldValue("pay", payID),
+		logger.FieldValue("pt_added", pack.pt), logger.FieldValue("pt", state.Data1), logger.FieldValue("track_unlocked_now", unlocked)).Info("pass pack bought")
+	return true, nil
+}
+
+// UnlockCruisePaid is Tx.UnlockCruisePaid in its own transaction, for a
+// caller outside a request's: the SC_11201 goes to the commander if
+// playing (with its next reply).
+func (game *Game) UnlockCruisePaid(ctx context.Context, commanderID, payID uint32) (bool, error) {
+	var unlocked bool
+	tx, progress, err := game.commit(ctx, commanderID, func(tx *Tx) (err error) {
+		unlocked, err = tx.UnlockCruisePaid(payID)
+		return err
+	})
+	if err != nil {
+		return false, err
+	}
+	if client := game.onlineClient(commanderID); client != nil {
+		for _, push := range append(append(progress, tx.pushes...), tx.pushesAfterReply...) {
+			if err := client.Push(push); err != nil {
+				return unlocked, err
+			}
+		}
+	}
+	return unlocked, nil
+}
 
 // passTaskProgressPush recomputes the activity's TaskSubFinishTasks tasks
 // after claims and returns their progress as SC_20202 lists it (nil when

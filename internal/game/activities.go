@@ -10,11 +10,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // ActivityConst.ACTIVITY_TYPE_* belfast operates (CS_11202)
@@ -156,6 +157,14 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 		state = activityStateExt(config, state) // motor: an extension point (motor_ext.go)
 		if !ok {
 			state = newActivityState(config)
+			// motor: the activity dispatcher and the passes (passes.go)
+			// a pass never stored starts from the pt its claimed tasks
+			// gave (passes.go)
+			if pass, _, isPass := passOf(config); isPass {
+				if state, err = passState(ctx, game.DB.Queries, commander.ID, config, pass); err != nil {
+					return nil, err
+				}
+			}
 		}
 		stopTime := uint32(0)
 		if !config.Time.End.IsZero() {
@@ -193,6 +202,22 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 		info.BuffList = activityBuffs(keyValues[config.ID]) // motor: the buffs earned as drops (activitybuffs.go)
 		if config.Type == activityTypeIslandDrawAward {
 			info.Data2List = islandDrawClaims(keyValues[config.ID])
+		}
+		// motor: the activity dispatcher and the passes (passes.go)
+		if isPassType(config.Type) {
+			// the bonus levels claimed (passes.go)
+			info.Data2List = passPaidClaims(keyValues, config.ID)
+		}
+		// the event pages' data kept elsewhere: coupons, collection
+		// counts, META shop purchases, PT (eventpages.go)
+		if err := eventPageInfo(ctx, game.DB.Queries, commander.ID, config, state, info, keyValues); err != nil {
+			return nil, err
+		}
+		bossSingleVariableInfo(config, info, keyValues[config.ID]) // motor: Letters from Valley Hospital's stages won (bosssinglevariable.go)
+		// motor: the boss rush's series passed, the PT ranking and the
+		// puzzles' pieces (bossrush.go, puzzle.go)
+		if err := localActivityInfo(ctx, game.DB.Queries, commander.ID, config, state, info, keyValues, now); err != nil {
+			return nil, err
 		}
 		reply.ActivityList = append(reply.ActivityList, info)
 	}
@@ -310,34 +335,75 @@ func activityOperation(kind uint32) activityOperationFunc {
 		return (*Game).islandOperation
 	case activityTypeFlowerField:
 		return (*Game).flowerFieldOperation
+	// the passes (passes.go)
+	case activityTypeCruise, activityTypeHei5:
+		return (*Game).passOperation
 	}
 	switch {
+	// a limited construction's builds (activitybuild.go)
+	case isActivityBuild(kind):
+		return (*Game).activityBuild
 	// the commander level rewards (levelaward.go)
 	case kind == activityTypeLevelAward:
 		return (*Game).levelAwardOperation
 	// the research catch-up's series (teccatchup.go)
 	case kind == activityTypeTecCatchup:
 		return (*Game).tecCatchupOperation
+	// the event pages: bundles, coupons, META shop, PT rewards (eventpages.go)
+	case isEventPageOperation(kind):
+		return (*Game).eventPageOperation
 	}
 	switch kind {
 	// the boss rush and the picture puzzles (bossrush.go, puzzle.go)
 	case activityTypeBossRush, activityTypeBossRushDalCollab: // motor: and the DATE A LANE collab's sectors (collabbossrush.go)
 		return (*Game).bossRushOperation
+	case activityTypePuzzle:
+		return (*Game).puzzleOperation
 	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
 	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
 		return (*Game).signOperation
+	// motor: the skin story pages (skinstories.go)
+	case activityTypeSkinStory:
+		return (*Game).skinStoryOperation
+	// motor: the event's lent ship (npcloans.go)
+	case activityTypeNpcCollection:
+		return (*Game).npcCollectionOperation
 	// motor: the event's buildings (buildingbuff.go)
 	case activityTypeBuildingBuff:
 		return (*Game).buildingBuffOperation
+	// motor: the construction Wishing Well (wishingwell.go)
+	case activityTypeBuildPray:
+		return (*Game).prayOperation
+	// motor: the Monopoly board (monopoly.go)
+	case activityTypeMonopoly:
+		return (*Game).monopolyOperation
 	// motor: "Help me, Miss Lala!" (puzzleconnect.go)
 	case activityTypePuzzleConnect:
 		return (*Game).puzzleConnectOperation
 	// motor: the event's hot spring (hotspring.go)
 	case activityTypeHotSpring:
 		return (*Game).hotSpringOperation
+	// motor: the second hot spring (hotspring2.go)
+	case activityTypeHotspring2:
+		return (*Game).hotSpring2Operation
+	// motor: the Lunar New Year red envelopes (redpackets.go)
+	case activityTypeRedPackets:
+		return (*Game).redPacketOperation
 	// motor: the Spring Festival fireworks (fireworks.go)
 	case activityTypeFirework:
 		return (*Game).fireworkOperation
+	// motor: the beach's board of red envelopes (packetlottery.go)
+	case activityTypePacketLottery:
+		return (*Game).packetLotteryOperation
+	// motor: the single events of a map (singleevents.go)
+	case activityTypeSingleEvent:
+		return (*Game).singleEventOperation
+	// motor: the prize pools (lottery.go)
+	case activityTypeLottery:
+		return (*Game).lotteryOperation
+	// motor: World Within the Painting, tiles and landmarks (worldinpicture.go)
+	case activityTypeWorldInPicture:
+		return (*Game).worldPictureOperation
 	// motor: the castle investigation and its dice (castle.go)
 	case activityTypeCastle:
 		return (*Game).castleOperation
@@ -356,9 +422,15 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the card puzzle page (cardpuzzle.go)
 	case activityTypeCardPuzzle:
 		return (*Game).cardPuzzleOperation
+	// motor: the Sweet Memories delegation (loveletterup.go)
+	case activityTypeLoveLetterUp:
+		return (*Game).loveLetterUpOperation
 	// motor: the holiday villa (holidayvilla.go)
 	case activityTypeHolidayVilla:
 		return (*Game).villaOperation
+	// motor: the cruise (liner.go)
+	case activityTypeLiner:
+		return (*Game).linerOperation
 	// motor: the prize of the New Year shrine (shrine.go)
 	case activityTypeShrine:
 		return (*Game).shrineOperation
@@ -371,9 +443,15 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: a ticket for an extra bonus clear of a boss battle stage (activitybossbattle.go)
 	case activityTypeBossBattleMark2:
 		return (*Game).actBossOperation
+	// motor: voting in the popularity election (voting.go)
+	case activityTypeVote:
+		return (*Game).voteOperation
 	// motor: the Springtide Inn (town2.go)
 	case activityTypeTown2:
 		return (*Game).townOperation
+	// motor: the frontier town (frontiertown.go)
+	case activityTypeFrontierTown:
+		return (*Game).frontierOperation
 	// motor: the island's base camp, crafting station and gifts (islandcamp.go)
 	case activityTypeBuildingBuff2:
 		return (*Game).campOperation
@@ -387,6 +465,12 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the Luxury Bay mall (mall.go)
 	case activityTypeMall:
 		return (*Game).mallOperation
+	// motor: the event's commissions (eventcommissions.go)
+	case activityTypeCollectionEvent:
+		return (*Game).eventCommissionOperation
+	// motor: the Ninjutsu Dojo of The Ninja Scrolls (train.go)
+	case activityTypeTrain:
+		return (*Game).trainOperation
 	}
 	return nil
 }

@@ -3,6 +3,10 @@ package game
 import (
 	"slices"
 	"testing"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // TestMotor_LanternQuiz_PremiosPorDia:
@@ -72,3 +76,46 @@ func TestMotor_MinijuegoManjuuCampus(t *testing.T) {
 	}
 }
 
+// TestMotor_Minijuego_FushunPremioFinal (auditoría de clases de falla del
+// 2026-12-06): Fushun's Adventure (hub 53, r05) da un Red Envelope en cada
+// una de las 6 primeras etapas y, completadas las 7, a Fushun: su premio
+// final está solo en reward_display (reward 0) y el servidor no lo daba.
+func TestMotor_Minijuego_FushunPremioFinal(t *testing.T) {
+	hub := miniGameHub[53]
+	act := hub.ActID
+	abrirDesde(t, act, activityConfigs[act].Type, 8)
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, diaTienda)
+	pedir := func(cmd uint32) *protobuf.SC_26104 {
+		cliente := clienteFalso(c.ID)
+		if err := game.handleMiniGameOperation(cliente, &protobuf.CS_26103{Hubid: proto.Uint32(53), Cmd: proto.Uint32(cmd), Args1: []uint32{37}}); err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range enviados(t, cliente) {
+			if r, ok := e.Msg.(*protobuf.SC_26104); ok {
+				return r
+			}
+		}
+		t.Fatal("sin SC_26104")
+		return nil
+	}
+	for etapa := 1; etapa <= 7; etapa++ {
+		r := pedir(miniGameComplete)
+		if r.GetResult() != 0 {
+			t.Fatalf("etapa %d: result %d", etapa, r.GetResult())
+		}
+		sobres := 0
+		for _, d := range r.GetAwardList() {
+			if d.GetType() == dropTypeVItem && d.GetId() == 60025 {
+				sobres += int(d.GetNumber())
+			}
+		}
+		if want := map[bool]int{true: 1, false: 0}[etapa <= 6]; sobres != want {
+			t.Errorf("etapa %d: %d sobres, se esperaba %d", etapa, sobres, want)
+		}
+	}
+	r := pedir(miniGameUltimate)
+	if r.GetResult() != 0 || len(r.GetAwardList()) != 1 || r.GetAwardList()[0].GetType() != 4 || r.GetAwardList()[0].GetId() != 501021 {
+		t.Errorf("premio final: result %d, %v (se esperaba Fushun)", r.GetResult(), r.GetAwardList())
+	}
+}

@@ -10,10 +10,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // ChapterConst attachments (CHAPTERCELLINFO_P13.item_type)
@@ -796,7 +797,12 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 		if cell := session.spawnBoss(); cell != nil {
 			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
 		}
-		if len(reply.MapUpdate) > 0 {
+		reply.AiList = session.takeNewChampions() // motor: the wave's Siren fleets (chapterchampions.go)
+		fever := session.startFever()             // motor: the DOA maps' Fever Mode (chapterfever.go)
+		if fever {                    // motor: (chapterfever.go)
+			reply.BuffList = session.info.GetBuffList()
+		}
+		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
 			if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 				return err
 			}

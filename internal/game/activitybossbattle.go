@@ -42,11 +42,13 @@ import (
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -200,6 +202,152 @@ func (game *Game) beginActBoss(client *connection.Client, req *protobuf.CS_40001
 	return client.Send(&protobuf.SC_40002{Result: result(nil), Key: proto.Uint32(rand.Uint32N(10000))})
 }
 
+// finishActBoss settles a boss battle event's battle.
+func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_40003) error {
+	ctx, now := context.Background(), time.Now()
+	system := req.GetSystem()
+	boss, ok := findActBossStage(system, req.GetData(), now)
+	expedition, known := expeditionTemplates[req.GetData()]
+	if !ok || !known {
+		return client.Send(&protobuf.SC_40004{Result: result(errActBossStage)})
+	}
+	score := min(req.GetScore(), scoreS)
+	win := score > scoreC
+	statShips := make([]uint32, len(req.GetStatistics()))
+	damage := uint32(0)
+	for i, stat := range req.GetStatistics() {
+		statShips[i] = stat.GetShipId()
+		damage += stat.GetDamageCaused()
+	}
+	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, statShips)
+	if err != nil {
+		return err
+	}
+	commander, err := game.DB.GetCommander(ctx, client.CommanderID)
+	if err != nil {
+		return err
+	}
+	reply := &protobuf.SC_40004{Result: result(nil)}
+	var ships battleShips
+	if system != systemActBossSP {
+		mvp := battleMVP(req.GetStatistics(), byID)
+		flagship := uint32(0)
+		if len(statShips) > 0 {
+			flagship = statShips[0]
+		}
+		expScore := score
+		if system == systemHPShareActBoss {
+			expScore = scoreS // the wiki: "EX Mode is a guaranteed S-rank for purposes of XP"
+		}
+		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
+			return shipBattleExp(expedition, scenarioExpRate, expScore, ship, ship.ID == flagship, ship.ID == mvp)
+		}, win, flagship, mvp)
+		reply.Mvp = proto.Uint32(mvp)
+		reply.ShipExpList = ships.exps
+		reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, expScore, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
+	}
+	var spScore uint32
+	err = game.tx(ctx, client, func(tx *Tx) error {
+		tx.newShipsAfterReply = true
+		tx.event(ships.events...)
+		if ships.techLevel {
+			tx.techPointsChanged()
+		}
+		for _, ship := range ships.updated {
+			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
+				return err
+			}
+		}
+		if err := addCommanderExp(tx, reply.GetPlayerExp()); err != nil {
+			return err
+		}
+		if err := tx.addClassProficiency(ships.proficiency, now); err != nil {
+			return err
+		}
+		if system == systemActBossSP {
+			if !win {
+				return nil
+			}
+			// the custom challenge's score (26033): the damage dealt (the
+			// client's own scoring isn't in the Lua; débil)
+			spScore = damage
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, boss.page)
+			if err != nil {
+				return err
+			}
+			if spScore > state.Data1 {
+				state.Data1 = spScore
+				if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+					return err
+				}
+			}
+			tx.event(TaskEvent{SubType: TaskSubWin, Target: req.GetData(), Count: 1})
+			return nil
+		}
+		if !win && system == systemActBoss {
+			return nil
+		}
+		group := &protobuf.GROUPINCHAPTER_P13{}
+		for i, id := range req.GetCommanderIdList() {
+			group.CommanderList = append(group.CommanderList, &protobuf.COMMANDERSINFO{Pos: proto.Uint32(uint32(i + 1)), Id: proto.Uint32(id)})
+		}
+		var err error
+		if reply.CommanderExp, err = tx.grantBattleMeowfficerExp(&chapterTemplate{}, expedition, group, ships.updated, 1); err != nil {
+			return err
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, boss.page)
+		if err != nil {
+			return err
+		}
+		// the end oil, capped once the stage was won (IsOilLimit)
+		start, end := battleStartOil(byID), battleEndOil(byID)
+		if limit := boss.config.oilCap(boss.stage); limit > 0 && slices.Contains(state.Data1List, boss.stage) {
+			end = min(end, max(limit, start)-start)
+		}
+		if err := tx.SpendResource(ResourceOil, end); err == ErrNotEnough {
+			logger.WithFields("ActBoss", logger.FieldValue("oil", end)).Warn("not enough oil left for the end of a boss battle")
+		} else if err != nil {
+			return err
+		}
+		if !slices.Contains(state.Data1List, boss.stage) {
+			state.Data1List = append(state.Data1List, boss.stage)
+			if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+				return err
+			}
+		}
+		bonus := true
+		if system == systemActBoss {
+			if bonus, err = tx.spendActBossBonus(boss, now); err != nil {
+				return err
+			}
+		}
+		reply.DropInfo = actBossDrops(boss, req.GetData(), score, bonus)
+		if win {
+			// motor: the stage's per-enemy event PT (eventpt.go), like a map's
+			// (the 2024 Joint Operation gave the fireworks' stars, wiki CN)
+			reply.DropInfo = append(reply.DropInfo, eventPTBattleDrops(nil, req.GetData(), false, now)...)
+		}
+		for _, event := range bossRushWinEvents(req, expedition, max(score, scoreC+1), 0) {
+			tx.event(event)
+		}
+		return tx.grantDrops(reply.DropInfo)
+	})
+	if refused(err) {
+		return client.Send(&protobuf.SC_40004{Result: result(err)})
+	}
+	if err != nil {
+		return err
+	}
+	if system == systemActBossSP && win {
+		if err := client.PushAfterReply(&protobuf.SC_26033{Point: proto.Uint32(spScore)}); err != nil {
+			return err
+		}
+	}
+	logger.WithFields("ActBoss", logger.FieldValue("activity", boss.page.ID), logger.FieldValue("system", system), logger.FieldValue("stage", req.GetData()),
+		logger.FieldValue("score", score), logger.FieldValue("drops", len(reply.DropInfo))).Info("battle settled")
+	return client.Send(reply)
+}
+
 // actBossBonusToday are the page's lists 1 (taken today: none if they are of
 // another day) and 2.
 func actBossBonusToday(lists map[uint32][]*protobuf.KEYVALUE_P11, now time.Time) (taken, extra map[uint32]uint32) {
@@ -286,6 +434,62 @@ func (tx *Tx) buyActBossBonus(page activityConfig, stage uint32, now time.Time) 
 	}
 	_, extra := actBossBonusToday(lists[page.ID], now)
 	return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, page.ID, actBossBonusExtra, stage, extra[stage]+1)
+}
+
+// activityBossDropRow is an activity_boss_drops.json stage.
+type activityBossDropRow struct {
+	EX           bool        `json:"ex"`
+	Contribution uint32      `json:"contribution"`
+	Gold         [2]uint32   `json:"gold"`
+	Rolls        [][]float64 `json:"rolls"`
+}
+
+var activityBossDropRows = sync.OnceValue(func() map[uint32]activityBossDropRow {
+	rows := map[uint32]activityBossDropRow{}
+	raw, err := gamedata.ServerFile(activityBossDropsFile)
+	if err != nil || raw == nil {
+		if err != nil {
+			logger.WithFields("ActBoss").Warn(activityBossDropsFile + ": " + err.Error())
+		}
+		return rows
+	}
+	var file struct {
+		Stages map[uint32]activityBossDropRow `json:"stages"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		logger.WithFields("ActBoss").Warn(activityBossDropsFile + ": " + err.Error())
+		return rows
+	}
+	return file.Stages
+})
+
+// actBossDrops are a boss battle's contribution and, with a bonus clear, its
+// bonus drops.
+func actBossDrops(boss actBossStage, stage, score uint32, bonus bool) []*protobuf.DROPINFO {
+	row, ok := activityBossDropRows()[stage]
+	if !ok {
+		return nil
+	}
+	var drops []*protobuf.DROPINFO
+	if bonus {
+		drops = rollStageDrops(row.Gold, row.Rolls)
+	}
+	contribution := row.Contribution
+	if row.EX {
+		switch {
+		case score >= scoreS:
+		case score >= scoreA:
+			contribution = contribution * 3 / 4
+		case score > scoreC:
+			contribution /= 2
+		default:
+			contribution /= 4
+		}
+	}
+	if contribution > 0 && boss.config.DamageResource != 0 {
+		drops = mergeDrop(drops, dropTypeResource, boss.config.DamageResource, contribution)
+	}
+	return drops
 }
 
 // actBossOperation is the boss battle page's CS_11202: cmd 1, a ticket for

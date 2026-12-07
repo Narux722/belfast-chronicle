@@ -3,15 +3,17 @@ package game
 // Oráculos y pruebas del motor de los mapas de evento.
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"slices"
 	"sort"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -91,6 +93,77 @@ func TestOraculo_Eventos_BonoDelDia(t *testing.T) {
 		t.Error(d)
 	}
 	t.Logf("%d capítulos con bono, %d casos", conBono, casos)
+}
+
+// TestMotor_Eventos_BonoDelDia: en la primera victoria del día contra el jefe
+// de un mapa de evento abierto, solo el PT del mapa (el que muestra el ícono
+// del bono) se multiplica; con las victorias de hoy agotadas, nada. Y las
+// victorias de hoy vuelven a 0 al entrar otro día, como hace el juego en su
+// DayCall (ChapterProxy timeCall).
+func TestMotor_Eventos_BonoDelDia(t *testing.T) {
+	now := time.Now()
+	var template *chapterTemplate
+	var kind, pt, rate uint32
+	ids := make([]uint32, 0, len(chapterTemplates))
+	for id := range chapterTemplates {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	for _, id := range ids {
+		k, p := eventMapPTDrop(chapterTemplates[id], now)
+		if _, r := chapterDailyBonus(chapterTemplates[id], 0); p != 0 && r > 0 {
+			template, kind, pt, rate = chapterTemplates[id], k, p, r
+			break
+		}
+	}
+	if template == nil {
+		t.Skip("ningún mapa de evento abierto con bono en los datos de prueba (la rotación activa)")
+	}
+	t.Logf("capítulo %d: PT (%d, %d) x%d", template.id, kind, pt, rate)
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, diaTienda)
+	ctx := context.Background()
+	drops := []*protobuf.DROPINFO{dropInfo(kind, pt, 30), dropInfo(dropTypeItem, 20001, 2)}
+	got, err := game.eventDailyBonusDrops(ctx, c.ID, template, true, now, drops)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].GetNumber() != 30*rate || got[1].GetNumber() != 2 {
+		t.Errorf("capítulo %d, primera del día: PT %d y otro %d; se esperaba PT %d (x%d) y el otro sin cambio", template.id, got[0].GetNumber(), got[1].GetNumber(), 30*rate, rate)
+	}
+	if drops[0].GetNumber() != 30 {
+		t.Error("cambió la lista original")
+	}
+	if got, _ := game.eventDailyBonusDrops(ctx, c.ID, template, false, now, drops); got[0].GetNumber() != 30 {
+		t.Errorf("una flota común no tiene bono: PT %d", got[0].GetNumber())
+	}
+	// gastado el bono de hoy
+	progress := db.ChapterProgress{CommanderID: c.ID, ChapterID: template.id, TodayDefeatCount: 9, DefeatCount: 9}
+	if err := game.DB.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := game.eventDailyBonusDrops(ctx, c.ID, template, true, now, drops); got[0].GetNumber() != 30 {
+		t.Errorf("con el bono de hoy gastado: PT %d", got[0].GetNumber())
+	}
+	// al entrar el mismo día no vuelve a 0; al entrar otro día, sí
+	commander, err := game.DB.GetCommander(ctx, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	commander.LastOnline = now.Unix()
+	if err := game.engineOnLogin(ctx, commander, now); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := chapterProgress(ctx, game.DB.Queries, c.ID, template.id); p.TodayDefeatCount != 9 {
+		t.Errorf("mismo día: %d victorias de hoy, se esperaban 9", p.TodayDefeatCount)
+	}
+	commander.LastOnline = startOfDay(now).Add(-time.Hour).Unix()
+	if err := game.engineOnLogin(ctx, commander, now); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := chapterProgress(ctx, game.DB.Queries, c.ID, template.id); p.TodayDefeatCount != 0 || p.DefeatCount != 9 {
+		t.Errorf("otro día: %d victorias de hoy (se esperaba 0) y %d en total (9)", p.TodayDefeatCount, p.DefeatCount)
+	}
 }
 
 // TestMotor_Eventos_PTSinCliente: los eventos de las rotaciones cuyas

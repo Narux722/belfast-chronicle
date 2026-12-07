@@ -9,10 +9,11 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -126,6 +127,10 @@ func shipInfo(ship db.Ship) *protobuf.SHIPINFO {
 	}
 	if ship.RandomFlag {
 		info.CharRandomFlag = []uint32{0} // the phantoms in the random pool, 0 the ship itself
+	}
+	// motor: a lent ship carries its activity in every SHIPINFO (npcloans.go)
+	if activity := npcLoanOf(ship.CommanderID, ship.ID); activity != 0 {
+		info.ActivityNpc = proto.Uint32(activity)
 	}
 	return info
 }

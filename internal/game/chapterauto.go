@@ -9,11 +9,12 @@ import (
 	"math"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operational Handover (ChapterAutoProxy, controller/command/chapterauto):
@@ -563,7 +564,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 		}
 		var sortie []*protobuf.DROPINFO
 		for range config.EnemyTimes {
-			sortie = append(sortie, scenarioDrops(template, expeditionTemplate{})...)
+			sortie = append(sortie, scenarioDrops(template, expeditionTemplate{}, scoreS)...) // motor: a handed-over battle is an S (chapterships.go)
 		}
 		boss := expeditionTemplate{Type: expeditionTypeBoss}
 		if ids := gamedata.IDs(config.Boss); len(ids) > 0 {
@@ -571,7 +572,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 				boss = known
 			}
 		}
-		sortie = append(sortie, scenarioDrops(template, boss)...)
+		sortie = append(sortie, scenarioDrops(template, boss, scoreS)...) // motor: (chapterships.go)
 		if err := tx.recordChapterDrops(battle.ChapterID, sortie); err != nil {
 			return nil, err
 		}

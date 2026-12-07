@@ -6,10 +6,12 @@ import (
 	"slices"
 	"sync"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
-	"google.golang.org/protobuf/proto"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // The operation item of a sortie.
@@ -201,3 +203,24 @@ func raiseAffinity(ships *battleShips, rate float64) {
 	}
 }
 
+// operationExtraDrops are SC_40004.extra_drop_info: extra_drop rolls of the
+// battle's random drops and extra_activity_drop copies of its event drops.
+func operationExtraDrops(session *chapterSession, expedition expeditionTemplate, score uint32, eventDrops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	var extra []*protobuf.DROPINFO
+	for range int(operationEffect(session, benefitExtraDrop)) {
+		for _, drop := range scenarioDrops(session.template, expedition, score) {
+			fixed := drop.GetType() == dropTypeResource && drop.GetId() == ResourceGold || drop.GetType() == dropTypeVItem && drop.GetId() == vitemSpecializedCore
+			if !fixed {
+				extra = append(extra, drop)
+			}
+		}
+		// the Clear Bonus is rolled again too (W EN; chapterclearbonus.go)
+		extra = append(extra, clearBonus(session, expedition)...)
+	}
+	for range int(operationEffect(session, benefitExtraActivityDrop)) {
+		for _, drop := range eventDrops {
+			extra = append(extra, proto.CloneOf(drop))
+		}
+	}
+	return extra
+}

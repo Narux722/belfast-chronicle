@@ -61,8 +61,12 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -101,6 +105,14 @@ type skinDiscount struct {
 	ShopList      []uint32 `json:"shop_list"`
 }
 
+// activity_limit_item_guide row: an item a LINK_COLLECT page counts
+type limitItemGuide struct {
+	ID       uint32 `json:"id"`
+	Activity uint32 `json:"activity"`
+	Type     uint32 `json:"type"`
+	DropID   uint32 `json:"drop_id"`
+}
+
 // activity_shop_template row of a SHOP_SELECTABLE activity
 // (ActivitySelectableCommodity)
 type selectableGoods struct {
@@ -116,9 +128,36 @@ type selectableGoods struct {
 	LimitArgs        json.RawMessage `json:"limit_args"`
 }
 
+// activity_event_pt row as ActivityPtData reads it
+type eventPtRow struct {
+	Pt         uint32          `json:"pt"`
+	Type       uint32          `json:"type"` // 8 / 9: the PT is a virtual item
+	Target     []uint32        `json:"target"`
+	DropClient [][]uint32      `json:"drop_client"`
+	DayUnlock  json.RawMessage `json:"day_unlock"`
+	// motor: the idol training's buffs (ptbuffs.go, M2)
+	BuffGroup   json.RawMessage `json:"buff_group"`
+	TargetBuff  json.RawMessage `json:"target_buff"`
+	DropDisplay json.RawMessage `json:"drop_display"`
+	BuffTime    json.RawMessage `json:"buff_time"`
+}
+
 type eventActivityTemplate struct {
 	Type         uint32          `json:"type"`
 	ConfigClient json.RawMessage `json:"config_client"`
+}
+
+// eventPageTables are the tables of this file, read on first use. The
+// discount and guide tables are optional (gamedata.Feature): belfast's data
+// had neither, data/EN/ShareCfg has them converted from the client Lua.
+type eventPageTables struct {
+	clients   map[uint32]json.RawMessage // config_client of this file's activities
+	discounts map[uint32]skinDiscount
+	guides    map[uint32][]limitItemGuide // by activity
+	skinShops map[uint32]uint32           // ship_skin_template shop_id
+	goods     map[uint32]selectableGoods  // of the SHOP_SELECTABLE activities (and the event shops, 14)
+	pts       map[uint32]eventPtRow
+	frames    map[uint32]avatarFrame // activity_event_avatarframe (PT_OTHER, 87)
 }
 
 // event shop and avatar frame activities (eventpt.go)
@@ -133,6 +172,81 @@ const (
 	activityTypeShopProgress = 77
 	activityTypePTOther      = 87 // ACTIVITY_TYPE_PT_OTHER: an avatar frame earned by points
 )
+
+// avatarFrame is an activity_event_avatarframe row (FrameReTemplatePage):
+// the points to reach, the frame it gives and the tasks that give the
+// points (avatarframetasks.go).
+type avatarFrame struct {
+	Target    uint32           `json:"target"`
+	IconFrame uint32           `json:"icon_frame"`
+	TaskLevel []frameLevelTask `json:"task_level"`
+	TaskShip  [][]uint32       `json:"task_ship"`
+}
+
+var eventPageData = sync.OnceValues(func() (*eventPageTables, error) {
+	tables := &eventPageTables{clients: map[uint32]json.RawMessage{}, guides: map[uint32][]limitItemGuide{}, goods: map[uint32]selectableGoods{}}
+	var templates map[uint32]eventActivityTemplate
+	var skins map[uint32]struct {
+		ShopID uint32 `json:"shop_id"`
+	}
+	var goods map[uint32]selectableGoods
+	err := gamedata.LoadAll(
+		gamedata.Load("activity_template", &templates),
+		gamedata.Load("ship_skin_template", &skins),
+		gamedata.Load("activity_shop_template", &goods),
+		gamedata.Load("activity_event_pt", &tables.pts),
+	)
+	if err != nil {
+		return nil, err
+	}
+	selectable := map[uint32]bool{}
+	for id, row := range templates {
+		switch row.Type {
+		case activityTypeSkinFakePackage, activityTypeSkinCouponCounting:
+			tables.clients[id] = row.ConfigClient
+		case activityTypeShopSelectable, activityTypeEventShop, activityTypeShopProgress:
+			selectable[id] = true
+		}
+	}
+	tables.skinShops = make(map[uint32]uint32, len(skins))
+	for id, row := range skins {
+		if row.ShopID > 0 {
+			tables.skinShops[id] = row.ShopID
+		}
+	}
+	for id, row := range goods {
+		if selectable[row.Activity] {
+			tables.goods[id] = row
+		}
+	}
+	if _, err := gamedata.Feature(gamedata.Load("activity_event_shop_discount", &tables.discounts)); err != nil {
+		return nil, err
+	}
+	if _, err := gamedata.Feature(gamedata.Load("activity_event_avatarframe", &tables.frames)); err != nil {
+		return nil, err
+	}
+	var guides map[uint32]limitItemGuide
+	if _, err := gamedata.Feature(gamedata.Load("activity_limit_item_guide", &guides)); err != nil {
+		return nil, err
+	}
+	for _, guide := range guides {
+		tables.guides[guide.Activity] = append(tables.guides[guide.Activity], guide)
+	}
+	for id := range tables.guides {
+		slices.SortFunc(tables.guides[id], func(a, b limitItemGuide) int { return int(a.ID) - int(b.ID) })
+	}
+	return tables, nil
+})
+
+// eventPages is eventPageData, nil (logged) when it can't be read.
+func eventPages() *eventPageTables {
+	tables, err := eventPageData()
+	if err != nil {
+		logger.WithFields("EventPages").Warn(err.Error())
+		return nil
+	}
+	return tables
+}
 
 // isEventPageOperation tells whether handleActivityOperation sends a
 // CS_11202 of this activity type to eventPageOperation.
@@ -171,6 +285,48 @@ var (
 // Out.") [cliente: controller/command/activity/activityoperationcommand.lua,
 // callback de 11203].
 const resultActivityEnded = 3
+
+// eventPageOperation answers the CS_11202 of this file's activity types.
+func (game *Game) eventPageOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	now := time.Now()
+	var what string
+	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
+		if eventPages() == nil {
+			return errEventPageData
+		}
+		switch config.Type {
+		case activityTypeSkinFakePackage:
+			reply.AwardList, what, err = tx.buyFakePackage(config, req.GetCmd(), now)
+		case activityTypeSkinCoupon:
+			what, err = tx.buyWithSkinCoupon(config, req.GetCmd(), req.GetArg1(), now)
+		case activityTypeSkinCouponCounting:
+			reply.AwardList, err = tx.claimSkinCoupons(config, req.GetCmd(), now)
+		case activityTypeShopSelectable, activityTypeEventShop, activityTypeShopProgress:
+			reply.AwardList, err = tx.buySelectableGoods(config, req, now)
+		case activityTypePTOther:
+			reply.AwardList, err = tx.claimAvatarFrame(config, req.GetCmd())
+		case activityTypeRandomDailyTask: // motor: randomdaily.go
+			what, err = tx.drawRandomDailies(config, req.GetCmd(), now)
+		default:
+			reply.AwardList, reply.Number, err = tx.ptOperation(config, req.GetCmd(), req.GetArg1(), req.GetArg2(), now)
+		}
+		return err
+	})
+	if refused(err) {
+		logActivityRefusal(req, config, true, err)
+		return client.Send(&protobuf.SC_11203{Result: result(err)})
+	}
+	if err != nil {
+		return err
+	}
+	fields := []logger.Field{logger.FieldValue("act_id", config.ID), logger.FieldValue("type", config.Type), logger.FieldValue("cmd", req.GetCmd()), logger.FieldValue("arg1", req.GetArg1()), logger.FieldValue("awards", len(reply.AwardList))}
+	if what != "" {
+		fields = append(fields, logger.FieldValue("what", what))
+	}
+	logger.WithFields("EventPages", fields...).Info("activity op done")
+	return client.Send(reply)
+}
 
 // logActivityRefusal logs a refused CS_11202 with everything it asked: the
 // client only shows "activity_op_error" (local, to tell which page sent it).
@@ -212,6 +368,62 @@ func ownsSkinForGood(owned map[uint32]int64, id uint32) bool {
 	return ok && end == 0
 }
 
+// buyFakePackage buys a SKIN_FAKE_PACKAGE bundle (cmd 1, once): the
+// config_data[1] skins not owned for good, at their skin shop price, plus
+// the config_client drop. It returns the drops and what it charged.
+func (tx *Tx) buyFakePackage(config activityConfig, cmd uint32, now time.Time) ([]*protobuf.DROPINFO, string, error) {
+	if cmd != 1 {
+		return nil, "", errEventPageCmd
+	}
+	tables := eventPages()
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return nil, "", err
+	}
+	if state.Data1 >= 1 {
+		return nil, "", errFakePackBought
+	}
+	owned, err := ownedSkins(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return nil, "", err
+	}
+	lists := configDataLists(config.ConfigData)
+	if len(lists) == 0 {
+		return nil, "", errEventPageData
+	}
+	var drops []*protobuf.DROPINFO
+	price, resource := uint32(0), uint32(ResourceFreeGem)
+	for _, skin := range lists[0] {
+		goods, ok := shopTemplate[tables.skinShops[skin]]
+		if !ok {
+			return nil, "", errEventPageData
+		}
+		if ownsSkinForGood(owned, skin) {
+			continue
+		}
+		price += uint32(max(goods.ResourceNum, 0))
+		resource = goods.ResourceType
+		drops = append(drops, dropInfo(dropTypeSkin, skin, 1))
+	}
+	var client struct {
+		Drop []uint32 `json:"drop"`
+	}
+	if json.Unmarshal(tables.clients[config.ID], &client) == nil && len(client.Drop) >= 3 {
+		drops = mergeDrop(drops, client.Drop[0], client.Drop[1], client.Drop[2])
+	}
+	if err := tx.SpendShopResource(resource, price); err != nil {
+		return nil, "", err
+	}
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, "", err
+	}
+	state.Data1 = 1
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return nil, "", err
+	}
+	return drops, fmt.Sprintf("%d gems (resource %d)", price, resource), nil
+}
+
 // skinCoupons are the coupons a SKIN_COUPON activity has: data1 (0 unless
 // set by hand) plus its coupon virtual item, which grantDrops keeps.
 func skinCoupons(ctx context.Context, q *db.Queries, commanderID uint32, state db.CommanderActivity, discount skinDiscount) (uint32, error) {
@@ -220,6 +432,55 @@ func skinCoupons(ctx context.Context, q *db.Queries, commanderID uint32, state d
 		held, err = 0, nil
 	}
 	return state.Data1 + held, err
+}
+
+// buyWithSkinCoupon buys a skin with a coupon (cmd 1, arg1 the skin shop
+// id): resource_num less the coupon's discount, one coupon used.
+func (tx *Tx) buyWithSkinCoupon(config activityConfig, cmd, shopID uint32, now time.Time) (string, error) {
+	if cmd != 1 {
+		return "", errEventPageCmd
+	}
+	discount, ok := eventPages().discounts[config.ID]
+	if !ok {
+		return "", errEventPageData
+	}
+	goods, ok := shopTemplate[shopID]
+	if !ok || !slices.Contains(discount.ShopList, shopID) || goods.Genre != genreSkinShop {
+		return "", errCouponShop
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return "", err
+	}
+	coupons, err := skinCoupons(tx.ctx, tx.Queries, tx.commanderID, state, discount)
+	if err != nil {
+		return "", err
+	}
+	if coupons <= state.Data2 {
+		return "", errNoCoupon
+	}
+	owned, err := ownedSkins(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return "", err
+	}
+	if ownsSkinForGood(owned, goods.target) {
+		return "", errSkinOwned
+	}
+	price := uint32(max(goods.ResourceNum-int64(discount.DiscountPrice), 0))
+	if err := tx.SpendShopResource(goods.ResourceType, price); err != nil {
+		return "", err
+	}
+	if err := tx.AddSkin(goods.target); err != nil {
+		return "", err
+	}
+	// a skin shop purchase ("Purchase 3 skins from the Skin Shop")
+	tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: shopID, Count: 1})
+	state.Data2++
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return "", err
+	}
+	err = tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: couponBoughtList, ItemKey: shopID, Value: 1})
+	return fmt.Sprintf("skin %d for %d gems", goods.target, price), err
 }
 
 // couponsEarned are the coupons a SKIN_COUPON_COUNTING activity gave so far:
@@ -253,6 +514,42 @@ func couponsEarned(ctx context.Context, q *db.Queries, commanderID uint32, confi
 		earned += entry.GetValue()
 	}
 	return earned, nil
+}
+
+// claimSkinCoupons claims a SKIN_COUPON_COUNTING activity's coupons (cmd 1):
+// config_client.item_id once per coupon earned and not claimed (data2 the
+// ones claimed).
+func (tx *Tx) claimSkinCoupons(config activityConfig, cmd uint32, now time.Time) ([]*protobuf.DROPINFO, error) {
+	if cmd != 1 {
+		return nil, errEventPageCmd
+	}
+	var client struct {
+		ItemID uint32 `json:"item_id"`
+	}
+	if json.Unmarshal(eventPages().clients[config.ID], &client) != nil || client.ItemID == 0 {
+		return nil, errEventPageData
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return nil, err
+	}
+	keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return nil, err
+	}
+	earned, err := couponsEarned(tx.ctx, tx.Queries, tx.commanderID, config, keyValues)
+	if err != nil {
+		return nil, err
+	}
+	if earned <= state.Data2 {
+		return nil, errNothingToClaim
+	}
+	drops := []*protobuf.DROPINFO{dropInfo(dropTypeVItem, client.ItemID, earned-state.Data2)}
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, err
+	}
+	state.Data1, state.Data2 = 0, earned
+	return drops, tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
 }
 
 // CountCouponPack counts a real-money pack purchase for the running
@@ -355,6 +652,261 @@ func selectableBought(keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11, 
 	return bought
 }
 
+// buySelectableGoods buys count (arg2) of a SHOP_SELECTABLE activity's goods
+// (arg1): its num_limit and limit_args checked, resource_num each, num of
+// the commodity each, or of each commodity chosen (kvargs1, for the goods
+// with a commodity_id_list).
+func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, now time.Time) ([]*protobuf.DROPINFO, error) {
+	if req.GetCmd() != 1 {
+		return nil, errEventPageCmd
+	}
+	goods, ok := eventPages().goods[req.GetArg1()]
+	count := req.GetArg2()
+	if !ok || goods.Activity != config.ID || count == 0 || count > 999 {
+		return nil, errEventPageData
+	}
+	keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return nil, err
+	}
+	if goods.NumLimit > 0 && selectableBought(keyValues, config.ID)[req.GetArg1()]+count > goods.NumLimit {
+		return nil, errGoodsLimit
+	}
+	unlocked, err := tx.goodsUnlocked(goods.LimitArgs, now)
+	if err != nil {
+		return nil, err
+	}
+	if !unlocked {
+		return nil, errGoodsLocked
+	}
+	var drops []*protobuf.DROPINFO
+	if choices := gamedata.IDs(goods.CommodityIDList); len(choices) > 0 {
+		chosen := uint32(0)
+		for _, entry := range req.GetKvargs1() {
+			if !slices.Contains(choices, entry.GetKey()) || entry.GetValue() == 0 {
+				return nil, errGoodsChoice
+			}
+			chosen += entry.GetValue()
+			drops = mergeDrop(drops, goods.CommodityType, entry.GetKey(), goods.Num*entry.GetValue())
+		}
+		if chosen != count {
+			return nil, errGoodsChoice
+		}
+	} else {
+		// mergeDrop keeps each ship apart (SC_12042 lists them one by one)
+		for range count {
+			drops = mergeDrop(drops, goods.CommodityType, goods.CommodityID, goods.Num)
+		}
+	}
+	price := goods.ResourceNum * count
+	switch goods.ResourceCategory {
+	case dropTypeResource:
+		err = tx.SpendShopResource(goods.ResourceType, price)
+	case dropTypeItem:
+		err = tx.SpendItem(goods.ResourceType, price)
+	case dropTypeVItem: // motor: a shop paid with a PT kept as a virtual item (the Remaster shops and their UR exchanges, Tempesta's 51608): the client shows the PT page's data4 (drop.lua) and lets it buy
+		err = tx.spendPTItem(goods.ResourceType, price, now)
+	default:
+		err = errEventPageData
+		// motor: a shop paid with an activity's own item, the holiday villa's coin (holidayvilla.go)
+		if bag, ok := activityItemDrop(goods.ResourceCategory); ok {
+			err = tx.spendActivityItem(bag, goods.ResourceType, price)
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	// motor: "Spend 1,000 Energy Stones in the event exchange" (sub_type 123, target the shop; train.go)
+	tx.event(TaskEvent{SubType: taskSubSpendInActivity, Target: config.ID, Count: price})
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, err
+	}
+	// motor, 2026-11-30: "Buy 20 Gear Skin Boxes in the event shop or the
+	// supply shop" (sub_type 52, target the item) counted the supply shop
+	// alone (shopping.go)
+	for _, drop := range drops {
+		tx.event(TaskEvent{SubType: taskSubBuySupplyShop, Target: drop.GetId(), Count: drop.GetNumber()})
+	}
+	return drops, tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: selectableBoughtList, ItemKey: req.GetArg1(), Value: count})
+}
+
+// spendPTItem pays price of a PT kept as a virtual item (activity_event_pt
+// type 8): the item goes down and what was spent goes to the stored data1 of
+// the open PT pages counting it, so their total (ptTotal: stored data1 plus
+// the item held) and their milestones don't go down; the pages go to the
+// client after the reply (data1 the total, data4 what is left). Static audit
+// of the rotations, A3: without it every purchase of those shops was refused.
+func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
+	spent, err := tx.SpendVirtualItem(tx.ctx, db.SpendVirtualItemParams{CommanderID: tx.commanderID, ItemID: item, Count: price})
+	if err != nil {
+		return err
+	}
+	if spent == 0 {
+		return ErrNotEnough
+	}
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	var keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+			continue
+		}
+		row, ok := tables.pts[config.ConfigID]
+		if !ok || !ptIsItem(row) || row.Pt != item {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		state.Data1 += price
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		if keyValues == nil {
+			if keyValues, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
+				return err
+			}
+		}
+		stop := uint32(0)
+		if !config.Time.End.IsZero() {
+			stop = uint32(config.Time.End.Unix())
+		}
+		info := activityInfo(config, state, stop, nil)
+		if err := eventPageInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues); err != nil {
+			return err
+		}
+		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
+	}
+	return nil
+}
+
+// ptIsItem tells whether a PT activity's PT is a virtual item Drop adds to
+// data1 (activity_event_pt type 8; ActivityPtData:GetRes).
+func ptIsItem(row eventPtRow) bool {
+	return row.Type == 8
+}
+
+// ptHeld is the PT virtual item the commander holds (0 for a PT that isn't
+// one).
+func ptHeld(ctx context.Context, q *db.Queries, commanderID uint32, row eventPtRow) (uint32, error) {
+	if row.Type != 8 && row.Type != 9 {
+		return 0, nil
+	}
+	held, err := q.GetVirtualItem(ctx, db.GetVirtualItemParams{CommanderID: commanderID, ItemID: row.Pt})
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return held, err
+}
+
+// ptTotal is a PT activity's data1 as the client counts it: the PT earned.
+// For a type 8 PT it is the stored data1 plus the item held: something that
+// spends the item (an exchange shop) must add what it spent to the stored
+// data1 so the total doesn't go down.
+func ptTotal(ctx context.Context, q *db.Queries, commanderID uint32, state db.CommanderActivity, row eventPtRow) (uint32, error) {
+	if !ptIsItem(row) {
+		return state.Data1, nil
+	}
+	held, err := ptHeld(ctx, q, commanderID, row)
+	return state.Data1 + held, err
+}
+
+// ptUnlocked is ActivityPtData:CheckDayUnlock for target index i: the
+// day_unlock day reached, counting from data2 (0: from always).
+func ptUnlocked(row eventPtRow, state db.CommanderActivity, i int, now time.Time) bool {
+	days := gamedata.IDs(row.DayUnlock)
+	if i >= len(days) || days[i] <= 1 || state.Data2 == 0 {
+		return true
+	}
+	start := startOfDay(time.Unix(int64(state.Data2), 0))
+	return uint32(startOfDay(now).Sub(start).Hours()/24)+1 >= days[i]
+}
+
+// ptOperation answers a PT activity's ActivityNewPtOPCommand: cmd 1 claims
+// the target arg1, cmd 4 every target up to arg1, cmd 2 the PT for data3,
+// cmd 3 trains a buff (arg1 the point spent, arg2 the buff's next level).
+func (tx *Tx) ptOperation(config activityConfig, cmd, arg1, arg2 uint32, now time.Time) ([]*protobuf.DROPINFO, []uint32, error) {
+	row, ok := eventPages().pts[config.ConfigID]
+	if !ok || len(row.Target) == 0 {
+		return nil, nil, errEventPageData
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return nil, nil, err
+	}
+	total, err := ptTotal(tx.ctx, tx.Queries, tx.commanderID, state, row)
+	if err != nil {
+		return nil, nil, err
+	}
+	var drops []*protobuf.DROPINFO
+	var giveErr error
+	claimed := 0
+	give := func(i int) {
+		claimed++
+		state.Data1List = append(state.Data1List, row.Target[i])
+		if i < len(row.DropClient) && len(row.DropClient[i]) >= 3 {
+			drop := row.DropClient[i]
+			if drop[0] == dropTypeShip {
+				// motor: an extension point (motor_ext.go), the lent ship's "joins your fleet"
+				skip, err := pageShipKeptExt(tx, drop[1])
+				if err != nil {
+					giveErr = err
+				}
+				if skip {
+					return
+				}
+			}
+			drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+		}
+	}
+	switch cmd {
+	case 1:
+		i := slices.Index(row.Target, arg1)
+		switch {
+		case i < 0:
+			return nil, nil, errPtTarget
+		case arg1 > total || !ptUnlocked(row, state, i, now):
+			return nil, nil, errPtNotReached
+		case slices.Contains(state.Data1List, arg1):
+			return nil, nil, errPtClaimed
+		}
+		give(i)
+	case 4:
+		for i, target := range row.Target {
+			if target > arg1 || target > total || !ptUnlocked(row, state, i, now) {
+				break
+			}
+			if !slices.Contains(state.Data1List, target) {
+				give(i)
+			}
+		}
+		if claimed == 0 {
+			return nil, nil, errNothingToClaim
+		}
+	case 2:
+		// the PT the page shows as data3 (allplayer): single player, the
+		// commander's own
+		return nil, []uint32{total}, nil
+	case 3:
+		// motor: the idol training (ptbuffs.go, M2)
+		drops, err := tx.trainPTBuff(config, row, state, arg1, arg2, now)
+		return drops, nil, err
+	default:
+		return nil, nil, errEventPageCmd
+	}
+	if giveErr != nil {
+		return nil, nil, giveErr
+	}
+	slices.Sort(state.Data1List)
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return nil, nil, err
+	}
+	return drops, nil, tx.grantDrops(drops)
+}
+
 // taskPoolTaskIDs are the tasks of the TASK_POOL activities running at now
 // (the skin magazines).
 func taskPoolTaskIDs(now time.Time) []uint32 {
@@ -386,3 +938,175 @@ func taskPoolTasks(ctx context.Context, q *db.Queries, commanderID uint32, now t
 	return kept, nil
 }
 
+// linkCollectCounts are a LINK_COLLECT activity's date1_key_value_list[1]:
+// what the commander owns of each activity_limit_item_guide row (the client
+// counts what it gets during the session itself).
+func linkCollectCounts(ctx context.Context, q *db.Queries, commanderID uint32, guides []limitItemGuide) ([]*protobuf.KEYVALUE_P11, error) {
+	need := map[uint32]bool{}
+	for _, guide := range guides {
+		need[guide.Type] = true
+	}
+	owned := map[[2]uint32]uint32{}
+	if need[dropTypeEquip] {
+		rows, err := q.ListEquipments(ctx, commanderID)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			owned[[2]uint32{dropTypeEquip, row.EquipID}] += row.Count
+		}
+	}
+	if need[dropTypeShip] {
+		ships, err := q.ListShipsByCommander(ctx, commanderID)
+		if err != nil {
+			return nil, err
+		}
+		for _, ship := range ships {
+			owned[[2]uint32{dropTypeShip, shipGroup(ship.TemplateID)}]++
+		}
+	}
+	if need[dropTypeFurniture] {
+		rows, err := q.ListFurniture(ctx, commanderID)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			owned[[2]uint32{dropTypeFurniture, row.FurnitureID}] += row.Count
+		}
+	}
+	if need[dropTypeEquipSkin] {
+		rows, err := q.ListEquipSkins(ctx, commanderID)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			owned[[2]uint32{dropTypeEquipSkin, row.SkinID}] += row.Count
+		}
+	}
+	var weapons []uint32
+	if need[dropTypeSpWeapon] {
+		rows, err := q.AdminListSpWeapons(ctx, commanderID)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			weapons = append(weapons, row.TemplateID)
+		}
+	}
+	var counts []*protobuf.KEYVALUE_P11
+	for _, guide := range guides {
+		var n uint32
+		switch guide.Type {
+		case dropTypeShip:
+			n = owned[[2]uint32{dropTypeShip, shipGroup(guide.DropID)}]
+		case dropTypeSpWeapon:
+			// any upgrade of it (spweapon_data_statistics ids follow the
+			// base one level by level)
+			for _, id := range weapons {
+				if id >= guide.DropID && id <= guide.DropID+10 {
+					n++
+				}
+			}
+		case dropTypeVItem:
+			held, err := q.GetVirtualItem(ctx, db.GetVirtualItemParams{CommanderID: commanderID, ItemID: guide.DropID})
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return nil, err
+			}
+			n = held
+		default:
+			n = owned[[2]uint32{guide.Type, guide.DropID}]
+		}
+		if n > 0 {
+			counts = append(counts, &protobuf.KEYVALUE_P11{Key: proto.Uint32(guide.ID), Value: proto.Uint32(n)})
+		}
+	}
+	return counts, nil
+}
+
+// eventPageInfo fills in SC_11200's ACTIVITYINFO of this file's activity
+// types from what belfast keeps elsewhere (see the file comment).
+func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, info *protobuf.ACTIVITYINFO, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) error {
+	switch config.Type {
+	case activityTypeSkinCoupon, activityTypeSkinCouponCounting, activityTypeLinkCollect, activityTypeShopSelectable, activityTypePTBuff, activityTypePTBuffMark2, activityTypeTaskPool,
+		activityTypeEventShop, activityTypePTOther, activityTypeShopProgress:
+	default:
+		return nil
+	}
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	switch config.Type {
+	case activityTypeSkinCoupon:
+		discount, ok := tables.discounts[config.ID]
+		if !ok {
+			return nil
+		}
+		coupons, err := skinCoupons(ctx, q, commanderID, state, discount)
+		if err != nil {
+			return err
+		}
+		info.Data1 = proto.Uint32(coupons)
+	case activityTypeSkinCouponCounting:
+		earned, err := couponsEarned(ctx, q, commanderID, config, keyValues)
+		if err != nil {
+			return err
+		}
+		info.Data1 = proto.Uint32(earned - min(earned, state.Data2))
+	case activityTypeLinkCollect:
+		counts, err := linkCollectCounts(ctx, q, commanderID, tables.guides[config.ID])
+		if err != nil {
+			return err
+		}
+		info.Date1KeyValueList = append(info.Date1KeyValueList, &protobuf.KEYVALUELIST_P11{Key: proto.Uint32(1), ValueList: counts})
+	case activityTypePTOther:
+		// the frame's points (data1, FrameReTemplatePage against its target),
+		// its claimed tasks' (avatarframetasks.go)
+		if frame, ok := tables.frames[config.ConfigID]; ok {
+			info.Data1 = proto.Uint32(framePointsExt(state.Data1, frame.Target)) // motor: an extension point (motor_ext.go)
+		}
+	case activityTypeShopSelectable, activityTypeEventShop, activityTypeShopProgress:
+		bought := selectableBought(keyValues, config.ID)
+		info.Data1List, info.Data2List = nil, nil
+		for _, id := range sortedKeys(bought) {
+			info.Data1List = append(info.Data1List, id)
+			info.Data2List = append(info.Data2List, bought[id])
+		}
+	case activityTypePTBuff, activityTypePTBuffMark2:
+		row, ok := tables.pts[config.ConfigID]
+		if !ok {
+			return nil
+		}
+		total, err := ptTotal(ctx, q, commanderID, state, row)
+		if err != nil {
+			return err
+		}
+		held, err := ptHeld(ctx, q, commanderID, row)
+		if err != nil {
+			return err
+		}
+		info.Data1 = proto.Uint32(total)
+		if config.Type == activityTypePTBuffMark2 && (row.Type == 8 || row.Type == 9) {
+			// what is left to spend (Drop's virtual_type 103 count)
+			info.Data4 = proto.Uint32(held)
+		}
+		ptBuffInfo(row, info, keyValues[config.ID]) // motor: the idol training (ptbuffs.go, M2)
+	case activityTypeTaskPool:
+		// the page's used count: the tasks claimed
+		claimed := uint32(0)
+		for _, id := range gamedata.IDs(config.ConfigData) {
+			task, err := q.GetTask(ctx, db.GetTaskParams{CommanderID: commanderID, TaskID: id})
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
+			}
+			if err != nil {
+				return err
+			}
+			if task.SubmitTime != 0 {
+				claimed++
+			}
+		}
+		info.Data1 = proto.Uint32(claimed)
+	}
+	return nil
+}

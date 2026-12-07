@@ -4,11 +4,13 @@ package game
 // submarine_act_list en la respuesta de OpMove.
 
 import (
+	"context"
 	"testing"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // mapaConSubmarino es 3-4 con una flota de superficie y una de submarinos
@@ -184,6 +186,110 @@ func TestMotor_Mapa_SubmarinoDanio(t *testing.T) {
 		if got := subStrikeRate(c.hunter, c.nivel); got != c.want {
 			t.Errorf("poder %.0f, nivel %.0f contra %d: %d, la wiki %d", c.hunter.power, c.hunter.level, c.nivel, got, c.want)
 		}
+	}
+}
+
+// TestMotor_Mapa_SubmarinoEnOpMove: una salida real a 3-4 con submarino; con
+// un enemigo en su radio, OpMove de la flota de superficie trae
+// submarine_act_list desde la casilla del submarino, y el estado guardado
+// lo refleja; readSubHunter lee el radio de su primera nave.
+func TestMotor_Mapa_SubmarinoEnOpMove(t *testing.T) {
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, fecha(2026, 12, 4, 12, 0))
+	var flota []uint32
+	var submarino uint32
+	enTx(t, game, c.ID, func(tx *Tx) error {
+		ship, err := tx.AddShip(101171)
+		if err != nil {
+			return err
+		}
+		flota = append(flota, ship.GetId())
+		if ship, err = tx.AddShip(submarinoDePrueba(t)); err != nil {
+			return err
+		}
+		submarino = ship.GetId()
+		return tx.AddResource(ResourceOil, 5000)
+	})
+	client := clienteFalso(c.ID)
+	if err := game.handleTracking13101(client, &protobuf.CS_13101{Id: proto.Uint32(304), Fleet: &protobuf.FLEET_INFO{
+		Id:            proto.Uint32(1),
+		MainTeam:      []*protobuf.TEAM_INFO{{Id: proto.Uint32(1), ShipList: flota}},
+		SubmarineTeam: []*protobuf.TEAM_INFO{{Id: proto.Uint32(11), ShipList: []uint32{submarino}}},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	if r := primero[*protobuf.SC_13102](t, client, 13102); r.GetResult() != 0 || r.GetCurrentChapter().GetIsSubmarineAutoAttack() != 0 {
+		t.Fatalf("salida: %d, modo %d", r.GetResult(), r.GetCurrentChapter().GetIsSubmarineAutoAttack())
+	}
+	ctx := context.Background()
+	session, _ := loadChapter(ctx, game.DB.Queries, c.ID)
+	// arranca en apoyo (el modo por defecto del juego); el jugador elige ataque
+	session.info.IsSubmarineAutoAttack = proto.Uint32(1)
+	sub := session.submarineGroup()
+	hunter, err := readSubHunter(ctx, game.DB.Queries, c.ID, sub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ships, _ := shipsByID(ctx, game.DB.Queries, c.ID, []uint32{submarino})
+	nave := ships[submarino]
+	if want := huntingRangeCells(nave, shipHuntingLv(nave, nil, make([]uint32, shipEquipSlots), 1), sub.GetStartPos()); len(hunter.cells) != len(want) || hunter.level != float64(nave.Level) || hunter.power <= 0 {
+		t.Errorf("readSubHunter: %d casillas (el cliente %d), nivel %.0f, poder %.0f", len(hunter.cells), len(want), hunter.level, hunter.power)
+	}
+	// un solo enemigo, en el radio y fuera de la casilla del submarino
+	inicio := [2]uint32{sub.GetPos().GetRow(), sub.GetPos().GetColumn()}
+	expedicion := uint32(0)
+	for _, cell := range session.info.GetCellList() {
+		if isEnemyCell(cell) {
+			expedicion = cell.GetItemId()
+			setCell(cell, attachNone, 0, 0)
+		}
+	}
+	puesto := false
+	for _, cc := range hunter.cells {
+		casilla := [2]uint32{uint32(cc[0]), uint32(cc[1])}
+		if cc[0] < 0 || cc[1] < 0 || casilla == inicio || session.occupied(casilla[0], casilla[1]) || session.cell(casilla[0], casilla[1]) == nil || session.submarinePath(inicio, casilla) == nil {
+			continue
+		}
+		setCell(session.cell(casilla[0], casilla[1]), attachEnemy, expedicion, cellFlagActive)
+		puesto = true
+		break
+	}
+	// la flota de superficie va a una casilla vecina libre
+	main := session.info.GetMainGroupList()[0]
+	var destino [2]uint32
+	for _, d := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+		casilla := [2]uint32{uint32(int(main.GetPos().GetRow()) + d[0]), uint32(int(main.GetPos().GetColumn()) + d[1])}
+		if cell := session.cell(casilla[0], casilla[1]); cell != nil && session.walkableCell(casilla[0], casilla[1]) && cell.GetItemType() == attachNone && casilla != inicio {
+			destino = casilla
+			break
+		}
+	}
+	if !puesto || destino == ([2]uint32{}) {
+		t.Fatalf("no se pudo armar el mapa: enemigo %v, destino %v", puesto, destino)
+	}
+	if err := session.save(ctx, game.DB.Queries, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	r := operacion(t, game, c.ID, &protobuf.CS_13103{Act: proto.Uint32(opMove), GroupId: proto.Uint32(main.GetId()), ActArg_1: proto.Uint32(destino[0]), ActArg_2: proto.Uint32(destino[1])})
+	if r.GetResult() != 0 {
+		t.Fatalf("OpMove: %d", r.GetResult())
+	}
+	acts := r.GetSubmarineActList()
+	if len(acts) == 0 || acts[0].GetAiPos().GetRow() != inicio[0] || acts[0].GetAiPos().GetColumn() != inicio[1] {
+		t.Fatalf("submarine_act_list %v, el submarino en %v", acts, inicio)
+	}
+	guardado, _ := loadChapter(ctx, game.DB.Queries, c.ID)
+	if g := guardado.submarineGroup(); g.GetPos().GetRow() == inicio[0] && g.GetPos().GetColumn() == inicio[1] && len(acts[0].GetMovePath()) > 0 {
+		t.Errorf("el submarino se movió en la respuesta pero quedó guardado en %v", g.GetPos())
+	}
+
+	// en modo apoyo (OpSubState 0) no hay turno
+	if r := operacion(t, game, c.ID, &protobuf.CS_13103{Act: proto.Uint32(opSubState), ActArg_1: proto.Uint32(0)}); r.GetResult() != 0 {
+		t.Fatalf("OpSubState: %d", r.GetResult())
+	}
+	r = operacion(t, game, c.ID, &protobuf.CS_13103{Act: proto.Uint32(opMove), GroupId: proto.Uint32(main.GetId()), ActArg_1: proto.Uint32(main.GetPos().GetRow()), ActArg_2: proto.Uint32(main.GetPos().GetColumn())})
+	if r.GetResult() == 0 && len(r.GetSubmarineActList()) != 0 {
+		t.Errorf("en modo apoyo: submarine_act_list %v", r.GetSubmarineActList())
 	}
 }
 

@@ -2,11 +2,13 @@ package game
 
 import (
 	"context"
+	"time" // motor: the Specialized Core's month
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // player_resource ids
@@ -156,9 +158,17 @@ func bag(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobu
 	if err != nil {
 		return nil, err
 	}
-	msg := &protobuf.SC_15001{ItemList: make([]*protobuf.ITEMINFO, len(rows)), LimitList: []*protobuf.ITEMINFO{{Id: proto.Uint32(itemSpecializedCore), Count: proto.Uint32(0)}}}
+	limits, err := specializedCoreLimitList(ctx, queries, commanderID, time.Now()) // motor: the month's Specialized Core count (corelimit.go)
+	if err != nil {
+		return nil, err
+	}
+	msg := &protobuf.SC_15001{ItemList: make([]*protobuf.ITEMINFO, len(rows)), LimitList: limits} // motor: limit_list (corelimit.go)
 	for i, row := range rows {
 		msg.ItemList[i] = &protobuf.ITEMINFO{Id: proto.Uint32(row.ItemID), Count: proto.Uint32(row.Count)}
+	}
+	// motor: the Valentine gifts' ship groups (valentinemail.go)
+	if msg.ItemMiscList, err = itemMiscList(ctx, queries, commanderID); err != nil {
+		return nil, err
 	}
 	return msg, nil
 }

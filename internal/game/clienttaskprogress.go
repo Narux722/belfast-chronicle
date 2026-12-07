@@ -55,6 +55,35 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 			return 1, true, err
 		}
 		return 0, true, err
+	case taskSubPTPlus:
+		ids := gamedata.IDs(config.TargetID)
+		if len(ids) == 0 {
+			return 0, true, nil
+		}
+		total, err := activityPTTotal(ctx, queries, commanderID, ids[0])
+		return total, true, err
+	case taskSubPT:
+		ids := gamedata.IDs(config.TargetID)
+		if len(ids) == 0 {
+			return 0, true, nil
+		}
+		tables := eventPages()
+		for _, activity := range openActivities(now) {
+			if activity.Type != activityTypePTBuff && activity.Type != activityTypePTBuffMark2 {
+				continue
+			}
+			if row, ok := tables.pts[activity.ConfigID]; ok && row.Pt == ids[0] {
+				total, err := activityPTTotal(ctx, queries, commanderID, activity.ID)
+				return total, true, err
+			}
+		}
+		return 0, true, nil
+	case taskSubVitem: // a frontier town's ingots to hand in (frontiertown.go)
+		if progress, ok, err := frontierTaskProgress(ctx, queries, commanderID, config, now); ok || err != nil {
+			return progress, ok, err
+		}
+		// any other activity's bag item (virtualbag.go, auditoría estática A)
+		return vitemTaskProgress(ctx, queries, commanderID, config)
 	case taskSubVitems: // an activity's items to hand in (holidayvilla.go)
 		progress, err := vitemsTaskProgress(ctx, queries, commanderID, config)
 		return progress, true, err
@@ -82,3 +111,20 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 	return newQuestState(ctx, queries, commanderID).progress(config)
 }
 
+// activityPTTotal is the PT activity id's total as the client counts it
+// (ptTotal), 0 when it isn't a PT activity.
+func activityPTTotal(ctx context.Context, queries *db.Queries, commanderID, id uint32) (uint32, error) {
+	activity, ok := activityConfigs[id]
+	if !ok || (activity.Type != activityTypePTBuff && activity.Type != activityTypePTBuffMark2) {
+		return 0, nil
+	}
+	row, ok := eventPages().pts[activity.ConfigID]
+	if !ok {
+		return 0, nil
+	}
+	state, err := activityState(ctx, queries, commanderID, activity)
+	if err != nil {
+		return 0, err
+	}
+	return ptTotal(ctx, queries, commanderID, state, row)
+}

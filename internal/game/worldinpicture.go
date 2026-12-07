@@ -29,14 +29,17 @@ package game
 // source says: nothing but the ship of the last one.
 
 import (
+	"context"
 	"slices"
 	"sync"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -135,3 +138,103 @@ func worldPictureInfo(config activityConfig, info *protobuf.ACTIVITYINFO, lists 
 	info.Data2List = slices.Sorted(slices.Values(keyValueKeys(lists[worldPictureDrawn])))
 }
 
+// worldPictureOperation is the board's CS_11202.
+func (game *Game) worldPictureOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		id, grid := worldPictureGridOf(config)
+		if len(grid.Map) < 2 {
+			return errActivityUnhandled
+		}
+		rows, columns := grid.Map[0], grid.Map[1]
+		tile := func(row, column uint32) uint32 { return (row-1)*columns + column }
+		revealed := func(row, column uint32) bool {
+			return row >= 1 && column >= 1 && row <= rows && column <= columns && slices.Contains(state.Data1List, tile(row, column))
+		}
+		var drops []*protobuf.DROPINFO
+		switch req.GetCmd() {
+		case worldPictureTurn:
+			row, column := req.GetArg1(), req.GetArg2()
+			if row < 1 || column < 1 || row > rows || column > columns || state.Data2 == 0 || revealed(row, column) {
+				return errWorldPictureTile
+			}
+			// WorldInPictureActiviyData:CanSelect
+			if len(state.Data1List) > 0 && !revealed(row+1, column) && !revealed(row, column+1) && !revealed(row-1, column) && !revealed(row, column-1) {
+				return errWorldPictureTile
+			}
+			state.Data2--
+			state.Data1List = append(state.Data1List, tile(row, column))
+			for _, box := range grid.Box {
+				if len(box) >= 2 && box[0] == row && box[1] == column {
+					if envelope := openRedPacketItem(now); envelope != 0 {
+						drops = mergeDrop(drops, dropTypeVItem, envelope, 1)
+					}
+				}
+			}
+			if uint32(len(state.Data1List)) == rows*columns && worldPictureShips[id][0] != 0 {
+				drops = mergeDrop(drops, dropTypeShip, worldPictureShips[id][0], 1)
+			}
+		case worldPictureDraw:
+			all, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+			if err != nil {
+				return err
+			}
+			drawn := keyValueKeys(all[config.ID][worldPictureDrawn])
+			landmark := req.GetArg1()
+			if landmark < 1 || int(landmark) > len(grid.Zone) || state.Data3 == 0 || slices.Contains(drawn, landmark) || len(grid.Zone[landmark-1]) < 4 {
+				return errWorldPictureLandmark
+			}
+			zone := grid.Zone[landmark-1]
+			for row := zone[0]; row <= zone[2]; row++ {
+				for column := zone[1]; column <= zone[3]; column++ {
+					if !revealed(row, column) {
+						return errWorldPictureLandmark
+					}
+				}
+			}
+			state.Data3--
+			if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, worldPictureDrawn, landmark, 1); err != nil {
+				return err
+			}
+			if len(drawn)+1 == len(grid.Zone) && worldPictureShips[id][1] != 0 {
+				drops = mergeDrop(drops, dropTypeShip, worldPictureShips[id][1], 1)
+			}
+		default:
+			return errActivityUnhandled
+		}
+		// the state first: a Red Envelope's drop reads and saves its own activity
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		if err := tx.grantDrops(drops); err != nil {
+			return err
+		}
+		reply.AwardList = drops
+		return nil
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(reply)
+}
+
+// openRedPacketItem is the Red Envelope of the envelopes' activity running at
+// now, 0 when none runs.
+func openRedPacketItem(now time.Time) uint32 {
+	var item uint32
+	for id, activity := range redPacketItems() {
+		if _, open := openActivity(activity, now); open && (item == 0 || id < item) {
+			item = id
+		}
+	}
+	return item
+}
