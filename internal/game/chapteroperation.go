@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"slices"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
@@ -77,6 +78,14 @@ var operationDescBuffs = sync.OnceValue(func() map[uint32]uint32 {
 	}
 	return buffs
 })
+
+// stageTakesItem tells whether the stage's special_operation_list has a
+// desc buff for item (GetSpItems).
+func stageTakesItem(template *chapterTemplate, item uint32) bool {
+	return slices.ContainsFunc(template.specialOperations, func(buff uint32) bool {
+		return operationDescBuffs()[buff] == item
+	})
+}
 
 // sortieOil is what a sortie costs (TrackingCommand sendProto): the stage's
 // oil, plus the submarine support's (supportSubmarineOil), x

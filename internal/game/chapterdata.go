@@ -82,6 +82,23 @@ type chapterTemplate struct {
 	groupNum, submarineNum, supportNum uint32 // group_num, submarine_num, support_group_num
 	// misc_arg submarine_support: the support fleet is submarines, not carriers
 	submarineSupport bool
+
+	// motor: a submarine fleet's ammo on top of its ships' (getFleetAmmo; chapterfleets.go)
+	ammoSubmarine uint32
+	// motor: the operation buffs that let an item in (special_operation_list; chapteroperation.go)
+	specialOperations []uint32
+	// motor: the map's boxes (chaptercells.go)
+	boxes chapterBoxRules
+	// motor: the support submarines' buff by the opening battle's score (misc_arg submarine_support_buff; chaptersub.go)
+	subStrikeBuffs map[uint32]uint32
+	// motor: the encounters (chapterrecon.go)
+	investigationRatio, avoidRequire uint32
+	isAirAttack                      bool
+	airStrikes                       [][2]uint32 // ambush_event_ratio
+	airDominance                     uint32      // air_dominance
+	// motor: the Siren fleets per wave and what they are (ai_refresh, ai_expedition_list; chapterchampions.go)
+	aiRefresh []int
+	champions []uint32
 }
 
 var chapterTemplates map[uint32]*chapterTemplate

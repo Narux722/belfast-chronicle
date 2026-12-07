@@ -502,6 +502,12 @@ var mapQuotasLiftedExt = func() bool {
 	return false
 }
 
+// mapBoxExt is which box a map's box cell holds, 0 for none (default: none:
+// which box comes out has no official source).
+var mapBoxExt = func(cellList, stageList []uint32) uint32 {
+	return 0
+}
+
 // bossCoresExt are the Specialized Cores a campaign boss gives (default: one).
 var bossCoresExt = func() uint32 {
 	return 1

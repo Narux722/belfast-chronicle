@@ -6,10 +6,11 @@ import (
 	"slices"
 	"sync"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The fleets of a sortie on a campaign map. CS_13101's
@@ -278,6 +279,26 @@ func newGroup(team *protobuf.TEAM_INFO, id uint32, pos *protobuf.CHAPTERCELLPOS_
 		group.ShipList = append(group.ShipList, &protobuf.SHIPINCHAPTER_P13{Id: proto.Uint32(ship), HpRant: proto.Uint32(fullHP)})
 	}
 	return group
+}
+
+// placeSupportFleets puts a sortie's submarine fleets on the stage's
+// submarine starts (bornSub, in order; past them at 0,0) and its support
+// fleets off the map.
+func placeSupportFleets(info *protobuf.CURRENTCHAPTERINFO, template *chapterTemplate, fleets sortieFleets, bornSub []*protobuf.CHAPTERCELLINFO_P13) {
+	for i, fleet := range fleets.submarine {
+		pos := cellPos(0, 0)
+		if i < len(bornSub) {
+			pos = cellPos(bornSub[i].GetPos().GetRow(), bornSub[i].GetPos().GetColumn())
+		}
+		id := fleet.team.GetId()
+		if id == 0 {
+			id = submarineFleetID + uint32(i)
+		}
+		info.SubmarineGroupList = append(info.SubmarineGroupList, newGroup(fleet.team, id, pos, template.ammoSubmarine+fleet.shipAmmo))
+	}
+	for i, fleet := range fleets.support {
+		info.SupportGroupList = append(info.SupportGroupList, newGroup(fleet.team, supportGroupID+uint32(i), cellPos(0, 0), 0))
+	}
 }
 
 // submarineGroup is the sortie's submarine fleet (GetSubmarineFleet: the

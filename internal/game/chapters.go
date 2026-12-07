@@ -397,6 +397,14 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		if reply, err = game.useStrategy(ctx, client, session, req); err != nil {
 			return err
 		}
+	case opBox: // motor: chaptercells.go
+		if reply, err = game.openBox(ctx, client, session, req.GetGroupId()); err != nil {
+			return err
+		}
+	case opSupply: // motor: chaptercells.go
+		if reply, err = game.takeSupply(ctx, client, session, req.GetGroupId()); err != nil {
+			return err
+		}
 	case opSubTeleport: // motor: chaptersub.go
 		if reply, err = game.subTeleport(ctx, client, session, req); err != nil {
 			return err
