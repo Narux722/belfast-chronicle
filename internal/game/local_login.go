@@ -1,0 +1,43 @@
+//go:build !core
+
+package game
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/logger"
+)
+
+// localOnLogin is what the local layer does when a commander logs in
+// (handleLoadPlayerData's hook, once its ships are read):
+//   - the active rotation's packs mailed once per activation
+//     (local_rotationpacks.go);
+//   - one ship of each kind locked (local_autolock.go): ships is the list
+//     the login burst sends, so it carries the new locks;
+//   - the guild bots catch up with the time the server was off
+//     (local_guildbotstick.go).
+func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []db.Ship) error {
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		sent, err := newTx(ctx, queries, commanderID).mailRotationPacks()
+		if sent > 0 {
+			logger.WithFields("RotationPacks", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("%d packs of the active rotation mailed", sent))
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+	if n, err := lockOnePerGroup(ctx, game.DB.Queries, ships); err != nil {
+		return err
+	} else if n > 0 {
+		logger.WithFields("AutoLock", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("locked %d ships, one per kind", n))
+	}
+	game.guildBotsAtLogin(commanderID)
+	return nil
+}
+
+// The layer comes in through the engine's extension points.
+func init() {
+	loginExt = (*Game).localOnLogin
+}

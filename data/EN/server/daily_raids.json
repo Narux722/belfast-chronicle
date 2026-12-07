@@ -1,0 +1,79 @@
+{
+  "_comment": "Balance single-player de Daily Raids / misiones diarias y semanales con Quick Raid (internal/game/dailyraidsplus.go). Cambiar 'enabled' a false restaura el comportamiento vanilla. Se recarga al reiniciar el servidor.",
+  "enabled": true,
+  "attempts_per_day": 10,
+  "all_days_open": true,
+  "all_daily_reset": true,
+  "vanilla_loot_multiplier": 2,
+  "_client_limit": "Intentos que muestra el juego. 0 = juego oficial (muestra 3 y el servidor traduce el contador). 10 = juego con el mod daily-raids-10 de herramientas\\cliente (el servidor manda los intentos reales). Cambiarlo junto con el juego y reiniciar el servidor.",
+  "client_limit": 10,
+  "_gems_per_battle": "Gemas por cada batalla de Daily Raids (fuente diaria de gemas para un jugador, 2026-11-30): base en la etapa mas baja de cada raid y per_tier mas por cada nivel de etapa (6 niveles: 10 a 60). Las muestra la ficha de cada etapa (mod tablas-servidor).",
+  "gems_per_battle": {"base": 10, "per_tier": 10},
+  "_commander_exp": "EXP del capitán en cada batalla ganada: la de una batalla de campaña de esa etapa con el rango obtenido (con exp_rates.json). Ninguna fuente dice cuánto da el oficial (plan F5, G14): decisión del usuario en G4 (2026-12-01). false = sin EXP de capitán, como el motor.",
+  "commander_exp": true,
+  "raids": {
+    "201": {
+      "_name": "Escort Mission (Placas T4 + Gear Lab + Cajas T4 + Planos 2x)",
+      "extra_drops": [
+        { "pick_from": [17004, 17014, 17024, 17034, 17044], "rolls": 3, "count": 1 },
+        { "item_id": 30913, "count": 2 },
+        { "pick_from": [30014, 30024, 30034, 30044], "rolls": 1, "count": 1 },
+        { "item_id": 61001, "count": 1 }
+      ]
+    },
+    "301": {
+      "_name": "Advance Mission (Libros T4 Arcoíris + T3 + Libros META T2)",
+      "extra_drops": [
+        { "pick_from": [16004, 16014, 16024], "rolls": 2, "count": 1 },
+        { "pick_from": [16003, 16013, 16023], "rolls": 3, "count": 1 },
+        { "item_id": 16032, "count": 3 }
+      ]
+    },
+    "401": {
+      "_name": "Fierce Assault (Cajas T5 Arcoíris + Cajas T4 + Packs SR y Gear Lab)",
+      "extra_drops": [
+        { "pick_from": [30015, 30025, 30035, 30045], "rolls": 2, "count": 1 },
+        { "pick_from": [30014, 30024, 30034, 30044], "rolls": 3, "count": 1 },
+        { "item_id": 30202, "count": 1 },
+        { "item_id": 30203, "count": 1 }
+      ]
+    },
+    "501": {
+      "_name": "Supply Line Disruption (Submarinos + Planos UR/SR Gear Lab - Diario)",
+      "extra_drops": [
+        { "pick_from": [11035, 11036, 11037], "rolls": 2, "count": 1 },
+        { "item_id": 30914, "count": 2 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30913, "count": 2 }
+      ]
+    },
+    "601": {
+      "_name": "Tactical Training (Cognitive Arrays + Tarjetas Premium DR/PR del Astillero + Combat Data Packs - Diario)",
+      "extra_drops": [
+        { "item_id": 15012, "count": 25 },
+        { "pick_from": [42017, 42026, 42036, 42046, 42056, 42066, 42076, 42086], "rolls": 2, "count": 1 },
+        { "pick_from": [42000, 42010, 42020, 42030, 42040, 42050, 42060, 42070, 42080], "rolls": 4, "count": 1 },
+        { "pick_from": [20101, 20102, 20103, 20104, 20105, 20106, 20107, 20108, 20109], "rolls": 2, "count": 1 }
+      ]
+    },
+    "701": {
+      "_name": "Module Development (Augment Cores/Stones T3 + Planos UR + Pack SR + Caja T5 - Diario)",
+      "extra_drops": [
+        { "item_id": 15014, "count": 2 },
+        { "item_id": 15017, "count": 6 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30202, "count": 1 },
+        { "pick_from": [30015, 30025, 30035, 30045], "rolls": 1, "count": 1 }
+      ]
+    },
+    "801": {
+      "_name": "Emergency Module Development (Bonus extra)",
+      "extra_drops": [
+        { "item_id": 15014, "count": 2 },
+        { "item_id": 15017, "count": 6 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30202, "count": 1 }
+      ]
+    }
+  }
+}

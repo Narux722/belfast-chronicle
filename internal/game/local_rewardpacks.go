@@ -29,12 +29,15 @@ package game
 // (the client's patched tables), about 1,100 rows made it 1 MB.
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -259,6 +262,64 @@ func dropsMinus(all, vanilla []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	return out
 }
 
+// clientRewardPacks sets the packs' item rows and the lists that show them.
+func clientRewardPacks(set func(table, key, field string, value any)) {
+	template, err := gamedata.Table[map[string]json.RawMessage]("item_data_statistics")
+	if err != nil {
+		return
+	}
+	base, ok := template[rewardPackTemplate]
+	if !ok {
+		return
+	}
+	id := func(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
+	packs := &rewardPackSet{byKey: map[string]uint32{}, next: map[uint32]uint32{}}
+	raidRewardPacks(set, id, packs, template)
+	researchRewardPacks(set, id, packs, template)
+	handbookRewardPacks(set, id, packs)
+	packs.groupRows(template)
+	// the index of the random groups (rewardGroupIndex)
+	var index [][]uint32
+	for _, pack := range packs.packs {
+		if pack.id > rewardGroupIndex {
+			index = append(index, []uint32{dropTypeItem, pack.id, 0})
+		}
+	}
+	if len(index) > 0 {
+		packs.packs = append(packs.packs, rewardPack{id: rewardGroupIndex, name: "Random Groups", contents: index})
+	}
+	groupRarity := map[uint32]float64{}
+	for _, pack := range packs.packs {
+		if r, ok := pack.rarity.(float64); ok {
+			groupRarity[pack.id] = r
+		}
+	}
+	for _, pack := range packs.packs {
+		key := id(pack.id)
+		rarity := pack.rarity
+		if rarity == nil {
+			rarity = packRarity(pack.contents, template, groupRarity)
+		}
+		for field, raw := range base {
+			var value any
+			if json.Unmarshal(raw, &value) == nil {
+				set("item_data_statistics", key, field, value)
+			}
+		}
+		set("item_data_statistics", key, "id", pack.id)
+		set("item_data_statistics", key, "type", rewardPackType)
+		set("item_data_statistics", key, "name", pack.name)
+		set("item_data_statistics", key, "display", pack.display)
+		set("item_data_statistics", key, "display_icon", pack.contents)
+		set("item_data_statistics", key, "icon", cmp.Or(pack.icon, rewardPackIcon))
+		set("item_data_statistics", key, "rarity", rarity)
+		set("item_data_statistics", key, "usage", "")
+		set("item_data_statistics", key, "usage_arg", "")
+		set("item_data_statistics", key, "display_effect", "")
+		set("item_data_statistics", key, "open_directly", 0)
+	}
+}
+
 // packRarity is a pack's frame: 5 (rainbow) when it holds a piece of rarity 5
 // or more (UR-tier: T5 tech boxes, UR plans...), else 4 (gold).
 func packRarity(contents [][]uint32, items map[uint32]map[string]json.RawMessage, groups map[uint32]float64) int {
@@ -294,6 +355,73 @@ func dropsContents(drops []*protobuf.DROPINFO) [][]uint32 {
 	return out
 }
 
+// raidRewardPacks are the Daily Raid stages' packs, with each stage's
+// award_display: the pack, then the official entries (numbers x the
+// multiplier).
+func raidRewardPacks(set func(table, key, field string, value any), id func(uint32) string, packs *rewardPackSet, items map[uint32]map[string]json.RawMessage) {
+	if !dailyRaidsPlus.Enabled {
+		return
+	}
+	expeditions, err := gamedata.Table[struct {
+		AwardDisplay [][]json.RawMessage `json:"award_display"`
+	}]("expedition_data_template")
+	if err != nil {
+		return
+	}
+	mult := max(dailyRaidsPlus.VanillaLootMultiplier, 1)
+	for _, sid := range slices.Sorted(maps.Keys(dailyStages)) {
+		stage := dailyStages[sid]
+		rule := dailyRaidsPlus.Raids[stage.level.id] // without extra_drops: the official ones x2
+		var contents [][]uint32
+		for _, award := range stage.awards {
+			if isCoinsAward(award.kind, award.id) {
+				continue // shown on the card
+			}
+			count := max(award.max, 1)
+			if award.chance > 0 {
+				count = 1
+			}
+			contents = append(contents, []uint32{award.kind, award.id, count * mult})
+			if award.kind == dropTypeItem {
+				if members := randomBoxMembers(award.id, items); members != nil {
+					packs.group(members, items) // the server opens it: its pieces stack
+				}
+			}
+		}
+		random := uint32(0)
+		for _, extra := range rule.ExtraDrops {
+			count := max(extra.Count, 1)
+			if len(extra.PickFrom) == 0 {
+				contents = append(contents, []uint32{dropTypeItem, extra.ItemID, count})
+				continue
+			}
+			// the pick as one stack: its group, with every pick's count
+			group := packs.group(slices.Clone(extra.PickFrom), items)
+			contents = append(contents, []uint32{dropTypeItem, group, count * max(extra.Rolls, 1)})
+			random += max(extra.Rolls, 1)
+		}
+		// one line: the grid's header grows with its text and leaves less
+		// room for the icons (two rows must show)
+		display := fmt.Sprintf("Per battle: official x%d + bonus.", mult)
+		if random > 0 {
+			display = fmt.Sprintf("Per battle: official x%d + bonus (%d random).", mult, random)
+		}
+		// the card: the coins, the pack (every box and item, so none shows
+		// both on the card and in the pack) and the gems (gems_per_battle)
+		var list []any
+		for _, raw := range expeditions[sid].AwardDisplay {
+			if entry := multipliedEntry(raw, mult); len(entry) >= 2 && isCoinsEntry(entry) {
+				list = append(list, entry)
+			}
+		}
+		list = append(list, packEntry(packs.pack(rewardPackRaid, "Raid Rewards", display, contents)))
+		if gems := dailyRaidGems(stage); gems > 0 {
+			list = append(list, []any{dropTypeResource, ResourceFreeGem, gems})
+		}
+		set("expedition_data_template", id(sid), "award_display", list)
+	}
+}
+
 // multipliedEntry is an award_display entry with its count (a number, or a
 // number as text) times mult; other texts ("Numerous", "60%chance") stay.
 func multipliedEntry(raw []json.RawMessage, mult uint32) []any {
@@ -314,6 +442,100 @@ func multipliedEntry(raw []json.RawMessage, mult uint32) []any {
 		out = append(out, value)
 	}
 	return out
+}
+
+// researchRewardPacks are the Research projects' packs, with each one's
+// drop_client: the pack, then its official entries with the redesign's
+// amounts.
+func researchRewardPacks(set func(table, key, field string, value any), id func(uint32) string, packs *rewardPackSet, items map[uint32]map[string]json.RawMessage) {
+	if !researchRedesign.Enabled {
+		return
+	}
+	// the T2 designs the server draws (researchDrops), and the official
+	// random boxes of the projects' lists
+	if len(researchT2Designs) >= 2 {
+		packs.group(slices.Clone(researchT2Designs), items)
+	}
+	for _, rid := range slices.Sorted(maps.Keys(researchProjects)) {
+		for _, entry := range researchProjects[rid].DropClient {
+			if len(entry) >= 2 && entry[0] == dropTypeItem {
+				if members := randomBoxMembers(entry[1], items); members != nil {
+					packs.group(members, items)
+				}
+			}
+		}
+	}
+	for _, rid := range slices.Sorted(maps.Keys(researchProjects)) {
+		config := researchProjects[rid]
+		if len(config.DropClient) == 0 {
+			continue
+		}
+		shown := configDrops(config.DropClient)
+		all := applyResearchRedesignDrops(config, configDrops(config.DropClient))
+		multiplied := applyResearchRedesignDrops(config, configDrops(config.DropClient))[:len(shown)]
+		var pack uint32
+		if len(config.DropClient) >= 4 {
+			pack = packs.pack(rewardPackResearch, "Research Rewards",
+				"Everything this project gives (Research Academy redesign).",
+				dropsContents(all))
+		} else {
+			pack = packs.pack(rewardPackResearch, "Research Bonus",
+				fmt.Sprintf("Bonus of rarity %d projects (Research Academy redesign), on top of what is shown.", min(max(config.Rarity, 2), 5)),
+				dropsContents(dropsMinus(all, multiplied)))
+		}
+		list := []any{packEntry(pack)}
+		for _, d := range multiplied {
+			list = append(list, []uint32{d.GetType(), d.GetId(), d.GetNumber()})
+		}
+		// the card holds 4 (TechnologyScene: two rows of two): the rest is in the pack
+		set("technology_data_template", id(rid), "drop_client", list[:min(len(list), 4)])
+	}
+}
+
+// handbookRewardPacks are the Handbook tasks' packs, with each one's
+// award_display: the pack, then its official entries.
+func handbookRewardPacks(set func(table, key, field string, value any), id func(uint32) string, packs *rewardPackSet) {
+	if !handbookRedesign.Enabled {
+		return
+	}
+	for _, tid := range slices.Sorted(maps.Keys(taskConfigs)) {
+		isDev, _ := isDevMissionTask(tid)
+		if handbookPageOfTask(tid) == 0 && !isDev {
+			continue
+		}
+		config := taskConfigs[tid]
+		vanilla := configDrops(config.awards)
+		all := applyHandbookTaskRewards(tid, configDrops(config.awards))
+		if len(all) <= len(vanilla) {
+			continue
+		}
+		// everything inside one pack (local, 2026-11-30:
+		// the cards go inside the pack): the card shows the pack alone
+		pack := packs.pack(rewardPackHandbook, "Mission Rewards", "Everything this mission gives (Handbook redesign).", dropsContents(all))
+		set("task_data_template", id(tid), "award_display", []any{packEntry(pack)})
+	}
+	// the pages' (phases') rewards: the same, in the Rookie Missions and the
+	// Mechanic Tutorials (tutorial_handbook_task drop_client, one list per
+	// target), so the page shows what its claim gives
+	for _, pageID := range slices.Sorted(maps.Keys(handbookPageConfigs)) {
+		page := handbookPageConfigs[pageID]
+		lists := make([]any, len(page.DropClient))
+		changed := false
+		for award, vanillaList := range page.DropClient {
+			vanilla := configDrops(vanillaList)
+			all := applyHandbookPageRewards(pageID, uint32(award), vanilla)
+			if len(all) <= len(vanilla) {
+				lists[award] = vanillaList
+				continue
+			}
+			changed = true
+			pack := packs.pack(rewardPackHandbook, "Phase Rewards", "Everything this phase gives (Handbook redesign).", dropsContents(all))
+			lists[award] = []any{packEntry(pack)}
+		}
+		if changed {
+			set("tutorial_handbook_task", id(pageID), "drop_client", lists)
+		}
+	}
 }
 
 // commonName is what the names of a pool share ("T5 Eagle Tech Pack", "T5

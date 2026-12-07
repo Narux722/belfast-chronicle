@@ -1,0 +1,14 @@
+{
+  "_comment": "El dormitorio para un jugador (internal/game/local_dormplus.go; 2026-12-04). Cada opción tiene su enabled; apagada, el valor oficial. enabled=false apaga todo. Se lee al arrancar: cambiarlo pide reiniciar, regenerar `client-tables` y, la primera vez, aplicar el mod dormitorio-plus.",
+  "enabled": true,
+  "_slots": "Naves por piso (training_ship_number y fix_ship_number; oficial 6). La última ampliación de plazas (shop_template 26, 1200 gemas) se vende hasta per_floor. El juego necesita el mod dormitorio-plus para que entren las tarjetas.",
+  "slots": {"enabled": true, "per_floor": 10},
+  "_rest_floor_trains": "Las naves del segundo piso también entrenan: EXP y comida, y cuentan con las del primero para ratio_by_ships (hasta 20 con per_floor 10). Necesita el mod dormitorio-plus (muestra la EXP en sus tarjetas, cuenta la comida con los dos pisos y les suma la EXP de cada liquidación).",
+  "rest_floor_trains": {"enabled": true},
+  "_comfort": "Confort sin techo: el término de EXP del confort es lineal, exp del nivel × C / divisor (oficial exp × C/(C+100), que nunca llega a 1). count_multiplier: las piezas que cuentan por grupo de comfortable_count (oficial 1/20/16/1/2/16/8 en el nivel 1). level_comfort: el confort que da cada nivel de habitación (oficial 0/10/20/30).",
+  "comfort": {"enabled": true, "divisor": 150, "count_multiplier": 3, "level_comfort": [0, 20, 40, 60]},
+  "_exp": "ratio_by_ships: dorm_exp_ratio_by_N en % por nave según cuántas entrenan (oficial 100/90/80/70/64/60, solo hasta 6). level_exp: la exp de cada nivel de habitación (oficial 1/1/1/1), multiplica el término del confort. once_limit_*: tope de EXP por liquidación (oficial 30000 + 800 × nivel del comandante), ×6 como la EXP.",
+  "exp": {"enabled": true, "ratio_by_ships": [100, 95, 90, 85, 80, 75, 72, 70, 68, 66, 64, 62, 60, 58, 56, 54, 52, 50, 48, 46], "level_exp": [1, 2, 3, 4], "once_limit_base": 180000, "once_limit_by_level": 4800},
+  "_food": "capacity: la comida de cada nivel (oficial 40000). extension_multiplier: lo que da cada ampliación de comida (shop_template 5 y 6, oficial 2000). ratio_by_ships: dorm_food_ratio_by_N, la comida de un tick de N naves en % de consume (5): el oficial (100/180/240/280/320/360, seguido de +40 por nave) × 0,8 redondeado hacia abajo a 20 para que cada tick coma comida entera. meal_buff_multiplier: los bonos de EXP de Naval Curry, Royal Gourmet y Full Course (5/10/20 % → 8/15/30 %).",
+  "food": {"enabled": true, "capacity": [60000, 90000, 120000, 150000], "extension_multiplier": 2, "ratio_by_ships": [80, 140, 180, 220, 240, 280, 320, 340, 380, 400, 440, 480, 500, 540, 560, 600, 640, 660, 700, 720], "meal_buff_multiplier": 1.5}
+}

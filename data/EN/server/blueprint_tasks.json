@@ -1,0 +1,10 @@
+{
+  "_comment": "Tareas del Astillero / Dev. Dock (internal/game/blueprinttasks.go): las tareas de las naves de investigacion piden factor x lo original (redondeado hacia arriba); al alcanzarlo, el servidor las marca con el progreso original completo. complete_exp_tasks=true da por hechas las de experiencia (\"Sortie and accumulate N EXP\") apenas se abren. factor 0 = todas hechas al instante, 1 = como el juego. remove_all=true saca todas las condiciones: el servidor entrega solo las 8 tareas de cada investigacion (EXP, proyectos de la academia, planos/cubos y monedas, sin pedir ni cobrar nada), la investigacion queda lista para construir apenas se empieza (sin esperas ni las 24 h entre investigaciones) y la apertura de la serie 1 (naves en la Library) queda hecha. Cada cosa se puede prender o apagar en remove (exp, academy, items, coins, library, wait, cooldown); si no se pone, vale lo que diga remove_all. fleet_tech (puntos de Fleet Tech de la apertura de las series 2+) va aparte y apagado: el cliente los calcula del Archivo, asi que para cumplirlos el servidor muestra algunas naves con sus estrellas maximas (cambia el Archivo, sus hitos y adelanta niveles de Fleet Tech; no cambia bonus de stats). enabled=false lo apaga todo.",
+  "enabled": true,
+  "factor": 0.1,
+  "complete_exp_tasks": true,
+  "remove_all": true,
+  "remove": {
+    "fleet_tech": false
+  }
+}
