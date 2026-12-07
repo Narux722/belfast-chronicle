@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"slices"
 	"time"
 
@@ -35,6 +36,11 @@ const (
 	// the Private Quarters shop (Dorm3dShopUI): its gifts (type 27) and
 	// furniture (type 26) both have this genre
 	genreDorm3dGift = "dorm3d_gift"
+	// motor: the general shop's manual refresh
+	// (StreetShopPage's refresh button, ShopArgs.ShoppingStreetUpgrade):
+	// limit_args {"count", min, max} the refreshes done since the stock's
+	// refresh, effect_args shop_street_flash
+	genreStreetUpgrade = "shop_street_upgrade"
 )
 
 var sellableGenres = []string{genreNone, genreGemShop, genreShoppingStreet, genreArenaShop, genreBuyOil, genreGiftPackage, genreNewServerShop, genreSkinShop, genreSkinShopTimeLimit, genreBackyardUpgrade, genreBackyardFoodExtend, genreSkillRoomUpgrade, genreDorm3dGift}
@@ -53,6 +59,7 @@ const (
 	effectDormFoodMax      = "dorm_food_max"
 	effectDormFloor        = "dorm_floor"
 	effectSkillRoomPos     = "skill_room_pos"
+	effectShopStreetFlash  = "shop_street_flash" // motor: the general shop's manual refresh
 )
 
 // Player.MAX_SHIP_BAG, MAX_EQUIP_BAG and MAX_COMMANDER_BAG (model/vo/player.lua)
@@ -189,14 +196,19 @@ func (goods shopGoods) countAllows(n uint32) bool {
 }
 
 // resetAt is when the commander's purchases of goods stop counting (0
-// never): the general shop's stock at its refresh, the merit shop's and the
-// oil bought at midnight.
+// never): the general shop's stock and its manual refreshes at its refresh,
+// the merit shop's and the oil bought at midnight (motor: the manual
+// refreshes with the stock, shoprefresh.go's times, which the layer can
+// shorten;
+// periods, shoprefresh.go).
 func (goods shopGoods) resetAt(now time.Time) int64 {
 	switch goods.Genre {
-	case genreShoppingStreet:
-		return nextExerciseReset(now).Unix()
-	case genreArenaShop, genreBuyOil:
-		return nextDay(now).Unix()
+	case genreShoppingStreet, genreStreetUpgrade: // motor: the manual refresh's count goes with the stock
+		return streetRefreshAt(now).Unix()
+	case genreArenaShop:
+		return meritRefreshAt(now).Unix()
+	case genreBuyOil:
+		return oilResetAt(now).Unix()
 	}
 	return 0
 }
@@ -204,6 +216,9 @@ func (goods shopGoods) resetAt(now time.Time) int64 {
 // groupResetAt is when the purchases of goods' group stop counting (0
 // never).
 func (goods shopGoods) groupResetAt(now time.Time) int64 {
+	if t, ok := groupResetAtExt(goods.GroupType, now); ok { // motor: an extension point (motor_ext.go)
+		return t
+	}
 	switch goods.GroupType {
 	case groupDaily:
 		return nextDay(now).Unix()
@@ -224,7 +239,8 @@ func (goods shopGoods) price(count, streetDiscount uint32, now time.Time) (uint3
 	}
 	price := uint64(goods.ResourceNum) * uint64(count)
 	if goods.Genre == genreShoppingStreet {
-		price = (price*uint64(streetDiscount) + 99) / 100
+		// motor: rounded up as the client does it, in doubles (ShoppingCommand math.ceil(discount / 100 * price))
+		price = uint64(math.Ceil(float64(streetDiscount) / 100 * float64(price)))
 	}
 	if goods.Discount != 0 && goods.Discount <= 100 && goods.discountTime.Open(now) {
 		price = price * uint64(100-goods.Discount) / 100
@@ -265,6 +281,9 @@ func (goods shopGoods) fieldUpgradePrice(commander db.Commander, count uint32) (
 // shopPurchases is how many times the commander bought each shop_template
 // row since it last reset.
 func shopPurchases(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, error) {
+	if purchases, ok, err := shopPurchasesExt(ctx, queries, commanderID, now); ok { // motor: an extension point (motor_ext.go)
+		return purchases, err
+	}
 	rows, err := queries.ListShopPurchases(ctx, db.ListShopPurchasesParams{CommanderID: commanderID, Now: now.Unix()})
 	if err != nil {
 		return nil, err
@@ -279,6 +298,9 @@ func shopPurchases(ctx context.Context, queries *db.Queries, commanderID uint32,
 // shopGroupPurchases is what the commander bought of each shop_template
 // group since it last reset.
 func shopGroupPurchases(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, error) {
+	if purchases, ok, err := shopGroupPurchasesExt(ctx, queries, commanderID, now); ok { // motor: an extension point (motor_ext.go)
+		return purchases, err
+	}
 	rows, err := queries.ListShopGroupPurchases(ctx, db.ListShopGroupPurchasesParams{CommanderID: commanderID, Now: now.Unix()})
 	if err != nil {
 		return nil, err
@@ -302,10 +324,25 @@ func oilBought(purchases map[uint32]uint32) uint32 {
 	return total
 }
 
+// motor: streetRefreshes is how many times the commander refreshed the general
+// shop by hand since its stock's refresh (SHOPPINGSTREET.flash_count), from
+// its shopPurchases (motor: the manual refresh's count).
+func streetRefreshes(purchases map[uint32]uint32) uint32 {
+	total := uint32(0)
+	for id, count := range purchases {
+		if shopTemplate[id].Genre == genreStreetUpgrade {
+			total += count
+		}
+	}
+	return total
+}
+
 // streetDiscount is the discount the general shop sells a row at, false
-// when it isn't in stock.
-func streetDiscount(id uint32) (uint32, bool) {
-	for _, goods := range shopStreetGoods {
+// when it isn't in stock. Local: the running street activities' goods are
+// in stock too (shops.go streetActivityGoods: 51408's 31916 was shown in
+// SC_22102 but its purchase refused).
+func streetDiscount(id uint32, now time.Time) (uint32, bool) {
+	for _, goods := range streetStockExt(now) { // motor: an extension point (motor_ext.go)
 		if goods[0] == id {
 			return goods[1], true
 		}
@@ -332,10 +369,23 @@ func (game *Game) handleShopping(client *connection.Client, req *protobuf.CS_160
 		return err
 	}
 	if err != nil {
-		logger.WithFields("Shop", logger.FieldValue("id", req.GetId()), logger.FieldValue("number", req.GetNumber())).Warn("purchase refused")
+		logger.WithFields("Shop", logger.FieldValue("id", req.GetId()), logger.FieldValue("number", req.GetNumber())).Warn("purchase refused: " + err.Error()) // motor: and why
 		drops = nil
 	}
-	return client.Send(&protobuf.SC_16002{Result: result(err), DropList: drops})
+	if err := client.Send(&protobuf.SC_16002{Result: result(err), DropList: drops}); err != nil { // motor: the refresh's stock behind the reply
+		return err
+	}
+	// motor: a manual refresh of the general shop (StreetShopPage's
+	// refresh button): the client only shows a tip (ExtendCommand) and takes
+	// the new stock and flash_count from SC_22102, which ShopsProxy listens to
+	if err == nil && shopTemplate[req.GetId()].Genre == genreStreetUpgrade {
+		street, err := shopStreet(context.Background(), game.DB.Queries, client.CommanderID, time.Now())
+		if err != nil {
+			return err
+		}
+		return client.PushAfterReply(street)
+	}
+	return shoppingReplyExt(game, client, req.GetId(), err) // motor: an extension point (motor_ext.go)
 }
 
 // buyGoods buys count of a shop_template row: checks it can be bought, spends
@@ -357,15 +407,21 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 	if err != nil {
 		return nil, err
 	}
-	if commander.Level < goods.level || (goods.times > 0 && purchases[id] >= goods.times) ||
-		(goods.Group > 0 && goods.GroupLimit > 0 && groups[goods.Group] >= goods.GroupLimit) {
-		return nil, errRefused
+	switch { // motor: why a purchase is refused, for the log
+	case commander.Level < goods.level:
+		return nil, refusal{"commander level too low", resultFailed}
+	case goods.times > 0 && purchases[id] >= goods.times:
+		return nil, refusal{"bought its times already", resultFailed}
+	case goods.Group > 0 && goods.GroupLimit > 0 && groups[goods.Group] >= goods.GroupLimit:
+		return nil, refusal{"its group's limit reached", resultFailed}
 	}
 	discount := uint32(100)
 	switch goods.Genre {
 	case genreShoppingStreet:
 		// one of each in stock (SC_22102)
-		if discount, ok = streetDiscount(id); !ok || purchases[id] > 0 {
+		// motor: an extension point (motor_ext.go): how many of each good
+		// times per refresh
+		if discount, ok = streetDiscount(id, now); !ok || purchases[id]+count > streetPurchaseLimitExt() {
 			return nil, errRefused
 		}
 		// motor: (clienttaskprogress.go) "Buy 20 Gear Skin Boxes from the
@@ -382,7 +438,7 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		}
 	case genreBuyOil:
 		// the row priced for the oil bought so far today (ShoppingStreet.getRiseShopId)
-		if bought := oilBought(purchases); bought >= buyOilLimit || !goods.countAllows(bought) {
+		if bought := oilBought(purchases); (bought >= buyOilLimit || !goods.countAllows(bought)) && !oilRowBuyableExt(goods, bought) { // motor: an extension point (motor_ext.go)
 			return nil, errRefused
 		}
 	case genreDorm3dGift:
@@ -390,6 +446,13 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// (ShoppingCommand counts it in ApartmentProxy's permanent shop
 		// counts, SC_28000 gift_permanent / furniture_permanent)
 		if goods.hasCount && purchases[id]+count > goods.countMax {
+			return nil, errRefused
+		}
+	case genreStreetUpgrade:
+		// motor: the general shop's manual refresh, the row priced for the
+		// refreshes done since the stock's (ShoppingStreet.getRiseShopId
+		// with flash_count)
+		if !goods.countAllows(streetRefreshes(purchases)) {
 			return nil, errRefused
 		}
 	case genreSkinShop, genreSkinShopTimeLimit:
@@ -432,6 +495,9 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// a DROP_TYPE_SKIN there would make a time-limited one permanent,
 		// so none is sent
 		err = tx.buySkin(goods, count, now)
+		// motor: "Purchase a total of 3 skins from the Skin Shop" (target_id
+		// the shop ids, the Black Friday pass)
+		tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: id, Count: 1})
 	default:
 		err = errRefused
 	}
@@ -462,7 +528,7 @@ func (tx *Tx) extend(goods shopGoods, commander db.Commander, amount uint32, now
 		// checked it can start
 		level, _ := fieldLevel(commander, goods.effect)
 		upgrade := fieldUpgrades[goods.effect].rows[level]
-		return tx.setFieldLevel(goods.effect, level, now.Unix()+upgrade.Time)
+		return tx.setFieldLevel(goods.effect, level, now.Unix()+waitTime64(timerAcademyField, upgrade.Time)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 	case effectShipBagSize:
 		if !goods.countAllows(commander.ShipBagMax) || commander.ShipBagMax+amount > maxShipBag {
 			return errRefused
@@ -484,6 +550,15 @@ func (tx *Tx) extend(goods shopGoods, commander db.Commander, amount uint32, now
 			return errRefused
 		}
 		return tx.AddSkillClassNum(tx.ctx, commander.ID)
+	case effectShopStreetFlash:
+		// motor: the general shop restocked (the manual refresh): the same goods
+		// (shopStreetGoods), none bought yet; handleShopping pushes it
+		stock := streetStockExt(now) // motor: an extension point (motor_ext.go), the stock on sale
+		ids := make([]uint32, len(stock))
+		for i, goods := range stock {
+			ids[i] = goods[0]
+		}
+		return tx.DeleteShopPurchases(tx.ctx, db.DeleteShopPurchasesParams{CommanderID: tx.commanderID, ExpiresAt: streetRefreshAt(now).Unix(), ShopIds: ids})
 	}
 	return errRefused
 }

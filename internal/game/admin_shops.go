@@ -90,7 +90,7 @@ var akashiLevels = sync.OnceValues(func() ([]AkashiLevel, error) {
 func (game *Game) AdminShopBoard(ctx context.Context, commanderID uint32) (ShopBoard, error) {
 	now := time.Now()
 	q := game.DB.Queries
-	board := ShopBoard{OilLimit: buyOilLimit, OilResetAt: nextDay(now).Unix(), Wallet: map[uint32]map[uint32]uint32{}}
+	board := ShopBoard{OilLimit: buyOilLimit, OilResetAt: oilResetAt(now).Unix(), Wallet: map[uint32]map[uint32]uint32{}} // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	shops, err := game.AdminShops(ctx, commanderID)
 	if err != nil {
 		return board, err
@@ -125,7 +125,7 @@ func (game *Game) AdminShopBoard(ctx context.Context, commanderID uint32) (ShopB
 			if int(state.ShopRefreshes) < len(arenaShop.RefreshPrice) {
 				row.RefreshPrice = arenaShop.RefreshPrice[state.ShopRefreshes]
 			}
-			row.Goods = meritBoard(shop, arenaShopGoods(arenaShop, commanderID, nextDay(now), state.ShopRefreshes), purchases)
+			row.Goods = meritBoard(shop, arenaShopGoods(arenaShop, commanderID, meritRefreshAt(now), state.ShopRefreshes), purchases) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 		case AdminShopGuild:
 			row.RefreshMax = guildShopResets
 			if g, err := guildBoard(ctx, q, commanderID, inGuild, now); err != nil {
@@ -206,13 +206,14 @@ func templateGoods(id, count uint32) AdminGoods {
 // in it.
 func streetBoard(shop AdminShop, purchases map[uint32]uint32, now time.Time) []BoardGoods {
 	list := []BoardGoods{}
-	for _, entry := range shopStreetGoods {
+	limit := streetPurchaseLimitExt()           // motor: an extension point (motor_ext.go)
+	for _, entry := range streetStockExt(now) { // motor: an extension point (motor_ext.go)
 		goods := templateGoods(entry[0], purchases[entry[0]])
 		if price, ok := shopTemplate[entry[0]].price(1, entry[1], now); ok {
 			goods.Price = price
 		}
-		goods.Limit = 1
-		list = append(list, BoardGoods{AdminGoods: goods, Max: 1})
+		goods.Limit = limit // motor: an extension point (motor_ext.go)
+		list = append(list, BoardGoods{AdminGoods: goods, Max: limit})
 	}
 	return appendBought(list, shop)
 }
@@ -369,7 +370,7 @@ func (game *Game) AdminSetShopBought(ctx context.Context, commanderID uint32, ki
 			if err := tx.LifeDeleteMiniGameShopPurchases(ctx, db.LifeDeleteMiniGameShopPurchasesParams{CommanderID: c, GoodsID: id}); err != nil || count == 0 {
 				return err
 			}
-			return tx.AddMiniGameShopPurchase(ctx, db.AddMiniGameShopPurchaseParams{CommanderID: c, GoodsID: id, MonthStart: startOfMonth(now).Unix(), Count: count})
+			return tx.AddMiniGameShopPurchase(ctx, db.AddMiniGameShopPurchaseParams{CommanderID: c, GoodsID: id, MonthStart: miniGameShopPeriodStart(now).Unix(), Count: count}) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 		case AdminShopNewServer:
 			if err := tx.LifeDeleteNewServerShopGoodsItem(ctx, db.LifeDeleteNewServerShopGoodsItemParams{CommanderID: c, ActivityID: activity, GoodsID: id}); err != nil {
 				return err
@@ -437,9 +438,9 @@ func (game *Game) AdminSetShopRefreshes(ctx context.Context, commanderID uint32,
 			if state.ShopRefreshes == count {
 				return nil
 			}
-			old := arenaShopGoods(arenaShop, commanderID, nextDay(now), state.ShopRefreshes)
+			old := arenaShopGoods(arenaShop, commanderID, meritRefreshAt(now), state.ShopRefreshes) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 			if len(old) > 0 {
-				if err := tx.DeleteShopPurchases(ctx, db.DeleteShopPurchasesParams{CommanderID: commanderID, ExpiresAt: nextDay(now).Unix(), ShopIds: old}); err != nil {
+				if err := tx.DeleteShopPurchases(ctx, db.DeleteShopPurchasesParams{CommanderID: commanderID, ExpiresAt: meritRefreshAt(now).Unix(), ShopIds: old}); err != nil { // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 					return err
 				}
 			}

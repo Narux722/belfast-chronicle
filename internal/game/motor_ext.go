@@ -83,6 +83,9 @@ var fleetTechRefusalExt = func(game *Game, client *connection.Client, err error)
 // the login packets read them (default: nothing).
 var loginTimersExt = func(game *Game, ctx context.Context, commanderID uint32) error { return nil }
 
+// shoppingReplyExt runs after CS_16001's reply was sent (default: nothing).
+var shoppingReplyExt = func(game *Game, client *connection.Client, id uint32, err error) error { return nil }
+
 // metaSwitchesPerDayExt is how many times a day a META ship's Tactical
 // Research skill can be changed (default: the official one).
 var metaSwitchesPerDayExt = func() uint32 {
@@ -97,10 +100,59 @@ var metaBookExpExt = func(base uint32) uint32 {
 // searchPlayerExt answers a player search (default: the official handler).
 var searchPlayerExt = (*Game).handleSearchPlayer
 
+// The shops whose refresh period a build may change, by name.
+const (
+	refreshStreet   = "street"
+	refreshMerit    = "merit"
+	refreshGuild    = "guild"
+	refreshMedal    = "medal"
+	refreshMiniGame = "minigame"
+	refreshSiren    = "siren"
+	refreshMonth    = "month"
+	refreshOil      = "oil"
+	refreshPacks    = "packs"
+)
+
+// shopPeriodEndExt may set when a shop's current stock ends, telling whether
+// it did (default: no, the official period).
+var shopPeriodEndExt = func(shop string, now time.Time) (time.Time, bool) {
+	return time.Time{}, false
+}
+
+// shopPeriodStartExt may set when a shop's current stock began, telling
+// whether it did (default: no, the official period).
+var shopPeriodStartExt = func(shop string, now time.Time) (time.Time, bool) {
+	return time.Time{}, false
+}
+
 // monthShopKeyExt may set the monthly shops' period key, telling whether it
 // did (default: no, the calendar month).
 var monthShopKeyExt = func(now time.Time) (uint32, bool) {
 	return 0, false
+}
+
+// groupResetAtExt may set when a pack group's purchases start over, telling
+// whether it did (default: no, the official period).
+var groupResetAtExt = func(groupType uint32, now time.Time) (int64, bool) {
+	return 0, false
+}
+
+// shopPurchasesExt may give the purchases that count for the shops' limits,
+// telling whether it did (default: no, the official count).
+var shopPurchasesExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, bool, error) {
+	return nil, false, nil
+}
+
+// shopGroupPurchasesExt may give the purchases that count for the pack
+// groups' limits, telling whether it did (default: no).
+var shopGroupPurchasesExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, bool, error) {
+	return nil, false, nil
+}
+
+// oilRowBuyableExt tells whether an oil row past the day's purchases can
+// still be bought (default: no).
+var oilRowBuyableExt = func(goods shopGoods, bought uint32) bool {
+	return false
 }
 
 // researchUnlimitedRefreshExt tells whether the Research Academy's projects
@@ -245,6 +297,12 @@ var dailyQuickSystemExt = func(system uint32) bool {
 // (default: one per attempt).
 var dailyQuickRewardsExt = func(list []*protobuf.QUICK_REWARD) []*protobuf.QUICK_REWARD {
 	return list
+}
+
+// streetStockExt is the general shop's stock at now, [shop_template id,
+// discount] (default: the official stock and the running street activities').
+var streetStockExt = func(now time.Time) [][2]uint32 {
+	return streetGoodsAt(now)
 }
 
 // streetPurchaseLimitExt is how many times each general shop good can be
@@ -454,3 +512,8 @@ var newShipLockExt = func(ctx context.Context, queries *db.Queries, ship *db.Shi
 	return false, nil
 }
 
+// chargeListExt adds to the purchases list the client gets (default:
+// nothing).
+var chargeListExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, reply *protobuf.SC_16105, now time.Time) error {
+	return nil
+}

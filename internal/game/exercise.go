@@ -9,11 +9,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // SeasonInfo (model/vo/seasoninfo.lua): MAX_FIGHTCOUNT, the attempts a
@@ -134,7 +135,7 @@ func loadExercise(ctx context.Context, queries *db.Queries, commanderID uint32, 
 	if today := startOfDay(now).Unix(); state.FlashDay != today {
 		state.FlashCount, state.FlashDay = 0, today
 	}
-	if today := startOfDay(now).Unix(); state.ShopDay != today {
+	if today := meritPeriodStart(now).Unix(); state.ShopDay != today { // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 		state.ShopRefreshes, state.ShopDay = 0, today
 	}
 	return state, nil
@@ -723,7 +724,7 @@ func meritShopGoods(ctx context.Context, queries *db.Queries, commanderID uint32
 	if err != nil {
 		return nil, 0, err
 	}
-	return arenaShopGoods(arenaShop, commanderID, nextDay(now), state.ShopRefreshes), state.ShopRefreshes, nil
+	return arenaShopGoods(arenaShop, commanderID, meritRefreshAt(now), state.ShopRefreshes), state.ShopRefreshes, nil // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 }
 
 // arenaShopList is the stock's ARENASHOP entries: count the times each was
@@ -755,7 +756,7 @@ func (game *Game) handleMilitaryShop(client *connection.Client, req *protobuf.CS
 	return client.Send(&protobuf.SC_18101{
 		FlashCount:    proto.Uint32(refreshes),
 		ArenaShopList: list,
-		NextFlashTime: proto.Uint32(uint32(nextDay(now).Unix())),
+		NextFlashTime: proto.Uint32(uint32(meritRefreshAt(now).Unix())), // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	})
 }
 
@@ -777,15 +778,16 @@ func (game *Game) handleRefreshMilitaryShop(client *connection.Client, req *prot
 		if err := tx.SpendShopResource(ResourceGem, arenaShop.RefreshPrice[state.ShopRefreshes]); err != nil {
 			return err
 		}
-		old := arenaShopGoods(arenaShop, client.CommanderID, nextDay(now), state.ShopRefreshes)
-		if err := tx.DeleteShopPurchases(ctx, db.DeleteShopPurchasesParams{CommanderID: client.CommanderID, ExpiresAt: nextDay(now).Unix(), ShopIds: old}); err != nil {
+		// motor: the shop's refresh time (meritRefreshAt, shoprefresh.go), the layer can shorten it
+		old := arenaShopGoods(arenaShop, client.CommanderID, meritRefreshAt(now), state.ShopRefreshes)
+		if err := tx.DeleteShopPurchases(ctx, db.DeleteShopPurchasesParams{CommanderID: client.CommanderID, ExpiresAt: meritRefreshAt(now).Unix(), ShopIds: old}); err != nil {
 			return err
 		}
 		state.ShopRefreshes++
 		if err := saveExercise(ctx, tx.Queries, state); err != nil {
 			return err
 		}
-		goods := arenaShopGoods(arenaShop, client.CommanderID, nextDay(now), state.ShopRefreshes)
+		goods := arenaShopGoods(arenaShop, client.CommanderID, meritRefreshAt(now), state.ShopRefreshes) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 		reply.ArenaShopList, err = arenaShopList(ctx, tx.Queries, client.CommanderID, goods, now)
 		return err
 	})

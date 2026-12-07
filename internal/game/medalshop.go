@@ -63,7 +63,7 @@ func (game *Game) handleMedalShopPurchase(client *connection.Client, req *protob
 // is in the current stock with enough purchases left, spends the medals,
 // gives the drops and counts the purchases. It returns the drops given.
 func (tx *Tx) buyMedalGoods(id, flashTime uint32, selected []*protobuf.SELECTED_INFO, now time.Time) ([]*protobuf.DROPINFO, error) {
-	next := nextMonth(now)
+	next := medalShopRefreshAt(now) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	goods, ok := medalGoods[id]
 	// a stock the shop has since refreshed from is turned down: the client
 	// fetches the new one when its timer runs out (MedalShopPage:OnTimeOut)

@@ -27,7 +27,7 @@ func miniGameShopPurchases(ctx context.Context, queries *db.Queries, commanderID
 	if err != nil {
 		return nil, err
 	}
-	month := startOfMonth(now).Unix()
+	month := miniGameShopPeriodStart(now).Unix() // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	bought := make(map[uint32]uint32, len(rows))
 	for _, row := range rows {
 		if miniGameGoods[row.GoodsID].MonthRe != 0 && row.MonthStart != month {
@@ -50,7 +50,7 @@ func (game *Game) handleMiniGameShop(client *connection.Client, req *protobuf.CS
 	if err != nil {
 		return err
 	}
-	reply := &protobuf.SC_26151{NextFlashTime: proto.Uint32(uint32(nextMonth(now).Unix()))}
+	reply := &protobuf.SC_26151{NextFlashTime: proto.Uint32(uint32(miniGameShopRefreshAt(now).Unix()))} // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	for _, id := range slices.Sorted(maps.Keys(bought)) {
 		reply.Goods = append(reply.Goods, &protobuf.GOODS_INFO_P26{Id: proto.Uint32(id), Count: proto.Uint32(bought[id])})
 	}
@@ -68,7 +68,7 @@ func (game *Game) handleMiniGameShop(client *connection.Client, req *protobuf.CS
 func (game *Game) handleMiniGameShopFlush(client *connection.Client, req *protobuf.CS_26154) error {
 	return client.Send(&protobuf.SC_26155{
 		Result:        result(nil),
-		NextFlashTime: []uint32{uint32(nextMonth(time.Now()).Unix())},
+		NextFlashTime: []uint32{uint32(miniGameShopRefreshAt(time.Now()).Unix())}, // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	})
 }
 
@@ -136,7 +136,7 @@ func (tx *Tx) buyMiniGameGoods(id uint32, selected []*protobuf.SELECT_INFO, now 
 		return nil, err
 	}
 	err = tx.AddMiniGameShopPurchase(tx.ctx, db.AddMiniGameShopPurchaseParams{
-		CommanderID: tx.commanderID, GoodsID: id, MonthStart: startOfMonth(now).Unix(), Count: total,
+		CommanderID: tx.commanderID, GoodsID: id, MonthStart: miniGameShopPeriodStart(now).Unix(), Count: total, // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	})
 	return drops, err
 }

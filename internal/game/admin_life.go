@@ -472,9 +472,10 @@ func (game *Game) AdminShops(ctx context.Context, commanderID uint32) ([]AdminSh
 	for _, kind := range order {
 		shops[kind] = &AdminShop{Kind: kind}
 	}
-	shops[AdminShopStreet].ResetAt = nextExerciseReset(now).Unix()
-	shops[AdminShopArena].ResetAt = nextDay(now).Unix()
-	shops[AdminShopOil].ResetAt = nextDay(now).Unix()
+	// motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
+	shops[AdminShopStreet].ResetAt = streetRefreshAt(now).Unix()
+	shops[AdminShopArena].ResetAt = meritRefreshAt(now).Unix()
+	shops[AdminShopOil].ResetAt = oilResetAt(now).Unix()
 	purchases, err := q.LifeListShopPurchases(ctx, commanderID)
 	if err != nil {
 		return nil, err
@@ -526,7 +527,7 @@ func (game *Game) AdminShops(ctx context.Context, commanderID uint32) ([]AdminSh
 	}
 
 	// the medal exchange, this month's stock
-	next := nextMonth(now)
+	next := medalShopRefreshAt(now) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	medalBought, err := medalShopPurchases(ctx, q, commanderID, next)
 	if err != nil {
 		return nil, err
@@ -611,7 +612,7 @@ func (game *Game) AdminShops(ctx context.Context, commanderID uint32) ([]AdminSh
 	if err != nil {
 		return nil, err
 	}
-	prize := AdminShop{Kind: AdminShopPrize, ResetAt: next.Unix()}
+	prize := AdminShop{Kind: AdminShopPrize, ResetAt: miniGameShopRefreshAt(now).Unix()} // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	for _, id := range slices.Sorted(maps.Keys(miniGameGoods)) {
 		goods := miniGameGoods[id]
 		if !goods.Time.Always && !goods.Time.Start.IsZero() && (now.Before(goods.Time.Start) || !now.Before(goods.Time.End)) && prizeBought[id] == 0 {

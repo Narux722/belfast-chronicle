@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"encoding/json" // motor: streetActivityGoods
 	"maps"
 	"math/rand/v2"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db" // motor: shopStreet
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -37,6 +39,10 @@ func (game *Game) handleChargeList(client *connection.Client, req *protobuf.CS_1
 	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		reply.NormalGroupList = append(reply.NormalGroupList, &protobuf.SHOPINFO{ShopId: proto.Uint32(group), PayCount: proto.Uint32(groups[group])})
+	}
+	// motor: an extension point (motor_ext.go), purchases a build adds to the list
+	if err := chargeListExt(ctx, game.DB.Queries, client.CommanderID, reply, now); err != nil {
+		return err
 	}
 	return client.Send(reply)
 }
@@ -111,7 +117,7 @@ func medalShopGoods(commanderID uint32, next time.Time) []uint32 {
 // what was bought from this stock, MedalShopCommand); it refreshes with the
 // month.
 func (game *Game) handleMedalShop(client *connection.Client, req *protobuf.CS_16106) error {
-	next := nextMonth(time.Now())
+	next := medalShopRefreshAt(time.Now()) // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	bought, err := medalShopPurchases(context.Background(), game.DB.Queries, client.CommanderID, next)
 	if err != nil {
 		return err
@@ -136,30 +142,77 @@ var shopStreetGoods = [][2]uint32{
 	{31122, 100}, {24002, 90}, {31011, 100}, {21029, 100}, {31012, 100},
 }
 
+// motor: activityTypeStreetGoods is the activity type that adds goods to the
+// general shop while it runs (51408 "Gear Skin Box (Romantic Academia)"),
+// config_data [[shop_template id, discount], ...].
+const activityTypeStreetGoods = 27
+
+// streetActivityGoods are the goods the running street activities add.
+func streetActivityGoods(now time.Time) [][2]uint32 {
+	var goods [][2]uint32
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypeStreetGoods {
+			continue
+		}
+		var rows [][]uint32
+		if json.Unmarshal(config.ConfigData, &rows) != nil {
+			continue
+		}
+		for _, row := range rows {
+			if len(row) >= 2 {
+				goods = append(goods, [2]uint32{row[0], row[1]})
+			}
+		}
+	}
+	return goods
+}
+
+// motor: streetGoodsAt is the general shop's stock at now: its goods and the
+// running street activities' (activityTypeStreetGoods).
+func streetGoodsAt(now time.Time) [][2]uint32 {
+	stock := slices.Clone(shopStreetGoods)
+	for _, goods := range streetActivityGoods(now) {
+		if !slices.ContainsFunc(stock, func(have [2]uint32) bool { return have[0] == goods[0] }) {
+			stock = append(stock, goods)
+		}
+	}
+	return stock
+}
+
 // handleShopStreet answers GetShopStreetCommand, the general shop: level 1,
 // every item in stock once (buy_count is what's left, 0 once bought since
-// the refresh), no manual refresh. It refreshes at the same hours as the
-// exercise attempts (the captured refresh was the 12:00 one).
+// the refresh). It refreshes at the same hours as the exercise attempts (the
+// captured refresh was the 12:00 one).
 func (game *Game) handleShopStreet(client *connection.Client, req *protobuf.CS_22101) error {
-	now := time.Now()
-	purchases, err := shopPurchases(context.Background(), game.DB.Queries, client.CommanderID, now)
+	street, err := shopStreet(context.Background(), game.DB.Queries, client.CommanderID, time.Now()) // motor: shopStreet, also pushed after a manual refresh
 	if err != nil {
 		return err
 	}
+	return client.Send(street)
+}
+
+// motor: shopStreet is SC_22102, the commander's general shop at now (also
+// pushed after a manual refresh); flash_count is the manual refreshes since
+// the stock's refresh (genreStreetUpgrade).
+func shopStreet(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (*protobuf.SC_22102, error) {
+	purchases, err := shopPurchases(ctx, queries, commanderID, now)
+	if err != nil {
+		return nil, err
+	}
 	street := &protobuf.SHOPPINGSTREET{
 		Lv:            proto.Uint32(1),
-		NextFlashTime: proto.Uint32(uint32(nextExerciseReset(now).Unix())),
+		NextFlashTime: proto.Uint32(uint32(streetRefreshAt(now).Unix())), // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
+		LvUpTime:      proto.Uint32(0),
+		FlashCount:    proto.Uint32(streetRefreshes(purchases)), // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	}
-	for _, goods := range shopStreetGoods {
-		left := uint32(0)
-		if purchases[goods[0]] == 0 {
-			left = 1
-		}
+	for _, goods := range streetStockExt(now) { // motor: an extension point (motor_ext.go), the larger stock
+		limit := streetPurchaseLimitExt() // motor: an extension point (motor_ext.go)
+		left := limit - min(purchases[goods[0]], limit)
 		street.GoodsList = append(street.GoodsList, &protobuf.STREETGOODS{
 			GoodsId: proto.Uint32(goods[0]), Discount: proto.Uint32(goods[1]), BuyCount: proto.Uint32(left),
 		})
 	}
-	return client.Send(&protobuf.SC_22102{Street: street})
+	return &protobuf.SC_22102{Street: street}, nil // motor: shopStreet
 }
 
 // handleSkinPreviewUsage acknowledges the skin shop's live2d preview toggle

@@ -28,10 +28,17 @@ var extDefaults = map[string]func() func(){
 	"fleetTechReplyExt":           extDefault(&fleetTechReplyExt, fleetTechReplyExt),
 	"fleetTechRefusalExt":         extDefault(&fleetTechRefusalExt, fleetTechRefusalExt),
 	"loginTimersExt":              extDefault(&loginTimersExt, loginTimersExt),
+	"shoppingReplyExt":            extDefault(&shoppingReplyExt, shoppingReplyExt),
 	"metaSwitchesPerDayExt":       extDefault(&metaSwitchesPerDayExt, metaSwitchesPerDayExt),
 	"metaBookExpExt":              extDefault(&metaBookExpExt, metaBookExpExt),
 	"searchPlayerExt":             extDefault(&searchPlayerExt, searchPlayerExt),
+	"shopPeriodEndExt":            extDefault(&shopPeriodEndExt, shopPeriodEndExt),
+	"shopPeriodStartExt":          extDefault(&shopPeriodStartExt, shopPeriodStartExt),
 	"monthShopKeyExt":             extDefault(&monthShopKeyExt, monthShopKeyExt),
+	"groupResetAtExt":             extDefault(&groupResetAtExt, groupResetAtExt),
+	"shopPurchasesExt":            extDefault(&shopPurchasesExt, shopPurchasesExt),
+	"shopGroupPurchasesExt":       extDefault(&shopGroupPurchasesExt, shopGroupPurchasesExt),
+	"oilRowBuyableExt":            extDefault(&oilRowBuyableExt, oilRowBuyableExt),
 	"researchUnlimitedRefreshExt": extDefault(&researchUnlimitedRefreshExt, researchUnlimitedRefreshExt),
 	"researchConditionsDoneExt":   extDefault(&researchConditionsDoneExt, researchConditionsDoneExt),
 	"researchFocusOffersExt":      extDefault(&researchFocusOffersExt, researchFocusOffersExt),
@@ -57,6 +64,7 @@ var extDefaults = map[string]func() func(){
 	"dailyRaidReplyExt":           extDefault(&dailyRaidReplyExt, dailyRaidReplyExt),
 	"dailyQuickSystemExt":         extDefault(&dailyQuickSystemExt, dailyQuickSystemExt),
 	"dailyQuickRewardsExt":        extDefault(&dailyQuickRewardsExt, dailyQuickRewardsExt),
+	"streetStockExt":              extDefault(&streetStockExt, streetStockExt),
 	"streetPurchaseLimitExt":      extDefault(&streetPurchaseLimitExt, streetPurchaseLimitExt),
 	"rivalExtraExt":               extDefault(&rivalExtraExt, rivalExtraExt),
 	"standingNotCommanderExt":     extDefault(&standingNotCommanderExt, standingNotCommanderExt),
@@ -92,6 +100,7 @@ var extDefaults = map[string]func() func(){
 	"lessonBooksReadExt":          extDefault(&lessonBooksReadExt, lessonBooksReadExt),
 	"dailiesClaimedExt":           extDefault(&dailiesClaimedExt, dailiesClaimedExt),
 	"newShipLockExt":              extDefault(&newShipLockExt, newShipLockExt),
+	"chargeListExt":               extDefault(&chargeListExt, chargeListExt),
 }
 
 // oficial deja, mientras dura la prueba, todos los puntos de extensión en su
