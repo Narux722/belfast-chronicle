@@ -1,0 +1,4 @@
+{
+  "_comment": "Comando \"$ dia\" en el chat mundial (internal/game/local_gmday.go): empieza en el acto el dia siguiente del servidor (misiones diarias, intentos, dias de login, bono del dia...) corriendo el reloj dias enteros, asi el dia sigue empezando a la misma hora (las 22:00 de Uruguay con UTC-1); queda en server_clock.json (day_shift_seconds) y el juego se desconecta para entrar al dia nuevo. Nada se entrega ni se pierde solo: se usa a mano. enabled=false lo apaga.",
+  "enabled": true
+}

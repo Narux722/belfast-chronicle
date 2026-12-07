@@ -1,0 +1,8 @@
+{
+  "_comment": "Reloj del servidor (internal/entrypoint/clock.go). utc_offset_minutes es la zona horaria fija del servidor: el dia, la semana (lunes) y el mes empiezan a la medianoche de esa zona. -60 = UTC-1: el dia empieza a las 01:00 UTC, las 22:00 de Uruguay (UTC-3). El oficial EN es UTC-7 (-420, las 04:00 de Uruguay). El juego toma la zona del servidor al entrar. Se lee al arrancar: cambiarlo pide reiniciar. Adelantar la zona hace que el dia nuevo empiece en el acto. enabled=false vuelve al reloj oficial.",
+  "enabled": true,
+  "utc_offset_minutes": -60,
+  "day_shift_seconds": 345600,
+  "display_utc_offset_minutes": -180,
+  "_display_utc_offset_minutes": "Zona de la hora que muestra el juego (reloj de la pantalla principal, fecha y dia/noche; mod reloj-local por tablas-servidor: gameset.mod_display_utc_offset). -180 = Uruguay (UTC-3). No cambia el dia del juego (utc_offset_minutes). Cambiarlo pide reiniciar, generar_tablas.py y cliente.py aplicar (docs/VALORES-ENLAZADOS.md)."
+}
