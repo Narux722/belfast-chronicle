@@ -95,6 +95,12 @@ func generateWorldMap(randomID, templateID uint32, seed uint64) *worldMap {
 		placeFamilyEvents(m, template, family, rng)
 		return m
 	}
+	if placeEnforcerPractice(m, template, randomID, rng) { // motor: worldenforcer.go, the Enforcer practices' start
+		return m
+	}
+	if placeFileZone(m, template, randomID, rng) { // motor: worldfilezones.go, the File Zones' start
+		return m
+	}
 	if randomID == worldForwardBase || placeArbiterZone(m, template, rng) {
 		// the Forward Base's device is the month's (refreshForwardBase)
 		return m
@@ -114,6 +120,7 @@ func generateWorldMap(randomID, templateID uint32, seed uint64) *worldMap {
 	}
 	if id, ok := worldMapController(randomID, templateID); ok {
 		if len(spawnWorldEvent(m, template, id, nil, rng)) > 0 {
+			m.Unfolding = worldZones[randomID] == worldZoneExplorable || worldZones[randomID] == worldZoneSafe // motor: worldfootprint.go, checked once unfolded
 			return m
 		}
 	}
@@ -270,7 +277,7 @@ func spawnWorldEvent(m *worldMap, template *worldTemplate, id uint32, fleets []*
 		groups = [][][2]uint32{slices.Concat(groups...)}
 	}
 	for _, cells := range groups {
-		picks := [][2]uint32{spawnCell(m, template, cells, fleets, rng)}
+		picks := [][2]uint32{placeCell(m, template, id, cells, fleets, rng, nil)} // motor: worldfootprint.go, a structure by the cells it takes
 		if worldWall(id) {
 			picks = cells
 		}
@@ -279,6 +286,9 @@ func spawnWorldEvent(m *worldMap, template *worldTemplate, id uint32, fleets []*
 				added = append(added, attachment)
 			}
 		}
+	}
+	if len(added) > 0 {
+		dropCoveredSigns(m) // motor: worldsigns.go, an event of the family takes a sign's cell
 	}
 	return added
 }
@@ -308,7 +318,8 @@ func spawnCell(m *worldMap, template *worldTemplate, cells [][2]uint32, fleets [
 
 func placeFamilyEvents(m *worldMap, template *worldTemplate, family []uint32, rng *rand.Rand) {
 	for _, id := range family {
-		if !worldSpawnedEvents[id] {
+		// motor: worldstory.go — a later stage waits for its triggers
+		if !worldSpawnedEvents[id] && !holdStoryStage(m, id) {
 			spawnWorldEvent(m, template, id, nil, rng)
 		}
 	}
@@ -320,6 +331,9 @@ func freeWorldCells(m *worldMap, template *worldTemplate) [][2]uint32 {
 	var cells [][2]uint32
 	for _, cell := range template.Grids {
 		if !cell.Walkable || len(m.cellAttachments(cell.Row, cell.Column)) > 0 {
+			continue
+		}
+		if m.reservedFor([2]uint32{cell.Row, cell.Column}, nil) { // motor: worldfootprint.go, kept for a structure
 			continue
 		}
 		if template.port != 0 && chebyshev([2]uint32{cell.Row, cell.Column}, template.portCenter) <= 2 {
@@ -459,6 +473,11 @@ func worldStartCells(m *worldMap, n int) [][2]uint32 {
 	if len(cells) == 0 {
 		return nil
 	}
+	// motor: worldstory.go — a story map's fleets come in by its first entry
+	if anchor, ok := storyArrival(m); ok {
+		slices.SortStableFunc(cells, func(a, b [2]uint32) int { return chebyshev(a, anchor) - chebyshev(b, anchor) })
+		return cells[:min(n, len(cells))]
+	}
 	if worldZones[m.RandomID] == worldZoneAbyssal {
 		// the Siren on the top rows, the fleets come in at the bottom
 		// middle, its corners on either side of them
@@ -494,6 +513,10 @@ func discoverAround(m *worldMap, row, column uint32) {
 		return
 	}
 	radius := int(worldSettings.initialView)
+	// motor: in fog the sight is the fog's strength (WorldMap:GetFOVRange)
+	if land, ok := m.land([2]uint32{row, column}); ok && land.Type == worldTerrainFog {
+		radius = int(land.Distance)
+	}
 	var cells [][2]uint32
 	for dr := -radius; dr <= radius; dr++ {
 		for dc := -radius; dc <= radius; dc++ {
@@ -612,7 +635,7 @@ func spawnRelative(m *worldMap, template *worldTemplate, from *worldAttachment, 
 	if len(cells) == 0 {
 		return nil
 	}
-	cell := spawnCell(m, template, cells, fleets, rng)
+	cell := placeCell(m, template, id, cells, fleets, rng, &[2]uint32{from.Row, from.Column}) // motor: worldfootprint.go, off other structures' cells
 	attachment := newWorldEvent(id, cell[0], cell[1])
 	if !m.addAttachment(attachment) {
 		return nil
@@ -655,9 +678,8 @@ func obscuredExit(m *worldMap, rng *rand.Rand) *worldAttachment {
 // Abyssal Siren of the map's difficulty (one of five, 4100052... for C4),
 // whose death spawns the way out (4100002, then 4100001); 4100010 and
 // 4100011 a fleet each in the fog of the bottom corners, the fleets the
-// wiki says clear the Low Resolve the Siren can't be fought with. The
-// zone's walls and blockade devices (4100101-4100106, 4100200...) need the
-// server's triggers to be lifted: they are left out, the corners open.
+// wiki says clear the Low Resolve the Siren can't be fought with.
+// motor: the zone's walls and devices, worldabyssal.go
 var abyssalRootEvents = []uint32{4100000, 4100010, 4100011}
 
 func placeAbyssalZone(m *worldMap, template *worldTemplate, rng *rand.Rand) bool {
@@ -675,5 +697,6 @@ func placeAbyssalZone(m *worldMap, template *worldTemplate, rng *rand.Rand) bool
 			m.addAttachment(newWorldEvent(id, cell[0], cell[1]))
 		}
 	}
+	placeAbyssalStructures(m, template, rng) // motor: worldabyssal.go, the zone's walls and devices
 	return true
 }

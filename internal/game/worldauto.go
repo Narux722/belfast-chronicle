@@ -199,7 +199,7 @@ func (tx *Tx) startWorldChapterAuto(ids []uint32, now time.Time) ([]*protobuf.CH
 	finish := now.Unix()
 	for i, id := range ids {
 		seconds := worldAutoConfigs[id].TimeCorrection
-		finish += int64(seconds)
+		finish += waitTime64(timerWorldHandover, int64(seconds)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 		row := db.ChapterAutoBattle{
 			CommanderID: tx.commanderID,
 			Seq:         uint32(i),
@@ -231,11 +231,11 @@ func worldAutoLoot(tx *Tx, state *worldState, randomID uint32, finish int64) []*
 	h := worldHazard(worldRandomMaps[randomID].HazardLevel)
 	lo, hi := spread(worldAutoCoins[h])
 	rng := worldRand(worldSeed(tx.commanderID, state.Count.Activations, randomID) ^ uint64(finish))
-	return rollWorldLoot(rng, []worldLoot{
+	return worldSectorDropsExt(rng, rollWorldLoot(rng, []worldLoot{ // motor: an extension point (motor_ext.go)
 		{dropTypeWorldItem, worldItemCoins, lo, hi, 0},
 		{dropTypeItem, worldContainer(h), 1, 2, 0},
 		{dropTypeWorldItem, worldItemRepair, 1, 1, 30},
-	})
+	}), h) // motor: an extension point (motor_ext.go)
 }
 
 // endWorldChapterAuto is the claim of an Operation Siren handover

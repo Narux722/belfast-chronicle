@@ -2,17 +2,15 @@ package game
 
 import (
 	"context"
-	"maps"
 	"math/rand/v2"
 	"slices"
 	"time"
-
-	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's tasks (world_task_data, WorldTaskProxy / WorldTask):
@@ -81,6 +79,7 @@ type worldTaskConfig struct {
 // worldTaskServerCollection the collection file missions.
 const (
 	worldTaskServerPort       = 2
+	worldTaskServerDaily      = 3 // motor: the dailies (world_daily_task_pool), the META mission 308
 	worldTaskServerCollection = 4
 )
 
@@ -444,25 +443,18 @@ func (state *worldState) taskUpdates(ids []uint32) *protobuf.SC_33203 {
 // base map) the progress opens, never one the world has had
 // (WorldTask.canTrigger refuses those: "world_sametask_tip").
 func (state *worldState) portTasks(portID uint32) []uint32 {
-	if worldPorts[portID].PortCamp == 0 {
-		return nil
-	}
-	var ids []uint32
-	for _, id := range slices.Sorted(maps.Keys(worldTasks)) {
-		config := worldTasks[id]
-		if config.ServerType != worldTaskServerPort || state.task(id) != nil || len(config.FollowingMap) == 0 {
-			continue
-		}
-		mask, ok := worldColormasks[config.FollowingMap[0]]
-		if !ok {
-			continue
-		}
-		if random := worldRandomMaps[mask.Chapter]; len(random.OpenStage) > 0 && random.OpenStage[0] > state.Count.Progress {
-			continue
-		}
-		ids = append(ids, id)
-	}
-	return ids
+	// motor: a port offers no task (the data's history:
+	// until 2022-01 world_port_data's task_pool
+	// listed ports 1-4's tasks: the 37 dailies of today's
+	// world_daily_task_pool, all server_type 3, never an investigation
+	// (AzurLaneData EN d70c29ba, CN 55842ca6, JP cfeec900); the 2022-01-13
+	// update emptied them, the dailies are taken "without entering the Port"
+	// (wiki EN and CN of that update; Lua EN 9191f6a drops taskPortDic and
+	// adds CS_33415). The investigations come from the chapters' end events
+	// only (20900, 21900, 22900, 23600: effect type 5, worldstory.go), whose
+	// story W209001 says "Let's check the Missions panel". The client shows
+	// task_list as it comes, empty included.
+	return nil
 }
 
 // handleWorldTriggerTask answers WorldTriggerTaskCommand (CS_33205): a task
@@ -555,6 +547,8 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 				ids = append(ids, id)
 			}
 		}
+		// motor: worldstory.go — the story roots the story waits on now
+		tx.placeStoryRoots(state, now, true)
 		// a next task may be done already (an item task)
 		ids = append(ids, state.recountWorldTasks(&worldHappenings{})...)
 		if len(ids) > 0 {

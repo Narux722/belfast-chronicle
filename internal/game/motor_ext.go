@@ -113,6 +113,102 @@ var metaBookExpExt = func(base uint32) uint32 {
 	return base
 }
 
+// bossInfoExt is a META boss's info as the client gets it (default: as is).
+var bossInfoExt = func(info *protobuf.WORLDBOSS_INFO_P34) *protobuf.WORLDBOSS_INFO_P34 {
+	return info
+}
+
+// bossInfiniteSummonsExt tells whether summoning a META boss spends nothing
+// (default: no).
+var bossInfiniteSummonsExt = func() bool {
+	return false
+}
+
+// fillSummonsExt may fill a commander's summon points before the boss is shown
+// (default: nothing).
+var fillSummonsExt = func(ctx context.Context, queries *db.Queries, boss *worldBoss) error {
+	return nil
+}
+
+// selfBossInfoExt is the commander's own boss in the boss screen (default: its
+// info).
+var selfBossInfoExt = func(ctx context.Context, queries *db.Queries, boss *worldBoss) (*protobuf.WORLDBOSS_INFO_P34, error) {
+	return boss.info(), nil
+}
+
+// summonsToSpendExt are the summon points a summon finds (default: the
+// commander's).
+var summonsToSpendExt = func(pt uint32, ticket worldBossTicket) uint32 {
+	return pt
+}
+
+// clearBossRanksExt runs when a boss is summoned or ends (default: nothing).
+var clearBossRanksExt = func(ctx context.Context, queries *db.Queries, commanderID uint32) error {
+	return nil
+}
+
+// bossRankListExt is a boss's damage ranking (default: as the server keeps it).
+var bossRankListExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, list []*protobuf.WORLDBOSS_RANK_P34) ([]*protobuf.WORLDBOSS_RANK_P34, error) {
+	return list, nil
+}
+
+// supportCooldownExt is how long a support request lasts, in seconds
+// (default: joint_boss_world_time).
+var supportCooldownExt = func() uint32 {
+	return worldBossSupportTime
+}
+
+// bossSupportExt is what a support request brings: the boss as it is after it
+// and an attack to tell (default: the boss, no attack).
+var bossSupportExt = func(ctx context.Context, queries *db.Queries, boss *worldBoss) (*protobuf.WORLDBOSS_INFO_P34, *protobuf.SC_34508, error) {
+	return boss.info(), nil, nil
+}
+
+// pushBossAttackExt tells the client an attack on its boss, after the reply
+// (default: none to tell).
+var pushBossAttackExt = func(client *connection.Client, attacked *protobuf.SC_34508, err error) error {
+	return err
+}
+
+// bossSyncPtExt are the Sync Points a boss kill gives (default: the table's).
+var bossSyncPtExt = func(level uint32) uint32 {
+	return worldBossKillPt(level)
+}
+
+// rankCountsExt runs on the boss list before it is sent (default: nothing).
+var rankCountsExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, list []*protobuf.WORLDBOSS_SIMPLE) error {
+	return nil
+}
+
+// bossFormationExt may answer a boss formation request itself, telling
+// whether it did (default: no).
+var bossFormationExt = func(game *Game, ctx context.Context, client *connection.Client, req *protobuf.CS_34519) (bool, error) {
+	return false, nil
+}
+
+// bossFreeOilExt tells whether META boss battles spend no oil (default: no).
+var bossFreeOilExt = func() bool {
+	return false
+}
+
+// afterMetaBattleExt runs after a META boss battle's transaction work, with its
+// error (default: the error as it is).
+var afterMetaBattleExt = func(tx *Tx, updates *[]*protobuf.SKILL_INFO, ships []uint32, now time.Time, err error) error {
+	return err
+}
+
+// autoBattleOilExt are a boss auto-battle's battles and oil (default: as the
+// tables give them).
+var autoBattleOilExt = func(battles, oil uint32) (uint32, uint32) {
+	return battles, oil
+}
+
+// bossSeasonExt is the season's boss, given the open one (default: the open
+// one).
+var bossSeasonExt = func(now time.Time, open uint32) uint32 {
+	return open
+}
+
 // guildExtraMembersExt is how many members a guild has besides its commanders
 // (default: none).
 var guildExtraMembersExt = func(guildID uint32) uint32 {
@@ -205,6 +301,18 @@ var shopGroupPurchasesExt = func(ctx context.Context, queries *db.Queries, comma
 // still be bought (default: no).
 var oilRowBuyableExt = func(goods shopGoods, bought uint32) bool {
 	return false
+}
+
+// portRotationExt is the Operation Siren port shops' stock period (default:
+// the official one).
+var portRotationExt = func(now, start, end time.Time) (time.Time, time.Time) {
+	return start, end
+}
+
+// portBoughtExt are the port shop rows bought in the current stock (default:
+// as stored).
+var portBoughtExt = func(bought []uint32) []uint32 {
+	return bought
 }
 
 // researchUnlimitedRefreshExt tells whether the Research Academy's projects
@@ -403,6 +511,82 @@ var exerciseArenaRankExt = func(row db.ListExerciseStandingsRow) (*protobuf.AREN
 	return nil, false
 }
 
+// worldLootExt is an Operation Siren loot table as it is rolled (default: as
+// the tables give it).
+var worldLootExt = func(loot []worldLoot) []worldLoot {
+	return loot
+}
+
+// worldBattleDropsExt is what an Operation Siren battle gives (default: its
+// drops).
+var worldBattleDropsExt = func(rng *rand.Rand, drops []*protobuf.DROPINFO, m *worldMap, enemy, difficulty uint32) []*protobuf.DROPINFO {
+	return drops
+}
+
+// worldBossDropsExt is what an Operation Siren boss's phases give (default:
+// their drops).
+var worldBossDropsExt = func(rng *rand.Rand, phases []*protobuf.HPDROPINFO, difficulty uint32) []*protobuf.HPDROPINFO {
+	return phases
+}
+
+// worldEventDropsExt is what an Operation Siren event gives (default: its
+// drops).
+var worldEventDropsExt = func(rng *rand.Rand, drops []*protobuf.DROPINFO, drop, difficulty uint32) []*protobuf.DROPINFO {
+	return drops
+}
+
+// worldSearchDropsExt is what a salvage search gives (default: its drops).
+var worldSearchDropsExt = func(rng *rand.Rand, drops []*protobuf.DROPINFO, nodes []uint32, difficulty uint32) []*protobuf.DROPINFO {
+	return drops
+}
+
+// worldSectorDropsExt is what a delegated sector gives (default: its drops).
+var worldSectorDropsExt = func(rng *rand.Rand, drops []*protobuf.DROPINFO, hazard uint32) []*protobuf.DROPINFO {
+	return drops
+}
+
+// otherBossAssistsExt are the day's assists on other commanders' META bosses
+// the boss screen shows (default: none: there are no other players here).
+var otherBossAssistsExt = func(ctx context.Context, queries *db.Queries, commanderID uint32) uint32 {
+	return 0
+}
+
+// otherBossesPushExt tells the client other commanders' bosses after the
+// boss screen's reply (default: none to tell).
+var otherBossesPushExt = func(ctx context.Context, queries *db.Queries, client *connection.Client, err error) error {
+	return err
+}
+
+// otherBossRankExt may answer the ranking of another commander's boss,
+// telling whether it did (default: no).
+var otherBossRankExt = func(game *Game, ctx context.Context, client *connection.Client, id uint32) (bool, error) {
+	return false, nil
+}
+
+// otherBossCheckExt may answer the check of another commander's boss,
+// telling whether it did (default: no).
+var otherBossCheckExt = func(ctx context.Context, queries *db.Queries, client *connection.Client, id uint32) (bool, error) {
+	return false, nil
+}
+
+// otherBossListExt may add other commanders' bosses to the boss list
+// (default: nothing).
+var otherBossListExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, ids []uint32, list *[]*protobuf.WORLDBOSS_SIMPLE) error {
+	return nil
+}
+
+// otherBossBeginExt may begin a battle on another commander's boss, telling
+// whether it did (default: no).
+var otherBossBeginExt = func(game *Game, client *connection.Client, req *protobuf.CS_40001) (bool, error) {
+	return false, nil
+}
+
+// otherBossFinishExt may finish a battle on another commander's boss,
+// telling whether it did (default: no).
+var otherBossFinishExt = func(game *Game, client *connection.Client, req *protobuf.CS_40003) (bool, error) {
+	return false, nil
+}
+
 // dormLevelExt is a dorm level's row (default: the client's table).
 var dormLevelExt = func(level uint32, row dormConfig) dormConfig {
 	return row
@@ -465,6 +649,12 @@ var guildShownJoinsExt = func(joins uint32) uint32 {
 // (default: the official cap).
 var guildJoinsCapExt = func() uint32 {
 	return guildJoinsPerMonth
+}
+
+// playerBattleExpExt is the commander EXP of a won battle (default: the
+// official one, playerBattleExpBase).
+var playerBattleExpExt = func(expedition expeditionTemplate, score, ships, commanderLevel uint32) uint32 {
+	return playerBattleExpBase(expedition, score, ships, commanderLevel)
 }
 
 // skillBookExpExt is the EXP a skill book gives a lesson (default: its own).

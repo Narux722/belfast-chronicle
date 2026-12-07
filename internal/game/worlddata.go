@@ -321,7 +321,8 @@ func loadWorldData() error {
 	}
 	worldSpawnedEvents = map[uint32]bool{}
 	for _, effect := range worldEffects {
-		if effect.EffectType != worldEffectSpawnEvents {
+		// motor: worldspawnfix.go — the relative spawns (type 10) too
+		if effect.EffectType != worldEffectSpawnEvents && !relativeSpawnCounts(effect.EffectType) {
 			continue
 		}
 		var ids []uint32
@@ -331,6 +332,8 @@ func loadWorldData() error {
 			}
 		}
 	}
+	// motor: worldspawnfix.go — the events replacements and choices bring
+	addReplacedEvents(worldSpawnedEvents)
 	worldTemplates = make(map[uint32]*worldTemplate, len(templates))
 	for id, template := range templates {
 		template.walkable = make(map[[2]uint32]bool, len(template.Grids))

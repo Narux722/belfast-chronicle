@@ -14,6 +14,10 @@ import (
 type worldTemplateReset struct {
 	ResetItem          []uint32 `json:"reset_item"`          // world items lost on the way out
 	TransportColormask uint32   `json:"transport_colormask"` // the entrance jumped out to
+
+	// motor: the maps the way out starts over (the tip: "The position of the
+	// Sirens will be reset"; a research facility's two maps together)
+	ResetMap []uint32 `json:"reset_map"`
 }
 
 // worldEventCompleteCount is world_event_complete's chapter_num: how many

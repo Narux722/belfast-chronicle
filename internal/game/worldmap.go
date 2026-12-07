@@ -7,10 +7,9 @@ import (
 	"errors"
 	"slices"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // WorldMapAttachment types (WORLDITEMINFO.item_type).
@@ -44,6 +43,11 @@ type worldMap struct {
 	Generation uint32 `json:"generation,omitempty"`
 	Clear      bool   `json:"clear,omitempty"`
 	Vision     bool   `json:"vision,omitempty"`
+
+	// motor: Reset, made again by a newer generator over a stored one; the
+	// next SC_33107 of the map says so (is_reset 1, gametip world_map_version)
+	Reset bool `json:"reset,omitempty"`
+
 	// AllDiscovered stands for every cell in Discovered (state flag 3).
 	AllDiscovered bool        `json:"all_discovered,omitempty"`
 	Discovered    [][2]uint32 `json:"discovered,omitempty"`
@@ -54,6 +58,24 @@ type worldMap struct {
 	Lands []worldLand `json:"lands,omitempty"`
 	// Stronghold is a Siren Stronghold's structures (worldstronghold.go).
 	Stronghold *worldStrongholdMap `json:"stronghold,omitempty"`
+
+	// motor: an Obscured Zone's reinforcements (worldreinforce.go): turns
+	// since the last wave, Siren Rally Points standing at the last count
+	ReinforceRounds uint32 `json:"reinforce_rounds,omitempty"`
+	Rallies         uint32 `json:"rallies,omitempty"`
+	ReinforceWaves  uint32 `json:"reinforce_waves,omitempty"`
+
+	// motor: the server-side triggers armed (worldtriggers.go) and the moves
+	// made while the Communication Device's are
+	Armed     []uint32 `json:"armed_triggers,omitempty"`
+	CommMoves uint32   `json:"comm_moves,omitempty"`
+	// motor: the times an armed trigger with a goal was fired (worldtriggers.go)
+	TriggerHits map[uint32]uint32 `json:"trigger_hits,omitempty"`
+
+	// motor: the cells kept for the structures still unfolding or done, and
+	// whether the content of a new zone is still unfolding (worldfootprint.go)
+	Reserved  []worldReserve `json:"reserved,omitempty"`
+	Unfolding bool           `json:"unfolding,omitempty"`
 }
 
 // worldAttachment is what stands on a cell (WORLDITEMINFO).
@@ -273,7 +295,9 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 		return nil, err
 	}
 	if m != nil && !m.outdated(state) {
-		if repairArrivalEvents(m, state.Count.Progress, state.Fleets, worldRand(worldSeed(tx.commanderID, state.Count.Activations, m.RandomID))) {
+		covered := dropCoveredSigns(m)               // motor: worldsigns.go, a stored map's signs under their supplies
+		covered = repairWeatherSources(m) || covered // motor: worldweather.go, a used device's weather source
+		if repairArrivalEvents(m, state.Count.Progress, state.Fleets, worldRand(worldSeed(tx.commanderID, state.Count.Activations, m.RandomID))) || covered {
 			return m, tx.saveWorldMap(m)
 		}
 		if m.RandomID == worldForwardBase && refreshForwardBase(m, state, worldRand(worldSeed(tx.commanderID, state.Count.Activations, m.RandomID))) {
@@ -310,7 +334,7 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 
 // outdated tells whether a stored map is to be made again (worldMap).
 func (m *worldMap) outdated(state *worldState) bool {
-	return m.Generation < worldMapGeneration && worldEventFamily(m.RandomID) == nil && m.RandomID != state.MapID &&
+	return (m.Generation < worldMapGeneration || enforcerOutdated(m)) && worldEventFamily(m.RandomID) == nil && m.RandomID != state.MapID && // motor: worldenforcer.go, a practice made before its start
 		!slices.Contains(state.CleanChapters, m.RandomID) && worldTemplates[m.TemplateID] != nil
 }
 

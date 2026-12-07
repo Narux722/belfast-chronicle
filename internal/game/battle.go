@@ -222,6 +222,12 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	// motor: the end oil of a won battle, from the ships' levels before its
+	// exp (BattleGateScenario.Exit reads getFleetCost first; scenariooil.go):
+	// the fleet's ships afloat and the aiding submarines'
+	aiding := session.aidingSubmarines(byID)
+	_, endOil := scenarioBattleOil(session, expedition, groupShipsAfloat(group, byID))
+	endOil += scenarioSubmarineAidOil(session, aiding)
 
 	reply := &protobuf.SC_40004{Result: result(nil)}
 	var events []TaskEvent
@@ -267,7 +273,12 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	reply.ShipExpList = ships.exps
 	updated, proficiency, techLevel := ships.updated, ships.proficiency, ships.techLevel
 	group.Bullet = proto.Uint32(group.GetBullet() - min(group.GetBullet(), 1))
-	reply.PlayerExp = proto.Uint32(playerBattleExp(expedition, score, uint32(len(updated)), commander.Level))
+	// motor: Unrestricted Support used out of the submarine's range (chapterhunting.go)
+	if err := game.useUnrestrictedSupport(ctx, client.CommanderID, session, group.GetPos(), aiding); err != nil {
+		return err
+	}
+	session.settleSubmarineAid(req.GetStatistics(), aiding) // motor: the aiding submarines' hp and ammo (chapterfleets.go)
+	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session))) // motor: chapter_up (chapteroperation.go)
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {
@@ -299,6 +310,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			if err := saveShipBattleState(ctx, queries, ship); err != nil {
 				return err
 			}
+		}
+		// motor: the end oil of a won battle (scenariooil.go); the client
+		// checked the start and end oil before the battle
+		if err := tx.spendBattleEndOil(win, endOil); err != nil {
+			return err
 		}
 		if win {
 			progress, err := chapterProgress(ctx, queries, client.CommanderID, session.template.id)

@@ -135,10 +135,10 @@ func currentWorldBoss(now time.Time) uint32 {
 	for _, id := range slices.Backward(ids) {
 		state := worldBossTemplates[id].State
 		if !state.Always && state.Open(now) {
-			return id
+			return bossSeasonExt(now, id) // motor: an extension point (motor_ext.go)
 		}
 	}
-	return 0
+	return bossSeasonExt(now, 0) // motor: an extension point (motor_ext.go)
 }
 
 // archivedWorldBoss is whether template is a Dossier Analysis boss

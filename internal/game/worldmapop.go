@@ -9,11 +9,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's map operations: CS_33103 (WorldMapOpCommand) and its
@@ -134,6 +133,10 @@ func (game *Game) handleWorldMapOp(client *connection.Client, req *protobuf.CS_3
 		if err := op.run(req); err != nil {
 			return err
 		}
+		// motor: worldstory.go — the story map's next stage
+		op.releaseStoryStages()
+		op.reclearSafeZone() // motor: worldsafezone.go, a Safe Zone cleared again flags clear again
+		op.unfoldRepair()    // motor: worldfootprint.go, a new zone's content reachable once unfolded
 		if err := op.finish(); err != nil {
 			return err
 		}
@@ -201,6 +204,7 @@ func (op *worldOp) run(req *protobuf.CS_33103) error {
 		if op.fleet == nil || op.fleet.Submarine {
 			return errRefused
 		}
+		op.state.ActiveFleet = op.fleet.ID // motor: worldactivefleet.go, kept for the next load
 		return nil
 	case worldReqSkipBattle:
 		// World:CheckSkipBattle: an identity-flagged (GM) player with
@@ -267,6 +271,7 @@ func (op *worldOp) finish() error {
 			if err := tx.DeleteWorldMap(tx.ctx, db.DeleteWorldMapParams{CommanderID: tx.commanderID, RandomID: m.RandomID}); err != nil {
 				return err
 			}
+			state.countRemake(m.RandomID) // motor: the zone starts over with another layout
 			continue
 		}
 		if err := tx.saveWorldMap(m); err != nil {
@@ -563,7 +568,7 @@ func (op *worldOp) maintenance() error {
 // vision is OpReqVision, the detection order: the map's attachments are
 // shown (MAPINFO state flag 2) for its action points.
 func (op *worldOp) vision() error {
-	if !op.orderAvailable(worldOrderVision) {
+	if !op.orderAvailable(worldOrderVision) || op.m.Vision { // motor: worldorderchecks.go, not twice
 		return errRefused
 	}
 	if err := op.order(worldReqVision, worldCDCost(worldOpSettings.visionCost, op.state.lastCD(worldReqVision), op.now.Unix())); err != nil {
@@ -666,10 +671,14 @@ func (op *worldOp) catSalvage() error {
 		return errRefused
 	}
 	salvage := op.fleet.Salvage
-	op.drops = append(op.drops, salvageLoot(op.rng, salvage.List[:min(salvage.Progress, uint32(len(salvage.List)))])...)
+	reached := salvage.List[:min(salvage.Progress, uint32(len(salvage.List)))]
+	op.drops = append(op.drops, worldSearchDropsExt(op.rng, salvageLoot(op.rng, reached), reached, worldTemplates[op.m.TemplateID].Difficulty)...) // motor: an extension point (motor_ext.go)
 	op.fleet.Salvage = worldSalvage{}
 	op.salvages = append(op.salvages, op.fleet.ID)
 	op.happened.Salvaged = append(op.happened.Salvaged, op.fleet.ID)
+	if op.tx != nil { // motor: manualsteps.go, the Manual's Meowfficer salvage
+		op.tx.event(manualEvent(taskSubManualCatSalvage, 0, 1))
+	}
 	return nil
 }
 
@@ -772,7 +781,11 @@ func (op *worldOp) jumpOut() error {
 	if _, ok := worldColormasks[entrance]; !ok {
 		entrance = op.state.EnterMapID
 	}
-	return op.switchMap(worldColormasks[entrance].Chapter, entrance, nil, false)
+	left := op.m.RandomID
+	if err := op.switchMap(worldColormasks[entrance].Chapter, entrance, nil, false); err != nil {
+		return err
+	}
+	return op.resetJumpedMaps(left, reset.ResetMap) // motor: worldjumpout.go, reset_map
 }
 
 // switchMap makes randomID the active map through entrance (the
@@ -802,6 +815,12 @@ func (op *worldOp) switchMap(randomID, entrance uint32, cell *[2]uint32, pay boo
 		}
 		old := op.m
 		op.left = append(op.left, old)
+		// motor: the fleets drop their carries on leaving a map, as the
+		// client does (WorldProxy:NetUpdateActiveMap RemoveFleetsCarries);
+		// one kept blocked the redeployment for good
+		for _, fleet := range state.Fleets {
+			fleet.Carries = nil
+		}
 		if old.needClear() {
 			op.cleared = append(op.cleared, old.RandomID)
 			state.Maps = slices.DeleteFunc(state.Maps, func(m worldMapID) bool { return m.RandomID == old.RandomID })
@@ -848,8 +867,10 @@ func (m *worldMap) infection() uint32 {
 // flags it, but only on the visit it is secured on).
 func (m *worldMap) needClear() bool {
 	template := worldTemplates[m.TemplateID]
-	return template != nil && template.IsSairen > 0 && m.infection() == 0 || m.Clear || template != nil && template.IsClear > 0 ||
-		worldZones[m.RandomID] == worldZoneSafe && m.infection() == 0
+	// motor: as the client's NeedClear (is_sairen with no infection, the
+	// clear flag, is_clear); a Safe Zone cleared again gets its clear flag
+	// from its closing event (worldsafezone.go), not from an extra rule
+	return template != nil && template.IsSairen > 0 && m.infection() == 0 || m.Clear || template != nil && template.IsClear > 0
 }
 
 // placeFleets puts the normal fleets on the active map: the acting fleet

@@ -11,12 +11,11 @@ import (
 	"strconv"
 	"strings"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's inventory: using world items (CS_33301). Built from the
@@ -397,15 +396,12 @@ func (game *Game) handleWorldItemUse(client *connection.Client, req *protobuf.CS
 					continue
 				}
 				state.ChapterAwards[i].Flag = 0
-				// WorldScene:GetAllPessingAward also opens the
-				// entrance's transfers (MarkMapTransport), which after a
-				// reload only a secured base map gives
-				// (WorldAtlas:BuildTransportDic): the base map goes in
-				// clean_chapter ("all normal zones will remain scouted
-				// until the next reset", story GWORLDS06)
-				if base := worldColormasks[award.ID].Chapter; base != 0 && !slices.Contains(state.CleanChapters, base) {
-					state.CleanChapters = append(state.CleanChapters, base)
-				}
+				// motor: WorldScene:GetAllPessingAward opens the entrance's
+				// transfers (MarkMapTransport) and after a reload
+				// NetUpdateWorldPressingAward opens them again for every
+				// award taken (flag 0): the zone isn't secured by it (no
+				// AddPressingMap), so it stays out of clean_chapter (it used
+				// to go in: the zones showed as Secured)
 				reward := worldEventCompletes[award.Award]
 				for _, entry := range reward.RewardItems {
 					if len(entry) >= 3 {

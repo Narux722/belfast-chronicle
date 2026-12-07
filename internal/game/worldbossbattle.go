@@ -30,6 +30,9 @@ const worldBossClockSlack = 5
 // damage ranking's formation view. Result 1 is the client's "Coordinates
 // have expired". Built from the Lua alone (never captured).
 func (game *Game) beginWorldBoss(client *connection.Client, req *protobuf.CS_40001) error {
+	if handled, err := otherBossBeginExt(game, client, req); handled { // motor: an extension point (motor_ext.go), another commander's boss (a bot's)
+		return err
+	}
 	ctx := context.Background()
 	now := serverNow()
 	err := game.tx(ctx, client, func(tx *Tx) error {
@@ -47,7 +50,7 @@ func (game *Game) beginWorldBoss(client *connection.Client, req *protobuf.CS_400
 			if boss.AutoFightFinishTime != 0 {
 				return errRefused
 			}
-			if boss.BossFightCount > 0 {
+			if boss.BossFightCount > 0 && !bossFreeOilExt() { // motor: an extension point (motor_ext.go)
 				if err := tx.SpendResource(ResourceOil, worldBossOilCost(boss.BossFightCount+1)); err != nil {
 					return err
 				}
@@ -84,6 +87,9 @@ func (game *Game) beginWorldBoss(client *connection.Client, req *protobuf.CS_400
 // CS_34511. SC_34508 then tells the client the boss's hp (WorldProxy asks
 // for the ranking again and updates the boss). Built from the Lua alone.
 func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40003) error {
+	if handled, err := otherBossFinishExt(game, client, req); handled { // motor: an extension point (motor_ext.go), another commander's boss (a bot's)
+		return err
+	}
 	ctx := context.Background()
 	now := serverNow()
 	statShips := make([]uint32, len(req.GetStatistics()))
@@ -95,12 +101,14 @@ func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40
 		return err
 	}
 	var hp uint32
+	var metaSkillUpdates []*protobuf.SKILL_INFO // motor: an extension point (motor_ext.go), Tactical Research EXP
 	err = game.tx(ctx, client, func(tx *Tx) error {
-		return tx.updateWorldBoss(now, func(boss *worldBoss) error {
+		return afterMetaBattleExt(tx, &metaSkillUpdates, statShips, now, tx.updateWorldBoss(now, func(boss *worldBoss) error { // motor: an extension point (motor_ext.go)
 			// a battle begun before the boss expired still counts
 			if req.GetData() != client.CommanderID || !boss.summoned() || boss.BossHp == 0 {
 				return errRefused
 			}
+			tx.event(TaskEvent{SubType: metaSubShowdown, Count: 1}) // motor: a META Showdown battle, for the META missions (metatasks.go)
 			enemy := worldBossLevel(boss.BossTemplateID, boss.BossLv).EnemyID
 			var damage, highest uint32
 			found := false
@@ -117,7 +125,7 @@ func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40
 			boss.damage(damage)
 			hp = boss.BossHp
 			return nil
-		})
+		}))
 	})
 	if refused(err) {
 		return client.Send(&protobuf.SC_40004{Result: result(err)})
@@ -126,6 +134,9 @@ func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40
 		return err
 	}
 	if err := client.Send(&protobuf.SC_40004{Result: result(nil), Mvp: proto.Uint32(battleMVP(req.GetStatistics(), byID))}); err != nil {
+		return err
+	}
+	if err := pushMetaSkillsExt(client, metaSkillUpdates); err != nil { // motor: an extension point (motor_ext.go)
 		return err
 	}
 	return client.PushAfterReply(&protobuf.SC_34508{BossId: proto.Uint32(client.CommanderID), Hp: proto.Uint32(hp)})
@@ -159,11 +170,11 @@ func (game *Game) handleWorldBossAutoBattle(client *connection.Client, req *prot
 				boss.AutoFightFinishTime != 0 || boss.BossFightCount == 0 || boss.AutoFightMaxDamage == 0 {
 				return errRefused
 			}
-			_, oil := boss.autoBattles()
+			_, oil := autoBattleOilExt(boss.autoBattles()) // motor: an extension point (motor_ext.go), free battle oil
 			if err := tx.SpendResource(ResourceOil, oil); err != nil {
 				return err
 			}
-			boss.AutoFightFinishTime = now.Unix() + int64(worldBossAutoTime)
+			boss.AutoFightFinishTime = now.Unix() + waitTime64(timerWorldBossAuto, int64(worldBossAutoTime)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 			finish = boss.AutoFightFinishTime
 			return nil
 		})
@@ -196,6 +207,9 @@ func (game *Game) handleWorldBossStopAutoBattle(client *connection.Client, req *
 			}
 			if now.Unix()+worldBossClockSlack >= boss.AutoFightFinishTime && boss.BossHp > 0 {
 				count, oil := boss.autoBattles()
+				if bossFreeOilExt() { // motor: an extension point (motor_ext.go)
+					oil = 0
+				}
 				reply.Count, reply.Damage, reply.Oil = proto.Uint32(count), proto.Uint32(boss.BossHp), proto.Uint32(oil)
 				boss.BossFightCount += count
 				boss.damage(boss.BossHp)

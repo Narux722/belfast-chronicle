@@ -1,6 +1,8 @@
 package game
 
-import "slices"
+import (
+	"slices"
+)
 
 // The rules of a world map's cells the map operations follow
 // (mod/experiment/world/model/worldmapcell.lua, worldmap.lua,

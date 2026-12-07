@@ -195,6 +195,10 @@ type worldStrongholdMap struct {
 	Retakes uint32       `json:"retakes,omitempty"`
 	Retake  *worldRetake `json:"retake,omitempty"`
 	Done    bool         `json:"done,omitempty"`
+	// motor: the allied nodes from the start and the capture that brings the
+	// retake (worldstrongholdallied.go)
+	Allied   []worldStrongholdNode `json:"allied,omitempty"`
+	RetakeAt uint32                `json:"retake_at,omitempty"`
 }
 
 // worldStrongholdNode is a Siren node: its root cell and structure (the
@@ -209,6 +213,9 @@ type worldStrongholdNode struct {
 type worldRetake struct {
 	Node  int    `json:"node"`
 	Moves uint32 `json:"moves"`
+	// motor: an allied node's retake (Node in Allied) and its turns left (worldstrongholdallied.go)
+	Allied bool   `json:"allied,omitempty"`
+	Turns  uint32 `json:"turns,omitempty"`
 }
 
 // structureBox is the cells a structure takes around its root: its walls'
@@ -483,7 +490,7 @@ func (op *worldOp) strongholdStep() {
 			captured++
 		}
 	}
-	if sh.Retake != nil {
+	if sh.Retake != nil && !sh.Retake.Allied { // motor: an allied node's retake ends at the round (worldstrongholdallied.go)
 		root := sh.Nodes[sh.Retake.Node].Structure
 		if !m.eventOn(root + structureFlagship) {
 			sh.Retake = nil
@@ -564,7 +571,7 @@ func (op *worldOp) beginRetake() {
 // counter up).
 func (op *worldOp) retakeMove() {
 	sh, template := op.m.Stronghold, worldTemplates[op.m.TemplateID]
-	if sh == nil || sh.Retake == nil || template == nil {
+	if sh == nil || sh.Retake == nil || template == nil || sh.Retake.Allied { // motor: counted in turns (worldstrongholdallied.go)
 		return
 	}
 	if sh.Retake.Moves > 1 {

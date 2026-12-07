@@ -7,11 +7,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren (protocol module p33): the world's state, its activation,
@@ -55,6 +54,9 @@ func (game *Game) handleWorldState(client *connection.Client, req *protobuf.CS_3
 		if err != nil {
 			return err
 		}
+		// motor: worldstory.go — a world whose story stopped before (its
+		// maps are asked for afterwards: nothing to push)
+		tx.placeStoryRoots(state, now, false)
 		if changed {
 			if err := tx.saveWorldState(state); err != nil {
 				return err
@@ -135,6 +137,8 @@ func (tx *Tx) activateWorld(req *protobuf.CS_33101, now time.Time) (*worldState,
 	tx.placeWorldFleets(state, m)
 	assignPressingAwards(state, tx.commanderID)
 	tx.respawnTaskEvents(state, now)
+	// motor: worldstory.go — the story roots the story waits on
+	tx.placeStoryRoots(state, now, false)
 	if _, err := tx.updateWorldPeriods(state, now); err != nil {
 		return nil, err
 	}
@@ -272,6 +276,7 @@ func (game *Game) handleWorldMapReq(client *connection.Client, req *protobuf.CS_
 	ctx := context.Background()
 	now := serverNow()
 	var info *protobuf.MAPINFO
+	reset := uint32(0) // motor: worldmap.go, the "zone will be reset" tip
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		state, err := tx.worldState(now)
 		if err != nil {
@@ -292,6 +297,10 @@ func (game *Game) handleWorldMapReq(client *connection.Client, req *protobuf.CS_
 			fleets = state.Fleets
 		}
 		info = m.mapInfo(fleets)
+		if m.Reset { // motor: worldmap.go, the "zone will be reset" tip once
+			reset, m.Reset = 1, false
+			return tx.saveWorldMap(m)
+		}
 		return nil
 	})
 	if refused(err) {
@@ -300,7 +309,7 @@ func (game *Game) handleWorldMapReq(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
-	return client.Send(&protobuf.SC_33107{Result: result(nil), Map: info, IsReset: proto.Uint32(0)})
+	return client.Send(&protobuf.SC_33107{Result: result(nil), Map: info, IsReset: proto.Uint32(reset)}) // motor: worldmap.go, the tip
 }
 
 // handleWorldStaminaExchange answers WorldStaminaExchangeCommand (CS_33108
@@ -428,7 +437,7 @@ func (game *Game) handleWorldKill(client *connection.Client, req *protobuf.CS_33
 // (server_type 2) and the collection file missions (4) stay, finished or
 // not (a finished one isn't offered again); the port shops' pools start
 // again (Ports), as do the new port shop's purchases (goods_list) and the
-// voucher shop's (out_shop_buy_list).
+// voucher shop's "world" ones (out_shop_buy_list; the loggers' stay).
 func (state *worldState) reset(now time.Time) *worldState {
 	next := &worldState{
 		Camp:            state.Camp,
@@ -450,7 +459,15 @@ func (state *worldState) reset(now time.Time) *worldState {
 		// the reset's Strongholds (updateStrongholds, once activated)
 		next.Strongholds.Since = uint32(now.Unix())
 	}
+	// motor: the Forward Base's notice comes again with its new map
+	// (refreshForwardBase puts it when the device changes)
+	next.Arbiter.Device = 0
 	for _, task := range state.Tasks {
+		// motor: worldstory.go — the story tasks stay, live and submitted
+		if keepStoryTask(task) {
+			next.Tasks = append(next.Tasks, task)
+			continue
+		}
 		// the month's Arbiter tasks are the Arbiters' (updateArbiter)
 		if server := worldTasks[task.ID].ServerType; server == worldTaskServerPort || server == worldTaskServerCollection ||
 			task.ID == worldArbiterTaskNormal || task.ID == worldArbiterTaskHard {

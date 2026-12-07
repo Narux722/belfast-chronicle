@@ -5,6 +5,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -212,6 +213,8 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 	case worldEffectDropTreasure:
 		state.Count.Treasure++
 		op.dropAwards(params)
+	case worldEffectClearTerrain: // motor: worldeffectextra.go
+		op.clearTerrain(paramUints(params))
 	case worldEffectShipBuff:
 		if op.fleet != nil {
 			for i := range op.fleet.Ships {
@@ -294,6 +297,8 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		if next := op.resolveOnce(effect, params, ev); next != 0 {
 			ev.Effects = append([]uint32{next}, ev.Effects...)
 		}
+	case worldEffectSequence:
+		ev.Effects = append(paramUints(params), ev.Effects...) // motor: worldsequence.go, the inserted sequence
 	case worldEffectFleetShipHP:
 		if op.fleet != nil {
 			delta := int64(0)
@@ -358,13 +363,30 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		// chains they end (GWORLD104: 20260, 20261, 20280, 20281, progress
 		// 20 and task 2000) going on as their other effects say.
 	case worldEffectTerrain:
-		if worldScripted(ev.ID) {
-			op.terrain(ev, params)
-		}
+		// motor: any event's (164 outside strongholds and the Arbiter: the
+		// Explorable zones' currents, weather and fog; the client only
+		// paints the land_list the server sends)
+		op.terrain(ev, params)
 	case worldEffectReplace:
-		if ids := paramUints(params); worldScripted(ev.ID) && len(ids) == 2 {
+		// motor: any event's, not only the strongholds' and the Arbiter's: the
+		// Weather Control Device 5101 ([5100, 5102]) is the only way out of
+		// the weather source's infection (its last effect, 500, never runs;
+		// the client needs infection 0 to secure the zone, World
+		// GetEventPoisonRate / CheckMapPressing)
+		if ids := paramUints(params); len(ids) == 2 {
 			op.replaceEvents(ids[0], ids[1])
 		}
+	case worldEffectReplaceMany:
+		// motor: a type 39 for each pair (the Sea Fog Control Device 5202:
+		// [[5200, 5203], [5207, 5203]])
+		for _, pair := range params {
+			var ids []uint32
+			if json.Unmarshal(pair, &ids) == nil && len(ids) == 2 {
+				op.replaceEvents(ids[0], ids[1])
+			}
+		}
+	case worldEffectScenery:
+		op.placeScenery(ev, params) // motor: worldscenery.go, the Explorable zones' islands
 	case worldEffectStory, worldEffectGuide:
 		// the client's: the story or guide played before the request
 	default:
@@ -456,6 +478,8 @@ func (op *worldOp) condition(raw json.RawMessage, ev *worldAttachment) bool {
 		return slices.Contains(op.state.Count.Collections, arg(1))
 	case "task":
 		return slices.ContainsFunc(op.state.Tasks, func(task worldTask) bool { return task.ID == arg(1) })
+	case "completerandom", "activerandom": // motor: worldeffectextra.go
+		return op.extraCondition(kind, arg(1))
 	case "month":
 		// the Arbiters' rotation (worldarbiter.go)
 		return op.state.arbiterMonth(op.now) == arg(1)
@@ -524,11 +548,16 @@ func (op *worldOp) spawnEvents(ev *worldAttachment, ids []uint32, relative bool)
 		// either half of its walls; one final boss among three cells;
 		// one Siren Crate around a retake: the wiki's single "Retake
 		// Bonus"), the counts their zones need (worldstronghold.go)
-		if worldScripted(id) && !worldWall(id) && len(groups) > 1 {
+		// motor: and so does any spawned event: the tables repeat an id for
+		// each copy they want (450 = [430, 430, 430, 430] for 430's four
+		// neighbours; 5140 = [5104, 5104] for a ring of four entries; the
+		// Weather Control Device 5101 once, "a spawned weather tower", wiki
+		// EN); one per entry made up to 4 towers, 8 nodes, 6 infected nodes
+		if !worldWall(id) && len(groups) > 1 {
 			groups = [][][2]uint32{slices.Concat(groups...)}
 		}
 		for _, cells := range groups {
-			picks := [][2]uint32{spawnCell(op.m, template, cells, op.state.Fleets, op.rng)}
+			picks := [][2]uint32{placeCell(op.m, template, id, cells, op.state.Fleets, op.rng, spawnAnchor(ev, offsets))} // motor: worldfootprint.go, a structure by the cells it takes
 			if worldWall(id) {
 				picks = cells
 			}
@@ -571,6 +600,14 @@ func (op *worldOp) terrain(ev *worldAttachment, params []json.RawMessage) {
 		var entry []json.RawMessage
 		if json.Unmarshal(raw, &entry) != nil || len(entry) < 3 {
 			continue
+		}
+		// motor: an entry in the flat form [row, column, type, args...]
+		// names one absolute cell (133 rows: the research facilities'
+		// puzzles, the story maps); it becomes offsets from the event
+		if !strings.HasPrefix(strings.TrimSpace(string(entry[0])), "[") {
+			dr, _ := json.Marshal([]int{int(rawInt(entry[0])) - int(ev.Row)})
+			dc, _ := json.Marshal([]int{int(rawInt(entry[1])) - int(ev.Column)})
+			entry = append([]json.RawMessage{dr, dc}, entry[2:]...)
 		}
 		kind := rawUint(entry[2])
 		arg := func(i int) int32 {
@@ -644,7 +681,7 @@ func (op *worldOp) dropAwards(params []json.RawMessage) {
 		return
 	}
 	difficulty := worldTemplates[op.m.TemplateID].Difficulty
-	op.drops = append(op.drops, worldEventLoot(op.rng, drop, difficulty, worldZones[op.m.RandomID])...)
+	op.drops = append(op.drops, worldEventDropsExt(op.rng, worldEventLoot(op.rng, drop, difficulty, worldZones[op.m.RandomID]), drop, difficulty)...) // motor: an extension point (motor_ext.go)
 }
 
 // teleport is EffectEventTeleport / TeleportBack ({[map, [row, column],

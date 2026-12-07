@@ -82,6 +82,7 @@ func spread(n uint32) (uint32, uint32) {
 // between lo and hi; containers (virtual items listing their content) open
 // into one of their materials each (resolveContent).
 func rollWorldLoot(rng *rand.Rand, loot []worldLoot) []*protobuf.DROPINFO {
+	loot = worldLootExt(loot) // motor: an extension point (motor_ext.go)
 	var drops []*protobuf.DROPINFO
 	for _, entry := range loot {
 		if entry.chance > 0 && rng.Uint32N(worldLootPercent) >= entry.chance {
@@ -156,6 +157,7 @@ func worldBattleLoot(rng *rand.Rand, enemy, difficulty uint32) []*protobuf.DROPI
 			{dropTypeWorldItem, worldItemTokens, 3 * h, 5 * h, 0},
 			{dropTypeVItem, vitemMetaCoords, worldNodeMeta[h], worldNodeMeta[h], 0},
 			{dropTypeItem, worldContainer(h), 1, 1, 0},
+			{dropTypeWorldItem, worldItemRepair, 1, 1, 10}, // motor: the repair pack it shows (worldlootdisplay.go)
 		}
 		if h >= 4 {
 			loot = append(loot, worldLoot{dropTypeWorldItem, worldItemT4Part, 1, 1, 20},

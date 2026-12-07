@@ -5,11 +5,10 @@ import (
 	"math/rand/v2"
 	"slices"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // systemWorld is SYSTEM_WORLD (const.lua): a battle against an enemy of an
@@ -178,6 +177,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 				state.setMonthBossHP(enemy.ID, min(before, after))
 			}
 			reply.HpDropInfo = worldBossPhaseLoot(rng, enemy.ID, difficulty, before, after)
+			reply.HpDropInfo = worldBossDropsExt(rng, reply.HpDropInfo, difficulty) // motor: an extension point (motor_ext.go)
 		}
 		if win {
 			worldEnemyBeaten(state, fleet, enemy)
@@ -210,13 +210,16 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 			return shipBattleExp(world, 1, score, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, flagship, mvp)
+		ships.keepAffinityAndMorale(byID) // motor: Operation Siren gives no affinity and costs no morale (affinity.go)
 		reply.ShipExpList = ships.exps
 		reply.PlayerExp = proto.Uint32(0)
 		if win {
-			reply.PlayerExp = proto.Uint32(playerBattleExp(expedition, score, uint32(len(ships.updated)), commander.Level))
+			reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, score, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
 		}
 		tx.newShipsAfterReply = true
 		tx.event(ships.events...)
+		// motor: Operation Siren's wins and kills, for the META missions (metatasks.go)
+		tx.event(sirenMetaEvents(win, len(req.GetKillIdList()), expedition.Level, statShips)...)
 		if win {
 			tx.event(TaskEvent{SubType: TaskSubWin, Count: 1})
 			if expedition.isBoss() {
@@ -225,6 +228,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 			if worldBattleOwnLoot(m, enemy.ID) {
 				reply.DropInfo = worldBattleLoot(rng, enemy.ID, difficulty)
 			}
+			reply.DropInfo = worldBattleDropsExt(rng, reply.DropInfo, m, enemy.ID, difficulty) // motor: an extension point (motor_ext.go)
 		}
 
 		if ships.techLevel {

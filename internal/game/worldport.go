@@ -12,13 +12,12 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's ports: their shops (CS_33401 / CS_33403), the dock's
@@ -281,6 +280,7 @@ func worldPortRotation(now time.Time) (start, end time.Time) {
 	n := (now.In(gamedata.Zone()).Day() - 1) / worldPortRotationDays
 	start = month.AddDate(0, 0, n*worldPortRotationDays)
 	end = start.AddDate(0, 0, worldPortRotationDays)
+	start, end = portRotationExt(now, start, end) // motor: an extension point (motor_ext.go)
 	if next := nextMonth(now); end.After(next) {
 		end = next
 	}
@@ -325,6 +325,7 @@ func (state *worldState) portOffer(commanderID, portID uint32, now time.Time) *w
 		}
 		port.MapID = state.MapID
 	case !state.usesNewShop():
+		port.Bought = portBoughtExt(port.Bought) // motor: an extension point (motor_ext.go)
 		left := slices.DeleteFunc(slices.Clone(worldPortPools[portID]), func(id uint32) bool { return slices.Contains(port.Bought, id) })
 		rng.Shuffle(len(left), func(i, j int) { left[i], left[j] = left[j], left[i] })
 		left = left[:min(worldPortShopSize, len(left))]
@@ -429,6 +430,7 @@ func (game *Game) handleWorldPortShopping(client *connection.Client, req *protob
 				port.Bought = append(port.Bought, req.GetShopId())
 			}
 			state.markPort(port)
+			tx.event(manualEvent(manualPortShopStep(state, portID), 0, 1)) // motor: manualsteps.go, the Manual's port or merchant step
 		case worldShopNew:
 			var ok bool
 			if goods, ok = worldNewGoods[req.GetShopId()]; !ok || goods.UnlockNum > state.pressingUnlockCount() {
@@ -456,7 +458,7 @@ func (game *Game) handleWorldPortShopping(client *connection.Client, req *protob
 		if err := tx.spendWorldPrice(state, goods.PriceType, goods.PriceID, goods.PriceNum*count); err != nil {
 			return err
 		}
-		drops = []*protobuf.DROPINFO{dropInfo(goods.ItemType, goods.ItemID, goods.ItemNum*count)}
+		drops = openDirectly([]*protobuf.DROPINFO{dropInfo(goods.ItemType, goods.ItemID, goods.ItemNum*count)}) // motor: worldopen.go, open_directly
 		if err := tx.grantWorldDrops(state, drops); err != nil {
 			return err
 		}

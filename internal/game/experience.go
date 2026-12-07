@@ -185,7 +185,8 @@ func shipBattleExp(expedition expeditionTemplate, systemRate float64, score uint
 // commander is at most 20 levels above the enemy, the level gap's otherwise,
 // x scenarioExpRate, rounded (the capture's 65 = 27 x 1.2 x 2). Sizes the
 // wiki doesn't list take the nearest one, logged.
-func playerBattleExp(expedition expeditionTemplate, score, ships, commanderLevel uint32) uint32 {
+// motor: the official commander EXP of a battle (playerBattleExpExt gives it by default)
+func playerBattleExpBase(expedition expeditionTemplate, score, ships, commanderLevel uint32) uint32 {
 	if !battleExp.fromFile {
 		if score > scoreC {
 			return scenarioPlayerExp
@@ -193,6 +194,11 @@ func playerBattleExp(expedition expeditionTemplate, score, ships, commanderLevel
 		return 0
 	}
 	rate, known := battleExp.playerRank[score]
+	// motor: C and D give none, without a warning: battle_exp.json has no rate
+	// for them (sin fuente, 2026-12-01)
+	if !known && score <= scoreC {
+		return 0
+	}
 	if !known {
 		logger.WithFields("Battle", logger.FieldValue("score", score)).Warn("no commander exp rate for this score, the commander gets no exp")
 		return 0

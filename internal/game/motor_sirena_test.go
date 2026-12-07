@@ -1,10 +1,16 @@
 package game
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -58,6 +64,883 @@ func TestOraculo_Sirena_RaicesDeLaHistoria(t *testing.T) {
 	}
 }
 
+// mundoDePrueba guarda un mundo activado en el mapa activo mapID, con las
+// misiones dadas.
+func mundoDePrueba(t *testing.T, game *Game, commanderID, mapID uint32, tasks ...worldTask) {
+	t.Helper()
+	_, _, err := game.commit(context.Background(), commanderID, func(tx *Tx) error {
+		state, err := tx.worldState(time.Now())
+		if err != nil {
+			return err
+		}
+		state.MapID = mapID
+		state.EnterMapID = mapID
+		state.ActivateTime = uint32(time.Now().Unix())
+		state.Count.Activations = 1
+		state.Count.Progress = 25
+		state.Tasks = tasks
+		return tx.saveWorldState(state)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// eventosEn son los eventos de un mapa guardado del comandante.
+func eventosEn(t *testing.T, game *Game, commanderID, randomID uint32) []uint32 {
+	t.Helper()
+	m, err := loadWorldMap(context.Background(), game.DB.Queries, commanderID, randomID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m == nil {
+		return nil
+	}
+	var ids []uint32
+	for _, a := range m.Attachments {
+		if a.Type == worldAttachEvent {
+			ids = append(ids, a.ID)
+		}
+	}
+	return ids
+}
+
+// TestMotor_Sirena_ExpansionDeFlotasEnLiverpool: con "Chapter 2-1
+// Assemble!" (2100) en curso, que espera la 2150, el motor pone 21000 en
+// Liverpool (su following_random 2); mientras su cadena (21010, 21020) sigue
+// en el mapa no lo vuelve a poner.
+func TestMotor_Sirena_ExpansionDeFlotasEnLiverpool(t *testing.T) {
+	const liverpool = 2
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, liverpool,
+		worldTask{ID: 2010, AcceptTime: 1, SubmitTime: 2, Progress: 1},
+		worldTask{ID: 2100, AcceptTime: 3})
+	if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := eventosEn(t, game, c.ID, liverpool); !slices.Contains(got, 21000) {
+		t.Fatalf("Liverpool sin 21000 con la 2100 en curso: %v", got)
+	}
+	// 21000 ya corrió y dejó 21010: no se vuelve a poner
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		m, err := tx.worldMap(state, liverpool)
+		if err != nil {
+			return err
+		}
+		m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a.Type == worldAttachEvent && a.ID == 21000 })
+		m.addAttachment(newWorldEvent(21010, 7, 5))
+		return tx.saveWorldMap(m)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := game.handleWorldState(clienteFalso(c.ID), &protobuf.CS_33000{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := eventosEn(t, game, c.ID, liverpool); slices.Contains(got, 21000) {
+		t.Errorf("21000 vuelto a poner con 21010 en el mapa: %v", got)
+	}
+}
+
+// TestOraculo_Sirena_EtapasDeLaHistoria: las etapas de los mapas de
+// historia salen de las tablas: el evento de entrada de cada etapa después
+// de la primera, con los disparadores que dispara la anterior y que nadie
+// consume.
+func TestOraculo_Sirena_EtapasDeLaHistoria(t *testing.T) {
+	esperadas := map[uint32][]uint32{
+		20201: {202000}, // el tutorial: el escáner antes de NY City
+		20601: {206000}, // 1-5
+		20701: {207000}, // 1-6, tres etapas más
+		20702: {207001},
+		20703: {207002},
+		21101: {211000}, // 2-2
+		21501: {215000}, // 2-6: los peones, después el jefe (215020) abre el epílogo
+		21502: {215020},
+		22501: {225000}, // 3-6: 225020 del jefe final no abre nada
+		23501: {235000}, // 4-6
+		26402: {264000}, // 5-5
+	}
+	stages := worldStoryStages()
+	for id, gates := range esperadas {
+		if got := stages[id]; !slices.Equal(got, gates) {
+			t.Errorf("etapa %d: disparadores %v, se esperaban %v", id, got, gates)
+		}
+	}
+	for _, first := range []uint32{20200, 20600, 20700, 21100} {
+		if _, ok := stages[first]; ok {
+			t.Errorf("la primera etapa %d no espera nada", first)
+		}
+	}
+	// los centros de investigación sin disparadores no tienen etapas
+	for _, id := range []uint32{82611, 82612, 86600, 86615} {
+		if _, ok := stages[id]; ok {
+			t.Errorf("%d no es una etapa", id)
+		}
+	}
+	// las 23 etapas de los 18 mapas con disparadores
+	if len(stages) != 23 {
+		t.Errorf("%d etapas en los mapas de historia, se esperaban 23", len(stages))
+	}
+}
+
+// TestMotor_Sirena_EtapasSeAbrenConLosPeones: el mapa 206 (1-5) empieza
+// con su primera etapa (20600) y sin la segunda (20601); la segunda llega en
+// la operación en que el último peón de la primera dispara 206000, en el
+// pos_list de esa respuesta, y no antes.
+func TestMotor_Sirena_EtapasSeAbrenConLosPeones(t *testing.T) {
+	const mapa = 206
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, mapa)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		m, err := tx.worldMap(state, mapa)
+		if err != nil {
+			return err
+		}
+		ids := eventosDe(m)
+		if !slices.Contains(ids, 20600) || slices.Contains(ids, 20601) {
+			t.Fatalf("el mapa 206 nuevo: %v (se esperaba 20600 sin 20601)", ids)
+		}
+		op := &worldOp{tx: tx, now: now, state: state, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		// la entrada 20600 ya corrió (el juego la corre sola al entrar) y
+		// puso sus peones; queda uno con su disparador pendiente: no abre
+		m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a.Type == worldAttachEvent && a.ID == 20600 })
+		m.addAttachment(newWorldEvent(20610, 8, 3))
+		op.happened.Triggers = []uint32{206000}
+		op.releaseStoryStages()
+		if slices.Contains(eventosDe(m), 20601) {
+			t.Fatal("20601 abierto con un peón que todavía dispara 206000")
+		}
+		// el último peón ya disparó: abre, y su casilla va en la respuesta
+		m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a.ID == 20610 })
+		op.releaseStoryStages()
+		if !slices.Contains(eventosDe(m), 20601) {
+			t.Fatal("20601 no se abrió con el último 206000")
+		}
+		if len(op.cells) == 0 {
+			t.Error("la casilla de 20601 no se marcó para el pos_list")
+		}
+		// un mapa hecho antes de las etapas (todas puestas, algunas ya
+		// jugadas): no se vuelve a abrir nada
+		viejo := *m
+		viejo.Generation = worldMapGeneration
+		viejo.Attachments = slices.DeleteFunc(slices.Clone(m.Attachments), func(a *worldAttachment) bool { return a.ID == 20601 })
+		opViejo := &worldOp{tx: tx, now: now, state: state, m: &viejo, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		opViejo.happened.Triggers = []uint32{206000}
+		opViejo.releaseStoryStages()
+		if slices.Contains(eventosDe(&viejo), 20601) {
+			t.Error("20601 vuelto a abrir en un mapa hecho antes de las etapas")
+		}
+		// otra vez: no lo duplica
+		op.releaseStoryStages()
+		n := 0
+		for _, id := range eventosDe(m) {
+			if id == 20601 {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("20601 está %d veces", n)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_TutorialEsperaAlEscaner: en el tutorial (mapa 202)
+// el nodo 20252, que está desde el principio, dispara 202000 como los nodos
+// del escáner 20250 y 20251, que llegan recién al vencer al peón 20230. La
+// etapa de NY City (20201) espera a esos: con 20230 en el mapa no se abre
+// aunque 20252 ya haya disparado (el bot lo mostró: la flota se iba a NY
+// City sin pasar por el escáner).
+func TestMotor_Sirena_TutorialEsperaAlEscaner(t *testing.T) {
+	const mapa = 202
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, mapa)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		m, err := tx.worldMap(state, mapa)
+		if err != nil {
+			return err
+		}
+		ids := eventosDe(m)
+		if !slices.Contains(ids, 20230) || !slices.Contains(ids, 20252) || slices.Contains(ids, 20201) {
+			t.Fatalf("el mapa 202 nuevo: %v (se esperaban 20230 y 20252, sin 20201)", ids)
+		}
+		quitar := func(id uint32) {
+			m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a.Type == worldAttachEvent && a.ID == id })
+		}
+		op := &worldOp{tx: tx, now: now, state: state, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		op.happened.Triggers = []uint32{202000}
+		quitar(20252) // el nodo de recursos ya disparó
+		op.releaseStoryStages()
+		if slices.Contains(eventosDe(m), 20201) {
+			t.Fatal("20201 abierto con el peón 20230 sin vencer (el escáner todavía no llegó)")
+		}
+		quitar(20230) // vencido: llegaron y dispararon los nodos del escáner
+		op.releaseStoryStages()
+		if !slices.Contains(eventosDe(m), 20201) {
+			t.Fatal("20201 no se abrió con todo el escáner hecho")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_TutorialEntraEnSuBolsillo: en el tutorial (mapa
+// 202) las flotas llegan junto a su entrada 20200 (7, 2), dentro del
+// bolsillo de abajo a la izquierda donde está 20220 (4, 1); antes llegaban
+// a (0, 10), del otro lado de los muros, y el tutorial no se podía jugar.
+func TestMotor_Sirena_TutorialEntraEnSuBolsillo(t *testing.T) {
+	random := worldRandomMaps[202]
+	m := generateWorldMap(202, random.Templates[0][0], 1)
+	cells := worldStartCells(m, 2)
+	if len(cells) != 2 {
+		t.Fatalf("casillas de llegada: %v", cells)
+	}
+	for _, cell := range cells {
+		if cell[0] < 3 || cell[1] > 2 {
+			t.Errorf("una flota llega a %v, fuera del bolsillo de la entrada (filas 3-7, columnas 0-2)", cell)
+		}
+	}
+	// un mapa de historia con la entrada en (0, 0) sigue con la regla de antes
+	if _, ok := storyArrival(generateWorldMap(206, worldRandomMaps[206].Templates[0][0], 1)); ok {
+		t.Error("el mapa 206 (entrada en (0, 0)) no tiene casilla de llegada propia")
+	}
+}
+
+func eventosDe(m *worldMap) []uint32 {
+	var ids []uint32
+	for _, a := range m.Attachments {
+		if a.Type == worldAttachEvent {
+			ids = append(ids, a.ID)
+		}
+	}
+	return ids
+}
+
+// TestMotor_Sirena_ReinicioConservaHistoria: el reinicio mensual
+// conserva las misiones de historia, en curso (2603, capítulo 5) y
+// entregadas (2004); sigue conservando las de investigación (3101) y
+// tirando las diarias (210000).
+func TestMotor_Sirena_ReinicioConservaHistoria(t *testing.T) {
+	state := &worldState{MapID: 32, Tasks: []worldTask{
+		{ID: 2004, AcceptTime: 1, SubmitTime: 2, Progress: 1},
+		{ID: 2603, AcceptTime: 3},
+		{ID: 3101, AcceptTime: 4},
+		{ID: 210000, AcceptTime: 5},
+	}}
+	state.Count.Progress = 150
+	next := state.reset(time.Now())
+	var ids []uint32
+	for _, task := range next.Tasks {
+		ids = append(ids, task.ID)
+	}
+	for _, want := range []uint32{2004, 2603, 3101} {
+		if !slices.Contains(ids, want) {
+			t.Errorf("el reinicio tiró la misión %d: quedan %v", want, ids)
+		}
+	}
+	if slices.Contains(ids, 210000) {
+		t.Errorf("el reinicio conservó la diaria 210000: %v", ids)
+	}
+	if task := next.task(2603); task == nil || !task.alive() {
+		t.Errorf("la 2603 no sigue en curso: %+v", task)
+	}
+}
+
+// TestMotor_Sirena_ReemplazosNoVanDeEntrada: los eventos que trae un
+// reemplazo (39, 51) o una elección (38) no se ponen de entrada: el cartel
+// "después" de Memphis (26013) no está en el mapa 260 recién hecho, ni el
+// destino 5102 de 39 [5100, 5102] cuenta como evento de entrada.
+func TestMotor_Sirena_ReemplazosNoVanDeEntrada(t *testing.T) {
+	for _, id := range []uint32{26013, 5102} {
+		if !worldSpawnedEvents[id] {
+			t.Errorf("%d no figura entre los eventos que se ponen después", id)
+		}
+	}
+	random, ok := worldRandomMaps[260]
+	if !ok || len(random.Templates) == 0 {
+		t.Fatal("sin el mapa 260")
+	}
+	m := generateWorldMap(260, random.Templates[0][0], 1)
+	if ids := eventosDe(m); slices.Contains(ids, 26013) {
+		t.Errorf("26013 puesto de entrada en el mapa 260: %v", ids)
+	}
+}
+
+// TestMotor_Sirena_PuertosSinMisiones: un puerto oficial no ofrece
+// misiones (task_list vacío desde 2022-01: los pools de world_port_data eran
+// las 37 diarias y se vaciaron). Cada misión de investigación (server_type
+// 2) la da algún evento con su efecto tipo 5, así que ninguna queda sin
+// camino: las de cada capítulo, los eventos de cierre (20900 da 3101).
+func TestMotor_Sirena_PuertosSinMisiones(t *testing.T) {
+	state := &worldState{MapID: 1}
+	state.Count.Progress = 300
+	for _, port := range []uint32{1, 2, 3, 4} {
+		if got := state.portTasks(port); len(got) != 0 {
+			t.Errorf("el puerto %d ofrece %v", port, got)
+		}
+	}
+	dadas := map[uint32]bool{}
+	for _, ev := range worldEvents {
+		for _, id := range ev.Effect {
+			if effect := worldEffects[id]; effect.EffectType == worldEffectAcceptTask {
+				if p := paramUints(effectParams(effect)); len(p) > 0 {
+					dadas[p[0]] = true
+				}
+			}
+		}
+	}
+	for id, config := range worldTasks {
+		if config.ServerType == worldTaskServerPort && !dadas[id] {
+			t.Errorf("la misión de investigación %d no la da ningún evento", id)
+		}
+	}
+	if !slices.Contains(storyChain(20900, nil), 20900) || !dadas[3101] {
+		t.Error("3101 tiene que salir del cierre del capítulo 1 (20900)")
+	}
+}
+
+// TestOraculo_Sirena_PracticasEnforcer: las prácticas Enforcer empiezan con
+// los eventos de su familia que ningún efecto trae, uno por entrada de su
+// grilla (los muros, en todas sus casillas), como manda la tabla del cliente;
+// antes tenían enemigos y cajas al azar. X250 no está al empezar.
+func TestOraculo_Sirena_PracticasEnforcer(t *testing.T) {
+	esperado := map[uint32][]uint32{
+		44000: {7022000, 7022001, 7022002, 7022100, 7022110, 7022200, 7022210, 7022300, 7022305, 7022310, 7022315, 7022320, 7022325, 7022330, 7022335, 7022340, 7022500},
+		44001: {7023000, 7023001, 7023002, 7023003, 7023004, 7023100, 7023101, 7023102, 7023110, 7023200, 7023210, 7023220, 7023300, 7023500},
+		44002: {7024000, 7024001, 7024002, 7024003, 7024100, 7024101, 7024102, 7024110, 7024200, 7024210, 7024220, 7024300, 7024500},
+	}
+	for mapa, ids := range esperado {
+		random, ok := worldRandomMaps[mapa]
+		if !ok || len(random.Templates) == 0 {
+			t.Fatalf("mapa %d sin plantilla", mapa)
+		}
+		m := generateWorldMap(mapa, random.Templates[0][0], 1)
+		cuenta := map[uint32]int{}
+		for _, a := range m.Attachments {
+			if a.Type == worldAttachEvent {
+				cuenta[a.ID]++
+			}
+		}
+		got := slices.Sorted(maps.Keys(cuenta))
+		if !slices.Equal(got, ids) {
+			t.Errorf("mapa %d: eventos %v, se esperaban %v", mapa, got, ids)
+		}
+		if m.Generation < worldStoryGeneration {
+			t.Errorf("mapa %d: generación %d, se esperaba la de X250 retenido", mapa, m.Generation)
+		}
+	}
+	m := generateWorldMap(44000, worldRandomMaps[44000].Templates[0][0], 1)
+	cuenta := map[uint32]int{}
+	for _, a := range m.Attachments {
+		cuenta[a.ID]++
+	}
+	if cuenta[7022100] != 2 || cuenta[7022340] != 4 || cuenta[7022002] != 4 {
+		t.Errorf("44000: flotas %d (2), encierro %d (4), muro 7022002 %d (4)", cuenta[7022100], cuenta[7022340], cuenta[7022002])
+	}
+}
+
+// TestMotor_Sirena_PracticasEnforcerSegundaEtapa: X250 llega a (0,0) cuando
+// cae el último dispositivo, una sola vez: con un dispositivo en pie no
+// llega, y después de que X250 levanta el encierro no vuelve.
+func TestMotor_Sirena_PracticasEnforcerSegundaEtapa(t *testing.T) {
+	random := worldRandomMaps[44000]
+	nuevo := func() *worldMap { return generateWorldMap(44000, random.Templates[0][0], 1) }
+	correr := func(m *worldMap) {
+		op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		op.happened.Triggers = []uint32{7000300}
+		op.releaseStoryStages()
+	}
+	sacar := func(m *worldMap, ids ...uint32) {
+		m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return slices.Contains(ids, a.ID) })
+	}
+	tiene := func(m *worldMap) bool {
+		return slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool { return a.ID == 7022250 && a.Row == 0 && a.Column == 0 })
+	}
+	m := nuevo()
+	sacar(m, 7022200)
+	correr(m)
+	if tiene(m) {
+		t.Error("X250 llegó con el dispositivo 7022210 en pie")
+	}
+	sacar(m, 7022210)
+	correr(m)
+	if !tiene(m) {
+		t.Fatal("X250 no llegó a (0,0) con los dos dispositivos caídos")
+	}
+	sacar(m, 7022250, 7022340)
+	correr(m)
+	if tiene(m) {
+		t.Error("X250 volvió después de levantar el encierro")
+	}
+}
+
+// TestMotor_Sirena_CartelesBajoSuministros: los carteles de NY City (20271 a
+// 20273, muro con solo el marcador 410121) dejan su casilla a un evento de su
+// familia que llega ahí (los suministros 20274 a 20276); un cartel solo se
+// queda. Un mapa guardado con los dos se arregla al cargarlo.
+func TestMotor_Sirena_CartelesBajoSuministros(t *testing.T) {
+	for _, id := range []uint32{20271, 20272, 20273} {
+		if !worldSign(id) {
+			t.Errorf("%d no es un cartel según la tabla", id)
+		}
+	}
+	for _, id := range []uint32{20274, 20275, 20276} {
+		if worldSign(id) {
+			t.Errorf("%d (suministros) se toma como cartel", id)
+		}
+	}
+	m := &worldMap{RandomID: 1}
+	m.addAttachment(newWorldEvent(20271, 3, 6))
+	m.addAttachment(newWorldEvent(20274, 3, 6))
+	m.addAttachment(newWorldEvent(20272, 2, 8))
+	if !dropCoveredSigns(m) {
+		t.Fatal("no sacó el cartel cubierto")
+	}
+	var ids []uint32
+	for _, a := range m.Attachments {
+		ids = append(ids, a.ID)
+	}
+	slices.Sort(ids)
+	if !slices.Equal(ids, []uint32{20272, 20274}) {
+		t.Errorf("quedaron %v, se esperaban el cartel solo 20272 y los suministros 20274", ids)
+	}
+	if dropCoveredSigns(m) {
+		t.Error("una segunda pasada cambió algo")
+	}
+}
+
+// TestOraculo_Sirena_ReemplazosDeClima: los dispositivos de clima y niebla
+// son reemplazos de la tabla del cliente (5137: 39 [5100, 5102]; 5215: 51
+// [[5200, 5203], [5207, 5203]]), y el motor los aplica aunque su evento no
+// sea de fortaleza ni del Arbiter: la fuente con infección 1 sale del mapa.
+func TestOraculo_Sirena_ReemplazosDeClima(t *testing.T) {
+	if e := worldEffects[5137]; e.EffectType != worldEffectReplace || fmt.Sprint(paramUints(effectParams(e))) != "[5100 5102]" {
+		t.Fatalf("5137: tipo %d %s, se esperaba 39 [5100 5102]", e.EffectType, e.Params)
+	}
+	if e := worldEffects[5215]; e.EffectType != worldEffectReplaceMany {
+		t.Fatalf("5215: tipo %d, se esperaba 51", e.EffectType)
+	}
+	for _, caso := range []struct {
+		efecto uint32
+		fuente uint32
+		queda  uint32
+	}{{5137, 5100, 5102}, {5215, 5200, 5203}, {5215, 5207, 5203}} {
+		m := &worldMap{RandomID: 22}
+		m.addAttachment(newWorldEvent(caso.fuente, 1, 1))
+		op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		dispositivo := newWorldEvent(5101, 2, 2)
+		if err := op.runEffect(dispositivo, caso.efecto, 0); err != nil {
+			t.Fatal(err)
+		}
+		if got := eventosDe(m); !slices.Equal(got, []uint32{caso.queda}) {
+			t.Errorf("efecto %d sobre %d: quedan %v, se esperaba %d", caso.efecto, caso.fuente, got, caso.queda)
+		}
+	}
+}
+
+// TestMotor_Sirena_ClimaReparadoAlCargar: un mapa guardado con la fuente del
+// clima y su dispositivo ya destruido (así quedaron los mapas 22 y 33) se
+// arregla al cargarlo; sin el dispositivo destruido no se toca.
+func TestMotor_Sirena_ClimaReparadoAlCargar(t *testing.T) {
+	m := &worldMap{RandomID: 22}
+	m.addAttachment(newWorldEvent(5100, 4, 4))
+	m.addAttachment(newWorldEvent(5103, 6, 6))
+	if !repairWeatherSources(m) || !slices.Equal(slices.Sorted(slices.Values(eventosDe(m))), []uint32{5102, 5103}) {
+		t.Errorf("con 5103: quedan %v, se esperaban 5102 y 5103", eventosDe(m))
+	}
+	n := &worldMap{RandomID: 33}
+	n.addAttachment(newWorldEvent(5100, 4, 4))
+	n.addAttachment(newWorldEvent(5101, 6, 6))
+	if repairWeatherSources(n) {
+		t.Errorf("sin dispositivo usado cambió el mapa: %v", eventosDe(n))
+	}
+}
+
+// TestOraculo_Sirena_IslasComoEscenografia: cada efecto 47 de la tabla es de
+// una casilla y nombra al evento que lo corre (610 en 510), y al correrlo la
+// isla queda como escenografía (adjunto tipo 10) en su casilla, que el juego
+// dibuja; antes la isla se iba y quedaban solo sus tapones invisibles.
+func TestOraculo_Sirena_IslasComoEscenografia(t *testing.T) {
+	duenos := map[uint32]uint32{}
+	for id, ev := range worldEvents {
+		for _, e := range ev.Effect {
+			duenos[e] = id
+		}
+	}
+	n := 0
+	for id, e := range worldEffects {
+		if e.EffectType != worldEffectScenery {
+			continue
+		}
+		n++
+		if want := fmt.Sprintf("[[[0],[0],%d]]", duenos[id]); strings.ReplaceAll(string(e.Params), " ", "") != want {
+			t.Errorf("efecto %d: %s, se esperaba %s", id, e.Params, want)
+		}
+	}
+	if n == 0 {
+		t.Fatal("sin efectos 47 en la tabla")
+	}
+	m := &worldMap{RandomID: 22}
+	isla := newWorldEvent(510, 3, 3)
+	m.addAttachment(isla)
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	if err := op.runEffect(isla, 610, 0); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(m.Attachments, func(a *worldAttachment) bool {
+		return a.Type == worldAttachArtifact && a.ID == 510 && a.Row == 3 && a.Column == 3
+	}) {
+		t.Errorf("la isla 510 no quedó como escenografía en (3,3): %v", m.Attachments)
+	}
+}
+
+// TestMotor_Sirena_TerrenoEnTodoEvento: el efecto 23 pone terreno (land_list)
+// también desde eventos que no son de fortaleza ni del Arbiter, y entiende el
+// formato plano [fila, columna, tipo, ...] de casilla absoluta.
+func TestMotor_Sirena_TerrenoEnTodoEvento(t *testing.T) {
+	duenos := map[uint32]uint32{}
+	for id, ev := range worldEvents {
+		for _, e := range ev.Effect {
+			duenos[e] = id
+		}
+	}
+	var anidado, plano uint32
+	for _, id := range slices.Sorted(maps.Keys(worldEffects)) {
+		e := worldEffects[id]
+		if e.EffectType != worldEffectTerrain || worldScripted(duenos[id]) {
+			continue
+		}
+		params := effectParams(e)
+		if len(params) == 0 {
+			continue
+		}
+		var entry []json.RawMessage
+		if json.Unmarshal(params[0], &entry) != nil || len(entry) < 3 || rawUint(entry[2]) == 0 {
+			continue
+		}
+		if strings.HasPrefix(strings.TrimSpace(string(entry[0])), "[") {
+			if anidado == 0 {
+				anidado = id
+			}
+		} else if plano == 0 {
+			plano = id
+		}
+	}
+	if anidado == 0 || plano == 0 {
+		t.Fatalf("sin efectos 23 de prueba: anidado %d, plano %d", anidado, plano)
+	}
+	// anidado: desde cualquier casilla de una plantilla en la que caiga
+	probar := func(efecto uint32, fila, columna func(*worldTemplate) [][2]uint32) bool {
+		for _, tid := range slices.Sorted(maps.Keys(worldTemplates)) {
+			template := worldTemplates[tid]
+			for _, cell := range fila(template) {
+				m := &worldMap{TemplateID: tid}
+				op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+				ev := newWorldEvent(duenos[efecto], cell[0], cell[1])
+				if err := op.runEffect(ev, efecto, 0); err != nil {
+					t.Fatal(err)
+				}
+				if slices.ContainsFunc(m.Lands, func(l worldLand) bool { return l.Type != 0 }) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	celdas := func(template *worldTemplate) [][2]uint32 {
+		var out [][2]uint32
+		for _, c := range template.Grids {
+			out = append(out, [2]uint32{c.Row, c.Column})
+			if len(out) == 40 {
+				break
+			}
+		}
+		return out
+	}
+	if !probar(anidado, celdas, nil) {
+		t.Errorf("el efecto anidado %d (evento %d) no puso terreno", anidado, duenos[anidado])
+	}
+	if !probar(plano, func(*worldTemplate) [][2]uint32 { return [][2]uint32{{0, 0}} }, nil) {
+		t.Errorf("el efecto plano %d (evento %d) no puso terreno en ninguna plantilla", plano, duenos[plano])
+	}
+}
+
+// TestMotor_Sirena_SecuenciaDeEfectos: el efecto 53 antepone su secuencia a
+// los efectos que le quedan al evento (el Siren Scanning Facility: 1445 =
+// 53 [1446, 1447, 1448]); antes se descartaba.
+func TestMotor_Sirena_SecuenciaDeEfectos(t *testing.T) {
+	e := worldEffects[1445]
+	if e.EffectType != worldEffectSequence || fmt.Sprint(paramUints(effectParams(e))) != "[1446 1447 1448]" {
+		t.Fatalf("1445: tipo %d %s, se esperaba 53 [1446 1447 1448]", e.EffectType, e.Params)
+	}
+	m := &worldMap{RandomID: 22}
+	ev := newWorldEvent(1401, 1, 1)
+	ev.Effects = []uint32{9999}
+	m.addAttachment(ev)
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	if err := op.runEffect(ev, 1445, 0); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ev.Effects, []uint32{1446, 1447, 1448, 9999}) {
+		t.Errorf("efectos que quedan: %v, se esperaba [1446 1447 1448 9999]", ev.Effects)
+	}
+}
+
+// TestMotor_Sirena_UnaCopiaPorMencion: un evento que aparece por un efecto
+// va una vez por cada mención, en una casilla de la unión de sus entradas:
+// 5133 = 10 [5101] trae una sola torre de clima (su grilla tiene 4 franjas)
+// y 5140 = 10 [5104, 5104] dos nodos (anillo de 4 entradas). Antes salía una
+// copia por entrada: hasta 4 torres y 8 nodos.
+func TestMotor_Sirena_UnaCopiaPorMencion(t *testing.T) {
+	tid := worldRandomMaps[22].Templates[0][0]
+	template := worldTemplates[tid]
+	var filas, columnas uint32
+	for _, c := range template.Grids {
+		filas, columnas = max(filas, c.Row), max(columnas, c.Column)
+	}
+	for _, caso := range []struct {
+		efecto, evento uint32
+		copias         int
+	}{{5133, 5101, 1}, {5140, 5104, 2}} {
+		m := &worldMap{RandomID: 22, TemplateID: tid}
+		op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		origen := newWorldEvent(5100, filas/2, columnas/2)
+		m.addAttachment(origen)
+		if err := op.runEffect(origen, caso.efecto, 0); err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, a := range m.Attachments {
+			if a.ID == caso.evento {
+				n++
+			}
+		}
+		if n != caso.copias {
+			t.Errorf("efecto %d: %d copias de %d, se esperaban %d", caso.efecto, n, caso.evento, caso.copias)
+		}
+	}
+}
+
+// TestMotor_Sirena_ZonaQueEmpiezaDeNuevo: una zona que se borra al salir para
+// empezar de nuevo no vuelve igual: cada vez cuenta y cambia la semilla (un
+// mapa que nunca empezó de nuevo conserva la suya).
+func TestMotor_Sirena_ZonaQueEmpiezaDeNuevo(t *testing.T) {
+	state := &worldState{}
+	if state.remakeSalt(22) != 0 {
+		t.Fatal("un mapa que nunca empezó de nuevo cambia de semilla")
+	}
+	tid := worldRandomMaps[22].Templates[0][0]
+	seed := worldSeed(1, 1, 22)
+	antes := generateWorldMap(22, tid, seed^state.remakeSalt(22))
+	state.countRemake(22)
+	despues := generateWorldMap(22, tid, seed^state.remakeSalt(22))
+	lugares := func(m *worldMap) string { return fmt.Sprint(m.Attachments) }
+	if lugares(antes) == lugares(despues) {
+		t.Error("la zona empezó de nuevo igual que antes")
+	}
+}
+
+// TestMotor_Sirena_SafeZoneLimpiaDeNuevo: una Safe Zone ya asegurada que
+// vuelve a quedar sin infección recibe su evento de cierre (familia + 401,
+// el que pone la marca de limpia) y solo con esa marca empieza de nuevo al
+// salir, como el NeedClear del cliente; antes el servidor la rearmaba por su
+// cuenta y cobraba una entrada que el juego no mostraba.
+func TestMotor_Sirena_SafeZoneLimpiaDeNuevo(t *testing.T) {
+	var zona uint32
+	for _, id := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[id] == worldZoneSafe && len(worldRandomMaps[id].Templates) > 0 {
+			zona = id
+			break
+		}
+	}
+	if zona == 0 {
+		t.Fatal("sin Safe Zone en las tablas")
+	}
+	tid := worldRandomMaps[zona].Templates[0][0]
+	cierre := worldFamilyEvent(tid, worldControllerSafeClosed)
+	if cierre == 0 {
+		t.Fatalf("la plantilla %d no tiene evento de cierre", tid)
+	}
+	correr := func(asegurada bool) *worldMap {
+		m := &worldMap{RandomID: zona, TemplateID: tid}
+		state := &worldState{}
+		if asegurada {
+			state.CleanChapters = []uint32{zona}
+		}
+		op := &worldOp{state: state, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		op.reclearSafeZone()
+		return m
+	}
+	if m := correr(true); !slices.Contains(eventosDe(m), cierre) {
+		t.Errorf("Safe Zone asegurada y limpia sin su cierre %d: %v", cierre, eventosDe(m))
+	}
+	if m := correr(false); len(eventosDe(m)) != 0 {
+		t.Errorf("Safe Zone sin asegurar recibió eventos: %v", eventosDe(m))
+	}
+	if (&worldMap{RandomID: zona, TemplateID: tid}).needClear() {
+		t.Error("Safe Zone limpia sin la marca empieza de nuevo (el cliente no lo haría)")
+	}
+	if !(&worldMap{RandomID: zona, TemplateID: tid, Clear: true}).needClear() {
+		t.Error("Safe Zone con la marca de limpia no empieza de nuevo")
+	}
+}
+
+// TestMotor_Sirena_CargasAlCambiarDeMapa: las flotas sueltan sus cargas
+// (Energy Matrix) al dejar un mapa, como el cliente; antes la carga quedaba
+// en el servidor y trababa el redespliegue.
+func TestMotor_Sirena_CargasAlCambiarDeMapa(t *testing.T) {
+	game := nuevoJuego(t)
+	now := time.Now()
+	c := nuevoComandante(t, game.DB, now)
+	mundoDePrueba(t, game, c.ID, 1)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(now)
+		if err != nil {
+			return err
+		}
+		state.Fleets = []*worldFleet{{ID: 1, Carries: []uint32{1}}}
+		m, err := tx.worldMap(state, 1)
+		if err != nil || m == nil {
+			t.Fatalf("mapa 1: %v", err)
+		}
+		op := &worldOp{tx: tx, now: now, state: state, m: m, fleet: state.Fleets[0], reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		if err := op.switchMap(2, 0, nil, false); err != nil {
+			t.Fatalf("switchMap: %v", err)
+		}
+		if len(state.Fleets[0].Carries) != 0 {
+			t.Errorf("la flota sigue con cargas al cambiar de mapa: %v", state.Fleets[0].Carries)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_ZonaAbisal: una zona abisal empieza con su disposición
+// de las tablas (paredes, dispositivos de bloqueo, escáneres de esquina) en
+// sus casillas, no abierta; y desde la casilla de llegada la flota alcanza
+// el dispositivo de bloqueo (13,6) y los dos escáneres.
+func TestMotor_Sirena_ZonaAbisal(t *testing.T) {
+	var zona, tid uint32
+	for _, id := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[id] == worldZoneAbyssal && len(worldRandomMaps[id].Templates) > 0 {
+			zona, tid = id, worldRandomMaps[id].Templates[0][0]
+			break
+		}
+	}
+	if zona == 0 {
+		t.Fatal("sin zona abisal en las tablas")
+	}
+	m := generateWorldMap(zona, tid, 3)
+	ids := eventosDe(m)
+	for _, id := range []uint32{4100000, 4100102, 4100104, 4100105, 4100200, 4100211, 4100220, 4100221} {
+		if !slices.Contains(ids, id) {
+			t.Errorf("plantilla %d sin %d: %v", tid, id, ids)
+		}
+	}
+	for _, id := range ids {
+		if n := id % 1000; id/1000 == 4100 && n >= 51 && n <= 99 {
+			t.Errorf("un Enforcer %d puesto de entrada", id)
+		}
+	}
+	inicio := worldStartCells(m, 1)
+	if len(inicio) == 0 {
+		t.Fatal("sin casilla de llegada")
+	}
+	cerrado := 0
+	for _, destino := range [][2]uint32{{14, 0}, {14, 12}} {
+		if camino := m.findPath(inicio[0], destino, nil, nil); len(camino) == 0 {
+			cerrado++
+		}
+	}
+	if cerrado != 2 {
+		t.Errorf("las esquinas tienen que empezar cerradas por sus paredes (%d de 2)", cerrado)
+	}
+	// los efectos automáticos de 4100211 al llegar la flota: sacan el anillo
+	// del centro y la niebla Sirena del camino
+	op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+	for _, a := range slices.Clone(m.Attachments) {
+		if a.ID != 4100211 {
+			continue
+		}
+		for _, efecto := range []uint32{41002112, 41002113} {
+			if err := op.runEffect(a, efecto, 0); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for _, destino := range [][2]uint32{{13, 6}, {14, 0}, {14, 12}} {
+		if camino := m.findPath(inicio[0], destino, nil, nil); len(camino) == 0 {
+			t.Errorf("desde %v no se llega a %v", inicio[0], destino)
+		}
+	}
+}
+
+// TestMotor_Sirena_SalidaReiniciaMapas: salir por la salida de un mapa
+// (OpReqJumpOut) olvida los mapas de su reset_map: el propio y, en las
+// instalaciones de dos mapas (840/841), los dos; el mapa al que se llega
+// queda.
+func TestMotor_Sirena_SalidaReiniciaMapas(t *testing.T) {
+	if r, ok := worldTemplateResets[8400]; !ok || !slices.Equal(r.ResetMap, []uint32{840, 841}) {
+		t.Fatalf("world_chapter_template_reset 8400: %v", r)
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		state := &worldState{Maps: []worldMapID{{RandomID: 840}, {RandomID: 841}, {RandomID: 1}}}
+		otro := &worldMap{RandomID: 841, TemplateID: 8410}
+		if err := tx.saveWorldMap(otro); err != nil {
+			return err
+		}
+		op := &worldOp{tx: tx, state: state, m: &worldMap{RandomID: 1}, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		if err := op.resetJumpedMaps(840, []uint32{840, 841}); err != nil {
+			return err
+		}
+		if !slices.Contains(op.cleared, 840) {
+			t.Errorf("el mapa dejado 840 no empieza de nuevo: %v", op.cleared)
+		}
+		if got := len(state.Maps); got != 1 || state.Maps[0].RandomID != 1 {
+			t.Errorf("mapas que quedan: %v (solo el 1)", state.Maps)
+		}
+		guardado, err := tx.worldMap(state, 841)
+		if err != nil {
+			return err
+		}
+		if guardado != nil && guardado.TemplateID == 8410 && len(guardado.Attachments) == 0 && guardado.Generation == 0 {
+			t.Error("el 841 guardado sigue en la base")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestMotor_Sirena_SeAbrenSolos: lo comprado con open_directly (los 21
 // usage_drop que venden los puertos) llega abierto: un logger R5 da
 // coordenadas, no el logger; lo que no lo tiene llega tal cual.
@@ -78,6 +961,36 @@ func TestMotor_Sirena_SeAbrenSolos(t *testing.T) {
 		return d.GetType() == dropTypeWorldItem && worldItems[d.GetId()].Usage == "usage_world_map"
 	}) {
 		t.Errorf("el logger no dio coordenadas: %v", got)
+	}
+}
+
+// TestMotor_Sirena_MisionesMetaConEmisor: las misiones META 305 ("Log the
+// coordinates of 1 META ship") y 308 ("Complete 1 port mission in Operation
+// Siren") cuentan con sus eventos: invocar un jefe y entregar una diaria de
+// Sirena (antes nadie los emitía y quedaban en 0).
+func TestMotor_Sirena_MisionesMetaConEmisor(t *testing.T) {
+	vistas := map[uint32]bool{}
+	for _, config := range metaTaskConfigs() {
+		for _, sub := range []uint32{metaSubLogCoordinate, metaSubPortMission} {
+			if config.SubType == sub {
+				vistas[sub] = true
+				if n := metaTaskFinishes(config, TaskEvent{SubType: sub, Count: 1}, db.Ship{}); n == 0 {
+					t.Errorf("la misión META de sub_type %d no cuenta su evento", sub)
+				}
+			}
+		}
+	}
+	if !vistas[metaSubLogCoordinate] || !vistas[metaSubPortMission] {
+		t.Errorf("faltan misiones 305/308 en task_meta_data_template: %v", vistas)
+	}
+	diarias := 0
+	for _, entry := range worldTaskSettings.dailyPool {
+		if worldTasks[entry.task].ServerType == worldTaskServerDaily {
+			diarias++
+		}
+	}
+	if diarias != len(worldTaskSettings.dailyPool) || diarias == 0 {
+		t.Errorf("las diarias del pool tienen que ser server_type 3: %d de %d", diarias, len(worldTaskSettings.dailyPool))
 	}
 }
 

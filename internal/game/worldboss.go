@@ -2,12 +2,14 @@ package game
 
 import (
 	"context"
+	"fmt" // motor: why a support request was refused
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/logger" // motor: why a support request was refused
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -15,8 +17,9 @@ import (
 // Coordinates (the current season's META ship) or Dossier Coordinate Data
 // (the Dossier Analysis target). Its id is the commander's, as the
 // official bosses' ids are their owners'. This server has no other players,
-// so there are never other bosses to join (the challenge attempts they cost,
-// SC_34502.fight_count, stay unused) and a boss's ranking is its owner.
+// so the engine has no other bosses to join and a boss's ranking is its
+// owner; the local layer's bots bring some, with the
+// assists they cost (SC_34502.fight_count).
 
 // WorldBoss.SUPPORT_TYPE_*: whom a support request goes to (CS_34509)
 const (
@@ -123,7 +126,7 @@ func (boss *worldBoss) damage(amount uint32) {
 // info is the commander's boss as WorldBoss:Setup reads it; rank_count
 // counts its owner.
 func (boss *worldBoss) info() *protobuf.WORLDBOSS_INFO_P34 {
-	return &protobuf.WORLDBOSS_INFO_P34{
+	return bossInfoExt(&protobuf.WORLDBOSS_INFO_P34{ // motor: an extension point (motor_ext.go), free fights
 		Id:         proto.Uint32(boss.CommanderID),
 		TemplateId: proto.Uint32(boss.BossTemplateID),
 		Lv:         proto.Uint32(boss.BossLv),
@@ -133,7 +136,7 @@ func (boss *worldBoss) info() *protobuf.WORLDBOSS_INFO_P34 {
 		KillTime:   proto.Uint32(uint32(boss.BossKillTime)),
 		FightCount: proto.Uint32(boss.BossFightCount),
 		RankCount:  proto.Uint32(1),
-	}
+	})
 }
 
 // addSummonPt adds coordinates (vitemWorldBossPt or vitemWorldBossPastPt),
@@ -144,10 +147,14 @@ func (boss *worldBoss) addSummonPt(item, count uint32) {
 	if item == vitemWorldBossPastPt {
 		ticket, pt, acc = worldBossPast, &boss.SummonPtOld, &boss.SummonPtOldDailyAcc
 	}
-	count = min(count, ticket.dailyMax-min(*acc, ticket.dailyMax))
+	if !bossInfiniteSummonsExt() { // motor: an extension point (motor_ext.go)
+		count = min(count, ticket.dailyMax-min(*acc, ticket.dailyMax))
+	}
 	gained := min(count, ticket.capacity-min(*pt, ticket.capacity))
 	*pt += gained
-	*acc = min(*acc+gained, ticket.dailyMax)
+	if !bossInfiniteSummonsExt() { // motor: an extension point (motor_ext.go)
+		*acc = min(*acc+gained, ticket.dailyMax)
+	}
 }
 
 // addWorldBossSummonPt stores coordinates dropped in Operation Siren
@@ -158,6 +165,7 @@ func (tx *Tx) addWorldBossSummonPt(item, count uint32) error {
 		return err
 	}
 	boss.addSummonPt(item, count)
+	tx.event(manualEvent(taskSubManualMetaCoords, 0, count)) // motor: manualsteps.go, the Manual's META Coordinates
 	return boss.save(tx.ctx, tx.Queries)
 }
 
@@ -196,8 +204,11 @@ func (game *Game) handleWorldBoss(client *connection.Client, req *protobuf.CS_34
 	if err != nil {
 		return err
 	}
+	if err := fillSummonsExt(ctx, game.DB.Queries, boss); err != nil { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	reply := &protobuf.SC_34502{
-		FightCount:           proto.Uint32(0),
+		FightCount:           proto.Uint32(otherBossAssistsExt(ctx, game.DB.Queries, client.CommanderID)), // motor: an extension point (motor_ext.go), the day's assists on the bots' bosses
 		FightCountUpdateTime: proto.Uint32(0),
 		SummonPt:             proto.Uint32(boss.SummonPt),
 		SummonPtOld:          proto.Uint32(boss.SummonPtOld),
@@ -213,9 +224,11 @@ func (game *Game) handleWorldBoss(client *connection.Client, req *protobuf.CS_34
 		SelfBossLv:           proto.Uint32(boss.SelfBossLv),
 	}
 	if boss.summoned() {
-		reply.SelfBoss = boss.info()
+		if reply.SelfBoss, err = selfBossInfoExt(ctx, game.DB.Queries, boss); err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
 	}
-	return client.Send(reply)
+	return otherBossesPushExt(ctx, game.DB.Queries, client, client.Send(reply)) // motor: an extension point (motor_ext.go), the bots' bosses after it
 }
 
 // handleActiveWorldBoss answers ActiveWorldBossCommand (CS_34521): summons
@@ -237,11 +250,13 @@ func (game *Game) handleActiveWorldBoss(client *connection.Client, req *protobuf
 			level := boss.SelfBossLv
 			switch {
 			case template != 0 && template == currentWorldBoss(now):
+				boss.SummonPt = summonsToSpendExt(boss.SummonPt, worldBossCurrent) // motor: an extension point (motor_ext.go), infinite summons
 				if boss.SummonPt < worldBossCurrent.consume {
 					return ErrNotEnough
 				}
 				boss.SummonPt -= worldBossCurrent.consume
 			case archivedWorldBoss(template) && template == boss.ArchivesID:
+				boss.SummonPtOld = summonsToSpendExt(boss.SummonPtOld, worldBossPast) // motor: an extension point (motor_ext.go), infinite summons
 				if boss.SummonPtOld < worldBossPast.consume {
 					return ErrNotEnough
 				}
@@ -258,6 +273,12 @@ func (game *Game) handleActiveWorldBoss(client *connection.Client, req *protobuf
 			if err := tx.ClearWorldBossShips(ctx, client.CommanderID); err != nil {
 				return err
 			}
+			if err := clearBossRanksExt(ctx, tx.Queries, client.CommanderID); err != nil { // motor: an extension point (motor_ext.go)
+				return err
+			}
+			// motor: "Log the coordinates of 1 META ship" (CN 解析信标: a
+			// summon), the META mission 305 (metatasks.go)
+			tx.event(TaskEvent{SubType: metaSubLogCoordinate, Count: 1})
 			reply.Boss = boss.info()
 			return nil
 		})
@@ -279,6 +300,9 @@ func (game *Game) handleWorldBossRank(client *connection.Client, req *protobuf.C
 	if err != nil {
 		return err
 	}
+	if handled, err := otherBossRankExt(game, ctx, client, req.GetBossId()); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	reply := &protobuf.SC_34506{}
 	if !boss.summoned() || req.GetBossId() != client.CommanderID {
 		return client.Send(reply)
@@ -292,6 +316,9 @@ func (game *Game) handleWorldBossRank(client *connection.Client, req *protobuf.C
 		Name:   proto.String(commander.Name),
 		Damage: proto.Uint32(boss.BossDamage),
 	})
+	if reply.RankList, err = bossRankListExt(ctx, game.DB.Queries, client.CommanderID, reply.RankList); err != nil { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	return client.Send(reply)
 }
 
@@ -305,12 +332,14 @@ func (game *Game) handleWorldBossSupport(client *connection.Client, req *protobu
 	ctx := context.Background()
 	now := serverNow()
 	var info *protobuf.WORLDBOSS_INFO_P34
+	var attacked *protobuf.SC_34508 // motor: an extension point (motor_ext.go), the support bots' attack
 	err := game.tx(ctx, client, func(tx *Tx) error {
+		tx.event(manualEvent(taskSubManualMetaSupport, 0, 1)) // motor: manualsteps.go, the Manual's "support another commander's META boss"
 		return tx.updateWorldBoss(now, func(boss *worldBoss) error {
 			if !boss.fightable(now) {
-				return errRefused
+				return refusal{fmt.Sprintf("no boss to support (summoned %v, hp %d, time left %ds)", boss.summoned(), boss.BossHp, boss.BossLastTime-now.Unix()), resultFailed} // motor: the reason in the log
 			}
-			until := now.Unix() + int64(worldBossSupportTime)
+			until := now.Unix() + int64(supportCooldownExt()) // motor: an extension point (motor_ext.go)
 			switch req.GetType() {
 			case worldSupportFriend:
 				boss.FriendSupport = until
@@ -321,11 +350,13 @@ func (game *Game) handleWorldBossSupport(client *connection.Client, req *protobu
 			default:
 				return errRefused
 			}
-			info = boss.info()
-			return nil
+			var err error
+			info, attacked, err = bossSupportExt(ctx, tx.Queries, boss) // motor: an extension point (motor_ext.go)
+			return err
 		})
 	})
 	if refused(err) {
+		logger.WithFields("WorldBoss", logger.FieldValue("type", req.GetType())).Warn("support refused: " + err.Error()) // motor: the reason in the log
 		return client.Send(&protobuf.SC_34510{Result: result(err)})
 	}
 	if err != nil {
@@ -338,7 +369,7 @@ func (game *Game) handleWorldBossSupport(client *connection.Client, req *protobu
 	if err := client.Send(&protobuf.SC_34510{Result: result(nil)}); err != nil {
 		return err
 	}
-	return client.PushAfterReply(&protobuf.SC_34507{
+	return pushBossAttackExt(client, attacked, client.PushAfterReply(&protobuf.SC_34507{ // motor: an extension point (motor_ext.go)
 		BossInfo: info,
 		UserInfo: &protobuf.USERSIMPLEINFO{
 			Id:      proto.Uint32(commander.ID),
@@ -347,7 +378,7 @@ func (game *Game) handleWorldBossSupport(client *connection.Client, req *protobu
 			Display: game.displayInfo(commander),
 		},
 		Type: proto.Uint32(req.GetType()),
-	})
+	}))
 }
 
 // handleWorldBossAward answers SubmitWBAwardCommand (CS_34511): the reward
@@ -363,8 +394,11 @@ func (game *Game) handleWorldBossAward(client *connection.Client, req *protobuf.
 				return errRefused
 			}
 			meta := worldBossTemplates[boss.BossTemplateID].MetaID
-			reply.Drops = []*protobuf.DROPINFO{dropInfo(dropTypeMetaPt, meta, worldBossKillPt(boss.BossLv))}
+			reply.Drops = []*protobuf.DROPINFO{dropInfo(dropTypeMetaPt, meta, bossSyncPtExt(boss.BossLv))} // motor: an extension point (motor_ext.go)
 			boss.clearSelfBoss()
+			if err := clearBossRanksExt(ctx, tx.Queries, client.CommanderID); err != nil { // motor: an extension point (motor_ext.go)
+				return err
+			}
 			return tx.grantDrops(reply.Drops)
 		})
 	})
@@ -392,6 +426,9 @@ func (game *Game) handleWorldBossOvertime(client *connection.Client, req *protob
 			ended := !archivedWorldBoss(boss.BossTemplateID) && boss.BossTemplateID != currentWorldBoss(now)
 			if now.Unix() >= boss.BossLastTime || ended {
 				boss.clearSelfBoss()
+				if err := clearBossRanksExt(ctx, tx.Queries, client.CommanderID); err != nil { // motor: an extension point (motor_ext.go)
+					return err
+				}
 			}
 			return nil
 		})
@@ -408,6 +445,9 @@ func (game *Game) handleWorldBossOvertime(client *connection.Client, req *protob
 func (game *Game) handleCheckWorldBoss(client *connection.Client, req *protobuf.CS_34515) error {
 	ctx := context.Background()
 	now := serverNow()
+	if handled, err := otherBossCheckExt(ctx, game.DB.Queries, client, req.GetBossId()); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	boss, err := loadWorldBoss(ctx, game.DB.Queries, client.CommanderID, now)
 	if err != nil {
 		return err
@@ -428,6 +468,9 @@ func (game *Game) handleCacheBossHP(client *connection.Client, req *protobuf.CS_
 		return err
 	}
 	reply := &protobuf.SC_34518{}
+	if err := otherBossListExt(ctx, game.DB.Queries, client.CommanderID, req.GetBossId(), &reply.List); err != nil { // motor: an extension point (motor_ext.go), the bots' bosses
+		return err
+	}
 	for _, id := range req.GetBossId() {
 		if id == client.CommanderID && boss.summoned() {
 			reply.List = append(reply.List, &protobuf.WORLDBOSS_SIMPLE{
@@ -436,6 +479,9 @@ func (game *Game) handleCacheBossHP(client *connection.Client, req *protobuf.CS_
 				RankCount: proto.Uint32(1),
 			})
 		}
+	}
+	if err := rankCountsExt(ctx, game.DB.Queries, client.CommanderID, reply.List); err != nil { // motor: an extension point (motor_ext.go)
+		return err
 	}
 	return client.Send(reply)
 }
@@ -446,6 +492,9 @@ func (game *Game) handleCacheBossHP(client *connection.Client, req *protobuf.CS_
 // SHIPINFO).
 func (game *Game) handleWorldBossFormation(client *connection.Client, req *protobuf.CS_34519) error {
 	ctx := context.Background()
+	if handled, err := bossFormationExt(game, ctx, client, req); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	if req.GetBossId() != client.CommanderID || req.GetUserId() != client.CommanderID {
 		return client.Send(&protobuf.SC_34520{Result: result(errRefused)})
 	}

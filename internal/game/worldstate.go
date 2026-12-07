@@ -8,10 +8,9 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's saved state. Nothing of it was captured (the official
@@ -32,6 +31,9 @@ type worldState struct {
 	// ExpiredTime is last_change_group_timestamp (World.expiredTime):
 	// when the monthly reset is due (World:CheckReset).
 	ExpiredTime uint32 `json:"expired_time,omitempty"`
+	// MapRemakes counts, by map, the times a map left was deleted to start
+	// over (is_clear): its next layout is drawn anew instead of the same one
+	MapRemakes map[uint32]uint32 `json:"map_remakes,omitempty"` // motor: a zone that starts over isn't the same again
 	// Round is WORLDINFO.round (World.roundIndex), the turn of the active
 	// map: even the player's, odd the enemies' (World:GetRound).
 	Round uint32 `json:"round,omitempty"`
@@ -46,6 +48,11 @@ type worldState struct {
 	// Submarine is submarine_state: the submarine fleet supports the
 	// active map (World.submarineSupport).
 	Submarine bool `json:"submarine,omitempty"`
+
+	// motor: ActiveFleet is the fleet the player switched to
+	// (OpReqSwitchFleet): first in group_list, the one the client makes
+	// active on loading (WorldProxy takes group_list[1])
+	ActiveFleet uint32 `json:"active_fleet,omitempty"`
 
 	Stamina worldStamina `json:"stamina"`
 
