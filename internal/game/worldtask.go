@@ -1,16 +1,17 @@
 package game
 
 import (
-	"context"
+	"context" // motor: "maps" went with portTasks' list
 	"math/rand/v2"
 	"slices"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's tasks (world_task_data, WorldTaskProxy / WorldTask):
@@ -539,6 +540,13 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 		reply.Intimacy = proto.Uint32(config.Intimacy)
 		if err := tx.grantWorldDrops(state, reply.Drops); err != nil {
 			return err
+		}
+		// motor: worldfilezones.go, a file mission's collection files
+		reply.Drops = append(reply.Drops, state.grantMissionFiles(task.ID)...)
+		// motor: "Complete 1 port mission in Operation Siren", the META
+		// mission 308 (CN: the port missions are the dailies, server_type 3)
+		if config.ServerType == worldTaskServerDaily {
+			tx.event(TaskEvent{SubType: metaSubPortMission, Count: 1})
 		}
 		rng := rand.New(rand.NewPCG(uint64(now.UnixNano()), uint64(tx.commanderID)))
 		var ids []uint32

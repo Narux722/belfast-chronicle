@@ -169,13 +169,14 @@ func (game *Game) handleWorldActivate(client *connection.Client, req *protobuf.C
 		if err != nil {
 			return err
 		}
+		marks, fresh := state.portMarkLists() // motor: worldportmarks.go, a refreshed port's marks
 		reply = &protobuf.SC_33102{
 			Result:          result(nil),
 			World:           state.worldInfo(),
 			ChapterAward:    state.chapterAwards(),
 			CountInfo:       state.countInfo(),
-			PortList:        state.PortMarks,
-			NewFlagPortList: state.NewPortMarks,
+			PortList:        marks, // motor: worldportmarks.go
+			NewFlagPortList: fresh, // motor: worldportmarks.go
 		}
 		return nil
 	})
@@ -454,6 +455,8 @@ func (state *worldState) reset(now time.Time) *worldState {
 		GlobalFlags: state.GlobalFlags,
 		MonthBoss:   state.MonthBoss,
 		Arbiter:     state.Arbiter,
+		// motor: worldshop.go, the loggers' purchases don't restock
+		OutShopBuys: keptOutShopBuys(state.OutShopBuys),
 	}
 	if state.Count.Progress >= worldSirenSettings.openStage {
 		// the reset's Strongholds (updateStrongholds, once activated)

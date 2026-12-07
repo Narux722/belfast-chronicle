@@ -10,6 +10,35 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// TestMotor_Manual_ComprasPorTienda: una compra de CS_16001 cuenta para el
+// paso del Manual de su tienda: la Supply Shop (150), la de méritos (155),
+// el Free Supplies Pack (154, con su id) y la tienda de vales de Sirena
+// (314).
+func TestMotor_Manual_ComprasPorTienda(t *testing.T) {
+	casos := map[uint32]TaskEvent{
+		21001: {SubType: taskSubManualSupplyShop},
+		23001: {SubType: taskSubManualMeritShop},
+		60000: {SubType: taskSubManualFreePack, Target: 60000},
+	}
+	for id, esperado := range casos {
+		got := manualShopEvents(id)
+		if len(got) != 1 || got[0].SubType != esperado.SubType || got[0].Target != esperado.Target {
+			t.Errorf("compra %d: %+v, se esperaba %+v", id, got, esperado)
+		}
+	}
+	for id, goods := range shopTemplate {
+		if worldShopGenre(goods.Genre) {
+			if got := manualShopEvents(id); len(got) != 1 || got[0].SubType != taskSubManualSirenExchange {
+				t.Errorf("tienda de vales %d: %+v", id, got)
+			}
+			break
+		}
+	}
+	if got := manualDerivedEvents(TaskEvent{SubType: metaSubSirenWin, Count: 1}); len(got) != 1 || got[0].SubType != taskSubManualSirenBattle {
+		t.Errorf("una victoria en Sirena: %+v", got)
+	}
+}
+
 // TestMotor_Manual_EstadosDerivados: los pasos que son un estado salen del
 // comandante: equipo de rareza 3 o más (44) y cualquiera (1060 sin
 // plantillas), y un mapa en "Safe" (1025: chapter 101, risk_levels

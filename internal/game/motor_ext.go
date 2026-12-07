@@ -791,6 +791,12 @@ var chargeExt = func(game *Game, client *connection.Client, req *protobuf.CS_115
 	return false, nil
 }
 
+// giftSoldOutOfTimeExt tells whether a gift pack sells outside its window
+// (default: no).
+var giftSoldOutOfTimeExt = func(id uint32) bool {
+	return false
+}
+
 // loadExtrasExt loads what a build adds once the tables are loaded, given
 // their error (default: nothing more).
 var loadExtrasExt = func(tables error) error {

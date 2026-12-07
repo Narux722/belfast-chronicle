@@ -11,11 +11,12 @@ import (
 	"strconv"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's inventory: using world items (CS_33301). Built from the
@@ -361,7 +362,7 @@ func (game *Game) handleWorldItemUse(client *connection.Client, req *protobuf.CS
 				return err
 			}
 			for _, ship := range list {
-				hp, err := tx.worldShipMaxHP(ship.ID)
+				hp, err := tx.worldShipDurability(ship.ID) // motor: worldhealing.go, getProperties' durability
 				if err != nil {
 					return err
 				}

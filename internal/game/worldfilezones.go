@@ -24,7 +24,13 @@ package game
 
 import (
 	"math/rand/v2"
+	"regexp"
 	"slices"
+	"strconv"
+	"sync"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // worldFileZoneHeld are the family events that don't go on at the start.
@@ -70,3 +76,55 @@ func placeFileZone(m *worldMap, template *worldTemplate, randomID uint32, rng *r
 	return true
 }
 
+// worldMissionFiles are the collection files each file mission gives, from
+// its name.
+var worldMissionFiles = sync.OnceValue(func() map[uint32][]uint32 {
+	groups, err := gamedata.Table[struct {
+		Child []uint32 `json:"child"`
+	}]("world_collection_file_group")
+	if err != nil {
+		return nil
+	}
+	known := map[uint32]bool{}
+	for _, group := range groups {
+		for _, file := range group.Child {
+			known[file] = true
+		}
+	}
+	tasks, err := gamedata.Table[struct {
+		Type uint32 `json:"type"`
+		Name string `json:"name"`
+	}]("world_task_data")
+	if err != nil {
+		return nil
+	}
+	pattern := regexp.MustCompile(`(\d+)-(\d+)`)
+	files := map[uint32][]uint32{}
+	for id, task := range tasks {
+		if task.Type != worldTaskTypeCollection {
+			continue
+		}
+		for _, match := range pattern.FindAllStringSubmatch(task.Name, -1) {
+			group, _ := strconv.Atoi(match[1])
+			n, _ := strconv.Atoi(match[2])
+			if file := uint32(group*100 + n); known[file] {
+				files[id] = append(files[id], file)
+			}
+		}
+	}
+	return files
+})
+
+// grantMissionFiles adds the files a submitted file mission gives to the
+// collection, as the drops of SC_33208 (DROP_TYPE_WORLD_COLLECTION: the
+// client shows the file).
+func (state *worldState) grantMissionFiles(taskID uint32) []*protobuf.DROPINFO {
+	var drops []*protobuf.DROPINFO
+	for _, file := range worldMissionFiles()[taskID] {
+		if !slices.Contains(state.Count.Collections, file) {
+			state.Count.Collections = append(state.Count.Collections, file)
+		}
+		drops = append(drops, dropInfo(dropTypeWorldCollection, file, 1))
+	}
+	return drops
+}

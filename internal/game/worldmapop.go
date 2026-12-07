@@ -517,15 +517,20 @@ func (op *worldOp) submarine() error {
 			sub = fleet
 		}
 	}
-	if sub == nil || !op.orderAvailable(worldOrderSubmarine) {
+	if sub == nil || !op.orderAvailable(worldOrderSubmarine) || op.submarineSupplied(sub) { // motor: worldorderchecks.go
 		return errRefused
 	}
-	if err := op.order(worldReqSub, worldCDCost(worldOpSettings.submarineCost, op.state.lastCD(worldReqSub), op.now.Unix())); err != nil {
+	// motor: worldsubmarine.go, the ships' discount and their ammo
+	ammo, discount, err := op.tx.worldSubmarineSupply(sub)
+	if err != nil {
+		return err
+	}
+	if err := op.order(worldReqSub, worldCDCostDiscount(worldOpSettings.submarineCost, op.state.lastCD(worldReqSub), op.now.Unix(), discount)); err != nil {
 		return err
 	}
 	op.state.Submarine = true
 	op.repair(sub)
-	sub.Bullet = sub.BulletMax
+	sub.Bullet, sub.BulletMax = ammo, ammo // motor: worldsubmarine.go, RepairSubmarine
 	return nil
 }
 
@@ -556,7 +561,7 @@ func (op *worldOp) repair(fleet *worldFleet) {
 // maintenance is OpReqMaintenance: every fleet repaired and its morale
 // damage cleared, for world_instruction_maintenance's action points.
 func (op *worldOp) maintenance() error {
-	if !op.orderAvailable(worldOrderMaintenance) {
+	if !op.orderAvailable(worldOrderMaintenance) || !op.maintenanceReady() { // motor: worldorderchecks.go, its cooldown
 		return errRefused
 	}
 	if err := op.order(worldReqMaintenance, worldOpSettings.maintenanceCost[0]); err != nil {
@@ -837,6 +842,7 @@ func (op *worldOp) switchMap(randomID, entrance uint32, cell *[2]uint32, pay boo
 	state.MapID = randomID
 	state.EnterMapID = entrance
 	state.Round = 0
+	op.resetSubmarine() // motor: worldsubmarine.go, World:OnSwitchMap
 	state.Submarine = false
 	op.m = dest
 	op.cells, op.lands = nil, nil

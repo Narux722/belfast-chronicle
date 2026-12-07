@@ -12,12 +12,13 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // Operation Siren's ports: their shops (CS_33401 / CS_33403), the dock's
@@ -601,7 +602,7 @@ func (game *Game) handleWorldShipRepair(client *connection.Client, req *protobuf
 		if err != nil {
 			return err
 		}
-		if state.activePort() == 0 || len(req.GetShipList()) == 0 {
+		if state.activePort() == 0 || len(req.GetShipList()) == 0 || !state.ownCampPort() { // motor: worldorderchecks.go, the own camp's dock
 			return errRefused
 		}
 		worldLevel, err := tx.worldLevel(state)

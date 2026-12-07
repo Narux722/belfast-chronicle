@@ -338,6 +338,8 @@ func manualShopEvents(id uint32) []TaskEvent {
 		return []TaskEvent{manualEvent(taskSubManualMeritShop, 0, 1)}
 	case goods.Genre == genreGiftPackage:
 		return []TaskEvent{manualEvent(taskSubManualFreePack, id, 1)}
+	case worldShopGenre(goods.Genre):
+		return []TaskEvent{manualEvent(taskSubManualSirenExchange, 0, 1)}
 	}
 	return nil
 }

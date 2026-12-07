@@ -539,7 +539,7 @@ func (state *worldState) worldInfo() *protobuf.WORLDINFO {
 	if state.Submarine {
 		info.SubmarineState = proto.Uint32(1)
 	}
-	for _, fleet := range state.Fleets {
+	for _, fleet := range activeFirst(state.Fleets, state.ActiveFleet) { // motor: worldactivefleet.go
 		info.GroupList = append(info.GroupList, fleet.groupInfo())
 	}
 	for _, task := range state.Tasks {
@@ -587,16 +587,17 @@ func (state *worldState) chapterAwards() []*protobuf.CHAPTERAWARDINFO {
 
 // fullState is SC_33001 (WorldProxy:NetFullUpdate).
 func (state *worldState) fullState() *protobuf.SC_33001 {
+	marks, fresh := state.portMarkLists() // motor: worldportmarks.go, a refreshed port's marks
 	reply := &protobuf.SC_33001{
 		World:           state.worldInfo(),
 		IsWorldOpen:     proto.Uint32(1),
-		PortList:        state.PortMarks,
+		PortList:        marks, // motor: worldportmarks.go
 		Camp:            proto.Uint32(state.Camp),
 		CountInfo:       state.countInfo(),
 		OutShopBuyList:  worldGoodsInfos(state.OutShopBuys),
 		CleanChapter:    state.CleanChapters,
 		ChapterAward:    state.chapterAwards(),
-		NewFlagPortList: state.NewPortMarks,
+		NewFlagPortList: fresh, // motor: worldportmarks.go
 		GlobalFlagList:  state.GlobalFlags,
 	}
 	for _, target := range state.Targets {

@@ -3,7 +3,7 @@ package game
 import (
 	"context"
 	"encoding/json"
-	"math"
+	"math" // motor: the general shop's rounding, as the client does it (price)
 	"slices"
 	"time"
 
@@ -43,7 +43,7 @@ const (
 	genreStreetUpgrade = "shop_street_upgrade"
 )
 
-var sellableGenres = []string{genreNone, genreGemShop, genreShoppingStreet, genreArenaShop, genreBuyOil, genreGiftPackage, genreNewServerShop, genreSkinShop, genreSkinShopTimeLimit, genreBackyardUpgrade, genreBackyardFoodExtend, genreSkillRoomUpgrade, genreDorm3dGift}
+var sellableGenres = []string{genreNone, genreGemShop, genreShoppingStreet, genreStreetUpgrade, genreArenaShop, genreBuyOil, genreGiftPackage, genreNewServerShop, genreSkinShop, genreSkinShopTimeLimit, genreBackyardUpgrade, genreBackyardFoodExtend, genreSkillRoomUpgrade, genreDorm3dGift} // motor: the manual refresh is sold
 
 // shopTypeSkin is shop_template type of the skin goods: effect_args[1] is a
 // ship_skin_template id.
@@ -392,8 +392,16 @@ func (game *Game) handleShopping(client *connection.Client, req *protobuf.CS_160
 // its price, gives it and counts the purchase. It returns the drops given.
 func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, error) {
 	goods, ok := shopTemplate[id]
-	if !ok || count == 0 || !slices.Contains(sellableGenres, goods.Genre) || !goods.Time.Open(now) {
-		return nil, errRefused
+	if ok && worldShopGenre(goods.Genre) { // motor: worldshop.go, Operation Siren's voucher shop
+		return tx.buyWorldGoods(id, goods, count, now)
+	}
+	switch { // motor: why a purchase is refused, for the log
+	case !ok:
+		return nil, refusal{"no shop_template row", resultFailed}
+	case count == 0 || !slices.Contains(sellableGenres, goods.Genre):
+		return nil, refusal{"genre not sold or no count", resultFailed}
+	case !goods.Time.Open(now) && !giftSoldOutOfTimeExt(id): // motor: an extension point (motor_ext.go)
+		return nil, refusal{"outside its time window", resultFailed}
 	}
 	commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
 	if err != nil {

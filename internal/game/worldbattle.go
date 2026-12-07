@@ -5,10 +5,11 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // systemWorld is SYSTEM_WORLD (const.lua): a battle against an enemy of an
@@ -226,7 +227,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 				tx.event(TaskEvent{SubType: TaskSubDefeatBoss, Count: 1})
 			}
 			if worldBattleOwnLoot(m, enemy.ID) {
-				reply.DropInfo = worldBattleLoot(rng, enemy.ID, difficulty)
+				reply.DropInfo = worldDisplayedLoot(worldBattleLoot(rng, enemy.ID, difficulty), enemy.ID, difficulty) // motor: worldlootdisplay.go, what the client shows
 			}
 			reply.DropInfo = worldBattleDropsExt(rng, reply.DropInfo, m, enemy.ID, difficulty) // motor: an extension point (motor_ext.go)
 		}
@@ -241,6 +242,15 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		}
 		if err := addCommanderExp(tx, reply.GetPlayerExp()); err != nil {
 			return err
+		}
+		if win { // motor: worldmeowexp.go, the cats' EXP (the fleet's, and the submarines' when they aided)
+			fought := []*worldFleet{fleet}
+			if subAid {
+				fought = append(fought, sub)
+			}
+			if reply.CommanderExp, err = tx.worldBattleCatExp(fought, enemy.ID, difficulty); err != nil {
+				return err
+			}
 		}
 		if err := tx.grantWorldDrops(state, reply.DropInfo); err != nil {
 			return err

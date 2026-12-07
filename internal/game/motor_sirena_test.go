@@ -840,6 +840,58 @@ func TestMotor_Sirena_CargasAlCambiarDeMapa(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_ZonasDeArchivo: cada plantilla de las File Zones
+// empieza con su familia (200000-200040 → 301-305, 200100-200140 →
+// 311-315, 200200 → 321): los muros y los generadores de flotas, sin el
+// relleno al azar ni las paredes X100; vencer una flota da el disparador de
+// las misiones de archivo. Y entregar una misión de archivo da su archivo.
+func TestMotor_Sirena_ZonasDeArchivo(t *testing.T) {
+	esperadas := map[uint32]uint32{200000: 301, 200040: 305, 200100: 311, 200140: 315, 200200: 321}
+	for tid, familia := range esperadas {
+		random := uint32(20020 + (tid-200000)/100)
+		if got := worldFileZoneFamily(random, tid); got != familia {
+			t.Errorf("plantilla %d: familia %d, se esperaba %d", tid, got, familia)
+			continue
+		}
+		m := generateWorldMap(random, tid, 7)
+		ids := eventosDe(m)
+		if !slices.Contains(ids, familia*1000+10) && familia != 321 {
+			t.Errorf("plantilla %d sin el generador %d: %v", tid, familia*1000+10, ids)
+		}
+		for _, id := range ids {
+			if id/1000 != familia {
+				t.Errorf("plantilla %d con un evento ajeno %d (relleno)", tid, id)
+			}
+			if id%1000 == 100 || id == 321010 {
+				t.Errorf("plantilla %d con %d, que no va al empezar", tid, id)
+			}
+		}
+	}
+	m := generateWorldMap(20022, 200200, 7)
+	for _, id := range []uint32{321050, 321051, 321052} {
+		if !slices.Contains(eventosDe(m), id) {
+			t.Errorf("la 321 sin su flota %d (el disparador 2501002)", id)
+		}
+	}
+	// la misión 10000 ("File Mission 141-1") da el archivo 14101
+	if got := worldMissionFiles()[10000]; !slices.Equal(got, []uint32{14101}) {
+		t.Errorf("archivos de la 10000: %v, se esperaba [14101]", got)
+	}
+	dobles := 0
+	for _, files := range worldMissionFiles() {
+		if len(files) == 2 {
+			dobles++
+		}
+	}
+	if len(worldMissionFiles()) != 90 || dobles == 0 {
+		t.Errorf("%d misiones con archivo (90), %d con dos", len(worldMissionFiles()), dobles)
+	}
+	state := &worldState{}
+	if drops := state.grantMissionFiles(10000); len(drops) != 1 || drops[0].GetType() != dropTypeWorldCollection || !slices.Contains(state.Count.Collections, 14101) {
+		t.Errorf("entregar la 10000: %v, colección %v", drops, state.Count.Collections)
+	}
+}
+
 // TestMotor_Sirena_ZonaAbisal: una zona abisal empieza con su disposición
 // de las tablas (paredes, dispositivos de bloqueo, escáneres de esquina) en
 // sus casillas, no abierta; y desde la casilla de llegada la flota alcanza
@@ -981,6 +1033,130 @@ func TestMotor_Sirena_EfectosYCondicionesNuevos(t *testing.T) {
 	}
 }
 
+// TestMotor_Sirena_FlotaActivaYVisionEnNiebla: la flota elegida con
+// OpReqSwitchFleet va primera en group_list (el cliente la toma como activa
+// al cargar), y en una casilla con niebla la visión es la fuerza de la
+// niebla, no la inicial.
+func TestMotor_Sirena_FlotaActivaYVisionEnNiebla(t *testing.T) {
+	flotas := []*worldFleet{{ID: 1}, {ID: 2}, {ID: 3, Submarine: true}}
+	got := activeFirst(flotas, 2)
+	if got[0].ID != 2 || got[1].ID != 1 || got[2].ID != 3 || len(got) != 3 {
+		t.Errorf("orden con la 2 activa: %d %d %d", got[0].ID, got[1].ID, got[2].ID)
+	}
+	if got := activeFirst(flotas, 3); got[0].ID != 1 {
+		t.Errorf("un submarino no va primero: %d", got[0].ID)
+	}
+	tid := worldRandomMaps[22].Templates[0][0]
+	m := &worldMap{RandomID: 22, TemplateID: tid, Lands: []worldLand{{Row: 5, Column: 5, Type: worldTerrainFog, Distance: 1}}}
+	discoverAround(m, 5, 5)
+	if len(m.Discovered) > 5 {
+		t.Errorf("en niebla de fuerza 1 se descubrieron %d casillas (hasta 5)", len(m.Discovered))
+	}
+}
+
+// TestMotor_Sirena_OrdenDeSubmarinos: la orden de submarino da a la flota
+// su munición (la suma de la de cada submarino, GetTotalAmmo) y la guarda
+// como bullet_max; el costo baja con el descuento de las habilidades
+// (World.CalcCDTimeCost con un solo floor); al cambiar de zona con el apoyo
+// prendido, los submarinos vuelven reparados y con la munición llena.
+func TestMotor_Sirena_OrdenDeSubmarinos(t *testing.T) {
+	if got := worldCDCostDiscount([2]uint32{40, 0}, 0, 0, 1200); got != 35 {
+		t.Errorf("40 con 12 %%: %d, se esperaban 35", got)
+	}
+	if got := worldCDCostDiscount([2]uint32{100, 1000}, 0, 500, 1000); got != 45 {
+		t.Errorf("100 a mitad del enfriamiento con 10 %%: %d, se esperaban 45", got)
+	}
+	var sub uint32
+	for _, id := range slices.Sorted(maps.Keys(shipStatistics)) {
+		if shipTeams[shipTemplateOf(id).Type] == teamSubmarine && shipStatistics[id].Ammo > 0 && ownableShips[id].GroupType != 0 {
+			sub = id
+			break
+		}
+	}
+	if sub == 0 {
+		t.Fatal("sin submarino en las tablas")
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		info, err := tx.AddShip(sub)
+		if err != nil {
+			return err
+		}
+		flota := &worldFleet{ID: 9, Submarine: true, Ships: []worldShip{{ID: info.GetId(), HPRant: 5000}}}
+		state := &worldState{Fleets: []*worldFleet{flota}, Stamina: worldStamina{Power: 200}}
+		tid := worldRandomMaps[22].Templates[0][0]
+		op := &worldOp{tx: tx, now: now, state: state, m: &worldMap{RandomID: 22, TemplateID: tid}, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
+		if err := op.submarine(); err != nil {
+			return err
+		}
+		if want := shipStatistics[sub].Ammo; flota.BulletMax < want || flota.Bullet != flota.BulletMax {
+			t.Errorf("munición %d/%d, se esperaba al menos %d", flota.Bullet, flota.BulletMax, want)
+		}
+		if flota.Ships[0].HPRant != fullHP {
+			t.Errorf("el submarino no quedó reparado: %d", flota.Ships[0].HPRant)
+		}
+		flota.Bullet, flota.Ships[0].HPRant = 0, 3000
+		op.resetSubmarine()
+		if flota.Bullet != flota.BulletMax || flota.Ships[0].HPRant != fullHP {
+			t.Errorf("al cambiar de zona: munición %d/%d, vida %d", flota.Bullet, flota.BulletMax, flota.Ships[0].HPRant)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_KitsPorValor: la vida que cura un kit por valor
+// (201-204) se divide por la durabilidad de getProperties: con mejora,
+// afinidad, reformas y equipo; con equipo que suma vida, el divisor es
+// mayor que la base y crecimiento solos.
+func TestMotor_Sirena_KitsPorValor(t *testing.T) {
+	var equipo uint32
+	for _, id := range slices.Sorted(maps.Keys(equipEvasions)) {
+		if equipEvasions[id].durability > 0 {
+			equipo = id
+			break
+		}
+	}
+	if equipo == 0 {
+		t.Fatal("ningún equipo con durabilidad en las tablas")
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		info, err := tx.AddShip(101171)
+		if err != nil {
+			return err
+		}
+		sin, err := tx.worldShipDurability(info.GetId())
+		if err != nil {
+			return err
+		}
+		base := guildShipAttr(db.GuildOperationShip{TemplateID: 101171, Level: 1}, 1)
+		if sin < base {
+			t.Errorf("durabilidad %v menor que la base %v", sin, base)
+		}
+		if err := tx.Queries.SetShipEquipment(tx.ctx, db.SetShipEquipmentParams{ShipID: info.GetId(), Pos: 1, EquipID: equipo}); err != nil {
+			return err
+		}
+		con, err := tx.worldShipDurability(info.GetId())
+		if err != nil {
+			return err
+		}
+		if con != sin+equipEvasions[equipo].durability {
+			t.Errorf("con el equipo %d: %v, se esperaba %v + %v", equipo, con, sin, equipEvasions[equipo].durability)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestMotor_Sirena_SeAbrenSolos: lo comprado con open_directly (los 21
 // usage_drop que venden los puertos) llega abierto: un logger R5 da
 // coordenadas, no el logger; lo que no lo tiene llega tal cual.
@@ -1001,6 +1177,134 @@ func TestMotor_Sirena_SeAbrenSolos(t *testing.T) {
 		return d.GetType() == dropTypeWorldItem && worldItems[d.GetId()].Usage == "usage_world_map"
 	}) {
 		t.Errorf("el logger no dio coordenadas: %v", got)
+	}
+}
+
+// TestMotor_Sirena_ExpDeGatos: una batalla de Sirena ganada da a cada gato
+// de la flota exp_commander_world de la corrosión de la zona (1 a 4, la
+// corrección por mapa de la wiki CN); antes no daba nada.
+func TestMotor_Sirena_ExpDeGatos(t *testing.T) {
+	var template uint32
+	for id := range meowfficerTemplates {
+		template = id
+		break
+	}
+	now := time.Now()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, now)
+	_, _, err := game.commit(context.Background(), c.ID, func(tx *Tx) error {
+		gato, err := tx.CreateMeowfficer(tx.ctx, db.CreateMeowfficerParams{CommanderID: c.ID, TemplateID: template})
+		if err != nil {
+			return err
+		}
+		flota := &worldFleet{ID: 1, Commanders: []worldPos{{Pos: 1, ID: gato.ID}}}
+		exps, err := tx.worldBattleCatExp([]*worldFleet{flota}, 210000, 5)
+		if err != nil {
+			return err
+		}
+		if len(exps) != 1 || exps[0].GetCommanderId() != gato.ID || exps[0].GetExp() < 3 {
+			t.Errorf("EXP de gatos en corrosión 5: %v (3 al menos)", exps)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestMotor_Sirena_ValidacionesDelCliente: el servidor rechaza lo que el
+// cliente no manda: Regroup and Rest antes de 8 h de la anterior, Recon con
+// el mapa ya reconocido, la orden de submarino con el apoyo prendido y
+// munición, y el muelle de un puerto de otro bando.
+func TestMotor_Sirena_ValidacionesDelCliente(t *testing.T) {
+	now := time.Now()
+	state := &worldState{Count: worldCountInfo{Progress: 200}}
+	op := &worldOp{now: now, state: state, m: &worldMap{RandomID: 22}}
+	if !op.maintenanceReady() {
+		t.Error("Regroup and Rest sin uno anterior")
+	}
+	state.setCD(worldReqMaintenance, now.Add(-time.Hour))
+	if op.maintenanceReady() {
+		t.Error("Regroup and Rest una hora después del anterior")
+	}
+	state.setCD(worldReqMaintenance, now.Add(-9*time.Hour))
+	if !op.maintenanceReady() {
+		t.Error("Regroup and Rest nueve horas después del anterior")
+	}
+	sub := &worldFleet{ID: 5, Submarine: true, Bullet: 2}
+	state.Submarine = true
+	if !op.submarineSupplied(sub) {
+		t.Error("submarinos apoyando con munición")
+	}
+	state.Camp = 1
+	state.MapID = 1
+	state.Maps = []worldMapID{{RandomID: 1, TemplateID: worldRandomMaps[1].Templates[0][0]}}
+	if !state.ownCampPort() {
+		t.Error("NY City es del bando 1")
+	}
+	state.Camp = 2
+	if state.ownCampPort() {
+		t.Error("NY City no es del bando 2")
+	}
+}
+
+// TestMotor_Sirena_BotinComoLoMuestraElCliente: el botín de batalla se
+// queda con lo que award_display_world muestra para la corrosión (los
+// promovidos que no muestran la pieza T4 ni loggers no los dan; alguno, como
+// 294115, muestra un logger y lo puede dar). Todos los promovidos, en orden.
+func TestMotor_Sirena_BotinComoLoMuestraElCliente(t *testing.T) {
+	ids := slices.Sorted(maps.Keys(worldExpeditions))
+	promovidos := 0
+	for _, id := range ids {
+		if worldEnemyKind(id, 5) != worldEnemyPromoted {
+			continue
+		}
+		promovidos++
+		shown := map[[2]uint32]bool{}
+		for _, raw := range worldExpeditions[id].AwardDisplayWorld {
+			var entry []json.RawMessage
+			var items [][]uint32
+			if json.Unmarshal(raw, &entry) != nil || len(entry) < 2 || rawUint(entry[0]) != 5 || json.Unmarshal(entry[1], &items) != nil {
+				continue
+			}
+			for _, item := range items {
+				if len(item) >= 2 {
+					shown[[2]uint32{item[0], item[1]}] = true
+				}
+			}
+		}
+		if len(shown) == 0 {
+			continue
+		}
+		for semilla := range uint64(10) {
+			for _, drop := range worldDisplayedLoot(worldBattleLoot(worldRand(semilla), id, 5), id, 5) {
+				if !shown[[2]uint32{drop.GetType(), drop.GetId()}] {
+					t.Fatalf("el promovido %d dio %d/%d, que el cliente no muestra", id, drop.GetType(), drop.GetId())
+				}
+			}
+		}
+	}
+	if promovidos == 0 {
+		t.Fatal("sin peón promovido en las tablas")
+	}
+}
+
+// TestMotor_Sirena_MarcasDePuerto: un puerto del propio bando cuya tienda
+// se renovó desde la última visita (o que nunca se abrió) va en port_list y
+// en new_flag_port_list; uno con la oferta vigente, no.
+func TestMotor_Sirena_MarcasDePuerto(t *testing.T) {
+	future := uint32(serverNow().Add(time.Hour).Unix())
+	state := &worldState{Camp: 1, MapID: 1, Ports: []*worldPortState{{PortID: 1, NextRefresh: future}}}
+	marks, fresh := state.portMarkLists()
+	if slices.Contains(fresh, 1) || slices.Contains(marks, 1) {
+		t.Errorf("NY City con la oferta vigente marcada: %v %v", marks, fresh)
+	}
+	if len(worldPortPools) > 1 && !slices.ContainsFunc(fresh, func(id uint32) bool { return id != 1 && worldPorts[id].PortCamp == 1 }) {
+		t.Errorf("los puertos nunca abiertos sin marca nueva: %v", fresh)
+	}
+	state.Ports[0].NextRefresh = 1
+	if marks, fresh := state.portMarkLists(); !slices.Contains(fresh, 1) || !slices.Contains(marks, 1) {
+		t.Errorf("NY City renovada sin marcas: %v %v", marks, fresh)
 	}
 }
 

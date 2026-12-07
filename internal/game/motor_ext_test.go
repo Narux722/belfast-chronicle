@@ -148,6 +148,7 @@ var extDefaults = map[string]func() func(){
 	"randomSkinPoolExt":           extDefault(&randomSkinPoolExt, randomSkinPoolExt),
 	"pageTaskClaimedExt":          extDefault(&pageTaskClaimedExt, pageTaskClaimedExt),
 	"chargeExt":                   extDefault(&chargeExt, chargeExt),
+	"giftSoldOutOfTimeExt":        extDefault(&giftSoldOutOfTimeExt, giftSoldOutOfTimeExt),
 	"loadExtrasExt":               extDefault(&loadExtrasExt, loadExtrasExt),
 	"serverStartExt":              extDefault(&serverStartExt, serverStartExt),
 	"loginExt":                    extDefault(&loginExt, loginExt),
