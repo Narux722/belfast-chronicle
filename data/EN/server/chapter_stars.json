@@ -1,0 +1,7 @@
+{
+  "_comment": "Estrellas de los mapas (internal/game/chapterstars.go). all_stars_on_win: al ganar un mapa se guardan las 3 estrellas, pidan lo que pidan (derrotar al jefe, a N escoltas, a todos los enemigos, N naves o menos, sin tal tipo de nave, combo). Con false se evaluan de verdad las de tipo 3 a 6. Se lee la primera vez que termina un mapa: cambiarlo pide reiniciar el servidor.",
+  "_comment_deployed": "deployed_ships_count_submarines (local_deployedships.go, plan F6 N29, decision del usuario del 2026-12-02): la estrella 'Deployed ships <= N' cuenta tambien las naves de la flota de submarinos, siempre: salen con la flota principal, peleen o no (se cuentan al salir); la de apoyo no, porque no entra al mapa. Con false cuenta solo las flotas de superficie (el motor). Se lee la primera vez que empieza una salida.",
+  "enabled": true,
+  "all_stars_on_win": true,
+  "deployed_ships_count_submarines": true
+}

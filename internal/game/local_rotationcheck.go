@@ -16,10 +16,13 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
@@ -294,6 +297,322 @@ func checkIDs(raw json.RawMessage) []uint32 {
 	return ids
 }
 
+// RotationCheck writes the check of rotation id (the active one when empty).
+func RotationCheck(id string, out io.Writer) error {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("no rotation file")
+	}
+	if id == "" {
+		id = config.Active
+	}
+	rotation, found := config.Find(id)
+	if !found {
+		return fmt.Errorf("rotation %q is not in the file", id)
+	}
+	activities, err := gamedata.Table[checkActivityRow]("activity_template")
+	if err != nil {
+		return err
+	}
+	pts, _ := gamedata.Table[struct {
+		Type uint32 `json:"type"`
+		Pt   uint32 `json:"pt"`
+	}]("activity_event_pt")
+	shopGoods, _ := gamedata.Table[struct {
+		Activity     uint32 `json:"activity"`
+		ResourceType uint32 `json:"resource_type"`
+	}]("activity_shop_template")
+	chapters, _ := gamedata.Table[struct {
+		ActID uint32 `json:"act_id"`
+	}]("chapter_template")
+	shopRows, _ := gamedata.Table[struct {
+		Genre string `json:"genre"`
+	}]("shop_template")
+	bundles := clientBundles()
+	added := checkAddedBundles()
+
+	fmt.Fprintf(out, "Rotación %s: %s\n", rotation.ID, rotation.Name)
+	if bundles == nil {
+		fmt.Fprintln(out, "(sin lista de bundles del cliente en .cache/assets/hash: no se verifican los prefabs)")
+	}
+	missing, review := map[uint32][]uint32{}, map[uint32][]uint32{}
+	pools := map[uint32][]uint32{}
+	var noRateTip []uint32
+	type entry struct {
+		id, order uint32
+	}
+	var campaign []entry
+	tasksTotal, tasksCounted := 0, 0
+	uncounted := map[uint32]int{}
+	resourcePT := 0
+	packs, packsGift := 0, 0
+	var brokenGames []uint32 // local: mini-games whose screen the client lacks
+	var noEntry []uint32     // local: pages and scenes the client can't open
+	oldBosses := 0           // local: bosses with an old form PT row (local_oldptboss.go)
+	rotationIDs := map[uint32]bool{}
+	for _, event := range rotation.Events {
+		for _, aid := range event.Activities {
+			rotationIDs[aid] = true
+		}
+	}
+	for _, event := range rotation.Events {
+		fmt.Fprintf(out, "\n== %s (%s)\n", event.Name, event.OfficialStart)
+		for _, aid := range event.Activities {
+			row, ok := activities[aid]
+			if !ok {
+				fmt.Fprintf(out, "  %-8d ¿no está en activity_template?\n", aid)
+				continue
+			}
+			var page struct {
+				Class  string `json:"class_name"`
+				UIName string `json:"ui_name"`
+			}
+			_ = json.Unmarshal(row.PageInfo, &page)
+			tab := "sin pestaña"
+			prefab := ""
+			if row.IsShow > 0 {
+				tab = "pestaña " + page.Class
+				if row.PageCore != "" {
+					tab = "núcleo " + row.PageCore + " / " + page.Class
+				}
+				if page.UIName != "" && bundles != nil {
+					prefab = "prefab ok"
+					if !bundles["ui/"+strings.ToLower(page.UIName)] {
+						prefab = "PREFAB FALTA"
+					}
+				}
+			}
+			server := checkServer(row.Type)
+			switch server {
+			case checkMissing:
+				missing[row.Type] = append(missing[row.Type], aid)
+			case checkReview:
+				review[row.Type] = append(review[row.Type], aid)
+			}
+			var notes []string
+			var client map[string]json.RawMessage
+			_ = json.Unmarshal(row.ConfigClient, &client)
+			// local (fase 5): screens the client opens only from a main
+			// screen button, which its own table ties to its own events
+			switch {
+			case row.IsShow == 0 || row.PageCore == "" || checkCoreEntry(row.PageCore, rotationIDs, activities):
+			case checkBarEntry(added, "nucleo", checkCoreActivities(row.PageCore, rotationIDs, activities)...):
+				notes = append(notes, "núcleo en la barra de Eventos (mod entradas-eventos)")
+			case strings.Contains(row.PageCore, "Remaster"):
+				// a Capsule Rerun's core opens from the reruns button
+				// (MainActRemasterActivaingBtn, pg.activity_re), not
+				// activity_link_button: not checked here
+				notes = append(notes, "probar: núcleo de Rerun (botón de reruns de la pantalla principal)")
+			default:
+				notes = append(notes, "SIN ENTRADA: página núcleo sin botón en la pantalla principal")
+				noEntry = append(noEntry, aid)
+			}
+			if _, has := client["scene"]; has && !checkSceneEntry(aid) {
+				if checkBarEntry(added, "plaza", aid) {
+					notes = append(notes, "plaza en la barra de Eventos (mod entradas-eventos)")
+				} else {
+					notes = append(notes, "SIN ENTRADA: su plaza (scene) se abre con un botón de la pantalla principal atado a otro evento")
+					noEntry = append(noEntry, aid)
+				}
+			}
+			if row.IsShow == 0 && checkBarEntry(added, "mapas", aid) {
+				notes = append(notes, "mapas desde la barra de Eventos (mod entradas-eventos)")
+			}
+			if row.Type == activityTypeEventMaps {
+				oldBosses += checkOldPTBosses(aid)
+			}
+			switch row.Type {
+			case 1:
+				pools[row.ConfigID] = append(pools[row.ConfigID], aid)
+				note := fmt.Sprintf("pool %d", row.ConfigID)
+				if _, has := client["rate_tip"]; !has {
+					note += ", sin rate_tip"
+					noRateTip = append(noRateTip, aid)
+				}
+				notes = append(notes, note)
+			case 12:
+				count := 0
+				for _, chapter := range chapters {
+					if chapter.ActID == aid {
+						count++
+					}
+				}
+				note := fmt.Sprintf("%d capítulos", count)
+				if _, has := client["entrance_bg"]; has {
+					var order uint32 = 1
+					if raw, ok := client["order"]; ok {
+						_ = json.Unmarshal(raw, &order)
+					}
+					campaign = append(campaign, entry{aid, order})
+					note += ", entrada de Campaña"
+				}
+				notes = append(notes, note)
+			case 74, 174:
+				if pt, ok := pts[row.ConfigID]; ok {
+					kind := map[uint32]string{1: "recurso", 8: "ítem", 3: "bajas", 4: "otro"}[pt.Type]
+					if kind == "" {
+						kind = fmt.Sprint(pt.Type)
+					}
+					notes = append(notes, fmt.Sprintf("PT %s %d", kind, pt.Pt))
+					if pt.Type == 1 {
+						resourcePT++
+					}
+				}
+			case 57:
+				// local (2026-11-29, fase 5): the mini-game's own screen,
+				// which the client loads when it's played (r04's 5310 hung
+				// the game: ui/MusicGameUI isn't in the 9.3.397 client)
+				if missingUI := miniGameMissingUI(row.ConfigID, bundles); len(missingUI) > 0 {
+					notes = append(notes, "PANTALLA DEL MINIJUEGO FALTA: "+strings.Join(missingUI, ", "))
+					brokenGames = append(brokenGames, aid)
+				}
+			case 14:
+				// every currency of the shop, sorted (a map's order picked one
+				// of two at random)
+				count, currencies := 0, map[uint32]bool{}
+				for _, goods := range shopGoods {
+					if goods.Activity == aid {
+						count++
+						currencies[goods.ResourceType] = true
+					}
+				}
+				var paid []string
+				for _, c := range slices.Sorted(maps.Keys(currencies)) {
+					paid = append(paid, strconv.Itoa(int(c)))
+				}
+				if count == 0 {
+					notes = append(notes, "0 artículos")
+				} else {
+					notes = append(notes, fmt.Sprintf("%d artículos, paga con %s", count, strings.Join(paid, " y ")))
+				}
+			case 13, 18, 86, 110:
+				ids := checkIDs(row.ConfigData)
+				counted := 0
+				known := 0
+				for _, tid := range ids {
+					task, ok := taskConfigs[tid]
+					if !ok {
+						continue
+					}
+					known++
+					if checkCountedSubTypes[task.SubType] || task.SubType >= 2001 && task.SubType <= 2999 {
+						counted++
+					} else {
+						uncounted[task.SubType]++
+					}
+				}
+				tasksTotal += known
+				tasksCounted += counted
+				if known > 0 {
+					notes = append(notes, fmt.Sprintf("misiones %d/%d cuentan", counted, known))
+				}
+			}
+			fmt.Fprintf(out, "  %-8d %-24s %-9s %-44s %-12s %s\n", aid, checkTypeName(row.Type), server, tab, prefab, strings.Join(notes, "; "))
+		}
+		for table, ids := range event.Tables {
+			if table != "shop_template" {
+				continue
+			}
+			packs += len(ids)
+			for _, sid := range ids {
+				if strings.HasPrefix(shopRows[sid].Genre, "gift_package") {
+					packsGift++
+				}
+			}
+		}
+	}
+
+	fmt.Fprintln(out, "\n== Resumen")
+	fmt.Fprintf(out, "Misiones: %d de %d cuentan.", tasksCounted, tasksTotal)
+	if len(uncounted) > 0 {
+		var list []string
+		for sub, n := range uncounted {
+			list = append(list, fmt.Sprintf("sub_type %d ×%d", sub, n))
+		}
+		sort.Strings(list)
+		fmt.Fprintf(out, " Sin contar: %s.", strings.Join(list, ", "))
+	}
+	fmt.Fprintln(out)
+	for _, list := range []struct {
+		title string
+		kinds map[uint32][]uint32
+	}{
+		{"Tipos sin handler (el juego manda CS_11202 y el servidor lo rechaza):", missing},
+		{"Tipos a revisar (ninguna lista del chequeo los conoce):", review},
+	} {
+		if len(list.kinds) == 0 {
+			continue
+		}
+		fmt.Fprintln(out, list.title)
+		for _, kind := range slices.Sorted(maps.Keys(list.kinds)) {
+			fmt.Fprintf(out, "  - %s (tipo %d): %v\n", checkTypeName(kind), kind, list.kinds[kind])
+		}
+	}
+	if len(noEntry) > 0 {
+		fmt.Fprintf(out, "SIN ENTRADA en el cliente %v: páginas núcleo o plazas que solo abre un botón de la pantalla principal (activity_link_button, tabla del cliente atada a sus eventos). No se pueden usar; lo demás del evento sí.\n", noEntry)
+	}
+	if oldBosses > 0 {
+		fmt.Fprintf(out, "Jefes con la fila de PT vieja: %d. Su pantalla previa cuelga el juego; el servidor los manda en modo de limpieza (oldptboss.go) y hay que prender el botón de batalla automática del mapa antes del jefe.\n", oldBosses)
+	}
+	if len(brokenGames) > 0 {
+		fmt.Fprintf(out, "MINIJUEGOS SIN PANTALLA en el cliente %v: el juego se cuelga al jugarlos. Sacarlos de la rotación (event_rotation.json).\n", brokenGames)
+	}
+	if resourcePT > 0 {
+		fmt.Fprintf(out, "Páginas de PT de tipo recurso: %d (el PT sale de los mapas del evento y de las misiones, y suma en data1: event_pt.json).\n", resourcePT)
+	}
+	if len(campaign) > 1 {
+		sort.Slice(campaign, func(i, j int) bool {
+			if campaign[i].order != campaign[j].order {
+				return campaign[i].order < campaign[j].order
+			}
+			return campaign[i].id > campaign[j].id
+		})
+		fmt.Fprintf(out, "Campaña y los botones de combate abren los mapas de un solo evento (el cliente elige; hay %d con entrada). Elegirlo con \"$ mapas <n>\" en el chat mundial (mapevents.go).\n", len(campaign))
+	} else if len(campaign) == 1 {
+		fmt.Fprintf(out, "Entrada de Campaña: %d.\n", campaign[0].id)
+	}
+	for pool, ids := range pools {
+		if len(ids) > 1 {
+			fmt.Fprintf(out, "Pool %d con %d banners %v: el de id mayor queda en el pool y los otros abren en un pool propio (%d01 en adelante; gamedata/local_rotation.go ownPools).\n", pool, len(ids), ids, pool)
+		}
+	}
+	if len(noRateTip) > 0 {
+		var urs []string
+		for _, aid := range noRateTip {
+			if ur, ok := bannerURs()[aid]; ok {
+				urs = append(urs, fmt.Sprintf("%d: %d", aid, ur))
+			}
+		}
+		fmt.Fprintf(out, "Banners sin rate_tip %v: el servidor destaca su UR limitada (%s), no las naves de otro banner del pool. La ventana de probabilidades del juego sigue mostrando el texto de su propia tabla.\n", noRateTip, strings.Join(urs, ", "))
+	}
+	if packs > 0 {
+		fmt.Fprintf(out, "Packs de tienda: %d filas (%d de regalo). El juego no los muestra (los filtra por su fecha): se compran escribiendo \"$ pack <id>\" en el chat mundial.\n", packs, packsGift)
+	}
+	// local: the packs, by id (local_rotationpacks.go)
+	if list, err := rotationPacks(rotation); err != nil {
+		fmt.Fprintf(out, "  (lista de packs: %v)\n", err)
+	} else {
+		write := func(title string, packs []rotationPack) {
+			if len(packs) == 0 {
+				return
+			}
+			fmt.Fprintf(out, "  %s:\n", title)
+			for _, pack := range packs {
+				fmt.Fprintf(out, "    $ pack %s\n", pack)
+			}
+		}
+		write("Packs de gemas (cobran sus gemas; la caja llega por correo)", list.gift)
+		write("Packs con dinero real que empiezan el mismo día que un evento o sus packs (gratis por correo)", list.pay)
+		if list.skins > 0 {
+			fmt.Fprintf(out, "  %d filas de la tienda de skins (skins o alquileres con tickets del evento): no hace falta, las skins ya están todas.\n", list.skins)
+		}
+	}
+	return nil
+}
+
 // miniGameMissingUI lists the screens of a mini-game hub's games the client
 // doesn't have (local, 2026-11-29). A game's screen is its view's getUIName,
 // read from the client Lua as the view name without "View" plus "UI"
@@ -391,3 +710,20 @@ func checkSceneEntry(activity uint32) bool {
 	return false
 }
 
+// checkOldPTBosses counts the bosses of a map activity's chapters with an
+// old form pt_drop_display row (oldptboss.go).
+func checkOldPTBosses(activity uint32) int {
+	old := oldPTExpeditions()
+	count := 0
+	for _, template := range chapterTemplates {
+		if eventMapActivities()[template.mapID] != activity {
+			continue
+		}
+		for _, boss := range template.bosses {
+			if len(old[boss]) > 0 {
+				count++
+			}
+		}
+	}
+	return count
+}

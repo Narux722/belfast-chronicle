@@ -1,0 +1,5 @@
+{
+  "_comment": "Operational Handover (internal/game/local_handover.go). at_most_client_count: al terminar el traspaso (CS_13014) se paga el menor entre las salidas con permiso terminadas que cuenta el juego (num) y las que cuenta el servidor; las de mas se devuelven como no terminadas. Con false manda la cuenta del servidor, como antes. Se lee la primera vez que termina un traspaso: cambiarlo pide reiniciar el servidor.",
+  "enabled": true,
+  "at_most_client_count": true
+}

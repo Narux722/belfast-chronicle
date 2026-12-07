@@ -9,8 +9,92 @@ import (
 	"strings"
 	"time"
 
+	"github.com/spf13/cobra"
+
+	"github.com/ggmolly/belfast/internal/game"
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
+
+// eventsCommand is `belfast events [list|show|check|use|official]`: it reads and
+// switches the event rotation (gamedata/rotation.go) in the region's
+// server/event_rotation.json. The server reads the rotation at startup:
+// restart it, then log in again, after switching.
+func eventsCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "events",
+		Short: "List and switch the event rotation (server/event_rotation.json)",
+		Long: `The event rotation replaces the official event calendar: the active
+rotation's events are open from the day it is activated and never end by
+themselves. Restart the server, and log in again, after switching.`,
+		Args: cobra.NoArgs,
+		Run:  func(cmd *cobra.Command, args []string) { listRotations() },
+	}
+	cmd.AddCommand(&cobra.Command{
+		Use:   "list",
+		Short: "List the rotations, the active one marked",
+		Args:  cobra.NoArgs,
+		Run:   func(cmd *cobra.Command, args []string) { listRotations() },
+	})
+	cmd.AddCommand(&cobra.Command{
+		Use:   "show [rotation id]",
+		Short: "Show a rotation's events (the active one by default)",
+		Args:  cobra.MaximumNArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			id := ""
+			if len(args) == 1 {
+				id = args[0]
+			}
+			showRotation(id)
+		},
+	})
+	var restart bool
+	use := &cobra.Command{
+		Use:   "use <rotation id>",
+		Short: "Make a rotation the active one: resumed where it was left, or started today",
+		Long: `Makes a rotation the active one. The first time, it starts today; a rotation
+that was active before is resumed on its own timeline and with the event
+progress the commander had in it (the server keeps each rotation's event state
+in its own slot, game/local_rotationswitch.go). --restart starts it over from
+today: the progress saved for it is set apart, not restored.
+Stop the server before, and restart it after.`,
+		Args: cobra.ExactArgs(1),
+		Run:  func(cmd *cobra.Command, args []string) { setRotation(args[0], restart) },
+	}
+	use.Flags().BoolVar(&restart, "restart", false, "start the rotation over from today (its saved event progress is set apart)")
+	cmd.AddCommand(use)
+	cmd.AddCommand(&cobra.Command{
+		Use:   "check [rotation id]",
+		Short: "Check a rotation piece by piece before activating it (the active one by default)",
+		Args:  cobra.MaximumNArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			id := ""
+			if len(args) == 1 {
+				id = args[0]
+			}
+			checkRotation(id)
+		},
+	})
+	cmd.AddCommand(&cobra.Command{
+		Use:   "official",
+		Short: "Go back to the official event calendar",
+		Args:  cobra.NoArgs,
+		Run:   func(cmd *cobra.Command, args []string) { setRotation("", false) },
+	})
+	return cmd
+}
+
+// checkRotation prints `events check` (game/rotationcheck.go): it loads the
+// game data like the server does.
+func checkRotation(id string) {
+	if err := game.LoadGameData(); err != nil {
+		fmt.Fprintln(os.Stderr, "game data:", err)
+		os.Exit(1)
+	}
+	if err := game.RotationCheck(id, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
 
 func readRotationOrExit() (gamedata.RotationConfig, map[string]json.RawMessage) {
 	config, raw, ok, err := gamedata.ReadRotation()
@@ -171,3 +255,4 @@ func contains(list []string, value string) bool {
 	return false
 }
 
+func init() { commandsExt = append(commandsExt, func(*string) *cobra.Command { return eventsCommand() }) }

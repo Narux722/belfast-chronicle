@@ -9,8 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // La carga de datos se hace una vez y tarda poco (acepta: menos de un minuto).
@@ -95,3 +96,13 @@ func TestCaract_Infra_ConConfig(t *testing.T) {
 	}
 }
 
+// enProcesoAparte corre la prueba en otro proceso con sus JSON desde el
+// arranque: lo que se lee una sola vez (sync.OnceValue) los ve.
+func TestCaract_Infra_ProcesoAparte(t *testing.T) {
+	if !enProcesoAparte(t, map[string]*string{"chapter_stars.json": texto(`{"enabled": true, "all_stars_on_win": false}`)}) {
+		return
+	}
+	if allStarsOnWin() {
+		t.Fatal("all_stars_on_win sigue encendido en el otro proceso")
+	}
+}

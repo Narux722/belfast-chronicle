@@ -85,6 +85,38 @@ func TestLocal_Rotacion_MapasDeCorridaBorradaYReglasPropias(t *testing.T) {
 	}
 }
 
+// Los capítulos que una actividad de mapas abierta lista y que el cliente ata
+// a la actividad de otra corrida (cerrada con la rotación): quedan atados a la
+// abierta; el juego rechaza la salida si la actividad atada no corre.
+func TestLocal_Rotacion_CapitulosDeOtraCorrida(t *testing.T) {
+	rotacion := map[string]any{
+		"id":   "zz-capitulos",
+		"name": "prueba de capítulos atados a otra corrida",
+		"events": []any{
+			map[string]any{"name": "Anthem of Remembrance", "activities": []any{4940}},
+			map[string]any{"name": "Dreamwaker's Butterfly", "activities": []any{4451, 4452}},
+		},
+	}
+	if !conRotacionPropia(t, rotacion) {
+		return
+	}
+	capitulos, err := gamedata.Table[struct {
+		ActID uint32 `json:"act_id"`
+	}]("chapter_template")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, capitulo := range []uint32{1730001, 1730002, 1730003} {
+		if got := capitulos[capitulo].ActID; got != 4940 {
+			t.Errorf("capítulo %d: act_id %d, se esperaba 4940 (la actividad de mapas abierta que lo lista)", capitulo, got)
+		}
+	}
+	// los de Dreamwaker's Butterfly ya están atados a una abierta: no cambian
+	if got := capitulos[1410001].ActID; got != 4451 && got != 4452 {
+		t.Errorf("capítulo 1410001: act_id %d, se esperaba el del cliente (4451 o 4452)", got)
+	}
+}
+
 // Dos construcciones limitadas del mismo pool en una rotación: la de id mayor
 // queda en el pool y la otra abre en un pool propio (copia de la fila del
 // suyo), con su config_id y los tickets de su evento apuntando a él; ninguna

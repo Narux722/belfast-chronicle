@@ -1,0 +1,12 @@
+{
+  "_comment": "Cajas '?' de los mapas (internal/game/local_mapboxes.go). El motor las pone en las casillas de caja de chapter_template (tipo 2 de grids, box_refresh por oleada) y las abre; esta capa elige cual sale (al azar, pareja, de la lista de la casilla en box_list o de random_box_list de la etapa; sin la 4001, flota del tesoro, que todavia no tiene batalla) y llena los cofres: Supply Chest n da supply_chest_gold x n de oro; Snack Chest, una comida de su nivel; Gear Chest, un Tech Pack de su nivel de una nacion al azar. Con enabled false no aparece ninguna caja, como antes. Se lee la primera vez que un mapa pone cajas: cambiarlo pide reiniciar el servidor.",
+  "enabled": true,
+  "supply_chest_gold": 100,
+  "supply_chests": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "snack_chests": {"21": 50001, "22": 50002, "23": 50003},
+  "gear_chests": {
+    "101": [30011, 30021, 30031, 30041],
+    "102": [30012, 30022, 30032, 30042],
+    "103": [30013, 30023, 30033, 30043]
+  }
+}

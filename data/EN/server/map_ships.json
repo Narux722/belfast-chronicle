@@ -1,0 +1,9 @@
+{
+  "_comment": "Naves que sueltan las batallas de la campana sin fuente (internal/game/local_mapships.go). El motor pone el tope de rareza de cada flota (lo que muestra su award_display: el jefe hasta SR, las comunes hasta Elite) y la nave segura del jefe con S. boss_ship_any_rank: el jefe da nave con cualquier rango. Si no, el jefe sin S la da con boss_ship_percent y las demas flotas con common_ship_percent. Que nave: una rareza por su peso entre las que tiene la lista (2 comun, 3 rara, 4 elite, 5 SR) y una de esa rareza al azar. Con enabled false solo da nave el jefe con S. Se lee la primera vez que se sortea una nave: cambiarlo pide reiniciar el servidor.",
+  "enabled": true,
+  "boss_ship_any_rank": true,
+  "common_ship_percent": 20,
+  "boss_ship_percent": 50,
+  "common_rarity_weights": {"2": 60, "3": 30, "4": 10},
+  "boss_rarity_weights": {"2": 45, "3": 35, "4": 15, "5": 5}
+}

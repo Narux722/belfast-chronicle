@@ -1,0 +1,4 @@
+{
+  "_comment": "Saltear cinematicas de mapas (campana y eventos) automaticamente (internal/game/skipstories.go). Cuando esta activo, el servidor agrega en SC_11003.story_list las historias de chapter_template (pre_story, story_refresh, story_refresh_boss, defeat_story), sin tocar tutoriales ni Operacion Sirena ni escribir en la base. Al poner enabled: false y reiniciar, todo vuelve a como estaba. Se lee al arrancar.",
+  "enabled": true
+}
