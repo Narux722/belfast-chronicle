@@ -33,7 +33,8 @@ export interface Exercise {
   shop_refreshes: number
   vanguard: SocialShip[]
   main: SocialShip[]
-  rivals: { id: number; name: string; level: number; icon: string; rarity: number; score: number; standing: number; rank: string }[]
+  // bot: an exercise bot (exercise_bots.json), no commander page to open
+  rivals: { id: number; name: string; level: number; icon: string; rarity: number; score: number; standing: number; rank: string; bot?: boolean; tier?: string }[]
   ranks: ExerciseRank[]
 }
 

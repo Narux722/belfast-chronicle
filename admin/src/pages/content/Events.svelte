@@ -155,13 +155,23 @@
               </tr>
             </thead>
             <tbody>
-              {#each data?.pools ?? [] as pool (pool.id)}
+              {#each data?.pools ?? [] as pool (`${pool.id}-${pool.activity ?? 0}`)}
                 <tr class="border-t border-white/10 text-[17px]">
-                  <td class="py-1.5 pr-3 pl-5">{capital(pool.name)}</td>
+                  <td class="py-1.5 pr-3 pl-5">
+                    {capital(pool.name)}
+                    {#if pool.activity}<span class="num text-sm text-soft"> · {pool.activity}</span>{/if}
+                  </td>
                   {#each shownRarities as r (r.rarity)}
                     <td class="num py-1.5 pr-4 text-right text-xl">{pool.rates[r.rarity] !== undefined ? percent(pool.rates[r.rarity]) : '-'}</td>
                   {/each}
                 </tr>
+                {#if pool.featured?.length}
+                  <tr>
+                    <td colspan={shownRarities.length + 1} class="pt-0 pr-4 pb-1.5 pl-8 text-[14px] text-soft">
+                      {#each pool.featured as ship, i (ship.template)}{i ? ' · ' : ''}<span class={rarities.find((r) => r.rarity === ship.rarity)?.color}>{ship.name}</span> <span class="num">{percent(ship.rate)}</span>{/each}
+                    </td>
+                  </tr>
+                {/if}
               {/each}
             </tbody>
           </table>

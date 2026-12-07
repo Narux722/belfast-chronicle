@@ -133,7 +133,12 @@
                   {#each ex.rivals as rival (rival.id)}
                     <div class="ip-row flex items-center gap-3 px-3 py-2">
                       <Icon icon={rival.icon} rarity={rival.rarity} ship name={rival.name} size={44} />
-                      <a href="/commanders/{rival.id}" use:link class="truncate text-lg text-link">{rival.name}</a>
+                      {#if rival.bot}
+                        <span class="truncate text-lg">{rival.name}</span>
+                        <span class="ip-tag shrink-0 bg-[#6b7386] text-white uppercase" title="Exercise bot (exercise_bots.json)">{rival.tier ? `Bot · ${rival.tier}` : 'Bot'}</span>
+                      {:else}
+                        <a href="/commanders/{rival.id}" use:link class="truncate text-lg text-link">{rival.name}</a>
+                      {/if}
                       <span class="text-sm text-dim">Lv.<span class="num">{rival.level}</span></span>
                       <span class="ml-auto truncate text-[15px] text-soft">{rival.rank}</span>
                       <span class="num w-20 text-right text-[22px]">{count(rival.score)}</span>

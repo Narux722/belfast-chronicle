@@ -73,7 +73,15 @@ export interface Events {
   data: string
   activities: Activity[]
   shops: { name: string; rule: string; next: number }[]
-  pools: { id: number; name: string; rates: Record<string, number>; ships: number }[]
+  // activity: the build activity running the pool (an event pool, a rate-up), 0 for a permanent pool as is
+  pools: {
+    id: number
+    name: string
+    activity: number
+    rates: Record<string, number>
+    ships: number
+    featured: { template: number; name: string; rarity: number; rate: number }[]
+  }[]
   clock: { now: number; zone: string; offset: number; next_day: number; next_week: number; next_month: number }
 }
 
