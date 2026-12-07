@@ -1,0 +1,5 @@
+{
+  "_comment": "Colaboración de boss rush para un jugador (internal/game/local_collabbossrush.go; DATE A LANE, r10). Oficial: el jefe de cada sector pierde 1 HP por cada vez que un comandante del servidor gana el sector, y tiene 300, 700 o 7000 HP: con un solo jugador harían falta cientos o miles de victorias. clears_per_sector: en cuántas victorias propias cae el jefe de cada sector. enabled false o 0: 1 HP por victoria, como el motor. Se lee la primera vez que se usa.",
+  "enabled": true,
+  "clears_per_sector": 3
+}

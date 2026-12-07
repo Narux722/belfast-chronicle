@@ -1,0 +1,5 @@
+{
+  "_comment": "Capa (internal/game/local_singleevents.go): cuántos pedidos diarios ('Request - ...') ofrece por día el mapa de los eventos de una batalla (actividad tipo 112: From Zero to Hero, 5265). El cliente no lo dice; el motor (singleevents.go) los ofrece todos. enabled=false: todos cada día. Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "per_day": 3
+}

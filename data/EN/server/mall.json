@@ -1,0 +1,4 @@
+{
+  "_comment": "Mall de Luxury Bay (actividad tipo 140, 50602 en r12; internal/game/local_mall.go). El motor juega el Mall como el cliente (mall.go), con la ganancia de cada piso de MallUtil y gameset activity_mall_profit_factor. Lo unico sin fuente es como salen los atributos de un Manjuu: cada uno parejo dentro de su rango de activity_mall_staff_template.attr. Se lee la primera vez que el juego pide los atributos de un Manjuu: cambiarlo pide reiniciar. enabled=false lo apaga (los Manjuu quedan sin atributos y el Mall no avanza).",
+  "enabled": true
+}

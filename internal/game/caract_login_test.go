@@ -11,6 +11,7 @@ import (
 	"context"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
 )
@@ -137,6 +138,70 @@ func tareaAceptada(t *testing.T, game *Game, commanderID, id uint32) uint32 {
 		}
 	}
 	return 0
+}
+
+func TestCaract_Login_Diarias(t *testing.T) {
+	ayer := fecha(2026, 11, 29, 12, 0)
+	hoy := fecha(2026, 12, 1, 12, 0)
+	preparar := func(t *testing.T) (*Game, db.Commander) {
+		t.Helper()
+		game := nuevoJuego(t)
+		c := nuevoComandante(t, game.DB, ayer)
+		// las diarias aceptadas ayer
+		for _, id := range dailyTasks.ids {
+			game.DB.DeleteCommanderTask(context.Background(), db.DeleteCommanderTaskParams{CommanderID: c.ID, TaskID: id})
+		}
+		if _, err := acceptTasks(context.Background(), game.DB.Queries, c.ID, dailyTasks.ids, uint32(ayer.Unix())); err != nil {
+			t.Fatal(err)
+		}
+		return game, c
+	}
+	renovar := func(t *testing.T, game *Game, commanderID uint32, now time.Time) *dailyRenewal {
+		t.Helper()
+		r, err := renewDailiesForDay(context.Background(), game.DB.Queries, commanderID, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	t.Run("encendido", func(t *testing.T) {
+		if !dailyTasks.on || !dailyTasks.dayReset || len(dailyTasks.ids) == 0 {
+			t.Fatal("daily_tasks.json real: se esperaban las diarias con daily_reset")
+		}
+		game, c := preparar(t)
+		r := renovar(t, game, c.ID, hoy)
+		if r == nil || len(r.removed) != len(dailyTasks.ids) {
+			t.Fatalf("renovación %+v, se esperaban %d", r, len(dailyTasks.ids))
+		}
+		for _, id := range dailyTasks.ids {
+			if got := tareaAceptada(t, game, c.ID, id); got != uint32(hoy.Unix()) {
+				t.Errorf("%d aceptada %d, se esperaba hoy", id, got)
+			}
+		}
+		if r := renovar(t, game, c.ID, hoy.Add(time.Hour)); r != nil {
+			t.Fatalf("el mismo día renovó %v", r.removed)
+		}
+	})
+	t.Run("apagado", func(t *testing.T) {
+		if err := conConfig(t, "daily_tasks.json", conEnabled(t, "daily_tasks.json", false), loadDailyTasks); err != nil {
+			t.Fatal(err)
+		}
+		// El reinicio de cada día es motor, no se apaga con el archivo
+		game, c := preparar(t)
+		if r := renovar(t, game, c.ID, hoy); r == nil || len(r.removed) != len(dailyTasks.ids) {
+			t.Fatalf("apagado: renovación %+v, se esperaban las %d", r, len(dailyTasks.ids))
+		}
+	})
+	t.Run("sin_daily_reset", func(t *testing.T) {
+		if err := conConfig(t, "daily_tasks.json", texto(`{"enabled": true, "daily_reset": false}`), loadDailyTasks); err != nil {
+			t.Fatal(err)
+		}
+		// Daily_reset ya no apaga el reinicio de cada día
+		game, c := preparar(t)
+		if r := renovar(t, game, c.ID, hoy); r == nil || len(r.removed) != len(dailyTasks.ids) {
+			t.Fatalf("sin daily_reset: renovación %+v, se esperaban las %d", r, len(dailyTasks.ids))
+		}
+	})
 }
 
 // La misión semanal de Private Quarters (7311) se da desde el nivel 80, una vez.

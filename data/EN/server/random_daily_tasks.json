@@ -1,0 +1,5 @@
+{
+  "_comment": "Capa (internal/game/local_randomdaily.go): cuántas misiones diarias al azar de los eventos (actividad tipo 110) da cada día. El motor da una (la wiki EN dice 'One of the following random tasks are given daily', débil); per_day 3 es la elección de la capa, como antes. enabled=false: una por día. Se sortean de la lista 'Daily Random Missions' de la página de canje UR del mismo evento (r04: 24943-24957). Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "per_day": 3
+}

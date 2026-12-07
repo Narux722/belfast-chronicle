@@ -12,6 +12,59 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
+// TestLocal_X17_Marcos: el marco de un PT_OTHER (87) se cobra con los puntos
+// alcanzados; con avatar_frames_reached (event_pt.json) se dan por
+// alcanzados, como antes.
+func TestLocal_X17_Marcos(t *testing.T) {
+	var config activityConfig
+	var target uint32
+	ids := make([]uint32, 0)
+	for id, c := range activityConfigs {
+		if c.Type == activityTypePTOther {
+			ids = append(ids, id)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	for _, id := range ids {
+		if f, ok := eventPages().frames[activityConfigs[id].ConfigID]; ok && f.IconFrame != 0 && f.Target > 0 {
+			config, target = activityConfigs[id], f.Target
+			break
+		}
+	}
+	if config.ID == 0 {
+		t.Fatal("ninguna página de marco (87) con datos")
+	}
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, diaTienda)
+	apagada := eventPTSettings()
+	apagada.framesReached = false
+	conValor(t, &eventPTSettings, apagada)
+	if got := localFramePoints(0, target); got != 0 {
+		t.Errorf("apagada: %d puntos, el motor no los cuenta", got)
+	}
+	_, _, err := game.commit(t.Context(), c.ID, func(tx *Tx) error {
+		_, err := tx.claimAvatarFrame(config, 1)
+		return err
+	})
+	if err != errPtNotReached {
+		t.Errorf("apagada: cobrar sin puntos dio %v, se esperaba el rechazo", err)
+	}
+	prendida := apagada
+	prendida.framesReached = true
+	conValor(t, &eventPTSettings, prendida)
+	if got := localFramePoints(0, target); got != target {
+		t.Errorf("prendida: %d puntos, se esperaba el objetivo %d", got, target)
+	}
+	var drops []*protobuf.DROPINFO
+	enTx(t, game, c.ID, func(tx *Tx) (err error) {
+		drops, err = tx.claimAvatarFrame(config, 1)
+		return err
+	})
+	if len(drops) != 1 || drops[0].GetType() != dropTypeIconFrame {
+		t.Errorf("prendida: el cobro dio %v", drops)
+	}
+}
+
 // TestLocal_X17_RandomSkin: el motor sortea entre todas las skins del pool y
 // una repetida da gemas; con random_skin_lacking_first (free_packs.json),
 // primero las que faltan.

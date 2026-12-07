@@ -1,0 +1,6 @@
+{
+  "_comment": "Energy Fragments de \"Help me, Miss Lala!\" (actividad tipo 1001, 5691 en r06; internal/game/local_puzzleconnect.go). La pagina dice que salen de \"cualquier etapa de campana del capitulo 3 en adelante\" (la wiki JP: solo en modo normal) y ninguna fuente dice cuantos. Mientras la pagina esta abierta, cada jefe vencido en un mapa normal de la campana desde from_chapter da fragments_per_stage del recurso del pedido (441): 40, lo menos que dan los mapas del evento, que r06 no tiene; 200 fragmentos (un pedido) son 5 etapas. Se lee la primera vez que cae un jefe de campana: cambiarlo pide reiniciar. enabled=false lo apaga.",
+  "enabled": true,
+  "fragments_per_stage": 40,
+  "from_chapter": 3
+}

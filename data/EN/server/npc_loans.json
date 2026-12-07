@@ -1,0 +1,5 @@
+{
+  "_comment": "Nave prestada de un evento (actividad tipo 15: Musashi-chan en r08, Shizuku en r12; internal/game/local_npcloans.go). El motor la presta al entrar y la saca cuando termina el evento. Si una mision o la pagina de PT dan esa misma nave, el motor da una segunda copia comun; con ship_drop_converts_loan la prestada pasa a ser propia y no hay segunda copia. Se lee la primera vez que se usa: cambiarlo pide reiniciar. enabled=false lo apaga.",
+  "enabled": true,
+  "ship_drop_converts_loan": true
+}

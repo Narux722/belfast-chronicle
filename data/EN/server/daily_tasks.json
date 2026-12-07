@@ -1,0 +1,6 @@
+{
+  "_comment": "Misiones diarias (gameset daily_task_new, 7201-7209). daily_reset: se vuelven a dar en cada cambio de dia del servidor, como en el juego oficial (Belfast original las daba una sola vez). renew_when_all_claimed: ademas se renuevan apenas se cobran las 9 (apagado desde el 2026-11-29). Ver internal/game/dailyreset.go.",
+  "enabled": true,
+  "renew_when_all_claimed": false,
+  "daily_reset": true
+}

@@ -1,0 +1,9 @@
+{
+  "_comment": "Misiones que no avanzaban (internal/game/questprogress.go). live_counters: las acciones cuentan cuando pasan (entrar a Private Quarters 502 y a la isla 350, entrenamiento tactico 71, entrenar cajas de meowfficer 170, mejorar naves 34, comida del dorm 60, unirse a operaciones del gremio 400, Hard Mode 182). derived: lo que es un estado se calcula al entrar y al cobrar (3 estrellas de un mapa 1021, N naves a nivel X 1017, una nave a nivel X 36, afinidad 1010/1012, nivel de habilidades 37). manual_autocomplete: los pasos del Manual del Comandante (tipo 17) que nada cuenta se dan por hechos. Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "live_counters": true,
+  "derived": true,
+  "manual_autocomplete": true,
+  "_lax_counts": "Misiones 1026 (estrellas en la campaña principal) y 1027 (naves con Limit Break X): true las cuenta como antes del plan F5 (estrellas de todos los capítulos terminados, eventos y difícil incluidos, y naves con cualquier Limit Break); false, como el oficial (solo los mapas normales de la campaña y la etapa de Limit Break que pide cada misión).",
+  "lax_counts": true
+}

@@ -1,0 +1,6 @@
+{
+  "_comment": "Capa (internal/game/local_redpackets.go): la 'cantidad al azar de oro y petróleo' de un sobre rojo común del Año Nuevo Lunar (actividad tipo 64: 4665, 5188, 5779, 50416). La wiki EN no dice cuánto; el motor (redpackets.go) da lo que sí fija: gemas y oro de los 15 especiales, el objeto del sobre común y las skins de 15 y 25 abiertos. enabled=false: los comunes dan solo su objeto. Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "enabled": true,
+  "coins": [200, 1000],
+  "oil": [50, 200]
+}

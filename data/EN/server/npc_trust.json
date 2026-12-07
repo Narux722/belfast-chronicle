@@ -1,0 +1,167 @@
+{
+  "_comment": "Paginas de confianza de un evento compañero (internal/game/npctrust.go). Ejemplo: Sharing Sweet Slumbers (5314): se gana Trust (recurso de su pagina, 319) al vencer al jefe de etapas de campaña desde el capitulo 3 y de etapas de evento (sin EX), el doble si la nave prestada (grupo ship_group, Shinano-chan 30714) sigue a flote en la flota que vence. Campaña: las cantidades se copian de las filas oficiales del rerun (table_from: actividad 51021, recurso 707, expedition_activity_template). Etapas de evento: event_stages por la letra del capitulo (A1 -> A, SP3 -> SP). La nave prestada la da la tarea de la actividad compañera (5315, npc) y el ultimo premio de la pagina no da una segunda copia. Se lee la primera vez que se usa: cambiarlo pide reiniciar. enabled=false lo apaga. campaign_only: la pagina ya cobra en las etapas de evento por sus filas oficiales (eventPTTableDrops); esto suma solo la campaña (A Note Through the Firmament - Final, 50341, PT 610: misma regla, 'Clear Main Campaign stages after Chapter 3 or event stages'). event_maps: los mapas del evento propio de la página (solo pagan sus etapas; vacío, cualquier evento abierto); event_stages acepta el nombre exacto de la etapa (SP1) antes que su letra (SP). Las cantidades por etapa son las de las wikis EN/CN/JP de cada página (2026-12-05). Las filas 51021/707 son las del rerun de Today's Conducting Practice (Little Friedrich, 2026-03); sus cantidades de campaña (capítulo 3 = 7 … 15 = 19, 16 = 20) son las mismas en todas las páginas. Little Spee (5321) no da Info Pts en etapas de evento según ninguna fuente.",
+  "enabled": true,
+  "pages": [
+    {
+      "activity": 5314,
+      "ship_group": 30714,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "SP1": 10,
+        "SP2": 12,
+        "SP3": 14,
+        "SP4": 16,
+        "SP5": 18,
+        "μSP": 20
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        5301
+      ]
+    },
+    {
+      "activity": 50341,
+      "ship_group": 0,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {},
+      "double_if_afloat": false,
+      "campaign_only": true
+    },
+    {
+      "_comment": "Las demas paginas de Trust de las rotaciones con la misma regla oficial ('Clear Main Campaign stages after Chapter 3 or event stages (EX not included) to earn Trust... twice as much if <nave> is afloat', Recent News EN de cada evento). Ninguna fila de expedition_activity_template trae su recurso: sin esto quedaban en 0 y la nave del ultimo premio no se conseguia. Cantidades: las de 5314 (medio). r01 The Pursuit of Little Spee (5321, PT 320, Little Spee 40313)",
+      "activity": 5321,
+      "ship_group": 40313,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {},
+      "double_if_afloat": true
+    },
+    {
+      "_comment": "r02 Big Lessons for the Little Lady (5885, PT 487, Little Formidable 20713)",
+      "activity": 5885,
+      "ship_group": 20713,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "A": 10,
+        "B": 12,
+        "C": 14,
+        "D": 16,
+        "SP": 18
+      },
+      "double_if_afloat": true
+    },
+    {
+      "_comment": "r06 Today's Conducting Practice (5362, PT 321, Little Friedrich 40506)",
+      "activity": 5362,
+      "ship_group": 40506,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "A": 10,
+        "B": 12,
+        "C": 14,
+        "D": 16,
+        "SP": 18
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        51033,
+        51034
+      ]
+    },
+    {
+      "_comment": "r09 Little Anchorage (5909, PT 492, Little Anchorage 10329)",
+      "activity": 5909,
+      "ship_group": 10329,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "T1": 7,
+        "T2": 9,
+        "T3": 11,
+        "HT1": 12,
+        "HT2": 14,
+        "HT3": 16,
+        "SP": 18
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        50825
+      ]
+    },
+    {
+      "_comment": "r09 Illusory Drifters, Sign of BLACK (5986, PT 512, BLACK★ROCK SHOOTER 1120001)",
+      "activity": 5986,
+      "ship_group": 1120001,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "A": 10,
+        "B": 12,
+        "C": 14,
+        "D": 16,
+        "SP": 18
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        1000083,
+        1000084
+      ]
+    },
+    {
+      "_comment": "h04 Soar Fledgling Wings! (4742, PT 311, Little Enterprise 10799)",
+      "activity": 4742,
+      "ship_group": 10799,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "SP1": 10,
+        "SP2": 12,
+        "SP3": 14
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        4747
+      ]
+    },
+    {
+      "_comment": "h04 Young Tactician's Learning Log (4726, PT 306, Amagi-chan 30407)",
+      "activity": 4726,
+      "ship_group": 30407,
+      "table_from": {
+        "activity": 51021,
+        "resource": 707
+      },
+      "event_stages": {
+        "A": 10,
+        "B": 12,
+        "C": 14,
+        "D": 16,
+        "SP": 18
+      },
+      "double_if_afloat": true,
+      "event_maps": [
+        4718
+      ]
+    }
+  ]
+}

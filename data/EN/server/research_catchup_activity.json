@@ -1,0 +1,5 @@
+{
+  "_comment": "Planos de las actividades PR-Catchup (tipo 69, p. ej. 51688 en r15) al cobrar un proyecto de Research Academy (internal/game/local_catchupactivity.go). Ninguna fuente dice cuántos: la elección de la capa, uno cada hours_per_blueprint horas del proyecto, como mínimo uno, hasta el tope de la actividad (30). enabled=false: el motor no da planos de la actividad. Se lee al arrancar.",
+  "enabled": true,
+  "hours_per_blueprint": 2
+}
