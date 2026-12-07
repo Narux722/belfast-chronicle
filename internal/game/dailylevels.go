@@ -337,7 +337,9 @@ func dailyLevelState(ctx context.Context, queries *db.Queries, commanderID uint3
 	if msg.QuickExpeditionList, err = queries.ListDailyQuickStages(ctx, commanderID); err != nil {
 		return nil, err
 	}
-	return msg, nil
+	// motor: the Hard maps' quota (dailyquotas.go); the chapters' counts
+	// go in the login's (game.go)
+	return msg, fillDailyQuotas(ctx, queries, commanderID, msg, false)
 }
 
 // dailyAttemptsUsed is the attempts spent on stage's challenge this

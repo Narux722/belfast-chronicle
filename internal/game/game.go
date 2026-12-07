@@ -701,7 +701,12 @@ var loginBurst = []loginPush{
 		return commissionList(l.ctx, l.queries, l.commander.ID, l.commander.Level)
 	},
 	func(game *Game, l *login) (proto.Message, error) {
-		return dailyLevelState(l.ctx, l.queries, l.commander.ID, l.now)
+		msg, err := dailyLevelState(l.ctx, l.queries, l.commander.ID, l.now)
+		if err != nil {
+			return nil, err
+		}
+		// motor: the chapters' daily counts, only at login (dailyquotas.go)
+		return msg, fillDailyQuotas(l.ctx, l.queries, l.commander.ID, msg, true)
 	},
 	// ShopsProxy: the monthly shops
 	func(game *Game, l *login) (proto.Message, error) {

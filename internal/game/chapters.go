@@ -59,6 +59,10 @@ type chapterSession struct {
 	template *chapterTemplate
 	info     *protobuf.CURRENTCHAPTERINFO
 	ambushed db.Cells
+	// motor: the Siren fleets placed since SC_13105 last carried them (chapterchampions.go)
+	newChampions []*protobuf.CHAPTERCELLINFO_P13
+	// motor: the cells a chasing Siren fleet treats as the boss's (chapterchampionmove.go)
+	chaseBossCells map[[2]uint32]bool
 }
 
 // loadChapter returns the commander's active chapter, nil if there is none.
@@ -183,7 +187,7 @@ func newChapter(template *chapterTemplate, teams []*protobuf.TEAM_INFO, now uint
 		Id:                    proto.Uint32(template.id),
 		Time:                  proto.Uint32(now + template.time + chapterDueExtra),
 		Round:                 proto.Uint32(0),
-		IsSubmarineAutoAttack: proto.Uint32(1),
+		IsSubmarineAutoAttack: proto.Uint32(0), // motor: Standby, the client's default (LevelMediator2:loadSubState)
 		ModelActCount:         proto.Uint32(0),
 		LoopFlag:              proto.Uint32(0),
 		ChapterHp:             proto.Uint32(0),
@@ -256,7 +260,18 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		return err
 	}
 	if running {
-		return client.Send(&protobuf.SC_13102{Result: result(errRefused)})
+		// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
+		return refuseSortie(client, req, "an Operational Handover is running", errRefused) // motor: sortierefusal.go
+	}
+	// motor: an event map's stage only while its event runs (sortiechecks.go)
+	if eventStageClosed(template, time.Now()) {
+		return refuseSortie(client, req, "the event of this map is not running (act_id)", errRefused)
+	}
+	// motor: the daily quotas of Hard maps and SP stages (dailyquotas.go)
+	if reason, err := sortieQuotaRefusal(ctx, game.DB.Queries, client.CommanderID, template); err != nil {
+		return err
+	} else if reason != "" {
+		return refuseSortie(client, req, reason, errRefused)
 	}
 	var elite *protobuf.FLEET_INFO
 	var teams []*protobuf.TEAM_INFO
@@ -308,6 +323,11 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		if err := tx.SpendResource(ResourceOil, template.oil); err != nil {
 			return err
+		}
+		if item := req.GetOperationItem(); item != 0 { // motor: the operation item (chapteroperation.go)
+			if err := tx.SpendItem(item, 1); err != nil {
+				return err
+			}
 		}
 		// War Archives stages take tickets (remaster.go)
 		if err := tx.spendRemasterTickets(template.id, 1); err != nil {
@@ -665,9 +685,9 @@ func (session *chapterSession) resync(groupID uint32) *protobuf.SC_13104 {
 
 // handleChapterBattleResult answers CS_13106 (ChapterBattleResultRequestCommand),
 // sent after every chapter battle: SC_13105.map_update carries the cells the
-// map gains (ChapterProxy:OnBattleFinished merges them), the next wave of
-// enemies once the last one is down and the boss once bossRefresh enemies
-// are. The defeated cell itself isn't sent: the client disables it
+// map gains (ChapterProxy:OnBattleFinished merges them), the wave a won
+// battle brings (chapterwaves.go) and the boss once bossRefresh enemies are
+// down. The defeated cell itself isn't sent: the client disables it
 // (ChapterLevelData:writeBack), and the capture's 1-1 reply only has the boss.
 func (game *Game) handleChapterBattleResult(client *connection.Client, req *protobuf.CS_13106) error {
 	ctx := context.Background()
@@ -717,10 +737,12 @@ func (session *chapterSession) freeCells(kind uint32) []*protobuf.CHAPTERCELLINF
 	return free
 }
 
-// spawnWave puts the next wave of enemies on the map once none of the
-// previous ones is left standing. Wave n is enemy_refresh[n] enemies drawn
-// from expedition_id_weight_list on the enemy cells plus elite_refresh[n]
-// elites from elite_expedition_list on the elite cells, both AttachEnemy:
+// spawnWave puts on the map the waves due: wave 0 when the map is laid out,
+// wave n after the n-th battle won against a fleet the map placed (motor:
+// chapterwaves.go, the official rule; before, once no enemy of the previous
+// wave was left standing). Wave n is enemy_refresh[n] enemies drawn from
+// expedition_id_weight_list on the enemy cells plus elite_refresh[n] elites
+// from elite_expedition_list on the elite cells, both AttachEnemy:
 // Chapter:getWaveCount (chapterleveldata.lua) counts the AttachEnemy cells on
 // enemy and elite grids against the running sum of these to tell which wave
 // the map is on. 1-1 has one wave, 1-2 two of one enemy each (boss_refresh 2).
@@ -842,7 +864,8 @@ func chapterList(ctx context.Context, queries *db.Queries, commanderID uint32, s
 }
 
 // currentChapter is SC_13000: the sortie in progress, if any, so the client
-// goes back into it. Repairs aren't counted yet.
+// goes back into it.
+// motor: and the day's map repairs (chapterops.go)
 func currentChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobuf.SC_13000, error) {
 	msg := &protobuf.SC_13000{}
 	session, err := loadChapter(ctx, queries, commanderID)
@@ -850,6 +873,7 @@ func currentChapter(ctx context.Context, queries *db.Queries, commanderID uint32
 		return nil, err
 	}
 	if session != nil {
+		oldEventBossForceLoopExt(session.template, session.info, time.Now()) // motor: an extension point (motor_ext.go)
 		msg.CurrentChapter = session.info
 	}
 	return msg, nil

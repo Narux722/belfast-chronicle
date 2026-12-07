@@ -9,12 +9,11 @@ import (
 	"math"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // Operational Handover (ChapterAutoProxy, controller/command/chapterauto):
@@ -56,6 +55,7 @@ type chapterAutoConfig struct {
 	OilLimit       uint32          `json:"oil_limit"`          // oil a permit costs (GetOnceOil)
 	TimeRate       float64         `json:"time_rate"`
 	TimeCorrection int64           `json:"time_correction"`
+	LinkID         uint32          `json:"link_id"` // motor: a boss rush series' activity (activity_series_enemy_auto; bossrushauto.go)
 }
 
 // chapterTicketItem is an item_virtual_data_statistics row of virtual_type
@@ -436,7 +436,7 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 			Seq:         i,
 			Type:        chapterAutoCampaign,
 			ChapterID:   id,
-			FinishAt:    now.Unix() + int64(seconds)*int64(i+1),
+			FinishAt:    now.Unix() + waitTime64(timerHandover, int64(seconds))*int64(i+1), // motor: a wait a build may shorten (timerExt, motor_ext.go) (seconds stay: the day's time counts them)
 			Seconds:     seconds,
 		}
 		if i < uint32(len(expiries)) {
@@ -557,6 +557,7 @@ func (tx *Tx) endChapterAuto(now time.Time) (*protobuf.SC_13015, error) {
 		}
 		drops = append(drops, sortie...)
 		expBooks += config.ExpBooks
+		// motor: the chapter as target (battle.go)
 		tx.event(
 			TaskEvent{SubType: TaskSubWin, Count: config.EnemyTimes + 1},
 			TaskEvent{SubType: TaskSubDefeatBoss, Count: 1},

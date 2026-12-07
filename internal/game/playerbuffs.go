@@ -41,6 +41,10 @@ package game
 
 import (
 	"encoding/json"
+	"sync"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
 
 const (
@@ -59,6 +63,24 @@ type benefitBuff struct {
 	maxTime   int64
 	condition json.RawMessage
 }
+
+var benefitBuffs = sync.OnceValue(func() map[uint32]benefitBuff {
+	rows, err := gamedata.Table[struct {
+		BenefitType      string          `json:"benefit_type"`
+		BenefitEffect    json.RawMessage `json:"benefit_effect"`
+		MaxTime          json.RawMessage `json:"max_time"`
+		BenefitCondition json.RawMessage `json:"benefit_condition"`
+	}]("benefit_buff_template")
+	buffs := map[uint32]benefitBuff{}
+	if err != nil {
+		logger.WithFields("Buffs").Warn("benefit_buff_template: " + err.Error())
+		return buffs
+	}
+	for id, row := range rows {
+		buffs[id] = benefitBuff{kind: row.BenefitType, effect: luaNumber(row.BenefitEffect), maxTime: int64(luaNumber(row.MaxTime)), condition: row.BenefitCondition}
+	}
+	return buffs
+})
 
 // dormBuff is a dorm_exp buff of the training: its benefit_effect and the
 // span of ticks it counts for, [from, to] (to 0: no end).

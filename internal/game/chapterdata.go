@@ -17,6 +17,13 @@ const (
 	gridElite = 4 // an elite spawns here (elite_expedition_list)
 	gridEnemy = 6 // an enemy spawns here (expedition_id_weight_list)
 	gridBoss  = 8 // the boss spawns here (boss_expedition_id)
+	// motor: a submarine fleet starts here (AttachBorn_Sub; chapterfleets.go)
+	gridBornSub = 16
+	// motor: a box ("?") and an ammo node stand here (AttachBox, AttachSupply; chaptercells.go)
+	gridBox    = 2
+	gridSupply = 3
+	// motor: a Siren fleet spawns here (AttachChampion, ai_expedition_list; chapterchampions.go)
+	gridChampion = 12
 )
 
 type chapterGrid struct {
@@ -110,6 +117,23 @@ type chapterConfig struct {
 	SubmarineNum    uint32     `json:"submarine_num"`
 	SupportGroupNum uint32     `json:"support_group_num"`
 	MiscArg         [][]any    `json:"misc_arg"` // [key, value]
+
+	// motor: (chapterfleets.go, chapteroperation.go)
+	AmmoSubmarine        uint32          `json:"ammo_submarine"`
+	SpecialOperationList json.RawMessage `json:"special_operation_list"` // "" or a list
+	// motor: the map's boxes (chaptercells.go)
+	BoxRefresh    []int           `json:"box_refresh"`
+	RandomBoxList []uint32        `json:"random_box_list"`
+	BoxList       json.RawMessage `json:"box_list"` // [[row, column, [box ids]], ...]
+	// motor: the encounters (getAmbushRate, GetWillActiveAmbush, the airstrike box; chapterrecon.go)
+	InvestigationRatio uint32      `json:"investigation_ratio"`
+	AvoidRequire       uint32      `json:"avoid_require"`
+	IsAirAttack        uint32      `json:"is_air_attack"`
+	AmbushEventRatio   [][2]uint32 `json:"ambush_event_ratio"` // [[box, weight in 1/10000]]
+	AirDominance       uint32      `json:"air_dominance"`      // motor: the enemy's air power (chapterrecon.go)
+	// motor: the Siren fleets (chapterchampions.go)
+	AIRefresh        json.RawMessage `json:"ai_refresh"`
+	AIExpeditionList json.RawMessage `json:"ai_expedition_list"`
 }
 
 // expedition_data_template.type
@@ -123,6 +147,11 @@ type expeditionTemplate struct {
 	Exp   uint32 `json:"exp"`   // base ship exp
 	Level uint32 `json:"level"` // the enemy's level
 	Type  uint32 `json:"type"`
+	// motor: what the fleet shows it can drop, [[type, id(, count)]] or "" (chapterships.go)
+	AwardDisplay json.RawMessage `json:"award_display"`
+	// motor: how an AI fleet chases on the map (chapterchampionmove.go)
+	AI    uint32 `json:"ai"`
+	AIMov uint32 `json:"ai_mov"`
 }
 
 var expeditionTemplates map[uint32]expeditionTemplate

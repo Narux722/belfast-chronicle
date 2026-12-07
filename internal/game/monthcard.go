@@ -14,6 +14,14 @@ package game
 // purchase's (charge.go); here the card and its daily package.
 
 import (
+	"encoding/json"
+	"sort"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -36,8 +44,55 @@ type monthCardConfig struct {
 	daily    []*protobuf.DROPINFO
 }
 
+var monthCard = sync.OnceValue(func() (out monthCardConfig) {
+	raw, err := gamedata.ServerFile("pay_data_display.json")
+	if err != nil {
+		logger.WithFields("MonthCard").Warn("pay_data_display.json: " + err.Error())
+		return out
+	}
+	var rows map[string]struct {
+		ExtraService uint32          `json:"extra_service"`
+		LimitArg     json.RawMessage `json:"limit_arg"`
+		Items        json.RawMessage `json:"extra_service_item"`
+	}
+	if err := json.Unmarshal(raw, &rows); err != nil {
+		logger.WithFields("MonthCard").Warn("pay_data_display.json: " + err.Error())
+		return out
+	}
+	ids := make([]int, 0, len(rows))
+	for key := range rows {
+		if id, err := strconv.Atoi(key); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	sort.Ints(ids)
+	for _, id := range ids {
+		row := rows[strconv.Itoa(id)]
+		if row.ExtraService != 2 {
+			continue
+		}
+		out.id, out.limitArg = uint32(id), int64(luaNumber(row.LimitArg))
+		var items [][]uint32
+		_ = json.Unmarshal(row.Items, &items) // "" in the rows without items
+		for _, item := range items {
+			if len(item) >= 3 && item[2] > 0 {
+				out.daily = append(out.daily, dropInfo(item[0], item[1], item[2]))
+			}
+		}
+		break
+	}
+	return out
+})
+
 // monthCardEnd is when the card runs out (VipCard:getLeftDate).
 func monthCardEnd(left uint32) int64 {
 	return int64(left) + 86400
+}
+
+// monthCardBuyable is whether the card can be bought at now: none running,
+// or no more than limit_arg days left.
+func monthCardBuyable(left uint32, now time.Time) bool {
+	end := monthCardEnd(left)
+	return left == 0 || end <= now.Unix() || (end-now.Unix())/86400 <= monthCard().limitArg
 }
 

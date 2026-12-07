@@ -172,6 +172,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if req.GetSystem() == systemRoutine || req.GetSystem() == systemSubRoutine {
 		return game.finishDaily(client, req)
 	}
+	// motor: the boss rush's and the story mode's battles (bossrush.go)
+	switch req.GetSystem() {
+	}
 	if req.GetSystem() != systemScenario {
 		return client.Send(&protobuf.SC_40004{Result: result(nil)})
 	}
@@ -269,6 +272,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 
 	// capture: task progress and archive updates (SC_17002) before the
 	// result, the new ships (SC_12042) after it
+	var metaSkillUpdates []*protobuf.SKILL_INFO // motor: an extension point (motor_ext.go), Tactical Research EXP
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		queries := tx.Queries
 		tx.newShipsAfterReply = true
@@ -313,6 +317,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if err := tx.addClassProficiency(proficiency, time.Now()); err != nil {
 			return err
 		}
+		if err := metaBattleExpExt(tx, &metaSkillUpdates, updated); err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
 		return session.save(ctx, queries, client.CommanderID)
 	})
 	if err != nil {
@@ -324,6 +331,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		return err
 	}
 	if err := client.PushAfterReply(counts); err != nil {
+		return err
+	}
+	if err := pushMetaSkillsExt(client, metaSkillUpdates); err != nil { // motor: an extension point (motor_ext.go)
 		return err
 	}
 	return client.Send(reply)
@@ -421,7 +431,7 @@ func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate) []*
 		return []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, scenarioGold)}
 	}
 	drops := []*protobuf.DROPINFO{
-		dropInfo(dropTypeVItem, vitemSpecializedCore, 1),
+		dropInfo(dropTypeVItem, vitemSpecializedCore, bossCoresExt()), // motor: an extension point (motor_ext.go)
 		dropInfo(dropTypeResource, ResourceGold, scenarioBossGold),
 	}
 	var techPacks, parts, ships []dropRef

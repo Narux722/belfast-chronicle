@@ -90,6 +90,18 @@ var loginTimersExt = func(game *Game, ctx context.Context, commanderID uint32) e
 // shoppingReplyExt runs after CS_16001's reply was sent (default: nothing).
 var shoppingReplyExt = func(game *Game, client *connection.Client, id uint32, err error) error { return nil }
 
+// metaBattleExpExt gives the META ships of a won battle Tactical Research EXP,
+// adding the skills it raised to updates (default: none).
+var metaBattleExpExt = func(tx *Tx, updates *[]*protobuf.SKILL_INFO, ships []db.Ship) error {
+	return nil
+}
+
+// pushMetaSkillsExt tells the client the META skills a battle raised, after
+// the reply (default: nothing to tell).
+var pushMetaSkillsExt = func(client *connection.Client, updates []*protobuf.SKILL_INFO) error {
+	return nil
+}
+
 // metaSwitchesPerDayExt is how many times a day a META ship's Tactical
 // Research skill can be changed (default: the official one).
 var metaSwitchesPerDayExt = func() uint32 {
@@ -470,6 +482,29 @@ var affinityGainExt = func(gain uint32) uint32 {
 // (default: nothing).
 var buildTimesExt = func(times map[uint32]uint32) error {
 	return nil
+}
+
+// oldEventBossForceLoopExt may set a sortie's clearing mode at its start
+// (default: nothing).
+var oldEventBossForceLoopExt = func(template *chapterTemplate, info *protobuf.CURRENTCHAPTERINFO, now time.Time) {
+
+}
+
+// mapQuotaCountsExt are the daily stage quotas the client gets (default: as
+// counted).
+var mapQuotaCountsExt = func(elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT) (uint32, []*protobuf.EXPEDITION_DAILY_COUNT) {
+	return elite, chapters
+}
+
+// mapQuotasLiftedExt tells whether the daily stage quotas are lifted
+// (default: no).
+var mapQuotasLiftedExt = func() bool {
+	return false
+}
+
+// bossCoresExt are the Specialized Cores a campaign boss gives (default: one).
+var bossCoresExt = func() uint32 {
+	return 1
 }
 
 // enhanceGainExt is the Enhance EXP an attribute gets (default: the official,
