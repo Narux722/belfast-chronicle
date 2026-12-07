@@ -822,6 +822,9 @@ func loadEquipEvasions(stats map[uint32]equipStatisticsConfig, templates map[uin
 			evasion.huntingLv = parameters.HuntingLv     // motor: (chapterhunting.go)
 			evasion.ambushExtra = parameters.AmbushExtra // motor: (chapterrecon.go)
 		}
+		// motor: the equipment's skill, Ship:GetEquipmentSkills (chapterfleets.go)
+		evasion.skill = equipSkill(inherited(id, func(row equipStatisticsConfig) json.RawMessage { return row.SkillID }))
+		_ = json.Unmarshal(inherited(id, func(row equipStatisticsConfig) json.RawMessage { return row.Type }), &evasion.kind) // motor: (chapterrecon.go)
 		if template, ok := templates[id]; ok {
 			if template.EquipLimit == nil {
 				template = templates[template.Base]

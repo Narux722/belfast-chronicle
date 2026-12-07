@@ -1,10 +1,12 @@
 package game
 
 import (
+	"context"
 	"slices"
 	"sync"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 )
@@ -65,3 +67,23 @@ func eventStageClosed(template *chapterTemplate, now time.Time) bool {
 	return !open
 }
 
+// sortieShipsOnCommission is errShipOnCommission when a ship of fleets is on a
+// commission, nil otherwise.
+func sortieShipsOnCommission(ctx context.Context, queries *db.Queries, commanderID uint32, fleets sortieFleets) error {
+	commissions, err := queries.ListCommissionShips(ctx, commanderID)
+	if err != nil || len(commissions) == 0 {
+		return err
+	}
+	busy := map[uint32]bool{}
+	for _, ship := range commissions {
+		busy[ship.ShipID] = true
+	}
+	for _, kind := range [][]sortieFleet{fleets.main, fleets.submarine, fleets.support} {
+		for _, fleet := range kind {
+			if slices.ContainsFunc(fleet.team.GetShipList(), func(id uint32) bool { return busy[id] }) {
+				return errShipOnCommission
+			}
+		}
+	}
+	return nil
+}

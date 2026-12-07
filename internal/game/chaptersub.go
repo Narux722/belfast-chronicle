@@ -1,0 +1,105 @@
+package game
+
+import (
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+// The submarines' map operations.
+//
+//   - OpSubTeleport (19): the submarine fleet (id) moves to (act_arg_1,
+//     act_arg_2), which becomes its line and its startPos, the cell its
+//     hunting range is counted from. It costs ceil(arg[2] of strategy 11 ×
+//     its ships afloat × the path's steps - 1e-5) oil (1.1 each), the path
+//     the shortest walk over walkable cells from its startPos, where enemies
+//     don't block a submarine (findPath without a subject: only unwalkable
+//     cells and barriers are obstacles) [cliente: view/level/
+//     levelstageview.lua SwitchSubTeleportBottomStage, view/battle/
+//     levelmediator2.lua (OpSubTeleport: Player:consume oil, line and
+//     startPos), model/vo/chapterleveldata.lua findPath,
+//     considerAsObstacle; support/utils/pathfinding.lua]. On a refusal the
+//     client doesn't ask the map again (chapteropcommand.lua).
+//   - OPSubStrike (31): the opening battle of the support submarines
+//     (misc_arg submarine_support, 16-1 and 16-2) is fought client-side
+//     (BattleGateScenarioSubStrike: no CS_40001/40003); its Exit sends
+//     act_arg_1 = the score (BattleScore D 0 … S 4), and a stage without the
+//     support fleet sends C (TryEnterChapterSupportSubmarineStage). The
+//     server answers with the chapter buff misc_arg submarine_support_buff
+//     gives that score: [[1, 9741], [2, 9737], [3, 9733], [4, 9729]], the
+//     buffs' own values (aimBiasDecaySpeed ∓0.05 for C … ∓0.2 for S,
+//     gamecfg/buff/buff_9731…9744) matching the EN wiki's "S → -0.2 / +0.2,
+//     A → -0.15" [W EN: Chapter 16]; neither client side reads that misc_arg.
+//     buff_list is added to without repeats (UpdateBuffList). Exit also runs
+//     writeBack on the active fleet, which takes one of its ammo, and with
+//     SYSTEM_SCENARIO_SUB_STRIKE never counts the battle towards the boss
+//     (defeatEnemies): the server does the same when the battle was fought
+//     (the sortie has its support fleet).
+
+const (
+	opSubTeleport       = 19 // ChapterConst.OpSubTeleport
+	opSubStrike         = 31 // ChapterConst.OPSubStrike
+	strategySubTeleport = 11 // ChapterConst.StrategySubTeleport
+	subTeleportArgPos   = 2  // strategy_data_template[11].arg[2], oil per ship and step
+)
+
+// subStrikeBuffs reads misc_arg submarine_support_buff: score -> buff.
+func subStrikeBuffs(miscArg [][]any) map[uint32]uint32 {
+	for _, arg := range miscArg {
+		if len(arg) != 2 || arg[0] != "submarine_support_buff" {
+			continue
+		}
+		pairs, _ := arg[1].([]any)
+		buffs := map[uint32]uint32{}
+		for _, pair := range pairs {
+			entry, _ := pair.([]any)
+			if len(entry) != 2 {
+				continue
+			}
+			score, _ := entry[0].(float64)
+			buff, _ := entry[1].(float64)
+			buffs[uint32(score)] = uint32(buff)
+		}
+		return buffs
+	}
+	return nil
+}
+
+// submarineGroupByID is the sortie's submarine fleet with that id.
+func (session *chapterSession) submarineGroupByID(id uint32) *protobuf.GROUPINCHAPTER_P13 {
+	for _, group := range session.info.GetSubmarineGroupList() {
+		if group.GetId() == id {
+			return group
+		}
+	}
+	return nil
+}
+
+// submarineSteps is findPath's cost for a submarine: the fewest steps over
+// walkable cells from one cell to another, -1 when there is no way.
+func (session *chapterSession) submarineSteps(from, to [2]uint32) int {
+	walkable := map[[2]uint32]bool{}
+	for _, grid := range session.template.grids {
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable
+	}
+	if !walkable[from] || !walkable[to] {
+		return -1
+	}
+	steps := map[[2]uint32]int{from: 0}
+	queue := [][2]uint32{from}
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		if current == to {
+			return steps[current]
+		}
+		for _, delta := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			next := [2]uint32{uint32(int(current[0]) + delta[0]), uint32(int(current[1]) + delta[1])}
+			if _, seen := steps[next]; seen || !walkable[next] {
+				continue
+			}
+			steps[next] = steps[current] + 1
+			queue = append(queue, next)
+		}
+	}
+	return -1
+}
+
