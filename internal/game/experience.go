@@ -174,6 +174,9 @@ func shipBattleExp(expedition expeditionTemplate, systemRate float64, score uint
 	if flagship {
 		exp = exp * float64(flagshipExpPercent) / 100
 	}
+	if buff := shipExpBuffNow(shipGroup(ship.TemplateID)); buff > 0 { // motor: shipexpbuff.go
+		exp = exp * float64(10000+buff) / 10000
+	}
 	return uint32(math.Floor(exp))
 }
 

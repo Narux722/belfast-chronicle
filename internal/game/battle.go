@@ -5,12 +5,11 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // const.lua SYSTEM_*: what a battle is
@@ -366,23 +365,17 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 		}
 		gained := exp(ship)
 		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained})
-		affinity := uint32(0)
-		if win {
-			affinity = battleAffinity(ship.ID == flagship, ship.ID == mvp)
-		}
-		result.exps = append(result.exps, &protobuf.SHIP_EXP{
-			ShipId:   proto.Uint32(ship.ID),
-			Exp:      proto.Uint32(gained),
-			Intimacy: proto.Uint32(maxIntimacy + affinity),
-		})
+		shipExp := &protobuf.SHIP_EXP{ShipId: proto.Uint32(ship.ID), Exp: proto.Uint32(gained)}
+		// motor: affinity by morale, up to the oathed cap, and the morale a sunk ship loses (affinity.go)
+		settleBattleAffinity(&ship, shipExp, stat, win, battleAffinity(ship.ID == flagship, ship.ID == mvp))
+		result.exps = append(result.exps, shipExp)
 		before := ship.Level
 		addShipExp(&ship, gained)
 		result.techLevel = result.techLevel || (before < techShipLevel && ship.Level >= techShipLevel)
 		if feedsClass(ship) {
 			result.proficiency = append(result.proficiency, gained)
 		}
-		ship.Intimacy = min(ship.Intimacy+affinity, maxIntimacy)
-		result.updated = append(result.updated, ship)
+		result.updated = append(result.updated, ship) // motor: the affinity is settleBattleAffinity's (affinity.go)
 	}
 	return result
 }

@@ -11,7 +11,4 @@ func (game *Game) handleAppreciationVersion(client *connection.Client, req *prot
 	return nil
 }
 
-// handleEmojiInfo answers EmojiInfoRequestCommand: no extra emojis unlocked.
-func (game *Game) handleEmojiInfo(client *connection.Client, req *protobuf.CS_11601) error {
-	return client.Send(&protobuf.SC_11602{})
-}
+// motor: handleEmojiInfo (EmojiInfoRequestCommand) lists the stickers earned (emojis.go)

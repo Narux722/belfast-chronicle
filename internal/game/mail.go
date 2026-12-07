@@ -136,6 +136,9 @@ type Mail struct {
 // storage yet. The client adds island drops itself when it has its island
 // loaded (Drop: IslandDropHelper.AddItems), else at the next login.
 func mailStorable(kind, id uint32) bool {
+	if isRandomSkinBox(kind, id) { // motor: randomskins.go, opened when claimed
+		return true
+	}
 	switch kind {
 	case dropTypeResource:
 		_, ok := resourceIDs[id]
@@ -561,6 +564,11 @@ func (tx *Tx) claimMails(commander db.Commander, mails []db.Mail) ([]*protobuf.D
 	drops = mergeDrops(drops)
 	if len(drops) == 0 {
 		return nil, nil
+	}
+	// motor: randomskins.go, a random skin box opens into a skin (or gems)
+	drops, err := tx.openRandomSkins(drops)
+	if err != nil {
+		return nil, err
 	}
 	if err := tx.bagsHold(commander, drops); err != nil {
 		return nil, err

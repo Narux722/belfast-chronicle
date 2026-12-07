@@ -749,7 +749,7 @@ func (tx *Tx) harvestDorm(shipID uint32) error {
 			if err != nil {
 				return err
 			}
-			ship.Intimacy = max(ship.Intimacy, min(ship.Intimacy+row.PopIntimacy, maxIntimacy))
+			ship.Intimacy = raiseIntimacy(ship, row.PopIntimacy) // motor: up to the oathed cap (affinity.go)
 			if err := tx.saveDormShip(ship); err != nil {
 				return err
 			}

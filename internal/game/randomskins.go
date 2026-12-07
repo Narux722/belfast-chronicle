@@ -1,0 +1,133 @@
+package game
+
+// Random skin boxes (local, 2026-11-30):
+// the lucky bags and boxes of the shop carry a "Random Skin"
+// (item_virtual_data_statistics type 98, e.g. 69926 Swimsuit Lucky Bag 2023,
+// 86200 Resplendent Night), whose pool is its combination_display, [[skin id,
+// weight]...] (the client lists it with its odds: Item.StaticCombinationDisplay).
+// Nothing opened them: free_packs skipped them ("can't be stored").
+//
+// Now a mail can carry one (mailStorable) and claiming it (claimMails) opens
+// it: a skin of its pool drawn by weight, and a skin the commander has turns
+// into gems as the official does for a duplicate ("will be converted into a
+// corresponding sum of Gems"): the skin's skin shop price,
+// randomSkinDuplicateGems when it has none. The local layer can draw among
+// the skins the commander lacks first (easy mode).
+
+import (
+	"encoding/json"
+	"math/rand/v2"
+	"sync"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+// randomSkinDuplicateGems are the gems for a duplicate skin with no skin shop
+// price
+const randomSkinDuplicateGems = 1000
+
+type randomSkinOption struct{ skin, weight uint32 }
+
+// randomSkinBoxes are the virtual items whose combination_display is a skin
+// pool, by id.
+var randomSkinBoxes = sync.OnceValue(func() map[uint32][]randomSkinOption {
+	rows, err := gamedata.Table[struct {
+		CombinationDisplay json.RawMessage `json:"combination_display"`
+	}]("item_virtual_data_statistics")
+	boxes := map[uint32][]randomSkinOption{}
+	if err != nil {
+		return boxes
+	}
+	for id, row := range rows {
+		var pool [][]uint32
+		if json.Unmarshal(row.CombinationDisplay, &pool) != nil {
+			continue
+		}
+		var options []randomSkinOption
+		for _, entry := range pool {
+			if len(entry) >= 2 && entry[1] > 0 {
+				if _, ok := shipSkins[entry[0]]; ok {
+					options = append(options, randomSkinOption{entry[0], entry[1]})
+				}
+			}
+		}
+		if len(options) > 0 {
+			boxes[id] = options
+		}
+	}
+	return boxes
+})
+
+// isRandomSkinBox is whether a drop is a random skin box.
+func isRandomSkinBox(kind, id uint32) bool {
+	if kind != dropTypeItem && kind != dropTypeVItem {
+		return false
+	}
+	return len(randomSkinBoxes()[id]) > 0
+}
+
+// skinShopPrice is a skin's gem price in the skin shop, 0 for none.
+func skinShopPrice(skin uint32) uint32 {
+	for _, goods := range shopTemplate {
+		if (goods.Genre == genreSkinShop || goods.Genre == genreSkinShopTimeLimit) && goods.target == skin && goods.ResourceNum > 0 {
+			return uint32(goods.ResourceNum)
+		}
+	}
+	return 0
+}
+
+// openRandomSkins replaces the random skin boxes of drops by what they open
+// into (one draw per box): a skin the commander lacks, or the gems of a
+// duplicate.
+func (tx *Tx) openRandomSkins(drops []*protobuf.DROPINFO) ([]*protobuf.DROPINFO, error) {
+	var owned map[uint32]bool
+	var out []*protobuf.DROPINFO
+	for _, drop := range drops {
+		if !isRandomSkinBox(drop.GetType(), drop.GetId()) {
+			out = append(out, drop)
+			continue
+		}
+		if owned == nil {
+			rows, err := tx.ListSkins(tx.ctx, db.ListSkinsParams{CommanderID: tx.commanderID, Now: time.Now().Unix()})
+			if err != nil {
+				return nil, err
+			}
+			owned = map[uint32]bool{}
+			for _, row := range rows {
+				if row.EndTime == 0 {
+					owned[row.SkinID] = true
+				}
+			}
+		}
+		for range drop.GetNumber() {
+			pool := randomSkinPoolExt(randomSkinBoxes()[drop.GetId()], owned) // motor: an extension point (motor_ext.go)
+			total := uint32(0)
+			for _, option := range pool {
+				total += option.weight
+			}
+			roll := rand.Uint32N(total)
+			for _, option := range pool {
+				if roll >= option.weight {
+					roll -= option.weight
+					continue
+				}
+				if owned[option.skin] {
+					// a duplicate's gems
+					gems := skinShopPrice(option.skin)
+					if gems == 0 {
+						gems = randomSkinDuplicateGems
+					}
+					out = mergeDrop(out, dropTypeResource, ResourceFreeGem, gems)
+					break
+				}
+				owned[option.skin] = true
+				out = mergeDrop(out, dropTypeSkin, option.skin, 1)
+				break
+			}
+		}
+	}
+	return out, nil
+}

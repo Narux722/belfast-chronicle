@@ -75,6 +75,7 @@ var extDefaults = map[string]func() func(){
 	"enhanceReplyExt":             extDefault(&enhanceReplyExt, enhanceReplyExt),
 	"lentShipDropExt":             extDefault(&lentShipDropExt, lentShipDropExt),
 	"handbookPageRewardsExt":      extDefault(&handbookPageRewardsExt, handbookPageRewardsExt),
+	"randomSkinPoolExt":           extDefault(&randomSkinPoolExt, randomSkinPoolExt),
 	"chargeExt":                   extDefault(&chargeExt, chargeExt),
 	"loadExtrasExt":               extDefault(&loadExtrasExt, loadExtrasExt),
 	"serverStartExt":              extDefault(&serverStartExt, serverStartExt),
@@ -83,6 +84,16 @@ var extDefaults = map[string]func() func(){
 	"loginResourcesExt":           extDefault(&loginResourcesExt, loginResourcesExt),
 	"storiesSeenExt":              extDefault(&storiesSeenExt, storiesSeenExt),
 	"lessonBooksReadExt":          extDefault(&lessonBooksReadExt, lessonBooksReadExt),
+	"newShipLockExt":              extDefault(&newShipLockExt, newShipLockExt),
+}
+
+// oficial deja, mientras dura la prueba, todos los puntos de extensión en su
+// valor por defecto: el motor solo, sin nada registrado encima.
+func oficial(t *testing.T) {
+	t.Helper()
+	for _, cambiar := range extDefaults {
+		t.Cleanup(cambiar())
+	}
 }
 
 // TestMotor_Ext_TodosConSuDefecto: cada punto de extensión que declara

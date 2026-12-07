@@ -39,6 +39,11 @@ const (
 // they cause. Frames, emojis...
 // have no storage yet and are only logged.
 func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
+	// motor: randomskins.go, a random skin box opens into a skin (or gems)
+	drops, err := tx.openRandomSkins(drops)
+	if err != nil {
+		return err
+	}
 	var cats []*protobuf.COMMANDERINFO
 	var island []*protobuf.DROPINFO
 	for _, entry := range drops {
@@ -65,6 +70,17 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 			for range count {
+				// motor: passes' PT, META duplicates, event build tickets
+				// motor: metaduplicates.go, a META ship owned already turns
+				// into its crystals (as the client shows it)
+				if crystal, dup, err := tx.metaDuplicateDrop(id); err != nil {
+					return err
+				} else if dup {
+					if err := tx.AddItem(crystal.GetId(), crystal.GetNumber()); err != nil {
+						return err
+					}
+					continue
+				}
 				ship, err := tx.AddShip(id)
 				if err != nil {
 					return err
@@ -165,6 +181,10 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 			cats = append(cats, added...)
+		case kind == dropTypeEmoji: // motor: a chat sticker earned (emojis.go)
+			if err := tx.addAttireFrame(kind, id); err != nil {
+				return err
+			}
 		default:
 			logger.WithFields("Drops", logger.FieldValue("type", kind), logger.FieldValue("id", id)).Warn("drop not stored")
 		}

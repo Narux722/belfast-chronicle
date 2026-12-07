@@ -1,0 +1,84 @@
+package game
+
+// The ships' morale recovers on the server too. The client
+// raises it itself every Ship.ENERGY_RECOVER_TIME (360 s) from the tick the
+// server sends (SC_12031, energyTick), in BayProxy:recoverAllShipEnergy, a
+// tick for every ship:
+//   - getRecoverEnergyPoint: 2, 3 for an oathed ship (propose), up to
+//     energy_template[3].upper_bound - 1;
+//   - in the backyard, Ship.BACKYARD_1F_ENERGY_ADDITION (2) on floor 1 or
+//     BACKYARD_2F_ENERGY_ADDITION (3) on floor 2, plus the backyard's
+//     dorm_energy buffs (BuffHelper.GetBackYardEnergyBuffs), up to
+//     energy_template[4].upper_bound; the base point then goes up to that
+//     cap as well;
+//   - in a hot spring (activity types HOTSPRING / HOTSPRING_2, data1 list),
+//     GetEnergyRecoverAddition, up to energy_template[4].upper_bound.
+//
+// The engine only spent morale: its ships stayed below the client's until a
+// layer refilled them. Here the login brings each ship's morale through the
+// ticks gone by since the last time it did, with the client's rule, so what
+// the server reads (EXP by morale, energyState) matches what the game shows.
+//
+// Not counted: the dorm_energy buffs of the activities (the player's are).
+// The first login after this starts counting from its own tick; a ship in a
+// hot spring counts as in it for all the ticks gone by (the pool keeps no
+// time per ship).
+
+import (
+	"encoding/json"
+	"time"
+)
+
+const (
+	// moraleStore is the synthetic activity holding the last morale tick
+	// applied (playerbuffs.go uses 990000003)
+	moraleStore = 990000004
+	moraleList  = 1
+	// Ship.BACKYARD_1F_ENERGY_ADDITION / BACKYARD_2F_ENERGY_ADDITION
+	backyardFloor1Energy = 2
+	backyardFloor2Energy = 3
+	// benefitDormEnergy is BuffUsageConst.DORM_ENERGY
+	benefitDormEnergy = "dorm_energy"
+	// moraleMaxTicks bounds the ticks applied at once: 150 morale at 2 a
+	// tick
+	moraleMaxTicks = 75
+)
+
+// moraleTick is a tick of recoverAllShipEnergy for a ship of energy e:
+// point its own recovery, extra the backyard's, cap its usual cap.
+func moraleTick(energy, point, extra, cap, top uint32) uint32 {
+	gain := uint32(0)
+	if cap > energy {
+		gain = min(point, cap-energy)
+	}
+	return min(energy+gain+extra, top)
+}
+
+// hotSpringMorale is the morale a tick adds to each ship in an open hot
+// spring (Activity:getData1List; GetEnergyRecoverAddition: config_data[1][4]
+// of HOTSPRING, config_data[1] of HOTSPRING_2), added up across pools.
+func (tx *Tx) hotSpringMorale(now time.Time) (map[uint32]uint32, error) {
+	bonus := map[uint32]uint32{}
+	for _, config := range openActivities(now) {
+		var add uint32
+		switch config.Type {
+		case activityTypeHotspring2:
+			var data []json.RawMessage
+			if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 {
+				_ = json.Unmarshal(data[0], &add)
+			}
+		default:
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return nil, err
+		}
+		for _, ship := range state.Data1List {
+			if ship != 0 {
+				bonus[ship] += add
+			}
+		}
+	}
+	return bonus, nil
+}

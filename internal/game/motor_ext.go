@@ -355,6 +355,12 @@ var handbookPageRewardsExt = func(pageID, award uint32, vanilla []*protobuf.DROP
 	return vanilla
 }
 
+// randomSkinPoolExt are the skins a Random Skin box draws from (default: its
+// whole pool).
+var randomSkinPoolExt = func(pool []randomSkinOption, owned map[uint32]bool) []randomSkinOption {
+	return pool
+}
+
 // chargeExt may answer a real-money purchase itself, telling whether it did;
 // its reply is never 0 (default: no, the purchase is refused).
 var chargeExt = func(game *Game, client *connection.Client, req *protobuf.CS_11501) (bool, error) {
@@ -401,5 +407,11 @@ var storiesSeenExt = func(stories []uint32) []uint32 {
 // nothing).
 var lessonBooksReadExt = func(items map[uint32]itemConfig) {
 
+}
+
+// newShipLockExt may lock a new ship, telling whether it did (default: no,
+// only the client's setting).
+var newShipLockExt = func(ctx context.Context, queries *db.Queries, ship *db.Ship) (bool, error) {
+	return false, nil
 }
 

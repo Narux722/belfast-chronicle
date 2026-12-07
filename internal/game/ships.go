@@ -9,11 +9,10 @@ import (
 	"slices"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -59,8 +58,12 @@ func (tx *Tx) AddShip(templateID uint32) (*protobuf.SHIPINFO, error) {
 	if !ok {
 		return nil, fmt.Errorf("ship template %d: %w", templateID, errRefused)
 	}
-	row, err := queries.CreateShip(ctx, NewShip(tx.commanderID, templateID))
+	row, err := tx.createShip(templateID) // motor: locked with the client's "Automatically Lock New Characters" (locknewship.go)
 	if err != nil {
+		return nil, err
+	}
+	// motor: an extension point (motor_ext.go), a new ship that comes locked
+	if _, err := newShipLockExt(ctx, queries, &row); err != nil {
 		return nil, err
 	}
 	equips := make([]db.ShipEquipment, shipEquipSlots)

@@ -64,6 +64,7 @@ func loadMetaTacticsData() error {
 	var tasks map[uint32]metaSkillTask
 	err := gamedata.LoadAll(
 		gamedata.Load("ship_meta_breakout", &metaBreakouts),
+		loadMetaTransforms, // motor: META ships owned already turn into their crystals (metaduplicates.go)
 		gamedata.Load("ship_meta_repair", &metaRepairs),
 		gamedata.Load("ship_data_template", &templates),
 		gamedata.Load("ship_meta_skilltask", &tasks),
