@@ -95,6 +95,9 @@ var taskAbsoluteSubTypes = map[uint32]bool{
 	TaskSubAuctionLot:      true,
 	TaskSubAuctionLotTotal: true,
 	TaskSubAuctionGold:     true,
+	// motor: the frontier town's level and its worksites' (frontiertown.go)
+	TaskSubTownLevel: true,
+	TaskSubTownPlace: true,
 }
 
 // Sub types a newly accepted task starts from what the commander already did.

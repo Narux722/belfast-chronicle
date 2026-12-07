@@ -61,6 +61,12 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 		case kind == dropTypeEquip:
+			if capped, err := tx.grantLimitedEquip(entry, id, count); capped || err != nil { // motor: the capped gear (equiplimit.go)
+				if err != nil {
+					return err
+				}
+				continue
+			}
 			if err := tx.AddEquipment(id, count); err != nil {
 				return err
 			}
@@ -155,6 +161,51 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			}
 		case kind == dropTypeMetaPt:
 			if err := tx.addMetaPt(id, count); err != nil {
+				return err
+			}
+		// motor: a building material, virtual_type 12, to the open building page (buildingbuff.go)
+		case kind == dropTypeVItem && buildingMaterials()[id]:
+			if err := tx.addBuildingMaterial(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: the mall's gold and Manjuu, virtual_type 103, to the mall (mall.go)
+		case kind == dropTypeVItem && mallItems()[id] != 0:
+			if err := tx.addMallItem(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: the inn's coins and Sycee, virtual_type 103, to the inn (town2.go)
+		case kind == dropTypeVItem && townCoinItems()[id] != 0:
+			if err := tx.addTownCoins(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a Reverse Pac-Man page's items, virtual_type 103, to its bag (reversepacman.go)
+		case kind == dropTypeVItem && pacmanItems()[id] != 0:
+			if err := tx.addPacmanItem(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a hot spring's coins, virtual_type 24, to its open pool's data2 (hotspring.go)
+		case kind == dropTypeVItem && hotSpringCoins()[id] != 0:
+			if err := tx.addHotSpringCoins(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a firework, virtual_type 25, made in its open activity (fireworks.go)
+		case kind == dropTypeVItem && fireworkItems()[id] != 0:
+			if err := tx.addFirework(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a board's Exploration or Landmark Points, to its data2 or data3 (worldinpicture.go)
+		case kind == dropTypeVItem && worldPictureItems()[id].activity != 0:
+			if err := tx.addWorldPicturePoints(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a castle's die, virtual_type 99, to its data2 (castle.go)
+		case kind == dropTypeVItem && castleDice()[id] != 0:
+			if err := tx.addCastleDice(id, count, time.Now()); err != nil {
+				return err
+			}
+		// motor: a holiday villa's item, its link_id the villa, to its bag (holidayvilla.go)
+		case kind == dropTypeVItem && villaItems()[id] != 0:
+			if err := tx.addVillaItem(id, count, time.Now()); err != nil {
 				return err
 			}
 		case kind == dropTypeVItem:

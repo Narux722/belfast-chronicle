@@ -215,13 +215,24 @@ func activityInfo(config activityConfig, state db.CommanderActivity, stopTime ui
 	if state.StrData1 != "" {
 		info.StrData1 = proto.String(state.StrData1)
 	}
-	if config.Type == activityTypeIslandDrawAward || config.Type == activityTypeVirtualBag {
+	// motor: the holiday villa is a virtual bag too (holidayvilla.go)
+	if config.Type == activityTypeIslandDrawAward || config.Type == activityTypeVirtualBag || config.Type == activityTypeHolidayVilla {
 		info.Date1KeyValueList = []*protobuf.KEYVALUELIST_P11{{Key: proto.Uint32(1)}}
 	}
 	if config.Type == activityTypeBossBattleMark2 {
 		// ActivityProxy:InitActivityBossData indexes lists 1 and 2 (the
 		// stages' expedition drops taken, and their counters) unchecked
 		info.Date1KeyValueList = []*protobuf.KEYVALUELIST_P11{{Key: proto.Uint32(1)}, {Key: proto.Uint32(2)}}
+	}
+	// motor: the building page indexes lists 1 (material) and 2 (levels) unchecked (buildingbuff.go)
+	if config.Type == activityTypeBuildingBuff {
+		info.Date1KeyValueList = []*protobuf.KEYVALUELIST_P11{{Key: proto.Uint32(1)}, {Key: proto.Uint32(buildingLevelList)}}
+	}
+	// motor: the crafting station and the gifts index list 1 (islandcamp.go)
+	// motor: the Stronghold reads the rewards taken per area from list 1 at
+	// login (youmiyastrongholdlayer.lua getKVPList(1, area)); without it they show unclaimed
+	if config.Type == activityTypeWorkbench || config.Type == activityTypeSculpture || config.Type == activityTypeStronghold {
+		info.Date1KeyValueList = []*protobuf.KEYVALUELIST_P11{{Key: proto.Uint32(1)}}
 	}
 	return info
 }
@@ -315,9 +326,24 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// the 7-day login, the monthly sign-in and the task lists (cmd 1)
 	case activityType7DaysLogin, activityTypeMonthSign, activityTypeTaskList:
 		return (*Game).signOperation
+	// motor: the event's buildings (buildingbuff.go)
+	case activityTypeBuildingBuff:
+		return (*Game).buildingBuffOperation
 	// motor: "Help me, Miss Lala!" (puzzleconnect.go)
 	case activityTypePuzzleConnect:
 		return (*Game).puzzleConnectOperation
+	// motor: the event's hot spring (hotspring.go)
+	case activityTypeHotSpring:
+		return (*Game).hotSpringOperation
+	// motor: the Spring Festival fireworks (fireworks.go)
+	case activityTypeFirework:
+		return (*Game).fireworkOperation
+	// motor: the castle investigation and its dice (castle.go)
+	case activityTypeCastle:
+		return (*Game).castleOperation
+	// motor: Dreamland, the park's maps and things explored (dreamland.go)
+	case activityTypeDreamland:
+		return (*Game).dreamlandOperation
 	// motor: the Zuma game's rounds and invitation (zuma.go)
 	case activityTypeZuma:
 		return (*Game).zumaOperation
@@ -330,12 +356,37 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the card puzzle page (cardpuzzle.go)
 	case activityTypeCardPuzzle:
 		return (*Game).cardPuzzleOperation
+	// motor: the holiday villa (holidayvilla.go)
+	case activityTypeHolidayVilla:
+		return (*Game).villaOperation
+	// motor: the prize of the New Year shrine (shrine.go)
+	case activityTypeShrine:
+		return (*Game).shrineOperation
+	// motor: Reverse Pac-Man (reversepacman.go)
+	case activityTypeReversePacman:
+		return (*Game).pacmanOperation
 	// motor: the event's boss stages won (bosssingle.go)
 	case activityTypeBossSingle:
 		return (*Game).bossSingleOperation
 	// motor: a ticket for an extra bonus clear of a boss battle stage (activitybossbattle.go)
 	case activityTypeBossBattleMark2:
 		return (*Game).actBossOperation
+	// motor: the Springtide Inn (town2.go)
+	case activityTypeTown2:
+		return (*Game).townOperation
+	// motor: the island's base camp, crafting station and gifts (islandcamp.go)
+	case activityTypeBuildingBuff2:
+		return (*Game).campOperation
+	case activityTypeWorkbench:
+		return (*Game).workbenchOperation
+	case activityTypeSculpture:
+		return (*Game).sculptureOperation
+	// motor: the Atelier Yumia stronghold (stronghold.go)
+	case activityTypeStronghold:
+		return (*Game).strongholdOperation
+	// motor: the Luxury Bay mall (mall.go)
+	case activityTypeMall:
+		return (*Game).mallOperation
 	}
 	return nil
 }

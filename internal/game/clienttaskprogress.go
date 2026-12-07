@@ -55,6 +55,9 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 			return 1, true, err
 		}
 		return 0, true, err
+	case taskSubVitems: // an activity's items to hand in (holidayvilla.go)
+		progress, err := vitemsTaskProgress(ctx, queries, commanderID, config)
+		return progress, true, err
 	case TaskSubCollabBossDefeat: // motor: a DATE A LANE sector seized (collabbossrush.go)
 		progress, err := collabBossDefeatProgress(ctx, queries, config, now)
 		return progress, true, err

@@ -71,6 +71,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
@@ -164,6 +165,10 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 			}
 		}
 		return done, true, err
+	case taskSubInnLevel, taskSubInnPlace:
+		return s.innLevel(config.SubType, target)
+	case taskSubCampBuilding, taskSubIslandNodes, taskSubFlowerHarvest, taskSubFurnitureMade, taskSubGiftsFinished:
+		return s.campProgress(config.SubType, ids, time.Now())
 	case taskSubPacmanHired, taskSubPacmanLevels:
 		return s.pacmanProgress(config.SubType, ids)
 	case taskSubGearOwned:
@@ -184,6 +189,66 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 		return done, true, err
 	}
 	return 0, false, nil
+}
+
+// campProgress is the base camp's sub types (410 to 414), read from the open
+// activities of each part.
+func (s *questState) campProgress(subType uint32, ids []uint32, now time.Time) (uint32, bool, error) {
+	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	value := func(activity, list, key uint32) uint32 {
+		for _, entry := range lists[activity][list] {
+			if entry.GetKey() == key {
+				return entry.GetValue()
+			}
+		}
+		return 0
+	}
+	progress := uint32(0)
+	done := map[uint32]bool{} // the island's nodes done, once each
+	for _, config := range openActivities(now) {
+		switch {
+		case subType == taskSubCampBuilding && config.Type == activityTypeBuildingBuff2:
+			buildings, _ := campRulesOf(config)
+			if len(ids) > 0 && slices.Contains(buildings, ids[0]) {
+				progress = max(progress, campLevels(buildings, lists[config.ID][buildingLevelList])[ids[0]]-1)
+			}
+		case subType == taskSubIslandNodes && config.Type == activityTypeIsland:
+			rows, err := s.queries.ListIslandNodes(s.ctx, db.ListIslandNodesParams{CommanderID: s.commanderID, ActivityID: config.ID})
+			if err != nil {
+				return 0, true, err
+			}
+			for _, row := range rows {
+				if row.EventID == 0 && slices.Contains(ids, row.NodeID) {
+					done[row.NodeID] = true
+				}
+			}
+			progress = uint32(len(done))
+		case subType == taskSubFlowerHarvest && config.Type == activityTypeFlowerField:
+			state, err := activityState(s.ctx, s.queries, s.commanderID, config)
+			if err != nil {
+				return 0, true, err
+			}
+			if state.Data1 != 0 && sameServerDay(time.Unix(int64(state.Data1), 0), now) {
+				progress = 1
+			}
+		case subType == taskSubFurnitureMade && config.Type == activityTypeWorkbench:
+			for _, entry := range lists[config.ID][workbenchUseList] {
+				if item := workbenchRecipes()[entry.GetKey()].ItemID; len(item) > 0 && item[0] == dropTypeFurniture {
+					progress += entry.GetValue()
+				}
+			}
+		case subType == taskSubGiftsFinished && config.Type == activityTypeSculpture:
+			for _, gift := range gamedata.IDs(config.ConfigData) {
+				if value(config.ID, sculptureStateList, gift) == sculptureFinished {
+					progress++
+				}
+			}
+		}
+	}
+	return progress, true, nil
 }
 
 // pacmanProgress is Reverse Pac-Man's sub types: the roles hired (434) or
@@ -312,3 +377,30 @@ func (s *questState) lalaRequest(place uint32) (uint32, bool, error) {
 	return 0, true, nil
 }
 
+// innLevel is the open Springtide Inn's level (9008) or its place's of group
+// (9009).
+func (s *questState) innLevel(subType, group uint32) (uint32, bool, error) {
+	tables, err := townTables()
+	if err != nil {
+		return 0, true, err
+	}
+	for _, config := range openActivities(time.Now()) {
+		if config.Type != activityTypeTown2 {
+			continue
+		}
+		lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+		if err != nil {
+			return 0, true, err
+		}
+		state := townStateOf(config, lists[config.ID], tables.places)
+		if subType == taskSubInnPlace {
+			row, ok := state.places[group]
+			if !ok {
+				return 0, true, nil
+			}
+			return tables.places[row].Level, true, nil
+		}
+		return tables.configs[config.ConfigID].townLevel(state.earned), true, nil
+	}
+	return 0, true, nil
+}

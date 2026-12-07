@@ -1,0 +1,153 @@
+package game
+
+// The event's buildings (activity type 67, BUILDING_BUFF): r02's
+// 30412, four buildings raised with the event's material.
+//
+// What the client fixes [cliente: controller/command/activity/
+// activityoperationcommand.lua, BUILDING_BUFF; model/vo/activityvos/
+// buildingbuffactivity.lua; model/vo/drop.lua AddItemCase virtual_type 12;
+// activity_event_building]:
+//   - data1KeyValueList[1] is the material each item holds,
+//     data1KeyValueList[2] each building's level (1 when absent): the
+//     client indexes both lists, so the server always sends them;
+//   - the material (virtual_type 12, 59164 for 30412) adds to list 1 of the
+//     open building activity (getActivityByType) while it runs;
+//   - CS_11202 cmd 1, arg1 a building of config_data: on result 0 the client
+//     raises its level by one and takes material[level] (each [8, item, n]
+//     from list 1; an activity drop type from its activity's list 1). A
+//     building is at most #buff levels.
+// The server refuses a building not of the page, one at its top level, or
+// without the material. The buffs (benefit_buff_template 13-24) have
+// benefit_condition ["activity", 4532, ...], an activity 9.3.397 doesn't
+// have, so the client never shows them active (activitybuff.lua); the
+// server gives no effect either (as the client).
+
+import (
+	"context"
+	"sync"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+const (
+	activityTypeBuildingBuff  = 67 // ACTIVITY_TYPE_BUILDING_BUFF
+	buildingLevelList         = 2  // data1KeyValueList[2]: building -> level
+	vitemTypeBuildingMaterial = 12
+)
+
+var (
+	errBuildingNotOfPage = refusal{"building not of this page", resultFailed}
+	errBuildingTop       = refusal{"building at its top level", resultFailed}
+)
+
+// activity_event_building row
+type buildingConfig struct {
+	Material [][][]uint32 `json:"material"`
+	Buff     []uint32     `json:"buff"`
+}
+
+var buildingConfigs = sync.OnceValue(func() map[uint32]buildingConfig {
+	rows, err := gamedata.Table[buildingConfig]("activity_event_building")
+	if err != nil {
+		return map[uint32]buildingConfig{}
+	}
+	return rows
+})
+
+// buildingMaterials are the virtual_type 12 items.
+var buildingMaterials = sync.OnceValue(func() map[uint32]bool {
+	items := map[uint32]bool{}
+	rows, err := gamedata.Table[struct {
+		VirtualType uint32 `json:"virtual_type"`
+	}]("item_virtual_data_statistics")
+	if err != nil {
+		return items
+	}
+	for id, row := range rows {
+		if row.VirtualType == vitemTypeBuildingMaterial {
+			items[id] = true
+		}
+	}
+	return items
+})
+
+// addBuildingMaterial adds a building material to the open building
+// activity, as the client does; with none open it is kept as a virtual item
+// (the client drops it).
+func (tx *Tx) addBuildingMaterial(id, count uint32, now time.Time) error {
+	for _, config := range openActivities(now) {
+		if config.Type == activityTypeBuildingBuff {
+			return tx.addActivityItem(config.ID, id, count)
+		}
+	}
+	return tx.AddVirtualItem(id, count)
+}
+
+// buildingBuffOperation is the building page's CS_11202: cmd 1 raises a
+// building.
+func (game *Game) buildingBuffOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	err := error(errActivityUnhandled)
+	if req.GetCmd() == 1 {
+		err = game.tx(ctx, client, func(tx *Tx) error {
+			return tx.raiseBuilding(config, req.GetArg1())
+		})
+	}
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(&protobuf.SC_11203{Result: result(nil)})
+}
+
+// raiseBuilding raises a building one level, taking its material.
+func (tx *Tx) raiseBuilding(config activityConfig, building uint32) error {
+	if !containsID(config.ConfigData, building) {
+		return errBuildingNotOfPage
+	}
+	row, ok := buildingConfigs()[building]
+	if !ok {
+		return errBuildingNotOfPage
+	}
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	level := uint32(1)
+	for _, entry := range lists[config.ID][buildingLevelList] {
+		if entry.GetKey() == building && entry.GetValue() > 0 {
+			level = entry.GetValue()
+		}
+	}
+	if int(level) >= len(row.Buff) || int(level) > len(row.Material) {
+		return errBuildingTop
+	}
+	for _, cost := range row.Material[level-1] {
+		if len(cost) < 3 {
+			continue
+		}
+		owner := config.ID
+		if cost[0] > dropTypeUseActivityDrop {
+			owner = activityDropTypes[cost[0]].ActivityID
+		}
+		if err := tx.spendActivityItem(owner, cost[1], cost[2]); err != nil {
+			return err
+		}
+	}
+	return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, buildingLevelList, building, level+1)
+}
+
+// containsID tells whether a config_data id list holds id.
+func containsID(raw []byte, id uint32) bool {
+	for _, v := range gamedata.IDs(raw) {
+		if v == id {
+			return true
+		}
+	}
+	return false
+}

@@ -25,18 +25,42 @@ package game
 // dejaría fuegos sin hacer para siempre].
 
 import (
+	"context"
 	"encoding/json"
 	"slices"
+	"sync"
 	"time"
 
-	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 const (
 	activityTypeFirework = 92 // ACTIVITY_TYPE_FIREWORK
 	vitemTypeFirework    = 25
 )
+
+// fireworkItems are the virtual_type 25 items, by their link_id activity.
+var fireworkItems = sync.OnceValue(func() map[uint32]uint32 {
+	rows, err := gamedata.Table[struct {
+		VirtualType uint32 `json:"virtual_type"`
+		LinkID      uint32 `json:"link_id"`
+	}]("item_virtual_data_statistics")
+	items := map[uint32]uint32{}
+	if err != nil {
+		return items
+	}
+	for id, row := range rows {
+		if row.VirtualType == vitemTypeFirework && row.LinkID != 0 {
+			items[id] = row.LinkID
+		}
+	}
+	return items
+})
 
 // fireworkActivityOf is the open fireworks activity that has the firework.
 func fireworkActivityOf(firework uint32, now time.Time) (activityConfig, bool) {
@@ -46,6 +70,28 @@ func fireworkActivityOf(firework uint32, now time.Time) (activityConfig, bool) {
 		}
 	}
 	return activityConfig{}, false
+}
+
+// addFirework is a firework dropped: made at no cost, as the client's Drop
+// does (virtual_type 25); kept as a virtual item with no open activity or
+// when it was made already.
+func (tx *Tx) addFirework(firework, count uint32, now time.Time) error {
+	config, open := fireworkActivityOf(firework, now)
+	if !open {
+		return tx.AddVirtualItem(firework, count)
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return err
+	}
+	if slices.Contains(state.Data1List, firework) {
+		return nil
+	}
+	state.Data1List = append(state.Data1List, firework)
+	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+		return err
+	}
+	return tx.countFirework(firework, now)
 }
 
 var (
@@ -86,3 +132,55 @@ func fireworkInfo(config activityConfig, info *protobuf.ACTIVITYINFO, now time.T
 	info.Data1 = proto.Uint32(fireworksLeft(config, len(info.GetData1List()), now))
 }
 
+// fireworkOperation is CS_11202 cmd 1: a firework made.
+func (game *Game) fireworkOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		if req.GetCmd() != 1 {
+			return errActivityUnhandled
+		}
+		rules := fireworkRulesOf(config)
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		firework := req.GetArg1()
+		if !slices.Contains(rules.fireworks, firework) || slices.Contains(state.Data1List, firework) {
+			return errFireworkUnknown
+		}
+		if fireworksLeft(config, len(state.Data1List), now) == 0 {
+			return errFireworkToday
+		}
+		if err := tx.SpendShopResource(rules.resource, rules.cost); err != nil {
+			return err
+		}
+		state.Data1List = append(state.Data1List, firework)
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		return tx.countFirework(firework, now)
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(&protobuf.SC_11203{Result: result(nil)})
+}
+
+// countFirework adds a firework made to its link_id activity's data1 while
+// that one runs (the fireworks' PT page).
+func (tx *Tx) countFirework(firework uint32, now time.Time) error {
+	linked, open := openActivity(fireworkItems()[firework], now)
+	if !open {
+		return nil
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, linked)
+	if err != nil {
+		return err
+	}
+	state.Data1++
+	return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+}

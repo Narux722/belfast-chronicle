@@ -9,11 +9,12 @@ import (
 	"slices"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
-	"google.golang.org/protobuf/proto"
 )
 
 // The event mini-games (MiniGameProxy, view/minigame): each mini_game
@@ -365,6 +366,10 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if err != nil {
 				return err
 			}
+			// motor: a wish made counts for the open shrine page (shrine.go)
+			if err := tx.shrineWish(miniGames[args[0]], args[1], now); err != nil {
+				return err
+			}
 			reply.Data = data
 		case miniGamePlay:
 			if len(args) > 0 {
@@ -480,6 +485,9 @@ func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, 
 			}
 			if op == miniGameRequestSave {
 				data.Count--
+				if err := tx.shrineBlessing(config, args, now); err != nil { // motor: the blessing chosen (shrine.go)
+					return nil, err
+				}
 			}
 			data.Gold += config.shrineCost
 		default:
@@ -509,6 +517,9 @@ func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, 
 				return nil, err
 			}
 			data.Count--
+			if err := tx.shrineBlessing(config, args, now); err != nil { // motor: the card's blessing (shrine.go)
+				return nil, err
+			}
 			err := tx.SaveMiniGameValue(ctx, db.SaveMiniGameValueParams{
 				CommanderID: tx.commanderID, GameID: config.ID, ListKey: miniGameShrineShipsCards, Key: args[3], Value: args[4],
 			})

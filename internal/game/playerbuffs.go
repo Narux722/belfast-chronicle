@@ -149,6 +149,85 @@ type dormBuff struct {
 	from, to int64
 }
 
+// buildingLevelBuff is the buff of a building at its level (motor, buff audit
+// of 2026-12-06): activity_event_building.buff has one per level (Manjuu
+// Café: Combat Insight I, II, III) and a building is at
+// data1KeyValueList[2]'s level, 1 when absent. The client's
+// ActivityBuff:isActivate holds for every level's (a list condition returns
+// true before its level check), so they were all added
+// up; the wiki gives one per level (Manjuu Campus: "Level 1 3%, Level 2 4%,
+// Level 3 5%").
+func buildingLevelBuff(building uint32, lists map[uint32][]*protobuf.KEYVALUE_P11) []uint32 {
+	buffs := buildingConfigs()[building].Buff
+	level := uint32(1)
+	for _, entry := range lists[buildingLevelList] {
+		if entry.GetKey() == building && entry.GetValue() > 0 {
+			level = entry.GetValue()
+		}
+	}
+	if len(buffs) == 0 {
+		return nil
+	}
+	return buffs[min(int(level), len(buffs))-1 : min(int(level), len(buffs))]
+}
+
+// benefitConditionHolds is ActivityBuff:isActivate's benefit_condition for a
+// buff of config's activity.
+func benefitConditionHolds(raw json.RawMessage, config activityConfig, commander db.Commander, running func(uint32) bool, resources map[uint32]uint32) bool {
+	var text string
+	if len(raw) == 0 || string(raw) == "null" || (json.Unmarshal(raw, &text) == nil && text == "") {
+		return true // noEmptyStr: no condition
+	}
+	if text != "" {
+		return false // a string is {"item", id}: no case
+	}
+	var parts []json.RawMessage
+	var kind string
+	if json.Unmarshal(raw, &parts) != nil || len(parts) == 0 || json.Unmarshal(parts[0], &kind) != nil {
+		return false
+	}
+	switch kind {
+	case "chapter", "dungeon":
+		return true
+	case "lv":
+		var op string
+		if len(parts) < 3 || json.Unmarshal(parts[1], &op) != nil {
+			return false
+		}
+		level, n := float64(commander.Level), luaNumber(parts[2])
+		switch op {
+		case "<=":
+			return level <= n
+		case "<":
+			return level < n
+		case "==":
+			return level == n
+		case ">=":
+			return level >= n
+		case ">":
+			return level > n
+		}
+		return false
+	case "pt": // motor: a player resource in [min, max) (ActivityBuff:isActivate, buff audit)
+		if len(parts) < 4 {
+			return false
+		}
+		value := float64(resources[uint32(luaNumber(parts[1]))])
+		return luaNumber(parts[2]) <= value && value < luaNumber(parts[3])
+	case "activity":
+		if len(parts) < 2 || !running(uint32(luaNumber(parts[1]))) {
+			return false
+		}
+		if config.Type == activityTypeBuildingBuff || config.Type == activityTypeBuildingBuff2 {
+			// the client: true when the third value isn't 0 (the building
+			// level check after it is never reached with a list)
+			return len(parts) >= 3 && string(parts[2]) != "0"
+		}
+		return true
+	}
+	return false
+}
+
 // dormBuffTicks is Σ benefit_effect/100 over the ticks first..last each buff
 // covers: tick i ends at load + i*period and counts when that is inside the
 // buff's span.

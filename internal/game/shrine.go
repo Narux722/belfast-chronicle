@@ -1,0 +1,180 @@
+package game
+
+// motor: the New Year shrine's page (activity type 63, SHRINE):
+// 30300, 4603, 5142, 5720 and 50298, the seven wishes that end in a New
+// Year's invitation.
+//
+// What the client fixes [cliente: view/activity/subpages/newyearshrinepage.lua
+// and its 2023 to 2025 pages; view/activity/corepage/winterfestival2025/
+// winterfestival2025shrinepage.lua; view/minigame/gameview/shrine2022view.lua,
+// newyearshrineview.lua, shrineview.lua (OnSendMiniGameOPDone);
+// controller/command/activity/activityoperationcommand.lua (SHRINE)]:
+//   - data3 is when the days start, data2 the wishes made and data1 whether
+//     the prize was taken; the page lights a day when it has come
+//     (DiffDay(data3, now) + 1) and a wish was made for it;
+//   - a wish is made in the shrine's mini-game, not in the page: the game adds
+//     one to data2 of the open shrine activity after its CMD_SPECIAL_GAME op 2
+//     answers. In the shrines with shipgirls' cards (Shrine2022View and the
+//     winter one of 2025) the card game's op 2 counts; in the older ones, the
+//     commander's wish;
+//   - CS_11202 cmd 1 takes the prize: the page asks with the last day come,
+//     that many wishes made and data1 0, and sets data1 to 1. The days are 7
+//     (MAX_COUNT), config_id's in the 2025 page.
+//
+// The prize isn't in the client's rows. [wiki EN: Vacation Resort,
+// Light-Chasing Sea of Stars, Substellar Crepuscule ("Complete the mini-game
+// each day for seven (7) days to get the Blessings and New Year's Invitations
+// <year>"); the 2025 page's own text ("Collect 7 Winter Wishes to get the
+// limited item, Wish-Fulfilling Card")]: the invitation of that year, the
+// client's item of that name (item_data_statistics, usage_invitation).
+
+import (
+	"context"
+	"slices"
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+const (
+	activityTypeShrine = 63 // ACTIVITY_TYPE_SHRINE
+	shrineDays         = 7  // NewYearShrinePage.MAX_COUNT
+	shrineDaysByConfig = 50298
+)
+
+// shrinePrizes are the invitations, by activity: New Year's Tidings (2019-12),
+// New Year's Invitation (New Year 2023), (2024), (2025) and Wish-Fulfilling
+// Card (2026).
+var shrinePrizes = map[uint32]uint32{
+	30300: 59940,
+	4603:  60283,
+	5142:  60457,
+	5720:  60519,
+	50298: 60565,
+}
+
+var (
+	errShrineEarly = refusal{"the shrine's days or wishes aren't complete", resultFailed}
+	errShrineTaken = refusal{"the shrine's prize was taken already", resultFailed}
+)
+
+// shrineDaysOf is how many wishes the page asks for: 7, config_id's in the
+// page of 2025 (maxDay).
+func shrineDaysOf(config activityConfig) int {
+	if config.ID == shrineDaysByConfig && config.ConfigID > 0 {
+		return int(config.ConfigID)
+	}
+	return shrineDays
+}
+
+// shrineInfo is the page's data3: the days count from the activity's start.
+func shrineInfo(config activityConfig, info *protobuf.ACTIVITYINFO) {
+	if info.GetData3() == 0 && !config.Time.Start.IsZero() {
+		info.Data3 = proto.Uint32(uint32(config.Time.Start.Unix()))
+	}
+}
+
+// shrineWish counts a wish made in a shrine's mini-game for the open shrine
+// activity (the first by id, as getActivityByType): game is the game whose
+// CMD_SPECIAL_GAME op 2 was answered.
+func (tx *Tx) shrineWish(game miniGameConfig, op uint32, now time.Time) error {
+	if op != miniGameRequestSave || !shrineGameCounts(game) {
+		return nil
+	}
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypeShrine {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		state.Data2++
+		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+	}
+	return nil
+}
+
+// shrineGameCounts tells the game whose wish the client counts: the
+// shipgirls' cards where the shrine has them, the commander's wish where it
+// doesn't.
+func shrineGameCounts(game miniGameConfig) bool {
+	switch game.Type {
+	case miniGameTypeShrineShips:
+		return true
+	case miniGameTypeShrine:
+		for _, other := range miniGameHub[game.HubID].games {
+			if miniGames[other].Type == miniGameTypeShrineShips {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// shrineOperation is CS_11202 cmd 1: the prize of the seven wishes.
+func (game *Game) shrineOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	ctx := context.Background()
+	now := time.Now()
+	reply := &protobuf.SC_11203{Result: result(nil)}
+	err := game.tx(ctx, client, func(tx *Tx) error {
+		if req.GetCmd() != 1 {
+			return errActivityUnhandled
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		if state.Data1 != 0 {
+			return errShrineTaken
+		}
+		days := shrineDaysOf(config)
+		if activityDayIndex(config, now) < days || int(state.Data2) < days {
+			return errShrineEarly
+		}
+		var drops []*protobuf.DROPINFO
+		if prize := shrinePrizes[config.ID]; prize != 0 {
+			drops = configDrops([][]uint32{{dropTypeItem, prize, 1}})
+			if err := tx.grantDrops(drops); err != nil {
+				return err
+			}
+		}
+		state.Data1 = 1
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		reply.AwardList = drops
+		return nil
+	})
+	if refused(err) {
+		return game.refuseActivityOperation(client, req, config, true, err)
+	}
+	if err != nil {
+		return err
+	}
+	return client.Send(reply)
+}
+
+// shrineBlessing grants a wish's blessing: the commander's
+// shrine sends {game, 2, the blessing chosen} and the shipgirls' {game, 2,
+// the card's blessing, slot, card}, both a buff of the game's config_data[2]
+// (ShrineView / Shrine2022View: ShrineBuffView and Shrine2022SelectShipView);
+// the client shows it from the player's buff_list
+// (BuffHelper.GetBuffsForMainUI, MG_TYPE_3 / MG_TYPE_5), which SC_11015
+// updates. It lasts its max_time (a day for the dorm_exp blessings 61/62,
+// 66/67, 76/77), the same blessing again starting it over.
+func (tx *Tx) shrineBlessing(game miniGameConfig, args []uint32, now time.Time) error {
+	if len(args) < 3 || !slices.Contains(game.shrineBuffs, args[2]) {
+		return nil
+	}
+	seconds := benefitBuffs()[args[2]].maxTime
+	if seconds <= 0 {
+		seconds = 86400
+	}
+	return tx.addPlayerBuff(args[2], seconds, now)
+}

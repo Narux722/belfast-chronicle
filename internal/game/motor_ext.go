@@ -832,6 +832,17 @@ var battleEventPTExt = func(template *chapterTemplate, expedition uint32, boss b
 	return official
 }
 
+// townCollectOnUpgradeExt tells whether raising a town place collects its
+// coins first (default: no).
+var townCollectOnUpgradeExt = func() bool {
+	return false
+}
+
+// townBubbleCoinsExt are the coins a town's bubbles give (default: none).
+var townBubbleCoinsExt = func(town townConfig, count uint32) uint32 {
+	return 0
+}
+
 // guildMissionDoneExt runs when the guild's weekly mission is done (default:
 // nothing more).
 var guildMissionDoneExt = func(tx *Tx, guildID uint32, logistics db.GuildLogistic, notices *guildNotices) error {
@@ -847,6 +858,12 @@ var handbookPageRewardsExt = func(pageID, award uint32, vanilla []*protobuf.DROP
 // handbookTaskRewardsExt is what a Handbook task gives (default: its drops).
 var handbookTaskRewardsExt = func(taskID uint32, vanilla []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	return vanilla
+}
+
+// mallStaffAttrsExt may roll a Mall staff member's attributes, telling
+// whether it did (default: no).
+var mallStaffAttrsExt = func(ranges [][]uint32) ([]uint32, bool) {
+	return nil, false
 }
 
 // randomSkinPoolExt are the skins a Random Skin box draws from (default: its

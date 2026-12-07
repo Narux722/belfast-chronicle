@@ -137,6 +137,11 @@ func (tx *Tx) hotSpringMorale(now time.Time) (map[uint32]uint32, error) {
 	for _, config := range openActivities(now) {
 		var add uint32
 		switch config.Type {
+		case activityTypeHotSpring:
+			var data [][]uint32
+			if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 && len(data[0]) >= 4 {
+				add = data[0][3]
+			}
 		case activityTypeHotspring2:
 			var data []json.RawMessage
 			if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 {
