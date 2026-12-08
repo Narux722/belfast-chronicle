@@ -106,6 +106,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - PT pages, rankings and avatar frames follow the PT earned.
 - Limited construction banners work, with their rate-ups, pity exchange and tickets.
 - Boss rush events are playable, auto-battle included.
+- The War Archives keep the progress of a boss rush archive when another one is started: switching between them waited for an answer the server never gave.
 - Picture puzzles and their map clues work.
 - Event boss battles and boss stages are playable, with their rewards.
 - Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards.
