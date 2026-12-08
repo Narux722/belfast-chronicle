@@ -1,0 +1,22 @@
+{
+  "_comment": "Ejemplo de local_cdn.json, el archivo del CDN local de una instalación. local_cdn.json no viene con el repositorio: cada instalación tiene el suyo, con los paquetes que se armaron para su juego, y sin él el CDN local queda apagado. Para usarlo: copiar este archivo como local_cdn.json y ajustarlo. Las rutas relativas se leen desde la carpeta del archivo. Las claves que empiezan con _ son notas.",
+  "enabled": false,
+  "_enabled": "Con true el servidor le pasa public_url al juego (SC_10801, cdn_list) y el juego baja de acá sus listas de hashes y sus paquetes: lo que no está en overrides se reenvía al CDN oficial. Con false el juego sigue en el CDN oficial.",
+  "listen": "127.0.0.1:8090",
+  "public_url": "http://10.0.2.2:8090",
+  "_public_url": "La dirección de listen vista desde el dispositivo del juego.",
+  "upstream": "",
+  "_upstream": "Vacío: el CDN oficial de la región.",
+  "overrides": {},
+  "_overrides": "Paquete -> archivo local que se sirve en su lugar, con su md5 en la lista de hashes. Se recargan solos cuando un archivo cambia.",
+  "added": [],
+  "_added": "Los paquetes de overrides que el juego no trae: se suman a la lista para que los baje.",
+  "server_tables": "",
+  "_server_tables": "Nombre de un archivo de la lista (por ejemplo servidor/tablas) que arma el servidor con lo que cambia en las tablas del juego. Hace falta un juego que lo lea.",
+  "rotations": "",
+  "_rotations": "Carpeta con una subcarpeta por rotación (bundles/ y tables.json): se sirve la de la rotación con la que arrancó el servidor. Necesita server_tables.",
+  "mirror": "",
+  "_mirror": "Carpeta donde se guarda lo que el CDN oficial sirve, para devolverlo sin volver a pedirlo.",
+  "client_files": "",
+  "_client_files": "Carpeta con una copia de los archivos de un cliente: sus paquetes se sirven por su md5."
+}

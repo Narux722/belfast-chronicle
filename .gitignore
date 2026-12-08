@@ -38,3 +38,6 @@ internal/admin/dist/*
 # Server state the back-office writes into the data dir
 data/*/server/exchange_codes.json
 data/*/server/.*
+
+# The local CDN file of an installation: the bundles built for its client
+data/*/server/local_cdn.json
