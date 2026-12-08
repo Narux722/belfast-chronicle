@@ -113,6 +113,43 @@ func TestMotor_Correo_CobrarUnaVez(t *testing.T) {
 	}
 }
 
+// TestMotor_Correo_Cosmeticos: un correo puede llevar un marco de avatar, uno
+// de chat, un fondo, una UI de combate y un sticker de chat que se gana; al
+// cobrarlo quedan del comandante. Uno que no existe, el que todos tienen (0)
+// o un sticker que es de todos no se puede mandar.
+func TestMotor_Correo_Cosmeticos(t *testing.T) {
+	game := nuevoJuego(t)
+	cmd := nuevoComandante(t, game.DB, time.Now()).ID
+	ctx := context.Background()
+	const marco, burbuja, fondo, ui, sticker = 101, 101, 100101, 102, 33
+	for _, malo := range [][3]uint32{{dropTypeIconFrame, 999999, 1}, {dropTypeChatFrame, 0, 1}, {dropTypeCover, 5, 1}, {dropTypeCombatUI, 999999, 1}, {dropTypeEmoji, 1, 1}} {
+		mail := Mail{Title: "malo", Attachments: []*protobuf.DROPINFO{{Type: proto.Uint32(malo[0]), Id: proto.Uint32(malo[1]), Number: proto.Uint32(malo[2])}}}
+		if _, err := mail.check(); err == nil {
+			t.Errorf("un correo con el adjunto %v se aceptó", malo)
+		}
+	}
+	id := correoCon(t, game, cmd, "cosméticos", [3]uint32{dropTypeIconFrame, marco, 1}, [3]uint32{dropTypeChatFrame, burbuja, 1},
+		[3]uint32{dropTypeCover, fondo, 1}, [3]uint32{dropTypeCombatUI, ui, 1}, [3]uint32{dropTypeEmoji, sticker, 1})
+	reply := operarCorreo(t, game, cmd, mailCmdAttachment, id)
+	if reply.GetResult() != 0 || len(reply.GetDropList()) != 5 {
+		t.Fatalf("cobro: result %d, drops %v", reply.GetResult(), reply.GetDropList())
+	}
+	owned, err := attireFrames(ctx, game.DB.Queries, cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tiene := func(lista []*protobuf.IDTIMEINFO, id uint32) bool {
+		return slices.ContainsFunc(lista, func(f *protobuf.IDTIMEINFO) bool { return f.GetId() == id })
+	}
+	if !tiene(owned.icons, marco) || !tiene(owned.chats, burbuja) || !slices.Contains(owned.covers, fondo) || !slices.Contains(owned.combatUIs, ui) {
+		t.Errorf("cosméticos del comandante: %+v", owned)
+	}
+	stickers, err := earnedEmojis(ctx, game.DB.Queries, cmd)
+	if err != nil || !slices.Contains(stickers, sticker) {
+		t.Errorf("stickers: %v (%v)", stickers, err)
+	}
+}
+
 // TestMotor_Correo_SimularCobro: el cobro simulado (cmd 6, el que el cliente
 // pide antes de cobrar en tanda) devuelve lo que se cobraría, sumado por
 // adjunto, y no cambia ni el correo ni el inventario.
