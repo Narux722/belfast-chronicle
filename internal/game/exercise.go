@@ -590,6 +590,10 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 			}
 		}
 		state.BestRank = max(state.BestRank, reached.ID)
+		// motor: the profile's highest rank outlives the season (battlerecord.go)
+		if err := tx.recordBestRank(reached.ID); err != nil {
+			return err
+		}
 
 		statShips := make([]uint32, len(req.GetStatistics()))
 		for i, stat := range req.GetStatistics() {

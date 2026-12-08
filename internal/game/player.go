@@ -144,6 +144,10 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 	if err != nil {
 		return nil, err
 	}
+	record, err := commanderBattleRecord(ctx, game.DB.Queries, commander.ID) // motor: (battlerecord.go)
+	if err != nil {
+		return nil, err
+	}
 	look, err := appearance(ctx, game.DB.Queries, commander.ID)
 	if err != nil {
 		return nil, err
@@ -185,6 +189,13 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 		ShipBagMax:         proto.Uint32(commander.ShipBagMax),
 		EquipBagMax:        proto.Uint32(commander.EquipBagMax),
 		Rank:               proto.Uint32(commander.Rank),
+		// motor: the battle record (battlerecord.go)
+		MaxRank:            proto.Uint32(record.bestRank),
+		AttackCount:        proto.Uint32(record.sorties),
+		WinCount:           proto.Uint32(record.sortieWins),
+		PvpAttackCount:     proto.Uint32(record.exercises),
+		PvpWinCount:        proto.Uint32(record.exerciseWins),
+		CollectAttackCount: proto.Uint32(record.commissions),
 		GuideIndex:         proto.Uint32(commander.GuideIndex),
 		ChatRoomId:         proto.Uint32(commander.ChatRoomID),
 		RegisterTime:       proto.Uint32(uint32(commander.RegisteredAt)),
