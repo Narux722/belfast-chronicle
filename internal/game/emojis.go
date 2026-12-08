@@ -45,6 +45,24 @@ var skinEmojis = sync.OnceValue(func() map[uint32][]uint32 {
 	return byskin
 })
 
+// earnableEmojis are emoji_template's stickers that have to be earned
+// (achieve 1): the ones a drop gives. The others are everyone's.
+var earnableEmojis = sync.OnceValue(func() map[uint32]bool {
+	earnable := map[uint32]bool{}
+	rows, err := gamedata.Table[struct {
+		Achieve uint32 `json:"achieve"`
+	}]("emoji_template")
+	if err != nil {
+		return earnable
+	}
+	for id, row := range rows {
+		if row.Achieve == 1 {
+			earnable[id] = true
+		}
+	}
+	return earnable
+})
+
 // earnedEmojis are the stickers the commander has: the ones given and the
 // ones of the skins owned.
 func earnedEmojis(ctx context.Context, queries *db.Queries, commanderID uint32) ([]uint32, error) {

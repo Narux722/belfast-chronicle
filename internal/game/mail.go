@@ -133,9 +133,11 @@ type Mail struct {
 // mailStorable is whether claiming a mail can store an attachment: what
 // grantDrops keeps (resources, bag items, equipment, ships, furniture,
 // virtual items, ship and gear skins, meowfficers, the island's warehouse
-// items and outfits) and is in the game's tables. Frames, emojis... have no
-// storage yet. The client adds island drops itself when it has its island
+// items and outfits) and is in the game's tables. The client adds island
+// drops itself when it has its island
 // loaded (Drop: IslandDropHelper.AddItems), else at the next login.
+// motor: and the cosmetics grantDrops keeps too: avatar and chat frames,
+// wallpapers, combat UIs and the chat stickers that are earned
 func mailStorable(kind, id uint32) bool {
 	if isRandomSkinBox(kind, id) { // motor: randomskins.go, opened when claimed
 		return true
@@ -159,6 +161,21 @@ func mailStorable(kind, id uint32) bool {
 	case dropTypeLoveLetter: // motor: a Valentine gift (valentinemail.go)
 		_, ok := itemUses[id]
 		return ok
+	// motor: the cosmetics (attire.go, emojis.go); 0 is the one everyone has
+	case dropTypeIconFrame:
+		_, ok := iconFrames[id]
+		return ok && id != defaultAppearance
+	case dropTypeChatFrame:
+		_, ok := chatFrames[id]
+		return ok && id != defaultAppearance
+	case dropTypeCover:
+		_, ok := covers[id]
+		return ok && id != defaultAppearance
+	case dropTypeCombatUI:
+		_, ok := combatUIs[id]
+		return ok && id != defaultAppearance
+	case dropTypeEmoji:
+		return earnableEmojis()[id]
 	}
 	return storableDrop(kind, id)
 }
