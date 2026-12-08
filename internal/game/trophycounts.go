@@ -120,13 +120,31 @@ var nationExpMedals = sync.OnceValue(func() map[uint32][][2]uint32 {
 	return chains
 })
 
+// groupNationalities are the nationalities of the archives' groups, as the
+// archives file them (ship_data_group nationality): a group's ships don't
+// all share one (a collab or event variant filed under the ship it is).
+var groupNationalities = sync.OnceValue(func() map[uint32]uint32 {
+	nationalities := map[uint32]uint32{}
+	rows, err := gamedata.Table[struct {
+		GroupType   uint32 `json:"group_type"`
+		Nationality uint32 `json:"nationality"`
+	}]("ship_data_group")
+	if err != nil {
+		return nationalities
+	}
+	for _, row := range rows {
+		nationalities[row.GroupType] = row.Nationality
+	}
+	return nationalities
+})
+
 // stageShipEvents are the events of the ships among a stage's drops.
 func stageShipEvents(lists ...[]*protobuf.DROPINFO) []TaskEvent {
 	var events []TaskEvent
 	for _, drops := range lists {
 		for _, drop := range drops {
 			if drop.GetType() == dropTypeShip {
-				events = append(events, TaskEvent{SubType: TaskSubStageShip, Target: shipTemplates[drop.GetId()].Rarity, Count: max(drop.GetNumber(), 1)})
+				events = append(events, TaskEvent{SubType: TaskSubStageShip, Target: shipTemplateOf(drop.GetId()).Rarity, Count: max(drop.GetNumber(), 1)})
 			}
 		}
 	}
@@ -207,8 +225,7 @@ func collectionTrophies(ctx context.Context, queries *db.Queries, commanderID ui
 				values[medal.id]++
 			}
 		}
-		// a group's ships share their nationality: its first template's
-		nationality := shipTemplates[group.GroupID*10+1].Nationality
+		nationality := groupNationalities()[group.GroupID]
 		for _, nation := range nationTrophies {
 			if nation.nationality != nationality {
 				continue

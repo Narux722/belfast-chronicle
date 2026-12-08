@@ -2,6 +2,8 @@ package game
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"testing"
 	"time"
 
@@ -150,12 +152,57 @@ func TestMotor_Medallas_Contadas(t *testing.T) {
 	}
 }
 
+// TestMotor_Medallas_ExpDeCualquierEstrella: la EXP de una batalla lleva la
+// facción de la nave tenga las estrellas que tenga (una plantilla que no es
+// la de 1 estrella, una reforma), y el archivo conoce la facción de un grupo
+// aunque no tenga plantilla de 1 estrella.
+func TestMotor_Medallas_ExpDeCualquierEstrella(t *testing.T) {
+	oficial(t)
+	var otra uint32 // una plantilla del Royal Navy que no es la primera estrella
+	for _, id := range slices.Sorted(maps.Keys(ownableShips)) {
+		if id%10 != 1 && ownableShips[id].Nationality == 2 {
+			otra = id
+			break
+		}
+	}
+	if otra == 0 {
+		t.Fatal("sin plantillas del Royal Navy de más de una estrella")
+	}
+	if _, primera := shipTemplates[otra]; primera {
+		t.Fatalf("la plantilla %d es una primera estrella", otra)
+	}
+	nave := db.Ship{ID: 7, TemplateID: otra, Level: 10, MaxLevel: 70, Energy: 150}
+	stats := []*protobuf.STATISTICSINFO{{ShipId: proto.Uint32(7)}}
+	got := settleBattleShips(stats, map[uint32]db.Ship{7: nave}, func(db.Ship) uint32 { return 120 }, true, 7, 7)
+	if len(got.events) != 1 || got.events[0].SubType != TaskSubSortieExp || got.events[0].Count != 120 || got.events[0].Nation != 2 {
+		t.Fatalf("evento de EXP de la plantilla %d: %+v", otra, got.events)
+	}
+	// el archivo da la facción de cada grupo: la del Archivo del juego
+	cliente := tablaCliente(t, "ship_data_group")
+	vistos := 0
+	for _, fila := range cliente {
+		row, _ := fila.(map[string]any)
+		grupo, _ := row["group_type"].(float64)
+		nacion, _ := row["nationality"].(float64)
+		if row == nil || grupo == 0 {
+			continue
+		}
+		vistos++
+		if got := groupNationalities()[uint32(grupo)]; float64(got) != nacion {
+			t.Fatalf("grupo %v: facción %d en el servidor, %v en el cliente", grupo, got, nacion)
+		}
+	}
+	if vistos < 500 {
+		t.Fatalf("solo %d grupos en ship_data_group", vistos)
+	}
+}
+
 // navesDeNacion son grupos del archivo de una nacionalidad, en orden.
 func navesDeNacion(t *testing.T, nacionalidad uint32, cuantos int) []uint32 {
 	t.Helper()
 	var grupos []uint32
 	for grupo := uint32(10000); grupo < 100000 && len(grupos) < cuantos; grupo++ {
-		if archiveGroups[grupo] && shipTemplates[grupo*10+1].Nationality == nacionalidad {
+		if archiveGroups[grupo] && groupNationalities()[grupo] == nacionalidad {
 			grupos = append(grupos, grupo)
 		}
 	}
