@@ -119,6 +119,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 
 - Past events can be played again in rotations, several at once, each rotation keeping its own progress.
 - `belfast events list|show|check|use|official` manages the rotations.
+- The cruise passes of 2023 work when a rotation opens them: the client lists them with reward rows it never had and with missions that pay the points of their time, so the pass screen (and the main screen's side panel) broke and the pass didn't advance. They get the rewards the client listed for each level back then, missions that pay today's points and a title.
 
 ### Server
 

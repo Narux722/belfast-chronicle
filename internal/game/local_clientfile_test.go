@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -129,7 +130,8 @@ func TestLocal_TablasArchivo_SinNulos(t *testing.T) {
 }
 
 // TestLocal_TablasArchivo_FilasNuevas: una fila marcada como nueva es una
-// que la copia del cliente de esa tabla no tiene, y va entera (con su id).
+// que la copia del cliente de esa tabla no tiene, y va entera (con su id; las
+// de las tablas por nombre, como un texto de gametip, no tienen id propio).
 func TestLocal_TablasArchivo_FilasNuevas(t *testing.T) {
 	parche, err := parcheDePrueba()
 	if err != nil {
@@ -147,7 +149,7 @@ func TestLocal_TablasArchivo_FilasNuevas(t *testing.T) {
 			if _, tiene := cliente[id]; tiene {
 				t.Fatalf("%s[%s]: marcada como nueva y el cliente la tiene", tabla, id)
 			}
-			if parche.Rows[tabla][id]["id"] == nil {
+			if _, err := strconv.ParseUint(id, 10, 64); err == nil && parche.Rows[tabla][id]["id"] == nil {
 				t.Fatalf("%s[%s]: fila nueva sin su id", tabla, id)
 			}
 		}
