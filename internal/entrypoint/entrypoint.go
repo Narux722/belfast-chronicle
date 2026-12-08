@@ -71,6 +71,7 @@ func rootCommand() *cobra.Command {
 	root.AddCommand(mailCommand(&dbPath), noticeCommand(&dbPath))
 	root.AddCommand(backupCommand(&dbPath)) // motor: a copy of the database while the server runs (backup.go)
 	root.AddCommand(doctorCommand(&dbPath)) // motor: what the server and the game's device need in place (doctor.go)
+	root.AddCommand(accountCommand(&dbPath)) // motor: the own-login accounts from the command line (account.go)
 	for _, command := range commandsExt { // motor: an extension point (motor_ext.go)
 		root.AddCommand(command(&dbPath))
 	}
