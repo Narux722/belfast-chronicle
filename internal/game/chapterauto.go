@@ -577,6 +577,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 			return nil, err
 		}
 		drops = append(drops, sortie...)
+		tx.event(stageShipEvents(sortie)...) // motor: the ships a stage drops, for a medal (trophycounts.go)
 		expBooks += config.ExpBooks
 		// motor: the chapter as target (battle.go)
 		tx.event(

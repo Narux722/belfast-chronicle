@@ -167,6 +167,9 @@ type TaskEvent struct {
 	// motor: the ships afloat after a won boss battle, for the avatar
 	// frames' tasks (avatarframetasks.go)
 	Afloat []uint32
+	// motor: the nationality of the ship that earned a battle's EXP, for
+	// the faction medals (trophycounts.go)
+	Nation uint32
 }
 
 // motor: task sub types, derived progress and the activities' tasks

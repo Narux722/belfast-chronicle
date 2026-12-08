@@ -346,7 +346,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		// motor: an extension point (motor_ext.go), a companion page's trust on bosses
 		reply.DropInfo = append(reply.DropInfo, battleTrustDropsExt(session.template, req.GetData(), expedition.isBoss(), req.GetStatistics(), byID, time.Now())...) // motor: an extension point (motor_ext.go)
 		reply.DropInfo = append(reply.DropInfo, battleFragmentsExt(session.template, expedition.isBoss(), time.Now())...) // motor: an extension point (motor_ext.go), the page's fragments on campaign bosses
+		events = append(events, stageShipEvents(reply.DropInfo)...) // motor: the ships a stage drops, for a medal (trophycounts.go)
 		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                                       // motor: the operation item's extra drops (chapteroperation.go)
+		events = append(events, stageShipEvents(reply.ExtraDropInfo)...) // motor: (trophycounts.go)
 	} else {
 		session.info.ContinuousKillCount = proto.Uint32(0)
 	}
@@ -479,7 +481,7 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 			continue
 		}
 		gained := exp(ship)
-		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained})
+		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained, Nation: shipTemplates[ship.TemplateID].Nationality}) // motor: (trophycounts.go)
 		shipExp := &protobuf.SHIP_EXP{ShipId: proto.Uint32(ship.ID), Exp: proto.Uint32(gained)}
 		// motor: affinity by morale, up to the oathed cap, and the morale a sunk ship loses (affinity.go)
 		settleBattleAffinity(&ship, shipExp, stat, win, battleAffinity(ship.ID == flagship, ship.ID == mvp))
@@ -510,6 +512,12 @@ func battleAffinity(flagship, mvp bool) uint32 {
 }
 
 func saveShipBattleState(ctx context.Context, queries *db.Queries, ship db.Ship) error {
+	// motor: the archives keep the level and the affinity the battle left,
+	// as the client's do after each one (BayProxy:updateShip); the medals
+	// count from them (trophycounts.go)
+	if _, err := raiseShipGroup(ctx, queries, ship); err != nil {
+		return err
+	}
 	return queries.UpdateShipBattleState(ctx, db.UpdateShipBattleStateParams{
 		Level:       ship.Level,
 		Exp:         ship.Exp,

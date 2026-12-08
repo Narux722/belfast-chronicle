@@ -433,6 +433,11 @@ func (game *Game) handleShipEquip(client *connection.Client, req *protobuf.CS_12
 // medals' progress. The login's syncTechPoints raised the
 // entries from the ships owned first (raiseShipGroups).
 func collectionState(ctx context.Context, queries *db.Queries, commanderID uint32) (*protobuf.SC_17001, error) {
+	// motor: the medals counted from the archives and the counters, worked
+	// out before they are sent (trophycounts.go)
+	if _, err := refreshTrophies(ctx, queries, commanderID); err != nil {
+		return nil, err
+	}
 	groups, err := queries.ListShipGroups(ctx, commanderID)
 	if err != nil {
 		return nil, err
@@ -565,48 +570,13 @@ func raiseShipGroups(ctx context.Context, queries *db.Queries, commanderID uint3
 	return nil
 }
 
-// setShipTrophies recomputes the faction medals from the commander's ships
-// and stores those that changed.
+// setShipTrophies works out again the medals counted from the commander's
+// ships and stores those that changed.
+// motor: from the archives' entries, each ship once at its best, as the game
+// counts them (trophycounts.go)
 func setShipTrophies(ctx context.Context, queries *db.Queries, commanderID uint32) error {
-	ships, err := queries.ListShipsByCommander(ctx, commanderID)
-	if err != nil {
-		return err
-	}
-	trophies, err := queries.ListTrophies(ctx, commanderID)
-	if err != nil {
-		return err
-	}
-	stored := map[uint32]uint32{}
-	for _, trophy := range trophies {
-		stored[trophy.TrophyID] = trophy.Progress
-	}
-	values := map[uint32]uint32{}
-	for _, nation := range nationTrophies {
-		values[nation.level120], values[nation.intimacy], values[nation.exp] = 0, 0, 0
-	}
-	for _, ship := range ships {
-		for _, nation := range nationTrophies {
-			if shipTemplates[ship.TemplateID].Nationality != nation.nationality {
-				continue
-			}
-			if ship.Level >= nation.level {
-				values[nation.level120]++
-			}
-			values[nation.intimacy] += ship.Intimacy
-			values[nation.exp] += ship.Exp
-		}
-	}
-	for _, nation := range nationTrophies {
-		for _, id := range []uint32{nation.intimacy, nation.exp, nation.level120} {
-			if values[id] == stored[id] {
-				continue
-			}
-			if err := queries.SetTrophy(ctx, db.SetTrophyParams{CommanderID: commanderID, TrophyID: id, Progress: values[id]}); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	_, err := refreshTrophies(ctx, queries, commanderID) // motor: (trophycounts.go)
+	return err                                           // motor: (trophycounts.go)
 }
 
 // handleShipCount answers GetShipCntCommand (MainCheckShipNumSequence, on

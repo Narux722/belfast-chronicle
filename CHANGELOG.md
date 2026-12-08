@@ -46,6 +46,8 @@ What this fork adds to the server, in terms of the game. The engine section is t
 ### Profile and medals
 
 - The profile keeps the commander's battle record: sorties and victories, exercises and exercises won, commissions completed and the highest exercise rank reached.
+- The Naval Service Medal (victories), the Naval Devotion Medal (daily missions), the Seaborne Explorer Medal (Super Rare ships dropped by a stage) and the Rose Vows Award (ships at 100 affinity) advance.
+- The faction medals count each ship once, at the best level and affinity it ever had, retired ships included, and their 2 million EXP is earned in battle for each tier.
 
 ### Shops
 
