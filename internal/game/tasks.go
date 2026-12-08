@@ -70,7 +70,7 @@ func derivedTaskEvents(events []TaskEvent) []TaskEvent {
 		derived = append(derived, manualDerivedEvents(event)...) // motor: manualsteps.go, the Manual's steps the engine's events stand for
 		switch {
 		case event.SubType == TaskSubUseItem && itemUses[event.Target].pack != nil:
-			derived = append(derived, TaskEvent{SubType: TaskSubOpenTechPack, Count: event.Count})
+			derived = append(derived, TaskEvent{SubType: TaskSubOpenTechPack, Target: event.Target, Count: event.Count}) // motor: the pack as target ("Use a T3 Sakura Tech Pack", tapquests.go)
 		case event.SubType == TaskSubDailyStage:
 			derived = append(derived, TaskEvent{SubType: TaskSubDailyChallenge, Count: event.Count})
 		case event.SubType == TaskSubHardStage: // motor: questprogress.go, "Clear any Hard Mode stage"
@@ -989,6 +989,7 @@ func (game *Game) claimTasks(ctx context.Context, client *connection.Client, cla
 			if _, err := tx.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: now, CommanderID: client.CommanderID, TaskID: claim.task.TaskID}); err != nil {
 				return err
 			}
+			tx.event(taskClaimEvents(claim.task.TaskID)...) // motor: the claims a task or a medal counts (tapquests.go)
 			if err := tx.refluxTaskClaimed(claim.task.TaskID); err != nil {
 				return err
 			}
