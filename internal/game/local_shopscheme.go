@@ -269,6 +269,15 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 					}
 				}
 			}
+			// and the pack of a pass the rotation runs, whatever the period: the
+			// pass screen offers the bonus track only while its pack is on sale
+			for _, id := range rotationPassPacks(rotation, passPacks()) {
+				if row, known := state.rows[id]; known && payOK(row) {
+					if _, sold := state.rankPay[id]; !sold {
+						state.rankPay[id] = 3
+					}
+				}
+			}
 		}
 	}
 	for _, id := range config.Keep {
@@ -352,6 +361,25 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 	slices.Sort(state.hidePay)
 	slices.Sort(state.monthCard)
 	return state, nil
+}
+
+// rotationPassPacks are the packs (pay ids, sorted) that unlock the bonus
+// track of the passes a rotation opens.
+func rotationPassPacks(rotation gamedata.RotationEntry, packs map[uint32]passPack) []uint32 {
+	opened := map[uint32]bool{}
+	for _, event := range rotation.Events {
+		for _, id := range event.Activities {
+			opened[id] = true
+		}
+	}
+	var out []uint32
+	for id, pack := range packs {
+		if opened[pack.activity] {
+			out = append(out, id)
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 func activeRotation() (gamedata.RotationEntry, bool) {
