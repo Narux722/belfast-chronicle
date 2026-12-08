@@ -1,0 +1,172 @@
+//go:build !core
+
+package gamedata
+
+// One rate-up notice a permanent pool.
+//
+// A rate-up of a permanent pool (the Light, Heavy and Special tabs of the
+// build screen) is an activity of type 26. Its config_client names the pool
+// (id), the notice's text (buildship_tip), its background (bg) and its rates
+// (rate_tip: the rarities first, each in its color, then the ships it
+// features). The official calendar runs one a pool at a time.
+//
+// A rotation opens every event of a period at once, and with them several
+// notices of the same pool. The client shows one a pool, the first it finds
+// (ActivityProxy:getNoneActBuildActivityCfgByID walks its activities with
+// pairs), and the server draws with the first of its own list: they need not
+// be the same one, so the tab could announce ships the pool wasn't featuring.
+//
+// The rotation leaves one notice open a pool: the latest by its official
+// start, with its own background, the ships of all of them in its rate_tip
+// and their texts in its notice. What the screen says is what the pool draws,
+// and no ship of the period loses its rate-up. The others stay closed.
+
+import (
+	"encoding/json"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+)
+
+// activityTypePoolRateUp is ActivityConst.ACTIVITY_TYPE_BUILD: a rate-up
+// notice of a permanent pool, config_client.id its pool.
+const activityTypePoolRateUp = 26
+
+// rateUpLine is a rate_tip line that gives a rate: a rarity's
+// ("<color=#ffde38>Super Rare</color>: 7%", "Common：30%") or a ship's
+// ("<color=#ffde38>Howe</color>: 2.0%<color=#92FC63>(up!)</color>").
+// Groups: the color, the colored label, the uncolored label.
+var rateUpLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*[0-9.]+%`)
+
+// rateUpShip is a ship line of a rate_tip.
+type rateUpShip struct {
+	name string // as written, trimmed and in lower case
+	line string
+}
+
+// rateUpShips are the ship lines of a rate_tip, in order, and whether it has
+// any line with a rate. A rate_tip lists the rarities first, so a line in a
+// color already read (or a second uncolored one) is a ship's.
+func rateUpShips(tip []string) (ships []rateUpShip, rated bool) {
+	seen := map[string]bool{}
+	for _, line := range tip {
+		match := rateUpLine.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		rated = true
+		color := strings.ToLower(match[1])
+		if !seen[color] {
+			seen[color] = true
+			continue
+		}
+		ships = append(ships, rateUpShip{name: strings.ToLower(strings.TrimSpace(match[2] + match[3])), line: line})
+	}
+	return ships, rated
+}
+
+// rateUpNotice is a rate-up notice of a rotation.
+type rateUpNotice struct {
+	id     uint32
+	start  time.Time
+	client map[string]json.RawMessage
+	tip    []string
+	text   string
+}
+
+// mergedRateUps are, for a rotation, the rate-up notices that share a
+// permanent pool with a later one, each with the notice left open (closed ->
+// kept), and the rules that give every kept notice the ships and the texts of
+// the ones it stands for. official are the activities' rows before any rule
+// and activities the same rows field by field; openable tells whether the
+// rotation opens an activity.
+func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, activities map[uint32]map[string]json.RawMessage, openable func(uint32) bool) (map[uint32]uint32, []Rule) {
+	byPool := map[uint32][]rateUpNotice{}
+	seen := map[uint32]bool{}
+	for _, event := range rotation.Events {
+		for _, id := range event.Activities {
+			row, ok := official[id]
+			if !ok || seen[id] || row.Type != activityTypePoolRateUp || !openable(id) {
+				continue
+			}
+			seen[id] = true
+			raw := overriddenConfigClient(id)
+			if raw == nil {
+				raw = activities[id]["config_client"]
+			}
+			notice := rateUpNotice{id: id, start: row.Time.Start}
+			var pool uint32
+			if json.Unmarshal(raw, &notice.client) != nil || json.Unmarshal(notice.client["id"], &pool) != nil || pool == 0 {
+				continue
+			}
+			json.Unmarshal(notice.client["rate_tip"], &notice.tip)
+			json.Unmarshal(notice.client["buildship_tip"], &notice.text)
+			byPool[pool] = append(byPool[pool], notice)
+		}
+	}
+	closed := map[uint32]uint32{}
+	var rules []Rule
+	pools := make([]uint32, 0, len(byPool))
+	for pool := range byPool {
+		pools = append(pools, pool)
+	}
+	slices.Sort(pools)
+	for _, pool := range pools {
+		notices := byPool[pool]
+		if len(notices) < 2 {
+			continue
+		}
+		// the latest first; of two that start together, the higher id
+		slices.SortFunc(notices, func(a, b rateUpNotice) int {
+			if c := b.start.Compare(a.start); c != 0 {
+				return c
+			}
+			return int(b.id) - int(a.id)
+		})
+		kept := notices[0]
+		// the rarities' lines come from the latest notice that has them
+		var tip []string
+		for _, notice := range notices {
+			if _, rated := rateUpShips(notice.tip); rated {
+				tip = slices.Clone(notice.tip)
+				break
+			}
+		}
+		have := map[string]bool{}
+		ships, _ := rateUpShips(tip)
+		for _, ship := range ships {
+			have[ship.name] = true
+		}
+		texts := []string{}
+		for _, notice := range notices {
+			if notice.id != kept.id {
+				closed[notice.id] = kept.id
+			}
+			if text := strings.TrimSpace(notice.text); text != "" && !slices.Contains(texts, text) {
+				texts = append(texts, text)
+			}
+			// a ship two notices feature keeps the line of the later one
+			ships, _ := rateUpShips(notice.tip)
+			for _, ship := range ships {
+				if !have[ship.name] {
+					have[ship.name] = true
+					tip = append(tip, ship.line)
+				}
+			}
+		}
+		client := map[string]json.RawMessage{}
+		for field, value := range kept.client {
+			client[field] = value
+		}
+		client["rate_tip"], _ = json.Marshal(tip)
+		client["buildship_tip"], _ = json.Marshal(strings.Join(texts, " / "))
+		value, _ := json.Marshal(client)
+		rules = append(rules, Rule{
+			Comment: "rotation " + rotation.ID + ": one rate-up notice for the pool, with the ships of all of them",
+			IDs:     []uint32{kept.id},
+			Set:     map[string]json.RawMessage{"config_client": value},
+		})
+	}
+	return closed, rules
+}

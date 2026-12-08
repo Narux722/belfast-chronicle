@@ -246,12 +246,25 @@ func rotationRules() (map[string][]Rule, error) {
 	rules := map[string][]Rule{}
 	opened := map[uint32]bool{}
 	var openIDs, skipped []uint32
+	// several rate-up notices of one permanent pool: the latest stays open,
+	// with the ships of all of them (local_rateups.go)
+	fields, err := rows[map[string]json.RawMessage](raw)
+	if err != nil {
+		return nil, err
+	}
+	rateUpOf, rateUpRules := mergedRateUps(rotation, official, fields, func(id uint32) bool {
+		row, ok := official[id]
+		return ok && row.Time.NewUser == nil && !permanent[id]
+	})
 	for _, event := range rotation.Events {
 		for _, id := range event.Activities {
 			row, ok := official[id]
 			if !ok || row.Time.NewUser != nil || permanent[id] {
 				// unknown, new commander or per-commander: left alone
 				skipped = append(skipped, id)
+				continue
+			}
+			if _, merged := rateUpOf[id]; merged {
 				continue
 			}
 			if !opened[id] {
@@ -282,6 +295,10 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	if len(moved) > 0 {
 		logOverride("Rotation", fmt.Sprintf("limited constructions sharing a pool, each on a pool of its own: %v", moved), logger.LOG_LEVEL_INFO)
+	}
+	if len(rateUpOf) > 0 {
+		rules["activity_template"] = append(rules["activity_template"], rateUpRules...)
+		logOverride("Rotation", fmt.Sprintf("rate-up notices sharing a permanent pool, the latest left open with the ships of all: %v", rateUpOf), logger.LOG_LEVEL_INFO)
 	}
 	if len(openIDs) > 0 {
 		rules["activity_template"] = append(rules["activity_template"], Rule{
