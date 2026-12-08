@@ -41,6 +41,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Mystery reward items are opened when claimed.
 - Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
+- Akashi's questline can be played: thirty taps on her in the shop start it, its twenty tasks follow one another (the daily mission claimed fourteen times, the tech packs opened, the gear crafted) and the eleven pawprints hidden in the screens can be found.
 
 ### Profile and medals
 

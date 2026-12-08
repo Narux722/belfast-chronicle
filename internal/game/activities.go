@@ -349,6 +349,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// the research catch-up's series (teccatchup.go)
 	case kind == activityTypeTecCatchup:
 		return (*Game).tecCatchupOperation
+	// motor: the questlines a tap starts, Akashi's (tapquests.go)
+	case kind == activityTypeTapQuest:
+		return (*Game).tapQuestOperation
 	// the event pages: bundles, coupons, META shop, PT rewards (eventpages.go)
 	case isEventPageOperation(kind):
 		return (*Game).eventPageOperation

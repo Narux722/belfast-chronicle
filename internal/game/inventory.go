@@ -284,7 +284,7 @@ func (game *Game) handleComposeEquipment(client *connection.Client, req *protobu
 			if err := tx.SpendItem(recipe.Material, recipe.MaterialCount*num); err != nil {
 				return err
 			}
-			tx.event(TaskEvent{SubType: TaskSubCraftGear, Count: num})
+			tx.event(TaskEvent{SubType: TaskSubCraftGear, Target: req.GetId(), Count: num}) // motor: the recipe as target ("Craft a Healing Cat's Paw", tapquests.go)
 			return tx.AddEquipment(recipe.Equip, num)
 		})
 	}
