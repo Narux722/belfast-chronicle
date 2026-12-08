@@ -5,6 +5,9 @@ import (
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // TestOraculo_Registro_SistemasDeSalida: los sistemas cuyas batallas el
@@ -100,5 +103,72 @@ func TestMotor_Registro_SinHistoria(t *testing.T) {
 	}
 	if want := (battleRecord{bestRank: 1}); record != want {
 		t.Fatalf("registro: %+v, quería %+v", record, want)
+	}
+}
+
+// TestMotor_Registro_BatallaDeMapa: una batalla de campaña ganada, peleada
+// por el camino real (CS_40001 y CS_40003), suma una salida y una victoria
+// al perfil, hace avanzar la medalla de victorias y le da a la facción de
+// las naves la EXP que ganaron, tengan las estrellas que tengan (una Laffey
+// de tres estrellas: no es la plantilla de la primera).
+func TestMotor_Registro_BatallaDeMapa(t *testing.T) {
+	ctx := context.Background()
+	const laffeyTresEstrellas = 101173
+	if _, primera := shipTemplates[laffeyTresEstrellas]; primera || shipTemplateOf(laffeyTresEstrellas).Nationality != 1 {
+		t.Fatalf("la plantilla %d tenía que ser una Laffey (Eagle Union) de más de una estrella", laffeyTresEstrellas)
+	}
+	game, cid, flota := salidaDePrueba(t, 102, []uint32{laffeyTresEstrellas, 101171}, 0)
+	session, _ := loadChapter(ctx, game.DB.Queries, cid)
+	var objetivo *protobuf.CHAPTERCELLINFO_P13
+	for _, cell := range session.info.CellList {
+		if isEnemyCell(cell) {
+			objetivo = cell
+			break
+		}
+	}
+	if objetivo == nil {
+		t.Fatal("1-2 sin enemigos")
+	}
+	session.info.MainGroupList[0].Pos = cellPos(objetivo.GetPos().GetRow(), objetivo.GetPos().GetColumn())
+	if err := session.save(ctx, game.DB.Queries, cid); err != nil {
+		t.Fatal(err)
+	}
+	client := clienteFalso(cid)
+	if err := game.handleBeginStage(client, &protobuf.CS_40001{System: proto.Uint32(systemScenario), Data: objetivo.ItemId, ShipIdList: flota}); err != nil {
+		t.Fatal(err)
+	}
+	var stats []*protobuf.STATISTICSINFO
+	for _, id := range flota {
+		stats = append(stats, &protobuf.STATISTICSINFO{ShipId: proto.Uint32(id), HpRest: proto.Uint32(fullHP)})
+	}
+	client = clienteFalso(cid)
+	if err := game.handleFinishStage(client, &protobuf.CS_40003{System: proto.Uint32(systemScenario), Data: objetivo.ItemId, Score: proto.Uint32(scoreS), Statistics: stats}); err != nil {
+		t.Fatal(err)
+	}
+	reply := primero[*protobuf.SC_40004](t, client, 40004)
+	if reply.GetResult() != 0 || len(reply.GetShipExpList()) != len(flota) {
+		t.Fatalf("CS_40003: result %d, %d naves con EXP", reply.GetResult(), len(reply.GetShipExpList()))
+	}
+	ganada := uint32(0)
+	for _, nave := range reply.GetShipExpList() {
+		ganada += nave.GetExp()
+	}
+
+	record, err := commanderBattleRecord(ctx, game.DB.Queries, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if record.sorties != 1 || record.sortieWins != 1 {
+		t.Errorf("perfil después de una batalla ganada: %d salidas, %d victorias", record.sorties, record.sortieWins)
+	}
+	if got := progresoMedalla(t, game, cid, medallaVictorias); got != 1 {
+		t.Errorf("medalla de victorias: %d, quería 1", got)
+	}
+	eagleUnion := nationExpMedals()[1]
+	if len(eagleUnion) == 0 {
+		t.Fatal("sin medalla de facción de Eagle Union")
+	}
+	if got := progresoMedalla(t, game, cid, eagleUnion[0][1]); ganada == 0 || got != ganada {
+		t.Errorf("EXP de Eagle Union en su medalla: %d; las naves ganaron %d", got, ganada)
 	}
 }

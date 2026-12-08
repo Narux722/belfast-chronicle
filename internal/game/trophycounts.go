@@ -151,10 +151,12 @@ func stageShipEvents(lists ...[]*protobuf.DROPINFO) []TaskEvent {
 	return events
 }
 
-// storeTrophies stores the metrics of values that changed and returns their
-// SC_17002, in metric order.
+// storeTrophies stores the metrics of values that changed and returns one
+// SC_17002 with every tier the client knows that shows one of them, in the
+// order SC_17001 lists them. The medals are read once more for it, however
+// many changed.
 func storeTrophies(ctx context.Context, queries *db.Queries, commanderID uint32, stored, values map[uint32]uint32) ([]proto.Message, error) {
-	var pushes []proto.Message
+	changed := map[uint32]bool{}
 	for _, metric := range slices.Sorted(maps.Keys(values)) {
 		if metric == 0 || values[metric] == stored[metric] {
 			continue
@@ -162,15 +164,29 @@ func storeTrophies(ctx context.Context, queries *db.Queries, commanderID uint32,
 		if err := queries.SetTrophy(ctx, db.SetTrophyParams{CommanderID: commanderID, TrophyID: metric, Progress: values[metric]}); err != nil {
 			return nil, err
 		}
-		push, err := trophyProgress(ctx, queries, commanderID, metric)
-		if err != nil {
-			return nil, err
+		changed[metric] = true
+	}
+	if len(changed) == 0 {
+		return nil, nil
+	}
+	state, err := loadTrophyState(ctx, queries, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	push := &protobuf.SC_17002{}
+	for _, info := range state.unlocked() {
+		metric := trophyMetrics[info.GetId()]
+		if metric == 0 {
+			metric = info.GetId()
 		}
-		if len(push.GetProgressList()) > 0 {
-			pushes = append(pushes, push)
+		if changed[metric] {
+			push.ProgressList = append(push.ProgressList, info)
 		}
 	}
-	return pushes, nil
+	if len(push.ProgressList) == 0 {
+		return nil, nil
+	}
+	return []proto.Message{push}, nil
 }
 
 // counterTrophies are the medals read from the commander's task counters:
