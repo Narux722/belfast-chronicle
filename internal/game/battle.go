@@ -481,7 +481,7 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 			continue
 		}
 		gained := exp(ship)
-		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained, Nation: shipTemplates[ship.TemplateID].Nationality}) // motor: (trophycounts.go)
+		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained, Nation: shipTemplateOf(ship.TemplateID).Nationality}) // motor: (trophycounts.go)
 		shipExp := &protobuf.SHIP_EXP{ShipId: proto.Uint32(ship.ID), Exp: proto.Uint32(gained)}
 		// motor: affinity by morale, up to the oathed cap, and the morale a sunk ship loses (affinity.go)
 		settleBattleAffinity(&ship, shipExp, stat, win, battleAffinity(ship.ID == flagship, ship.ID == mvp))
