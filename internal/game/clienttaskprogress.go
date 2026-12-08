@@ -82,7 +82,7 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 		if progress, ok, err := frontierTaskProgress(ctx, queries, commanderID, config, now); ok || err != nil {
 			return progress, ok, err
 		}
-		// any other activity's bag item (virtualbag.go, auditoría estática A)
+		// any other activity's bag item (virtualbag.go)
 		return vitemTaskProgress(ctx, queries, commanderID, config)
 	case taskSubVitems: // an activity's items to hand in (holidayvilla.go)
 		progress, err := vitemsTaskProgress(ctx, queries, commanderID, config)

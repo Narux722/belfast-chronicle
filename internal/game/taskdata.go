@@ -191,7 +191,7 @@ func loadTaskData() error {
 			// [cliente: model/vo/activityvos/collabratebossrushactivity.lua Ctor,
 			// GetActiveSeriesIds]: read as tasks they were the main story's 1-6,
 			// which TaskProxy:clearTimeOut then dropped as the activity's when it
-			// ended (auditoría estática C)
+			// ended
 			config.tasks = nil
 		}
 		activityConfigs[id] = config

@@ -20,8 +20,7 @@ import (
 // controller/command/task/submitactivetaskcommand.lua updateTaskBagData:
 // subVitemNumber(target_id_2, target_num) on the claim]. The frontier town's
 // ingots (frontierGoldTask) are worked out apart. Without it the hand-ins of
-// the island camp's hot springs (18800-18804) and the Atelier's never counted
-// (auditoría estática A, A1).
+// the island camp's hot springs (18800-18804) and the Atelier's never counted.
 func vitemTask(config taskConfig) (ryza bool, activityID, item, count uint32, ok bool) {
 	if config.SubType != taskSubVitem || (config.Type != 6 && config.Type != 16) {
 		return false, 0, 0, 0, false

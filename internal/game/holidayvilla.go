@@ -327,7 +327,7 @@ func (tx *Tx) finishActivityTasksHandingIn(actID uint32, tasks []activityTask) (
 			continue
 		}
 		for _, item := range items {
-			if len(item) < 2 { // a malformed target_id_2 entry (auditoría estática A, B3)
+			if len(item) < 2 { // a malformed target_id_2 entry
 				continue
 			}
 			if err := tx.spendActivityItem(activityID, item[0], item[1]); err != nil {

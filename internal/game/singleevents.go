@@ -50,7 +50,7 @@ const (
 	// TASK_SUB_TYPE_SINGLE_EVENT: the events done (target_id the daily
 	// requests' list, or the story's last main event): "Finish 9 daily
 	// requests", "Finish the entire event story" (19864-19867 of 5261, 19885 of
-	// 5269); the client doesn't work it out (auditoría estática B, A2)
+	// 5269); the client doesn't work it out
 	taskSubSingleEvent = 418
 )
 

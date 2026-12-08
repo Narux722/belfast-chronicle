@@ -55,8 +55,8 @@ func TestMotor_LanternQuiz_PremiosPorDia(t *testing.T) {
 	}
 }
 
-// TestMotor_MinijuegoManjuuCampus (auditoría de clases de falla del
-// 2026-12-06): el minijuego de Manjuu Campus (juego 31, hub 35, r01) tampoco
+// TestMotor_MinijuegoManjuuCampus:
+// el minijuego de Manjuu Campus (juego 31, hub 35, r01) tampoco
 // traía premios; ahora da los 7 de la wiki EN, con los Mystery resueltos.
 func TestMotor_MinijuegoManjuuCampus(t *testing.T) {
 	hub, ok := miniGameHub[35]
@@ -76,8 +76,8 @@ func TestMotor_MinijuegoManjuuCampus(t *testing.T) {
 	}
 }
 
-// TestMotor_Minijuego_FushunPremioFinal (auditoría de clases de falla del
-// 2026-12-06): Fushun's Adventure (hub 53, r05) da un Red Envelope en cada
+// TestMotor_Minijuego_FushunPremioFinal:
+// Fushun's Adventure (hub 53, r05) da un Red Envelope en cada
 // una de las 6 primeras etapas y, completadas las 7, a Fushun: su premio
 // final está solo en reward_display (reward 0) y el servidor no lo daba.
 func TestMotor_Minijuego_FushunPremioFinal(t *testing.T) {

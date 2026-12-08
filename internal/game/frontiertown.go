@@ -499,7 +499,7 @@ func (tx *Tx) operateFrontier(config activityConfig, req *protobuf.CS_11202, now
 			count := min((stamp-min(stamp, s.clocks[slot]))/tables.interval, tables.bubbles)
 			if count == 0 {
 				// motor: no bubble yet (a clock out of step): the time gathered
-				// stays, the client gets its clock back (auditoría estática A, B5)
+				// stays, the client gets its clock back
 				number = append(number, s.clocks[slot])
 				continue
 			}

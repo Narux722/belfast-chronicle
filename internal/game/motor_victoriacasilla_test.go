@@ -12,7 +12,7 @@ import (
 // cliente (Chapter:CheckChapterWin tipo 6, chapterleveldata.lua) da la victoria
 // con una flota normal válida parada ahí y manda la retirada. El servidor solo
 // conocía las condiciones 1 y 2 y leía la casilla como 0: el mapa nunca quedaba
-// ganado (auditoría estática de las rotaciones, A2).
+// ganado.
 func TestMotor_VictoriaPorCasilla(t *testing.T) {
 	template := chapterTemplates[1410008]
 	if template == nil {

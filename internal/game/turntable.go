@@ -76,7 +76,7 @@ var turningRows = sync.OnceValue(func() map[uint32]turningRow {
 // claimed too, since the page and Activity:readyToAchieve read the status of
 // every mission of the missive in course from TaskProxy
 // (getTaskById or getFinishTaskById, a nil one is a Lua error;
-// model/vo/activity.lua TURNTABLE; auditoría estática B, A1).
+// model/vo/activity.lua TURNTABLE).
 func turntableTasks(now time.Time) map[uint32]bool {
 	ids := map[uint32]bool{}
 	for _, config := range openActivities(now) {

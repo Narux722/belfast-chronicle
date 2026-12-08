@@ -1,5 +1,5 @@
 {
- "_comment": "Datos del motor (auditoría estática B): lo que da cada batalla ganada de las etapas de jefe (SYSTEM_BOSS_SINGLE 16, páginas tipo 111), por expedición. Fuente: wiki EN, From Zero to Hero, 'Fantasy Battlefield' (medio: los rangos y probabilidades son los que la wiki midió). El cliente solo trae award_display (qué puede salir, sin cantidades). gold [mín, máx]; resources [[recurso, cantidad]]; rolls [[tipo, id, mín, máx, probabilidad]] (un id de item_virtual_data_statistics con display_icon sale como uno de esos al azar, como los premios de los mapas). Sin 'enabled': es el juego oficial.",
+ "_comment": "Datos del motor: lo que da cada batalla ganada de las etapas de jefe (SYSTEM_BOSS_SINGLE 16, páginas tipo 111), por expedición. Fuente: wiki EN, From Zero to Hero, 'Fantasy Battlefield' (medio: los rangos y probabilidades son los que la wiki midió). El cliente solo trae award_display (qué puede salir, sin cantidades). gold [mín, máx]; resources [[recurso, cantidad]]; rolls [[tipo, id, mín, máx, probabilidad]] (un id de item_virtual_data_statistics con display_icon sale como uno de esos al azar, como los premios de los mapas). Sin 'enabled': es el juego oficial.",
  "stages": {
   "1799001": {
    "name": "Western fortress (Lv. 20)",

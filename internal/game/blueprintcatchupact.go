@@ -97,8 +97,7 @@ func (tx *Tx) researchActivityCatchupDrop(units uint32, now time.Time) ([]*proto
 		}
 		if state.Data1 >= act.max {
 			// motor: with two PR-Catchup activities open (two events of a
-			// rotation), the next one once this one is complete; the client
-			// is told the same one by the mod actividades-por-evento
+			// rotation), the next one once this one is complete
 			continue
 		}
 		count := min(units, act.max-state.Data1)
