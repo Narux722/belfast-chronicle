@@ -8,7 +8,7 @@
   "upstream": "",
   "_upstream": "Vacío: el CDN oficial de la región.",
   "overrides": {},
-  "_overrides": "Paquete -> archivo local que se sirve en su lugar, con su md5 en la lista de hashes. Se recargan solos cuando un archivo cambia.",
+  "_overrides": "Paquete -> archivo local que se sirve en su lugar, con su md5 en la lista de hashes. Se recargan solos cuando un archivo cambia: el de configuración se mira en cada pedido y los paquetes, como mucho cada 2 segundos mientras llegan pedidos. El md5 de cada paquete queda guardado junto a este archivo (.local_cdn.sums) para el tamaño y la fecha que tenía; borrar ese archivo hace que el próximo arranque los calcule todos de nuevo.",
   "added": [],
   "_added": "Los paquetes de overrides que el juego no trae: se suman a la lista para que los baje.",
   "server_tables": "",

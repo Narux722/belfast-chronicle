@@ -30,7 +30,10 @@ package gateway
 //
 // It listens on 127.0.0.1 only. The config and the override files are
 // reloaded when they change: a tool may edit the overrides
-// while the server runs. cdn_list is only sent while it is up, so a disabled or
+// while the server runs. The config is looked at on every request and the
+// override files, which are many, at most every cdnRecheck while requests
+// keep coming: a request after a quiet while always sees the files as they
+// are. cdn_list is only sent while it is up, so a disabled or
 // failed local CDN leaves the client on the official one.
 
 import (
@@ -58,6 +61,10 @@ import (
 )
 
 const localCDNFile = "local_cdn.json"
+
+// cdnRecheck is how often the override files are compared with the ones that
+// were loaded while requests keep coming.
+const cdnRecheck = 2 * time.Second
 
 type localCDNConfig struct {
 	Enabled   bool              `json:"enabled"`
@@ -112,11 +119,36 @@ type localCDN struct {
 	added     map[string]bool // overrides appended to the main list
 	tables    *cdnOverride    // the server tables file, made once
 	tablesKey string          // what it was made for
+	listed    bool            // the server tables file is in what load made
 	rotation  cdnRotation     // what the running rotation's folder gives
 	mirror    *cdnMirror      // what is kept of the official CDN, never nil once loaded
 	sig       string
+	cfgStamp  fileStamp        // the config file when the files were last compared
+	checked   time.Time        // when they were
+	clock     func() time.Time // nil: the system's
 	running   atomic.Bool
 	client    *http.Client
+}
+
+// fileStamp tells a file from another version of itself.
+type fileStamp struct {
+	size, time int64
+	found      bool
+}
+
+func stampOf(path string) fileStamp {
+	info, err := os.Stat(path)
+	if err != nil {
+		return fileStamp{}
+	}
+	return fileStamp{size: info.Size(), time: info.ModTime().UnixNano(), found: true}
+}
+
+func (c *localCDN) now() time.Time {
+	if c.clock != nil {
+		return c.clock()
+	}
+	return time.Now()
 }
 
 var cdn = &localCDN{client: &http.Client{Timeout: 15 * time.Minute}}
@@ -171,7 +203,10 @@ func LocalCDNClient() ([]string, game.ClientRows, error) {
 }
 
 // signature describes the config and the override files on disk.
-func (c *localCDN) signature() string {
+func (c *localCDN) signature() string { return c.signatureOf(stampOf) }
+
+// signatureOf describes the config and the override files as look sees them.
+func (c *localCDN) signatureOf(look func(path string) fileStamp) string {
 	paths := []string{}
 	for _, o := range c.overrides {
 		if o.data == nil { // a file the server makes is not on disk
@@ -186,8 +221,8 @@ func (c *localCDN) signature() string {
 		fixed = append(fixed, c.rotation.want, c.rotation.tablesPath())
 	}
 	for _, p := range append(fixed, paths...) {
-		if st, err := os.Stat(p); err == nil {
-			fmt.Fprintf(&b, "%s|%d|%d;", p, st.Size(), st.ModTime().UnixNano())
+		if st := look(p); st.found {
+			fmt.Fprintf(&b, "%s|%d|%d;", p, st.size, st.time)
 		} else {
 			fmt.Fprintf(&b, "%s|-;", p)
 		}
@@ -206,13 +241,17 @@ func fileMD5(path string) (string, int64, error) {
 	return hex.EncodeToString(h.Sum(nil)), n, err
 }
 
-// load reads the config and hashes the override files; c.mu is held.
+// load reads the config and hashes the override files that are new or
+// changed since they were last hashed (local_cdnsums.go); c.mu is held.
 func (c *localCDN) load() error {
+	// taken before the files are read: a change made meanwhile is seen at
+	// the next request
+	stamp, now := stampOf(localCDNPath()), c.now()
 	raw, err := os.ReadFile(localCDNPath())
 	if os.IsNotExist(err) {
 		c.cfg, c.overrides, c.byMD5, c.added, c.rotation = localCDNConfig{}, nil, nil, nil, cdnRotation{}
 		c.mirror = newCDNMirror(c.cfg, "", nil)
-		c.sig = c.signature()
+		c.sig, c.cfgStamp, c.checked, c.listed = c.signature(), stamp, now, false
 		return nil
 	}
 	if err != nil {
@@ -225,12 +264,13 @@ func (c *localCDN) load() error {
 	if cfg.Upstream == "" {
 		cfg.Upstream = AssetCDN[region.Current()]
 	}
+	sums := readCDNSums(cdnSumsPath())
 	overrides, byMD5 := map[string]*cdnOverride{}, map[string]*cdnOverride{}
 	for name, path := range cfg.Overrides {
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(filepath.Dir(localCDNPath()), path)
 		}
-		sum, size, err := fileMD5(path)
+		sum, size, err := sums.of(path)
 		if err != nil {
 			return fmt.Errorf("override %s: %w", name, err)
 		}
@@ -249,12 +289,22 @@ func (c *localCDN) load() error {
 	if err != nil {
 		return err
 	}
-	if err := overRotation(rotation, overrides, byMD5); err != nil {
+	if err := overRotation(rotation, overrides, byMD5, sums); err != nil {
 		return err
 	}
+	sums.save()
 	c.cfg, c.overrides, c.byMD5, c.added, c.rotation = cfg, overrides, byMD5, added, rotation
 	c.mirror = newCDNMirror(cfg, filepath.Dir(localCDNPath()), c.mirror)
-	c.sig = c.signature()
+	// the loaded state is of the files as they were before they were read:
+	// one changed since then differs from it at the next check
+	sums.seen[localCDNPath()] = stamp
+	c.sig = c.signatureOf(func(path string) fileStamp {
+		if seen, ok := sums.seen[path]; ok {
+			return seen
+		}
+		return stampOf(path)
+	})
+	c.cfgStamp, c.checked, c.listed = stamp, now, false
 	names := make([]string, 0, len(overrides))
 	for name, o := range overrides {
 		names = append(names, fmt.Sprintf("%s md5 %s", name, o.md5))
@@ -282,16 +332,27 @@ func (c *localCDN) load() error {
 }
 
 // snapshot reloads when the files changed and returns the current state.
+// Every call looks at the config file; the override files are compared with
+// the loaded ones when the config changed or the last comparison is
+// cdnRecheck old.
 func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[string]*cdnOverride, map[string]bool, *cdnMirror) {
+	stamp := stampOf(localCDNPath()) // before the lock: the requests don't queue for it
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.signature() != c.sig {
-		if err := c.load(); err != nil {
-			logger.LogEvent("LocalCDN", "Load", err.Error()+" (keeping the previous overrides)", logger.LOG_LEVEL_ERROR)
-			c.sig = c.signature()
+	if now := c.now(); stamp != c.cfgStamp || now.Sub(c.checked) >= cdnRecheck {
+		c.cfgStamp, c.checked = stamp, now
+		if c.signature() != c.sig {
+			if err := c.load(); err != nil {
+				logger.LogEvent("LocalCDN", "Load", err.Error()+" (keeping the previous overrides)", logger.LOG_LEVEL_ERROR)
+				c.sig, c.cfgStamp, c.checked = c.signature(), stamp, now
+			}
 		}
 	}
-	c.withServerTables()
+	if !c.listed {
+		// once for what a load made: the file's key is the overrides' names
+		c.withServerTables()
+		c.listed = true
+	}
 	if c.mirror == nil {
 		c.mirror = newCDNMirror(c.cfg, filepath.Dir(localCDNPath()), nil)
 	}

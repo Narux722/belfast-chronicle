@@ -128,9 +128,9 @@ func readRotation(cfg localCDNConfig, base string) (cdnRotation, error) {
 // overRotation puts the rotation's bundles over the common overrides: the
 // same name is served from the rotation's file while it runs. A name the
 // config lists as added stays added.
-func overRotation(rot cdnRotation, overrides, byMD5 map[string]*cdnOverride) error {
+func overRotation(rot cdnRotation, overrides, byMD5 map[string]*cdnOverride, sums *cdnSums) error {
 	for name, path := range rot.files {
-		sum, size, err := fileMD5(path)
+		sum, size, err := sums.of(path)
 		if err != nil {
 			return fmt.Errorf("rotation %s, bundle %s: %w", rot.id, name, err)
 		}
