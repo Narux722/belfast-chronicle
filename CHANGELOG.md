@@ -27,6 +27,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Morale recovers while the player is away.
 - "Automatically Lock New Characters" works.
 - Chat stickers and event sticker albums are earned and shown.
+- The avatar and chat frames that last 30 days (Returnee, Leader) end when they should, and getting one again adds to its time; they were kept for good.
 - Random Skin boxes give a skin of their pool, gems when all are owned.
 - A repeated META ship becomes crystals.
 
