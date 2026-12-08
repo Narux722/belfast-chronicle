@@ -45,9 +45,16 @@ import (
 //   - a faction medal's EXP is earned tier by tier, only once the tier
 //     before is claimed (wiki CN: "只有当指挥官领取了上一级的阵营勋章后，才
 //     会开始下一级经验的累积"; wiki JP: "200万カウントは勲章獲得後に一旦
-//     リセット"), which is what medal_template.count_inherit 0 says of them.
+//     リセット").
 //
-// [client 9.3.397: medal_template condition, count_inherit; model/vo/trophy.lua]
+// medal_template.count_inherit is a server's field: no client script reads
+// it, and what it means is not written anywhere. Its values agree with these
+// rules where it is set (a daily missions or stage ships tier names the next
+// one, which takes its count) and it is 0 for the faction EXP sub-medals,
+// but 0 too for the victories and the affinity medals, which keep their
+// count: the rules above are the wikis', not that field's.
+//
+// [client 9.3.397: medal_template condition, target_type, target_id; model/vo/trophy.lua]
 
 // medal_template.target_type of the medals counted here
 const (
