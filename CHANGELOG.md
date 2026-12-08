@@ -131,6 +131,8 @@ What this fork adds to the server, in terms of the game. The engine section is t
 
 - Past events can be played again in rotations, several at once, each rotation keeping its own progress.
 - `belfast events list|show|check|use|official` manages the rotations.
+- The gem packs of each time are back: the ones the shop sold with the events of 2018 to 2023 (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Promise Crate), which today's tables no longer bring, are sold again in the rotation of their period.
+- A rotation runs the cruise pass that came out in its own period: the rotations that start in September 2023 and in November 2024 ran the pass that was ending when they start, and run the next one now (October 2023, December 2024).
 - A rotation leaves one rate-up notice open for each permanent pool (Light, Heavy, Special): the latest of the period, with the ships of every notice of that pool in it. The build screen shows one notice a pool, so with several open the tab could announce ships the pool wasn't featuring.
 - The cruise passes of 2023 work when a rotation opens them: the client lists them with reward rows it never had and with missions that pay the points of their time, so the pass screen (and the main screen's side panel) broke and the pass didn't advance. They get the rewards the client listed for each level back then, missions that pay today's points and a title. Three earlier passes (2021.10, 2022.8 and 2022.12), whose missions the client no longer has, get them back from the data of their time as well: the rotations of those years can have a pass too. The rotation's shop always sells the pack of the pass the rotation runs, so its bonus track can be unlocked.
 
