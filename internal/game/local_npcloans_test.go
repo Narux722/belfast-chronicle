@@ -24,10 +24,18 @@ func TestLocal_NPC_DropConvierte(t *testing.T) {
 			if len(ships) != 1 || npcLoanOf(c.ID, nave.GetId()) != 0 || len(tx.pushesAfterReply) != 1 {
 				t.Errorf("prendida: naves %d, marca %d, avisos %d (una, sin marca, SC_12010)", len(ships), npcLoanOf(c.ID, nave.GetId()), len(tx.pushesAfterReply))
 			}
+			// propia, entra al Archivo
+			if _, esta := grupoArchivado(t, game, c.ID, shipGroup(305171)); !esta {
+				t.Error("prendida: la nave ya es propia y su grupo no entró al Archivo")
+			}
 			return
 		}
 		if len(ships) != 2 || npcLoanOf(c.ID, nave.GetId()) != 50832 {
 			t.Errorf("apagada: naves %d, marca %d (dos, la prestada sigue marcada)", len(ships), npcLoanOf(c.ID, nave.GetId()))
+		}
+		// la segunda copia es propia: el grupo entra al Archivo por ella
+		if _, esta := grupoArchivado(t, game, c.ID, shipGroup(305171)); !esta {
+			t.Error("apagada: la copia propia no entró al Archivo")
 		}
 	}
 	t.Run("prendida", func(t *testing.T) { caso(t, true) })
