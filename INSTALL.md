@@ -1,0 +1,109 @@
+# Installing and running Belfast
+
+This guide takes a clean folder to a server a game client can log into. It covers the EN region, which is the one this fork is tested with. Everything here runs on your own machine: the server listens on the loopback address unless you tell it otherwise.
+
+## What you need
+
+- **The server**: a release package (binaries for Windows and Linux, the `data` folder and this guide), or the source and Go 1.27 to build it.
+- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.3.397. A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. `belfast version` (below) keeps the client from updating itself.
+- **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one where the client's own login panel can be turned on (see "Logging in without the publisher's SDK").
+
+## Getting a binary
+
+From a release package, use `belfast.exe` (Windows) or `belfast` (Linux, `chmod +x belfast` first).
+
+From source:
+
+```
+go build -trimpath -ldflags "-s -w" -o bin/belfast ./cmd/belfast
+```
+
+The back-office (a web page) is embedded in the binary. To build it yourself, run `npm ci` and `npm run build` in `admin/` before `go build`.
+
+`go build -tags core ./cmd/belfast` builds the engine alone: the official behavior, without the single-player conveniences of this fork.
+
+## Starting the server
+
+Run it from the folder that holds `data` (or set `BELFAST_DATA` to that folder):
+
+```
+belfast --region EN --listen 127.0.0.1:80 --server-host <address the device reaches this machine at> --admin 127.0.0.1:8081
+```
+
+- `--listen` is where the gateway and the game server listen: one port for both.
+- `--server-host` (and `--server-port`, 80 by default) is what the client is told to connect to after the gateway. It must be an address the *device* can reach. On most Android emulators the host machine's loopback is `10.0.2.2`; `127.0.0.1` there is the emulator itself.
+- `--admin` is the back-office. It has no password unless you give one (`--admin-password`, or `BELFAST_ADMIN_PASSWORD`): keep it on the loopback address, and set a password if anything else can reach it.
+- `--db` is the SQLite database, `.cache/belfast.db` by default. It is created on the first start and migrated on later ones.
+
+The log goes to the console. A line ending in `listening on …` means the server is up. Stop it with Ctrl-C: it stops taking connections, waits for the requests in progress, tells the clients and closes the database in a single file.
+
+## Pointing the game at the server
+
+The EN client asks two hosts for its server: `blhxusgate.yo-star.com` and, when that one fails, `blhxusproxy.yo-star.com`. Both must resolve to your server on the device. In the device's `hosts` file (`/system/etc/hosts` on Android):
+
+```
+10.0.2.2   blhxusgate.yo-star.com
+10.0.2.2   blhxusproxy.yo-star.com
+```
+
+Use the address the device reaches the server at. Redirect **both**: with only the first one, the client falls back to the official gateway whenever your server is stopped, logs into the official server and updates itself.
+
+Always close the game before you stop the server, for the same reason.
+
+## Keeping the client on its version
+
+```
+belfast version            show whether the version is pinned
+belfast version pin        store the official gateway's current version and pin it
+belfast version unpin      relay the version check to the official gateway again
+belfast version official   show the official gateway's current version, storing nothing
+```
+
+While pinned, the server answers the client's version check itself, so the client stops downloading updates and stays on the version the data matches. The package ships pinned to the data's version (`data/EN/server/version_pin.json`).
+
+## Checking the setup
+
+```
+belfast doctor [--adb <path to adb>] [--device <serial>] [--listen <address>]
+```
+
+`doctor` changes nothing. It looks at the data, the database, the version pin and the port, and, with `adb`, at the device: that both gateways point at the server in its `hosts`, that the game is installed and that its resources are of the pinned version. It exits with 1 when something needs fixing.
+
+## Backups
+
+```
+belfast backup --to <folder> [--only-db]
+```
+
+This copies the database as it is at one moment into a single file, checked before the command ends, with the server running or not. Without `--only-db` it also copies the server's configuration (`data/<region>/server`) and the binary.
+
+## Logging in without the publisher's SDK
+
+The client has a login panel of its own (a username and a password, checked by the server). It uses it instead of the publisher's SDK when the file `server_config.txt` exists in the game's data folder on the device (`/sdcard/Android/data/com.YoStarEN.AzurLane/files/`); an empty file is enough. The panel is not translated in the EN client.
+
+```
+belfast account list
+belfast account link <username> --commander <id>
+belfast account unlink <username>
+```
+
+`link` makes a username log into a commander that already exists, whatever account it was created with, so a commander made through the SDK can be reached with the game's own panel. The password is the first line of standard input; only its hash is stored. A commander has one username: linking another replaces it.
+
+## Real-money purchases
+
+The server refuses every real-money purchase. Do not change that: the client reacts to an accepted purchase by calling the store's billing.
+
+## The single-player layer
+
+The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the guild and the exercises, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
+
+Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values, which this repository does not provide. In a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
+
+## Updating
+
+- **The server**: replace the binary and the `data` folder, keep `.cache` and your `data/EN/server` files. Start it: the database migrates itself. Make a backup first.
+- **The game**: a newer client needs the data of its version. Until the data is updated, keep the version pinned.
+
+## License
+
+GNU General Public License v3.0, as upstream ([catgirl-systems/belfast](https://github.com/catgirl-systems/belfast)). See [LICENSE](LICENSE) and the "About this fork" section of the [README](README.md).
