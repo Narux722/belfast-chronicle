@@ -30,23 +30,23 @@ func TestOraculo_Jugador_Nombre(t *testing.T) {
 		nombre string
 		valido bool
 	}{
-		{"Facundo", true},
-		{"Lt Facundo", true},       // espacio: vale en EN
+		{"Javelin", true},
+		{"Lt Javelin", true},       // espacio: vale en EN
 		{"abcd", true},             // 4, el mínimo
 		{"abc", false},             // 3
 		{"abcdefghijklmn", true},   // 14
 		{"abcdefghijklmno", false}, // 15
-		{"Lt  Facundo", false},     // dos espacios seguidos: el primero se filtra
-		{" Facundo", false},        // espacio al principio
-		{"Facundo ", true},         // al final se conserva
-		{"Lt. Facundo", false},     // el punto no está en filterSpecChars
+		{"Lt  Javelin", false},     // dos espacios seguidos: el primero se filtra
+		{" Javelin", false},        // espacio al principio
+		{"Javelin ", true},         // al final se conserva
+		{"Lt. Javelin", false},     // el punto no está en filterSpecChars
 		{"Zoë", false},             // ancho 3 (ë es U+00EB: 1)
 		{"Zoëy", true},             // ancho 4
 		{"中文", true},               // ancho 4: cada CJK cuenta 2
 		{"中文中文中文中", true},          // 14
 		{"中文中文中文中文", false},        // 16
 		{"Kai-(Mk)_2", true},       // - ( ) _
-		{"Facundo!", false},        // signo
+		{"Javelin!", false},        // signo
 		{"Fa	cundo", false},        // tabulación
 	}
 	for _, c := range casos {
