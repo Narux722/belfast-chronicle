@@ -150,6 +150,16 @@ func TestMotor_Medallas_Contadas(t *testing.T) {
 	if avisadas[medallaVictorias] != 2 || avisadas[medallaDiarias] != 2 || avisadas[medallaNavesMapa] != 1 {
 		t.Errorf("SC_17002: %v", avisadas)
 	}
+	// las tres medallas que cambiaron van en un solo aviso
+	avisos := 0
+	for _, push := range pushes {
+		if _, ok := push.(*protobuf.SC_17002); ok {
+			avisos++
+		}
+	}
+	if avisos != 1 {
+		t.Errorf("%d SC_17002 por un pedido, quería 1", avisos)
+	}
 }
 
 // TestMotor_Medallas_ExpDeCualquierEstrella: la EXP de una batalla lleva la
