@@ -445,6 +445,10 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	score := min(req.GetScore(), scoreS)
 	reply := &protobuf.SC_40004{Result: result(nil)}
 	if score <= scoreC {
+		// motor: a lost challenge is a sortie of the profile's all the same (battlerecord.go)
+		if err := game.tx(ctx, client, func(tx *Tx) error { tx.event(sortieEvents(req.GetSystem(), false)...); return nil }); err != nil {
+			return err
+		}
 		return client.Send(reply)
 	}
 	stats := req.GetStatistics()
@@ -476,6 +480,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	reply.ShipExpList = ships.exps
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		tx.event(ships.events...)
+		tx.event(sortieEvents(req.GetSystem(), true)...) // motor: the profile's sorties (battlerecord.go)
 		tx.event(TaskEvent{SubType: TaskSubDailyStage, Target: stage.id, Count: 1})
 		if kills := uint32(len(req.GetKillIdList())); kills > 0 {
 			tx.event(TaskEvent{SubType: TaskSubDefeatEnemy, Count: kills})

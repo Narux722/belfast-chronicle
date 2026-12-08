@@ -104,10 +104,14 @@ func (game *Game) friendInfo(commander db.Commander) *protobuf.FRIEND_INFO {
 	}
 }
 
-// detailInfo is a commander's profile card (resumeLayer, the search page):
-// battle and exercise counts aren't kept, they read 0.
+// detailInfo is a commander's profile card (resumeLayer, the search page),
+// with its battle record (battlerecord.go).
 func (game *Game) detailInfo(ctx context.Context, commander db.Commander) (*protobuf.DETAIL_INFO, error) {
 	ships, err := game.DB.CountShips(ctx, commander.ID)
+	if err != nil {
+		return nil, err
+	}
+	record, err := commanderBattleRecord(ctx, game.DB.Queries, commander.ID) // motor: (battlerecord.go)
 	if err != nil {
 		return nil, err
 	}
@@ -127,6 +131,12 @@ func (game *Game) detailInfo(ctx context.Context, commander db.Commander) (*prot
 		Title:           proto.Uint32(commander.Rank),
 		Lv:              friend.Lv,
 		ShipCount:       proto.Uint32(uint32(ships)),
+		// motor: the battle record (battlerecord.go)
+		AttackCount:        proto.Uint32(record.sorties),
+		WinCount:           proto.Uint32(record.sortieWins),
+		PvpAttackCount:     proto.Uint32(record.exercises),
+		PvpWinCount:        proto.Uint32(record.exerciseWins),
+		CollectAttackCount: proto.Uint32(record.commissions),
 		CollectionCount: proto.Uint32(uint32(groups)),
 		Adv:             friend.Adv,
 		Online:          friend.Online,

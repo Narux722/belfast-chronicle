@@ -42,6 +42,10 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
 
+### Profile and medals
+
+- The profile keeps the commander's battle record: sorties and victories, exercises and exercises won, commissions completed and the highest exercise rank reached.
+
 ### Shops
 
 - Shops refresh on their official periods.

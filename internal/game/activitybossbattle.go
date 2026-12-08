@@ -250,6 +250,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		tx.newShipsAfterReply = true
 		tx.event(ships.events...)
+		tx.event(sortieEvents(req.GetSystem(), win)...) // the profile's sorties (battlerecord.go)
 		if ships.techLevel {
 			tx.techPointsChanged()
 		}

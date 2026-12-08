@@ -248,6 +248,10 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 
 	reply := &protobuf.SC_40004{Result: result(nil)}
 	var events []TaskEvent
+	// motor: the profile's sorties, but for an event's EX stage (battlerecord.go)
+	if !chapterOilRules()[session.template.id].extra {
+		events = append(events, sortieEvents(systemScenario, win)...)
+	}
 	if win {
 		// motor: the chapter as target ("Defeat 8-4", "Clear SP3 10
 		// times"); the tasks without one count any target
