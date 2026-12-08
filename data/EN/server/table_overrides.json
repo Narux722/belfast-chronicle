@@ -339,7 +339,7 @@
       }
     },
     {
-      "comment": "pack base: packs diarios (Build Supplies, Decor Tokens, Cognitive Chips, EXP Data) y de nivel 90-120; herramientas\\packs_base.py",
+      "comment": "pack base: packs diarios (Build Supplies, Decor Tokens, Cognitive Chips, EXP Data) y de nivel 90-120",
       "add": {
         "990001": {
           "package_tag_open": 0,
@@ -672,7 +672,7 @@
   ],
   "activity_template": [
     {
-      "comment": "Eventos retirados a pedido (2026-11-29): 4 recompensas por nivel (todas cobradas), 9 premio de la primera recarga (no se puede completar: las compras reales se rechazan; sus premios, gameset first_pay_drop, se mandaron por correo) y 30209 STAGE REWARD (premios por capitulo, activity_event_chapter_award 30209, mandados por correo) y 51688 Blueprint Catchup de Bayard (no funcionaba y el personaje ya estaba desbloqueado). Con time 'stop' el servidor no las abre ni las manda al juego. Para volver a mostrarlas, borrar esta regla y reiniciar.",
+      "comment": "Eventos retirados (2026-11-29): 4 recompensas por nivel (todas cobradas), 9 premio de la primera recarga (no se puede completar: las compras reales se rechazan; sus premios, gameset first_pay_drop, se mandaron por correo) y 30209 STAGE REWARD (premios por capitulo, activity_event_chapter_award 30209, mandados por correo) y 51688 Blueprint Catchup de Bayard (no funcionaba y el personaje ya estaba desbloqueado). Con time 'stop' el servidor no las abre ni las manda al juego. Para volver a mostrarlas, borrar esta regla y reiniciar.",
       "ids": [
         4,
         9,
@@ -684,7 +684,7 @@
       }
     },
     {
-      "comment": "Evento actual retirado a pedido (2026-11-29): Veritas Academy (51401 banner, 51402 boss rush y entrada de Campana, 51403, 51404 PT, 51405, 51407, 51408 item de la Tienda general, 51409 misiones y stickers, 51410, 51412, 51413 rompecabezas, 51689, 7000 LevelDropUp), Black Friday 2026 (7306, 50661 a 50670: revista Port Fashion, Returnee, descuentos y cupones; 51690), restos de It's Showtime (51302), login new server y su buff (8140, 8141) y los pases de crucero 7031 y 7032. Con time 'stop' el servidor no las abre ni las manda al juego. El progreso queda guardado en la base. PARA VOLVER ATRAS: poner \"disabled\": true en esta regla (o sacar ids de la lista) y reiniciar.",
+      "comment": "Evento actual retirado (2026-11-29): Veritas Academy (51401 banner, 51402 boss rush y entrada de Campana, 51403, 51404 PT, 51405, 51407, 51408 item de la Tienda general, 51409 misiones y stickers, 51410, 51412, 51413 rompecabezas, 51689, 7000 LevelDropUp), Black Friday 2026 (7306, 50661 a 50670: revista Port Fashion, Returnee, descuentos y cupones; 51690), restos de It's Showtime (51302), login new server y su buff (8140, 8141) y los pases de crucero 7031 y 7032. Con time 'stop' el servidor no las abre ni las manda al juego. El progreso queda guardado en la base. PARA VOLVER ATRAS: poner \"disabled\": true en esta regla (o sacar ids de la lista) y reiniciar.",
       "disabled": false,
       "ids": [
         51401,
@@ -723,7 +723,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 4918 (pool 4), AzurLaneData EN 1ace71cf del 2023-06-29 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 4918 (pool 4), AzurLaneData EN 1ace71cf del 2023-06-29 (pool 4)",
       "ids": [
         4918
       ],
@@ -745,7 +745,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 4954 (pool 4), AzurLaneData EN afdc7713 del 2023-08-17 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 4954 (pool 4), AzurLaneData EN afdc7713 del 2023-08-17 (pool 4)",
       "ids": [
         4954
       ],
@@ -771,7 +771,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5005 (pool 10), AzurLaneData EN 9637f875 del 2023-09-14 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5005 (pool 10), AzurLaneData EN 9637f875 del 2023-09-14 (pool 10)",
       "ids": [
         5005
       ],
@@ -797,7 +797,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5059 (pool 4), AzurLaneData EN e3d182a2 del 2023-10-26 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5059 (pool 4), AzurLaneData EN e3d182a2 del 2023-10-26 (pool 4)",
       "ids": [
         5059
       ],
@@ -821,7 +821,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5067 (pool 10), AzurLaneData EN 5a384cb2 del 2023-11-09 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5067 (pool 10), AzurLaneData EN 5a384cb2 del 2023-11-09 (pool 10)",
       "ids": [
         5067
       ],
@@ -849,7 +849,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5148 (pool 10), AzurLaneData EN 3d8d259d del 2023-12-21 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5148 (pool 10), AzurLaneData EN 3d8d259d del 2023-12-21 (pool 10)",
       "ids": [
         5148
       ],
@@ -875,7 +875,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5165 (pool 10), AzurLaneData EN 992d3725 del 2024-01-11 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5165 (pool 10), AzurLaneData EN 992d3725 del 2024-01-11 (pool 10)",
       "ids": [
         5165
       ],
@@ -901,7 +901,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5223 (pool 10), AzurLaneData EN 66d861e9 del 2024-02-29 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5223 (pool 10), AzurLaneData EN 66d861e9 del 2024-02-29 (pool 10)",
       "ids": [
         5223
       ],
@@ -927,7 +927,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5285 (pool 10), AzurLaneData EN 04afa7ca del 2024-04-11 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5285 (pool 10), AzurLaneData EN 04afa7ca del 2024-04-11 (pool 10)",
       "ids": [
         5285
       ],
@@ -953,7 +953,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5352 (pool 10), AzurLaneData EN e936ecc6 del 2024-06-01 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5352 (pool 10), AzurLaneData EN e936ecc6 del 2024-06-01 (pool 10)",
       "ids": [
         5352
       ],
@@ -980,7 +980,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5372 (pool 4), AzurLaneData EN 29ae23ff del 2024-06-20 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5372 (pool 4), AzurLaneData EN 29ae23ff del 2024-06-20 (pool 4)",
       "ids": [
         5372
       ],
@@ -1006,7 +1006,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5401 (pool 4), AzurLaneData EN d059c023 del 2024-06-27 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5401 (pool 4), AzurLaneData EN d059c023 del 2024-06-27 (pool 4)",
       "ids": [
         5401
       ],
@@ -1028,7 +1028,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5425 (pool 10), AzurLaneData EN fe3fa472 del 2024-07-18 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5425 (pool 10), AzurLaneData EN fe3fa472 del 2024-07-18 (pool 10)",
       "ids": [
         5425
       ],
@@ -1054,7 +1054,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5507 (pool 4), AzurLaneData EN 940ffcef del 2024-07-25 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5507 (pool 4), AzurLaneData EN 940ffcef del 2024-07-25 (pool 4)",
       "ids": [
         5507
       ],
@@ -1076,7 +1076,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5530 (pool 4), AzurLaneData EN fb6a998c del 2024-08-15 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5530 (pool 4), AzurLaneData EN fb6a998c del 2024-08-15 (pool 4)",
       "ids": [
         5530
       ],
@@ -1100,7 +1100,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5573 (pool 10), AzurLaneData EN da58cb2e del 2024-09-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5573 (pool 10), AzurLaneData EN da58cb2e del 2024-09-12 (pool 10)",
       "ids": [
         5573
       ],
@@ -1127,7 +1127,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5596 (pool 4), AzurLaneData EN 2112548d del 2024-10-17 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5596 (pool 4), AzurLaneData EN 2112548d del 2024-10-17 (pool 4)",
       "ids": [
         5596
       ],
@@ -1153,7 +1153,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5633 (pool 10), AzurLaneData EN 05e2db02 del 2024-11-14 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5633 (pool 10), AzurLaneData EN 05e2db02 del 2024-11-14 (pool 10)",
       "ids": [
         5633
       ],
@@ -1179,7 +1179,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5692 (pool 4), AzurLaneData EN c5f4f1b3 del 2024-11-21 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5692 (pool 4), AzurLaneData EN c5f4f1b3 del 2024-11-21 (pool 4)",
       "ids": [
         5692
       ],
@@ -1205,7 +1205,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5724 (pool 10), AzurLaneData EN a59d5741 del 2024-12-19 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5724 (pool 10), AzurLaneData EN a59d5741 del 2024-12-19 (pool 10)",
       "ids": [
         5724
       ],
@@ -1231,7 +1231,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5758 (pool 10), AzurLaneData EN 98f6b6c0 del 2025-01-09 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5758 (pool 10), AzurLaneData EN 98f6b6c0 del 2025-01-09 (pool 10)",
       "ids": [
         5758
       ],
@@ -1257,7 +1257,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5846 (pool 10), AzurLaneData EN ac0c512a del 2025-02-27 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5846 (pool 10), AzurLaneData EN ac0c512a del 2025-02-27 (pool 10)",
       "ids": [
         5846
       ],
@@ -1283,7 +1283,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5853 (pool 10), AzurLaneData EN 2201c9fb del 2025-03-20 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5853 (pool 10), AzurLaneData EN 2201c9fb del 2025-03-20 (pool 10)",
       "ids": [
         5853
       ],
@@ -1309,7 +1309,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5905 (pool 5), AzurLaneData EN 25e9e6b0 del 2025-04-24 (pool 5); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5905 (pool 5), AzurLaneData EN 25e9e6b0 del 2025-04-24 (pool 5)",
       "ids": [
         5905
       ],
@@ -1332,7 +1332,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5965 (pool 10), AzurLaneData EN 02d0d6c7 del 2025-05-20 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5965 (pool 10), AzurLaneData EN 02d0d6c7 del 2025-05-20 (pool 10)",
       "ids": [
         5965
       ],
@@ -1358,7 +1358,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5996 (pool 10), AzurLaneData EN ab1bd268 del 2025-06-19 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 5996 (pool 10), AzurLaneData EN ab1bd268 del 2025-06-19 (pool 10)",
       "ids": [
         5996
       ],
@@ -1384,7 +1384,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 6041 (pool 4), AzurLaneData EN 73aa816e del 2026-04-23 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 6041 (pool 4), AzurLaneData EN 73aa816e del 2026-04-23 (pool 4)",
       "ids": [
         6041
       ],
@@ -1408,7 +1408,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50012 (pool 4), AzurLaneData EN 4e1c5033 del 2025-06-26 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50012 (pool 4), AzurLaneData EN 4e1c5033 del 2025-06-26 (pool 4)",
       "ids": [
         50012
       ],
@@ -1428,7 +1428,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50062 (pool 4), AzurLaneData EN 7057ba4b del 2025-07-24 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50062 (pool 4), AzurLaneData EN 7057ba4b del 2025-07-24 (pool 4)",
       "ids": [
         50062
       ],
@@ -1452,7 +1452,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50093 (pool 4), AzurLaneData EN 11f27d31 del 2025-08-14 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50093 (pool 4), AzurLaneData EN 11f27d31 del 2025-08-14 (pool 4)",
       "ids": [
         50093
       ],
@@ -1476,7 +1476,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50127 (pool 10), AzurLaneData EN 71d0b2b3 del 2025-09-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50127 (pool 10), AzurLaneData EN 71d0b2b3 del 2025-09-12 (pool 10)",
       "ids": [
         50127
       ],
@@ -1503,7 +1503,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50175 (pool 4), AzurLaneData EN d1467eab del 2025-10-16 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50175 (pool 4), AzurLaneData EN d1467eab del 2025-10-16 (pool 4)",
       "ids": [
         50175
       ],
@@ -1529,7 +1529,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50226 (pool 10), AzurLaneData EN 77f2b88f del 2025-11-13 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50226 (pool 10), AzurLaneData EN 77f2b88f del 2025-11-13 (pool 10)",
       "ids": [
         50226
       ],
@@ -1555,7 +1555,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50250 (pool 4), AzurLaneData EN dbca0a72 del 2025-11-20 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50250 (pool 4), AzurLaneData EN dbca0a72 del 2025-11-20 (pool 4)",
       "ids": [
         50250
       ],
@@ -1579,7 +1579,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50294 (pool 10), AzurLaneData EN 894ee4f5 del 2025-12-18 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50294 (pool 10), AzurLaneData EN 894ee4f5 del 2025-12-18 (pool 10)",
       "ids": [
         50294
       ],
@@ -1606,7 +1606,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50335 (pool 10), AzurLaneData EN 71ebb3ea del 2026-01-15 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50335 (pool 10), AzurLaneData EN 71ebb3ea del 2026-01-15 (pool 10)",
       "ids": [
         50335
       ],
@@ -1632,7 +1632,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50350 (pool 4), AzurLaneData EN c6dc49c7 del 2026-01-22 (pool 4); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50350 (pool 4), AzurLaneData EN c6dc49c7 del 2026-01-22 (pool 4)",
       "ids": [
         50350
       ],
@@ -1652,7 +1652,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50433 (pool 10), AzurLaneData EN 0ec5a016 del 2026-02-26 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50433 (pool 10), AzurLaneData EN 0ec5a016 del 2026-02-26 (pool 10)",
       "ids": [
         50433
       ],
@@ -1679,7 +1679,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50467 (pool 10), AzurLaneData EN 9a0d1557 del 2026-03-12 (pool 10); herramientas\\rate_tips_historicos.py",
+      "comment": "rate_tip histórico: banner 50467 (pool 10), AzurLaneData EN 9a0d1557 del 2026-03-12 (pool 10)",
       "ids": [
         50467
       ],
@@ -1706,7 +1706,7 @@
       }
     },
     {
-      "comment": "Frostfall (boss rush 5888, BossRushKurskScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushKurskMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada (hallado en el recorrido de r02, plan F7X). PT_ACT apunta a la pagina de PT del mismo evento (5890, cuyo linkActID es 5888). El resto del config_client es el del cliente.",
+      "comment": "Frostfall (boss rush 5888, BossRushKurskScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushKurskMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada. PT_ACT apunta a la pagina de PT del mismo evento (5890, cuyo linkActID es 5888). El resto del config_client es el del cliente.",
       "ids": [
         5888
       ],
@@ -1748,7 +1748,7 @@
       }
     },
     {
-      "comment": "Welcome to Little Academy (boss rush 5402, BossRushAlvitScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushAlvitMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada (plan F7X, auditor de cierre). PT_ACT apunta a la pagina de PT del mismo evento (5404, cuyo linkActID es 5402). El resto del config_client es el del cliente.",
+      "comment": "Welcome to Little Academy (boss rush 5402, BossRushAlvitScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushAlvitMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada. PT_ACT apunta a la pagina de PT del mismo evento (5404, cuyo linkActID es 5402). El resto del config_client es el del cliente.",
       "ids": [
         5402
       ],
@@ -1777,7 +1777,7 @@
       }
     },
     {
-      "comment": "From Zero to Hero (5264, OTHER_WORLD_TERMINAL_LOTTERY_ID, tipo 22 LOTTERY): su fila no trae config_client.resId. LevelScene:IsActShopActive (levelscene.lua:3898) y LevelMediator2 GO_ACT_SHOP (levelmediator2.lua:390) comparan el resId de la loteria abierta (getActivityByType 22) con el PTID del dueno del mapa; en un mapa sin PTID (Heart-Linking Harmony 5301, misma rotacion r05) da nil == nil: el boton 'Supplies' aparece sin icono (cuadrado blanco, updateActivityRes no tiene actividad de PT) y abre LotteryLayer con resId nil (id2res(nil): error de Lua). En el oficial no pasaba: From Zero to Hero termino antes de Heart-Linking Harmony (PENDIENTES-JUEGO #28). resId 625 es la moneda de esa loteria (activity_random_award_template 17-19 resource_type); no coincide con ningun PTID de mapa y nadie mas lee resId de 5264 (OtherWorld toma el recurso de activity_random_award_template). El resto del config_client es el del cliente.",
+      "comment": "From Zero to Hero (5264, OTHER_WORLD_TERMINAL_LOTTERY_ID, tipo 22 LOTTERY): su fila no trae config_client.resId. LevelScene:IsActShopActive (levelscene.lua:3898) y LevelMediator2 GO_ACT_SHOP (levelmediator2.lua:390) comparan el resId de la loteria abierta (getActivityByType 22) con el PTID del dueno del mapa; en un mapa sin PTID (Heart-Linking Harmony 5301, misma rotacion r05) da nil == nil: el boton 'Supplies' aparece sin icono (cuadrado blanco, updateActivityRes no tiene actividad de PT) y abre LotteryLayer con resId nil (id2res(nil): error de Lua). En el oficial no pasaba: From Zero to Hero termino antes de Heart-Linking Harmony. resId 625 es la moneda de esa loteria (activity_random_award_template 17-19 resource_type); no coincide con ningun PTID de mapa y nadie mas lee resId de 5264 (OtherWorld toma el recurso de activity_random_award_template). El resto del config_client es el del cliente.",
       "ids": [
         5264
       ],
@@ -1797,7 +1797,7 @@
       }
     },
     {
-      "comment": "auditoria A (2026-12-04): One-Punch! Bulin! (4733, r02, corrida de 2023 restaurada de deleted_events): config_client.lastChapter dice 136004, que no existe; AprilFoolDiscoveryRePage:GetLinkStage la pasa a ON_SIMULATION_COMBAT como la etapa secreta y el boton del Bulin no la abria. Es 1360004 ('One Punch Bulin', expedition_data_template; la misma que activity_event_picturepuzzle[4733].chapter, como en 5267/5879/50493). El resto del config_client es el del cliente. Llega al juego por tablas-servidor",
+      "comment": "One-Punch! Bulin! (4733, r02, corrida de 2023 restaurada de deleted_events): config_client.lastChapter dice 136004, que no existe; AprilFoolDiscoveryRePage:GetLinkStage la pasa a ON_SIMULATION_COMBAT como la etapa secreta y el boton del Bulin no la abria. Es 1360004 ('One Punch Bulin', expedition_data_template; la misma que activity_event_picturepuzzle[4733].chapter, como en 5267/5879/50493). El resto del config_client es el del cliente. Llega al juego con las tablas del servidor",
       "ids": [
         4733
       ],
@@ -1811,16 +1811,16 @@
         }
       }
     },
-    {"comment": "rate_tip de la wiki: banner 51037 (pool 10, la UR de Light of the Martyrium, r06; PENDIENTES-JUEGO #79): sin rate_tip propio ni versión en el historial EN de AzurLaneData; las naves y tasas de la wiki EN (Light of the Martyrium, Ships and Construction: Alsace 1.2%, Brennus 2.0%, Béarn META 0.5%, Fleuret 2.5%) con el formato de los otros banners UR del pool 10", "ids": [51037], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Béarn META</color>: 0.5%", " ", "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 30452 (pool 4, Ink-Stained Steel Sakura, h02; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Nagato 2.0%, Kawakaze 2.0%, Yoizuki 2.5%, Harutsuki 2.5%, Fumizuki 5.0%, Asashio 5.0%)", "ids": [30452], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Nagato</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Kawakaze</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Yoizuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Harutsuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Fumizuki</color>: 5.0% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Asashio</color>: 5.0% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 50614 (pool 10, Alliance Before the Hagiobull, r12; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Götz von Berlichingen 1.2%, Prinz Moritz 2.0%, Elbe META 0.5%, Z15 2.5%)", "ids": [50614], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Götz von Berlichingen</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Prinz Moritz</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Elbe META</color>: 0.5%", " ", "<color=#d797ff>Z15</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51070 (pool 4, Authentic Horror Story: Escape from White Night Manor!, r12; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Superb 2.0%, Surrey 2.0%)", "ids": [51070], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Superb</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Surrey</color>: 2.0% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51103 (pool 4, Depths of the Astrarium, r13; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Bennington 2.0%, Vicksburg 2.0%, Collett 0.5%, Harrison 2.5%)", "ids": [51103], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Bennington</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Vicksburg</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Collett</color>: 0.5%", " ", "<color=#d797ff>Harrison</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51147 (pool 10, Tales of the Paranormal, r13; PENDIENTES-JUEGO #79, 2026-12-06): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Azuchi 1.2%, I-14 2.0%, Victorious META 0.5%, Hasty 2.5%)", "ids": [51147], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Azuchi</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>I-14</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Victorious META</color>: 0.5%", " ", "<color=#d797ff>Hasty</color>: 2.5% (<color=#92fc63>up!</color>)"]}}}
+    {"comment": "rate_tip de la wiki: banner 51037 (pool 10, la UR de Light of the Martyrium, r06): sin rate_tip propio ni versión en el historial EN de AzurLaneData; las naves y tasas de la wiki EN (Light of the Martyrium, Ships and Construction: Alsace 1.2%, Brennus 2.0%, Béarn META 0.5%, Fleuret 2.5%) con el formato de los otros banners UR del pool 10", "ids": [51037], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Béarn META</color>: 0.5%", " ", "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 30452 (pool 4, Ink-Stained Steel Sakura, h02): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Nagato 2.0%, Kawakaze 2.0%, Yoizuki 2.5%, Harutsuki 2.5%, Fumizuki 5.0%, Asashio 5.0%)", "ids": [30452], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Nagato</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Kawakaze</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Yoizuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Harutsuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Fumizuki</color>: 5.0% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Asashio</color>: 5.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 50614 (pool 10, Alliance Before the Hagiobull, r12): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Götz von Berlichingen 1.2%, Prinz Moritz 2.0%, Elbe META 0.5%, Z15 2.5%)", "ids": [50614], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Götz von Berlichingen</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Prinz Moritz</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Elbe META</color>: 0.5%", " ", "<color=#d797ff>Z15</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51070 (pool 4, Authentic Horror Story: Escape from White Night Manor!, r12): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Superb 2.0%, Surrey 2.0%)", "ids": [51070], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Superb</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Surrey</color>: 2.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51103 (pool 4, Depths of the Astrarium, r13): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Bennington 2.0%, Vicksburg 2.0%, Collett 0.5%, Harrison 2.5%)", "ids": [51103], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Bennington</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Vicksburg</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Collett</color>: 0.5%", " ", "<color=#d797ff>Harrison</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "rate_tip de la wiki: banner 51147 (pool 10, Tales of the Paranormal, r13): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Azuchi 1.2%, I-14 2.0%, Victorious META 0.5%, Hasty 2.5%)", "ids": [51147], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Azuchi</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>I-14</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Victorious META</color>: 0.5%", " ", "<color=#d797ff>Hasty</color>: 2.5% (<color=#92fc63>up!</color>)"]}}}
   ],
   "gameset": [
     {
-      "comment": "Topes de oro y petroleo del juego (2026-11-30, docs/DESAJUSTES-CLIENTE-SERVIDOR.md): 600000 / 25000 en el oficial. El juego los chequea solo antes de cobrar correo, comisiones, compras y premios (Player:GoldMax/OilMax) y el servidor los usa igual (correo, compensaciones, recursos infinitos). Con recursos infinitos en 500000 / 18000 cualquier premio grande de oro o la Trade License (6000 de petroleo) pasaba el tope. Llegan al juego por el mod tablas-servidor (generar_tablas.py).",
+      "comment": "Topes de oro y petroleo del juego (2026-11-30): 600000 / 25000 en el oficial. El juego los chequea solo antes de cobrar correo, comisiones, compras y premios (Player:GoldMax/OilMax) y el servidor los usa igual (correo, compensaciones, recursos infinitos). Con recursos infinitos en 500000 / 18000 cualquier premio grande de oro o la Trade License (6000 de petroleo) pasaba el tope. Llegan al juego con las tablas del servidor.",
       "keys": [
         "max_gold"
       ],
@@ -1840,7 +1840,7 @@
   ],
   "item_data_statistics": [
     {
-      "comment": "T1 y T2 EXP Data Pack sin el tope oficial (3000 y 500): el comandante tiene ~100000 de cada uno (dar-todo), asi que el juego los veia pasados del tope y bloqueaba los premios que los dan (Task:isOverMax, auto-busqueda, Daily Raids) y podia mostrar cantidades negativas (Drop, max_num - cantidad). El servidor recortaba las de la busqueda automatica a 0. Llega al juego por el mod tablas-servidor.",
+      "comment": "T1 y T2 EXP Data Pack sin el tope oficial (3000 y 500): con ~100000 de cada uno en el inventario el juego los veia pasados del tope y bloqueaba los premios que los dan (Task:isOverMax, auto-busqueda, Daily Raids) y podia mostrar cantidades negativas (Drop, max_num - cantidad). El servidor recortaba las de la busqueda automatica a 0. Llega al juego con las tablas del servidor.",
       "ids": [
         16501,
         16502
@@ -1850,7 +1850,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (A2, F7X): los tickets de canje que venden las tiendas de evento 50807 (h03, fila 3911: 70219 Venus Exchange Ticket) y 4930 (h04, fila 2142: 70145 SSSS Exchange Ticket) no están en el cliente 9.3.397 (los podó al vencer) y la tienda daba un error de Lua al dibujarlos (Drop sin config). Filas del historial EN de AzurLaneData (70219: 2026-05-08; 70145: 2023-07-20, con el esquema de 70219), sin la frase de vencimiento (time_limit 0). El juego las ve por tablas-servidor",
+      "comment": "Los tickets de canje que venden las tiendas de evento 50807 (h03, fila 3911: 70219 Venus Exchange Ticket) y 4930 (h04, fila 2142: 70145 SSSS Exchange Ticket) no están en el cliente 9.3.397 (los podó al vencer) y la tienda daba un error de Lua al dibujarlos (Drop sin config). Filas del historial EN de AzurLaneData (70219: 2026-05-08; 70145: 2023-07-20, con el esquema de 70219), sin la frase de vencimiento (time_limit 0). El juego las ve con las tablas del servidor",
       "add": {
         "70219": {
           "combination_display": [],
@@ -2037,7 +2037,7 @@
       }
     },
     {
-      "comment": "pack base: cajas de los packs base nuevos (EXP Data, niveles 90-120); herramientas\\packs_base.py",
+      "comment": "pack base: cajas de los packs base nuevos (EXP Data, niveles 90-120)",
       "add": {
         "990001": {
           "target_id": 0,
@@ -2517,7 +2517,7 @@
   ],
   "activity_shop_template": [
     {
-      "comment": "desajustes 2026-11-30 (C3): las tiendas de los eventos de r04 venden 20 Gear Skin Boxes (venían 10) para las misiones 'Buy 20 Gear Skin Boxes in the event shop' (sub_type 52, 19997, 24921, 25300); el juego ve el mismo tope por tablas-servidor",
+      "comment": "Las tiendas de los eventos de r04 venden 20 Gear Skin Boxes (venían 10) para las misiones 'Buy 20 Gear Skin Boxes in the event shop' (sub_type 52, 19997, 24921, 25300); el juego ve el mismo tope con las tablas del servidor",
       "ids": [
         3609,
         3832,
@@ -2528,7 +2528,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (M2, F7X): la tienda 30252 de Operation Divergent Chessboard (h01) lista las filas 50001-50020, que el cliente 9.3.397 no trae (aparecía vacía). Las 18 filas de la foto EN de AzurLaneData del 2021-08-28 (d70c29ba), con los campos nuevos del esquema vacíos; pagan con el PT 950. El juego las ve por tablas-servidor",
+      "comment": "La tienda 30252 de Operation Divergent Chessboard (h01) lista las filas 50001-50020, que el cliente 9.3.397 no trae (aparecía vacía). Las 18 filas de la foto EN de AzurLaneData del 2021-08-28 (d70c29ba), con los campos nuevos del esquema vacíos; pagan con el PT 950. El juego las ve con las tablas del servidor",
       "add": {
         "50001": {
           "activity": 30252,
@@ -2805,7 +2805,7 @@
   ],
   "activity_single_enemy": [
     {
-      "comment": "auditoría estática B (A1, F7X): la etapa 1001 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799001. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "comment": "La etapa 1001 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799001. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
       "ids": [
         1001
       ],
@@ -2814,7 +2814,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (A1, F7X): la etapa 1002 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799002. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "comment": "La etapa 1002 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799002. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
       "ids": [
         1002
       ],
@@ -2823,7 +2823,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (A1, F7X): la etapa 1003 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799003. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "comment": "La etapa 1003 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799003. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
       "ids": [
         1003
       ],
@@ -2832,7 +2832,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (A1, F7X): la etapa 1004 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799004. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "comment": "La etapa 1004 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799004. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
       "ids": [
         1004
       ],
@@ -2841,7 +2841,7 @@
       }
     },
     {
-      "comment": "auditoría estática B (A1, F7X): la etapa 1005 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799005. La ventana la pone la rotación; el juego la ve por tablas-servidor",
+      "comment": "La etapa 1005 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799005. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
       "ids": [
         1005
       ],
@@ -2852,7 +2852,7 @@
   ],
   "activity_random_award_template": [
     {
-      "comment": "PENDIENTES-JUEGO #20 (motor, datos de la corrida de 2024): los pools 17-19 del templo de From Zero to Hero (5264, r05) llegaron al cliente 9.3.397 con la moneda del rerun (recurso 625, Royal Coins del rerun 50374, que comparte estos pools); la corrida de 2024 paga y cuenta las Royal Coins como recurso 401 (ítem 59542): misiones 19856-19890 de 5261, award_display de la expedición 1799004, PT 5274 (pt 401) y la misión 19882 (sub_type 1001, target 401). El contador del mapa (OtherworldMapMediator), el de la capital y el templo leen este campo; el servidor cobra con él (lottery.go). El juego lo ve por tablas-servidor. Si una rotación abre el rerun (50371-50379), apagar con \"disabled\": true",
+      "comment": "Datos de la corrida de 2024: los pools 17-19 del templo de From Zero to Hero (5264, r05) llegaron al cliente 9.3.397 con la moneda del rerun (recurso 625, Royal Coins del rerun 50374, que comparte estos pools); la corrida de 2024 paga y cuenta las Royal Coins como recurso 401 (ítem 59542): misiones 19856-19890 de 5261, award_display de la expedición 1799004, PT 5274 (pt 401) y la misión 19882 (sub_type 1001, target 401). El contador del mapa (OtherworldMapMediator), el de la capital y el templo leen este campo; el servidor cobra con él (lottery.go). El juego lo ve con las tablas del servidor. Si una rotación abre el rerun (50371-50379), apagar con \"disabled\": true",
       "ids": [
         17,
         18,
@@ -2865,7 +2865,7 @@
   ],
   "activity_event_picturepuzzle": [
     {
-      "comment": "PENDIENTES-JUEGO #12 (motor, el cliente 9.3.397): la pista 'a' (60479) de Golden Awakening (5267, r05) se esconde en la pantalla de pickup_views[5], 'NewShopsScene', la tienda de 2024; en el cliente 9.3.397 la tienda es NewShopMainScene (scene.lua SHOP, CHARGE y NEW_SHOP; nada abre NewShopsScene) y ShowAprilFoolBulin busca la pantalla por su __cname, así que el Bulin no salía nunca. La corrida de 2026 (50493) ya dice NewShopMainScene. Solo lo lee el juego: llega por tablas-servidor",
+      "comment": "La pista 'a' (60479) de Golden Awakening (5267, r05) se esconde en la pantalla de pickup_views[5], 'NewShopsScene', la tienda de 2024; en el cliente 9.3.397 la tienda es NewShopMainScene (scene.lua SHOP, CHARGE y NEW_SHOP; nada abre NewShopsScene) y ShowAprilFoolBulin busca la pantalla por su __cname, así que el Bulin no salía nunca. La corrida de 2026 (50493) ya dice NewShopMainScene. Solo lo lee el juego: llega con las tablas del servidor",
       "ids": [
         5267
       ],
@@ -2882,7 +2882,7 @@
       }
     },
     {
-      "comment": "auditoria A (2026-12-04), mismo caso que 5267 (PENDIENTES-JUEGO #32) en las otras corridas del rompecabezas de Bulins: Bulin Brigade de 2023 (4733, r02) y de 2025 (5879, r08) esconden su pista pickup_views[5] en 'NewShopsScene', que el cliente 9.3.397 nunca abre (scene.lua SHOP, CHARGE y NEW_SHOP abren NewShopMainScene; AprilFoolBulinSubView.ShowAprilFoolBulin compara __cname): esa pieza no salia y el rompecabezas no se completaba. Mismo orden que la fila del cliente (cada posicion es la pieza de pickup_picturepuzzle). Solo lo lee el juego: llega por tablas-servidor",
+      "comment": "El mismo caso que 5267 en las otras corridas del rompecabezas de Bulins: Bulin Brigade de 2023 (4733, r02) y de 2025 (5879, r08) esconden su pista pickup_views[5] en 'NewShopsScene', que el cliente 9.3.397 nunca abre (scene.lua SHOP, CHARGE y NEW_SHOP abren NewShopMainScene; AprilFoolBulinSubView.ShowAprilFoolBulin compara __cname): esa pieza no salia y el rompecabezas no se completaba. Mismo orden que la fila del cliente (cada posicion es la pieza de pickup_picturepuzzle). Solo lo lee el juego: llega con las tablas del servidor",
       "ids": [
         4733
       ],
@@ -2898,7 +2898,7 @@
       }
     },
     {
-      "comment": "auditoria A (2026-12-04): Bulin Brigade de 2025 (5879, r08), ver la regla anterior",
+      "comment": "Bulin Brigade de 2025 (5879, r08), ver la regla anterior",
       "ids": [
         5879
       ],
@@ -2917,7 +2917,7 @@
   ],
   "task_data_template": [
     {
-      "comment": "auditoria A (2026-12-04, de otras areas): la tarea NPC de Illusory Drifters (5987, config_client npc 23844, r09) prestaba a Little Anchorage (103291), la misma nave que ya presta 5910 (21698) en la misma rotacion. El evento presta a BLACK★ROCK SHOOTER: wiki EN 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medio), y su pagina de Trust 5986 dobla si ella esta a flote (npc_trust.json, grupo 1120001). El juego muestra lo que dice la respuesta del cobro (FetchNpcShipCommand: award_list)",
+      "comment": "La tarea NPC de Illusory Drifters (5987, config_client npc 23844, r09) prestaba a Little Anchorage (103291), la misma nave que ya presta 5910 (21698) en la misma rotacion. El evento presta a BLACK★ROCK SHOOTER: wiki EN 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medio), y su pagina de Trust 5986 dobla si ella esta a flote (npc_trust.json, grupo 1120001). El juego muestra lo que dice la respuesta del cobro (FetchNpcShipCommand: award_list)",
       "ids": [
         23844
       ],
@@ -2933,9 +2933,9 @@
     }
   ],
   "activity_series_enemy": [
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2001 (Easy): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2001], "set": {"pass_awards_display": [[1, 421, 40], [2, 200174, 0], [2, 59001, 0], [2, 54012, 0]], "additional_awards_display": ""}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2002 (Normal): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2002], "set": {"pass_awards_display": [[1, 421, 140], [2, 200175, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 25], [1, 1, 0]]}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2003 (Hard): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2003], "set": {"pass_awards_display": [[1, 421, 360], [2, 200176, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 60], [1, 1, 0]]}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2004 (SP): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte). PENDIENTES-JUEGO #85", "ids": [2004], "set": {"pass_awards_display": [[1, 421, 800], [2, 200177, 0], [2, 59001, 0], [2, 54016, 0]], "additional_awards_display": ""}}
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2001 (Easy): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2001], "set": {"pass_awards_display": [[1, 421, 40], [2, 200174, 0], [2, 59001, 0], [2, 54012, 0]], "additional_awards_display": ""}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2002 (Normal): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2002], "set": {"pass_awards_display": [[1, 421, 140], [2, 200175, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 25], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2003 (Hard): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2003], "set": {"pass_awards_display": [[1, 421, 360], [2, 200176, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 60], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2004 (SP): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2004], "set": {"pass_awards_display": [[1, 421, 800], [2, 200177, 0], [2, 59001, 0], [2, 54016, 0]], "additional_awards_display": ""}}
   ]
 }

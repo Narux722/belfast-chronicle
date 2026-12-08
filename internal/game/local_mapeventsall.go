@@ -16,7 +16,7 @@ package game
 //     default 1) and the buttons without an event (ChapterProxy
 //     getMapsByActivities) lead to it.
 //
-// The client mod eventos-juntos does the rest (the Heart-Linking PT page's
+// A modified client does the rest (the Heart-Linking PT page's
 // button, getLastMapForActivity keeping to the event asked for).
 //
 // The main event (the user's rule, 2026-11-30): the one with a UR (a limited
@@ -147,7 +147,7 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 // that go "to the event's maps" or "to the event shop" without naming one
 // (BATTLE_OPERA, the plazas, a task's ACTIVITY_MAP, an "Exchange" opening the
 // first event shop tab) took the main event's maps and the first shop. The
-// client mod eventos-juntos makes them read this for the event of the page,
+// modified client makes them read this for the event of the page,
 // plaza or task the player is on (LOCAL_EVENT_HINT). An event's shop is the
 // type 14 shop paid with one of its PT pages' PT, else its only shop.
 func clientEventLinks(set func(table, key, field string, value any), links map[string]uint32) {

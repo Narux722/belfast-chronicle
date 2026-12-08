@@ -12,8 +12,7 @@ import (
 // TestLocal_SPOleadasHastaElJefe: el μSP de Heart-Linking Harmony (1800041,
 // r05) pone una oleada de 6 enemigos y su jefe pide 7 victorias (boss_refresh).
 // Con las 6 vencidas vuelve el enemigo que falta (map_waves.json, capa) y con
-// la séptima victoria aparece el jefe; antes el mapa quedaba vacío y sin jefe
-// (auditoría estática de las rotaciones, A1).
+// la séptima victoria aparece el jefe; antes el mapa quedaba vacío y sin jefe.
 func TestLocal_SPOleadasHastaElJefe(t *testing.T) {
 	template := chapterTemplates[1800041]
 	if template == nil {

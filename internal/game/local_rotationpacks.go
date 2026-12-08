@@ -17,8 +17,7 @@ package game
 //     rotation's events or shop rows started (the event's own packs, a
 //     guess by date: no table ties them to an event);
 //   - the skin shop rows (skin_shop, skin_shop_timelimit: skins, or
-//     rentals paid with the event's skin tickets) are only counted:
-//     dar-todo.mjs gives every skin.
+//     rentals paid with the event's skin tickets) are only counted.
 
 import (
 	"encoding/json"

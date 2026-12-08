@@ -12,7 +12,7 @@ package game
 //     5002, so nothing is ever charged, not even by a client without mods;
 //     the pack is delivered as FreePacks does (its mail and effects) and
 //     SC_11503 tells the client it was bought (ChargeSuccessCommand: its
-//     count, a monthly card, a skin). The client mod sin-pagos keeps the
+//     count, a monthly card, a skin). A modified client keeps the
 //     platform pay away and doesn't show the 5002 as an error.
 //   - The gem packs (shop_template gift_package rows) are in Packs
 //     (akashi_pick 0), with no end date: the base ones ("always"), the

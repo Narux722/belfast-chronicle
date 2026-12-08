@@ -96,7 +96,7 @@ func TestLocal_Monopoly_SinTiradasNegativas(t *testing.T) {
 	}
 }
 
-// TestLocal_Monopoly_TableroR01 (auditoría de clases de falla, 2026-12-06):
+// TestLocal_Monopoly_TableroR01:
 // el tablero de Akashi's Gratitude (4538 de r01, config 7) tampoco estaba en
 // monopoly.json. Sus casillas dan lo que dicen sus historias.
 func TestLocal_Monopoly_TableroR01(t *testing.T) {

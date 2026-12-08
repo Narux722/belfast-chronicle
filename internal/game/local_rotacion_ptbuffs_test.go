@@ -15,7 +15,7 @@ import (
 // TestMotor_EntrenamientoDeIdolos: la página de PT de Heart-Linking Harmony
 // (5308, IdolV3PtPage) entrena sus tres buffs con el cmd 3. El servidor
 // rechazaba el cmd y la rotación dejaba buff_time en la fecha de 2024, así que
-// el juego escondía los buffs (auditoría estática de las rotaciones, M2).
+// el juego escondía los buffs.
 func TestMotor_EntrenamientoDeIdolos(t *testing.T) {
 	const pagina = 5308
 	rot := rotacionCon(t, pagina)

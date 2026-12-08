@@ -24,7 +24,7 @@ package game
 //     de un tick de N naves, ×100/consume) y los bonos de EXP de las comidas
 //     × meal_buff_multiplier (redondeado: 5→8, 10→15, 20→30).
 // El juego recibe los mismos valores por ClientDerived (`client-tables`)
-// y el mod dormitorio-plus hace lo que no sale por tablas (la EXP y la comida
+// y un juego modificado hace lo que no sale por tablas (la EXP y la comida
 // del segundo piso, el confort lineal, las 10 tarjetas): las filas de gameset
 // mod_dorm_rest_trains y mod_dorm_comfort_divisor le dicen qué está prendido.
 // Decisiones del usuario, 2026-12-04 (los valores, en dorm_plus.json).

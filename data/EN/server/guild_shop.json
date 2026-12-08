@@ -1,5 +1,5 @@
 {
-  "_comment": "Tienda del gremio ampliada: all_goods pone los 21 articulos de guild_store en cada stock (el juego oficial pone 10). purchase_multiplier multiplica el limite de compra de cada uno (goods_purchase_limit) hasta el proximo refresco (periodo 'guild' de shop_refresh.json). Ver internal/game/guildshopplus.go.",
+  "_comment": "Tienda del gremio ampliada: all_goods pone los 21 articulos de guild_store en cada stock (el juego oficial pone 10). purchase_multiplier multiplica el limite de compra de cada uno (goods_purchase_limit) hasta el proximo refresco (periodo 'guild' de shop_refresh.json). Ver internal/game/local_guildshop.go.",
   "enabled": true,
   "all_goods": true,
   "purchase_multiplier": 10

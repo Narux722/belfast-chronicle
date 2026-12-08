@@ -4,6 +4,6 @@
   "live_counters": true,
   "derived": true,
   "manual_autocomplete": true,
-  "_lax_counts": "Misiones 1026 (estrellas en la campaña principal) y 1027 (naves con Limit Break X): true las cuenta como antes del plan F5 (estrellas de todos los capítulos terminados, eventos y difícil incluidos, y naves con cualquier Limit Break); false, como el oficial (solo los mapas normales de la campaña y la etapa de Limit Break que pide cada misión).",
+  "_lax_counts": "Misiones 1026 (estrellas en la campaña principal) y 1027 (naves con Limit Break X): true las cuenta con la regla amplia (estrellas de todos los capítulos terminados, eventos y difícil incluidos, y naves con cualquier Limit Break); false, como el oficial (solo los mapas normales de la campaña y la etapa de Limit Break que pide cada misión).",
   "lax_counts": true
 }

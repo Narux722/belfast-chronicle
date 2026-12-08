@@ -1,8 +1,8 @@
 {
-  "_comment": "Packs con dinero real gratis (internal/game/freepacks.go): la compra se sigue rechazando (el juego muestra mantenimiento y nunca cobra), pero el contenido del pack llega por correo. Los packs salen de server/pay_data_display.json, convertido del Lua del cliente.",
+  "_comment": "Packs con dinero real gratis (internal/game/local_freepacks.go): la compra se sigue rechazando (el juego muestra mantenimiento y nunca cobra), pero el contenido del pack llega por correo. Los packs salen de server/pay_data_display.json, convertido del Lua del cliente.",
   "enabled": true,
-  "_repeat_pass_pt": "Packs de pase (Cruise, Black Friday): true suma su PT en cada compra gratis; false, como el oficial, solo en la primera (X17).",
+  "_repeat_pass_pt": "Packs de pase (Cruise, Black Friday): true suma su PT en cada compra gratis; false, como el oficial, solo en la primera.",
   "repeat_pass_pt": true,
-  "_random_skin_lacking_first": "Random Skin (lucky bags): true sortea entre las skins que faltan mientras haya alguna; false, como el oficial, entre todas (una repetida da gemas) (X17).",
+  "_random_skin_lacking_first": "Random Skin (lucky bags): true sortea entre las skins que faltan mientras haya alguna; false, como el oficial, entre todas (una repetida da gemas).",
   "random_skin_lacking_first": true
 }

@@ -1,9 +1,9 @@
 {
-  "_comment": "El dormitorio para un jugador (internal/game/local_dormplus.go; 2026-12-04). Cada opción tiene su enabled; apagada, el valor oficial. enabled=false apaga todo. Se lee al arrancar: cambiarlo pide reiniciar, regenerar `client-tables` y, la primera vez, aplicar el mod dormitorio-plus.",
+  "_comment": "El dormitorio para un jugador (internal/game/local_dormplus.go; 2026-12-04). Cada opción tiene su enabled; apagada, el valor oficial. enabled=false apaga todo. Se lee al arrancar: cambiarlo pide reiniciar y que el juego reciba las tablas del servidor (`client-tables`); lo que no sale por tablas necesita un juego modificado (lo dice cada opción).",
   "enabled": true,
-  "_slots": "Naves por piso (training_ship_number y fix_ship_number; oficial 6). La última ampliación de plazas (shop_template 26, 1200 gemas) se vende hasta per_floor. El juego necesita el mod dormitorio-plus para que entren las tarjetas.",
+  "_slots": "Naves por piso (training_ship_number y fix_ship_number; oficial 6). La última ampliación de plazas (shop_template 26, 1200 gemas) se vende hasta per_floor. Necesita un juego modificado para que entren las tarjetas.",
   "slots": {"enabled": true, "per_floor": 10},
-  "_rest_floor_trains": "Las naves del segundo piso también entrenan: EXP y comida, y cuentan con las del primero para ratio_by_ships (hasta 20 con per_floor 10). Necesita el mod dormitorio-plus (muestra la EXP en sus tarjetas, cuenta la comida con los dos pisos y les suma la EXP de cada liquidación).",
+  "_rest_floor_trains": "Las naves del segundo piso también entrenan: EXP y comida, y cuentan con las del primero para ratio_by_ships (hasta 20 con per_floor 10). Necesita un juego modificado (muestra la EXP en sus tarjetas, cuenta la comida con los dos pisos y les suma la EXP de cada liquidación).",
   "rest_floor_trains": {"enabled": true},
   "_comfort": "Confort sin techo: el término de EXP del confort es lineal, exp del nivel × C / divisor (oficial exp × C/(C+100), que nunca llega a 1). count_multiplier: las piezas que cuentan por grupo de comfortable_count (oficial 1/20/16/1/2/16/8 en el nivel 1). level_comfort: el confort que da cada nivel de habitación (oficial 0/10/20/30).",
   "comfort": {"enabled": true, "divisor": 150, "count_multiplier": 3, "level_comfort": [0, 20, 40, 60]},

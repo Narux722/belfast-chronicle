@@ -13,7 +13,7 @@ import (
 // tienen su expedición (table_overrides.json, la foto EN de 2024: el cliente
 // 9.3.397 las trae con 0) y están abiertas en la ventana de la rotación
 // (local_rotation.go bossStages). Sin eso el juego decía "This event has
-// ended" en cada fortaleza (auditoría estática B, A1).
+// ended" en cada fortaleza.
 func TestLocal_Rotacion_EtapasDeJefe(t *testing.T) {
 	rot := rotacionCon(t, 5260)
 	if rot == "" {
@@ -80,7 +80,7 @@ func TestLocal_Rotacion_VentanaDelJefeDeEvento(t *testing.T) {
 
 // TestLocal_TicketsDeCanjeDeLasTiendas: las tiendas de evento de h03 (50807)
 // y h04 (4930) venden 70219 y 70145, que el cliente 9.3.397 no trae; las
-// filas vuelven por table_overrides.json (auditoría estática B, A2), con su
+// filas vuelven por table_overrides.json, con su
 // selección de naves.
 func TestLocal_TicketsDeCanjeDeLasTiendas(t *testing.T) {
 	for _, id := range []uint32{70219, 70145} {
@@ -92,7 +92,7 @@ func TestLocal_TicketsDeCanjeDeLasTiendas(t *testing.T) {
 
 // TestLocal_TiendaDeDivergentChessboard: la tienda 30252 (h01) tiene sus 18
 // artículos (table_overrides.json, la foto EN de 2021; el cliente 9.3.397 no
-// los trae: auditoría estática B, M2).
+// los trae).
 func TestLocal_TiendaDeDivergentChessboard(t *testing.T) {
 	n := 0
 	for _, goods := range eventPages().goods {

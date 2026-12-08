@@ -3,8 +3,8 @@
 package game
 
 // Conteo de Daily Raids que ve el juego (dailylevels.go y
-// dailyraidsplus.go): SC_13201.count_list con client_limit 0 (juego
-// oficial) y 10 (juego con el mod daily-raids-10), y con la función apagada.
+// local_dailyraids.go): SC_13201.count_list con client_limit 0 (juego
+// oficial) y 10 (juego modificado para mostrar 10), y con la función apagada.
 
 import (
 	"bytes"

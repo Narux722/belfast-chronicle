@@ -182,7 +182,7 @@ func setRotation(id string, restart bool) {
 	} else {
 		// a use without --restart takes back one still pending (the server
 		// applies a restart once per token: removing one already applied
-		// changes nothing; auditoría estática C, M4)
+		// changes nothing)
 		delete(raw, "restart")
 	}
 	// the known keys first, the rest after

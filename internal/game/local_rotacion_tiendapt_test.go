@@ -16,8 +16,8 @@ import (
 // TestMotor_TiendaConPTVirtual: la tienda del Remaster de r06 (1000002) cobra
 // con su PT, un ítem virtual (activity_shop_template resource_category 8,
 // 221001). El cliente muestra el saldo de la página de PT y deja comprar; el
-// servidor solo cobraba recursos e ítems y rechazaba todas las compras
-// (auditoría estática de las rotaciones, A3). Ahora el ítem baja y lo gastado
+// servidor solo cobraba recursos e ítems y rechazaba todas las compras.
+// Ahora el ítem baja y lo gastado
 // pasa al data1 guardado de la página de PT tipo 174, así el total de hitos no baja.
 func TestMotor_TiendaConPTVirtual(t *testing.T) {
 	const tienda = 1000002

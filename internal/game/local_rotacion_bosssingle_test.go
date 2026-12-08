@@ -14,7 +14,7 @@ import (
 
 // TestMotor_BatallasDeEtapasDeJefe: las fortalezas de From Zero to Hero (5260,
 // r05) se pelean con SYSTEM_BOSS_SINGLE (16). El servidor contestaba SC_40004
-// vacío: sin EXP, premios, etapa ganada ni misiones (auditoría estática B).
+// vacío: sin EXP, premios, etapa ganada ni misiones.
 // Ahora la victoria da los premios de la wiki, guarda la etapa y
 // cuenta la pelea del día; el castillo (1004, count 1) no deja una segunda.
 func TestMotor_BatallasDeEtapasDeJefe(t *testing.T) {

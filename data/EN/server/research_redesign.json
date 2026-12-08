@@ -1,5 +1,5 @@
 {
-  "_comment": "Rediseño single-player de Research Academy (internal/game/researchplus.go). Mantiene los 5 segundos de fast_timers.json. Cambiar 'enabled' a false restaura el comportamiento vanilla. Se recarga al reiniciar el servidor.",
+  "_comment": "Rediseño single-player de Research Academy (internal/game/local_research.go). Mantiene los 5 segundos de fast_timers.json. Cambiar 'enabled' a false restaura el comportamiento vanilla. Se recarga al reiniciar el servidor.",
   "enabled": true,
   "cost_multiplier": 0.35,
   "skip_item_costs": true,

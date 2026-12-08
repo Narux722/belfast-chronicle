@@ -103,7 +103,7 @@ var rotationSlotTables = []struct{ table, column, kind string }{
 	{"activity_boss_marks", "activity_id", "activity"},
 	// challenge_ships and challenge_meowfficers cascade from challenge_runs:
 	// taken before it (or the cascade drops them unsaved), restored after it
-	// (restoreSlotTables goes in reverse; auditoría estática C, M2)
+	// (restoreSlotTables goes in reverse)
 	{"challenge_meowfficers", "activity_id", "activity"},
 	{"challenge_records", "activity_id", "activity"},
 	{"challenge_ships", "activity_id", "activity"},
@@ -141,7 +141,7 @@ var rotationTaskTypes = map[uint32]bool{
 // groups: 7301 lists 1-13 and 7306 41-53, the main story's "Clear 1-1"...),
 // the collab boss rush has none (config_data are its series), the others'
 // are their config_data. Read as task ids, the groups and series took main
-// story tasks out with the rotation (auditoría estática C, A1).
+// story tasks out with the rotation.
 func rotationTasksOf(config activityConfig) []uint32 {
 	switch {
 	case config.Type == activityTypeBossRushDalCollab:
@@ -149,7 +149,7 @@ func rotationTasksOf(config activityConfig) []uint32 {
 	case config.Type == activityTypeRandomDailyTask:
 		// its config_data is empty: the pool is its UR exchange's "Daily Random
 		// Missions" (randomdaily.go); left out, the day's draws outlived the
-		// rotation (auditoría estática A, B1)
+		// rotation
 		return randomDailyPools()[config.ID]
 	case isPassType(config.Type):
 		groups, _ := passGroups(config, time.Time{})
@@ -281,7 +281,7 @@ func (game *Game) startLocal() {
 
 // rotationSwitch runs once at startup, before anyone can log in and before
 // the background loops (the guild bots' would contend for the base). A
-// failure stops the start (auditoría estática C, M1): the base is as it was
+// failure stops the start: the base is as it was
 // (one transaction) but the tables are already the new rotation's, and a
 // session played that way would mix both rotations' state at the next switch.
 func (game *Game) rotationSwitch() error {

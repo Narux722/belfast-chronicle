@@ -16,7 +16,7 @@ import (
 // los premios de las 15 del día o de las canjeadas con un ticket (cmd 1); el
 // EX (9) cobra su ticket al empezar y da contribución por rango; el desafío
 // (15) manda su puntaje (SC_26033) y cuenta la misión "Custom Challenge". El
-// servidor contestaba SC_40004 vacío (auditoría estática B).
+// servidor contestaba SC_40004 vacío.
 func TestMotor_BatallasDelJefeDeEvento(t *testing.T) {
 	rot := rotacionCon(t, 5178)
 	if rot == "" {

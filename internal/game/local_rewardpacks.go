@@ -9,7 +9,7 @@ package game
 // of type 99 (the type the game's boss rush screens open as a grid:
 // BossRushFleetSelectView:ShowDropDetail) whose display_icon is everything
 // the server gives and whose display says how. Tapping it opens that grid
-// (mod packs-recompensas: ContextMediator ON_DROP, and DailyLevelScene's
+// (in a modified client: ContextMediator ON_DROP, and DailyLevelScene's
 // stage awards made tappable); the rest of the list is the official one
 // with the server's amounts. The server never gives a pack: its rows only
 // reach the game (clientsync.go, `belfast client-tables`).
@@ -60,7 +60,7 @@ const (
 	// pieces one random pick draws from (extra_drops pick_from, the
 	// official random boxes the server opens, the Research T2 designs). A
 	// pack lists the group with the pick's count; the reward popup
-	// (AwardInfoLayer, mod packs-recompensas) stacks the pieces of a group
+	// (AwardInfoLayer, in a modified client) stacks the pieces of a group
 	// drawn in one claim into the group with their sum, and tapping it shows
 	// them. The first id is an index: its display_icon lists the groups.
 	rewardGroupIndex = 994000000

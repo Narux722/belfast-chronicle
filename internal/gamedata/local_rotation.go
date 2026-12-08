@@ -825,7 +825,7 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 		// the config_client the row ends with: a rule of table_overrides.json
 		// may set it before this one (the "rate_tip histórico" ones give
 		// {id: 4, ...} to 4918, 5401, 5692, 50012, 50350 and 6041), and its id
-		// must name the new pool too (auditoría estática C, M3)
+		// must name the new pool too
 		if over := overriddenConfigClient(id); over != nil {
 			rawClient = over
 		}

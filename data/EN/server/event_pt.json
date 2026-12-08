@@ -5,6 +5,6 @@
   "boss_multiplier": 3,
   "multiplier": 3,
   "table_multiplier": 2,
-  "_avatar_frames_reached": "Marcos de avatar por puntos (páginas PT_OTHER, tipo 87): true los da por alcanzados (modo fácil, como antes del plan F5, X17); false, como el oficial: hacen falta los puntos de las tareas del marco, que el motor cuenta desde F7 (avatarframetasks.go).",
+  "_avatar_frames_reached": "Marcos de avatar por puntos (páginas PT_OTHER, tipo 87): true los da por alcanzados (modo fácil); false, como el oficial: hacen falta los puntos de las tareas del marco, que el motor cuenta (avatarframetasks.go).",
   "avatar_frames_reached": true
 }
