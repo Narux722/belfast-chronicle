@@ -5,6 +5,8 @@ package game
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -18,8 +20,8 @@ import (
 // El archivo y su parche se arman una vez para todas las pruebas: leen y
 // comparan todas las tablas con reglas, y ninguna prueba los cambia.
 var (
-	archivoDePrueba = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil) })
-	parcheDePrueba  = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil) })
+	archivoDePrueba = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil, nil) })
+	parcheDePrueba  = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil, nil) })
 )
 
 // lineasDelArchivo parte el archivo de tablas en su cabecera y sus líneas
@@ -85,7 +87,7 @@ func TestLocal_TablasArchivo_Formato(t *testing.T) {
 	if filas == 0 {
 		t.Fatal("ninguna fila")
 	}
-	otra, err := ClientTablesFile(ahora, nil)
+	otra, err := ClientTablesFile(ahora, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -339,5 +341,87 @@ func TestLocal_TablasArchivo_BannersCerrados(t *testing.T) {
 	}
 	if parche.Rows["activity_banner"][banner] != nil {
 		t.Fatalf("el banner %s ya había vencido y se tocó igual", banner)
+	}
+}
+
+// TestLocal_TablasArchivo_FilasDeLaRotacion: las filas que van con los
+// paquetes de la rotación (el carrusel de la pantalla principal) entran al
+// archivo por encima de las reglas y de lo que cambian las funciones: una
+// fila que el cliente no tiene va entera y marcada como nueva, un campo de
+// una fila del cliente cambia, y uno que repite el valor del cliente no va.
+func TestLocal_TablasArchivo_FilasDeLaRotacion(t *testing.T) {
+	cliente, err := gamedata.ClientRows("activity_banner")
+	if err != nil {
+		t.Skip("los datos no traen activity_banner")
+	}
+	base, err := parcheDePrueba()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// una fila del cliente que el servidor no toca, con su pic, para repetir un valor
+	var conocida string
+	for _, id := range slices.Sorted(maps.Keys(cliente)) {
+		if cliente[id]["pic"] != nil && base.Rows["activity_banner"][id] == nil {
+			conocida = id
+			break
+		}
+	}
+	if conocida == "" || cliente["9001"] != nil {
+		t.Fatalf("activity_banner del cliente: sin una fila libre con pic, o ya tiene la 9001")
+	}
+	// un campo que el servidor ya cambia en otra tabla: la rotación lo pisa
+	var tabla, fila, campo string
+buscar:
+	for _, nombre := range slices.Sorted(maps.Keys(base.Rows)) {
+		if nombre == "activity_banner" || nombre == "activity_template" {
+			continue
+		}
+		for _, id := range slices.Sorted(maps.Keys(base.Rows[nombre])) {
+			for _, c := range slices.Sorted(maps.Keys(base.Rows[nombre][id])) {
+				if !strings.Contains(c, ".") && c != "id" {
+					tabla, fila, campo = nombre, id, c
+					break buscar
+				}
+			}
+		}
+	}
+	if tabla == "" {
+		t.Fatal("el servidor no cambia ningún campo simple en ninguna otra tabla")
+	}
+	crudo := func(texto string) json.RawMessage { return json.RawMessage(texto) }
+	filas := ClientRows{
+		"activity_banner": {
+			"9001":   {"id": crudo(`9001`), "type": crudo(`2`), "pic": crudo(`"temp1"`), "time": crudo(`"always"`), "param": crudo(`["scene activity", {"id": 5401}]`)},
+			conocida: {"time": crudo(`"stop"`), "pic": cliente[conocida]["pic"]},
+		},
+		tabla: {fila: {campo: crudo(`"de la rotación"`)}},
+	}
+	parche, err := clientTablesPatch(time.Now(), nil, filas)
+	if err != nil {
+		t.Fatal(err)
+	}
+	banners := parche.Rows["activity_banner"]
+	if string(banners["9001"]["pic"]) != `"temp1"` || string(banners["9001"]["id"]) != `9001` || !slices.Contains(parche.Added["activity_banner"], "9001") {
+		t.Fatalf("la fila nueva: %v, nuevas %v", banners["9001"], parche.Added["activity_banner"])
+	}
+	if string(banners[conocida]["time"]) != `"stop"` {
+		t.Fatalf("la fila %s del cliente no quedó cerrada: %v", conocida, banners[conocida])
+	}
+	if banners[conocida]["pic"] != nil {
+		t.Fatalf("la fila %s repite el pic que el cliente ya tiene", conocida)
+	}
+	if got := string(parche.Rows[tabla][fila][campo]); got != `"de la rotación"` {
+		t.Fatalf("%s[%s].%s = %s: la fila de la rotación no ganó", tabla, fila, campo, got)
+	}
+	// lo demás del archivo no cambia por llevar esas filas
+	for nombre, antes := range base.Rows {
+		for id, campos := range antes {
+			if (nombre == tabla && id == fila) || (nombre == "activity_banner" && id == conocida) {
+				continue
+			}
+			if !reflect.DeepEqual(campos, parche.Rows[nombre][id]) {
+				t.Fatalf("%s[%s] cambió por las filas de la rotación", nombre, id)
+			}
+		}
 	}
 }

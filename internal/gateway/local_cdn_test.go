@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ggmolly/belfast/internal/game"
 )
 
 // TestLocal_CDN_Agregados: the bundles rescued from older official lists
@@ -125,7 +127,7 @@ func TestLocal_CDN_TablasDelServidor(t *testing.T) {
 	made := 0
 	var madeFor []string
 	original := serverTablesFile
-	serverTablesFile = func(bundles []string) ([]byte, error) {
+	serverTablesFile = func(bundles []string, _ game.ClientRows) ([]byte, error) {
 		made++
 		madeFor = bundles
 		return content, nil

@@ -66,11 +66,11 @@ func clientTablesCommand() *cobra.Command {
 				if err := game.LoadGameData(); err != nil {
 					fail(err)
 				}
-				bundles, err := gateway.LocalCDNBundles()
+				bundles, rows, err := gateway.LocalCDNClient()
 				if err != nil {
 					fail(err)
 				}
-				data, err := game.ClientTablesFile(time.Now(), bundles)
+				data, err := game.ClientTablesFile(time.Now(), bundles, rows)
 				if err != nil {
 					fail(err)
 				}

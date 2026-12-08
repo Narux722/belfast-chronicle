@@ -23,7 +23,10 @@ package gateway
 //     rotation or of a rule without anything rebuilt on the client side;
 //   - "mirror" and "client_files": what the official CDN served is kept and
 //     served back, and so are the bundles of a client's files directory, so
-//     the official CDN is asked only for what is not here (local_cdnmirror.go).
+//     the official CDN is asked only for what is not here (local_cdnmirror.go);
+//   - "rotations": a directory with a folder per rotation, the bundles and
+//     the table rows the client gets only while that rotation runs
+//     (local_cdnrotation.go).
 //
 // It listens on 127.0.0.1 only. The config and the override files are
 // reloaded when they change: a tool may edit the overrides
@@ -72,6 +75,10 @@ type localCDNConfig struct {
 	// ClientFiles is a copy of a client's files directory (AssetBundles and
 	// hashes*.csv) whose bundles are served by their md5; "" for none
 	ClientFiles string `json:"client_files"`
+	// Rotations is a directory with a folder per rotation: the bundles and
+	// the table rows the client gets only while that rotation runs; "" for
+	// none
+	Rotations string `json:"rotations"`
 	// BuiltFor is the rotation the client's tables were built for
 	// (written along with the patched bundles)
 	BuiltFor *struct {
@@ -91,10 +98,10 @@ type cdnOverride struct {
 }
 
 // serverTablesFile makes the file of the server's table changes; bundles are
-// the overrides' names.
-var serverTablesFile = func(bundles []string) ([]byte, error) {
+// the overrides' names and rows the running rotation's own.
+var serverTablesFile = func(bundles []string, rows game.ClientRows) ([]byte, error) {
 	game.WaitDataLoaded() // this starts before the game server loads its tables
-	return game.ClientTablesFile(time.Now(), bundles)
+	return game.ClientTablesFile(time.Now(), bundles, rows)
 }
 
 type localCDN struct {
@@ -105,6 +112,7 @@ type localCDN struct {
 	added     map[string]bool // overrides appended to the main list
 	tables    *cdnOverride    // the server tables file, made once
 	tablesKey string          // what it was made for
+	rotation  cdnRotation     // what the running rotation's folder gives
 	mirror    *cdnMirror      // what is kept of the official CDN, never nil once loaded
 	sig       string
 	running   atomic.Bool
@@ -133,21 +141,33 @@ func overrideNames(cfg localCDNConfig) []string {
 	return names
 }
 
-// LocalCDNBundles are the bundles local_cdn.json serves from local files
-// (none without the file): what the server tables file is made for.
-func LocalCDNBundles() ([]string, error) {
+// LocalCDNClient is what local_cdn.json gives the server tables file (nothing
+// without the file): the bundles served from local files and the rows of
+// the running rotation.
+func LocalCDNClient() ([]string, game.ClientRows, error) {
 	raw, err := os.ReadFile(localCDNPath())
 	if os.IsNotExist(err) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var cfg localCDNConfig
 	if err := gamedata.DecodeStrict(raw, &cfg); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return overrideNames(cfg), nil
+	rotation, err := readRotation(cfg, filepath.Dir(localCDNPath()))
+	if err != nil {
+		return nil, nil, err
+	}
+	names := overrideNames(cfg)
+	for name := range rotation.files {
+		if _, common := cfg.Overrides[name]; !common {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	return names, rotation.rows, nil
 }
 
 // signature describes the config and the override files on disk.
@@ -160,7 +180,12 @@ func (c *localCDN) signature() string {
 	}
 	sort.Strings(paths)
 	var b strings.Builder
-	for _, p := range append([]string{localCDNPath()}, paths...) {
+	fixed := []string{localCDNPath()}
+	if c.rotation.want != "" {
+		// the rotation's folder appearing and its rows changing are changes too
+		fixed = append(fixed, c.rotation.want, c.rotation.tablesPath())
+	}
+	for _, p := range append(fixed, paths...) {
 		if st, err := os.Stat(p); err == nil {
 			fmt.Fprintf(&b, "%s|%d|%d;", p, st.Size(), st.ModTime().UnixNano())
 		} else {
@@ -185,7 +210,7 @@ func fileMD5(path string) (string, int64, error) {
 func (c *localCDN) load() error {
 	raw, err := os.ReadFile(localCDNPath())
 	if os.IsNotExist(err) {
-		c.cfg, c.overrides, c.byMD5, c.added = localCDNConfig{}, nil, nil, nil
+		c.cfg, c.overrides, c.byMD5, c.added, c.rotation = localCDNConfig{}, nil, nil, nil, cdnRotation{}
 		c.mirror = newCDNMirror(c.cfg, "", nil)
 		c.sig = c.signature()
 		return nil
@@ -219,7 +244,15 @@ func (c *localCDN) load() error {
 		}
 		added[name] = true
 	}
-	c.cfg, c.overrides, c.byMD5, c.added = cfg, overrides, byMD5, added
+	// the running rotation's own bundles, over the common ones
+	rotation, err := readRotation(cfg, filepath.Dir(localCDNPath()))
+	if err != nil {
+		return err
+	}
+	if err := overRotation(rotation, overrides, byMD5); err != nil {
+		return err
+	}
+	c.cfg, c.overrides, c.byMD5, c.added, c.rotation = cfg, overrides, byMD5, added, rotation
 	c.mirror = newCDNMirror(cfg, filepath.Dir(localCDNPath()), c.mirror)
 	c.sig = c.signature()
 	names := make([]string, 0, len(overrides))
@@ -235,6 +268,16 @@ func (c *localCDN) load() error {
 		names = []string{fmt.Sprintf("%d bundles (%d added to the main list)", len(overrides), len(added))}
 	}
 	logger.LogEvent("LocalCDN", "Load", "overrides: "+strings.Join(names, ", "), logger.LOG_LEVEL_INFO)
+	switch {
+	case rotation.want == "":
+	case !rotation.found:
+		logger.LogEvent("LocalCDN", "Rotation", fmt.Sprintf("rotation %s has no folder (%s): the client keeps the common bundles and rows", rotation.id, rotation.want), logger.LOG_LEVEL_WARN)
+	default:
+		logger.LogEvent("LocalCDN", "Rotation", fmt.Sprintf("rotation %s: %d bundle(s) and %d table row(s) of its own", rotation.id, len(rotation.files), rotation.rowCount()), logger.LOG_LEVEL_INFO)
+		if rotation.rowCount() > 0 && cfg.ServerTables == "" {
+			logger.LogEvent("LocalCDN", "Rotation", "the rotation's table rows travel in the server tables file: without server_tables the client doesn't get them", logger.LOG_LEVEL_WARN)
+		}
+	}
 	return nil
 }
 
@@ -258,17 +301,17 @@ func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[stri
 // withServerTables lists the server tables file with the overrides when the
 // config asks for it; c.mu is held. The file is made the first time and when
 // the overrides' names change: the rules are read when the server starts, so
-// the same bundles give the same file.
+// the same bundles and the same rotation rows give the same file.
 func (c *localCDN) withServerTables() {
 	if !c.cfg.Enabled || c.cfg.ServerTables == "" {
 		return
 	}
-	bundles := overrideNames(c.cfg)
-	key := c.cfg.ServerTables + "\n" + strings.Join(bundles, "\n")
+	bundles := fileOverrideNames(c.overrides)
+	key := c.cfg.ServerTables + "\n" + c.rotation.rowsKey + "\n" + strings.Join(bundles, "\n")
 	if c.tablesKey != key {
 		c.tables, c.tablesKey = nil, key
 		start := time.Now()
-		data, err := serverTablesFile(bundles)
+		data, err := serverTablesFile(bundles, c.rotation.rows)
 		if err != nil {
 			logger.LogEvent("LocalCDN", "Tables", "server tables file: "+err.Error()+": the client keeps its own tables", logger.LOG_LEVEL_ERROR)
 			return
@@ -323,6 +366,11 @@ func StartLocalCDN() {
 // tables). Rebuilding the client's tables when the
 // rotation changes keeps both in step.
 func checkBuiltFor(cfg localCDNConfig) {
+	if cfg.Rotations != "" && cfg.ServerTables != "" {
+		// the tables come in a file and each rotation has its folder: nothing
+		// in the client is built for one rotation
+		return
+	}
 	rotation, _, ok, err := gamedata.ReadRotation()
 	if err != nil || !ok || cfg.BuiltFor == nil {
 		return

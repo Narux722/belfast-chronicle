@@ -62,11 +62,17 @@ type clientPatch struct {
 // served as; its number is the banner's activity.
 var buildBannerBundle = regexp.MustCompile(`^loadingbg/bg_build_rot_(\d+)$`)
 
+// ClientRows are rows of the client's tables: table, row id and field.
+type ClientRows = map[string]map[string]map[string]json.RawMessage
+
 // ClientTablesFile is the file at now. bundles are the names of the bundles
 // the client can download besides its own (the backgrounds made for the
-// construction banners are among them). LoadGameData first.
-func ClientTablesFile(now time.Time, bundles []string) ([]byte, error) {
-	patch, err := clientTablesPatch(now, bundles)
+// construction banners are among them), and extra the rows that go with
+// the bundles of the running rotation (the main screen's carousel): they
+// are read over the rules' changes and the local features' rows.
+// LoadGameData first.
+func ClientTablesFile(now time.Time, bundles []string, extra ClientRows) ([]byte, error) {
+	patch, err := clientTablesPatch(now, bundles, extra)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +107,7 @@ func ClientTablesFile(now time.Time, bundles []string) ([]byte, error) {
 
 // clientTablesPatch puts the rules' changes and the local features' rows
 // together, against the client's own copy of each table.
-func clientTablesPatch(now time.Time, bundles []string) (clientPatch, error) {
+func clientTablesPatch(now time.Time, bundles []string, extra ClientRows) (clientPatch, error) {
 	diff, clientRows, err := gamedata.ClientDiffRows()
 	if err != nil {
 		return clientPatch{}, err
@@ -131,6 +137,19 @@ func clientTablesPatch(now time.Time, bundles []string) (clientPatch, error) {
 				}
 				changed[table][id][field] = raw
 			}
+		}
+	}
+
+	// the rows that go with the rotation's bundles, over both
+	for table, rows := range extra {
+		if changed[table] == nil {
+			changed[table] = map[string]map[string]json.RawMessage{}
+		}
+		for id, fields := range rows {
+			if changed[table][id] == nil {
+				changed[table][id] = map[string]json.RawMessage{}
+			}
+			maps.Copy(changed[table][id], fields)
 		}
 	}
 
