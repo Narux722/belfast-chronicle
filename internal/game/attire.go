@@ -71,12 +71,20 @@ func attireFrames(ctx context.Context, queries *db.Queries, commanderID uint32) 
 	if err != nil {
 		return owned, err
 	}
+	now := serverNow() // motor: a timed frame is listed with its end, until then (attireexpiry.go)
 	for _, frame := range frames {
+		end, live, err := timedFrameEnd(ctx, queries, commanderID, frame.DropType, frame.FrameID, now) // motor: (attireexpiry.go)
+		if err != nil {                                                                                // motor: (attireexpiry.go)
+			return owned, err // motor: (attireexpiry.go)
+		}
+		if !live { // motor: (attireexpiry.go)
+			continue // motor: (attireexpiry.go)
+		}
 		switch frame.DropType {
 		case dropTypeIconFrame:
-			owned.icons = append(owned.icons, &protobuf.IDTIMEINFO{Id: proto.Uint32(frame.FrameID), Time: proto.Uint32(0)})
+			owned.icons = append(owned.icons, &protobuf.IDTIMEINFO{Id: proto.Uint32(frame.FrameID), Time: proto.Uint32(end)}) // motor: its end (attireexpiry.go)
 		case dropTypeChatFrame:
-			owned.chats = append(owned.chats, &protobuf.IDTIMEINFO{Id: proto.Uint32(frame.FrameID), Time: proto.Uint32(0)})
+			owned.chats = append(owned.chats, &protobuf.IDTIMEINFO{Id: proto.Uint32(frame.FrameID), Time: proto.Uint32(end)}) // motor: its end (attireexpiry.go)
 		case dropTypeCombatUI:
 			owned.combatUIs = append(owned.combatUIs, frame.FrameID)
 		case dropTypeCover:
@@ -90,7 +98,15 @@ func attireFrames(ctx context.Context, queries *db.Queries, commanderID uint32) 
 // client adds it itself (AttireProxy.addAttireFrame,
 // LivingAreaCoverProxy.UpdateCover).
 func (tx *Tx) addAttireFrame(kind, id uint32) error {
-	return tx.AddAttireFrame(tx.ctx, db.AddAttireFrameParams{CommanderID: tx.commanderID, DropType: kind, FrameID: id})
+	// motor: a timed frame lasts time_second from now, or more of it (attireexpiry.go)
+	had, err := tx.HasAttireFrame(tx.ctx, db.HasAttireFrameParams{CommanderID: tx.commanderID, DropType: kind, FrameID: id})
+	if err != nil { // motor: (attireexpiry.go)
+		return err // motor: (attireexpiry.go)
+	}
+	if err := tx.AddAttireFrame(tx.ctx, db.AddAttireFrameParams{CommanderID: tx.commanderID, DropType: kind, FrameID: id}); err != nil { // motor: (attireexpiry.go)
+		return err // motor: (attireexpiry.go)
+	}
+	return tx.extendTimedFrame(kind, id, had, serverNow()) // motor: (attireexpiry.go)
 }
 
 // appearance is the commander's commander_appearance row, the defaults when
@@ -100,7 +116,10 @@ func appearance(ctx context.Context, queries *db.Queries, commanderID uint32) (d
 	if errors.Is(err, sql.ErrNoRows) {
 		return db.CommanderAppearance{CommanderID: commanderID}, nil
 	}
-	return row, err
+	if err != nil { // motor: (attireexpiry.go)
+		return row, err // motor: (attireexpiry.go)
+	}
+	return liveAppearance(ctx, queries, commanderID, row, serverNow()) // motor: a worn frame that ended is taken off (attireexpiry.go)
 }
 
 // ownsAttire tells whether the commander may use the cosmetic id of drop
@@ -112,6 +131,10 @@ func ownsAttire(ctx context.Context, queries *db.Queries, commanderID, kind, id 
 	}
 	if kind == dropTypeCombatUI && combatUIs[id].IsUnlock == 0 {
 		return true, nil
+	}
+	// motor: a timed frame that ended isn't the commander's any more (attireexpiry.go)
+	if _, live, err := timedFrameEnd(ctx, queries, commanderID, kind, id, serverNow()); err != nil || !live {
+		return false, err // motor: (attireexpiry.go)
 	}
 	return queries.HasAttireFrame(ctx, db.HasAttireFrameParams{CommanderID: commanderID, DropType: kind, FrameID: id})
 }
