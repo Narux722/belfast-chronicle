@@ -8,7 +8,7 @@ A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/A
 
 This is a modified version of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), released under the same license, the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The changes were made from November 2026 on, on top of upstream commit `8eaa50b8`.
 
-What they change for someone playing is listed in [CHANGELOG.md](CHANGELOG.md). In the code:
+How to install and run it is in [INSTALL.md](INSTALL.md). What they change for someone playing is listed in [CHANGELOG.md](CHANGELOG.md). In the code:
 
 - a line changed in one of upstream's files carries a `// motor:` comment that says why, and where the behavior comes from (a client script or table, a wiki page);
 - the files added to the engine hold what the client expects and upstream did not answer yet, with the same kind of source in their comments;
