@@ -136,6 +136,10 @@ func permanentState(ctx context.Context, queries *db.Queries, commanderID uint32
 			msg.PermanentNow = append(msg.PermanentNow, row.ActivityID)
 		}
 	}
+	// motor: the boss rush archives' progress (archiveprogress.go)
+	if msg.Progress, err = archiveRushProgressList(ctx, queries, commanderID); err != nil {
+		return nil, err
+	}
 	return msg, nil
 }
 

@@ -330,6 +330,7 @@ func (game *Game) Register() {
 	// mini-events, boss rush archives and Capsule Reruns
 	packets.Handle(game.handlePermanentStart)
 	packets.Handle(game.handlePermanentEnd)
+	packets.Handle(game.handleArchiveProgress) // motor: the boss rush archives' progress (archiveprogress.go)
 	packets.Handle(game.handleRerunActivate)
 	// returning player campaign
 	packets.Handle(game.handleRefluxData)

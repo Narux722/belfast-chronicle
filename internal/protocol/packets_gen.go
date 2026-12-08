@@ -48,6 +48,7 @@ var clientMessages = map[int]proto.Message{
 	11208: &protobuf.CS_11208{},
 	11212: &protobuf.CS_11212{},
 	11214: &protobuf.CS_11214{},
+	11216: &protobuf.CS_11216{}, // motor: the client's, a boss rush archive's progress (p11_pb cs_11216)
 	11401: &protobuf.CS_11401{},
 	11501: &protobuf.CS_11501{},
 	11504: &protobuf.CS_11504{},
@@ -712,6 +713,7 @@ var serverMessages = map[int]proto.Message{
 	11210: &protobuf.SC_11210{},
 	11213: &protobuf.SC_11213{},
 	11215: &protobuf.SC_11215{},
+	11217: &protobuf.SC_11217{}, // motor: its answer (p11_pb sc_11217)
 	11300: &protobuf.SC_11300{},
 	11402: &protobuf.SC_11402{},
 	11502: &protobuf.SC_11502{},
