@@ -57,6 +57,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Shops refresh on their official periods.
 - Event items appear in the general shop and can be bought.
 - The monthly card delivers its daily items.
+- The cruise shop of the pass screen sells: the ship skins and the gear skins of past passes, for gems, up to what the commander may own of each and four gear skins a month.
 
 ### Commissions, guild and island
 

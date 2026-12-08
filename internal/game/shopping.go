@@ -43,7 +43,7 @@ const (
 	genreStreetUpgrade = "shop_street_upgrade"
 )
 
-var sellableGenres = []string{genreNone, genreGemShop, genreShoppingStreet, genreStreetUpgrade, genreArenaShop, genreBuyOil, genreGiftPackage, genreNewServerShop, genreSkinShop, genreSkinShopTimeLimit, genreBackyardUpgrade, genreBackyardFoodExtend, genreSkillRoomUpgrade, genreDorm3dGift} // motor: the manual refresh is sold
+var sellableGenres = []string{genreNone, genreGemShop, genreShoppingStreet, genreStreetUpgrade, genreArenaShop, genreBuyOil, genreGiftPackage, genreNewServerShop, genreSkinShop, genreSkinShopTimeLimit, genreBackyardUpgrade, genreBackyardFoodExtend, genreSkillRoomUpgrade, genreDorm3dGift, genreCruiseSkin, genreCruiseGearSkin} // motor: the manual refresh and the cruise shop are sold
 
 // shopTypeSkin is shop_template type of the skin goods: effect_args[1] is a
 // ship_skin_template id.
@@ -467,6 +467,10 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		if err := tx.canBuySkin(goods, count, now); err != nil {
 			return nil, err
 		}
+	case genreCruiseSkin, genreCruiseGearSkin: // motor: the cruise shop (cruiseshop.go)
+		if err := tx.canBuyCruiseGoods(goods, count, now); err != nil { // motor: (cruiseshop.go)
+			return nil, err // motor: (cruiseshop.go)
+		} // motor: (cruiseshop.go)
 	}
 	price, ok := goods.price(count, discount, now)
 	if _, field := fieldUpgrades[goods.effect]; field && goods.Type == 0 {
@@ -498,7 +502,22 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// AddFurnitureByID)
 		drops = []*protobuf.DROPINFO{dropInfo(goods.Type, goods.target, amount)}
 		err = tx.addDorm3dDrop(goods.Type, goods.target, amount)
+	case dropTypeEquipSkin: // motor: a gear skin of the cruise shop, in drop_list (cruiseshop.go)
+		if goods.Genre != genreCruiseGearSkin { // motor: (cruiseshop.go)
+			return nil, errRefused // motor: (cruiseshop.go)
+		} // motor: (cruiseshop.go)
+		drops = []*protobuf.DROPINFO{dropInfo(goods.Type, goods.target, amount)} // motor: (cruiseshop.go)
+		err = tx.grantDrops(drops)                                              // motor: (cruiseshop.go)
 	case shopTypeSkin:
+		// motor: a ship skin of the cruise shop is bought through
+		// ShoppingCommand, which adds what drop_list brings (cruiseshop.go)
+		if goods.Genre == genreCruiseSkin {
+			drops = []*protobuf.DROPINFO{dropInfo(dropTypeSkin, goods.target, 1)} // motor: (cruiseshop.go)
+			if err := tx.grantDrops(drops); err != nil {                         // motor: (cruiseshop.go)
+				return nil, err // motor: (cruiseshop.go)
+			} // motor: (cruiseshop.go)
+			break // motor: (cruiseshop.go)
+		} // motor: (cruiseshop.go)
 		// SkinShoppingCommand adds the skin itself and drop_list besides:
 		// a DROP_TYPE_SKIN there would make a time-limited one permanent,
 		// so none is sent
