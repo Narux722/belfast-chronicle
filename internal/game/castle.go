@@ -124,7 +124,7 @@ func (tx *Tx) addCastleDice(id, count uint32, now time.Time) error {
 // room is open before any roll (CastleMainScene:InitData lists the stories up
 // to data1 as explorable; with 0 none is, the Castle000 guide points to a room
 // without its mark and the first roll opened 3 rooms instead of "2 new
-// searchable areas": auditoría estática B, M1).
+// searchable areas").
 func castleStart(rules castleRules, data1 uint32) uint32 {
 	if data1 == 0 && len(rules.stories) > 0 {
 		return rules.stories[0]
@@ -156,7 +156,7 @@ func (game *Game) castleOperation(client *connection.Client, config activityConf
 			}
 			if state.Data3 != 0 {
 				// asked again (the game was closed during the intro): 0, without
-				// another die (auditoría estática B, B1)
+				// another die
 				return nil
 			}
 			state.Data3 = 1

@@ -421,7 +421,7 @@ func TestMotor_Villa(t *testing.T) {
 		t.Fatalf("bolsa al empezar: %v", b)
 	}
 	// el cliente lo manda dos veces por área: la segunda se contesta 0 sin
-	// anotarlo de nuevo (auditoría estática A, M1)
+	// anotarlo de nuevo
 	if r := op(2, 1).GetResult(); r != 0 {
 		t.Errorf("la segunda vez del sitio 1: result %d", r)
 	}

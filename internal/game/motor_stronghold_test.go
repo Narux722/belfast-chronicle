@@ -171,7 +171,7 @@ func TestOraculo_Stronghold_Premios(t *testing.T) {
 	if tomados != 2 {
 		t.Fatalf("data1KeyValueList[1][1] = %d, el cliente pone canGetIndex 2", tomados)
 	}
-	// al entrar, la lista 1 tiene que ir en SC_11200 (auditoría estática, M1)
+	// al entrar, la lista 1 tiene que ir en SC_11200
 	info := activityInfo(config, db.CommanderActivity{}, 0, nil)
 	if len(info.Date1KeyValueList) == 0 || info.Date1KeyValueList[0].GetKey() != strongholdRewardList {
 		t.Fatalf("activityInfo no manda la lista %d del Stronghold: %v", strongholdRewardList, info.Date1KeyValueList)

@@ -1134,7 +1134,7 @@ func (game *Game) handleSubmitActivityTasks(client *connection.Client, req *prot
 	})
 	if errors.Is(err, ErrNotEnough) || refused(err) {
 		// motor: several hand-ins at once whose items together pass the bag:
-		// a refusal, not a dropped connection (auditoría estática A, M2)
+		// a refusal, not a dropped connection
 		return refuse(err.Error(), 0)
 	}
 	if err != nil {
