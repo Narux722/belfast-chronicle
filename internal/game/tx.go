@@ -153,6 +153,11 @@ func (game *Game) AdminWrite(ctx context.Context, commanderID uint32, fn func(tx
 	if err != nil {
 		return kicked, err
 	}
+	// motor: an edit knows the ships an event lends the commander, logged in
+	// since the server started or not (npcloans.go)
+	if err := rememberNpcLoans(ctx, game.DB.Queries, commanderID); err != nil {
+		return kicked, err
+	}
 	_, _, err = game.commit(ctx, commanderID, fn)
 	return kicked, err
 }

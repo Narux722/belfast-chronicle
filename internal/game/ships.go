@@ -54,6 +54,13 @@ func NewShip(commanderID uint32, templateID uint32) db.CreateShipParams {
 // its SC_17002 is pushed (the official server sends it before the reply or
 // push carrying the ship).
 func (tx *Tx) AddShip(templateID uint32) (*protobuf.SHIPINFO, error) {
+	return tx.addShip(templateID, 0) // motor: a ship of the commander's own (npcloans.go)
+}
+
+// motor: addShip is AddShip for a ship an activity lends too (lentBy, 0 for
+// the commander's own): a lent ship is marked as such and its group is not
+// recorded in the archives (npcloans.go)
+func (tx *Tx) addShip(templateID, lentBy uint32) (*protobuf.SHIPINFO, error) {
 	ctx, queries := tx.ctx, tx.Queries
 	template, ok := ownableShip(templateID)
 	if !ok {
@@ -84,6 +91,10 @@ func (tx *Tx) AddShip(templateID uint32) (*protobuf.SHIPINFO, error) {
 			return nil, err
 		}
 	}
+	if lentBy != 0 { // motor: marked, and not recorded in the archives (npcloans.go)
+		npcLoans.Store([2]uint32{row.CommanderID, row.ID}, lentBy) // motor: (npcloans.go)
+		return fullShipInfo(row, equips, skills), nil              // motor: (npcloans.go)
+	} // motor: (npcloans.go)
 	push, err := recordShipGroup(ctx, queries, row)
 	if err != nil {
 		return nil, err
@@ -524,6 +535,13 @@ func shipGroupBest(ship db.Ship) (db.RaiseShipGroupParams, bool) {
 	if !archiveGroups[group] {
 		return db.RaiseShipGroupParams{}, false
 	}
+	// motor: false too for a ship an event lends: BayProxy.addShip and
+	// updateShip leave an activity_npc ship out of flushCollection, and the
+	// client flushes it itself once the ship is the commander's own
+	// (Drop.AddItemCase, DROP_TYPE_OPERATION; npcloans.go)
+	if npcLoanOf(ship.CommanderID, ship.ID) != 0 {
+		return db.RaiseShipGroupParams{}, false
+	}
 	best := db.RaiseShipGroupParams{
 		CommanderID: ship.CommanderID,
 		GroupID:     group,
@@ -558,6 +576,11 @@ func raiseShipGroup(ctx context.Context, queries *db.Queries, ship db.Ship) (boo
 // ships owned before the archive kept them (migration 0047) and the level
 // and affinity battles give.
 func raiseShipGroups(ctx context.Context, queries *db.Queries, commanderID uint32) error {
+	// motor: the lent ships stay out, known here whether the commander
+	// logged in since the server started or not (npcloans.go)
+	if err := rememberNpcLoans(ctx, queries, commanderID); err != nil {
+		return err
+	}
 	ships, err := queries.ListShipsByCommander(ctx, commanderID)
 	if err != nil {
 		return err

@@ -3,6 +3,7 @@ package game
 // La nave prestada del evento (tipo 15).
 
 import (
+	"maps"
 	"testing"
 	"time"
 
@@ -142,5 +143,119 @@ func TestMotor_NPC_Regalo(t *testing.T) {
 	regalo(otro.ID)
 	if ships := navesDe(t, game, otro.ID, 305171); len(ships) != 1 || shipInfo(ships[0]).GetActivityNpc() != 0 {
 		t.Errorf("regalo sin préstamo: %v, se esperaba una nave propia", ships)
+	}
+}
+
+// grupoArchivado es la entrada del Archivo de un grupo, si está.
+func grupoArchivado(t *testing.T, game *Game, commanderID, grupo uint32) (db.CommanderShipGroup, bool) {
+	t.Helper()
+	groups, err := game.DB.ListShipGroups(t.Context(), commanderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range groups {
+		if g.GroupID == grupo {
+			return g, true
+		}
+	}
+	return db.CommanderShipGroup{}, false
+}
+
+// TestMotor_NPC_FueraDelArchivo: una nave prestada no entra al Archivo ni
+// cuenta en lo que sale de él (la medalla de entradas, los puntos de Fleet
+// Technology): ni al prestarla, ni al subir de nivel, ni al levantar el
+// Archivo desde todas las naves después de un reinicio del servidor, que es
+// lo primero que hace una entrada. Cuando pasa a ser propia entra con lo que
+// alcanzó prestada y avisa la medalla de entradas [cliente: bayproxy.lua
+// addShip y updateShip, sin flushCollection con isActivityNpc; drop.lua
+// AddItemCase DROP_TYPE_OPERATION, con flushCollection después de
+// unlockActivityNpc(0)].
+func TestMotor_NPC_FueraDelArchivo(t *testing.T) {
+	prestamoDePrueba(t)
+	const grupo = 30517
+	if shipGroup(305171) != grupo || !archiveGroups[grupo] {
+		t.Fatalf("305171: grupo %d (en el Archivo: %v), se esperaba %d en el Archivo", shipGroup(305171), archiveGroups[shipGroup(305171)], grupo)
+	}
+	ctx := t.Context()
+	game := nuevoJuego(t)
+	c := nuevoComandante(t, game.DB, diaTienda)
+	entradas := func() int64 {
+		n, err := game.DB.CountShipGroups(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	antes := entradas()
+	puntosAntes, err := techPoints(ctx, game.DB.Queries, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, nave := prestar(t, game, c.ID)
+	if nave == nil || nave.GetActivityNpc() != 50832 {
+		t.Fatalf("la prestada sin su marca: %v", nave)
+	}
+	if _, esta := grupoArchivado(t, game, c.ID, grupo); esta || entradas() != antes {
+		t.Fatalf("al prestarla el grupo %d entró al Archivo (%d entradas, había %d)", grupo, entradas(), antes)
+	}
+
+	// sube de nivel y de afinidad prestada, como la deja una batalla
+	ship := navesDe(t, game, c.ID, 305171)[0]
+	ship.Level, ship.Intimacy = 30, 6000
+	enTx(t, game, c.ID, func(tx *Tx) error { return saveShipBattleState(ctx, tx.Queries, ship) })
+	if _, esta := grupoArchivado(t, game, c.ID, grupo); esta {
+		t.Fatal("una batalla metió a la prestada en el Archivo")
+	}
+	// un reinicio del servidor: lo que se guarda alcanza para dejarla afuera
+	npcLoans.Clear()
+	if err := raiseShipGroups(ctx, game.DB.Queries, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, esta := grupoArchivado(t, game, c.ID, grupo); esta {
+		t.Fatal("después de un reinicio, levantar el Archivo desde las naves metió a la prestada")
+	}
+	if npcLoanOf(c.ID, ship.ID) != 50832 {
+		t.Error("levantar el Archivo no dejó marcada a la prestada")
+	}
+	puntos, err := techPoints(ctx, game.DB.Queries, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(puntos, puntosAntes) {
+		t.Errorf("los puntos de Fleet Technology cambiaron con una nave prestada: %v, antes %v", puntos, puntosAntes)
+	}
+	// una edición del panel tampoco, aunque el comandante no haya entrado
+	npcLoans.Clear()
+	if _, err := game.AdminWrite(ctx, c.ID, func(tx *Tx) error {
+		_, err := raiseShipGroup(ctx, tx.Queries, ship)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, esta := grupoArchivado(t, game, c.ID, grupo); esta {
+		t.Fatal("una edición metió a la prestada en el Archivo")
+	}
+
+	// el regalo la hace propia: entra con el nivel que tiene
+	tx, _ := enTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.grantDrops([]*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeVItem), Id: proto.Uint32(66022), Number: proto.Uint32(1)}})
+	})
+	entrada, esta := grupoArchivado(t, game, c.ID, grupo)
+	if !esta || entrada.LvMax != 30 || entradas() != antes+1 {
+		t.Fatalf("propia: entrada %+v (está: %v), %d entradas; se esperaba nivel 30 y una entrada más que %d", entrada, esta, entradas(), antes)
+	}
+	avisada := false
+	for _, push := range tx.pushes {
+		if medallas, ok := push.(*protobuf.SC_17002); ok {
+			for _, info := range medallas.GetProgressList() {
+				if info.GetProgress() == uint32(antes+1) {
+					avisada = true
+				}
+			}
+		}
+	}
+	if !avisada {
+		t.Errorf("la entrada nueva no avisó la medalla de entradas del Archivo: %v", tx.pushes)
 	}
 }

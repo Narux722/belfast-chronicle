@@ -52,7 +52,7 @@ func loadTrophyChains() {
 			trophyMetrics[tier] = id
 			for i, sub := range trophySubMedals(tier) {
 				// motor: a faction medal's EXP is earned again for each tier
-				// (medal_template.count_inherit 0; trophycounts.go)
+				// (the wikis' rule; trophycounts.go)
 				if medalTemplates[sub].TargetType == medalTargetNationExp {
 					trophyMetrics[sub] = sub
 					continue

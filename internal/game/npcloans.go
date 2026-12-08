@@ -17,11 +17,16 @@ package game
 //   - the lent ship is the activity's config_id, with SHIPINFO.activity_npc
 //     the activity in every SHIPINFO of it: one without it takes it off the
 //     lent ships (updateShip). Lent, it can't go on commissions, to the
-//     guild nor into the collection;
+//     guild nor into the collection: addShip and updateShip skip
+//     CollectionProxy.flushCollection for it, so its group is neither
+//     recorded nor raised in the archives here (shipGroupBest), and what is
+//     counted from them (the medals, the Fleet Technology points) leaves it
+//     out;
 //   - a virtual_type 17 item linked to the activity (65751 for 6027, 66022
 //     for 50832): before the loan the client shows it as the ship; with the
 //     ship lent, as DROP_TYPE_OPERATION 3 with data2, which unlocks it
-//     (unlockActivityNpc(0)): the ship becomes the commander's own;
+//     (unlockActivityNpc(0)) and flushes it into the collection: the ship
+//     becomes the commander's own;
 //   - when the activity ends with data2 still lent, the client forces a
 //     re-login: the server takes the ship away (strong hint).
 // A ship drop of the same ship ([4, config_id]: r12's mission 23853, r08's
@@ -30,15 +35,16 @@ package game
 //
 // Kept: the activity's data1/data2 as the client sets them, and key-value
 // list npcLoanList (item the ship, value 1 while lent). npcLoans keeps the
-// lent ships in memory for shipInfo, loaded at login (syncNpcLoans) and kept
-// as loans start and end.
+// lent ships in memory for shipInfo and the archives, loaded at login
+// (rememberNpcLoans before the archives are raised, syncNpcLoans after) and
+// before an edit, and kept as loans start and end.
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"sync"
 	"time"
-
-	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -115,11 +121,17 @@ func (tx *Tx) lendNpcShip(config activityConfig) ([]*protobuf.DROPINFO, error) {
 	if state.Data1 > 0 {
 		return nil, errNpcLent
 	}
-	ship, err := tx.AddShip(config.ConfigID)
+	// lent from the start: marked in npcLoans, and out of the archives
+	ship, err := tx.addShip(config.ConfigID, config.ID)
 	if err != nil {
 		return nil, err
 	}
-	ship.ActivityNpc = proto.Uint32(config.ID)
+	lent := false
+	defer func() {
+		if !lent { // the loan fails: no ship of that id is lent
+			npcLoans.Delete([2]uint32{tx.commanderID, ship.GetId()})
+		}
+	}()
 	tx.newShips = append(tx.newShips, ship)
 	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, npcLoanList, ship.GetId(), 1); err != nil {
 		return nil, err
@@ -128,8 +140,28 @@ func (tx *Tx) lendNpcShip(config activityConfig) ([]*protobuf.DROPINFO, error) {
 	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 		return nil, err
 	}
-	npcLoans.Store([2]uint32{tx.commanderID, ship.GetId()}, config.ID)
+	lent = true
 	return configDrops([][]uint32{{dropTypeShip, config.ConfigID, 1}}), nil
+}
+
+// rememberNpcLoans puts the commander's lent ships in npcLoans from what is
+// kept, for what works on the ships of a commander who may not have logged
+// in since the server started (the archives raised from every ship, an
+// edit). syncNpcLoans, at login, is what takes the ships of ended events
+// away.
+func rememberNpcLoans(ctx context.Context, queries *db.Queries, commanderID uint32) error {
+	lists, err := activityKeyValues(ctx, queries, commanderID)
+	if err != nil {
+		return err
+	}
+	for activity, keyed := range lists {
+		for _, entry := range keyed[npcLoanList] {
+			if entry.GetValue() == 1 {
+				npcLoans.Store([2]uint32{commanderID, entry.GetKey()}, activity)
+			}
+		}
+	}
+	return nil
 }
 
 // npcLoan is the ship an activity lends the commander now, 0 when none.
@@ -167,10 +199,36 @@ func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
 }
 
 // endNpcLoan makes a lent ship the commander's own (the client unlocks it
-// itself: DROP_TYPE_OPERATION, or the SC_12010 the caller pushes).
+// itself: DROP_TYPE_OPERATION, or the SC_12010 the caller pushes). Its group
+// enters the archives then, with what the ship reached while lent, as the
+// client's flushCollection right after the unlock does: a new entry pushes
+// the archive count medal's SC_17002, as a new ship's does (AddShip).
 func (tx *Tx) endNpcLoan(activity, shipID uint32) error {
 	npcLoans.Delete([2]uint32{tx.commanderID, shipID})
-	return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, activity, npcLoanList, shipID, 0)
+	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, activity, npcLoanList, shipID, 0); err != nil {
+		return err
+	}
+	ship, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: shipID, CommanderID: tx.commanderID})
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	push, err := recordShipGroup(tx.ctx, tx.Queries, ship)
+	if err != nil {
+		return err
+	}
+	if push != nil {
+		tx.push(push)
+		tx.techPointsChanged()
+		return nil
+	}
+	raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship)
+	if raised {
+		tx.techPointsChanged()
+	}
+	return err
 }
 
 // grantNpcGift is a virtual_type 17 item: the lent ship becomes the

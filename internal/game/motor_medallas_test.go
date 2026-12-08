@@ -32,9 +32,12 @@ func progresoMedalla(t *testing.T, game *Game, commanderID, id uint32) uint32 {
 }
 
 // TestOraculo_Medallas_Tipos: las cuatro medallas generales tienen en el
-// cliente el tipo de objetivo y el objetivo que el servidor cuenta, y las de
-// EXP de facción no heredan la cuenta entre niveles (count_inherit 0), al
-// revés que las de misiones diarias y naves de mapa.
+// cliente el tipo de objetivo y el objetivo que el servidor cuenta. De
+// count_inherit, un campo que ningún script del cliente lee, solo se
+// comprueba que no contradiga las reglas de las wikis: nombra el nivel
+// siguiente en las de misiones diarias y naves de mapa y es 0 en las de EXP
+// de facción; también es 0 en las de victorias y afinidad, que conservan su
+// cuenta, así que la regla no sale de ese campo.
 func TestOraculo_Medallas_Tipos(t *testing.T) {
 	cliente := tablaCliente(t, "medal_template")
 	fila := func(id string) map[string]any {
@@ -78,6 +81,9 @@ func TestOraculo_Medallas_Tipos(t *testing.T) {
 		if row := fila(id); numero(row["target_type"]) != medalTargetNationExp || numero(row["count_inherit"]) != 0 {
 			t.Errorf("medal_template %s: tipo %v, count_inherit %v", id, row["target_type"], row["count_inherit"])
 		}
+	}
+	if numero(fila("10011")["count_inherit"]) != 0 || numero(fila("10051")["count_inherit"]) != 0 {
+		t.Error("count_inherit dejó de ser 0 en las medallas de victorias y de afinidad: revisar qué dice el campo")
 	}
 	// el servidor las encontró todas
 	vistas := map[uint32]bool{}
