@@ -167,7 +167,8 @@ var shopScheme = sync.OnceValue(func() *shopSchemeState {
 	g, p := count(state.rankGift), count(state.rankPay)
 	period := "no rotation"
 	if !state.period[0].IsZero() {
-		period = state.period[0].Format(time.DateOnly) + " to " + state.period[1].Format(time.DateOnly)
+		// the period ends before its second bound: the last day is the eve
+		period = state.period[0].Format(time.DateOnly) + " to " + state.period[1].AddDate(0, 0, -1).Format(time.DateOnly)
 	}
 	logger.WithFields("ShopScheme").Info(fmt.Sprintf("on: rotation period %s; gem packs in Packs %d (base that come back %d, base %d, rotation %d, kept %d), real-money packs free in Akashi Recommends %d (base that come back %d, base %d, rotation %d, kept %d); %d gem packs and %d real-money packs hidden, %d gem items for oil (%d oil a gem), %d monthly cards free; %d kinds of repeated rotation gem packs sold one after another",
 		period, len(state.gift), g[1], g[2], g[3], g[4], len(state.pay), p[1], p[2], p[3], p[4], len(state.hideGift), len(state.hidePay), len(state.gemOil), config.OilPerGem, len(state.monthCard), len(state.queues)))
@@ -251,12 +252,14 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 					}
 				}
 			}
-			// every pack of the rotation's whole period
-			if first, last, ok := gamedata.RotationPeriod(rotation); ok {
-				state.period = [2]time.Time{first, last}
+			// every pack that came out in the rotation's period: from the
+			// release of its first event to the eve of the next rotation's
+			config, _, _, _ := gamedata.ReadRotation()
+			if first, end, ok := gamedata.RotationPeriod(config, rotation); ok {
+				state.period = [2]time.Time{first, end}
 				in := func(raw json.RawMessage) bool {
 					start, ok := tableWindowStart(raw)
-					return ok && !start.Before(first) && !start.After(last)
+					return ok && !start.Before(first) && start.Before(end)
 				}
 				for id, row := range shop {
 					if _, sold := state.rankGift[id]; !sold && giftOK(row.Genre) && in(row.Time) {

@@ -143,6 +143,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Gold and oil never run out.
 - Real-money packs are free: the purchase is still refused and the content arrives by mail.
 - The shop sells the packs of the active rotation; the general and guild shops sell more.
+- A rotation's shop sells the packs that came out in its own stretch of the game's history: from the release of its first event to the eve of the next rotation's first one. A rotation whose events run on the rows of a later rerun no longer sells the packs of the years in between.
 
 ### Rates and timers
 
