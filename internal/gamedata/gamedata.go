@@ -166,6 +166,11 @@ func rows[T any](raw []byte) (map[uint32]T, error) {
 
 // Gameset reads the gameset settings' key_value, by setting name.
 func Gameset() (map[string]uint32, error) {
+	// motor: read once for a data dir and shared, read-only (memo.go): the
+	// handlers that ask for it on every request paid the whole read each time
+	if kept := keptGameset(); kept != nil {
+		return kept, nil
+	}
 	raw, err := file("gameset")
 	if err != nil {
 		return nil, err
@@ -180,6 +185,7 @@ func Gameset() (map[string]uint32, error) {
 	for key, row := range rows {
 		gameset[key] = row.KeyValue
 	}
+	keepGameset(gameset) // motor: memo.go
 	return gameset, nil
 }
 

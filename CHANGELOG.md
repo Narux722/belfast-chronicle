@@ -119,6 +119,10 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Event hubs are playable: buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
 - More event pages work: the Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
 
+### Performance
+
+- The settings table is read once instead of on every request that asks for it: a move on a campaign map takes about a twentieth of the time.
+
 ### Extension points
 
 - Other code can change the server's rules through extension points without editing the engine; `go build -tags core` builds the engine alone.

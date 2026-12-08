@@ -211,10 +211,12 @@ func conConfig(t *testing.T, nombre string, contenido *string, cargar func() err
 		} else {
 			os.Remove(ruta)
 		}
+		gamedata.Forget() // lo guardado de las tablas se leyó con el archivo cambiado
 		if cargar != nil {
 			cargar()
 		}
 	})
+	gamedata.Forget() // una regla del archivo puede tocar una tabla ya leída
 	if cargar == nil {
 		return nil
 	}
