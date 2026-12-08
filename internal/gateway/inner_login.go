@@ -41,6 +41,10 @@ func passwordHash(password string) []byte {
 	return sum[:]
 }
 
+// motor: InnerPasswordHash is what an inner account keeps of its password,
+// for what makes an account outside the gateway (the account command).
+func InnerPasswordHash(password string) []byte { return passwordHash(password) }
+
 // handleRegister answers UserRegisterCommand (CS_10001, the register panel):
 // it creates the inner account, the client then logs into it with CS_10020.
 // The panel only sends the username, password and mail_box are "".
