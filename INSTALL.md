@@ -10,7 +10,7 @@ This guide takes a clean folder to a server a game client can log into. It cover
 
 ## Getting a binary
 
-From a release package, use `belfast.exe` (Windows) or `belfast` (Linux, `chmod +x belfast` first).
+From a release package, use `belfast.exe` (Windows) or `belfast-linux-amd64` (Linux, `chmod +x belfast-linux-amd64` first). The commands below say `belfast`: use the name of your binary.
 
 From source:
 
