@@ -101,6 +101,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Fleets heal, submarines follow their order, and loot matches what the game shows.
 - Siren Strongholds have their layout, allied nodes and one retake.
 - Zone records and achievements are kept.
+- A fleet slides over ice when it steps onto it from the next cell too, so the ice puzzles of the Siren Research Facilities work as puzzles.
 
 ### Events
 

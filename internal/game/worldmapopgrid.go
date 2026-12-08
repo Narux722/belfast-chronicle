@@ -166,7 +166,9 @@ func (m *worldMap) findPath(from, to [2]uint32, fleets []*worldFleet, self *worl
 // slide carries a fleet on from the end of path: along a stream's
 // direction while the next cell takes it, then over ice in the direction
 // it came from (the client only animates what move_path says).
-func (m *worldMap) slide(path [][2]uint32, fleets []*worldFleet, self *worldFleet) [][2]uint32 {
+// motor: from is the cell the path starts at, for the direction of a move
+// of a single step (slideFrom)
+func (m *worldMap) slide(from [2]uint32, path [][2]uint32, fleets []*worldFleet, self *worldFleet) [][2]uint32 {
 	for range 64 {
 		end := path[len(path)-1]
 		// motor: a stream or ice doesn't carry a fleet past what it can't
@@ -184,10 +186,7 @@ func (m *worldMap) slide(path [][2]uint32, fleets []*worldFleet, self *worldFlee
 		case worldTerrainStream:
 			step = [2]int{int(land.DirRow), int(land.DirColumn)}
 		case worldTerrainIce:
-			if len(path) < 2 {
-				return path
-			}
-			prev := path[len(path)-2]
+			prev := slideFrom(from, path) // motor: a move of a single step slides too
 			step = [2]int{int(end[0]) - int(prev[0]), int(end[1]) - int(prev[1])}
 		default:
 			return path
@@ -199,6 +198,18 @@ func (m *worldMap) slide(path [][2]uint32, fleets []*worldFleet, self *worldFlee
 		path = append(path, next)
 	}
 	return path
+}
+
+// motor: slideFrom is the cell a slide over ice comes from: the one before
+// the last of path or, for a move of a single step, the fleet's own. Ice
+// lets a fleet arrive and leave but not pass (WorldMapCell
+// TerrainObstacleConfig), so a path never crosses it and most moves over an
+// ice field are one step long: without this the fleet stopped on every cell.
+func slideFrom(from [2]uint32, path [][2]uint32) [2]uint32 {
+	if len(path) >= 2 {
+		return path[len(path)-2]
+	}
+	return from
 }
 
 // stageEnemy is WorldMapCell:GetStageEnemy: the alive enemy on a cell.

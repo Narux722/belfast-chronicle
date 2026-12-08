@@ -2117,6 +2117,54 @@ func TestMotor_Sirena_DisparadoresDeObscured(t *testing.T) {
 }
 
 
+// TestMotor_Sirena_HieloDeUnPaso: el hielo lleva a la flota también cuando
+// entra a él con un movimiento de una sola casilla (la dirección es la que
+// trae desde su casilla). El hielo deja llegar y salir pero no pasar
+// (WorldMapCell.TerrainObstacleConfig), así que en un campo de hielo casi
+// todos los movimientos son de un paso: sin esto la flota quedaba parada en
+// cada casilla y el rompecabezas no funcionaba como tal.
+func TestMotor_Sirena_HieloDeUnPaso(t *testing.T) {
+	tid := worldRandomMaps[22].Templates[0][0]
+	template := worldTemplates[tid]
+	var a [2]uint32
+	encontrada := false
+	for _, cell := range template.Grids {
+		libres := true
+		for n := uint32(0); n < 4; n++ {
+			libres = libres && cell.Column+n < 30 && template.isWalkable(cell.Row, cell.Column+n)
+		}
+		if libres {
+			a, encontrada = [2]uint32{cell.Row, cell.Column}, true
+			break
+		}
+	}
+	if !encontrada {
+		t.Skip("sin cuatro casillas seguidas")
+	}
+	b, c, d := [2]uint32{a[0], a[1] + 1}, [2]uint32{a[0], a[1] + 2}, [2]uint32{a[0], a[1] + 3}
+	m := &worldMap{RandomID: 22, TemplateID: tid, Lands: []worldLand{
+		{Row: b[0], Column: b[1], Type: worldTerrainIce},
+		{Row: c[0], Column: c[1], Type: worldTerrainIce},
+	}}
+	// un paso de a a b: desliza por b y c y queda en d, la primera sin hielo
+	got := m.slide(a, [][2]uint32{b}, nil, nil)
+	if len(got) != 3 || got[1] != c || got[2] != d {
+		t.Errorf("un paso sobre hielo desde %v: camino %v, tenía que seguir por %v hasta %v", a, got, c, d)
+	}
+	// con algo que no se puede pasar en c, frena en b
+	m.addAttachment(&worldAttachment{Row: c[0], Column: c[1], Type: worldAttachEnemy, ID: 1, Data: 1})
+	got = m.slide(a, [][2]uint32{b}, nil, nil)
+	if len(got) != 2 || got[1] != c {
+		t.Errorf("hielo con un enemigo en %v: camino %v, tenía que frenar sobre él", c, got)
+	}
+	// el camino de varios pasos sigue igual: la dirección es la del último paso
+	m.Attachments = nil
+	got = m.slide([2]uint32{a[0], a[1]}, [][2]uint32{a, b}, nil, nil)
+	if len(got) != 4 || got[3] != d {
+		t.Errorf("dos pasos hasta el hielo: camino %v, tenía que terminar en %v", got, d)
+	}
+}
+
 // TestMotor_Sirena_CorrienteFrenaEnElEnemigo: una corriente que lleva a una
 // casilla con enemigo deja la flota sobre él aunque esa casilla también
 // tenga corriente (reporte de juego: el enemigo quedaba inalcanzable porque
@@ -2141,13 +2189,13 @@ func TestMotor_Sirena_CorrienteFrenaEnElEnemigo(t *testing.T) {
 		{Row: b[0], Column: b[1], Type: worldTerrainStream, DirColumn: 1, Distance: 1},
 	}}
 	m.addAttachment(&worldAttachment{Row: b[0], Column: b[1], Type: worldAttachEnemy, ID: 1, Data: 1})
-	got := m.slide([][2]uint32{a}, nil, nil)
+	got := m.slide(a, [][2]uint32{a}, nil, nil)
 	if len(got) != 2 || got[1] != b {
 		t.Errorf("deslizamiento %v: tenía que frenar en el enemigo %v (no seguir a %v)", got, b, c)
 	}
 	// sin enemigo, la corriente sigue
 	m.Attachments = nil
-	if got := m.slide([][2]uint32{a}, nil, nil); len(got) < 3 {
+	if got := m.slide(a, [][2]uint32{a}, nil, nil); len(got) < 3 {
 		t.Errorf("sin enemigo la corriente no siguió: %v", got)
 	}
 }

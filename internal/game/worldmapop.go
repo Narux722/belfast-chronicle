@@ -370,7 +370,7 @@ func (op *worldOp) move(row, column uint32) error {
 	if path == nil {
 		return errRefused
 	}
-	path = op.m.slide(path, op.state.Fleets, fleet)
+	path = op.m.slide(from, path, op.state.Fleets, fleet)
 	op.spendMove(fleet)       // motor: worldtraps.go, the buffs counted in moves
 	op.trapSteps(fleet, path) // motor: worldtraps.go, the traps on the way and the fire
 	op.commMove()             // motor: worldtriggers.go, the Communication Device's reinforcements
