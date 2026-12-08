@@ -184,6 +184,32 @@ func pinnedVersion(key string) (msg *protobuf.SC_10801, pinned, found bool, err 
 	return msg, true, true, nil
 }
 
+// PinState tells whether the client version is pinned and which versions the
+// pin holds: the main assets' version of each stored reply ("9.3.397"),
+// sorted and without repeats.
+func PinState() (pinned bool, versions []string, err error) {
+	pinMu.Lock()
+	file, ok, err := ReadPin()
+	pinMu.Unlock()
+	if err != nil || !ok {
+		return false, nil, err
+	}
+	seen := map[string]bool{}
+	for _, raw := range file.Replies {
+		var msg protobuf.SC_10801
+		if protojson.Unmarshal(raw, &msg) != nil {
+			continue
+		}
+		version, _, _ := strings.Cut(VersionSummary(&msg), " ")
+		if version != "" && !seen[version] {
+			seen[version] = true
+			versions = append(versions, version)
+		}
+	}
+	sort.Strings(versions)
+	return file.Pin, versions, nil
+}
+
 // FetchOfficial asks the region's official gateway for the Android client's
 // version now (the state the EN Android client sends, capturedState).
 func FetchOfficial(state uint32) (*protobuf.SC_10801, string, error) {
