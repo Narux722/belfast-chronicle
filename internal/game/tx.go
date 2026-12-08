@@ -123,6 +123,12 @@ func (game *Game) commit(ctx context.Context, commanderID uint32, fn func(tx *Tx
 		if err := countPhantomWins(ctx, queries, commanderID, tx.events); err != nil {
 			return err
 		}
+		// motor: the medals counted from what the commander does (trophycounts.go)
+		medals, err := trophiesAfterEvents(ctx, queries, commanderID, tx.events)
+		if err != nil {
+			return err
+		}
+		progress = append(progress, medals...)
 		// motor: the avatar frames' tasks (avatarframetasks.go)
 		frames, err := tx.frameTasksAfterEvents()
 		if err != nil {
