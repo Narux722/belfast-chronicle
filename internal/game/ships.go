@@ -585,12 +585,7 @@ func raiseShipGroups(ctx context.Context, queries *db.Queries, commanderID uint3
 	if err != nil {
 		return err
 	}
-	for _, ship := range ships {
-		if _, err := raiseShipGroup(ctx, queries, ship); err != nil {
-			return err
-		}
-	}
-	return nil
+	return raiseArchiveEntries(ctx, queries, commanderID, ships) // motor: one read of the entries, a write for the ones a ship raises (archiveraise.go)
 }
 
 // setShipTrophies works out again the medals counted from the commander's
