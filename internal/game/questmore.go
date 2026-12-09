@@ -73,6 +73,7 @@ import (
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 const (
@@ -179,7 +180,7 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 	case taskSubMonopolyLaps:
 		return s.monopolyLaps()
 	case TaskSubFinishTasks:
-		claimed, err := s.queries.ListSubmittedTasks(s.ctx, s.commanderID)
+		claimed, err := s.submitted()
 		done := uint32(0)
 		for _, row := range claimed {
 			if slices.Contains(ids, row.TaskID) {
@@ -194,7 +195,7 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 // campProgress is the base camp's sub types (410 to 414), read from the open
 // activities of each part.
 func (s *questState) campProgress(subType uint32, ids []uint32, now time.Time) (uint32, bool, error) {
-	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	lists, err := s.keyValues()
 	if err != nil {
 		return 0, true, err
 	}
@@ -208,7 +209,7 @@ func (s *questState) campProgress(subType uint32, ids []uint32, now time.Time) (
 	}
 	progress := uint32(0)
 	done := map[uint32]bool{} // the island's nodes done, once each
-	for _, config := range openActivities(now) {
+	for _, config := range s.openNow() {
 		switch {
 		case subType == taskSubCampBuilding && config.Type == activityTypeBuildingBuff2:
 			buildings, _ := campRulesOf(config)
@@ -254,12 +255,12 @@ func (s *questState) campProgress(subType uint32, ids []uint32, now time.Time) (
 // pacmanProgress is Reverse Pac-Man's sub types: the roles hired (434) or
 // the levels of ids passed (436) on the open pages.
 func (s *questState) pacmanProgress(subType uint32, ids []uint32) (uint32, bool, error) {
-	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	lists, err := s.keyValues()
 	if err != nil {
 		return 0, true, err
 	}
 	progress := uint32(0)
-	for _, config := range openActivities(time.Now()) {
+	for _, config := range s.openNow() {
 		if config.Type != activityTypeReversePacman {
 			continue
 		}
@@ -303,12 +304,12 @@ func (s *questState) gearOwned(ids []uint32) (uint32, bool, error) {
 // monopolyLaps is the laps around the open Monopoly boards (the most of
 // them).
 func (s *questState) monopolyLaps() (uint32, bool, error) {
-	lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+	lists, err := s.keyValues()
 	if err != nil {
 		return 0, true, err
 	}
 	laps := uint32(0)
-	for _, config := range openActivities(time.Now()) {
+	for _, config := range s.openNow() {
 		if config.Type != activityTypeMonopoly {
 			continue
 		}
@@ -361,12 +362,12 @@ func (s *questState) bestStar(group uint32) (uint32, bool, error) {
 // lalaRequest is 1 when the request at place (1-based) of an open "Help me,
 // Miss Lala!" page is connected.
 func (s *questState) lalaRequest(place uint32) (uint32, bool, error) {
-	for _, config := range openActivities(time.Now()) {
+	for _, config := range s.openNow() {
 		requests := gamedata.IDs(config.ConfigData)
 		if config.Type != activityTypePuzzleConnect || place == 0 || int(place) > len(requests) {
 			continue
 		}
-		lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+		lists, err := s.keyValues()
 		if err != nil {
 			return 0, true, err
 		}
@@ -384,11 +385,11 @@ func (s *questState) innLevel(subType, group uint32) (uint32, bool, error) {
 	if err != nil {
 		return 0, true, err
 	}
-	for _, config := range openActivities(time.Now()) {
+	for _, config := range s.openNow() {
 		if config.Type != activityTypeTown2 {
 			continue
 		}
-		lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+		lists, err := s.keyValues()
 		if err != nil {
 			return 0, true, err
 		}
@@ -403,4 +404,44 @@ func (s *questState) innLevel(subType, group uint32) (uint32, bool, error) {
 		return tables.configs[config.ConfigID].townLevel(state.earned), true, nil
 	}
 	return 0, true, nil
+}
+
+// What follows is read once for all the tasks a state works out: each task
+// of these sub types read it again, and a pass goes over hundreds of tasks.
+// A pass only writes the progress of tasks, none of this.
+
+// submitted are the tasks the commander claimed.
+func (s *questState) submitted() ([]db.ListSubmittedTasksRow, error) {
+	if !s.read["submitted"] {
+		rows, err := s.queries.ListSubmittedTasks(s.ctx, s.commanderID)
+		if err != nil {
+			return nil, err
+		}
+		s.claimed, s.read["submitted"] = rows, true
+	}
+	return s.claimed, nil
+}
+
+// activityLists are the lists the commander's activities keep, by activity
+// and list (activityKeyValues).
+type activityLists = map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
+
+// keyValues are the lists the commander's activities keep.
+func (s *questState) keyValues() (activityLists, error) {
+	if !s.read["lists"] {
+		lists, err := activityKeyValues(s.ctx, s.queries, s.commanderID)
+		if err != nil {
+			return nil, err
+		}
+		s.lists, s.read["lists"] = lists, true
+	}
+	return s.lists, nil
+}
+
+// openNow are the activities running when the state first asked.
+func (s *questState) openNow() []activityConfig {
+	if !s.read["open"] {
+		s.open, s.read["open"] = openActivities(time.Now()), true
+	}
+	return s.open
 }
