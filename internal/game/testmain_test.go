@@ -49,6 +49,10 @@ const datosReales = "../../data"
 // que tiene que ver (enProcesoAparte): archivo -> contenido, null = ausente.
 const envHijo = "BELFAST_PRUEBA_HIJO"
 
+// envPadre lleva, a esa prueba, la copia de data\ del proceso que la corre:
+// sus tablas se enlazan en lugar de copiarse otra vez (son 90 MB por proceso).
+const envPadre = "BELFAST_PRUEBA_PADRE"
+
 var (
 	// datosPrueba es la copia de data\ que usan las pruebas (BELFAST_DATA).
 	datosPrueba string
@@ -69,7 +73,7 @@ func correrPruebas(m *testing.M) int {
 		return 1
 	}
 	defer os.RemoveAll(dir)
-	if err := copiarDatos(datosReales, dir); err != nil {
+	if err := copiarDatos(datosReales, dir, os.Getenv(envPadre)); err != nil {
 		fmt.Fprintln(os.Stderr, "TestMain: copia de data:", err)
 		return 1
 	}
@@ -112,8 +116,10 @@ func correrPruebas(m *testing.M) int {
 
 // copiarDatos copia versions.json y la región EN de data\ a dst. Los JSON de
 // las tablas no cambian en las pruebas, pero se copian igual: un enlace duro
-// compartiría el archivo con el real.
-func copiarDatos(src, dst string) error {
+// compartiría el archivo con el real. Con padre (la copia de otro proceso de
+// pruebas), las tablas se enlazan a las de esa copia, que no es la real, y
+// solo server\ se copia, porque es lo que cada proceso reescribe.
+func copiarDatos(src, dst, padre string) error {
 	if err := copiarArchivo(filepath.Join(src, "versions.json"), filepath.Join(dst, "versions.json")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -130,8 +136,18 @@ func copiarDatos(src, dst string) error {
 		if d.IsDir() {
 			return os.MkdirAll(destino, 0o755)
 		}
+		if padre != "" && esTabla(rel) && os.Link(filepath.Join(padre, rel), destino) == nil {
+			return nil
+		}
 		return copiarArchivo(ruta, destino)
 	})
+}
+
+// esTabla dice si un archivo de data\ (ruta relativa) es una tabla del
+// juego: las de ShareCfg y sharecfgdata, que ninguna prueba escribe.
+func esTabla(rel string) bool {
+	partes := strings.Split(filepath.ToSlash(rel), "/")
+	return len(partes) == 3 && (partes[1] == "ShareCfg" || partes[1] == "sharecfgdata")
 }
 
 func copiarArchivo(src, dst string) error {
@@ -248,7 +264,7 @@ func enProcesoAparte(t *testing.T, archivos map[string]*string) bool {
 		partes = append(partes, "^"+regexp.QuoteMeta(parte)+"$")
 	}
 	cmd := exec.Command(os.Args[0], "-test.run="+strings.Join(partes, "/"), "-test.count=1", "-test.v")
-	cmd.Env = append(os.Environ(), envHijo+"="+string(raw))
+	cmd.Env = append(os.Environ(), envHijo+"="+string(raw), envPadre+"="+datosPrueba)
 	salida, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("la prueba en otro proceso falló (%v):\n%s", err, salida)

@@ -58,8 +58,9 @@ type Rule struct {
 	replace bool
 }
 
-// matches is whether the rule picks the row (id, fields).
-func (rule Rule) matches(key string, id uint32, numeric bool, row map[string]json.RawMessage) bool {
+// picks is whether the rule may pick a row by its key alone: its fields are
+// left to matches.
+func (rule Rule) picks(key string, id uint32, numeric bool) bool {
 	if len(rule.Keys) > 0 {
 		if !slices.Contains(rule.Keys, key) {
 			return false
@@ -67,7 +68,12 @@ func (rule Rule) matches(key string, id uint32, numeric bool, row map[string]jso
 	} else if !numeric {
 		return false
 	}
-	if len(rule.IDs) > 0 && !slices.Contains(rule.IDs, id) {
+	return len(rule.IDs) == 0 || slices.Contains(rule.IDs, id)
+}
+
+// matches is whether the rule picks the row (id, fields).
+func (rule Rule) matches(key string, id uint32, numeric bool, row map[string]json.RawMessage) bool {
+	if !rule.picks(key, id, numeric) {
 		return false
 	}
 	for field, accepted := range rule.Where {
@@ -144,12 +150,17 @@ func applyRules(name string, raw []byte, rules []Rule) ([]byte, int, int, error)
 	}
 	changed := 0
 	byKey := slices.ContainsFunc(rules, func(rule Rule) bool { return len(rule.Keys) > 0 })
-	apply := func(key string, id uint32, numeric bool, row map[string]json.RawMessage) {
+	// a rule that only adds rows (the overlay) changes no field
+	var setters []Rule
+	for _, rule := range rules {
+		if len(rule.Set) > 0 {
+			setters = append(setters, rule)
+		}
+	}
+	apply := func(key string, id uint32, numeric bool, row map[string]json.RawMessage) bool {
 		touched := false
-		for _, rule := range rules {
-			// a rule that only adds rows (the overlay) changes no field: it would
-			// count every row of the table
-			if len(rule.Set) > 0 && rule.matches(key, id, numeric, row) {
+		for _, rule := range setters {
+			if rule.matches(key, id, numeric, row) {
 				for field, value := range rule.Set {
 					row[field] = value
 				}
@@ -159,6 +170,7 @@ func applyRules(name string, raw []byte, rules []Rule) ([]byte, int, int, error)
 		if touched {
 			changed++
 		}
+		return touched
 	}
 	added := 0
 	var out []byte
@@ -215,27 +227,64 @@ func applyRules(name string, raw []byte, rules []Rule) ([]byte, int, int, error)
 				added++
 			}
 		}
+		// only the rows a rule may pick by their key are decoded, and only
+		// the ones it changes are written again: the others stay as they are
 		for key, value := range object {
+			if len(setters) == 0 {
+				break
+			}
 			id, err := strconv.ParseUint(key, 10, 32)
 			numeric := err == nil
 			if !numeric && !byKey {
+				continue
+			}
+			if !slices.ContainsFunc(setters, func(rule Rule) bool { return rule.picks(key, uint32(id), numeric) }) {
 				continue
 			}
 			var row map[string]json.RawMessage
 			if json.Unmarshal(value, &row) != nil {
 				continue
 			}
-			apply(key, uint32(id), numeric, row)
-			if object[key], err = json.Marshal(row); err != nil {
-				return nil, 0, 0, err
+			if apply(key, uint32(id), numeric, row) {
+				if object[key], err = json.Marshal(row); err != nil {
+					return nil, 0, 0, err
+				}
 			}
 		}
-		out, err = json.Marshal(object)
+		out, err = joinRows(object)
 	}
 	if err != nil {
 		return nil, 0, 0, fmt.Errorf("config table %s: overrides: %w", name, err)
 	}
 	return out, added, changed, nil
+}
+
+// joinRows writes the rows of a table back as the object keyed by id, in key
+// order. The rows are JSON already, read from a file or just encoded: they
+// go in as they are.
+func joinRows(object map[string]json.RawMessage) ([]byte, error) {
+	keys := make([]string, 0, len(object))
+	size := 2
+	for key, row := range object {
+		keys = append(keys, key)
+		size += len(key) + len(row) + 4
+	}
+	slices.Sort(keys)
+	out := make([]byte, 0, size)
+	out = append(out, '{')
+	for i, key := range keys {
+		name, err := json.Marshal(key)
+		if err != nil {
+			return nil, err
+		}
+		if i > 0 {
+			out = append(out, ',')
+		}
+		out = append(out, name...)
+		out = append(out, ':')
+		out = append(out, object[key]...)
+	}
+	return append(out, '}'), nil
 }
 
 var logged sync.Map

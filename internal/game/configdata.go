@@ -6,6 +6,9 @@ import "github.com/ggmolly/belfast/internal/gamedata"
 // as is (gamedata.Load) or into what the handlers index (ships, construction,
 // the campaign, tasks...).
 func loadGameData() error {
+	// motor: the load keeps each table it reads; the large ones go when it
+	// is over (gamedata/memo.go)
+	defer gamedata.Trim()
 	return loadExtrasExt(gamedata.LoadAll( // motor: an extension point (motor_ext.go)
 		loadShipData,
 		gamedata.Load("equip_upgrade_data", &equipTransforms),
