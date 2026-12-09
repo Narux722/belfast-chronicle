@@ -308,6 +308,11 @@ func feedMeowfficers(tx *Tx, targetID uint32, materials []uint32) error {
 	if err != nil {
 		return err
 	}
+	challenge, err := tx.ChallengeFleetMeowfficers(tx.ctx, tx.commanderID) // motor: a cat of the extreme challenge's fleets is taken out first (CheckExtra)
+	if err != nil {
+		return err
+	}
+	fleets = append(fleets, challenge...) // motor: fed only once out of every fleet
 	slots, err := tx.ListMeowfficerCatteries(tx.ctx, tx.commanderID)
 	if err != nil {
 		return err

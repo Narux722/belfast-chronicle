@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp" // motor: the extreme challenge's cats in fleet and pos order
 	"context"
 	"database/sql"
 	"errors"
@@ -464,9 +465,9 @@ func (game *Game) handleBuyMeowfficerBoxes(client *connection.Client, req *proto
 // handleEquipMeowfficer puts a cat in a fleet's command (pos 1) or support
 // (pos 2) slot, or empties it with commanderid 0
 // (EquipCommanderToFleetCommande, CS_25006). The client first takes the cat
-// out of any other slot of the same set of fleets (meowfficerFleetSet) and
-// keeps two cats of the same group apart; both are refused here too. Built
-// from the Lua alone.
+// out of any other fleet or slot (SelectFleetCommanderCommand) and keeps two
+// cats of the same group apart; both are refused here too. Built from the
+// Lua alone.
 func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf.CS_25006) error {
 	fleetID, pos, catID := req.GetGroupid(), req.GetPos(), req.GetCommanderid()
 	err := errRefused
@@ -478,6 +479,9 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 			}
 			if !slices.ContainsFunc(fleets, func(fleet db.ListFleetsRow) bool { return fleet.FleetID == fleetID }) {
 				return errRefused
+			}
+			if challengeFleet(fleetID) { // motor: the extreme challenge's fleets keep their own cats
+				return tx.equipChallengeMeowfficer(fleetID, pos, catID)
 			}
 			if catID == 0 {
 				return tx.ClearFleetMeowfficer(tx.ctx, db.ClearFleetMeowfficerParams{CommanderID: tx.commanderID, FleetID: fleetID, Pos: pos})
@@ -497,7 +501,7 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 				if slot.FleetID == fleetID && slot.Pos == pos {
 					continue
 				}
-				if slot.MeowfficerID == catID && meowfficerFleetSet(slot.FleetID) == meowfficerFleetSet(fleetID) { // motor: once per set of fleets, as the client checks
+				if slot.MeowfficerID == catID {
 					return errRefused
 				}
 				if slot.FleetID == fleetID {
@@ -519,21 +523,66 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 	return client.Send(&protobuf.SC_25007{Result: result(err)})
 }
 
-// meowfficerFleetSet is the set of fleets a cat can be in only once. The
-// client checks two sets apart: the regular fleets (FleetProxy:getCommanders,
-// Fleet:isRegularFleet) and the extreme challenge's pair, which FleetProxy
-// keeps in extraFleets (LimitChallengePreCombatMediator.onSelectCommander and
-// CommanderCatUtil's FLEET_TYPE_LIMIT_CHALLENGE list look at those two only).
-// So a cat leading fleet 1 can lead fleet 102 as well; the challenge screen
-// saves its fleets' cats with CS_25006 when the battle starts. Any other
-// fleet is a set of its own.
-// motor: the client's sets of fleets [cliente: fleetproxy.lua, commandercatutil.lua]
-func meowfficerFleetSet(fleetID uint32) uint32 {
-	switch {
-	case regularFleet(fleetID):
-		return fleetRegular
-	case fleetID == fleetChallenge || fleetID == fleetChallengeSubmarine:
-		return fleetChallenge
+// challengeFleet tells the extreme challenge's own fleets
+// (FleetProxy.CHALLENGE_FLEET_ID 102 and CHALLENGE_SUB_FLEET_ID 103, kept in
+// FleetProxy.extraFleets) from the others. The client checks where a cat
+// already is in those two apart from the regular fleets
+// (LimitChallengePreCombatMediator.onSelectCommander and CommanderCatUtil's
+// FLEET_TYPE_LIMIT_CHALLENGE list look at those two only, FleetProxy:
+// getCommanders at the regular ones), so a cat leading fleet 1 can lead fleet
+// 102 as well; the challenge screen saves its fleets' cats with CS_25006 when
+// the battle starts. Before a cat of theirs is fed to another one,
+// SelectCommanderCatForPlayScene.CheckExtra takes it out with CS_25006.
+// motor: the client's two sets of fleets [cliente: fleetproxy.lua, commandercatutil.lua]
+func challengeFleet(fleetID uint32) bool {
+	return fleetID == fleetChallenge || fleetID == fleetChallengeSubmarine
+}
+
+// equipChallengeMeowfficer puts a cat in, or takes it out of (catID 0), a
+// slot of the extreme challenge's fleets, which keep their cats apart from
+// fleet_meowfficers (ChallengeFleetMeowfficers): owned, in one of their slots
+// at most, never two of the same group in a fleet.
+// motor: the client's two sets of fleets [cliente: limitchallengeprecombatmediator.lua]
+func (tx *Tx) equipChallengeMeowfficer(fleetID, pos, catID uint32) error {
+	slots, err := tx.ChallengeFleetMeowfficers(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
 	}
-	return fleetID
+	kept := slots[:0]
+	var group uint32
+	if catID != 0 {
+		cat, err := tx.GetMeowfficer(tx.ctx, db.GetMeowfficerParams{CommanderID: tx.commanderID, ID: catID})
+		if errors.Is(err, sql.ErrNoRows) {
+			return errRefused
+		}
+		if err != nil {
+			return err
+		}
+		group = meowfficerTemplates[cat.TemplateID].GroupType
+	}
+	for _, slot := range slots {
+		if slot.FleetID == fleetID && slot.Pos == pos {
+			continue
+		}
+		if catID != 0 && slot.MeowfficerID == catID {
+			return errRefused
+		}
+		if catID != 0 && slot.FleetID == fleetID {
+			other, err := tx.GetMeowfficer(tx.ctx, db.GetMeowfficerParams{CommanderID: tx.commanderID, ID: slot.MeowfficerID})
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+			if err == nil && meowfficerTemplates[other.TemplateID].GroupType == group {
+				return errRefused
+			}
+		}
+		kept = append(kept, slot)
+	}
+	if catID != 0 {
+		kept = append(kept, db.ListFleetMeowfficersRow{FleetID: fleetID, Pos: pos, MeowfficerID: catID})
+	}
+	slices.SortFunc(kept, func(a, b db.ListFleetMeowfficersRow) int {
+		return cmp.Or(cmp.Compare(a.FleetID, b.FleetID), cmp.Compare(a.Pos, b.Pos))
+	})
+	return tx.SetChallengeFleetMeowfficers(tx.ctx, tx.commanderID, kept)
 }
