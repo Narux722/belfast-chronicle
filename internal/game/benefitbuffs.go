@@ -1,7 +1,7 @@
 package game
 
-// The benefit buffs the official server applies itself (motor, 2026-12-06,
-// buff audit: "que todos apliquen sus efectos"). benefit_buff_template's
+// The benefit buffs the official server applies itself (engine, 2026-12-06:
+// every buff applies its effect). benefit_buff_template's
 // types the client only shows (BuffUsageConst names them, no client code
 // reads their effect) are the server's to apply; belfast read dorm_exp,
 // dorm_energy, more_oil, chapter_up, extra_drop, skill_learn_time and

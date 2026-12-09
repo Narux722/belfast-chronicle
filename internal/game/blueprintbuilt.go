@@ -1,10 +1,9 @@
 package game
 
-// Las tareas de una investigación del Astillero cuya nave ya está
-// construida (motor): quedan cobradas, como las deja el juego
-// oficial (FinishBluePrintCommand solo construye cuando lo están). El panel
-// de upstream (UnlockBlueprint) construía sin ellas y el Dev. Dock pedía
-// CS_20007 sin parar.
+// The tasks of a Shipyard research whose ship is already built (engine):
+// they stay claimed, as the official game leaves them (FinishBluePrintCommand
+// only builds once they are). Upstream's back-office (UnlockBlueprint) built
+// without them and the Dev. Dock asked for CS_20007 endlessly.
 
 import (
 	"cmp"

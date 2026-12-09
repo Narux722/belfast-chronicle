@@ -16,11 +16,11 @@ import (
 // while one is open, a claimed research project also gives blueprints
 // of the activity's ship, up to its obtain_max.
 //   - FinishTechnologyCommand and FinishQueueTechnologyCommand add each
-//     catchupact_list count to the open activity's data1 [cliente:
+//     catchupact_list count to the open activity's data1 [client:
 //     controller/command/technology/finishtechnologycommand.lua,
 //     finishqueuetechnologycommand.lua];
 //   - the page shows the item config_client.itemid and data1 out of
-//     activity_event_blueprint_catchup.obtain_max [cliente:
+//     activity_event_blueprint_catchup.obtain_max [client:
 //     view/activity/subpages/templatepage/teccatchuptemplatepage.lua];
 //   - that they come with every research done, up to 30: wiki EN, Blueprint
 //     Completion Plan.

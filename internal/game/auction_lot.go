@@ -143,7 +143,7 @@ func randomBetween(bounds [2]uint32) uint32 {
 
 // newAuctionLot draws a session's lot.
 //
-// sin fuente (no table or Lua says how): a total value is drawn from one of the
+// no source (no table or Lua says how): a total value is drawn from one of the
 // value_range ranges (by weight), the lot gets its rarity_limit items, then
 // items of rarity_probability rarities until it is worth that much, never
 // more than the range's top nor over auction_maximum grid cells. Items are
@@ -267,7 +267,7 @@ func pickItems(items []auctionItem, n uint32) []auctionItem {
 // rarity for MAX_RARITY, a cell count times 100 for
 // RARITY_ITEMS_CELL_COUNT).
 //
-// sin fuente: what each event type reveals is read from its describe and from
+// no source: what each event type reveals is read from its describe and from
 // the fields RefreshItemDataByEvent applies: the tutorial's effects
 // (AuctionGameTools.GuideSelectedEvent) send the whole pos list for
 // contours and the top left cell only for positions. The "random" items

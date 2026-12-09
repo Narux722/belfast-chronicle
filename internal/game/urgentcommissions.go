@@ -10,7 +10,7 @@ package game
 //     handover notes: a stage handed over with a Handover Permit "has a
 //     chance to create an Urgent Commission (up to 1 per stage)"; the wiki
 //     JP's commission list: they appear at random, with no pattern found;
-//   - the client [cliente: model/proxy/eventproxy.lua; model/vo/eventinfo.lua;
+//   - the client [client: model/proxy/eventproxy.lua; model/vo/eventinfo.lua;
 //     controller/command/chapterauto/endchapterautocommand.lua]: SC_13011
 //     adds its collection to the list and shows the new one; EventInfo drops
 //     one never started once over_time passes; the handover's summary lists
@@ -18,7 +18,7 @@ package game
 //     ahead of the reply.
 //
 // No source gives the chance, how many can wait at once or how one is picked:
-// urgentCommissionPercent and urgentCommissionMax are sin fuente, and one is
+// urgentCommissionPercent and urgentCommissionMax are no source, and one is
 // picked evenly among those open at the commander's level not on the list.
 
 import (
@@ -36,10 +36,10 @@ const (
 	// with a time limit offered after battles
 	commissionTypeUrgent = 2
 	// urgentCommissionPercent is the chance a won Main Campaign battle, or a
-	// Main Campaign stage handed over with a permit, offers one. sin fuente
+	// Main Campaign stage handed over with a permit, offers one. no source
 	urgentCommissionPercent = 5
 	// urgentCommissionMax is how many urgent commissions can be on the list
-	// at once, offered or running. sin fuente
+	// at once, offered or running. no source
 	urgentCommissionMax = 8
 )
 

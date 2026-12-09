@@ -67,7 +67,7 @@ func navesDe(t *testing.T, game *Game, commanderID, template uint32) []db.Ship {
 
 // TestMotor_NPC_Prestamo: cmd 1 presta 305171 con activity_npc 50832 (en el
 // SC_12042 y en todo SHIPINFO después), deja data1 1 y data2 la nave, y no
-// presta dos veces [cliente: fetchnpcshipactivitycommand.lua, bayproxy.lua].
+// presta dos veces [client: fetchnpcshipactivitycommand.lua, bayproxy.lua].
 func TestMotor_NPC_Prestamo(t *testing.T) {
 	config := prestamoDePrueba(t)
 	game := nuevoJuego(t)
@@ -119,7 +119,7 @@ func TestMotor_NPC_FinDelEvento(t *testing.T) {
 }
 
 // TestMotor_NPC_Regalo: el ítem virtual 17 de 50832 (66022) hace propia la
-// prestada (sin otra copia); antes de un préstamo da la nave [cliente:
+// prestada (sin otra copia); antes de un préstamo da la nave [client:
 // drop.lua TransCase virtual_type 17].
 func TestMotor_NPC_Regalo(t *testing.T) {
 	if npcGiftItems()[66022] != 50832 {
@@ -166,7 +166,7 @@ func grupoArchivado(t *testing.T, game *Game, commanderID, grupo uint32) (db.Com
 // Technology): ni al prestarla, ni al subir de nivel, ni al levantar el
 // Archivo desde todas las naves después de un reinicio del servidor, que es
 // lo primero que hace una entrada. Cuando pasa a ser propia entra con lo que
-// alcanzó prestada y avisa la medalla de entradas [cliente: bayproxy.lua
+// alcanzó prestada y avisa la medalla de entradas [client: bayproxy.lua
 // addShip y updateShip, sin flushCollection con isActivityNpc; drop.lua
 // AddItemCase DROP_TYPE_OPERATION, con flushCollection después de
 // unlockActivityNpc(0)].

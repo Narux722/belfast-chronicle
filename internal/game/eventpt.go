@@ -227,7 +227,7 @@ var eventPTTables = sync.OnceValue(func() map[uint32][][]uint32 {
 		}
 	}
 	// the rotations' events the client has no entries for (wiki
-	// EN/JP/CN, medio, each event's source in the file), by activity:
+	// EN/JP/CN, medium, each event's source in the file), by activity:
 	// the client's entry for that activity wins. By expedition was too coarse:
 	// the 2024 fireworks rows the client pruned ([[5185,
 	// 391]] on 63 campaign bosses) share those expeditions with Shinano's trust
@@ -479,7 +479,7 @@ func placeholderDrop(kind, id uint32) (uint32, uint32) {
 	// skin story pages, type 117) as the virtual item they only are
 	// (virtual_type 101, link_id the activity): its data1, which the page
 	// counts (Drop AddItemCase 101); as a bag item it was never counted
-	// [cliente: model/vo/drop.lua; item_virtual_data_statistics 65720]
+	// [client: model/vo/drop.lua; item_virtual_data_statistics 65720]
 	if kind == dropTypeItem && islandDraw.tickets[id] != 0 && !itemExists(id) {
 		return dropTypeVItem, id
 	}

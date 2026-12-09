@@ -3,7 +3,7 @@ package game
 // motor: the frontier town (activity type 116, TOWN): 5523, the
 // "Wild West Vacation Log" of the 2024-08 anniversary (Windborne Steel Wings).
 //
-// What the client fixes [cliente: model/vo/activityvos/townactivity.lua;
+// What the client fixes [client: model/vo/activityvos/townactivity.lua;
 // model/vo/town/townworkplace.lua, townbubbleslot.lua; controller/command/
 // activity/activitytownopcommand.lua; view/activity/town/townmediator.lua,
 // towninfopage.lua; view/activity/sixyearustaskscene.lua and its mediator;

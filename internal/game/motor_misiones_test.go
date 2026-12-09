@@ -73,7 +73,7 @@ func TestMotor_Misiones_EstrellasYLimitBreak(t *testing.T) {
 }
 
 // TestMotor_Misiones_AlAzarPorDia: el motor da una misión al azar por día
-// (wiki EN, débil).
+// (wiki EN, weak).
 func TestMotor_Misiones_AlAzarPorDia(t *testing.T) {
 	oficial(t)
 	if got := randomDailyPerDayExt(randomDailyPerDay); got != 1 {

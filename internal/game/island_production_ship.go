@@ -15,7 +15,7 @@ import (
 // IslandProductTimeHelper, IslandProductCostHelper): their energy, which
 // recovers over time once they're done working, their level from exp, their
 // stats' grades and their skill. The timed buffs (buff_list) are left out:
-// sin fuente that they don't change what the server computes.
+// no source that they don't change what the server computes.
 
 // IslandShip.STATE_*: what a character is busy with (PB_SHIP_WORK_PLACE)
 const (

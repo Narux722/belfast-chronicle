@@ -5,7 +5,7 @@ package game
 // the Atelier's materials raises the comfort of the stronghold's three
 // areas, and each area's comfort reaches rewards.
 //
-// What the client fixes [cliente: controller/command/activity/
+// What the client fixes [client: controller/command/activity/
 // activityoperationcommand.lua, STRONGHOLD; view/activity/
 // youmiyastrongholdlayer.lua and youmiyastrongholdmediator.lua;
 // activity_ryza_furniture; activity_template 50063 config_client.rewards]:

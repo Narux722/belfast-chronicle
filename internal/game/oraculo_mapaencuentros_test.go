@@ -77,7 +77,7 @@ func TestOraculo_Mapa_TasaEmboscada(t *testing.T) {
 }
 
 // TestOraculo_Mapa_HabilidadDelGato: lo que un gato suma a un
-// atributo es getAbilitysAddition del cliente: sus habilidades al nivel
+// atributo es getAbilitysAddition del client: sus habilidades al nivel
 // (updateAbilitys) por las tasas de commander_attribute_template, en la
 // fórmula de commander_form; a la evasión no suma (no tiene tasa).
 func TestOraculo_Mapa_HabilidadDelGato(t *testing.T) {

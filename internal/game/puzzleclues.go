@@ -3,7 +3,7 @@ package game
 // motor: a picture puzzle's drop clues on the campaign maps and its
 // completion reward (Golden Awakening, 5267 in r05).
 //
-// What the client fixes [cliente: model/vo/drop.lua (DROP_TYPE_VITEM,
+// What the client fixes [client: model/vo/drop.lua (DROP_TYPE_VITEM,
 // virtual_type 1: the clue goes to its puzzle's data1_list, link_id);
 // view/battle/levelmediator2.lua (an OpBox whose drops hold a virtual_type 1
 // item is a clue found on the map: comStory once every clue is held);
@@ -15,7 +15,7 @@ package game
 // event's four drop clues (2025's 5879 has two drop clues and 10133-10134,
 // 2026's 50493 two and 10145-10146) [W EN: Golden Awakening, "In a
 // searchable node in Chapter 1-2: G" ...]. Which box carries which clue
-// isn't in the client: puzzle_clues.json pairs them in order (medio).
+// isn't in the client: puzzle_clues.json pairs them in order (medium).
 //
 // While the puzzle is open and its clue not held, a sortie on the clue's
 // chapter finds the box on a free "?" cell (a plain walkable one if none:

@@ -15,7 +15,7 @@ import (
 // the island chat.
 
 // islandChatMax is the longest island chat message kept, in characters.
-// cliente: the client's input field limits it already.
+// client: the client's input field limits it already.
 const islandChatMax = 200
 
 // handleIslandAgoraUpgrade answers IslandUpgradeAgoraCommand (CS_21305,
@@ -59,7 +59,7 @@ func (game *Game) handleIslandAgoraUpgrade(client *connection.Client, req *proto
 // handleIslandAgoraSave answers IslandSaveAgoraCommand (CS_21307): the
 // plaza's furniture, floor and tiles as placed (AgoraCalc.Encode*), the
 // island's public placed_data. The visitors on the island see it change
-// (SC_21309, IslandPlayerDataMonitor.HandleAgoraData). cliente: what is placed
+// (SC_21309, IslandPlayerDataMonitor.HandleAgoraData). client: what is placed
 // isn't checked against the furniture owned, the client only places those.
 func (game *Game) handleIslandAgoraSave(client *connection.Client, req *protobuf.CS_21307) error {
 	data := req.GetUpdateData()

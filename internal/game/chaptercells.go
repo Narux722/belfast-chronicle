@@ -29,7 +29,7 @@ import (
 //   - Ammo node: it starts with 3 ammo [W EN: Combat § Recovering
 //     Ammo, "Ammo Node restores 3 Ammo"; W CN: 1-4, 3-4 "1个提供3弹药的弹药
 //     补给点"], the cell's attachment id the ammo left. OpSupply (7) takes
-//     min(left, max - rest) into the fleet [cliente: chapteroproutine.lua
+//     min(left, max - rest) into the fleet [client: chapteroproutine.lua
 //     doSupply; chapterleveldata.lua getFleetAmmo: ammo_total + getShipAmmo,
 //     the fleet's restAmmo]. The client does the same on its side, so the
 //     reply carries no map_update (merging it would take the ammo twice).
@@ -37,7 +37,7 @@ import (
 //     (box_refresh isn't read by the client). Which box comes out has no
 //     source: the local layer draws it (without it no box
 //     shows up, as before). OpBox (2) opens the one the fleet stands on as
-//     doOpenBox does [cliente: chapteroproutine.lua doOpenBox,
+//     doOpenBox does [client: chapteroproutine.lua doOpenBox,
 //     AddBoxAction]: a strategy box (BoxStrategy) gives effect_arg of the
 //     strategy effect_id (achievedStrategy, box_strategy_list), an ammo box
 //     (BoxSupply) min(effect_id, max - rest) ammo, a chest (BoxDrop) its

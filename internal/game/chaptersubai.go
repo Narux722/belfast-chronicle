@@ -18,7 +18,7 @@ import (
 // within their range" [Tabla: gametip.help_shipinfo_hunting]) the server
 // moves the submarine and torpedoes the enemies in its hunting range, and
 // sends it in SC_13104.submarine_act_list, which the client plays as
-// SubAIAction after the fleet's move [cliente: controller/command/stage/
+// SubAIAction after the fleet's move [client: controller/command/stage/
 // chapteropcommand.lua (OpMove: doCollectAI), chapteroproutine.lua
 // doCollectAI, view/level/chapteractions/subaiaction.lua, view/battle/
 // levelmediator2.lua (OpMove: playAIActions)]:

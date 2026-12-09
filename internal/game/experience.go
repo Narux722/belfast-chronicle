@@ -195,7 +195,7 @@ func playerBattleExpBase(expedition expeditionTemplate, score, ships, commanderL
 	}
 	rate, known := battleExp.playerRank[score]
 	// motor: C and D give none, without a warning: battle_exp.json has no rate
-	// for them (sin fuente, 2026-12-01)
+	// for them (no source, 2026-12-01)
 	if !known && score <= scoreC {
 		return 0
 	}

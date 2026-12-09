@@ -3,7 +3,7 @@ package game
 import "unicode/utf8"
 
 // The names the EN client accepts: nameValidityCheck(name,
-// min, max) [cliente: support/helpers/m02.lua nameValidityCheck], with
+// min, max) [client: support/helpers/m02.lua nameValidityCheck], with
 // PLATFORM_CODE == PLATFORM_US (main.lua):
 //   - checkSpaceValid is always true on US;
 //   - filterEgyUnicode(filterSpecChars(name)) has to give the name back:

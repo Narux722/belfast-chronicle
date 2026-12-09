@@ -16,7 +16,7 @@ import (
 )
 
 // The fleets' map strategies. The client works out what a
-// fleet can use as [cliente: model/vo/chaptercell/chapterfleet.lua
+// fleet can use as [client: model/vo/chaptercell/chapterfleet.lua
 // getStrategies, getOwnStrategies, achievedStrategy, consumeOneStrategy]:
 //   - its own: each ship's ship_data_statistics strategy_list, every ship of
 //     the fleet, sunk ones too (getShips(true)), plus its cats' "strategy"
@@ -32,7 +32,7 @@ import (
 //
 // The cats' strategy skills aren't in the engine's data:
 // commander_skill_effect_template has two, rows 3 and 100113, both Exchange
-// location (9) with conditions on the fleet and the map [cliente: sharecfg/
+// location (9) with conditions on the fleet and the map [client: sharecfg/
 // commander_skill_effect_template.lua, effect_type "strategy", args {9, 1}].
 // No box and no ship gives 9, so it is never counted against the fleet (as
 // before) and always comes out of its own.

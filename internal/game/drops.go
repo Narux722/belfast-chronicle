@@ -166,7 +166,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 		case kind == dropTypeVItem && buildTickets[id] != 0:
 			// the event build tickets (virtual_type 22), their ticket
 			// activity's data1 as well
-			// motor: as the client adds it [cliente: model/vo/drop.lua, virtual_type 22]
+			// motor: as the client adds it [client: model/vo/drop.lua, virtual_type 22]
 			if err := tx.addDrawTickets(buildTickets[id], count); err != nil {
 				return err
 			}

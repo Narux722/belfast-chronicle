@@ -23,7 +23,7 @@ func comboCliente(historial map[uint32]uint32, combo, num uint32) bool {
 }
 
 // TestOraculo_Estrellas_FullCombo: la estrella 6 se cumple como dice
-// el cliente: sin batallas D ni C en la salida y con el combo en su N; una
+// el client: sin batallas D ni C en la salida y con el combo en su N; una
 // batalla C la pierde aunque el combo vuelva a subir. Las notas se guardan en
 // battle_statistics (scoreHistory) y la apertura del submarino también
 // cuenta (writeBack).

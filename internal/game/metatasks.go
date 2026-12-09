@@ -24,7 +24,7 @@ import (
 // in your fleet"... The client lists them with finish_cnt / limit and the
 // EXP of each (MetaCharacterTacticsLayer:updateTaskListPanel, SC_63314.tasks)
 // and takes the EXP the server gives from SC_63316 (MetaCharacterProxy,
-// skill_level, skill_exp, day_exp, add_exp) [cliente:
+// skill_level, skill_exp, day_exp, add_exp) [client:
 // view/technology/metacharacter/metacharactertacticslayer.lua,
 // controller/command/technology/metacharacter/metacharactertacticsrequestcommand.lua,
 // model/proxy/metacharacterproxy.lua].
@@ -32,20 +32,20 @@ import (
 //   - a day gives at most gameset meta_skill_exp_max (30000) per ship, and
 //     the first meta_skill_exp_double (9000) of it counts double: the page
 //     shows "exp / meta_skill_exp_max" and the double tag while double_exp
-//     is below meta_skill_exp_double [cliente: metacharactertacticslayer.lua];
+//     is below meta_skill_exp_double [client: metacharactertacticslayer.lua];
 //     a finish whose EXP doesn't fit in what is left at double rate isn't
 //     doubled (wiki EN, META § Tactical Research: "this is counted as two
-//     ticks", débil);
+//     ticks", weak);
 //   - each mission's count starts over when the skill levels up (wiki EN,
-//     META: "this limit is reset upon each level up", débil);
+//     META: "this limit is reset upon each level up", weak);
 //   - "Lv. N+" asks for an enemy fleet above N; Operation Siren's wins also
 //     count for the other battle missions (180); a lost battle's kills count
 //     for "Defeat 1 enemy" but not for "Defeat 1 enemy in Operation Siren"
 //     (wiki EN, META Lab: "Every level+ listing requires >level", "OpSi
 //     victories count for all battle tasks", "Defeat 1 enemy can increment on
-//     lost battles, while Defeat 1 enemy in Operation Siren cannot", débil);
+//     lost battles, while Defeat 1 enemy in Operation Siren cannot", weak);
 //   - which other battles count (Daily Raids, World Boss) and whether a day
-//     already at its EXP cap still uses up a mission's count: sin fuente
+//     already at its EXP cap still uses up a mission's count: no source
 //     (the campaign's and event maps', Siren's, and counted only while
 //     EXP fits).
 //
@@ -72,7 +72,7 @@ const (
 
 // metaEventSubTypes are the mission sub types an event counts for: a Siren
 // win also for the battle missions with a ship (180), a lost battle's kills
-// for "Defeat 1 enemy" (wiki EN, débil; see above).
+// for "Defeat 1 enemy" (wiki EN, weak; see above).
 func metaEventSubTypes(subType uint32) []uint32 {
 	switch subType {
 	case metaSubSirenWin:

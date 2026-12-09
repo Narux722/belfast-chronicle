@@ -11,7 +11,7 @@ import (
 
 // The resource fields' ticks pushed to a playing client. The
 // client doesn't fill the oil field and the merchant itself: it shows what
-// the server's resources say (Player goldField / oilField) [cliente:
+// the server's resources say (Player goldField / oilField) [client:
 // model/vo/resourcefield/goldresourcefield.lua,
 // view/main/commission/commissioninfolayer.lua], and the official
 // server pushes SC_11004 at every 20-minute tick of the fields, on a clock

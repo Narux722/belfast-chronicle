@@ -25,7 +25,7 @@ import (
 // level_up_exp). Each day one restaurant has an event (island_manage_event)
 // that raises some of its dishes' prices (SC_21422).
 //
-// sin fuente: how much sells (between the estimate the client sends,
+// no source: how much sells (between the estimate the client sends,
 // PB_TRADE_PRESELL, spread over the dishes as stocked; at least
 // island_manage_sale_limit of each), the price (order_price times
 // island_manage_price_coefficient percent, plus the event's add_per, without

@@ -4,7 +4,7 @@ package game
 // r12's Vacation Lane - Beachside Brilliance
 // (6036) and its h03 rerun (50804), chapter_template model 11.
 //
-// What the client fixes [cliente: model/const/chapterconst.lua TypeDOALink
+// What the client fixes [client: model/const/chapterconst.lua TypeDOALink
 // 11; model/vo/chapter.lua getPlayType (the row's model); view/level/
 // levelstagedoafeverpanel.lua (the gauge: the chapter's defeated enemies,
 // kill_count, against gameset doa_fever_count, 4, full from then on);

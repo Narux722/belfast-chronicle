@@ -64,7 +64,7 @@ func islandSupplyFetchMax(state *islandState) uint32 {
 // there yet (island_get_git_tip) and the day's count not reached
 // (island_get_git_cnt_tip, DL_SIGNINSYS_OTHER_FETCH_CNT). The reply drops
 // the supply's content; everyone on the island and the owner see it gone
-// (SC_21314). cliente en parte, el resto sin fuente: a supply holds one of island item daily_gift (4, the
+// (SC_21314). partly the client's, the rest no source: a supply holds one of island item daily_gift (4, the
 // Building Permit); neither the Lua nor the wiki tells.
 func (game *Game) handleIslandSignIn(client *connection.Client, req *protobuf.CS_21310) error {
 	reply := &protobuf.SC_21311{}
@@ -170,7 +170,7 @@ func (game *Game) onIsland(commanderID, islandID uint32) bool {
 // (CS_21312): friends invited to take the commander's supplies, once it
 // took its own (IslandSignInAgency.CanInvite). Each invited friend online is
 // told (SC_21314 cmd 2: a "has invited you to collect resources" note, and
-// it may take one when it is on the island already). cliente en parte, el resto sin fuente: only friends
+// it may take one when it is on the island already). partly the client's, the rest no source: only friends
 // may be invited, as the invitation page lists them.
 func (game *Game) handleIslandSignInInvite(client *connection.Client, req *protobuf.CS_21312) error {
 	reply := &protobuf.SC_21313{}

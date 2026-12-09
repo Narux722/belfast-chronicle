@@ -4,7 +4,7 @@ package game
 // the pools of Uncharted Summer's island (4864) and of the Lunar New Year
 // plazas of 2025 and 2026 (5787, 50421).
 //
-// What the client fixes [cliente: model/vo/activityvos/spring2activity.lua;
+// What the client fixes [client: model/vo/activityvos/spring2activity.lua;
 // view/activity/backhills/fireworkandspring/fireworkandspringmediator.lua,
 // anniversaryisland2023/anniversaryislandhotspringmediator.lua;
 // controller/command/activity/activityoperationcommand.lua (HOTSPRING_2)]:

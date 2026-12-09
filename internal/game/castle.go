@@ -3,7 +3,7 @@ package game
 // motor: the castle investigation (activity type 106, CASTLE): 5055,
 // "A Bump in the Rainy Night" (2023-11), with its dice.
 //
-// What the client fixes [cliente: view/activity/castlemainscene.lua,
+// What the client fixes [client: view/activity/castlemainscene.lua,
 // subpages/castleptpage.lua; controller/command/activity/
 // castleactivitycommand.lua; gametip roll_gametip; model/vo/drop.lua
 // (virtual_type 99, which the client doesn't add)]:

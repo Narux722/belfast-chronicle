@@ -18,7 +18,7 @@ import (
 //     boss expeditions (expedition_activity_template) minus today's wins on
 //     the chapter (today_defeat_count), none on a War Archives chapter
 //     (IsRemaster); chapter_defense also has a bonus_time, but no 9.3.397
-//     row sets it [cliente: model/vo/chapter.lua];
+//     row sets it [client: model/vo/chapter.lua];
 //   - Chapter:GetDailyBonusRate: the larger bonus_rate; 0 shows the icon
 //     "bonusX5" (GetDailyBonusIconName), so 5 is what the game promises;
 //   - the icon goes next to the map activity's PT (MapBuilderNormal:

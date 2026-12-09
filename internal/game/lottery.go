@@ -3,7 +3,7 @@ package game
 // motor: the prize pools (activity type 22, LOTTERY): the Manjuu
 // temple of From Zero to Hero (5264: pools 17, 18 and 19).
 //
-// What the client fixes [cliente: model/vo/activityitempool.lua;
+// What the client fixes [client: model/vo/activityitempool.lua;
 // controller/command/activity/activityoperationcommand.lua (LOTTERY);
 // model/vo/activity.lua (updateData, getAwardInfos);
 // view/activity/backhills/otherworld/otherworldterminalmediator.lua]:

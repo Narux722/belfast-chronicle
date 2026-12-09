@@ -3,7 +3,7 @@ package game
 // The Meowfficers' map skills (motor, 2026-12-06), as the official
 // server has them. A fleet's cats bring their skill's effect_tactic rows
 // (commander_skill_template; commander_skill_effect_template: effect_type,
-// args, condition) [cliente: model/vo/chaptercell/chapterfleet.lua
+// args, condition) [client: model/vo/chaptercell/chapterfleet.lua
 // updateCommanderSkills, getHuntingRange; model/vo/chapterleveldata.lua
 // triggerSkill, triggerCheck; model/vo/fleetskill.lua;
 // view/level/chapteractions/fleetaiaction.lua]. A skill counts when all its

@@ -14,18 +14,18 @@ import (
 )
 
 // The campaign's daily quotas. The client keeps them in
-// DailyLevelProxy and reads them back from SC_13201 at login [cliente:
+// DailyLevelProxy and reads them back from SC_13201 at login [client:
 // model/proxy/dailylevelproxy.lua]:
 //   - Hard maps (expedition_data_by_map type Map.ELITE = 2): gameset
 //     elite_quota wins a day (GetRestEliteCount, IsEliteEnabled);
 //     ChapterOpCommand adds one on a won retreat whose sortie began today
 //     (EliteCountPlus); TrackingCommand won't sortie without one
-//     ("common_elite_no_quota") [cliente: controller/command/stage/
+//     ("common_elite_no_quota") [client: controller/command/stage/
 //     chapteropcommand.lua, trackingcommand.lua];
 //   - the chapters with a chapter_template count (the SP stages, once a
 //     day): Chapter:enoughTimes2Start, the wins of the day kept in
 //     chapter_count_list (updateChapterDefeatCount on a won retreat,
-//     ChapterLevelData:retreat) [cliente: model/vo/chapter.lua];
+//     ChapterLevelData:retreat) [client: model/vo/chapter.lua];
 //   - both start over at the day change (DailyLevelProxy timeCall).
 //
 // The wins of the day are chapter_progress.today_defeat_count (counted on a

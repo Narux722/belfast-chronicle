@@ -2449,7 +2449,7 @@ func (game *Game) EditMeowfficer(ctx context.Context, commanderID, catID uint32,
 
 // validMeowfficerName is RenameCommanderCommand's nameValidityCheck(name,
 // 0, 20), not empty.
-// motor: the client's check (namecheck.go) [cliente: renamecommandercommand.lua]
+// motor: the client's check (namecheck.go) [client: renamecommandercommand.lua]
 func validMeowfficerName(name string) bool {
 	return validNameUpTo(name, meowfficerNameMaxLength) // motor: the client's check
 }

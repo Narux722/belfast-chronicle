@@ -454,8 +454,8 @@ func (op *worldOp) releaseStoryStages() {
 	}
 }
 
-// motor: the monthly reset keeps the story (the audit's
-// reinicio-04 and misiones-10). It used to keep the port and collection
+// motor: the monthly reset keeps the story. It used to keep the port and
+// collection
 // tasks and the Arbiter's only, so a story task under way on the 1st was
 // lost: chapter 5's maps (261-267) and the Enforcer practices (44000-44002)
 // appear only while their task is alive (World:EntranceToReplacementMapList,
@@ -465,8 +465,7 @@ func (op *worldOp) releaseStoryStages() {
 // dailies), nothing about the story, and the client keeps the progress
 // across it (World:Dispose(true)). The submitted ones stay too: the story
 // roots read them (placeStoryRoots). reset_task (2310 [100, 100], 4200 [200,
-// 300]) is read by no Lua and its meaning isn't known (reinicio-05): not
-// applied.
+// 300]) is read by no Lua and its meaning isn't known: not applied.
 
 // keepStoryTask tells whether the reset keeps task: a story one.
 func keepStoryTask(task worldTask) bool {
@@ -474,8 +473,8 @@ func keepStoryTask(task worldTask) bool {
 	return ok && config.Type == worldStoryTaskType
 }
 
-// motor: where the fleets come in on a story map (the
-// audit's mapas-20). A teleport without a cell ([-1, -1]: 201202 to the
+// motor: where the fleets come in on a story map. A teleport without a cell
+// ([-1, -1]: 201202 to the
 // tutorial map 202) leaves the start to the server, and the client has no
 // start cell for a template. The generator's rule (the free cell farthest
 // from anything) put the fleets at (0, 10) on map 202, outside the pocket

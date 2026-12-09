@@ -40,7 +40,7 @@ func campoNumero(fila map[string]any, campo string) uint32 {
 
 // TestOraculo_Eventos_BonoDelDia: chapterDailyBonus tiene que dar lo mismo
 // que Chapter:GetRestDailyBonus y GetDailyBonusRate (model/vo/chapter.lua),
-// calculados con la tabla del cliente: el mayor bonus_time de las
+// calculados con la tabla del client: el mayor bonus_time de las
 // expediciones del jefe menos las victorias de hoy (nunca negativo; 0 en War
 // Archives), y el mayor bonus_rate, que con 0 el juego muestra como x5
 // (GetDailyBonusIconName).

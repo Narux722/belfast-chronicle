@@ -6,7 +6,7 @@ package game
 // SCULPTURE: 4851). The island's map (95) and flower field (98) are in
 // island.go; its materials are a virtual bag (41: 4852, drop type 1002).
 //
-// What the client fixes [cliente: model/vo/activityvos/
+// What the client fixes [client: model/vo/activityvos/
 // buildingbuff2activity.lua, workbenchactivity.lua, sculptureactivity.lua;
 // model/vo/workbenchformula.lua; controller/command/activity/
 // activityoperationcommand.lua (BUILDING_BUFF, BUILDING_BUFF_2),

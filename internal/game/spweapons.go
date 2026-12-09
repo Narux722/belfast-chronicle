@@ -222,7 +222,7 @@ func (tx *Tx) spweaponFull() (bool, error) {
 // spweapon_bag_size goods, ExtendCommand: AddSpWeaponCapacity(num)), within
 // the goods' count limit on the room it extends from and up to
 // maxSpWeaponBag (ChargeItemShopView refuses the purchase at the cap).
-// motor: the client's purchase [cliente: extendcommand.lua, chargeitemshopview.lua]
+// motor: the client's purchase [client: extendcommand.lua, chargeitemshopview.lua]
 func (tx *Tx) extendSpWeaponBag(goods shopGoods, amount uint32) error {
 	extra, err := tx.SpWeaponBagExtra(tx.ctx, tx.commanderID)
 	if err != nil {

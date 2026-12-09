@@ -415,7 +415,7 @@ func (game *Game) handleApartmentInsReply(client *connection.Client, req *protob
 				if !slices.Contains(gamedata.IDs(apartmentChatTopics[req.GetId()].Content), req.GetChatId()) {
 					return errRefused
 				}
-				// cliente: a word without options takes any value (the red
+				// client: a word without options takes any value (the red
 				// packets' ids, which EN has none of)
 				if options := apartmentChatWords[req.GetChatId()].replies(); len(options) > 0 && !slices.Contains(options, req.GetValue()) {
 					return errRefused
@@ -453,7 +453,7 @@ func (game *Game) handleApartmentInsReply(client *connection.Client, req *protob
 
 // handleApartmentChatBackground answers Dorm3dChatCommand's
 // APARTMENT_CHAT_SET_SKIN (CS_28030, the chat's background: back_id a skin
-// of the ship, 0 the default) with SC_28031. cliente: any back_id is taken,
+// of the ship, 0 the default) with SC_28031. client: any back_id is taken,
 // the client only offers the skins it shows (Dorm3dChat:SetBackgrounds).
 func (game *Game) handleApartmentChatBackground(client *connection.Client, req *protobuf.CS_28030) error {
 	err := apartmentShipGroup(req.GetShipId())

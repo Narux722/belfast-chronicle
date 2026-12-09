@@ -188,7 +188,7 @@ func loadTaskData() error {
 		config.tasks = gamedata.IDs(config.ConfigData)
 		if config.Type == activityTypeBossRushDalCollab {
 			// motor: the collab boss rush's config_data are its series, not tasks
-			// [cliente: model/vo/activityvos/collabratebossrushactivity.lua Ctor,
+			// [client: model/vo/activityvos/collabratebossrushactivity.lua Ctor,
 			// GetActiveSeriesIds]: read as tasks they were the main story's 1-6,
 			// which TaskProxy:clearTimeOut then dropped as the activity's when it
 			// ended

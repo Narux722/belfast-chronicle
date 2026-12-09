@@ -3,7 +3,7 @@ package game
 // The player's own benefit buffs (Player.buff_list, SC_11015) and the
 // backyard's EXP buffs.
 //
-// What the client fixes [cliente: model/proxy/playerproxy.lua on(11015);
+// What the client fixes [client: model/proxy/playerproxy.lua on(11015);
 // model/vo/commonbuff.lua isActivate; model/vo/activitybuff.lua isActivate;
 // view/helper/buffhelper.lua GenBuffsForActivity, GetBenefitTypeBuffs,
 // GetBackYardExpBuffs; view/backyard/ship/cards/backyardshipcard.lua

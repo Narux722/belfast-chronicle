@@ -19,7 +19,7 @@ import (
 //     its ships afloat × the path's steps - 1e-5) oil (1.1 each), the path
 //     the shortest walk over walkable cells from its startPos, where enemies
 //     don't block a submarine (findPath without a subject: only unwalkable
-//     cells and barriers are obstacles) [cliente: view/level/
+//     cells and barriers are obstacles) [client: view/level/
 //     levelstageview.lua SwitchSubTeleportBottomStage, view/battle/
 //     levelmediator2.lua (OpSubTeleport: Player:consume oil, line and
 //     startPos), model/vo/chapterleveldata.lua findPath,

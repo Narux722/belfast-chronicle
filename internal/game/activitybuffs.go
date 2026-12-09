@@ -2,7 +2,7 @@ package game
 
 // Buffs earned as drops (drop type 24, DROP_TYPE_BUFF).
 //
-// What the client fixes [cliente: model/vo/drop.lua, AddItemCase
+// What the client fixes [client: model/vo/drop.lua, AddItemCase
 // [DROP_TYPE_BUFF]; model/vo/activity.lua Ctor; model/vo/activitybuff.lua
 // isActivate; model/vo/commonbuff.lua]:
 //   - a buff drop doesn't go to the bag nor to the player's buff list

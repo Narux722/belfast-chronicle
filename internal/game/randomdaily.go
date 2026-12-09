@@ -8,7 +8,7 @@ package game
 // (ActivityRandomDailyTaskCommand). The missions are the official server's
 // draw; no table gives the count: one a day, as the wiki EN says (A Dance
 // for Amahara Above: "One of the following random tasks are given daily",
-// débil), and the local layer can hand out more
+// weak), and the local layer can hand out more.
 // They are TaskProxy tasks (type 6, not an
 // SC_20201 list: TotalTaskProxy has no type 110), which the UR exchange page
 // counts in its "Daily Random Missions" row.
@@ -45,7 +45,7 @@ const (
 )
 
 // randomDailyPerDay is how many random missions a day gives: one (wiki EN,
-// A Dance for Amahara Above, débil).
+// A Dance for Amahara Above, weak).
 const randomDailyPerDay = 1
 
 // randomDailyPools are the type 110 activities' pools, by activity id.

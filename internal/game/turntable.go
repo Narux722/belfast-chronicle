@@ -4,7 +4,7 @@ package game
 // 5096, the Shinobi Mission Board of The Ninja Scrolls: Azur Flash, with
 // activity_event_turning row 2 (7 missives of 2 missions).
 //
-// What the client fixes [cliente: view/activity/subpages/senrankagurataskpage.lua;
+// What the client fixes [client: view/activity/subpages/senrankagurataskpage.lua;
 // controller/command/activity/activityoperationcommand.lua (TURNTABLE);
 // model/proxy/activityproxy.lua and model/vo/activity.lua (TURNTABLE);
 // activity_event_turning]:

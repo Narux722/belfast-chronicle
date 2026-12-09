@@ -126,7 +126,7 @@ func TestOraculo_Mapas_PetroleoBatallaCampana(t *testing.T) {
 		}
 		return tx.AddResource(ResourceOil, 1000)
 	})
-	// cliente: nivel 1 de las dos naves
+	// client: nivel 1 de las dos naves
 	inicio := 2 * numero(t, plantillas[strconv.Itoa(laffey)], "oil_at_start")
 	fin := 2 * math.Floor(numero(t, plantillas[strconv.Itoa(laffey)], "oil_at_end")*numero(t, niveles["1"], "fight_oil_ratio")/10000)
 

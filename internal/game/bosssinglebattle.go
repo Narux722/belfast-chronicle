@@ -3,7 +3,7 @@ package game
 // The boss stages' battles (SYSTEM_BOSS_SINGLE 16; From Zero to Hero, 5260 in
 // r05; static audit of the rotations B).
 //
-// What the client fixes [cliente: mod/battle/command/gate/battlegatebosssingle.lua;
+// What the client fixes [client: mod/battle/command/gate/battlegatebosssingle.lua;
 // model/vo/activityvos/bosssingleactivity.lua; model/vo/bosssingleenemydata.lua;
 // battle_cost_template[16]]:
 //   - CS_40001 data is the stage's expedition, fought with the page's

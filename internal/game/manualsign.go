@@ -4,7 +4,7 @@ package game
 // MANUAL_SIGN): 5082 (Black Friday 2023), 5654, 5705, 41376 and
 // 51153.
 //
-// What the client fixes [cliente: model/vo/activityvos/manualsignactivity.lua;
+// What the client fixes [client: model/vo/activityvos/manualsignactivity.lua;
 // controller/command/activity/activitymanualsigncommand.lua,
 // manualsigndonecommand.lua; model/proxy/activityproxy.lua (the sign-in it
 // asks for by itself); activity_event_sign]:

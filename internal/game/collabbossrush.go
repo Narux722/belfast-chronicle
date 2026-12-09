@@ -4,7 +4,7 @@ package game
 // r10's 50256). Its config_data are six sectors
 // (extraenemy_series_template, CollabrateBossRushSeriesData), each with a
 // Normal and a Hard series (activity_series_enemy_id[diff]) fought as a boss
-// rush's (bossrush.go), with the same requests [cliente:
+// rush's (bossrush.go), with the same requests [client:
 // controller/command/activity/bossrushtracingcommand.lua,
 // bossrushsettlementcommand.lua]:
 //
@@ -36,7 +36,7 @@ package game
 // "Seize full control of Anomalous Area - Sector N" (sub_type 426,
 // TASK_SUB_TYPE_COLLAB_BOSS_RUSH_DEFEAT, 50252's 24702-24707) is counted by
 // the client: 1 once the sector whose boss is target_id has a death time
-// [cliente: model/vo/task/task.lua getProgress, GetBossTimeStamp ~= 0]; the
+// [client: model/vo/task/task.lua getProgress, GetBossTimeStamp ~= 0]; the
 // server works it out the same way when it is claimed (clienttaskprogress.go).
 //
 // Not done here: the gametip dal_chapter_tip says the control bars fall with
@@ -70,13 +70,13 @@ var errCollabSectorLocked error = refusal{"sector locked: a sector before it not
 
 // bossRushPaysCosts tells whether a series' battle of system costs oil and
 // morale and gives exp, drops and meowfficer exp: 12 and 18 do, 13 doesn't
-// [cliente: sharecfg/battle_cost_template.lua 12, 13 and 18].
+// [client: sharecfg/battle_cost_template.lua 12, 13 and 18].
 func bossRushPaysCosts(system uint32) bool {
 	return system == systemBossRush || system == systemBossRushCollab
 }
 
 // collabSectorOf is the sector (a config_data entry) of the collab activity
-// whose Normal or Hard series is series [cliente:
+// whose Normal or Hard series is series [client:
 // bossrushsettlementcommand.lua ConcludeEXP, activity_series_enemy_id].
 func collabSectorOf(config activityConfig, series uint32) (uint32, bool) {
 	for _, sector := range gamedata.IDs(config.ConfigData) {
@@ -90,7 +90,7 @@ func collabSectorOf(config activityConfig, series uint32) (uint32, bool) {
 // collabBossRates are the HP left of each sector's boss (bossHpRate), by
 // sector of the activity's config_data: one HP per clear of the sector by any
 // commander of the server, the sectors listed in data1_list (see
-// activitybosses.go). sin fuente:
+// activitybosses.go). no source:
 // the gametip dal_chapter_tip speaks of Battle Contributions, in a unit the
 // client doesn't give.
 func collabBossRates(ctx context.Context, q *db.Queries, config activityConfig) (map[uint32]uint32, error) {

@@ -15,7 +15,7 @@ import (
 //     Ship" item, its display_icon), up to the rarity the fleet shows in
 //     its award_display: 56000 "Chance to receive SR or lower ships",
 //     56500 "Elite or lower", 56501 "R or lower", 56502 "Common ships";
-//     a fleet showing none drops no ship (the cargo fleets) [cliente: the
+//     a fleet showing none drops no ship (the cargo fleets) [client: the
 //     item_virtual_data_statistics texts, expedition_data_template
 //     award_display]. So the SR of a stage only come from its boss, as the
 //     EN wiki's "boss only" lists say.

@@ -555,7 +555,7 @@ func (game *Game) signOperation(client *connection.Client, config activityConfig
 // motor: refuseActivityOperation answers a refused CS_11202. The client only
 // shows "activity_op_error"; the log says which activity and what it asked
 // (eventpages.go). An ended activity answers 3 ("common_activity_end"), an
-// ended construction 1 ("activity_build_end_tip") [cliente:
+// ended construction 1 ("activity_build_end_tip") [client:
 // activityoperationcommand.lua, callback de 11203].
 func (game *Game) refuseActivityOperation(client *connection.Client, req *protobuf.CS_11202, config activityConfig, open bool, err error) error {
 	logActivityRefusal(req, config, open, err)

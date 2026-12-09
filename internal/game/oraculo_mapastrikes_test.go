@@ -78,7 +78,7 @@ func zonaDeAtaque(t *testing.T, template *chapterTemplate) (uint32, uint32) {
 // TestMotor_Mapa_ApoyoAereo: la flota de apoyo de 15-x trae 2 ataques
 // aéreos (1 en limpieza) en box_strategy_list; cada uno, con ActType
 // TargetDown, saca el 10 % de vida (item_data + 1000) a cada enemigo que no
-// es jefe en las filas fila-1 y fila, columnas columna±2 (W EN, medio), los
+// es jefe en las filas fila-1 y fila, columnas columna±2 (W EN, medium), los
 // manda en map_update y gasta un uso; sin usos, rechazo.
 func TestMotor_Mapa_ApoyoAereo(t *testing.T) {
 	game := nuevoJuego(t)

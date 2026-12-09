@@ -3,7 +3,7 @@ package game
 // The Springtide Inn (activity type 135, TOWN2): r11's 50434,
 // ActivityConst.LiquorFloor_ACT_ID.
 //
-// What the client fixes [cliente: model/vo/activityvos/townactivity2.lua;
+// What the client fixes [client: model/vo/activityvos/townactivity2.lua;
 // model/vo/liquor/townworkplace2.lua, townbubbleslot2.lua; controller/command/
 // activity/activitytownopcommand.lua; view/activity/liquorfloor/
 // liquorfloormapscene.lua, liquorfloormapmediator.lua; model/vo/drop.lua

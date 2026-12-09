@@ -18,14 +18,14 @@ import (
 //     ACTIVITY_HARD or ACT_EXTRA), not a War Archives one (isRemaster), and
 //     not inActTime: its act_id is 0, or the activity is one the server
 //     lists and it hasn't ended; it says "battle_levelScene_close" instead
-//     [cliente: controller/command/stage/trackingcommand.lua; model/vo/
+//     [client: controller/command/stage/trackingcommand.lua; model/vo/
 //     map.lua isActivity; chapterleveldata.lua inActTime; chapter.lua
 //     GetBindActID]. No chapter_template_loop row changes act_id. Which
 //     result the official server gives one is not known: 1 (refused).
 //   - no ship of the sortie's fleets on a commission: the official server
 //     answers 3010, which the client shows as levelScene_tracking_error_3001,
 //     "A ship is currently under commission. Unable to attack."
-//     [cliente: trackingcommand.lua sendProto].
+//     [client: trackingcommand.lua sendProto].
 
 // expedition_data_by_map types of the event maps (Map.EVENT, ACTIVITY_EASY,
 // ACTIVITY_HARD, ACT_EXTRA)

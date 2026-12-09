@@ -95,7 +95,7 @@ func (game *Game) handleSetMeowfficerPreset(client *connection.Client, req *prot
 
 // validMeowfficerPresetName mirrors what the client checks before renaming a
 // preset: not empty, nameValidityCheck(name, 0, 12).
-// motor: the client's check (namecheck.go) [cliente: setcommanderprefabfleetnamecommand.lua]
+// motor: the client's check (namecheck.go) [client: setcommanderprefabfleetnamecommand.lua]
 func validMeowfficerPresetName(name string) bool {
 	return validNameUpTo(name, maxMeowfficerPresetName) // motor: the client's check
 }

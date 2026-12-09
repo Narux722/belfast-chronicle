@@ -4,7 +4,7 @@ package game
 // "Sails and Spooks II" (50202), r14's "Fantaisie Page" (51605) and the
 // Halloween Pages (5623).
 //
-// What the client fixes [cliente: controller/command/activity/
+// What the client fixes [client: controller/command/activity/
 // activityunlockstorycommand.lua; view/activity/corepage/sailingship3/
 // sailingship3skinlayer.lua (and windfogcorridorskinpagelayer.lua,
 // townskinpage.lua); model/vo/drop.lua AddItemCase virtual_type 101]:

@@ -4,7 +4,7 @@ package game
 // its MARK2 174; Heart-Linking Harmony 5308 in r05, Vacation Lane 50806 in
 // h03; static audit of the rotations, M2).
 //
-// What the client fixes [cliente: view/activity/data/activityptdata.lua,
+// What the client fixes [client: view/activity/data/activityptdata.lua,
 // Update / CanTrain / GetCurBuffInfos / isInBuffTime;
 // view/activity/subpages/idolv3ptpage.lua, showMsgBox;
 // controller/command/activity/activitynewptopcommand.lua, cmd 3;

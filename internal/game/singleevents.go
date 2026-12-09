@@ -4,7 +4,7 @@ package game
 // story and request nodes of From Zero to Hero's map (5265; 50375 in its
 // rerun).
 //
-// What the client fixes [cliente: model/vo/activityvos/singleeventactivity.lua,
+// What the client fixes [client: model/vo/activityvos/singleeventactivity.lua,
 // model/vo/singleevent.lua; controller/command/singleevent/
 // singleeventtriggercommand.lua, singleeventrefreshcommand.lua;
 // model/proxy/activityproxy.lua (CheckDailyEventRequest)]:

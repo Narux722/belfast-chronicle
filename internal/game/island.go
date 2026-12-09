@@ -49,7 +49,7 @@ func loadIslandData() error {
 // island opens and again once the server day changed,
 // SixthAnniversaryIslandProxy:CheckValid): every node with its event and
 // whether it is new (IslandNode). Built from the Lua alone (no capture);
-// sin fuente: a node the commander never reached is at its event_id and new,
+// no source: a node the commander never reached is at its event_id and new,
 // and the refresh nodes go back to their event_id, new, at the first
 // request of each server day. An island activity that isn't running gets
 // ret 1 (the reply's result field is ret).
@@ -163,7 +163,7 @@ func (tx *Tx) islandNode(activityID, nodeID uint32, now time.Time) (db.Commander
 //     (AfterTrigger). number[1] is the node's next event, 0 when done.
 //   - cmd 2 (IslandNodeMarkCommand): node arg1 isn't new anymore.
 //
-// sin fuente (no capture, nothing in the tables or on the wiki): every event
+// no source (no capture, nothing in the tables or on the wiki): every event
 // ends the node (next event 0) and gives no award; the follow-up events
 // (2207-2218, 2302, 2402, 2404) and the events' rewards are only known to
 // the official server.
@@ -236,7 +236,7 @@ func (tx *Tx) spendIslandEventCost(cost []uint32) error {
 // cmd 1): the flower field's harvest, once per server day
 // (IslandFlowerFieldLayer: ready from the day after max(data1, data2)).
 // number is the new data1 and data2. The harvest is config_data's drop.
-// sin fuente: the harvest is that drop for each server day since the last
+// no source: the harvest is that drop for each server day since the last
 // one (the auto claim the layer makes after a day away shows them as
 // collected while away), once for the first; data1 is the claim time and
 // data2 the one before.

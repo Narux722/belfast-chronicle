@@ -3,7 +3,7 @@ package game
 // The event's boss stages (activity type 111, BOSSSINGLE):
 // r15's 51304, "It's Showtime! Angels' Azur Stage", STAGE-1 to 3.
 //
-// What the client fixes [cliente: model/vo/activityvos/bosssingleactivity.lua,
+// What the client fixes [client: model/vo/activityvos/bosssingleactivity.lua,
 // bosssingleenemydata.lua; view/activity/corepage/twopointfivedimensionalseduction/
 // twopointfivestagepage.lua; mod/battle/command/gate/battlegaterewardperform.lua;
 // controller/command/activity/activityoperationcommand.lua (BOSSSINGLE);

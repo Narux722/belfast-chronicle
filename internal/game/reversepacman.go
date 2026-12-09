@@ -5,7 +5,7 @@ package game
 // the client; the server keeps the progress, charges and pays what the
 // tables say.
 //
-// What the client fixes [cliente: controller/command/reversepacman/*;
+// What the client fixes [client: controller/command/reversepacman/*;
 // model/vo/activityvos/reversepacmanactivity.lua (a VirtualBagActivity);
 // view/activity/reversepacman/reversepacmantools.lua, technology/hr/
 // reversepacmantechnologyhrview.lua; model/vo/drop.lua; activity_chasing_level
