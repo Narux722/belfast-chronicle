@@ -1176,7 +1176,7 @@ func (tx *Tx) setFleetMeowfficers(fleetID uint32, cats []uint32) error {
 	}
 	elsewhere := map[uint32]string{}
 	for _, row := range assigned {
-		if row.FleetID != fleetID && meowfficerFleetSet(row.FleetID) == meowfficerFleetSet(fleetID) { // motor: once per set of fleets, as the client checks
+		if row.FleetID != fleetID {
 			elsewhere[row.MeowfficerID] = fmt.Sprintf("fleet %d", row.FleetID)
 		}
 	}

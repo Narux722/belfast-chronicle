@@ -77,6 +77,11 @@ func fleetList(ctx context.Context, queries *db.Queries, commanderID uint32) (*p
 	if err != nil {
 		return nil, err
 	}
+	challenge, err := queries.ChallengeFleetMeowfficers(ctx, commanderID) // motor: the extreme challenge's fleets keep their own cats (meowfficers.go)
+	if err != nil {
+		return nil, err
+	}
+	cats = append(cats, challenge...) // motor: fleets 102 and 103 only, which fleet_meowfficers never holds
 	msg := &protobuf.SC_12101{GroupList: make([]*protobuf.GROUPINFO_P12, len(fleets))}
 	for i, fleet := range fleets {
 		group := &protobuf.GROUPINFO_P12{Id: proto.Uint32(fleet.FleetID), Name: proto.String(fleet.Name)}
