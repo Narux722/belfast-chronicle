@@ -55,10 +55,20 @@ func (store *Store) InTx(ctx context.Context, fn func(*Queries) error) error {
 	if err != nil {
 		return err
 	}
+	// motor: a panic in fn must not leave the transaction open: it holds the
+	// write lock, and every later writer would wait for it and fail
+	ended := false
+	defer func() {
+		if !ended {
+			tx.Rollback()
+		}
+	}()
 	if err := fn(New(&preparedTx{stmts: store.stmts, tx: tx})); err != nil { // motor: prepared.go
+		ended = true // motor: rolled back here
 		tx.Rollback()
 		return err
 	}
+	ended = true // motor: committed, or failed to
 	return tx.Commit()
 }
 
