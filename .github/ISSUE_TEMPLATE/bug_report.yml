@@ -36,7 +36,7 @@ body:
     attributes:
       label: Belfast build
       description: Commit hash, release tag, or branch.
-      placeholder: core/main @ abc1234
+      placeholder: v2026.12.0, or single-player @ abc1234
     validations:
       required: true
   - type: textarea

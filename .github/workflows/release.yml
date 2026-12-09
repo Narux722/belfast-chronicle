@@ -1,0 +1,62 @@
+name: Release
+
+# A tag makes a draft release with the binaries: vYYYY.MM.N for the
+# single-player branch, core-vYYYY.MM.N for the engine alone. A maintainer
+# reviews the draft (notes from CHANGELOG.md, the client pack of the same
+# tag) and publishes it.
+
+on:
+  push:
+    tags: ["v*", "core-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # to create the draft release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # no cache in a release: what it builds must not come from a cache
+          # another workflow could have written
+          package-manager-cache: false
+      - name: Back-office
+        working-directory: admin
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Binaries
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tags=""
+          case "$TAG" in core-v*) tags="core" ;; esac
+          mkdir dist
+          GOOS=windows GOARCH=amd64 go build -trimpath -tags "$tags" -ldflags "-s -w" -o dist/belfast.exe ./cmd/belfast
+          GOOS=linux GOARCH=amd64 go build -trimpath -tags "$tags" -ldflags "-s -w" -o dist/belfast-linux-amd64 ./cmd/belfast
+          (cd dist && sha256sum belfast.exe belfast-linux-amd64 > SHA256SUMS.txt)
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            core-v*) title="belfast engine $TAG" ;;
+            *) title="belfast single-player $TAG (EN client 9.3.397)" ;;
+          esac
+          gh release create "$TAG" dist/belfast.exe dist/belfast-linux-amd64 dist/SHA256SUMS.txt \
+            --draft --verify-tag --title "$title" \
+            --notes "Binaries for Windows and Linux. See CHANGELOG.md for what changed; the client pack of the same tag is in https://github.com/Narux722/belfast-client-pack."

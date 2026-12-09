@@ -4,8 +4,10 @@
 
 ## Where it goes
 
-- [ ] `core/main`: the engine, behaving as the official server does
-- [ ] `local/single-player`: the single-player layer
+- [ ] `core-dev`: the engine, behaving as the official server does
+- [ ] `dev`: the single-player layer
+
+<!-- The base branch of this pull request has to be the one ticked. -->
 
 ## Source
 

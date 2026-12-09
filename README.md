@@ -4,7 +4,7 @@ A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/A
 
 This branch is the **engine**: the server behaving as the official one does for the EN client 9.3.397, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
-> Looking for the single-player setup (past events in rotations, faster timers, bots, development aids)? That lives in the `local/single-player` branch, which is this engine plus an optional layer. Its README describes what the layer adds.
+> Looking for the single-player setup (past events in rotations, faster timers, bots, development aids)? That lives in the `single-player` branch, the repository's default, which is this engine plus an optional layer. Its README describes what the layer adds, and its `INSTALL-CLIENT.md` installs it with the game client from a PC with nothing.
 
 - [What the engine does](#what-the-engine-does)
 - [Engineering](#engineering)
@@ -135,6 +135,8 @@ How: every table is read once at load, with its overlay and its rules applied on
 ## Getting started
 
 See [INSTALL.md](INSTALL.md): building or downloading a binary, starting the server, pointing an emulator or phone at it, pinning the client version, `doctor`, backups and updating.
+
+This branch, `core`, is the engine as last released (tags `core-vYYYY.MM.N`); engine changes come in through `core-dev`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a change gets in.
 
 ## How the code is organised
 
