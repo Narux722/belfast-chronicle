@@ -23,12 +23,15 @@ import (
 // runs in one transaction, through the same helpers the requests use.
 
 // Fleet ids (model/vo/fleet.lua, FleetProxy): the surface fleets 1-6, the
-// submarine fleets 11-14 (SUBMARINE_FLEET_NUMS), the exercise fleet.
+// submarine fleets 11-14 (SUBMARINE_FLEET_NUMS), the exercise fleet and the
+// extreme challenge's two.
 const (
-	fleetSurfaceLast   = 6
-	fleetSubmarine     = 11
-	fleetSubmarineLast = 14
-	fleetExercise      = 101 // FleetProxy.PVP_FLEET_ID
+	fleetSurfaceLast        = 6
+	fleetSubmarine          = 11
+	fleetSubmarineLast      = 14
+	fleetExercise           = 101 // FleetProxy.PVP_FLEET_ID
+	fleetChallenge          = 102 // motor: FleetProxy.CHALLENGE_FLEET_ID, the client's fleet id
+	fleetChallengeSubmarine = 103 // FleetProxy.CHALLENGE_SUB_FLEET_ID
 )
 
 // regularFleet is Fleet:isRegularFleet, the fleets a ship is in at most one
@@ -1173,7 +1176,7 @@ func (tx *Tx) setFleetMeowfficers(fleetID uint32, cats []uint32) error {
 	}
 	elsewhere := map[uint32]string{}
 	for _, row := range assigned {
-		if row.FleetID != fleetID {
+		if row.FleetID != fleetID && meowfficerFleetSet(row.FleetID) == meowfficerFleetSet(fleetID) { // motor: once per set of fleets, as the client checks
 			elsewhere[row.MeowfficerID] = fmt.Sprintf("fleet %d", row.FleetID)
 		}
 	}

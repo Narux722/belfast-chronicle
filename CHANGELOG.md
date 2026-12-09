@@ -32,6 +32,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - The avatar and chat frames that last 30 days (Returnee, Leader) end when they should, and getting one again adds to its time; they were kept for good.
 - Random Skin boxes give a skin of their pool, gems when all are owned.
 - A repeated META ship becomes crystals.
+- The Extreme Challenge fleets keep their meowfficers: a meowfficer already in a regular fleet was refused there.
 
 ### Dorm
 
