@@ -102,7 +102,9 @@ func (state *islandState) gatherVisible(id uint32, own bool) bool {
 }
 
 // wildGathers are the island's resources as the client gets them
-// (PB_ISLAND_WILD_GATHER): there (state 0) or taken until refresh_time.
+// (PB_ISLAND_WILD_GATHER): there (state 0) or taken until refresh_time. A
+// resource still there keeps the visitor's mark the sign push sent, until it
+// is taken (takeGather clears it).
 func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAND_WILD_GATHER {
 	taken, _ := state.wildTaken()
 	var list []*protobuf.PB_ISLAND_WILD_GATHER
@@ -113,7 +115,7 @@ func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAN
 		entry := taken[id]
 		gather := &protobuf.PB_ISLAND_WILD_GATHER{
 			Id: proto.Uint32(id), Pos: proto.Uint32(gatherPos(id, entry.Until)), State: proto.Uint32(0),
-			Mark: proto.Uint32(0), RefreshTime: proto.Uint32(0),
+			Mark: proto.Uint32(entry.Mark), RefreshTime: proto.Uint32(0), // motor: as the sign push sent it
 		}
 		if entry.Until > now {
 			gather.Pos = proto.Uint32(entry.Pos)
