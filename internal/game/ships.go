@@ -329,7 +329,9 @@ func activeEquipments(slots []uint32) []uint32 {
 //     "lock" loop copies the same values, it changes nothing);
 //   - getShipProperties: evasion isn't enhanceable (ShipModAttr.ATTR_TO_INDEX),
 //     then intimacyAdditions, then the dodge of its retrofits' effects
-//     (transforms); blueprint and META ships aren't modeled and add nothing;
+//     (transforms); blueprint ships aren't modeled and add nothing (a META
+//     ship's repairs are in shipBaseProperty, chapterrecon.go, which the
+//     map's evasion uses);
 //   - getEquipmentProperties: the flat dodge of the active equipment and the
 //     best dodge property_rate (augments aren't modeled);
 //   - getProperties: floor(floor(base) * (1 + rate + the cats' rate)) +
