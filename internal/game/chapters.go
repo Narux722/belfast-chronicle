@@ -707,7 +707,11 @@ func groupEvasion(ctx context.Context, queries *db.Queries, commanderID uint32, 
 			if err != nil {
 				return fleetEvasion{}, err
 			}
-			sum += shipReconProperty(reconShip{ship: ship, retrofits: retrofits, slots: slots}, cats, tech, reconDodge) // motor: getProperties, the Fleet Technology bonus too (chapterrecon.go)
+			meta, err := metaAttrAdditions(ctx, queries, ship) // motor: a META ship's repair milestones add evasion (chapterrecon.go)
+			if err != nil {
+				return fleetEvasion{}, err
+			}
+			sum += shipReconProperty(reconShip{ship: ship, retrofits: retrofits, slots: slots, meta: meta}, cats, tech, reconDodge) // motor: getProperties, the Fleet Technology bonus too (chapterrecon.go)
 		}
 	}
 	return fleetEvasion{dodgeSums: math.Pow(sum, 2.0/3), equipRateUp: avoidExtra / 10000}, nil

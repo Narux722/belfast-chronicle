@@ -1,5 +1,5 @@
 {
- "_comment": "Engine data: the construction time of the limited-banner ships that build_times.json (upstream's ConstructTime Cargo table) does not have, taken from the JP wiki's event tables and the EN Cargo table, each with its source and its strength. It never replaces a time of build_times.json. The ones in no wiki are in build_times.local.json (single-player layer, the median of their rarity). No 'enabled': it is the official game.",
+ "_comment": "Engine data: the construction time of the limited-banner ships that build_times.json (upstream's ConstructTime Cargo table) does not have, taken from the JP wiki's event tables and the EN Cargo table, each with its source and its strength. It never replaces a time of build_times.json, except an entry marked \"corrects\" (build_times.json gave it a namesake's time). The ones in no wiki are in build_times.local.json (single-player layer, the median of their rarity). No 'enabled': it is the official game.",
  "times": {
   "101401": {
    "seconds": 1200,
@@ -100,6 +100,43 @@
    "seconds": 1999,
    "_name": "Ormrinn Langi",
    "_source": "wiki EN Cargo ConstructTime 00:33:19 (weak); the JP wiki (イベント549_テンペスタと霧靄回廊) says 00:33:15: a few seconds apart; the Cargo one is taken, which gives the exact seconds"
+  },
+  "102321": {
+   "seconds": 4500,
+   "_name": "Boise μ",
+   "_source": "wiki EN, ship table (ConstructTime 01:15:00, listed as 'Boise µ')"
+  },
+  "207141": {
+   "seconds": 16200,
+   "_name": "Formidable μ",
+   "_source": "wiki EN, ship table (ConstructTime 04:30:00, listed as 'Formidable µ')"
+  },
+  "302241": {
+   "seconds": 4800,
+   "_name": "Noshiro μ",
+   "_source": "wiki EN, ship table (ConstructTime 01:20:00, listed as 'Noshiro µ')"
+  },
+  "304081": {
+   "seconds": 15000,
+   "_name": "Kongou μ",
+   "_source": "wiki EN, ship table (ConstructTime 04:10:00, listed as 'Kongou µ')"
+  },
+  "403151": {
+   "seconds": 7200,
+   "_name": "Prinz Eugen μ",
+   "_source": "wiki EN, ship table (ConstructTime 02:00:00, listed as 'Prinz Eugen µ')"
+  },
+  "10600031": {
+   "seconds": 9223,
+   "_name": "Kasumi (Venus Vacation)",
+   "_source": "wiki EN, ship table (ConstructTime 02:33:43, listed as 'Kasumi (Venus Vacation)')",
+   "corrects": true
+  },
+  "11000051": {
+   "seconds": 9500,
+   "_name": "Fubuki (Senran Kagura)",
+   "_source": "wiki EN, ship table (ConstructTime 02:38:20, listed as 'Fubuki (Senran Kagura)')",
+   "corrects": true
   }
  }
 }

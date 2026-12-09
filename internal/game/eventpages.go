@@ -579,6 +579,7 @@ func (tx *Tx) CountCouponPack(payID uint32) (bool, error) {
 const (
 	goodsLimitMetaShip  = 1 // own the META ship of the group
 	goodsLimitSaleStart = 2 // on sale from the date
+	goodsLimitTranItem  = 3 // motor: LIMIT_ARGS_TRAN_ITEM_WHEN_FULL, the META's crystals, the copies beyond its need converted
 )
 
 // goodsUnlocked checks an activity_shop_template row's limit_args
@@ -610,7 +611,18 @@ func (tx *Tx) goodsUnlocked(raw json.RawMessage, now time.Time) (bool, error) {
 		var name string
 		var kind uint32
 		switch {
-		case json.Unmarshal(limit[0], &name) == nil && name == "uniqueship":
+		case json.Unmarshal(limit[0], &name) == nil && name == "pass":
+			// motor: ["pass", chapter, its name]: the chapter cleared
+			// (ActivityCommodity:CheckArgLimit, Chapter:isClear)
+			var chapter uint32
+			if json.Unmarshal(limit[1], &chapter) != nil {
+				continue
+			}
+			progress, err := chapterProgress(tx.ctx, tx.Queries, tx.commanderID, chapter)
+			if err != nil || progress.Progress < 100 {
+				return false, err
+			}
+		case name == "uniqueship":
 			var group uint32
 			if json.Unmarshal(limit[1], &group) != nil {
 				continue
@@ -628,6 +640,21 @@ func (tx *Tx) goodsUnlocked(raw json.RawMessage, now time.Time) (bool, error) {
 			if err != nil || !owns {
 				return false, err
 			}
+		case kind == goodsLimitTranItem:
+			// motor: like goodsLimitMetaShip when its third value is 1 (or absent)
+			var group, needed uint32 = 0, 1
+			if json.Unmarshal(limit[1], &group) != nil {
+				continue
+			}
+			if len(limit) > 2 {
+				_ = json.Unmarshal(limit[2], &needed)
+			}
+			if needed == 1 {
+				owns, err := ownsGroup(group)
+				if err != nil || !owns {
+					return false, err
+				}
+			}
 		case kind == goodsLimitSaleStart:
 			var start [][]int
 			if json.Unmarshal(limit[1], &start) != nil || len(start) < 2 || len(start[0]) < 3 || len(start[1]) < 3 {
@@ -640,6 +667,86 @@ func (tx *Tx) goodsUnlocked(raw json.RawMessage, now time.Time) (bool, error) {
 		}
 	}
 	return true, nil
+}
+
+// selectableLimits are what ActivityCommodity lets the client buy of a goods.
+type selectableLimits struct {
+	purchasable uint32   // GetPurchasableCnt: copies left (checked when num_limit is set)
+	converts    bool     // LIMIT_ARGS_TRAN_ITEM_WHEN_FULL
+	needed      uint32   // the copies the META still needs: each one beyond converts
+	convert     []uint32 // what a copy beyond them becomes: [type, id, count]
+}
+
+// selectableCap is ActivityCommodity:GetPurchasableCnt and
+// GetTranCntWhenFull for goods with bought copies already bought: a skin
+// once (hasSkin), furniture up to its count less the copies owned, the
+// crystals of a META ship (LIMIT_ARGS_META_SHIP_EXISTENCE) as many as it
+// still lacks (metaCrystalsLeft), anything else num_limit less the history.
+func (tx *Tx) selectableCap(goods selectableGoods, bought uint32, now time.Time) (selectableLimits, error) {
+	history := goods.NumLimit - min(bought, goods.NumLimit)
+	out := selectableLimits{purchasable: history}
+	// var_0_1: what the group's META still lacks, the history without one
+	lacking := func(group uint32) (uint32, error) {
+		left, owned, err := tx.metaCrystalsLeft(group)
+		if err != nil || !owned {
+			return history, err
+		}
+		return left, nil
+	}
+	var limits [][]json.RawMessage
+	_ = json.Unmarshal(goods.LimitArgs, &limits)
+	metaGroup := uint32(0)
+	for _, limit := range limits {
+		var kind, group uint32
+		if len(limit) < 2 || json.Unmarshal(limit[0], &kind) != nil || json.Unmarshal(limit[1], &group) != nil {
+			continue
+		}
+		switch kind {
+		case goodsLimitMetaShip:
+			metaGroup = group
+		case goodsLimitTranItem:
+			var drop []uint32
+			if len(limit) < 4 || json.Unmarshal(limit[3], &drop) != nil || len(drop) < 3 {
+				continue
+			}
+			needed, err := lacking(group)
+			if err != nil {
+				return out, err
+			}
+			out.converts, out.needed, out.convert = true, needed, drop
+		}
+	}
+	switch {
+	case goods.CommodityType == dropTypeSkin:
+		owned, err := ownedSkins(tx.ctx, tx.Queries, tx.commanderID, now)
+		if err != nil {
+			return out, err
+		}
+		out.purchasable = 1
+		if _, ok := owned[goods.CommodityID]; ok {
+			out.purchasable = 0
+		}
+	case goods.CommodityType == dropTypeFurniture:
+		rows, err := tx.ListFurniture(tx.ctx, tx.commanderID)
+		if err != nil {
+			return out, err
+		}
+		held := uint32(0)
+		for _, row := range rows {
+			if row.FurnitureID == goods.CommodityID {
+				held = row.Count
+			}
+		}
+		count := furnitures[goods.CommodityID].Count
+		out.purchasable = min(count-min(held, count), history)
+	case metaGroup != 0:
+		left, err := lacking(metaGroup)
+		if err != nil {
+			return out, err
+		}
+		out.purchasable = left
+	}
+	return out, nil
 }
 
 // selectableBought are the SHOP_SELECTABLE goods the commander bought and
@@ -669,7 +776,12 @@ func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, 
 	if err != nil {
 		return nil, err
 	}
-	if goods.NumLimit > 0 && selectableBought(keyValues, config.ID)[req.GetArg1()]+count > goods.NumLimit {
+	// motor: what ActivityCommodity lets the client buy (selectableCap)
+	caps, err := tx.selectableCap(goods, selectableBought(keyValues, config.ID)[req.GetArg1()], now)
+	if err != nil {
+		return nil, err
+	}
+	if goods.NumLimit > 0 && count > caps.purchasable {
 		return nil, errGoodsLimit
 	}
 	unlocked, err := tx.goodsUnlocked(goods.LimitArgs, now)
@@ -693,8 +805,16 @@ func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, 
 			return nil, errGoodsChoice
 		}
 	} else {
+		// motor: the copies beyond what the META still needs become the
+		// goods' other drop, each its count (pt_shop_tran_tip,
+		// ActivityCommodity:GetTranCntWhenFull)
+		keep := count
+		if caps.converts && count > caps.needed {
+			keep = caps.needed
+			drops = mergeDrop(drops, caps.convert[0], caps.convert[1], caps.convert[2]*(count-keep))
+		}
 		// mergeDrop keeps each ship apart (SC_12042 lists them one by one)
-		for range count {
+		for range keep {
 			drops = mergeDrop(drops, goods.CommodityType, goods.CommodityID, goods.Num)
 		}
 	}

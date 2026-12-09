@@ -85,6 +85,7 @@ type furnitureConfig struct {
 type furnitureGoods struct {
 	GemPrice      uint32          `json:"gem_price"`
 	DormIconPrice uint32          `json:"dorm_icon_price"`
+	NotForSale    uint32          `json:"not_for_sale"` // motor: Furniture:isNotForSale (1), isForActivity (2)
 	Discount      uint32          `json:"discount"`
 	DiscountTime  gamedata.Window `json:"discount_time"`
 	Time          gamedata.Window `json:"time"`
@@ -913,6 +914,12 @@ func (goods furnitureGoods) price(currency uint32, now time.Time) (uint32, bool)
 // handleBuyFurniture answers BuyFurnitureCommand (CS_19006): one of each
 // furniture_id, paid in currency; the client takes the price and adds them.
 // Decor tokens spent count for the Renovation Merit Medal.
+//
+// motor: what the shop lets the client buy (BackYardFurniturePage's list,
+// BackYardFurnitureMsgBoxPage's count): no not_for_sale 1 piece, an event
+// piece (not_for_sale 2) only once one is owned, and no more copies than
+// furniture_data_template's count (Furniture:canPurchase, the box's
+// maxCount = count - owned). The client repeats an id to buy several.
 func (game *Game) handleBuyFurniture(client *connection.Client, req *protobuf.CS_19006) error {
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
 		now := time.Now()
@@ -920,12 +927,25 @@ func (game *Game) handleBuyFurniture(client *connection.Client, req *protobuf.CS
 		if len(req.GetFurnitureId()) == 0 {
 			return errRefused
 		}
+		owned, err := tx.ListFurniture(tx.ctx, tx.commanderID) // motor: the stock the purchase is checked against
+		if err != nil {
+			return err
+		}
+		stock := make(map[uint32]uint32, len(owned))
+		for _, row := range owned {
+			stock[row.FurnitureID] = row.Count
+		}
 		total := uint32(0)
 		for _, id := range req.GetFurnitureId() {
 			goods, ok := furnitureShop[id]
 			if !ok {
 				return errRefused
 			}
+			// motor: not for sale, an event piece never owned, or the count reached
+			if config, known := furnitures[id]; !known || !goods.purchasable(stock[id], config.Count) {
+				return errRefused
+			}
+			stock[id]++
 			price, ok := goods.price(currency, now)
 			if !ok {
 				return errRefused
@@ -949,6 +969,22 @@ func (game *Game) handleBuyFurniture(client *connection.Client, req *protobuf.CS
 		return err
 	}
 	return client.Send(&protobuf.SC_19007{Result: result(err)})
+}
+
+// motor: purchasable tells whether one more copy can be bought with owned held
+// (BackYardFurniturePage: not isNotForSale, and isForActivity only once
+// owned; Furniture:canPurchase: below its count).
+func (goods furnitureGoods) purchasable(owned, count uint32) bool {
+	switch goods.NotForSale {
+	case 0:
+	case 2:
+		if owned == 0 {
+			return false
+		}
+	default:
+		return false
+	}
+	return owned < count
 }
 
 // addTrophyProgress adds to a medal_template progress kept in

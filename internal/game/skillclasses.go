@@ -252,6 +252,18 @@ func (game *Game) handleStartLesson(client *connection.Client, req *protobuf.CS_
 		if !ok || req.GetRoomId() < 1 || req.GetRoomId() > commander.SkillClassNum {
 			return errRefused
 		}
+		// motor: a META ship studies in its own Tactical Research, not in a
+		// classroom (NewNavalTacticsMediator's onSelected opens the META panel
+		// for it and never asks for a lesson); a lesson already running finishes
+		ship, err := tx.GetShip(ctx, db.GetShipParams{ID: req.GetShipId(), CommanderID: client.CommanderID})
+		if errors.Is(err, sql.ErrNoRows) {
+			return errRefused
+		} else if err != nil {
+			return err
+		}
+		if _, meta := metaBreakouts[ship.TemplateID]; meta {
+			return errRefused
+		}
 		// one lesson per room, one room per ship
 		classes, err := tx.ListSkillClasses(ctx, client.CommanderID)
 		if err != nil {

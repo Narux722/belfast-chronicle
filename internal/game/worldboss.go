@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp" // motor: the dossier checks (dossierComplete)
 	"context"
 	"fmt" // motor: why a support request was refused
 	"time"
@@ -231,6 +232,28 @@ func (game *Game) handleWorldBoss(client *connection.Client, req *protobuf.CS_34
 	return otherBossesPushExt(ctx, game.DB.Queries, client, client.Send(reply)) // motor: an extension point (motor_ext.go), the bots' bosses after it
 }
 
+// dossierComplete tells whether the META ship of an archived boss already
+// has the last Sync Point target of its ladder (MetaPTData:IsMaxPt): its
+// dossier can no longer be picked for analysis (ArchivesWorldBossListPage),
+// whether that reward was claimed or not.
+func (tx *Tx) dossierComplete(template uint32) (bool, error) {
+	group := worldBossTemplates[template].MetaID
+	targets := metaShips[group].Target
+	if len(targets) == 0 {
+		return false, nil
+	}
+	points, err := tx.ListMetaPts(tx.ctx, tx.commanderID)
+	if err != nil {
+		return false, err
+	}
+	for _, row := range points {
+		if row.GroupID == group && row.Pt >= targets[len(targets)-1] {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 // handleActiveWorldBoss answers ActiveWorldBossCommand (CS_34521): summons
 // the current season's boss at the commander's level for curr_boss_ticket's
 // META Coordinates, or the Dossier Analysis target at level 15 for
@@ -244,7 +267,10 @@ func (game *Game) handleActiveWorldBoss(client *connection.Client, req *protobuf
 	reply := &protobuf.SC_34522{Result: result(nil)}
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		return tx.updateWorldBoss(now, func(boss *worldBoss) error {
-			if boss.summoned() && now.Unix() < boss.BossLastTime {
+			// motor: an expired boss still holding a kill to claim (CS_34511,
+			// WorldBossOverTimeCommand submits it) or a paid Dossier
+			// auto-deploy to settle (CS_34525) isn't replaced
+			if boss.summoned() && (now.Unix() < boss.BossLastTime || boss.BossHp == 0 || boss.AutoFightFinishTime != 0) {
 				return errRefused
 			}
 			level := boss.SelfBossLv
@@ -256,6 +282,9 @@ func (game *Game) handleActiveWorldBoss(client *connection.Client, req *protobuf
 				}
 				boss.SummonPt -= worldBossCurrent.consume
 			case archivedWorldBoss(template) && template == boss.ArchivesID:
+				if complete, err := tx.dossierComplete(template); err != nil || complete { // motor: dossierComplete
+					return cmp.Or(err, errRefused)
+				}
 				boss.SummonPtOld = summonsToSpendExt(boss.SummonPtOld, worldBossPast) // motor: an extension point (motor_ext.go), infinite summons
 				if boss.SummonPtOld < worldBossPast.consume {
 					return ErrNotEnough
@@ -420,7 +449,9 @@ func (game *Game) handleWorldBossOvertime(client *connection.Client, req *protob
 	now := serverNow()
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		return tx.updateWorldBoss(now, func(boss *worldBoss) error {
-			if !boss.summoned() || boss.BossHp == 0 {
+			// motor: a running Dossier auto-deploy keeps its boss past its time:
+			// CS_34525 settles it (ArchivesWorldBossDetailPage's timer)
+			if !boss.summoned() || boss.BossHp == 0 || boss.AutoFightFinishTime != 0 {
 				return nil
 			}
 			ended := !archivedWorldBoss(boss.BossTemplateID) && boss.BossTemplateID != currentWorldBoss(now)
@@ -452,7 +483,10 @@ func (game *Game) handleCheckWorldBoss(client *connection.Client, req *protobuf.
 	if err != nil {
 		return err
 	}
-	if req.GetBossId() != client.CommanderID || !boss.fightable(now) {
+	// motor: a last_time given names the boss checked (CheckWorldBossStateCommand,
+	// the commander's id is reused by every boss of theirs); 0 or absent, any
+	stale := req.GetLastTime() != 0 && int64(req.GetLastTime()) != boss.BossLastTime
+	if req.GetBossId() != client.CommanderID || !boss.fightable(now) || stale {
 		return client.Send(&protobuf.SC_34516{Result: result(worldBossNone)})
 	}
 	return client.Send(&protobuf.SC_34516{Result: result(nil)})
@@ -518,6 +552,9 @@ func (game *Game) handleSwitchWorldBossArchives(client *connection.Client, req *
 		return tx.updateWorldBoss(serverNow(), func(boss *worldBoss) error {
 			if !archivedWorldBoss(req.GetBossId()) {
 				return errRefused
+			}
+			if complete, err := tx.dossierComplete(req.GetBossId()); err != nil || complete { // motor: dossierComplete
+				return cmp.Or(err, errRefused)
 			}
 			boss.ArchivesID = req.GetBossId()
 			return nil

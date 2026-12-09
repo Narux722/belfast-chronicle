@@ -67,7 +67,8 @@ func loadBuildTimes() error {
 	}
 	// motor: build_times.wiki.json adds the limited banners' ships the
 	// official file lacks, from the wikis with each one's source; it
-	// never replaces one
+	// never replaces one, but for an entry marked corrects (the official
+	// file gave that ship a namesake's time)
 	wiki, err := gamedata.ServerFile("build_times.wiki.json")
 	if err != nil {
 		return err
@@ -75,14 +76,15 @@ func loadBuildTimes() error {
 	if wiki != nil {
 		var file struct {
 			Times map[string]struct {
-				Seconds uint32 `json:"seconds"`
+				Seconds  uint32 `json:"seconds"`
+				Corrects bool   `json:"corrects"`
 			} `json:"times"`
 		}
 		if err := json.Unmarshal(wiki, &file); err != nil {
 			return fmt.Errorf("build times (wiki): %w", err)
 		}
 		for key, entry := range file.Times {
-			if id, err := strconv.ParseUint(key, 10, 32); err == nil && entry.Seconds > 0 && buildTimes[uint32(id)] == 0 {
+			if id, err := strconv.ParseUint(key, 10, 32); err == nil && entry.Seconds > 0 && (buildTimes[uint32(id)] == 0 || entry.Corrects) {
 				buildTimes[uint32(id)] = entry.Seconds
 			}
 		}

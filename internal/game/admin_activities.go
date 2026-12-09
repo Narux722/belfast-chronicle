@@ -292,7 +292,15 @@ func adminActivityTaskGroup(ctx context.Context, q *db.Queries, commanderID, id 
 // cruiseWeeks is how many weeks of the cruise pass are open
 // (GetServerOverWeek of its start, as activityTaskIDs counts them).
 func cruiseWeeks(config activityConfig, now time.Time) uint32 {
-	elapsed := now.Sub(periodStart(config.Time.Start, week)).Truncate(time.Second)
+	// motor: GetServerOverWeek steps back from the start to its Monday in
+	// whole days, keeping the start's time of day, and rounds the weeks up:
+	// a week opens at the start's hour, not at the server's midnight
+	start := config.Time.Start
+	anchor := start.AddDate(0, 0, 1-int(serverWeekday(start)))
+	if !now.After(anchor) {
+		return 0
+	}
+	elapsed := now.Sub(anchor).Truncate(time.Second)
 	return uint32((elapsed + week - 1) / week)
 }
 
