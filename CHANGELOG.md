@@ -70,6 +70,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - The island reports market prices and visiting characters while the player is there.
 - A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
 - The Island's wild resources keep a visitor's mark when the island is loaded again, as the mark's push sent it.
+- Urgent commissions appear: a won Main Campaign battle, or a Main Campaign stage handed over with a permit, may offer one for its time limit (5 % each, up to 8 at once; no source gives those two values).
 
 ### Campaign maps
 

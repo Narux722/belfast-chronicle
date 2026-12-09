@@ -411,6 +411,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 				return err
 			}
 		}
+		if win && mainCampaignMap(session.template.id) { // motor: a chance at an urgent commission (urgentcommissions.go)
+			if err := tx.offerUrgentCommissions(1, commander.Level, time.Now()); err != nil {
+				return err
+			}
+		}
 		if err := tx.recordChapterDrops(session.template.id, reply.DropInfo); err != nil {
 			return err
 		}

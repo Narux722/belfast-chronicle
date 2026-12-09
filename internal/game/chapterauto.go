@@ -522,6 +522,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 	refunds := map[int64]uint32{}
 	var refundOrder []int64
 	paid := uint32(0) // motor: the sorties paid, for the client's count
+	urgent := 0       // motor: the Main Campaign stages handed over with a permit (urgentcommissions.go)
 	for _, battle := range battles {
 		config, _ := autoConfigFor(battle.Type, battle.ChapterID) // motor: a boss rush series' too (bossrushauto.go)
 		ticket := battle.TicketExpireAt > 0
@@ -578,6 +579,9 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 		}
 		drops = append(drops, sortie...)
 		tx.event(stageShipEvents(sortie)...) // motor: the ships a stage drops, for a medal (trophycounts.go)
+		if mainCampaignMap(battle.ChapterID) { // motor: up to one urgent commission a stage (urgentcommissions.go)
+			urgent++
+		}
 		expBooks += config.ExpBooks
 		// motor: the chapter as target (battle.go)
 		tx.event(
@@ -629,6 +633,15 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 	}
 	if err := tx.grantDrops(reply.DropList); err != nil {
 		return nil, err
+	}
+	if urgent > 0 { // motor: the urgent commissions, pushed ahead of SC_13015 (urgentcommissions.go)
+		commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
+		if err != nil {
+			return nil, err
+		}
+		if err := tx.offerUrgentCommissions(urgent, commander.Level, now); err != nil {
+			return nil, err
+		}
 	}
 	return reply, tx.addFlatClassProficiency(classExp, now)
 }
