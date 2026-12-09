@@ -123,6 +123,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 
 - The settings table is read once instead of on every request that asks for it: a move on a campaign map takes about a twentieth of the time.
 - Every table is read once, with its overlay and its rules, and the rules only rewrite the rows they change: the load at start takes a third of the time and the first login after a start, half.
+- A login no longer writes the archive entry of every ship owned, only the ones a ship raises: with a large dock it takes a fifth less.
 
 ### Extension points
 
