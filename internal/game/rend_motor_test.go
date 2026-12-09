@@ -90,6 +90,29 @@ func BenchmarkRend_SQL_GetTask(b *testing.B) {
 	}
 }
 
+// BenchmarkRend_SQL_EnTransaccion: a transaction that reads the same task a
+// hundred times, as a request repeats its few queries.
+func BenchmarkRend_SQL_EnTransaccion(b *testing.B) {
+	game := nuevoJuego(b)
+	commander := nuevoComandante(b, game.DB, time.Now())
+	ctx := context.Background()
+	tasks, err := game.DB.ListTasks(ctx, commander.ID)
+	if err != nil || len(tasks) == 0 {
+		b.Fatalf("a new commander has no tasks (%v)", err)
+	}
+	params := db.GetTaskParams{CommanderID: commander.ID, TaskID: tasks[0].TaskID}
+	for b.Loop() {
+		enTx(b, game, commander.ID, func(tx *Tx) error {
+			for range 100 {
+				if _, err := tx.GetTask(ctx, params); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+}
+
 // BenchmarkRend_SQL_RaiseShipGroup: the archive row a ship change raises.
 func BenchmarkRend_SQL_RaiseShipGroup(b *testing.B) {
 	game := nuevoJuego(b)

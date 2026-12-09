@@ -25,7 +25,8 @@ var migrations embed.FS
 // Store is the generated queries plus the connection they run on.
 type Store struct {
 	*Queries
-	conn *sql.DB
+	conn  *sql.DB
+	stmts *statements // motor: the prepared statement of each query text (prepared.go)
 }
 
 // Open opens (creating it if needed) the database at path and applies the
@@ -42,7 +43,10 @@ func Open(path string) (*Store, error) {
 		conn.Close()
 		return nil, err
 	}
-	return &Store{Queries: New(conn), conn: conn}, nil
+	// motor: the queries run through a statement prepared once for their
+	// text, the migrations being over (prepared.go)
+	stmts := &statements{conn: conn}
+	return &Store{Queries: New(preparedDB{stmts}), conn: conn, stmts: stmts}, nil
 }
 
 // InTx runs fn in a transaction, committed if fn returns nil.
@@ -51,7 +55,7 @@ func (store *Store) InTx(ctx context.Context, fn func(*Queries) error) error {
 	if err != nil {
 		return err
 	}
-	if err := fn(store.WithTx(tx)); err != nil {
+	if err := fn(New(&preparedTx{stmts: store.stmts, tx: tx})); err != nil { // motor: prepared.go
 		tx.Rollback()
 		return err
 	}
