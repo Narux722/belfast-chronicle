@@ -69,10 +69,12 @@ func rootCommand() *cobra.Command {
 	flags.StringVar(&opts.adminPassword, "admin-password", os.Getenv("BELFAST_ADMIN_PASSWORD"), "back-office password (default $BELFAST_ADMIN_PASSWORD)")
 
 	root.AddCommand(mailCommand(&dbPath), noticeCommand(&dbPath))
-	root.AddCommand(backupCommand(&dbPath)) // motor: a copy of the database while the server runs (backup.go)
-	root.AddCommand(doctorCommand(&dbPath)) // motor: what the server and the game's device need in place (doctor.go)
-	root.AddCommand(accountCommand(&dbPath)) // motor: the own-login accounts from the command line (account.go)
-	for _, command := range commandsExt { // motor: an extension point (motor_ext.go)
+	root.AddCommand(backupCommand(&dbPath))   // motor: a copy of the database while the server runs (backup.go)
+	root.AddCommand(doctorCommand(&dbPath))   // motor: what the server and the game's device need in place (doctor.go)
+	root.AddCommand(accountCommand(&dbPath))  // motor: the own-login accounts from the command line (account.go)
+	root.AddCommand(hostsCommand(&dbPath))    // motor: the gateways in the game device's hosts file (hosts.go)
+	root.AddCommand(luaTableCommand(&dbPath)) // motor: a client table from Lua to the data's JSON (luatable.go)
+	for _, command := range commandsExt {     // motor: an extension point (motor_ext.go)
 		root.AddCommand(command(&dbPath))
 	}
 	return root

@@ -30,6 +30,8 @@ Everything below is the official game's behavior, taken from the client's own sc
 - `belfast doctor` checks the data, the database, the version pin, the port and, through adb, the game's device (both gateways in its `hosts`, the game installed, the version of its assets).
 - `belfast version pin|unpin|official` keeps the client on the version the data matches.
 - `belfast account list|link|unlink` manages the client's own username and password login, and can tie a username to an existing commander.
+- `belfast hosts status|redirect|release` reads or changes, through adb, where the game's Android device sends the region's gateway and its fallback, keeping a copy of the file first.
+- `belfast lua-table <file.lua> <table>` converts a client configuration table from a client dump into the JSON the data uses.
 - A failure inside one request closes that client's connection instead of the server, and its transaction is rolled back.
 - The log says why a sortie or a reply was refused.
 - The admin panel refuses requests from other hosts and from other web pages.
@@ -126,6 +128,7 @@ How: every table is read once at load, with its overlay and its rules applied on
 
 - **Extension points**: about 190 function variables declared in each package's `motor_ext.go`, holding the official behavior by default. Other code replaces them from an `init()` without editing the engine. This is how the single-player branch plugs in.
 - `go build -tags core ./...` builds and tests the engine alone; the test suite runs the same way.
+- `go run ./cmd/boundary [--core <ref>]` checks that code built on the extension points stays apart: the engine names no file or identifier of it (not even in a comment), extension points live only in `motor_ext.go` with a comment and a default, and, with `--core`, that a branch meant for the engine alone holds none of it.
 - Data overlay and table rules (above) change what the server reads without editing the shipped tables.
 - Characterization and oracle tests (`internal/game/*_test.go`) pin the replies to what the client expects; they never touch a real database or the network.
 

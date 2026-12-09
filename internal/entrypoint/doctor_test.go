@@ -42,9 +42,9 @@ func anyContains(texts []string, part string) bool {
 func fakeAdb(replies map[string]string) adbRunner {
 	return func(args ...string) (string, error) {
 		key := strings.Join(args, " ")
-		for part, sortie := range replies {
+		for part, output := range replies {
 			if strings.Contains(key, part) {
-				return sortie, nil
+				return output, nil
 			}
 		}
 		return "", errors.New("no such file")

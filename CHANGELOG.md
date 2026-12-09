@@ -6,7 +6,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions.
+- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions. `belfast hosts` and `belfast lua-table`, and `cmd/boundary` to keep code built on the extension points apart.
 - **2026-12-08** — Orderly shutdown, hot backups, `doctor` and the client's own login accounts. The profile's battle record, the general and faction medals, Akashi's questline, the War Archives boss rush progress, mail with cosmetics, 30-day frames, lent ships kept out of the archives, the cruise shop.
 - **2026-12-07** — Extension points: the engine builds and tests alone (`-tags core`). Operation Siren zone structures no longer wall anything in.
 - **2026-12-05** — Operation Siren: traps, reinforcements, Obscured zones, Strongholds. Stickers, affinity and morale as the game has them, enemy waves and Siren fleets on maps.
@@ -33,6 +33,9 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - `belfast doctor` checks what has to be in place before the game is opened: the data and the database, the version pin, the port and, with adb, the game's device (its hosts file, the game installed and the version of its assets).
 - A failure in the middle of one request (a panic in its handler) closes that client's connection, which can come back, instead of stopping the server, and its transaction is undone instead of staying open.
 - `belfast account list|link|unlink` manages the accounts of the client's own login (its username and password panel): `link` makes a username log into a commander that already exists, whatever account it was made with.
+- `belfast hosts status|redirect|release` reads or changes, through adb, where the game's Android device sends the gateway and its fallback (both must reach the server, or the game updates itself from the official one), keeping a copy of the device's file first.
+- `belfast lua-table <file.lua> <table>` turns a client configuration table, as a client dump has it, into the JSON the data uses.
+- `go run ./cmd/boundary` checks that the engine names nothing of the code built on its extension points, that the points live in `motor_ext.go` with a comment and a default, and, with `--core <ref>`, that a branch meant for the engine alone holds none of that code.
 
 ### Ships and equipment
 
