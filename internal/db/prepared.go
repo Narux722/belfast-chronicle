@@ -57,12 +57,16 @@ func severalStatements(query string) bool {
 	return strings.Contains(strings.TrimRight(query, "; \t\r\n"), ";")
 }
 
-// preparedDB runs the queries made outside a transaction.
+// preparedDB runs the queries made outside a transaction. One that writes
+// is a transaction of its own: it waits for its turn like the others
+// (writers.go).
 type preparedDB struct {
 	stmts *statements
+	turn  writeTurn
 }
 
 func (p preparedDB) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error) {
+	defer p.turn.take()()
 	if stmt := p.stmts.of(ctx, query); stmt != nil {
 		return stmt.ExecContext(ctx, args...)
 	}

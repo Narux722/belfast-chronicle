@@ -127,6 +127,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - A login no longer writes the archive entry of every ship owned, only the ones a ship raises: with a large dock it takes a fifth less.
 - Each database query runs through a statement prepared once for its text instead of being compiled at every run: a query takes less than half the time.
 - Working out the tasks after a request reads the open frontier town, the claimed tasks and the activities' lists once instead of once per task: a request that grants a reward takes less than a third of the time while such an event runs.
+- The transactions of the server write one at a time, each starting the moment the one before ends: a request that arrives while something else is writing no longer waits in steps of the system clock (16 ms and more on Windows).
 
 ### Extension points
 

@@ -27,6 +27,7 @@ type Store struct {
 	*Queries
 	conn  *sql.DB
 	stmts *statements // motor: the prepared statement of each query text (prepared.go)
+	turn  writeTurn   // motor: one transaction at a time asks for the write lock (writers.go)
 }
 
 // Open opens (creating it if needed) the database at path and applies the
@@ -46,11 +47,13 @@ func Open(path string) (*Store, error) {
 	// motor: the queries run through a statement prepared once for their
 	// text, the migrations being over (prepared.go)
 	stmts := &statements{conn: conn}
-	return &Store{Queries: New(preparedDB{stmts}), conn: conn, stmts: stmts}, nil
+	turn := newWriteTurn() // motor: writers.go
+	return &Store{Queries: New(preparedDB{stmts, turn}), conn: conn, stmts: stmts, turn: turn}, nil
 }
 
 // InTx runs fn in a transaction, committed if fn returns nil.
 func (store *Store) InTx(ctx context.Context, fn func(*Queries) error) error {
+	defer store.turn.take()() // motor: in its turn, without SQLite's sleeps (writers.go)
 	tx, err := store.conn.BeginTx(ctx, nil)
 	if err != nil {
 		return err
