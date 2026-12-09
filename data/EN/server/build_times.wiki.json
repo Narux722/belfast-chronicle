@@ -1,105 +1,105 @@
 {
- "_comment": "Datos del motor: el tiempo de construcción de las naves de banners limitados que build_times.json (la Cargo ConstructTime de upstream) no tiene, sacado de las tablas de evento de la wiki JP y de la Cargo EN, cada uno con su fuente y su fuerza. Nunca reemplaza un tiempo de build_times.json. Las que no aparecen en ninguna wiki quedan en build_times.local.json (capa, la mediana de su rareza). Sin 'enabled': es el juego oficial.",
+ "_comment": "Engine data: the construction time of the limited-banner ships that build_times.json (upstream's ConstructTime Cargo table) does not have, taken from the JP wiki's event tables and the EN Cargo table, each with its source and its strength. It never replaces a time of build_times.json. The ones in no wiki are in build_times.local.json (single-player layer, the median of their rarity). No 'enabled': it is the official game.",
  "times": {
   "101401": {
    "seconds": 1200,
    "_name": "Aylwin",
-   "_source": "wiki JP イベント181_(2回目)開かれし紺碧の砂箱, イベント87_開かれし紺碧の砂箱 (débil)"
+   "_source": "wiki JP イベント181_(2回目)開かれし紺碧の砂箱, イベント87_開かれし紺碧の砂箱 (weak)"
   },
   "103131": {
    "seconds": 6960,
    "_name": "Minneapolis",
-   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (débil)"
+   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (weak)"
   },
   "105091": {
    "seconds": 15900,
    "_name": "Colorado",
-   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (débil)"
+   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (weak)"
   },
   "105101": {
    "seconds": 15900,
    "_name": "Maryland",
-   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (débil)"
+   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (weak)"
   },
   "105131": {
    "seconds": 17400,
    "_name": "Washington",
-   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (débil)"
+   "_source": "wiki JP イベント52_闇に堕ちた青き翼 (weak)"
   },
   "201261": {
    "seconds": 1740,
    "_name": "Matchless",
-   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (débil)"
+   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (weak)"
   },
   "202081": {
    "seconds": 5100,
    "_name": "Sheffield",
-   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (débil)"
+   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (weak)"
   },
   "202171": {
    "seconds": 4920,
    "_name": "Jamaica",
-   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (débil)"
+   "_source": "wiki JP イベント22_凛冽なりし冬の王冠, イベント63_(2回目)凛冽なりし冬の王冠 (weak)"
   },
   "202201": {
    "seconds": 3300,
    "_name": "Sirius",
-   "_source": "wiki JP イベント63_(2回目)凛冽なりし冬の王冠 (débil)"
+   "_source": "wiki JP イベント63_(2回目)凛冽なりし冬の王冠 (weak)"
   },
   "301571": {
    "seconds": 1740,
    "_name": "Harutsuki",
-   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (débil)"
+   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (weak)"
   },
   "301581": {
    "seconds": 1740,
    "_name": "Yoizuki",
-   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (débil)"
+   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (weak)"
   },
   "305051": {
    "seconds": 15600,
    "_name": "Nagato",
-   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (débil)"
+   "_source": "wiki JP イベント31_墨染まりし鋼の桜, イベント71_(2回目)墨染まりし鋼の桜 (weak)"
   },
   "702131": {
    "seconds": 5520,
    "_name": "Molotov",
-   "_source": "wiki EN Cargo ConstructTime 01:32:00 (débil); la wiki JP (イベント551_真理学園の転校生) dice 00:00:00: un tiempo vacío en su tabla"
+   "_source": "wiki EN Cargo ConstructTime 01:32:00 (weak); the JP wiki (イベント551_真理学園の転校生) says 00:00:00: an empty time in its table"
   },
   "705101": {
    "seconds": 21600,
    "_name": "Sinop",
-   "_source": "wiki EN Cargo ConstructTime 06:00:00 (débil); la wiki JP (イベント551_真理学園の転校生) dice 00:00:00: un tiempo vacío en su tabla"
+   "_source": "wiki EN Cargo ConstructTime 06:00:00 (weak); the JP wiki (イベント551_真理学園の転校生) says 00:00:00: an empty time in its table"
   },
   "801041": {
    "seconds": 1560,
    "_name": "L'Opiniâtre",
-   "_source": "wiki JP イベント83_(2回目)光と影のアイリス (débil)"
+   "_source": "wiki JP イベント83_(2回目)光と影のアイリス (weak)"
   },
   "901111": {
    "seconds": 1980,
    "_name": "Le Malin",
-   "_source": "wiki JP イベント83_(2回目)光と影のアイリス (débil)"
+   "_source": "wiki JP イベント83_(2回目)光と影のアイリス (weak)"
   },
   "9600171": {
    "seconds": 1818,
    "_name": "Merkuriy",
-   "_source": "wiki EN Cargo ConstructTime 00:30:18 (débil); la wiki JP (イベント549_テンペスタと霧靄回廊) dice 00:30:20: unos segundos de diferencia; se toma la Cargo, que da los segundos exactos"
+   "_source": "wiki EN Cargo ConstructTime 00:30:18 (weak); the JP wiki (イベント549_テンペスタと霧靄回廊) says 00:30:20: a few seconds apart; the Cargo one is taken, which gives the exact seconds"
   },
   "9600181": {
    "seconds": 993,
    "_name": "Járnbarðinn",
-   "_source": "wiki EN Cargo ConstructTime + wiki JP イベント549_テンペスタと霧靄回廊 (medio)"
+   "_source": "wiki EN Cargo ConstructTime + wiki JP イベント549_テンペスタと霧靄回廊 (medium)"
   },
   "9600191": {
    "seconds": 17969,
    "_name": "Selimiye",
-   "_source": "wiki EN Cargo ConstructTime 04:59:29 (débil); la wiki JP (イベント549_テンペスタと霧靄回廊) dice 05:00:00: unos segundos de diferencia; se toma la Cargo, que da los segundos exactos"
+   "_source": "wiki EN Cargo ConstructTime 04:59:29 (weak); the JP wiki (イベント549_テンペスタと霧靄回廊) says 05:00:00: a few seconds apart; the Cargo one is taken, which gives the exact seconds"
   },
   "9600201": {
    "seconds": 1999,
    "_name": "Ormrinn Langi",
-   "_source": "wiki EN Cargo ConstructTime 00:33:19 (débil); la wiki JP (イベント549_テンペスタと霧靄回廊) dice 00:33:15: unos segundos de diferencia; se toma la Cargo, que da los segundos exactos"
+   "_source": "wiki EN Cargo ConstructTime 00:33:19 (weak); the JP wiki (イベント549_テンペスタと霧靄回廊) says 00:33:15: a few seconds apart; the Cargo one is taken, which gives the exact seconds"
   }
  }
 }

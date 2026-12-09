@@ -1,10 +1,10 @@
 {
- "_comment": "Datos del motor (regla 6): el PT del jefe de los eventos de las rotaciones cuyas expediciones no traen pt_drop_display en el cliente 9.3.397. Mismo formato que esa columna: [actividad que tiene que estar abierta, recurso, cantidad]. Cada evento con su fuente y su fuerza. El motor los usa por actividad: solo las actividades que la fila del cliente no trae (expedition_activity_template manda en las que trae). Sin 'enabled': es el juego oficial.",
+ "_comment": "Engine data: the boss PT of the rotations' events whose expeditions have no pt_drop_display in client 9.3.397. The same format as that column: [activity that must be open, resource, amount]. Each event with its source and its strength. The engine uses them by activity: only the activities the client's row does not have (expedition_activity_template wins in the ones it has). No 'enabled': it is the official game.",
  "events": [
   {
    "name": "Visitors Dyed in Red",
    "rotation": "r01",
-   "_source": "wiki JP イベント25_(2回目)紅染の来訪者 + wiki CN 复刻红染A1…D3 (\"10（30）绘马\"): medio. PT de la página PT_RANK 30015 (recurso 106)",
+   "_source": "wiki JP イベント25_(2回目)紅染の来訪者 + wiki CN 复刻红染A1…D3 (\"10（30）绘马\"): medium. PT of page PT_RANK 30015 (resource 106)",
    "drops": {
     "1030016": [
      [
@@ -95,7 +95,7 @@
   {
    "name": "Ink-Stained Steel Sakura (rerun 30450: B1, B2, D1, D2)",
    "rotation": "r01",
-   "_source": "wiki JP イベント71 + wiki CN 复刻墨染B1 (\"70(210)\"): medio. PT de la página PT_RANK 30446 (recurso 121)",
+   "_source": "wiki JP イベント71 + wiki CN 复刻墨染B1 (\"70(210)\"): medium. PT of page PT_RANK 30446 (resource 121)",
    "drops": {
     "3000413": [
      [
@@ -130,7 +130,7 @@
   {
    "name": "Tempesta and the Fountain of Youth",
    "rotation": "r03",
-   "_source": "wiki EN Tempesta and the Fountain of Youth § Ship and Point Drops + el patrón C de Tempesta and Islas de Libertád (los mismos 7 valores): medio. PT de la página 5050 (recurso 376)",
+   "_source": "EN wiki Tempesta and the Fountain of Youth § Ship and Point Drops + pattern C of Tempesta and Islas de Libertád (the same 7 values): medium. PT of page 5050 (resource 376)",
    "drops": {
     "1760013": [
      [
@@ -186,7 +186,7 @@
   {
    "name": "Heart-Linking Harmony",
    "rotation": "r04",
-   "_source": "wiki EN Heart-Linking Harmony + wiki CN 共鸣的PASSIONSP1 (\"共鸣徽章 30\"), SP3 90: medio. Los ISP y el EX no dan PT. PT de la página 5308 (recurso 407, linkActID 5301)",
+   "_source": "wiki EN Heart-Linking Harmony + wiki CN 共鸣的PASSIONSP1 (\"共鸣徽章 30\"), SP3 90: medium. The ISP and the EX give no PT. PT of page 5308 (resource 407, linkActID 5301)",
    "drops": {
     "1800013": [
      [
@@ -235,7 +235,7 @@
   {
    "name": "Parallel Superimposition",
    "rotation": "r07",
-   "_source": "wiki EN Parallel Superimposition + el patrón C de los 12 eventos A–D del cliente (30/40/50/60/70/80/90/100/110/120/150/180/800): medio. PT de la página 5754 (recurso 458, linkActID 5749)",
+   "_source": "EN wiki Parallel Superimposition + pattern C of the client's 12 A–D events (30/40/50/60/70/80/90/100/110/120/150/180/800): medium. PT of page 5754 (resource 458, linkActID 5749)",
    "drops": {
     "1700013": [
      [
@@ -333,7 +333,7 @@
   {
    "name": "Spring Blossoms in the Sky (Happy Lunar New Year 2024)",
    "rotation": "r05",
-   "_source": "Expediciones: AzurLaneData EN 370a93eb (2024-01-30, 7.1.425) expedition_activity_template pt_drop_display [[5185, 391]] en 67 filas, que el cliente 9.3.397 podó (las 63 de la campaña siguen con [51021, 707, n]): fuerte. Cantidades: wiki CN 碧蓝海事局2024东煌春节活动专题 \"飞彩之星掉落\" (capítulo 3 70 … 14 180, 15 190; Operación conjunta 简单 20, 普通 25, 困难 30) + wiki EN Happy Lunar New Year 2024 § Spring Blossoms in the Sky (3 a 14, iguales): medio. Solo mapas normales (los difíciles tienen otras expediciones). El EX de la Operación conjunta (1789004) tiene la fila pero ninguna fuente da cantidad: sin entrada. Festive Shooting Stars (recurso 391) de la página 5185 (fuegos 5186, 350 cada uno)",
+   "_source": "Expeditions: AzurLaneData EN 370a93eb (2024-01-30, 7.1.425) expedition_activity_template pt_drop_display [[5185, 391]] in 67 rows, which client 9.3.397 pruned (the campaign's 63 still have [51021, 707, n]): strong. Amounts: wiki CN 碧蓝海事局2024东煌春节活动专题 \"飞彩之星掉落\" (chapter 3 70 … 14 180, 15 190; Joint Operation 简单 20, 普通 25, 困难 30) + wiki EN Happy Lunar New Year 2024 § Spring Blossoms in the Sky (3 to 14, same): medium. Normal maps only (the hard ones have other expeditions). The Joint Operation's EX (1789004) has the row but no source gives an amount: no entry. Festive Shooting Stars (resource 391) of page 5185 (fireworks 5186, 350 each)",
    "drops": {
     "151013": [
      [
@@ -802,7 +802,7 @@
   {
    "name": "Rising of the Ship Heroes! (Rerun 2024-03-21)",
    "rotation": "r05",
-   "_source": "Expediciones: AzurLaneData EN 7f55a221 (2024-03-21) expedition_activity_template pt_drop_display [[5248, 399]] en 63 jefes de campaña, que el cliente 9.3.397 podó: fuerte. Cantidades: wiki CN 2024年3月21日港区改建 '勇者金币 通关主线关卡获取' (capítulo 3 70 … 14 180, 15 190) + wiki EN Rising of the Ship Heroes! § Gold Gathering (3 a 14, iguales): medio. Solo mapas normales. Hero Gold (recurso 399) de la página 5247",
+   "_source": "Expeditions: AzurLaneData EN 7f55a221 (2024-03-21) expedition_activity_template pt_drop_display [[5248, 399]] on 63 campaign bosses, which client 9.3.397 pruned: strong. Amounts: wiki CN 2024年3月21日港区改建 '勇者金币 通关主线关卡获取' (chapter 3 70 … 14 180, 15 190) + wiki EN Rising of the Ship Heroes! § Gold Gathering (3 to 14, same): medium. Normal maps only. Hero Gold (resource 399) of page 5247",
    "drops": {
     "151013": [
      [
@@ -1250,7 +1250,7 @@
   {
    "name": "Dangerous Inventions Incoming!",
    "rotation": "r08",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2025-03-20 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 5679",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2025-03-20 or earlier): strong. Client 9.3.397 pruned these rows. Activity 5679",
    "drops": {
     "151013": [
      [
@@ -1698,7 +1698,7 @@
   {
    "name": "Passionate Confession Practice",
    "rotation": "r03",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2025-09-12 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 5995",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2025-09-12 or earlier): strong. Client 9.3.397 pruned these rows. Activity 5995",
    "drops": {
     "151013": [
      [
@@ -2146,7 +2146,7 @@
   {
    "name": "Vacation Lane - Beachside Brilliance",
    "rotation": "r12",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2026-04-23 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 6026",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2026-04-23 or earlier): strong. Client 9.3.397 pruned these rows. Activity 6026",
    "drops": {
     "151013": [
      [
@@ -2622,7 +2622,7 @@
   {
    "name": "An Encounter Beneath Clear Skies",
    "rotation": "r10",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2025-11-13 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 50153",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2025-11-13 or earlier): strong. Client 9.3.397 pruned these rows. Activity 50153",
    "drops": {
     "151013": [
      [
@@ -3070,7 +3070,7 @@
   {
    "name": "DATE A LANE",
    "rotation": "r10",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2025-11-21 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 50254",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2025-11-21 or earlier): strong. Client 9.3.397 pruned these rows. Activity 50254",
    "drops": {
     "151013": [
      [
@@ -3518,7 +3518,7 @@
   {
    "name": "Operation Convergence",
    "rotation": "r01",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2026-04-23 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 5802",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2026-04-23 or earlier): strong. Client 9.3.397 pruned these rows. Activity 5802",
    "drops": {
     "1670013": [
      [
@@ -3560,7 +3560,7 @@
   {
    "name": "Revelations of Dust",
    "rotation": "r02",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2026-04-23 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 5860",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2026-04-23 or earlier): strong. Client 9.3.397 pruned these rows. Activity 5860",
    "drops": {
     "1710013": [
      [
@@ -3609,7 +3609,7 @@
   {
    "name": "Revelations of Dust",
    "rotation": "r02",
-   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display con cantidad (versión del 2026-04-23 o anterior): fuerte. El cliente 9.3.397 podó estas filas. Actividad 5861",
+   "_source": "AzurLaneData EN, expedition_activity_template pt_drop_display with amount (version of 2026-04-23 or earlier): strong. Client 9.3.397 pruned these rows. Activity 5861",
    "drops": {
     "1711013": [
      [
@@ -3665,7 +3665,7 @@
   {
    "name": "Rising of the Ship Heroes!",
    "rotation": "r01",
-   "_source": "Expediciones: AzurLaneData EN (hasta 2022-10-13) expedition_activity_template pt_drop_display [[4545, 281]], podadas en el cliente 9.3.397: fuerte. Cantidades: wiki EN Rising of the Ship Heroes! § Gold Gathering (capítulo 3 70 … 14 180): medio. Gold (recurso 281)",
+   "_source": "Expeditions: AzurLaneData EN (until 2022-10-13) expedition_activity_template pt_drop_display [[4545, 281]], pruned in client 9.3.397: strong. Amounts: EN wiki Rising of the Ship Heroes! § Gold Gathering (chapter 3 70 … 14 180): medium. Gold (resource 281)",
    "drops": {
     "301000": [
      [
@@ -4085,7 +4085,7 @@
   {
    "name": "Manjuu Fast Food",
    "rotation": "r01",
-   "_source": "Expediciones: AzurLaneData EN (hasta 2022-09-15) expedition_activity_template pt_drop_display [[4501, 276]], podadas en el cliente 9.3.397: fuerte. Cantidades: wiki EN Manjuu Fast Food (capítulo 3 70 … 14 180, Restaurant Tokens): medio. Recurso 276",
+   "_source": "Expeditions: AzurLaneData EN (until 2022-09-15) expedition_activity_template pt_drop_display [[4501, 276]], pruned in client 9.3.397: strong. Amounts: EN wiki Manjuu Fast Food (chapter 3 70 … 14 180, Restaurant Tokens): medium. Resource 276",
    "drops": {
     "301000": [
      [
@@ -4505,7 +4505,7 @@
   {
    "name": "Happy Lunar New Year 2023 + Winter Pathfinder",
    "rotation": "r02",
-   "_source": "Expediciones: AzurLaneData EN (hasta 2023-02-23) expedition_activity_template pt_drop_display [[4671, 301]], podadas en el cliente 9.3.397: fuerte. Cantidades: wiki CN 碧蓝海事局2023东煌春节活动专题 '飞彩之星掉落' (capítulo 3 70 … 14 180) y wiki EN Happy Lunar New Year 2023: medio. Recurso 301",
+   "_source": "Expeditions: AzurLaneData EN (until 2023-02-23) expedition_activity_template pt_drop_display [[4671, 301]], pruned in client 9.3.397: strong. Amounts: wiki CN 碧蓝海事局2023东煌春节活动专题 '飞彩之星掉落' (chapter 3 70 … 14 180) and wiki EN Happy Lunar New Year 2023: medium. Resource 301",
    "drops": {
     "301000": [
      [
@@ -4925,7 +4925,7 @@
   {
    "name": "Dreams of the Beginning + Dreamwaker's Butterfly",
    "rotation": "h02",
-   "_source": "wiki EN Dreamwaker's Butterfly § Ship and Point Drops (T1–T6 30/40/50/60/70/80, HT1–HT6 90/100/110/120/150/180, Special 800) y § Normal/Hard TS1 y HTS1 MapDrops (60 y 180 Dreamwaker Fragment); wiki CN 复刻蝶海梦花T1…T6, HT1…HT6, SP (地图掉落 {{道具|蝶影|n}}, iguales) y 碧蓝海事局蝶海梦花活动专题 (TS1 通关奖励 蝶影*60); wiki JP イベント260_(2回目・ライト版)刹那觀る胡蝶の夢 § イベントポイント (クリアPt, iguales) y TS1/HTS1 アイテム (刹那のカケラ60 / 180) (medio). Actividad 4451, recurso 269; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Dreamwaker's Butterfly § Ship and Point Drops (T1–T6 30/40/50/60/70/80, HT1–HT6 90/100/110/120/150/180, Special 800) and § Normal/Hard TS1 and HTS1 MapDrops (60 and 180 Dreamwaker Fragment); wiki CN 复刻蝶海梦花T1…T6, HT1…HT6, SP (地图掉落 {{道具|蝶影|n}}, same) and 碧蓝海事局蝶海梦花活动专题 (TS1 通关奖励 蝶影*60); wiki JP イベント260_(2回目・ライト版)刹那觀る胡蝶の夢 § イベントポイント (クリアPt, same) and TS1/HTS1 アイテム (刹那のカケラ60 / 180) (medium). Activity 4451, resource 269; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1440013": [
      [
@@ -4988,7 +4988,7 @@
   {
    "name": "Dreams of the Beginning + Dreamwaker's Butterfly",
    "rotation": "h02",
-   "_source": "wiki EN Dreamwaker's Butterfly § Ship and Point Drops (T1–T6 30/40/50/60/70/80, HT1–HT6 90/100/110/120/150/180, Special 800) y § Normal/Hard TS1 y HTS1 MapDrops (60 y 180 Dreamwaker Fragment); wiki CN 复刻蝶海梦花T1…T6, HT1…HT6, SP (地图掉落 {{道具|蝶影|n}}, iguales) y 碧蓝海事局蝶海梦花活动专题 (TS1 通关奖励 蝶影*60); wiki JP イベント260_(2回目・ライト版)刹那觀る胡蝶の夢 § イベントポイント (クリアPt, iguales) y TS1/HTS1 アイテム (刹那のカケラ60 / 180) (medio). Actividad 4452, recurso 269; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Dreamwaker's Butterfly § Ship and Point Drops (T1–T6 30/40/50/60/70/80, HT1–HT6 90/100/110/120/150/180, Special 800) and § Normal/Hard TS1 and HTS1 MapDrops (60 and 180 Dreamwaker Fragment); wiki CN 复刻蝶海梦花T1…T6, HT1…HT6, SP (地图掉落 {{道具|蝶影|n}}, same) and 碧蓝海事局蝶海梦花活动专题 (TS1 通关奖励 蝶影*60); wiki JP イベント260_(2回目・ライト版)刹那觀る胡蝶の夢 § イベントポイント (クリアPt, same) and TS1/HTS1 アイテム (刹那のカケラ60 / 180) (medium). Activity 4452, resource 269; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1441013": [
      [
@@ -5044,7 +5044,7 @@
   {
    "name": "Aquilifer's Ballade",
    "rotation": "r01",
-   "_source": "wiki EN Aquilifer's Ballade § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 雄鹰的叙事歌A1…D3, SP y 复刻雄鹰的叙事歌A1…SP (地图掉落 {{道具|博览会纪念币|n}}, iguales); wiki JP イベント262_鋼鷲の冒険譚 (クリアPt, iguales) (medio). Actividad 4471, recurso 271; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Aquilifer's Ballade § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 雄鹰的叙事歌A1…D3, SP and 复刻雄鹰的叙事歌A1…SP (地图掉落 {{道具|博览会纪念币|n}}, same); wiki JP イベント262_鋼鷲の冒険譚 (クリアPt, same) (medium). Activity 4471, resource 271; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1660013": [
      [
@@ -5135,7 +5135,7 @@
   {
    "name": "Aquilifer's Ballade",
    "rotation": "r01",
-   "_source": "wiki EN Aquilifer's Ballade § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 雄鹰的叙事歌A1…D3, SP y 复刻雄鹰的叙事歌A1…SP (地图掉落 {{道具|博览会纪念币|n}}, iguales); wiki JP イベント262_鋼鷲の冒険譚 (クリアPt, iguales) (medio). Actividad 4472, recurso 271; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Aquilifer's Ballade § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 雄鹰的叙事歌A1…D3, SP and 复刻雄鹰的叙事歌A1…SP (地图掉落 {{道具|博览会纪念币|n}}, same); wiki JP イベント262_鋼鷲の冒険譚 (クリアPt, same) (medium). Activity 4472, resource 271; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1661013": [
      [
@@ -5191,7 +5191,7 @@
   {
    "name": "Manjuu Campus + Violet Tempest, Blooming Lycoris",
    "rotation": "r01",
-   "_source": "wiki EN Violet Tempest, Blooming Lycoris § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 紫绛槿岚A1…SP y 复刻紫绛槿岚A1…SP (地图掉落 {{道具|紫华之章|n}}, iguales); wiki JP イベント272_赫の涙月　菫の暁風 (クリアPt, iguales) (medio). Actividad 4520, recurso 277; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Violet Tempest, Blooming Lycoris § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 紫绛槿岚A1…SP and 复刻紫绛槿岚A1…SP (地图掉落 {{道具|紫华之章|n}}, same); wiki JP イベント272_赫の涙月　菫の暁風 (クリアPt, same) (medium). Activity 4520, resource 277; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1680013": [
      [
@@ -5240,7 +5240,7 @@
   {
    "name": "Manjuu Campus + Violet Tempest, Blooming Lycoris",
    "rotation": "r01",
-   "_source": "wiki EN Violet Tempest, Blooming Lycoris § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 紫绛槿岚A1…SP y 复刻紫绛槿岚A1…SP (地图掉落 {{道具|紫华之章|n}}, iguales); wiki JP イベント272_赫の涙月　菫の暁風 (クリアPt, iguales) (medio). Actividad 4521, recurso 277; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Violet Tempest, Blooming Lycoris § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 紫绛槿岚A1…SP and 复刻紫绛槿岚A1…SP (地图掉落 {{道具|紫华之章|n}}, same); wiki JP イベント272_赫の涙月　菫の暁風 (クリアPt, same) (medium). Activity 4521, resource 277; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1681013": [
      [
@@ -5296,7 +5296,7 @@
   {
    "name": "Combat Preparation: Iron Blood + Inverted Orthant",
    "rotation": "h03",
-   "_source": "wiki EN Inverted Orthant § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 负象限作战A1…SP y 复刻负象限作战A1…SP (地图掉落 {{道具|铁血密钥|n}}, iguales); wiki JP イベント283_(2回目・ライト版)虚畳なりし限象 § クリアPt (iguales) (medio). Actividad 4565, recurso 283; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Inverted Orthant § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 负象限作战A1…SP and 复刻负象限作战A1…SP (地图掉落 {{道具|铁血密钥|n}}, same); wiki JP イベント283_(2回目・ライト版)虚畳なりし限象 § クリアPt (same) (medium). Activity 4565, resource 283; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1490013": [
      [
@@ -5345,7 +5345,7 @@
   {
    "name": "Combat Preparation: Iron Blood + Inverted Orthant",
    "rotation": "h03",
-   "_source": "wiki EN Inverted Orthant § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 负象限作战A1…SP y 复刻负象限作战A1…SP (地图掉落 {{道具|铁血密钥|n}}, iguales); wiki JP イベント283_(2回目・ライト版)虚畳なりし限象 § クリアPt (iguales) (medio). Actividad 4566, recurso 283; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Inverted Orthant § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 负象限作战A1…SP and 复刻负象限作战A1…SP (地图掉落 {{道具|铁血密钥|n}}, same); wiki JP イベント283_(2回目・ライト版)虚畳なりし限象 § クリアPt (same) (medium). Activity 4566, resource 283; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1491013": [
      [
@@ -5401,7 +5401,7 @@
   {
    "name": "Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
    "rotation": "h03",
-   "_source": "wiki EN Khorovod of Dawn's Rime § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 破晓冰华A1…SP y 复刻破晓冰华A1…SP (地图掉落 {{道具|未知晶体|n}}, iguales); wiki JP イベント292_(2回目・ライト版)暁射す氷華の嵐 § クリアPt (iguales) (medio). Actividad 4626, recurso 295; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Khorovod of Dawn's Rime § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 破晓冰华A1…SP and 复刻破晓冰华A1…SP (地图掉落 {{道具|未知晶体|n}}, same); wiki JP イベント292_(2回目・ライト版)暁射す氷華の嵐 § クリアPt (same) (medium). Activity 4626, resource 295; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1500013": [
      [
@@ -5450,7 +5450,7 @@
   {
    "name": "Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
    "rotation": "h03",
-   "_source": "wiki EN Khorovod of Dawn's Rime § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 破晓冰华A1…SP y 复刻破晓冰华A1…SP (地图掉落 {{道具|未知晶体|n}}, iguales); wiki JP イベント292_(2回目・ライト版)暁射す氷華の嵐 § クリアPt (iguales) (medio). Actividad 4627, recurso 295; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Khorovod of Dawn's Rime § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800); wiki CN 破晓冰华A1…SP and 复刻破晓冰华A1…SP (地图掉落 {{道具|未知晶体|n}}, same); wiki JP イベント292_(2回目・ライト版)暁射す氷華の嵐 § クリアPt (same) (medium). Activity 4627, resource 295; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1501013": [
      [
@@ -5504,9 +5504,9 @@
    }
   },
   {
-   "name": "Filas del 2022-08-11",
+   "name": "Rows of 2022-08-11",
    "rotation": "r01",
-   "_source": "wiki CN 2022年8月11日9_00港区改建 (actualización del rerun 「环城之夜」, 2022-08-11): '通关主线关卡获取' 第三章任意关卡 70, 第四章 80, 第五章 90, 第六章 100, 第七章 110, 第八章 120, 第九章 130, 第十章 140, 第十一章 150, 第十二章 160, 第十三章 170, 第十四章 180 y '通关活动关卡获取' SP1 70, SP2 90, SP3 110, SP4 140, ESP 200; wiki JP イベント263_(2回目)サークルシティナイト § 海域クリア報酬 (10 140, 11 150, 12 160, 13 170; 結像点作戦 SP1 70, SP2 90, SP3 110, SP4 140; 3–9 y 14 en blanco); wiki EN Lights of Circle City (Chapter 12 160, 13 170, 14 180; A/T1-3/SP1 70, B/T4-6/SP2 90, C/HT1-3/SP3 110, D/HT4-6/SP4 140, (E)SP 200; 3–11 'x?'); wiki CN 远汇点作战SP1…SP4, ESP (地图掉落 {{道具|鹰羽|70/90/110/140/200}}) (medio). Actividad 4483, recurso 273; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki CN 2022年8月11日9_00港区改建 (the update of rerun 「环城之夜」, 2022-08-11): '通关主线关卡获取' 第三章任意关卡 70, 第四章 80, 第五章 90, 第六章 100, 第七章 110, 第八章 120, 第九章 130, 第十章 140, 第十一章 150, 第十二章 160, 第十三章 170, 第十四章 180 and '通关活动关卡获取' SP1 70, SP2 90, SP3 110, SP4 140, ESP 200; wiki JP イベント263_(2回目)サークルシティナイト § 海域クリア報酬 (10 140, 11 150, 12 160, 13 170; 結像点作戦 SP1 70, SP2 90, SP3 110, SP4 140; 3–9 and 14 blank); wiki EN Lights of Circle City (Chapter 12 160, 13 170, 14 180; A/T1-3/SP1 70, B/T4-6/SP2 90, C/HT1-3/SP3 110, D/HT4-6/SP4 140, (E)SP 200; 3–11 'x?'); wiki CN 远汇点作战SP1…SP4, ESP (地图掉落 {{道具|鹰羽|70/90/110/140/200}}) (medium). Activity 4483, resource 273; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "301000": [
      [
@@ -5961,7 +5961,7 @@
   {
    "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
    "rotation": "h04",
-   "_source": "wiki EN Daedalian Hymn § Ship and Point Drops (A1 30, A2 40, A3 50, C1 90, C2 100, C3 110) + wiki CN 复兴的赞美诗A1…D3 y 复刻复兴的赞美诗A1…D3, campo 地图掉落 ({{道具|复兴之证|N}}): mismos valores en la corrida original y en el rerun (medio). Actividad 4718, recurso 304; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Daedalian Hymn § Ship and Point Drops (A1 30, A2 40, A3 50, C1 90, C2 100, C3 110) + wiki CN 复兴的赞美诗A1…D3 and 复刻复兴的赞美诗A1…D3, field 地图掉落 ({{道具|复兴之证|N}}): the same values in the original run and in the rerun (medium). Activity 4718, resource 304; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1510013": [
      [
@@ -6010,7 +6010,7 @@
   {
    "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
    "rotation": "h04",
-   "_source": "wiki EN Daedalian Hymn § Ship and Point Drops (B1 60, B2 70, B3 80, D1 120, D2 150, D3 180, Special 800) + wiki CN 复兴的赞美诗B1…D3, SP y 复刻复兴的赞美诗B1…SP (地图掉落) (medio). Actividad 4719, recurso 304; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Daedalian Hymn § Ship and Point Drops (B1 60, B2 70, B3 80, D1 120, D2 150, D3 180, Special 800) + wiki CN 复兴的赞美诗B1…D3, SP and 复刻复兴的赞美诗B1…SP (地图掉落) (medium). Activity 4719, resource 304; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1511013": [
      [
@@ -6066,7 +6066,7 @@
   {
    "name": "World-Spanning Arclight",
    "rotation": "h04",
-   "_source": "wiki EN World-Spanning Arclight § Event Maps (T1 30, T2 80, T3 120, T4 180, SP 800) + wiki CN 交汇世界的弧光T1…T4, SSSS.SP y 交汇世界的弧光·再现 (地图掉落 {{道具|弧光结晶|N}}) (medio). Actividad 4932, recurso 359; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN World-Spanning Arclight § Event Maps (T1 30, T2 80, T3 120, T4 180, SP 800) + wiki CN 交汇世界的弧光T1…T4, SSSS.SP and 交汇世界的弧光·再现 (地图掉落 {{道具|弧光结晶|N}}) (medium). Activity 4932, resource 359; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1590013": [
      [
@@ -6108,7 +6108,7 @@
   {
    "name": "Anthem of Remembrance",
    "rotation": "r03",
-   "_source": "wiki EN Anthem of Remembrance § Event Maps (sin bono 30/70/150, con bono 35/85/200) + wiki CN 奏响鸢尾之歌SP1…SP3, 复刻… y 碧蓝海事局奏响鸢尾之歌活动专题 '空白的乐谱获取表' (30/70/150; 加成后 35/85/200) (medio). Actividad 4940, recurso 361; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Anthem of Remembrance § Event Maps (without bonus 30/70/150, with bonus 35/85/200) + wiki CN 奏响鸢尾之歌SP1…SP3, 复刻… and 碧蓝海事局奏响鸢尾之歌活动专题 '空白的乐谱获取表' (30/70/150; 加成后 35/85/200) (medium). Activity 4940, resource 361; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1730013": [
      [
@@ -6136,7 +6136,7 @@
   {
    "name": "The Ninja Scrolls: Azur Flash",
    "rotation": "r04",
-   "_source": "wiki EN The Ninja Scrolls: Azur Flash § Event Maps (T1 30, T2 60, T3 90, T4 120, T5 180, SP 800) + wiki CN 苍闪忍法帖T1…T5 (地图掉落 {{道具|城塞情报|N}}) y 碧蓝海事局苍闪忍法帖活动专题 § Pt获取 (T1 30 … T5 180, SP 800) (medio). Actividad 5101, recurso 380; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN The Ninja Scrolls: Azur Flash § Event Maps (T1 30, T2 60, T3 90, T4 120, T5 180, SP 800) + wiki CN 苍闪忍法帖T1…T5 (地图掉落 {{道具|城塞情报|N}}) and 碧蓝海事局苍闪忍法帖活动专题 § Pt获取 (T1 30 … T5 180, SP 800) (medium). Activity 5101, resource 380; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1770013": [
      [
@@ -6185,7 +6185,7 @@
   {
    "name": "Operation Divergent Chessboard",
    "rotation": "h01",
-   "_source": "wiki EN Divergent Chessboard § Event Maps (A1 30 … B4 100; C1 110 … D4 300, también en cada MapDrops) + wiki CN 复刻异色格A1…D4 (地图掉落 PT*N) + wiki JP イベント33_(2回目)鏡写されし異色 § Pt素子 (mismos 16 valores) (medio). Actividad 30253, recurso 950; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Divergent Chessboard § Event Maps (A1 30 … B4 100; C1 110 … D4 300, also in each MapDrops) + wiki CN 复刻异色格A1…D4 (地图掉落 PT*N) + wiki JP イベント33_(2回目)鏡写されし異色 § Pt素子 (the same 16 values) (medium). Activity 30253, resource 950; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1000016": [
      [
@@ -6304,7 +6304,7 @@
   {
    "name": "Iris of Light and Dark",
    "rotation": "h02",
-   "_source": "wiki EN Iris of Light and Dark § Maps y Iris of Light and Dark Rerun § Iris Écu drops per map (A1 30 … D3 180, Special 800) + wiki CN 光与影的鸢尾之华A1…D3 y 复刻光与影的鸢尾之华A1…SP (地图掉落 爱丽丝之徽*N) (medio). Actividad 30401, recurso 130; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Iris of Light and Dark § Maps and Iris of Light and Dark Rerun § Iris Écu drops per map (A1 30 … D3 180, Special 800) + wiki CN 光与影的鸢尾之华A1…D3 and 复刻光与影的鸢尾之华A1…SP (地图掉落 爱丽丝之徽*N) (medium). Activity 30401, resource 130; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "4000013": [
      [
@@ -6402,7 +6402,7 @@
   {
    "name": "Ink-Stained Steel Sakura",
    "rotation": "h02",
-   "_source": "wiki EN Ink-Stained Steel Sakura § Sakura Amulet drops per map (A1 30, A2 40, A3 50, A4 60, C1 90, C2 100, C3 110, C4 120; también en MapDrops) + wiki CN 墨染A1…C4 y 复刻墨染A1…C4 (地图掉落 *N) (medio). Actividad 30449, recurso 121; las filas del historial de AzurLaneData EN no traen cantidad",
+   "_source": "wiki EN Ink-Stained Steel Sakura § Sakura Amulet drops per map (A1 30, A2 40, A3 50, A4 60, C1 90, C2 100, C3 110, C4 120; also in MapDrops) + wiki CN 墨染A1…C4 and 复刻墨染A1…C4 (地图掉落 *N) (medium). Activity 30449, resource 121; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "3000013": [
      [

@@ -1,6 +1,6 @@
 {
- "_comment": "Datos del motor: en qué zona aparece cada uno de los 72 archivos de zona (Record Files). El servidor pone el evento que lo inicia (110000 + (carpeta-1)*6 + (archivo-1)) al generar el mapa: los archivos impares en la zona y los pares en su Safe Zone (zona + 1000). Sin 'enabled': es el juego oficial.",
- "_source": "wiki CN 大型作战_收集 § 全档案线索分布 (medio): la zona de cada archivo; coincide en las 54 zonas que tienen el logro 'Recover N record file(s)' en el cliente 9.3.397 (world_chapter_colormask + world_target_data). Las 18 restantes (carpetas 8, 9 y 11) solo tienen la wiki CN. Orden 1 a 6, impares en zonas Explorable: wiki EN, List of OpSi Zones § Record Files",
+ "_comment": "Engine data: in which zone each of the 72 zone files (Record Files) appears. The server places the event that starts it (110000 + (folder-1)*6 + (file-1)) when generating the map: the odd files in the zone and the even ones in its Safe Zone (zone + 1000). No 'enabled': it is the official game.",
+ "_source": "wiki CN 大型作战_收集 § 全档案线索分布 (medium): the zone of each file; it matches in the 54 zones that have the achievement 'Recover N record file(s)' in client 9.3.397 (world_chapter_colormask + world_target_data). The remaining 18 (folders 8, 9 and 11) only have the CN wiki. Order 1 to 6, odd ones in Explorable zones: EN wiki, List of OpSi Zones § Record Files",
  "spawners": {
   "12": [
    110042
