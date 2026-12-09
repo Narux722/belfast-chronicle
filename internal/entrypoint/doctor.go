@@ -278,10 +278,17 @@ func realADB(adb, device string) adbRunner {
 		out, err := exec.CommandContext(ctx, adb, args...).CombinedOutput()
 		return string(out), err
 	}
-	if strings.Contains(device, ":") {
+	network := strings.Contains(device, ":")
+	if network {
 		run("connect", device)
 	}
 	return func(args ...string) (string, error) {
-		return run(append([]string{"-s", device}, args...)...)
+		out, err := run(append([]string{"-s", device}, args...)...)
+		if network && len(args) == 1 && args[0] == "root" {
+			// adbd restarts as root and drops a network connection
+			time.Sleep(time.Second)
+			run("connect", device)
+		}
+		return out, err
 	}
 }

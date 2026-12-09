@@ -69,6 +69,17 @@ The EN client asks two hosts for its server: `blhxusgate.yo-star.com` and, when 
 
 Use the address the device reaches the server at. Redirect **both**: with only the first one, the client falls back to the official gateway whenever your server is stopped, logs into the official server and updates itself.
 
+On an Android emulator with root, `belfast hosts` does it through adb:
+
+```
+belfast hosts [status]    where the device sends the region's gateways (reads only)
+belfast hosts redirect    send the gateway and its fallback to --target
+belfast hosts release     remove those lines: the game reaches the official servers again
+    [--adb <path to adb>] [--device <serial>] [--target 10.0.2.2] [--backups <folder>]
+```
+
+`redirect` and `release` keep a copy of the device's `hosts` file (in `.cache/hosts-backups` by default) before changing it, and need adb running as root and a writable system partition (most emulators have both as settings). `10.0.2.2` is the host machine's loopback as an Android emulator sees it.
+
 Always close the game before you stop the server, for the same reason.
 
 ## Keeping the client on its version
@@ -89,6 +100,14 @@ belfast doctor [--adb <path to adb>] [--device <serial>] [--listen <address>]
 ```
 
 `doctor` changes nothing. It looks at the data, the database, the version pin and the port, and, with `adb`, at the device: that both gateways point at the server in its `hosts`, that the game is installed and that its resources are of the pinned version. It exits with 1 when something needs fixing.
+
+## Converting a client table
+
+```
+belfast lua-table <file.lua> <table> [--out <file.json>]
+```
+
+Reads one of the client's configuration tables as a client dump has it (rows written `pg.base.<table>[<id>] = {...}`, as in AzurLaneTools/AzurLaneLuaScripts) and writes it in the JSON shape the server's data uses, to add a table the data lacks or to compare a row with the client's.
 
 ## Backups
 
