@@ -14,10 +14,10 @@ import (
 // The Specialized Core's monthly cap. gameset
 // urpt_chapter_max is [limit id, cap]: the Specialized Core (virtual type
 // 20) is stored as the item of the limit id, and a month gives at most cap
-// of it [cliente: model/vo/drop.lua, virtual type 20: min(cap −
+// of it [client: model/vo/drop.lua, virtual type 20: min(cap −
 // BagProxy:GetLimitCntById(id), count), then AddLimitCnt]. The client reads
 // the count from SC_15001.limit_list at login and sets it back to 0 at the
-// month's change (ShopsProxy timeCall, ClearLimitCnt) [cliente:
+// month's change (ShopsProxy timeCall, ClearLimitCnt) [client:
 // model/proxy/bagproxy.lua, shopsproxy.lua]; the retire screen and the
 // tasks cap by it too (ShipCalcHelper.CalcDestoryRes, Task).
 //

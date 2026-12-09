@@ -6,10 +6,10 @@ package game
 //
 //   - how many: one per 5 minutes of the commission's own time
 //     (collection_template.collect_time), whatever fast timers do to the wait
-//     [cliente: gametip commission_event_tip: "Every 5 minutes is worth 1
+//     [client: gametip commission_event_tip: "Every 5 minutes is worth 1
 //     merit... completing a commission that takes 1 hour will award you with
 //     12 Commission Merits"];
-//   - which: the shop's first resource [cliente: eventfinishcommand.lua marks
+//   - which: the shop's first resource [client: eventfinishcommand.lua marks
 //     the drop with the type and id of ShopsProxy:getActivityShopById(
 //     shopActID):GetResList()[1] to show it first; collectioneventptpage.lua
 //     shows that resource's count];

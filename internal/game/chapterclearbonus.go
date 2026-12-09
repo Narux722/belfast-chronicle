@@ -14,7 +14,7 @@ import (
 //
 // The amounts are the EN wiki's, measured by players [W EN: Chapter 9 …
 // Chapter 16 § Oil Caps and Farming Efficiency, "Coins (clear)" / "Avg Coins
-// (clear)"; débil: one wiki only]: a range drawn evenly, the one number the
+// (clear)"; weak: one wiki only]: a range drawn evenly, the one number the
 // wiki gives where it gives one (12-1, 12-4, 14-x, 15-1 … 15-3; 16-x, an
 // average, rounded); 15-4 gives a range and a number, the range is taken.
 // The chips and parts the wiki notes from chapter 12 on ("0 or ~12 Chips")

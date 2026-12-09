@@ -16,7 +16,7 @@ import (
 	"github.com/ggmolly/belfast/internal/db"
 )
 
-// curvaCliente es ship_level del cliente: exp (exp_ur para las UR) por nivel.
+// curvaCliente es ship_level del client: exp (exp_ur para las UR) por nivel.
 // getConfigFromLevel1 da la última fila para un nivel que no está.
 type curvaCliente struct {
 	exp, expUR map[uint32]uint32

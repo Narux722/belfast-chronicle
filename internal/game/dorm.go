@@ -50,7 +50,7 @@ const (
 
 	// motor: dormStarvedRate is the exp of a tick the food doesn't cover: "If
 	// there are no supplies, the shipgirls will still gain experience at a
-	// reduced rate ... EXP per hour × 0.25" [wiki EN: Dorm § Training (medio)]
+	// reduced rate ... EXP per hour × 0.25" [wiki EN: Dorm § Training (medium)]
 	dormStarvedRate = 0.25
 
 	// dormMaxPopRolls bounds the pop rolls made for a ship in one CS_19009
@@ -361,13 +361,13 @@ func (tx *Tx) dormTraining(dorm db.CommanderDorm, commander db.Commander, traini
 		t.fed = min(t.ticks, int64(commander.DormFood/perTick))
 	}
 	t.food = uint32(t.fed) * perTick
-	// motor: the dorm_exp buffs [cliente: backyardshipcard.lua GetBaseExp]
+	// motor: the dorm_exp buffs [client: backyardshipcard.lua GetBaseExp]
 	buffs, err := tx.dormExpBuffs(commander, time.Unix(now, 0))
 	if err != nil {
 		return t, err
 	}
 	ticks := float64(t.fed) + dormBuffTicks(buffs, dorm.LoadTime, period, 1, t.fed)
-	// motor: without food, a quarter [wiki EN: Dorm § Training (medio)]
+	// motor: without food, a quarter [wiki EN: Dorm § Training (medium)]
 	ticks += dormStarvedRate * (float64(t.ticks-t.fed) + dormBuffTicks(buffs, dorm.LoadTime, period, t.fed+1, t.ticks))
 	exp := math.Floor(dormTickExp(dorm, training, dormComfort(dorm, owned), commander.Level) * ticks)
 	rules := dormRules()

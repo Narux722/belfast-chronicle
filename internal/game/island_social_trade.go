@@ -55,7 +55,7 @@ func islandTradeDay(now time.Time) time.Time {
 }
 
 // islandTradePrice is an island's pearl selling price for the market day
-// starting at start. sin fuente: uniform in treasure_price_initial, kept under
+// starting at start. no source: uniform in treasure_price_initial, kept under
 // treasure_price_limit; the tables' other treasure_price_* parameters
 // (a random walk, weighted bands) aren't understood. It is drawn from the
 // island and the day, so every reader of the island agrees on it before its
@@ -243,7 +243,7 @@ func (game *Game) handleIslandTradePrice(client *connection.Client, req *protobu
 // friends invited to sell their pearls on the commander's island
 // (treasure.invite_list, until the next market day). Each one online is
 // told (SC_21247: "invitation from $1, their selling price is $3", with
-// the scene it names). sin fuente: only friends, as the invite page lists them,
+// the scene it names). no source: only friends, as the invite page lists them,
 // and the price told is the island's own, not the one the client sent.
 func (game *Game) handleIslandTradeInvite(client *connection.Client, req *protobuf.CS_21245) error {
 	reply := &protobuf.SC_21246{}

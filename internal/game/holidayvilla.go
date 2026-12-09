@@ -4,7 +4,7 @@ package game
 // the island villa of the anniversary of 2025-05, and with it the tasks that
 // hand in an activity's items (sub type 1007), which the villa rebuilds with.
 //
-// What the client fixes [cliente: model/vo/activityvos/virtualbagactivity.lua;
+// What the client fixes [client: model/vo/activityvos/virtualbagactivity.lua;
 // model/proxy/activityproxy.lua (addVitemById); view/activity/holidayvilla/
 // holidayvillamapscene.lua, holidayvillawharflayer.lua,
 // holidayvillataskslayer.lua; controller/command/activity/
@@ -221,8 +221,7 @@ func (game *Game) villaOperation(client *connection.Client, config activityConfi
 			if slices.Contains(state.Data1List, site) {
 				// the client sends it twice for one area rebuilt (the task's
 				// SUBMIT_ACTIVITY_TASK_DONE and its callback, holidayvillamapscene.lua):
-				// the second is answered 0 without counting it again (auditoría
-				// estática A, M1)
+				// the second is answered 0 without counting it again
 				return nil
 			}
 			state.Data1List = append(state.Data1List, site)

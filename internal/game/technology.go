@@ -431,7 +431,7 @@ func (tx *Tx) startResearchTask(config researchConfig, now time.Time) error {
 // what it is: these amounts are server-side and guessed from the project's
 // time (one blueprint per two hours, one design per four hours, ten
 // Cognitive Chips per hour, at least one), the rest one each.
-// sin fuente: the wiki lists what a project gives, not how many; kept
+// no source: the wiki lists what a project gives, not how many; kept
 // as they are.
 func researchUnits(config researchConfig, kind, id uint32) uint32 {
 	hours := config.Time / 3600
@@ -455,10 +455,10 @@ func researchUnits(config researchConfig, kind, id uint32) uint32 {
 // researchDrops is what a claimed project gives (common_list): its
 // drop_client, each random placeholder drawn (resolveContent) per unit,
 // the "Coins" placeholder as coins (guessed 100 per hour of the project:
-// sin fuente, kept as it was) and the "Random Gear
+// no source, kept as it was) and the "Random Gear
 // Design T2" one among the Elite designs, plus Specialized Cores, one per 30
 // minutes of the project (wiki EN: Core Shop § Specialized Core Collection
-// Plan, "Research Academy: Per 30 mins 1" (débil)).
+// Plan, "Research Academy: Per 30 mins 1" (weak)).
 func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 	var drops []*protobuf.DROPINFO
 	for _, entry := range config.DropClient {
@@ -493,7 +493,7 @@ func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 // with every research done, 300 priority ones per series shared by its
 // priority ships, 150 per decisive ship: obtain_max / obtain_max_per_ur),
 // guessed as many as the project's own blueprints (one per two hours:
-// sin fuente, kept as it was).
+// no source, kept as it was).
 // TechnologyProxy:addCatupPrintsNum counts them on the client.
 func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, error) {
 	state, err := researchState(tx.ctx, tx.Queries, tx.commanderID)

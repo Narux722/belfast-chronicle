@@ -28,8 +28,8 @@ func relativeSpawnCounts(effectType uint32) bool {
 	return effectType == worldEffectSpawnRelative
 }
 
-// motor: the events a replacement or a choice brings are spawned ones too
-// (the audit's mapas-14). worldSpawnedEvents counted the
+// motor: the events a replacement or a choice brings are spawned ones too.
+// worldSpawnedEvents counted the
 // effects that add events (9, 10) only, so the events that come in by
 // replacing another (39 [a, b], 51 [[a, b], …]: b takes a's place) or by a
 // choice (38 [count, [events…]]) were put on their story map from the start

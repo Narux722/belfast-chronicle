@@ -3,7 +3,7 @@ package game
 // motor: the Lunar New Year red envelopes (activity type 64, RED_PACKETS):
 // the Manjuu Resort of 2023 to 2026 (4665, 5188, 5779, 50416).
 //
-// What the client fixes [cliente: view/activity/backhills/springfestivaltown/
+// What the client fixes [client: view/activity/backhills/springfestivaltown/
 // redpacketlayer.lua and springfestival2026redpacketpage.lua;
 // controller/command/activity/activityoperationcommand.lua (RED_PACKETS);
 // model/vo/drop.lua (virtual_type 11)]:

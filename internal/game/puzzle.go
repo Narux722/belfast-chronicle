@@ -24,7 +24,7 @@ package game
 // Rewards: placing a pickup piece gives awards[its index] (the Bulin shows
 // it as obtained, AprilFoolBulinSubView); completing gives the activity's
 // config_client drop when its first entry is one ([[type, id, count],
-// story]: the field's format, medio); 51413 has none (its
+// story]: the field's format, medium); 51413 has none (its
 // awards are empty and its pieces only unlock pictures,
 // activity_secret_template) and gives nothing.
 

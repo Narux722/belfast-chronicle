@@ -9,7 +9,7 @@ import (
 // The attack strategies: before, OpStrategy answered 0 with
 // no effect and the client spent the strategy for nothing.
 //
-// What the client fixes [cliente: controller/command/stage/
+// What the client fixes [client: controller/command/stage/
 // chapteroproutine.lua doStrategy, doCollectAI; view/level/levelstageview.lua
 // SwitchMissileBottomStagePanel, SwitchAirSupportBottomStagePanel; view/
 // level/levelgrid.lua OnAirExpelSelect, ShowAirSupportAimingMark; view/
@@ -38,7 +38,7 @@ import (
 // The support carriers' strategies come from no ship's strategy_list, so
 // only the server gives them, in the support fleet's box_strategy_list (the
 // client's stgPicked). What they are is the wiki's [W EN: Chapter 15 §
-// Notes, Chapter 16 § Allied Support Carriers; medio, the knowledge base
+// Notes, Chapter 16 § Allied Support Carriers; medium, the knowledge base
 // agrees, no second wiki]: in 15-x, 16-3 and 16-4, 2 airstrikes (1 in
 // Clearing Mode) over a 2 × 5 area, each -10% HP to every non-boss enemy
 // fleet in it, and 2 Isolations (the chapter 16 page says only in Clearing

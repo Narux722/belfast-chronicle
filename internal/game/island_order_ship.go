@@ -24,7 +24,7 @@ import (
 // island_shiporder_list_quantity of them) can be taken in place of a slot's
 // job, and drawn again every island_shiporder_refresh_cd.
 //
-// sin fuente: what a job or offer asks for and brings (orderCost: items worth
+// no source: what a job or offer asks for and brings (orderCost: items worth
 // the island_order_price Development Funds of the island's level, both
 // ways), how long it sails (that worth in seconds times
 // order_ship_time_coefficient, from half an hour to four hours), and that a

@@ -27,10 +27,10 @@ import (
 //     and the new commander build, type 85 (activityTypeNewUserBuild, pool 11
 //     "Campaign Pool"): config_id is the pool, config_client.id says the same
 //     when there is one. The client builds in it with CS_11202 cmd 1 on the
-//     activity (activitybuild.go) [cliente: BuildShipMediator ACT_ON_BUILD,
+//     activity (activitybuild.go) [client: BuildShipMediator ACT_ON_BUILD,
 //     ActivityOperationCommand]; CS_12002 is the permanent pools' build: the
 //     9.3.397 client never names a limited pool in it (a pool of an activity
-//     builds with ACT_ON_BUILD) [cliente: view/ship/buildship/
+//     builds with ACT_ON_BUILD) [client: view/ship/buildship/
 //     buildshippoolspage.lua], so taking the running activity of the pool
 //     there, as upstream did, can't be reached from it. Its costs, build points
 //     (exchange_count) and work list (SC_12024, BUILDINFO.build_id the pool)
@@ -52,23 +52,23 @@ import (
 //     pools' rate_tip has a UR rate without a limited UR, and those with one
 //     give it all to that UR), or only the Light pool's for a pool with the
 //     Light pool's icon (pool 9, "Limited Build – Light", at the Light
-//     pool's costs and rates). Sin fuente exacta: the wiki EN (Building §
-//     Limited, débil) says "based on one of the 3 pools above" without
+//     pool's costs and rates). No source exacta: the wiki EN (Building §
+//     Limited, weak) says "based on one of the 3 pools above" without
 //     which; kept as it was.
 //   - A rate-up in a permanent pool, type 26 (activityTypeBuildRateUp,
 //     config_client.id 1-3, config_data a server drop table belfast doesn't
 //     have): while it runs the pool's draws have its rate_tip's ships as
 //     featured ships. The pool keeps its own rarity rates (several of those
 //     rate_tips are from before the pools had URs), its rate_tip without
-//     ships changes nothing: what the game shows (the rate_tip, medio).
+//     ships changes nothing: what the game shows (the rate_tip, medium).
 //   - Build tickets, type 80 (activityTypeBuildFree): config_data are the
 //     pools they pay for, config_client the ticket (an
 //     item_virtual_data_statistics row of virtual_type 22, whose link_id is
 //     the activity). CS_12002 costtype 1 pays one ticket per build instead
 //     of the gold and Wisdom Cubes. The tickets are the activity's data1,
 //     which a virtual_type 22 drop adds to and the client spends from
-//     [cliente: model/vo/drop.lua, virtual_type 22]; a ticket build gives
-//     the pool's build points as a paid one (sin fuente; kept as it was).
+//     [client: model/vo/drop.lua, virtual_type 22]; a ticket build gives
+//     the pool's build points as a paid one (no source; kept as it was).
 //
 // Running is decided by openActivity (the activity_template window), then
 // by the activities the commander runs at their own time
@@ -394,7 +394,7 @@ func buildPoolAt(ctx context.Context, queries *db.Queries, commanderID, id uint3
 }
 
 // spendBuildTickets pays count builds in pool id with build tickets: the
-// data1 of the running ticket activity of the pool [cliente:
+// data1 of the running ticket activity of the pool [client:
 // model/vo/drop.lua, virtual_type 22].
 func (tx *Tx) spendBuildTickets(id, count uint32, now time.Time) error {
 	running, err := runningBuildActivity(tx.ctx, tx.Queries, tx.commanderID, freeBuilds[id], now)

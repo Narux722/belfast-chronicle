@@ -4,7 +4,7 @@ package game
 // the Youkai Resort investigation of the anniversary of 2023-09
 // (SixInvitePage, the LaunchBall mini-game, ActivityConst.MINIGAME_ZUMA).
 //
-// What the client fixes [cliente: view/minigame/gameview/launchball/
+// What the client fixes [client: view/minigame/gameview/launchball/
 // launchballactivitymgr.lua, launchballgameconst.lua; view/activity/subpages/
 // sixinvitepage.lua; view/shops/zuma/zumaptshopscene.lua; controller/command/
 // activity/activityoperationcommand.lua (ZUMA)]:

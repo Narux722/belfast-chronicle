@@ -19,7 +19,7 @@ package game
 //   - 5 "No ship of type N": none of the deployed ships is of that type;
 //   - 6 "Clear with a Full Combo": no battle of the sortie
 //     scored D or C and the combo (continuous_kill_count) reached N
-//     [cliente: chapterleveldata.lua AchieveType6: count = combo when
+//     [client: chapterleveldata.lua AchieveType6: count = combo when
 //     scoreHistory[D] + scoreHistory[C] is 0; UpdateComboHistory]. The
 //     server keeps scoreHistory as CURRENTCHAPTERINFO.battle_statistics,
 //     which the client reads back (a resync or a login lost it before).

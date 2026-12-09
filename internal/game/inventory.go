@@ -33,12 +33,12 @@ const spweaponBagSize = 150
 
 // maxSpWeaponBag is EquipmentProxy.MAX_SPWEAPON_BAG: the most room the
 // augment depot reaches with the gem shop's spweapon_bag_size goods.
-const maxSpWeaponBag = 2000 // motor: the client's cap [cliente: equipmentproxy.lua]
+const maxSpWeaponBag = 2000 // motor: the client's cap [client: equipmentproxy.lua]
 
 // spweaponCapacity is the augment depot's room: the starting room and what
 // the commander bought (EquipmentProxy:GetSpWeaponCapacity, which adds
 // SC_14001.spweapon_bag_size and each purchase, ExtendCommand).
-// motor: the room bought is kept [cliente: extendcommand.lua]
+// motor: the room bought is kept [client: extendcommand.lua]
 func spweaponCapacity(ctx context.Context, queries *db.Queries, commanderID uint32) (uint32, error) {
 	extra, err := queries.SpWeaponBagExtra(ctx, commanderID)
 	return spweaponBagSize + extra, err

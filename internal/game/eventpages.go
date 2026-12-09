@@ -165,7 +165,7 @@ const (
 	activityTypeEventShop = 14 // ACTIVITY_TYPE_SHOP: the event's currency shop
 	// motor: ACTIVITY_TYPE_SHOP_PROGRESS_REWARD, the amusement
 	// park's shop (4606): the same purchase (cmd 1, data1_list and
-	// data2_list) [cliente: activityshopwithprogressrewardcommand.lua]. Its
+	// data2_list) [client: activityshopwithprogressrewardcommand.lua]. Its
 	// prizes by goods bought (cmd 2) come from gameset
 	// activity_lottery_rewards, which the client 9.3.397 doesn't have: the
 	// page shows none and never asks
@@ -282,7 +282,7 @@ var (
 
 // resultActivityEnded answers an operation on an activity that ended: the
 // client shows "common_activity_end" for 3 and 4 (error_message 3 is "Time
-// Out.") [cliente: controller/command/activity/activityoperationcommand.lua,
+// Out.") [client: controller/command/activity/activityoperationcommand.lua,
 // callback de 11203].
 const resultActivityEnded = 3
 

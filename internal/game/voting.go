@@ -4,7 +4,7 @@ package game
 // r11's 1094, Group A (activity_vote 41). votes.go builds the candidates;
 // this file keeps the commander's votes.
 //
-// What the client fixes [cliente: controller/command/vote/votecommand.lua;
+// What the client fixes [client: controller/command/vote/votecommand.lua;
 // model/proxy/voteproxy.lua; model/vo/vote/votegroup.lua; model/vo/drop.lua
 // (virtual_type 2); view/vote/2023/voteawardwindowpage.lua; activity_vote]:
 //   - data1 is the votes in hand, data2 the votes cast in the stage, data3

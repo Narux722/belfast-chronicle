@@ -3,7 +3,7 @@ package game
 // motor: World Within the Painting (activity type 79, WORLDINPICTURE):
 // 4667, the Lunar New Year board of 2023.
 //
-// What the client fixes [cliente: view/activity/worldinpicture/data/
+// What the client fixes [client: view/activity/worldinpicture/data/
 // worldinpictureactiviydata.lua; controller/command/activity/
 // activityworldinpicturecommand.lua; model/vo/drop.lua (virtual_type 15);
 // activity_event_grid; gametip worldinpicture_help]:

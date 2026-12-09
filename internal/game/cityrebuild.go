@@ -314,7 +314,7 @@ func (city *cityState) dps() int64 {
 
 // hp is the HP of an enemy of a wave (SetSummaryPanelAndHp): one formula
 // below wave 51 and another from it; every 5th wave is a boss with
-// ninja_Param10 times the HP [cliente:
+// ninja_Param10 times the HP [client:
 // view/activity/cityrebuild/cityrebuildgamelayer.lua, `if curLevel < 51
 // then ... else ... end`; the `(level >= 51 or A) and B` read
 // before was a wrong reading of it].
@@ -398,7 +398,7 @@ func (city *cityState) adjust() *protobuf.NINJA_ADJUST {
 
 // info is the city as SC_26061 gives it (CityRebuildData.Ctor). buffs holds
 // one activity_ninja_buff id per group: the client indexes its buff page and
-// its formulas by group, level 1 to begin with (cliente: a new city with no
+// its formulas by group, level 1 to begin with (client: a new city with no
 // buff would break both).
 func (city *cityState) info() *protobuf.NINJA_INFO {
 	info := &protobuf.NINJA_INFO{
@@ -634,7 +634,7 @@ func (game *Game) handleCityRebuildBuff(client *connection.Client, req *protobuf
 // defeat rewards (activity_ninja_enemy first_drop_show) of the waves
 // defeated since the last collect (award_list, which the client adds as
 // drops: the koban in it through Drop's virtual_type 102). Giving those at
-// collect time rather than at the kill is cliente en parte, el resto sin fuente (the summary is the only
+// collect time rather than at the kill is partly the client's, the rest no source (the summary is the only
 // reply carrying drops); so is counting a collect that got nothing as no
 // pick up for the "Pick up rewards" tasks (the client shows
 // ninja_game_cant_pickup instead of a reward window). The enemies' own drop

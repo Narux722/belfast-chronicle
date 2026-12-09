@@ -5,7 +5,7 @@ package game
 // clues of the investigation, 5877's hidden sub_type 9006 tasks (static
 // audit C).
 //
-// What the client fixes [cliente: mod/battle/command/gate/battlegatebosssinglevariable.lua;
+// What the client fixes [client: mod/battle/command/gate/battlegatebosssinglevariable.lua;
 // model/vo/activityvos/bosssinglevariableactivity.lua; model/vo/bosssinglevariableenemydata.lua;
 // view/activity/clue/cluebuffselectlayer.lua, cluemapscene.lua, cluebooklayer.lua;
 // model/vo/drop.lua (virtual_type 101); battle_cost_template[17]]:

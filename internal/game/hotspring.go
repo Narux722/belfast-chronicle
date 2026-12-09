@@ -3,7 +3,7 @@ package game
 // The event's hot spring (activity type 91, HOTSPRING): r12's
 // 6030, a pool where ships rest.
 //
-// What the client fixes [cliente: model/vo/activityvos/springactivity.lua;
+// What the client fixes [client: model/vo/activityvos/springactivity.lua;
 // view/activity/tongxinspringmediator.lua; controller/command/activity/
 // activityoperationcommand.lua (HOTSPRING); model/vo/drop.lua (virtual_type
 // 24); model/proxy/bayproxy.lua (recoverAllShipEnergy)]:

@@ -33,7 +33,7 @@ const (
 
 // TaskSubPrivateQuarters is task 7311's sub type (gameset
 // weekly_fixed_task, "Interact with shipgirls in the Private Quarters for 3
-// days"): the days the commander visited a room. sin fuente: no table says what
+// days"): the days the commander visited a room. no source: no table says what
 // counts as a day's interaction; a visit (CS_28036) is the first one of any.
 const TaskSubPrivateQuarters = 500
 
@@ -726,7 +726,7 @@ func (game *Game) handleApartmentInvite(client *connection.Client, req *protobuf
 const maxCallNameLength = 14
 
 // minCallNameLength is Dorm3dLevelLayer.NAME_MIN_SIZE.
-// motor: the client's lower bound [cliente: dorm3dlevellayer.lua]
+// motor: the client's lower bound [client: dorm3dlevellayer.lua]
 const minCallNameLength = 4
 
 // handleApartmentSetCall answers DormSetCallCommand (CS_28021): what a

@@ -1,7 +1,7 @@
 package game
 
 // Misiones de Tactical Research META: lo que el cliente no decide y da la
-// wiki EN (META Lab, § Tactical Research, débil).
+// wiki EN (META Lab, § Tactical Research, weak).
 
 import (
 	"testing"

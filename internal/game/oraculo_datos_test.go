@@ -1,6 +1,6 @@
 package game
 
-// Los datos del motor contra las tablas del cliente: cada tabla
+// Los datos del motor contra las tablas del client: cada tabla
 // que el motor tiene (ShareCfg y sharecfgdata, más el overlay de server,
 // sin las reglas de la capa) es igual a la del cliente 9.3.397, fila por fila.
 // Es la misma comparación que el auditor de datos del plan, en Go, para que

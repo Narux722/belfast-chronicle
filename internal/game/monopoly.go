@@ -5,7 +5,7 @@ package game
 // Academy) and r13's 51111 (Scorching Summer Wavechasers, board 7001-7011,
 // MonopolyCar2026Scene, opened from the Rapid Seaside page).
 //
-// What the client fixes [cliente: controller/command/activity/
+// What the client fixes [client: controller/command/activity/
 // monopolyopcommand.lua; view/main/monopolyworldscene.lua; view/activity/
 // subpages/monopolyworld/monopolyworldgame.lua, monopolycar2024/*,
 // monopolycar2026/*; corepage/rapidseaside/rapidseasidemonopolypage.lua;

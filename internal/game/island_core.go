@@ -132,7 +132,7 @@ var (
 		colors     []uint32
 		season     uint32
 		scene      uint32
-		// sin fuente: the official server opens the island's systems (the main
+		// no source: the official server opens the island's systems (the main
 		// screen's buttons, island_main_btns ability_id), scenes and
 		// production sites as the story goes, by rules no client table
 		// holds (no reward lists those abilities); belfast opens every one
@@ -248,7 +248,7 @@ func loadIslandCoreData() error {
 // starting outfit (worn and owned, seen), the production sites there from
 // the start (islandNewBuilding). Everything else the client fills
 // in itself (the plaza's starting furniture: Island.AddDefaultAgoraData) or
-// is earned. cliente: no capture shows a new island; the open flag, invite
+// is earned. client: no capture shows a new island; the open flag, invite
 // code and the rest start empty.
 func newIsland(commanderID uint32, now uint32) *islandState {
 	dress := &protobuf.PB_ISLAND_USER_DRESS_SYS{}

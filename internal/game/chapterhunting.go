@@ -10,7 +10,7 @@ import (
 
 // A submarine fleet's hunting range and Unrestricted Support.
 //
-// The client [cliente: model/vo/ship.lua getHuntingLv, getHuntingRange,
+// The client [client: model/vo/ship.lua getHuntingLv, getHuntingRange,
 // getMaxHuntingLv; model/vo/chaptercell/chapterfleet.lua getHuntingRange;
 // model/vo/chapterleveldata.lua writeBack]:
 //   - a ship's hunting level is its huntingrange_level, plus effect[2] of

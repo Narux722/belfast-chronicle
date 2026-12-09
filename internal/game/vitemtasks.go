@@ -15,7 +15,7 @@ import (
 // activity's bag; types 6 and 16) hands in: target_id is the
 // activity_drop_type of the bag, target_id_2 the item and target_num how
 // many. ryza: the item is an Atelier material (DROP_TYPE_RYZA_DROP, kept as
-// AtelierMaterials). [cliente: model/vo/task/activitytask.lua
+// AtelierMaterials). [client: model/vo/task/activitytask.lua
 // isActivitySubmit / getProgress: the activity's getVitemNumber(target_id_2);
 // controller/command/task/submitactivetaskcommand.lua updateTaskBagData:
 // subVitemNumber(target_id_2, target_num) on the claim]. The frontier town's

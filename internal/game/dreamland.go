@@ -3,7 +3,7 @@ package game
 // motor: Dreamland (activity type 118, DREAMLAND): 5560, the
 // amusement park of the anniversary of 2024-09.
 //
-// What the client fixes [cliente: view/activity/dreamland/const/
+// What the client fixes [client: view/activity/dreamland/const/
 // dreamlanddata.lua; controller/command/activity/
 // activitydreamlandopcommand.lua; view/activity/dreamland/dreamlandmediator.lua;
 // activity_dreamland_map, activity_dreamland_explore]:

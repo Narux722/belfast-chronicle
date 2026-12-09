@@ -47,7 +47,7 @@ const (
 // client takes itself past the free one (doRepair, Player:consume: the free
 // gems first) and the server too. The day's repairs go to
 // SC_13000.daily_repair_count (ChapterProxy.repairTimes, back to 0 at the day
-// change, DayCall resetRepairTimes) [cliente: model/const/chapterconst.lua,
+// change, DayCall resetRepairTimes) [client: model/const/chapterconst.lua,
 // controller/command/stage/chapteroproutine.lua, model/proxy/
 // chapterproxy.lua]. (before, the whole fleet was healed for
 // nothing and the day's count was never kept.)

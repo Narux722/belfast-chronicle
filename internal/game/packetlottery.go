@@ -3,7 +3,7 @@ package game
 // motor: the beach's red envelopes (activity type 90, RED_PACKET_LOTTER):
 // 4616, the board of ten envelopes of the New Year resort of 2022-12.
 //
-// What the client fixes [cliente: view/activity/backhills/newyearfestival/
+// What the client fixes [client: view/activity/backhills/newyearfestival/
 // beachpacketlayer.lua; controller/command/activity/activityoperationcommand.lua
 // (RED_PACKET_LOTTER)]:
 //   - one envelope a day, ten in all: the page allows min(10, days since

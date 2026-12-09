@@ -3,7 +3,7 @@ package game
 // motor: the daily challenges' limited bonus (activity type 126,
 // DAILY_STAGE_BONUS): 50030, "The After-School Wait"'s page.
 //
-// What the client fixes [cliente: view/battle/dailylevelscene.lua (the
+// What the client fixes [client: view/battle/dailylevelscene.lua (the
 // "Limited Bonus" drop it shows on a challenge), view/activity/subpages/
 // dailylevelpage.lua]: config_data lists {daily challenge
 // (expedition_daily_template), drop}; with the activity running the

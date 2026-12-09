@@ -4,7 +4,7 @@ package game
 // Spring Festive Fiasco, 5178 in r05; static audit of the rotations B,
 // A3).
 //
-// What the client fixes [cliente: mod/battle/command/gate/battlegateactboss.lua,
+// What the client fixes [client: mod/battle/command/gate/battlegateactboss.lua,
 // battlegatehpshareactboss.lua, battlegateactbosssp.lua;
 // controller/command/activity/activitybossnormalupdatecommand.lua,
 // activitybossexchangeticketcommand.lua; model/proxy/activityproxy.lua
@@ -270,7 +270,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 				return nil
 			}
 			// the custom challenge's score (26033): the damage dealt (the
-			// client's own scoring isn't in the Lua; débil)
+			// client's own scoring isn't in the Lua; weak)
 			spScore = damage
 			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, boss.page)
 			if err != nil {

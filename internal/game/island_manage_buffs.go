@@ -1,7 +1,7 @@
 package game
 
-// The restaurants' sell price buffs (motor, buff audit of 2026-12-06: the
-// island's buffs "que todos apliquen sus efectos"). The client prices a
+// The restaurants' sell price buffs (engine, 2026-12-06: every island buff
+// applies its effect). The client prices a
 // dish with them (IslandRestaurantPage:FlushAssistants and CaclGroupPrice:
 // floor(order_price × factor × count × (1 + event + Σ price%)), the % from
 // IslandBuffHelper.GetManageSellPriceBuffs) and shows that estimate; belfast

@@ -5,7 +5,7 @@ package game
 // (template/10*10+1), but retrofits have a group of their own with only the
 // retrofitted star: Helena Retrofit is 102284 alone, with no 102281. Their
 // type came out 0, with no team, so an event Hard map's elite fleet with one
-// of them was refused (CS_13101, "Revisa el mapa hard de los eventos"), and
+// of them was refused (CS_13101), and
 // so were exercises and requisitions. The client reads the ship's own
 // template (Ship:getConfig, Ship:getShipType): so does this, the first star
 // only when the template has no row.

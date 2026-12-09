@@ -666,7 +666,7 @@ func (game *Game) handleGuildBuySupply(client *connection.Client, req *protobuf.
 // CS_62009 whenever its own count is above 0, so a different count either
 // refuses what it offers (the reply=62010 result=1 of the log) or hides what
 // the server would give.
-// motor: Guild:getSupplyCnt as it is, in seconds [cliente:
+// motor: Guild:getSupplyCnt as it is, in seconds [client:
 // model/vo/guild/guild.lua getSupplyCnt, getSupplyStartTime; guildmember.lua
 // GetJoinZeroTime: the midnight that began the join day]
 func guildSupplyCount(logistics db.GuildLogistic, member db.GuildMember, benefitTime uint32, now time.Time) uint32 {

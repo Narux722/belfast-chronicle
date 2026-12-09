@@ -20,7 +20,7 @@ import (
 // on one of its object_list objects (island_world_objects, which say the
 // scene); taken, it grows back (refresh_time), maybe elsewhere. A
 // fragment, once picked, counts toward its collection (collect_sys).
-// sin fuente: a resource grows back at the next server midnight, on its
+// no source: a resource grows back at the next server midnight, on its
 // object_list entry picked by that day; a resource gives one of the item
 // its icon shows; the activities' resources (activity_id) are left out;
 // only the owner takes them, visitors sign them (show 3).
@@ -128,7 +128,7 @@ func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAN
 	return list
 }
 
-// gatherDrops is what a resource gives. sin fuente: one of the item its icon
+// gatherDrops is what a resource gives. no source: one of the item its icon
 // shows (IslandProps/item_<id>).
 func gatherDrops(id uint32) []*protobuf.DROPINFO {
 	icon := productionGathers[id].Icon
@@ -170,7 +170,7 @@ func (state *islandState) takeGather(tx *Tx, id, now uint32) (*protobuf.PB_ISLAN
 
 // fragmentVisible tells whether a fragment lies about the island: its
 // collection not done nor the fragment picked (IslandGatherCollectAgency.
-// ExistFragment), for the owner or, unless show 1, a visitor. sin fuente: those
+// ExistFragment), for the owner or, unless show 1, a visitor. no source: those
 // a task puts there (task) are left out.
 func (state *islandState) fragmentVisible(id uint32, own bool) bool {
 	config, ok := productionFragments[id]
@@ -253,7 +253,7 @@ func (game *Game) handleIslandWildGather(client *connection.Client, req *protobu
 
 // handleIslandWildGatherSign answers IslandWildGatherSignCommand (CS_21526):
 // a visitor signs a wild resource of the island it is on that its owner
-// lets friends sign (show 3). sin fuente: the mark is the visitor's id, kept
+// lets friends sign (show 3). no source: the mark is the visitor's id, kept
 // until the resource is taken, and the island's players see it (SC_21528).
 func (game *Game) handleIslandWildGatherSign(client *connection.Client, req *protobuf.CS_21526) error {
 	islandID, id := req.GetIslandId(), req.GetGatherId()

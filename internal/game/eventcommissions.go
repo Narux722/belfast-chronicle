@@ -3,7 +3,7 @@ package game
 // The event's commissions (activity type 76, COLLECTION_EVENT):
 // r12's 50801, one "(Event)" commission a day.
 //
-// What the client fixes [cliente: controller/command/event/
+// What the client fixes [client: controller/command/event/
 // eventstartcommand.lua, eventfinishcommand.lua, eventgiveupcommand.lua;
 // controller/command/activity/activitycollectioneventcommand.lua;
 // model/vo/collectioneventactivity.lua; model/proxy/eventproxy.lua;

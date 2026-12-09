@@ -19,7 +19,7 @@ import (
 // fleet walked through rolled a fixed 5% plus ambush_ratio_extra, always an
 // ambush, whatever the fleet.
 //
-// What the client fixes [cliente: model/vo/chapterleveldata.lua
+// What the client fixes [client: model/vo/chapterleveldata.lua
 // getAmbushRate, GetWillActiveAmbush; model/vo/chapter.lua existAmbush;
 // model/vo/chaptercell/chapterfleet.lua getInvestSums,
 // getEquipAmbushRateReduce; view/level/levelgrid.lua moveFleet;
@@ -63,7 +63,7 @@ import (
 // strategy_data_template 10011 arg 800; 10012 "by 5%", 500); the rate's
 // formula on the client leaves it out, so it is taken off where the
 // equipment's ambush_extra is (only on a cell without ambush_ratio_extra: a
-// scripted cell keeps its odds). The status is the client's [cliente:
+// scripted cell keeps its odds). The status is the client's [client:
 // model/vo/chapterleveldata.lua getFleetStates, getAirDominanceValue,
 // getAirDominanceStg; support/helpers/calculation.lua
 // calcAirDominanceValue, calcAirDominanceStatus; model/vo/ship.lua

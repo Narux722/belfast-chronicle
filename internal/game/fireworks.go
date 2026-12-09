@@ -4,7 +4,7 @@ package game
 // 4672 (Lunar New Year 2023) and 5186 (2024), made with the event's Festive
 // Shooting Stars and counted by the fireworks' PT page.
 //
-// What the client fixes [cliente: view/activity/backhills/springfestival2023/
+// What the client fixes [client: view/activity/backhills/springfestival2023/
 // fireworkpanellayer.lua, fireworkpanel2024layer.lua;
 // controller/command/activity/activityoperationcommand.lua (FIREWORK, both
 // switches); model/vo/activity.lua (readyToAchieve); model/vo/drop.lua
@@ -21,8 +21,8 @@ package game
 //
 // How many can be made: "a day" accumulates here (day n allows n times the
 // daily amount in all), so a day missed isn't lost; the client only shows
-// data1 [sin fuente para el acumulado: la alternativa, perder los del día,
-// dejaría fuegos sin hacer para siempre].
+// data1 [no source for the accumulation: the alternative, losing a day's,
+// would leave fireworks unmade for good].
 
 import (
 	"context"

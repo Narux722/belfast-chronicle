@@ -4,7 +4,7 @@ package game
 // 30300, 4603, 5142, 5720 and 50298, the seven wishes that end in a New
 // Year's invitation.
 //
-// What the client fixes [cliente: view/activity/subpages/newyearshrinepage.lua
+// What the client fixes [client: view/activity/subpages/newyearshrinepage.lua
 // and its 2023 to 2025 pages; view/activity/corepage/winterfestival2025/
 // winterfestival2025shrinepage.lua; view/minigame/gameview/shrine2022view.lua,
 // newyearshrineview.lua, shrineview.lua (OnSendMiniGameOPDone);

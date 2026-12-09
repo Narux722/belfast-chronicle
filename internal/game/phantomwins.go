@@ -9,7 +9,7 @@ package game
 // campaign's and Operation Siren's, the battles the META missions' "win
 // with the ship" events name), from the counter's start; earlier wins
 // aren't known. What the official server counts is not in any source
-// (sin fuente).
+// (no source).
 
 import (
 	"context"

@@ -72,7 +72,7 @@ func ReadPin() (file PinFile, ok bool, err error) {
 // WritePin writes the pin file.
 func WritePin(file PinFile) error {
 	if file.Comment == "" {
-		file.Comment = "Version congelada del cliente (internal/gateway/pin.go). pin=false vuelve a pedirle la version al gateway oficial. Se maneja con: belfast version | belfast version pin | belfast version unpin"
+		file.Comment = "The client's pinned version (internal/gateway/pin.go). pin=false asks the official gateway for the version again. Handled with: belfast version | belfast version pin | belfast version unpin"
 	}
 	data, err := json.MarshalIndent(file, "", "  ")
 	if err != nil {

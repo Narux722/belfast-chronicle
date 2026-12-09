@@ -15,7 +15,7 @@ import (
 // isLoop (loopFlag 1, from CURRENTCHAPTERINFO.loop_flag), reads the loop
 // row's field unless it is absent or "&&", then chapter_template's; and
 // air_dominance / best_air_dominance, which no loop row has, as
-// chapter_template's x air_dominance_loop_rate %, floored [cliente:
+// chapter_template's x air_dominance_loop_rate %, floored [client:
 // model/vo/chapter.lua getConfig, isLoop, existLoop]. Everything the map
 // reads comes through it (ChapterLevelData:update: grids, win_condition,
 // wall_prefab...; the waves, ambushes, high efficiency plan): 1015 of the

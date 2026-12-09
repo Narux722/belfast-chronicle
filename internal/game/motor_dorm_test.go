@@ -3,7 +3,7 @@ package game
 // Los bonos de EXP del dormitorio (playerbuffs.go): las comidas dan su buff
 // por SC_11015, el login lo manda, y la liquidación (SC_19027) multiplica cada
 // tick por 1 + Σ benefit_effect/100 de los buffs dorm_exp activos, como
-// BackYardShipCard:GetBaseExp [cliente: useitemcommand.lua, addfoodcommand.lua,
+// BackYardShipCard:GetBaseExp [client: useitemcommand.lua, addfoodcommand.lua,
 // playerproxy.lua on(11015), commonbuff.lua, activitybuff.lua, buffhelper.lua,
 // backyardshipcard.lua].
 

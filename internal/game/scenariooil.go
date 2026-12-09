@@ -15,7 +15,7 @@ import (
 // and the server has to spend the same, or the two drift apart:
 //   - when the battle starts, the fleet's start oil (BattleGateScenario.
 //     Entrance: consume getFleetCost's first part, as battle_cost_template[1]
-//     has oil_cost > 0) [cliente: mod/battle/command/gate/
+//     has oil_cost > 0) [client: mod/battle/command/gate/
 //     battlegatescenario.lua];
 //   - when it is won (score above C), its end oil (BattleGateScenario.Exit →
 //     GeneralPlayerCosume, finishstagecommand.lua);
@@ -24,7 +24,7 @@ import (
 //     the start (use_oil_limit [normal, boss, submarine] in clearing mode,
 //     9999 otherwise), both x GetExtraCostRate (1 + the "more_oil"
 //     operation buffs' benefit_effect %), none on an EX chapter (model
-//     TypeExtra) [cliente: model/vo/chapterleveldata.lua, chapter.lua,
+//     TypeExtra) [client: model/vo/chapterleveldata.lua, chapter.lua,
 //     chaptercell/chapterfleet.lua].
 //
 // The fleet's oil is its ships afloat before the battle's (getShips(false));
@@ -130,7 +130,7 @@ const (
 )
 
 // scenarioOilLimit is GetLimitOilCost: in clearing mode the chapter's
-// use_oil_limit[i], 9999 otherwise or without it [cliente: model/vo/
+// use_oil_limit[i], 9999 otherwise or without it [client: model/vo/
 // chapter.lua GetLimitOilCost]. No chapter_template_loop row has its own
 // use_oil_limit.
 func scenarioOilLimit(session *chapterSession, i int) uint32 {
@@ -144,7 +144,7 @@ func scenarioOilLimit(session *chapterSession, i int) uint32 {
 // scenarioSubmarineAidOil is the end oil the submarine fleet adds to a battle
 // it aided (Exit, submarineAid): its ships' end oil (ships, the ones in the
 // battle), at most GetLimitOilCost(true), x GetExtraCostRate; none on an EX
-// chapter [cliente: battlegatescenario.lua Exit].
+// chapter [client: battlegatescenario.lua Exit].
 func scenarioSubmarineAidOil(session *chapterSession, ships map[uint32]db.Ship) uint32 {
 	if len(ships) == 0 || chapterOilRules()[session.template.id].extra {
 		return 0
@@ -156,7 +156,7 @@ func scenarioSubmarineAidOil(session *chapterSession, ships map[uint32]db.Ship) 
 // battleMorale is the morale a battle takes from each ship that enters it.
 // A campaign battle's (scenario) is BattleGateScenario.Entrance's:
 // battle_consume_energy x GetExtraCostRate, none on an EX chapter, as
-// battle_cost_template[1].enter_energy_cost is 1 [cliente: mod/battle/
+// battle_cost_template[1].enter_energy_cost is 1 [client: mod/battle/
 // command/gate/battlegatescenario.lua]; another system's, battle_consume_energy.
 func battleMorale(scenario *chapterSession) uint32 {
 	if scenario == nil {

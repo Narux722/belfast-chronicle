@@ -81,7 +81,7 @@ func cooldowns(ctx context.Context, queries *db.Queries, commanderID uint32) ([]
 
 // validName mirrors what the client checks before sending a commander name:
 // motor: nameValidityCheck(name, 4, 14), spaces allowed on EN (namecheck.go)
-// [cliente: changeplayernamecommand.lua, newplayerscene.lua]
+// [client: changeplayernamecommand.lua, newplayerscene.lua]
 func validName(name string) bool {
 	return nameValidityCheck(name, minNameLength, maxNameLength) // motor: the client's check
 }
@@ -89,7 +89,7 @@ func validName(name string) bool {
 // validNameUpTo is the client's nameValidityCheck(name, 0, maxLength) for the
 // other names (guild, courtyard, meowfficers), which the client also refuses
 // empty before checking (guild_create_error_noname, word_should_input).
-// motor: the client's check (namecheck.go) [cliente:
+// motor: the client's check (namecheck.go) [client:
 // newguildmainredpage.lua, courtyardrenamepage.lua, renamecommandercommand.lua]
 func validNameUpTo(name string, maxLength int) bool {
 	return name != "" && nameValidityCheck(name, 0, maxLength) // motor: the client's check

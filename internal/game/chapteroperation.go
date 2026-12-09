@@ -18,7 +18,7 @@ import (
 // CS_13101.operation_item is the special operation
 // ticket the player turned on for the stage (the High-Efficiency Combat
 // Logistics Plan, 61001; LevelFleetView, Chapter:GetActiveSPItemID). The
-// client sends it only when [cliente: model/vo/chapter.lua GetSpItems,
+// client sends it only when [client: model/vo/chapter.lua GetSpItems,
 // GetActiveSPItemID; model/vo/activitybuff.lua GetBenefitCondition]:
 //   - the stage takes it: its special_operation_list, read through getConfig
 //     (only Clearing Mode rows have one: [47, 48] in 1155 of them), has a
@@ -29,7 +29,7 @@ import (
 //
 // When the sortie goes through, the client takes one item and the sortie's
 // oil x GetExtraCostRate, which it reads from the reply's operation_buff
-// [cliente: controller/command/stage/trackingcommand.lua sendProto]. Those
+// [client: controller/command/stage/trackingcommand.lua sendProto]. Those
 // buffs are the item's usage_arg (61001: [5, 8, 9, 47, 48]), the list
 // TrackingCommand.CalculateSpItemMoreCostRate reads to check the oil before
 // sending; no capture shows the official reply. The sortie's battles read
@@ -122,7 +122,7 @@ func sortieOil(session *chapterSession, fleets sortieFleets) uint32 {
 }
 
 // The operation item's rewards: its buffs' benefit_buff_
-// template rows [cliente: view/battle/battleresultlayer.lua extraDrops; the
+// template rows [client: view/battle/battleresultlayer.lua extraDrops; the
 // rows 8, 9, 48 of 61001]:
 //   - chapter_up (48, 100): "Mood, Affection, Commander EXP, Meowfficer EXP,
 //     and Ship EXP Bonus", +100% each (the mood is the battle's morale,

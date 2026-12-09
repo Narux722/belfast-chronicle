@@ -3,7 +3,7 @@ package game
 // The Luxury Bay mall (activity type 140, MALL): r12's 50602,
 // "The Opulent! The Glamorous! Luxury Bay!".
 //
-// What the client fixes [cliente: model/vo/activityvos/mallactivity.lua;
+// What the client fixes [client: model/vo/activityvos/mallactivity.lua;
 // model/vo/mall/*; view/activity/mall/* (mallscene, mallorderlayer,
 // mallstafflayer, mallawardlayer), util/mallutil.lua; controller/command/
 // activity/activitymallopcommand.lua; model/vo/drop.lua (virtual_type 103 of

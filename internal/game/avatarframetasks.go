@@ -4,7 +4,7 @@ package game
 // points a frame page counts (data1, against activity_event_avatarframe's
 // target) come from its own tasks, not from task_data_template.
 //
-// What the client fixes [cliente: model/proxy/totaltaskproxy.lua,
+// What the client fixes [client: model/proxy/totaltaskproxy.lua,
 // avatarframeproxy.lua; model/vo/task/avatarframetask.lua;
 // controller/command/task/submitactivetaskcommand.lua; view/task/
 // taskscene.lua, taskcommonpage.lua; gametip avatar_task_level,

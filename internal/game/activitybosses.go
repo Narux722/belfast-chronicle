@@ -22,7 +22,7 @@ import (
 // The boss battle's gauge is per server and falls with the contribution
 // points all its commanders earn (the client's world_boss_help, and the
 // wiki's "The Big Shot's Proclamation": "Each server's progression will be
-// calculated separately"). wiki EN, débil, y sin fuente en el valor (no capture, neither the Lua nor the wiki
+// calculated separately"). wiki EN, weak, and no source for the value (no capture, neither the Lua nor the wiki
 // gives the gauge's size or the collab's rule): a boss's HP is its
 // extraenemy_template hp, and the damage is the sum of what the commanders
 // of this server stored for it:
@@ -70,7 +70,7 @@ type extraEnemyConfig struct {
 type extraEnemySeriesConfig struct {
 	BossID []uint32 `json:"boss_id"`
 	// motor: the sector's Normal and Hard series and the sectors before it
-	// (collabbossrush.go) [cliente: collabratebossrushseriesdata.lua
+	// (collabbossrush.go) [client: collabratebossrushseriesdata.lua
 	// GetActivitySeriesID, GetPreSeriesId]
 	ActivitySeriesEnemyID []uint32 `json:"activity_series_enemy_id"`
 	PreChapter            []uint32 `json:"pre_chapter"`
@@ -200,7 +200,7 @@ func (game *Game) handleActivityBossPage(client *connection.Client, req *protobu
 // boss up in boss_list (UpdateCollabrateBossData), so every series of the
 // activity's config_data is listed. hour_traffic (battles in the last hour)
 // and hour_off (HP lost in the last hour, 1/10000) are 0: belfast doesn't
-// keep when the wins happened (sin fuente, the page then shows -0%). See the top
+// keep when the wins happened (no source, the page then shows -0%). See the top
 // of this file for how the HP is counted. An activity that isn't running
 // gets result 1.
 func (game *Game) handleCollabBossRushData(client *connection.Client, req *protobuf.CS_26081) error {

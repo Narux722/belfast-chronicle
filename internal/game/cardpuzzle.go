@@ -3,7 +3,7 @@ package game
 // motor: the card puzzle page (activity type 102, CARD_PUZZLE):
 // 4887, "EM Countermeasures - Simulation Experiment" (2023-08-31).
 //
-// What the client fixes [cliente: view/activity/subpages/cardpuzzlepage.lua;
+// What the client fixes [client: view/activity/subpages/cardpuzzlepage.lua;
 // controller/command/activity/activitycardpuzzlecombatcommand.lua;
 // mod/battle/command/gate/battlegatecardpuzzle.lua;
 // controller/command/activity/activityoperationcommand.lua (CARD_PUZZLE)]:

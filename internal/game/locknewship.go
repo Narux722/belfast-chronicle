@@ -3,7 +3,7 @@ package game
 // The client's "Automatically Lock New Characters" setting (checked against
 // the client 9.3.397).
 //
-// What the client fixes [cliente: const.lua LOCK_NEW_SHIP = 1000011;
+// What the client fixes [client: const.lua LOCK_NEW_SHIP = 1000011;
 // sharecfg/settings_other_template.lua row 22 ("When enabled, shipgirls who
 // are newly-acquired for the first time will automatically be locked",
 // default 0); view/setting/panels/settingsotherpanel.lua

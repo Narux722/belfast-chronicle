@@ -1,7 +1,7 @@
 package game
 
 // Los buffs que se ganan como drop (tipo 24) quedan en su
-// actividad, como los agrega el cliente [cliente: model/vo/drop.lua
+// actividad, como los agrega el cliente [client: model/vo/drop.lua
 // AddItemCase [DROP_TYPE_BUFF]: ActivityBuff(act_id, id, ahora + max_time)
 // si la actividad no terminó; model/vo/activity.lua los lee de
 // ACTIVITYINFO.buff_list].

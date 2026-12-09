@@ -3,7 +3,7 @@ package game
 // motor: the cruise (activity type 114, LINER): 5335, the liner of
 // the anniversary of 2024-05 ("Heart-Pounding Holiday Cruise").
 //
-// What the client fixes [cliente: model/vo/activityvos/lineractivity.lua;
+// What the client fixes [client: model/vo/activityvos/lineractivity.lua;
 // model/vo/liner/linertime.lua and the group VOs;
 // controller/command/activity/activitylineropcommand.lua;
 // view/activity/liner/linerscene.lua, linermediator.lua,

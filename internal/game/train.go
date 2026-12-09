@@ -4,7 +4,7 @@ package game
 // 5099 of The Ninja Scrolls: Azur Flash (r04),
 // activity_event_pt_consume row 1.
 //
-// What the client fixes [cliente: view/activity/senrankaguratrainscene.lua,
+// What the client fixes [client: view/activity/senrankaguratrainscene.lua,
 // senrankaguratrainmediator.lua; controller/command/activity/
 // senrankaguratraincommand.lua; model/vo/drop.lua (virtual_type 99, which
 // the client doesn't add); activity_event_pt_consume; activity_const

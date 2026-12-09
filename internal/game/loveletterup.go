@@ -4,7 +4,7 @@ package game
 // 50400, the Valentine's event of 2026 that raises a character's
 // love letter medal.
 //
-// What the client fixes [cliente: model/vo/activityvos/loveletteractivity.lua;
+// What the client fixes [client: model/vo/activityvos/loveletteractivity.lua;
 // model/vo/drop.lua (virtual_type 30); model/vo/loveletter.lua (AddExp);
 // view/loveletter/loveletterselectcharconfirmmediator.lua;
 // controller/command/activity/activityoperationcommand.lua (LOVE_LETTER_UP)]:

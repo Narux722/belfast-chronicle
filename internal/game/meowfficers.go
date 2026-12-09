@@ -533,7 +533,7 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 // 102 as well; the challenge screen saves its fleets' cats with CS_25006 when
 // the battle starts. Before a cat of theirs is fed to another one,
 // SelectCommanderCatForPlayScene.CheckExtra takes it out with CS_25006.
-// motor: the client's two sets of fleets [cliente: fleetproxy.lua, commandercatutil.lua]
+// motor: the client's two sets of fleets [client: fleetproxy.lua, commandercatutil.lua]
 func challengeFleet(fleetID uint32) bool {
 	return fleetID == fleetChallenge || fleetID == fleetChallengeSubmarine
 }
@@ -542,7 +542,7 @@ func challengeFleet(fleetID uint32) bool {
 // slot of the extreme challenge's fleets, which keep their cats apart from
 // fleet_meowfficers (ChallengeFleetMeowfficers): owned, in one of their slots
 // at most, never two of the same group in a fleet.
-// motor: the client's two sets of fleets [cliente: limitchallengeprecombatmediator.lua]
+// motor: the client's two sets of fleets [client: limitchallengeprecombatmediator.lua]
 func (tx *Tx) equipChallengeMeowfficer(fleetID, pos, catID uint32) error {
 	slots, err := tx.ChallengeFleetMeowfficers(tx.ctx, tx.commanderID)
 	if err != nil {

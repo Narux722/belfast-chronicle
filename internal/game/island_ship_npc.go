@@ -103,7 +103,7 @@ func loadIslandNpcData() error {
 // IslandActivityNpcAllocator). npc_list's id is the activity
 // (IslandActivityNpcAgency keys its characters by it). The strolling
 // characters are the client's own (IslandDataConvertor.CollectStrollUnits).
-// wiki EN, débil: an event character is there whenever its activity runs (the Pearl
+// wiki EN, weak: an event character is there whenever its activity runs (the Pearl
 // Trade merchant, activity 990011, is the only one); belfast never moves or
 // removes one (SC_21228).
 func islandMapNpcs(tx *Tx, state *islandState, mapID uint32, reply *protobuf.SC_21214) error {
@@ -122,7 +122,7 @@ func islandMapNpcs(tx *Tx, state *islandState, mapID uint32, reply *protobuf.SC_
 // handleIslandFollower answers IslandFollowerOpCommand (CS_21630): a
 // character starts (type 1) or stops (type 2) following the commander
 // (follow_ships), at most island_set max_follower_cnt of them, only an idle
-// one (IslandCharacterAgency:CanFollowPlayer). cliente: the client alone
+// one (IslandCharacterAgency:CanFollowPlayer). client: the client alone
 // checks the tasks that keep a character from following (in_task).
 func (game *Game) handleIslandFollower(client *connection.Client, req *protobuf.CS_21630) error {
 	ret, err := game.islandShipTx(client, func(tx *Tx, state *islandState, now time.Time) error {
@@ -157,7 +157,7 @@ func (game *Game) handleIslandFollower(client *connection.Client, req *protobuf.
 // a two-player one (target 0), joins another player's (target its id) or
 // stops (action 0). Everyone in its scene, itself included (the one
 // joining plays the pair from it, IslandView:OnResponAniamtionOp), gets it
-// as SC_21701. cliente: only actions the commander has (action_list or
+// as SC_21701. client: only actions the commander has (action_list or
 // island_set default_action) are relayed.
 func (game *Game) handleIslandAnimationOp(client *connection.Client, req *protobuf.CS_21700) error {
 	islandID, here := game.islandOf(client)

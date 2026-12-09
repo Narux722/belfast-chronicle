@@ -3,7 +3,7 @@ package game
 // The event's lent ship (activity type 15, NPC_COLLECTION):
 // r08's Musashi-chan (50832) and r12's Shizuku (6027).
 //
-// What the client fixes [cliente: view/newmain/sequence/
+// What the client fixes [client: view/newmain/sequence/
 // mainrequestnpcshipsequence.lua; controller/command/activity/
 // fetchnpcshipactivitycommand.lua; model/vo/ship.lua activityNpc,
 // isActivityNpc, unlockActivityNpc; model/proxy/bayproxy.lua

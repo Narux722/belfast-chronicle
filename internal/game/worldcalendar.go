@@ -4,7 +4,7 @@ package game
 // server's zone from monday_0oclock_timestamp at login, so a month or a week
 // is a calendar one in the zone in force. The engine kept them as instants
 // (the Unix start of the month or week in the zone of the moment), and a
-// change of zone (the server clock's offset, `$ dia`) moves that instant:
+// change of zone (the server clock's offset, `$ day`) moves that instant:
 // every change used to start the Arbiters' month again (the Normal back to
 // full hp and its rewards again, the 4200 reopened though submitted), give
 // the week's oil purchases of AP back, and leave the monthly reset's date
@@ -56,7 +56,7 @@ func weekKey(stored int64) int64 {
 
 // sameWeekAs tells whether a stored week start (an instant) is now's week,
 // and sameMonthAs a stored month start: as calendar keys, so that a change
-// of the server's zone (`$ dia`) doesn't start the week or the month again
+// of the server's zone (`$ day`) doesn't start the week or the month again
 // (the guild's rankings and the Arcade's weekly and monthly counts
 // kept instants, as Operation Siren did before).
 func sameWeekAs(stored int64, now time.Time) bool {

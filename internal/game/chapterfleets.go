@@ -19,11 +19,11 @@ import (
 // submarine fleets (FleetType.Submarine, FleetProxy's fleets 11 and 12 on a
 // SelectFleet chapter), support_team the support fleet (FleetType.Support,
 // the chapter's elite fleet 4: carriers, or submarines on a
-// submarine_support stage) [cliente: controller/command/stage/
+// submarine_support stage) [client: controller/command/stage/
 // trackingcommand.lua; model/vo/chapter.lua]. They come back in
 // CURRENTCHAPTERINFO main_group_list, submarine_group_list and
 // support_group_list, one ChapterFleet each, all looked up by id
-// (ChapterLevelData:update, getFleetById) [cliente: model/vo/
+// (ChapterLevelData:update, getFleetById) [client: model/vo/
 // chapterleveldata.lua]: a submarine fleet keeps its fleet id (11, 12;
 // from 11 on a CustomFleet chapter, whose elite teams come without one);
 // the support fleet, which the map never shows (LevelGrid skips it), takes
@@ -34,13 +34,13 @@ import (
 // A fleet's ammo is getFleetAmmo: the stage's ammo_total for a surface
 // fleet, ammo_submarine for a submarine one, plus getShipAmmo of its ships
 // (the highest for a surface fleet, their sum for a submarine one, 0 for
-// support) [cliente: chapterleveldata.lua getFleetAmmo; chaptercell/
+// support) [client: chapterleveldata.lua getFleetAmmo; chaptercell/
 // chapterfleet.lua getShipAmmo]; a ship's (Ship:getShipAmmo) is its
 // ship_data_statistics ammo, plus the ammo of its skills' skill_benefit_
 // template rows (effect[1]) that are active (BENEFIT_SKILL with no limit or
 // its team's ship count as limit[1], BENEFIT_EQUIP with one of its
 // equipment in limit), plus its active equipment's equip_parameters.ammo
-// [cliente: model/vo/ship.lua getShipAmmo, IsBenefitSkillActive,
+// [client: model/vo/ship.lua getShipAmmo, IsBenefitSkillActive,
 // getAllSkills, GetEquipmentSkills]. A sortie starts with that much ammo
 // (conocimiento\04 §2.6). Not modeled: getAllSkills' trigger skills (the
 // AddBuff of skill effects) and an augment's skill; no skill_benefit_
@@ -327,7 +327,7 @@ func groupShipsAfloat(group *protobuf.GROUPINCHAPTER_P13, byID map[uint32]db.Shi
 // aidingSubmarines are the submarine fleet's ships in a battle's statistics
 // (byID): BattleGateScenario.Exit adds them to the battle when the
 // submarines aided it (statistics.submarineAid), sunk ones too
-// (getShipsByTeam(Submarine, true)); none when they didn't [cliente:
+// (getShipsByTeam(Submarine, true)); none when they didn't [client:
 // mod/battle/command/gate/battlegatescenario.lua].
 func (session *chapterSession) aidingSubmarines(byID map[uint32]db.Ship) map[uint32]db.Ship {
 	group := session.submarineGroup()
@@ -345,7 +345,7 @@ func (session *chapterSession) aidingSubmarines(byID map[uint32]db.Ship) map[uin
 
 // settleSubmarineAid is writeBack's submarineAid part: the submarine
 // fleet's ships keep the hp they ended the battle with and it spends one
-// ammo [cliente: chapterleveldata.lua writeBack]. The strategy that calls it
+// ammo [client: chapterleveldata.lua writeBack]. The strategy that calls it
 // out of its range waits for the strategies.
 func (session *chapterSession) settleSubmarineAid(stats []*protobuf.STATISTICSINFO, aiding map[uint32]db.Ship) {
 	group := session.submarineGroup()

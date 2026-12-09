@@ -303,7 +303,7 @@ func newHandArea(slotID uint32) *protobuf.PB_ISLAND_HAND_AREA {
 }
 
 // newAppointArea is a delegation slot with no delegation yet: a ranch slot
-// starts with its animals there from the start (unlock 0). cliente: the
+// starts with its animals there from the start (unlock 0). client: the
 // client's own InitSlotRoleDataByAbility reads an unlock_type column the
 // table doesn't have, so it starts ability-unlocked ranch slots empty; the
 // sites' own slots get the free animals.
