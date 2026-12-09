@@ -210,8 +210,29 @@ func notFound(err error) error {
 // spweaponFull is CountBagSpWeapons at the bag's size: no augment can go
 // back to it (GetSpWeaponCapacity <= GetSpWeaponCount).
 func (tx *Tx) spweaponFull() (bool, error) {
+	capacity, err := spweaponCapacity(tx.ctx, tx.Queries, tx.commanderID) // motor: with the room bought
+	if err != nil {
+		return false, err
+	}
 	n, err := tx.CountBagSpWeapons(tx.ctx, tx.commanderID)
-	return n >= spweaponBagSize, err
+	return n >= int64(capacity), err // motor: spweaponCapacity
+}
+
+// extendSpWeaponBag adds amount to the augment depot's room (the gem shop's
+// spweapon_bag_size goods, ExtendCommand: AddSpWeaponCapacity(num)), within
+// the goods' count limit on the room it extends from and up to
+// maxSpWeaponBag (ChargeItemShopView refuses the purchase at the cap).
+// motor: the client's purchase [cliente: extendcommand.lua, chargeitemshopview.lua]
+func (tx *Tx) extendSpWeaponBag(goods shopGoods, amount uint32) error {
+	extra, err := tx.SpWeaponBagExtra(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	capacity := spweaponBagSize + extra
+	if !goods.countAllows(capacity) || capacity+amount > maxSpWeaponBag {
+		return errRefused
+	}
+	return tx.SetSpWeaponBagExtra(tx.ctx, tx.commanderID, extra+amount)
 }
 
 // feedSpWeapon spends what an upgrade or a craft is fed and returns its
@@ -457,6 +478,9 @@ func (game *Game) handleConfirmReforgeSpWeapon(client *connection.Client, req *p
 		row, err := tx.spweaponTarget(req.GetShipId(), req.GetSpweaponId())
 		if err != nil {
 			return err
+		}
+		if row.AttrTemp1 == 0 && row.AttrTemp2 == 0 { // motor: no reroll waiting: keeping it would zero the attributes
+			return errRefused
 		}
 		if req.GetCmd() == spweaponConfirmExchange {
 			row.Attr1, row.Attr2 = row.AttrTemp1, row.AttrTemp2
