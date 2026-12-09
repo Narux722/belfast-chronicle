@@ -152,6 +152,16 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ## Single-player layer
 
+### Timeline
+
+- **2026-12-09** — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run.
+- **2026-12-08** — Each rotation sells the packs and runs the cruise pass of its own period; the cruise passes of 2021 to 2023 work; one rate-up notice per permanent pool. The local CDN serves the table changes as a file, the art of the active rotation, a mirror of the official CDN and a client's own files.
+- **2026-12-05** — Log files.
+- **2026-12-04** — Chronological rotations: thirteen from July 2022 and four historical ones, each keeping its own progress, with the event runs the client removed rebuilt from the public data history. `$ dia`, events open from their first day, the dorm proof of concept.
+- **2026-12-01** — The events of a rotation open together; pages that earn trust on bosses.
+- **2026-11-30** — The server's day at any hour, the local CDN for patched bundles, `client-tables`, the shop by rotation.
+- **2026-11-29** — The first single-player switches: resources, packs, construction rates, timers, shops, shipyard, bots for exercises and the guild, EXP and drop rates, daily raids, META Showdown, Handbook and Research Academy; the first event rotation.
+
 ### Foundations
 
 - Every layer feature is switched on or off from its JSON file; a mistake in one leaves only that feature off.

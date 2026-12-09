@@ -1,15 +1,276 @@
-# Belfast
+# Belfast (single-player)
 
-A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients without jailbreak or root.
+A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, set up for **one player**: past events playable again in chronological rotations, and a set of switches that make a private server comfortable to develop and test on.
 
-![Packet progress](https://cdn.molly.sh/belfast/implem.png)
+This branch is the engine of `core/main` (the official behavior for the EN client 9.3.397, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
 
-## About this fork
+- [Status of this branch](#status-of-this-branch)
+- [Event rotations](#event-rotations)
+- [Development and testing aids](#development-and-testing-aids)
+- [Proof-of-concept systems](#proof-of-concept-systems)
+- [Infrastructure](#infrastructure)
+- [Testing status](#testing-status)
+- [What is not included](#what-is-not-included)
+- [Getting started](#getting-started)
+- [Acknowledgements](#acknowledgements)
 
-This is a modified version of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), released under the same license, the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The changes were made from November 2026 on, on top of upstream commit `8eaa50b8`.
+## Status of this branch
 
-How to install and run it is in [INSTALL.md](INSTALL.md). What they change for someone playing is listed in [CHANGELOG.md](CHANGELOG.md). In the code:
+This is a **development build**. The rotations are the main feature and are meant to stay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **not** a design for how the game should play. The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop. Until then the values here are placeholders.
 
-- a line changed in one of upstream's files carries a `// motor:` comment that says why, and where the behavior comes from (a client script or table, a wiki page);
-- the files added to the engine hold what the client expects and upstream did not answer yet, with the same kind of source in their comments;
-- optional single-player conveniences are kept out of the engine. Where a branch carries them, they are files named `local_*.go`, each with a switch in its own file under `data/EN/server`, and they reach the engine only through the extension points declared in each package's `motor_ext.go`. `go build -tags core ./...` builds the server without them.
+The client side is not part of this repository. Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. No client files, patches or game assets are distributed here.
+
+## Event rotations
+
+Past events come back in **rotations**: each rotation opens the events of one stretch of the game's history, all at once, with their maps, pages, shops, cruise pass, construction banners and gem packs of that time. Each rotation keeps its own progress: leaving one stores what was played and coming back to it restores it.
+
+- `belfast events list|show|check|use|official` lists, describes, checks and activates them (`use` takes the identifier in the tables below; `official` goes back to the client's own calendar). Changing rotation is `events use` and a restart.
+- Event runs the current client no longer carries were rebuilt from the public history of the game's EN data: 306 activities, 721 tasks and 59 chapters.
+- Each limited banner draws from its own pool; rate-ups, pity exchange and tickets work.
+- The shop of a rotation sells the packs released in its period; each rotation runs the cruise pass of its period.
+- All the days of an event (logins, daily phases, weekly pass missions) are available from the first day, to be claimed by hand.
+
+The rotations follow the EN release order from July 2022 on, one after the other, without mixing two runs of the same event. The game keeps only the **latest run** of each event's screens, so a page may show the dates or the "Rerun" label of a later run (see [What is not included](#what-is-not-included)).
+
+### July 2022 – November 2022 (`r01`)
+
+- **Main events**: Aquilifer's Ballade (Jul 28), Operation Convergence (Aug 18), Manjuu Campus with Violet Tempest, Blooming Lycoris (Sep 15).
+- **Other events**: Call to Arms: Sardegna Empire with Splendorous Invitation; Charge! My Trusty Steeds!; Manjuu Fast Food; Call to Arms: Sakura Empire with Tranquil Sea, Distant Thunder; A Magnificent Banquet; Akashi's Gratitude; Rising of the Ship Heroes!; The Pursuit of Little Spee; Fight On, Royal Maids! (Part 3) with Halloween Hijinks; Black Friday 2022.
+- Research catch-ups (Mainz, Cheshire), two rate-up banners and the cruise pass of August 2022.
+
+<details><summary>Screens of this rotation</summary>
+
+![July 2022 – November 2022: the rotation's event pages and screens](docs/rotations/2022-07_2022-11.jpg)
+
+</details>
+
+### November 2022 – May 2023 (`r02`)
+
+- **Main events**: The Alchemist and the Archipelago of Secrets (Nov 24), Parallel Superimposition (Dec 22), Revelations of Dust (Feb 23).
+- **Other events**: Call to Arms: Sea of Stars with Causality Transposition; Vacation Resort; Spring Festival Banquet Prep; Happy Lunar New Year 2023 with Winter Pathfinder; Spring Breeze Leisure; Sweet Workshop; Call to Arms: Royal Navy with The Queen's Ordinary Day; Frostfall; One-Punch! Bulin!; Big Lessons for the Little Lady; Call to Arms: Iron Blood with The Weaver's Omen.
+- Research catch-ups (Champagne, Friedrich der Große, Marco Polo, Ägir), three rate-up banners and the cruise pass of December 2022.
+
+<details><summary>Screens of this rotation</summary>
+
+![November 2022 – May 2023: the rotation's event pages and screens](docs/rotations/2022-11_2023-05.jpg)
+
+</details>
+
+### May 2023 – September 2023 (`r03`)
+
+- **Main events**: Confluence of Nothingness (May 25), Anthem of Remembrance (Aug 3), The Fool's Scales (Aug 17).
+- **Other events**: Pristine Leaves, Rich Warmth with Uncharted Summer; Golden Conductor; Passionate Confession Practice; Soaring Apsaras; Reflections of the Oasis; skin, frame and catch-up pages of the period; a rate-up banner; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![May 2023 – September 2023: the rotation's event pages and screens](docs/rotations/2023-05_2023-09.jpg)
+
+</details>
+
+### September 2023 – December 2023 (`r04`)
+
+- **Main events**: Effulgence Before Eclipse (Sep 14), Tempesta and the Fountain of Youth (Oct 26), The Ninja Scrolls: Azur Flash (Nov 23).
+- **Other events**: A Different Dance; High-Speed Raceway; Tempesta's Secret Shipyard; A Bump in the Rainy Night; Black Friday 2023; skin and frame pages; a rate-up banner; the cruise pass of October 2023.
+
+<details><summary>Screens of this rotation</summary>
+
+![September 2023 – December 2023: the rotation's event pages and screens](docs/rotations/2023-09_2023-12.jpg)
+
+</details>
+
+### December 2023 – May 2024 (`r05`)
+
+- **Main events**: Light-Chasing Sea of Stars (Dec 21), Snowrealm Peregrination (Feb 29), Heart-Linking Harmony (Apr 25).
+- **Other events**: New Year 2024; Spring Festive Fiasco; Valentine's Day 2024; The Bard's Poem; the Monopoly board; From Zero to Hero; Spider Lily's Redolence; Sharing Sweet Slumbers; skin magazines, research catch-ups (Chkalov, Brest) and the liner sign-in; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![December 2023 – May 2024: the rotation's event pages and screens](docs/rotations/2023-12_2024-05.jpg)
+
+</details>
+
+### May 2024 – August 2024 (`r06`)
+
+- **Main events**: Light of the Martyrium (May 21), Interlude of Illusions (Jul 25), Windborne Steel Wings (Aug 15).
+- **Other events**: Today's Conducting Practice; Welcome to Little Academy; Baker of Heart into Sweets; skin pages, the Rupprecht research catch-up and the outpost tasks; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![May 2024 – August 2024: the rotation's event pages and screens](docs/rotations/2024-05_2024-08.jpg)
+
+</details>
+
+### August 2024 – October 2024 (`r07`)
+
+- **Main events**: Whence Flowers Bear No Fruit (Aug 29), Ode of Everblooming Crimson (Sep 12), Tempesta and the Sleeping Sea (Oct 24).
+- **Other events**: Joyous Moments with Sirius; Private Quarters Grand Opening; skin pages; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![August 2024 – October 2024: the rotation's event pages and screens](docs/rotations/2024-08_2024-10.jpg)
+
+</details>
+
+### November 2024 – April 2025 (`r08`)
+
+- **Main events**: Dangerous Inventions Incoming! (Nov 21), Substellar Crepuscule (Dec 19), Paradiso of Shackled Light (Feb 27).
+- **Other events**: year-end festivities 2024; Spring Fashion Festa (with its Lantern Festival quiz); Valentine's Day 2025 and its mini-game; Letters from Valley Hospital; The Bulin Brigade in: Down with the Megacorp!; the survey, skin magazines, research catch-ups (New Plymouth, Flandre) and collection pages; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![November 2024 – April 2025: the rotation's event pages and screens](docs/rotations/2024-11_2025-04.jpg)
+
+</details>
+
+### April 2025 – August 2025 (`r09`)
+
+- **Main events**: Toward Tulipa's Seas (Apr 24), A Rose on the High Tower (May 20), The Alchemist and the Tower of Horizons (Jul 24).
+- **Other events**: the holiday villa; Little Ruler of the Abyssal Kingdom; Illusory Drifters; The Neon City Investigator; The After-School Wait; skin pages and the Kearsarge research catch-up; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![April 2025 – August 2025: the rotation's event pages and screens](docs/rotations/2025-04_2025-08.jpg)
+
+</details>
+
+### August 2025 – December 2025 (`r10`)
+
+- **Main events**: Secrets of the Abyss (Aug 14), A Dance for Amahara Above (Sep 12), Tempesta and Islas de Libertád (Oct 23).
+- **Other events**: An Encounter Beneath Clear Skies; Black Friday 2025; DATE A LANE; the survey, skin and frame pages, the Expo ticket tasks, research catch-ups (Shimanto, Xingdengbao); the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![August 2025 – December 2025: the rotation's event pages and screens](docs/rotations/2025-08_2025-12.jpg)
+
+</details>
+
+### December 2025 – April 2026 (`r11`)
+
+- **Main events**: A Note Through the Firmament (Dec 18), Springtide Inn Online (Feb 26), The Vagabond's Recruitment Plan (Mar 26).
+- **Other events**: year-end festivities 2025; A Note Through the Firmament – Final; Light & Shadow Fashion Shoot!; Spring Auction Adventure; the popularity election and its results; collection pages; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![December 2025 – April 2026: the rotation's event pages and screens](docs/rotations/2025-12_2026-04.jpg)
+
+</details>
+
+### April 2026 – August 2026 (`r12`)
+
+- **Main events**: Vacation Lane – Beachside Brilliance (Apr 17), Alliance Before the Hagiobull (May 20), Miracle by Midnight (Jun 25).
+- **Other events**: the 2026 anniversary; The Young Recluse's Treasure Hunt; Guardian Fae of the Mangroves; An Android's Journey; Authentic Horror Story: Escape from White Night Manor!; a research catch-up mini-game; the cruise pass of the period.
+
+<details><summary>Screens of this rotation</summary>
+
+![April 2026 – August 2026: the rotation's event pages and screens](docs/rotations/2026-04_2026-08.jpg)
+
+</details>
+
+### August 2026 – November 2026 (`r13`)
+
+- **Main events**: Depths of the Astrarium (Aug 13), Tales of the Paranormal (Sep 8), Tempesta and the Corridor of Fog (Oct 22).
+- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; dorm, frame and research catch-up pages; the current cruise pass and research catch-up.
+
+<details><summary>Screens of this rotation</summary>
+
+![August 2026 – November 2026: the rotation's event pages and screens](docs/rotations/2026-08_2026-11.jpg)
+
+</details>
+
+### Incomplete and historical rotations
+
+Four more rotations cover the years before July 2022. They are **not** a continuous line like the ones above, and they are kept apart:
+
+| Period | Identifier | Events | Why it is incomplete |
+|---|---|---|---|
+| September – December 2018 | `h01` | Visitors Dyed in Red; Operation Divergent Chessboard | Two of its pages (a PT page and a login) have no screen in any client version or asset archive found. |
+| April 2019 – September 2020 | `h02` | Ink-Stained Steel Sakura; Akashi's Fanbook; Iris of Light and Dark; Dreams of the Beginning with Dreamwaker's Butterfly | Three pages have no screen anywhere; a year and a half of events is missing in between. |
+| November 2020 – February 2021 | `h03` | Vacation Lane; Combat Preparation: Iron Blood with Inverted Orthant; Call to Arms: Northern Parliament with Khorovod of Dawn's Rime | Complete, but the events run on the data of their later reruns. |
+| April 2021 – June 2022 | `h04` | Call to Arms: Sardegna Empire with Daedalian Hymn and Young Tactician's Learning Log; Soar Fledgling Wings!; Hatsuharu in the Limelight; The Flame-Touched Dagger; World-Spanning Arclight; Sugary-Sweet Käsekuchen; Commission Exchange Plan | Complete as listed, but it spans a year with most of that year's events absent, and the events run on the data of their reruns (2023). |
+
+Their screens: [September – December 2018](docs/rotations/2018-09_2018-12.jpg) · [April 2019 – September 2020](docs/rotations/2019-04_2020-09.jpg) · [November 2020 – February 2021](docs/rotations/2020-11_2021-02.jpg) · [April 2021 – June 2022](docs/rotations/2021-04_2022-06.jpg).
+
+Before 2022 the game's data keeps only the reruns of most events, the original runs having been removed from the client, and 82 groups of older event data are not in any rotation yet. These four rotations are playable but are not a faithful picture of their period.
+
+## Development and testing aids
+
+These switches exist to make developing and testing fast. They are **not features of the game** and are expected to change or go once the progression stage is designed. Each one is on in this branch and can be turned off in its file.
+
+| What | File |
+|---|---|
+| Gold and oil fixed below the caps and refilled every minute; guild coins and ship morale kept up | `infinite_resources.json` |
+| Waits of a few seconds (construction, commissions, research, classes, dorm) | `fast_timers.json` |
+| Shops refresh every 10 minutes | `shop_refresh.json` |
+| Real-money packs arrive free by mail (the purchase itself is still refused) | `free_packs.json` |
+| Any past pack by typing `$ pack <id>` in the world chat | `extra_packs.json` |
+| `$ dia` in the world chat starts the next server day at once | `gm_day.json` |
+| Construction rates UR 6 % / SSR 26 % / Elite 12 % / Rare 28 % / Common 28 % | `build_rates.json` |
+| Commander EXP ×10 without the level-difference penalty; skill books ×3.5 | `exp_rates.json` |
+| Affinity ×3 (battles, secretary, dorm, gifts) | `affinity.json` |
+| More item drops on maps and in handovers; more ship drops from common enemies | `drop_rates.json`, `map_ships.json` |
+| Three stars on every won map, no daily map quotas, map cutscenes skipped | `chapter_stars.json`, `map_quotas.json`, `skip_chapter_stories.json` |
+| Enhancement EXP ×20 per material ship | `ship_enhance.json` |
+| Shipyard research without its conditions; research tasks always paid | `blueprint_tasks.json` |
+| Research Academy at 35 % of the cost, unlimited refreshes, more loot | `research_redesign.json` |
+| Daily raids open every day, 10 attempts, more loot | `daily_raids.json` |
+| No monthly cap on Specialized Cores | `specialized_cores.json` |
+| Guild boss: 10 attempts a day, no monthly cap on operations | `guild_boss.json` |
+| META Showdown: free summons, no oil, Sync Points ×6 | `world_boss.json` |
+| Operation Siren loot ×3 and better containers | `world_loot.json` |
+| Event PT ×3 on maps | `event_pt.json` |
+| Every day of an event open from its first day | `event_unlock.json` |
+| Handbook pages and their rewards reworked | `handbook_redesign.json` |
+
+## Proof-of-concept systems
+
+More solid than the aids above, and meant to grow into real features, but still provisional:
+
+- **Dorm**: ten ships a floor, training on both floors, comfort that keeps raising EXP, rest EXP by level, bigger food storage (`dorm_plus.json`).
+- **Shop by rotation**: the packs of the rotation's period free or for gems, no duplicates, the rest hidden (`shop_scheme.json`). Its final shape belongs to the pending progression stage.
+- **Guild with virtual members**: 59 bots that donate, chat, do missions and join operations (`guild_bots.json`).
+- **Exercise rivals**: bot opponents for exercises (`exercise_bots.json`).
+- **META Showdown alone**: bot-owned bosses to assist on, bot support (`world_boss.json`).
+- **Values where the game's data has none**: what map boxes and chests give, missile and air raid damage, Monopoly boards, Puzzle Connect fragments, the inn and the Mall, event commissions (`map_boxes.json`, `map_strikes.json`, `monopoly.json`, `puzzle_connect.json`, `town.json`, `mall.json`…).
+
+## Infrastructure
+
+- **Server clock**: the server's day can start at any hour of any time zone (`server_clock.json`); the game follows it.
+- **Log files**: one file a day, rotated by size and pruned by age (`server_log.json`).
+- **Local CDN** (`local_cdn.json`, see `local_cdn.example.json`): serves patched bundles to the game, a file with the table changes the game reads at start-up, the art of the active rotation, a mirror of what the official CDN served and the bundles of a client's own files folder. A rotation change then reaches the game with nothing rebuilt on the client side. The bundles themselves are not provided.
+- `belfast client-tables` lists what a client must read to match the server.
+- `belfast shop-reset` and `belfast meta-dedupe` are maintenance commands (run them with the server stopped, after a backup).
+
+## Testing status
+
+| | Rotations |
+|---|---|
+| **Played by the maintainer** on a live install, the whole content | December 2023 – May 2024 (`r05`) and May 2024 – August 2024 (`r06`) |
+| **Tested by automated agents** | all of them: an emulator walkthrough opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09`, `r13` and `h04`. |
+| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r07` – `r13`; the historical rotations were only opened, not played. |
+
+## What is not included
+
+- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client 9.3.397 nor in the public history of the game's data. Their other pages work.
+- **Reruns that only exist in the War Archives**: the 2023 – 2024 reruns of Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Virtual Tower, Abyssal Refrain, Rondo at Rainbow's End, Pledge of the Radiant Court, Aquilifer's Ballade and Violet Tempest, Blooming Lycoris have no chapters of their own in the client: they are played from the War Archives (and the last two in their original rotation).
+- **Pages without a screen anywhere**: two in September – December 2018, three in April 2019 – September 2020 and two in November 2022 – May 2023 (a Lunar New Year page and a Sweet Workshop page): no client version, regional asset list or archive found carries them.
+- **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.
+- **Art of a later run**: the client keeps only the last run of a screen, so some pages show the dates or the "Rerun" label of a later run. Where an English original existed (older client versions, asset archives, wiki files) it was put back; a few screens keep the official art of another region because no English version was found (the Manjuu race of 2022, Manjuu Tower, Special Invitation, the main page of Little Academy, the Manjuu Cake Tower title).
+- **Juustagram** posts the client never defined, and the client side in general (see [Status](#status-of-this-branch)).
+
+## Getting started
+
+[INSTALL.md](INSTALL.md) covers building, starting the server and pointing a device at it. For this branch, after the first start:
+
+1. Read the start-up log: each layer feature prints whether it is on.
+2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again.
+3. Turn off what you don't want by setting `"enabled": false` in its file under `data/EN/server`; a restart applies it.
+
+## Acknowledgements
+
+- [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast): the original server.
+- [OpenPhDs/AzurLane_Server](https://github.com/OpenPhDs/AzurLane_Server) and [vermilion10/belfast](https://github.com/vermilion10/belfast): engine behaviors we implemented after studying their work; see the engine's README for the list.
+- The community wikis (EN, JP and CN) and the public archives of the game's data, for the mechanics and the event history this branch rebuilds.
+
+## License
+
+GNU General Public License v3.0, as upstream. See [LICENSE](LICENSE).
