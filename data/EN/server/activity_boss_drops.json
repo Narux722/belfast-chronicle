@@ -1,5 +1,5 @@
 {
- "_comment": "Datos del motor: lo que dan las batallas de los jefes de evento (ACTIVITY_TYPE_BOSS_BATTLE_MARK_2 52; sistemas 8 ACT_BOSS, 9 HP_SHARE_ACT_BOSS y 15 ACT_BOSS_SP), por expedición. 'contribution': los puntos de contribución (damage_resource de activity_event_worldboss), que bajan la barra del jefe; en las normales, siempre con victoria. 'bonus': los premios de las primeras normal_expedition_drop_num victorias del día (o de las canjeadas con un ticket): gold [mín, máx] y rolls [[tipo, id, mín, máx, probabilidad]] (un id de item_virtual_data_statistics con display_icon sale como uno de esos al azar). El EX ('ex': true) da de 0 a 'contribution' según el rango (S todo, A 3/4, B 1/2, C o menos 1/4: la wiki dice 'depende del daño y otros factores', la proporción es inferida, débil) y siempre su bonus. Fuente: wiki EN de cada evento (medio). Sin 'enabled': es el juego oficial.",
+ "_comment": "Engine data: what the event bosses' battles give (ACTIVITY_TYPE_BOSS_BATTLE_MARK_2 52; systems 8 ACT_BOSS, 9 HP_SHARE_ACT_BOSS and 15 ACT_BOSS_SP), by expedition. 'contribution': the contribution points (damage_resource of activity_event_worldboss), which lower the boss's bar; on the normal ones, always on a win. 'bonus': the rewards of the day's first normal_expedition_drop_num wins (or of the ones redeemed with a ticket): gold [min, max] and rolls [[type, id, min, max, chance]] (an item_virtual_data_statistics id with display_icon drops as one of those at random). The EX ('ex': true) gives from 0 to 'contribution' by rank (S all, A 3/4, B 1/2, C or less 1/4: the wiki says 'depends on the damage and other factors', the proportion is inferred, weak) and always its bonus. Source: each event's EN wiki (medium). No 'enabled': it is the official game.",
  "stages": {
   "1789001": {
    "name": "Spring Festive Fiasco, Easy (Lv. 20)",
@@ -33,13 +33,13 @@
    "rolls": [[2, 58879, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
-    "gold": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1729002": {
@@ -49,13 +49,13 @@
    "rolls": [[2, 58880, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
-    "gold": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1729003": {
@@ -65,13 +65,13 @@
    "rolls": [[2, 58881, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 11048, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
-    "gold": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1729004": {
@@ -82,13 +82,13 @@
    "rolls": [[2, 58881, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 11048, 1, 2, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
-    "gold": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Reflections of the Oasis § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 320 (EN; CN da 'cerca de 300' o '300+' según el evento); el reparto por rango es del motor",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium for the cap of 320 (EN; CN gives 'about 300' or '300+' depending on the event); the split by rank is the engine's",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1889001": {
@@ -98,13 +98,13 @@
    "rolls": [[2, 200365, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1889002": {
@@ -114,13 +114,13 @@
    "rolls": [[2, 200366, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1889003": {
@@ -130,13 +130,13 @@
    "rolls": [[2, 200367, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 13010, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1889004": {
@@ -147,13 +147,13 @@
    "rolls": [[2, 200367, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 13010, 1, 2, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Fashion Festa § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 320 (EN; CN da 'cerca de 300' o '300+' según el evento); el reparto por rango es del motor",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium for the cap of 320 (EN; CN gives 'about 300' or '300+' depending on the event); the split by rank is the engine's",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1999901": {
@@ -163,13 +163,13 @@
    "rolls": [[2, 200681, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1999902": {
@@ -179,13 +179,13 @@
    "rolls": [[2, 200682, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1999903": {
@@ -195,13 +195,13 @@
    "rolls": [[2, 200683, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 13004, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1999904": {
@@ -212,13 +212,13 @@
    "rolls": [[2, 200683, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 13004, 1, 2, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN Spring Auction Adventure § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 320 (EN; CN da 'cerca de 300' o '300+' según el evento); el reparto por rango es del motor",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium for the cap of 320 (EN; CN gives 'about 300' or '300+' depending on the event); the split by rank is the engine's",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "2059001": {
@@ -228,13 +228,13 @@
    "rolls": [[2, 200864, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "2059002": {
@@ -244,13 +244,13 @@
    "rolls": [[2, 200865, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "2059003": {
@@ -260,13 +260,13 @@
    "rolls": [[2, 200866, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 11058, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio (EN y CN concuerdan)",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium (EN and CN agree)",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "2059004": {
@@ -277,13 +277,13 @@
    "rolls": [[2, 200866, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 11058, 1, 2, 0.25]],
    "_fuente": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
-    "gold": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics",
-    "rolls": "wiki EN The Big Shot's Proclamation § Event Stage (Rewards de cada dificultad; el diseño especial, de la fila [Display] del Hard/EX); ids: award_display de la expedición en expedition_data_template (pool de diseños, 54015/54017 partes, 50001 Oxy-cola) y el diseño especial por nombre en item_data_statistics"
+    "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
+    "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 320 (EN; CN da 'cerca de 300' o '300+' según el evento); el reparto por rango es del motor",
-    "gold": "medio (solo wiki EN; mismas cifras que el resto de la serie: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
-    "rolls": "medio (ídem; probabilidades aproximadas '~' de la wiki)"
+    "contribution": "medium for the cap of 320 (EN; CN gives 'about 300' or '300+' depending on the event); the split by rank is the engine's",
+    "gold": "medium (EN wiki only; the same numbers as the rest of the series: Spring Festive Fiasco, Reflections of the Oasis, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation)",
+    "rolls": "medium (same; approximate '~' chances from the wiki)"
    }
   },
   "1709001": {
@@ -293,13 +293,13 @@
    "rolls": [[2, 58794, 1, 1, 0.25], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
-    "gold": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición",
-    "rolls": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición"
+    "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
+    "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)",
-    "gold": "débil (solo wiki EN; no repite el patrón de la serie)",
-    "rolls": "débil (solo wiki EN, '~'; difiere de la serie: blueprint 25/33/50 %, Oxy-cola 25 % en todas)"
+    "contribution": "medium (EN, CN and JP agree)",
+    "gold": "weak (EN wiki only; it does not repeat the series' pattern)",
+    "rolls": "weak (EN wiki only, '~'; differs from the series: blueprint 25/33/50 %, Oxy-cola 25 % in all)"
    }
   },
   "1709002": {
@@ -309,13 +309,13 @@
    "rolls": [[2, 58795, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
-    "gold": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición",
-    "rolls": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición"
+    "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
+    "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)",
-    "gold": "débil (solo wiki EN; no repite el patrón de la serie)",
-    "rolls": "débil (solo wiki EN, '~'; difiere de la serie: blueprint 25/33/50 %, Oxy-cola 25 % en todas)"
+    "contribution": "medium (EN, CN and JP agree)",
+    "gold": "weak (EN wiki only; it does not repeat the series' pattern)",
+    "rolls": "weak (EN wiki only, '~'; differs from the series: blueprint 25/33/50 %, Oxy-cola 25 % in all)"
    }
   },
   "1709003": {
@@ -325,13 +325,13 @@
    "rolls": [[2, 58796, 1, 1, 0.5], [2, 54017, 1, 5, 1], [2, 50001, 1, 1, 0.25], [2, 11043, 1, 1, 0.1]],
    "_fuente": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
-    "gold": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición",
-    "rolls": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición"
+    "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
+    "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)",
-    "gold": "débil (solo wiki EN; no repite el patrón de la serie)",
-    "rolls": "débil (solo wiki EN, '~'; difiere de la serie: blueprint 25/33/50 %, Oxy-cola 25 % en todas); el blueprint del Hard dice 'Equipment Blueprint (~50%)' sin cantidad (singular): 1 es lectura, no dato"
+    "contribution": "medium (EN, CN and JP agree)",
+    "gold": "weak (EN wiki only; it does not repeat the series' pattern)",
+    "rolls": "weak (EN wiki only, '~'; differs from the series: blueprint 25/33/50 %, Oxy-cola 25 % in all); the Hard's blueprint says 'Equipment Blueprint (~50%)' without an amount (singular): 1 is a reading, not data"
    }
   },
   "1709004": {
@@ -342,16 +342,16 @@
    "rolls": [[2, 58796, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.25]],
    "_fuente": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
-    "gold": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición",
-    "rolls": "wiki EN Winter Pathfinder § Event Stage (Rewards) y § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = ítem 11043); ids del award_display de la expedición"
+    "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
+    "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 320 (EN; CN 'más de 300')",
-    "gold": "débil (solo wiki EN; no repite el patrón de la serie)",
-    "rolls": "débil (solo wiki EN, '~'; difiere de la serie: blueprint 25/33/50 %, Oxy-cola 25 % en todas)"
+    "contribution": "medium for the cap of 320 (EN; CN 'more than 300')",
+    "gold": "weak (EN wiki only; it does not repeat the series' pattern)",
+    "rolls": "weak (EN wiki only, '~'; differs from the series: blueprint 25/33/50 %, Oxy-cola 25 % in all)"
    },
    "_sin_fuente": [
-    "diseño Triple 152mm B-38 MK5 (ítem 11043) en el EX: la wiki EN dice que puede salir en el EX pero no da probabilidad ni cantidad; fuera de los rolls"
+    "Triple 152mm B-38 MK5 design (item 11043) in the EX: the EN wiki says it can drop in the EX but gives no chance or amount; left out of the rolls"
    ]
   },
   "1689001": {
@@ -362,10 +362,10 @@
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)"
+    "contribution": "medium (EN, CN and JP agree)"
    },
    "_sin_fuente": [
-    "gold y rolls sin fuente: la wiki EN nombra 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' sin cantidades ni probabilidades; CN y JP solo listan los ítems. Ítems identificados (award_display): pool de diseños 58719, partes 54015, Oxy-cola 50001. Sin gold ni rolls el motor da solo la contribución."
+    "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58719, parts 54015, Oxy-cola 50001. Without gold or rolls the engine gives only the contribution."
    ]
   },
   "1689002": {
@@ -376,10 +376,10 @@
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)"
+    "contribution": "medium (EN, CN and JP agree)"
    },
    "_sin_fuente": [
-    "gold y rolls sin fuente: la wiki EN nombra 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' sin cantidades ni probabilidades; CN y JP solo listan los ítems. Ítems identificados (award_display): pool de diseños 58720, partes 54017, Oxy-cola 50001. Sin gold ni rolls el motor da solo la contribución."
+    "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58720, parts 54017, Oxy-cola 50001. Without gold or rolls the engine gives only the contribution."
    ]
   },
   "1689003": {
@@ -390,10 +390,10 @@
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
-    "contribution": "medio (EN, CN y JP concuerdan)"
+    "contribution": "medium (EN, CN and JP agree)"
    },
    "_sin_fuente": [
-    "gold y rolls sin fuente: la wiki EN nombra 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' sin cantidades ni probabilidades; CN y JP solo listan los ítems. Ítems identificados (award_display): pool de diseños 58721, partes 54017, Oxy-cola 50001; diseño especial Sea Fury T0 (11053) en Hard y EX, sin probabilidad. Sin gold ni rolls el motor da solo la contribución."
+    "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58721, parts 54017, Oxy-cola 50001; special design Sea Fury T0 (11053) in Hard and EX, without a chance. Without gold or rolls the engine gives only the contribution."
    ]
   },
   "1689004": {
@@ -405,10 +405,10 @@
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
-    "contribution": "medio para el tope 318 (EN; CN 'más de 300')"
+    "contribution": "medium for the cap of 318 (EN; CN 'more than 300')"
    },
    "_sin_fuente": [
-    "gold y rolls sin fuente: la wiki EN nombra 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' sin cantidades ni probabilidades; CN y JP solo listan los ítems. Ítems identificados (award_display): pool de diseños 58721, partes 54017, Oxy-cola 50001; diseño especial Sea Fury T0 (11053) en Hard y EX, sin probabilidad. Sin gold ni rolls el motor da solo la contribución."
+    "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58721, parts 54017, Oxy-cola 50001; special design Sea Fury T0 (11053) in Hard and EX, without a chance. Without gold or rolls the engine gives only the contribution."
    ]
   }
  }

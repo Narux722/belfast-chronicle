@@ -1,5 +1,5 @@
 {
- "_comment": "Datos del motor: lo que da cada batalla ganada de las etapas de jefe (SYSTEM_BOSS_SINGLE 16, páginas tipo 111), por expedición. Fuente: wiki EN, From Zero to Hero, 'Fantasy Battlefield' (medio: los rangos y probabilidades son los que la wiki midió). El cliente solo trae award_display (qué puede salir, sin cantidades). gold [mín, máx]; resources [[recurso, cantidad]]; rolls [[tipo, id, mín, máx, probabilidad]] (un id de item_virtual_data_statistics con display_icon sale como uno de esos al azar, como los premios de los mapas). Sin 'enabled': es el juego oficial.",
+ "_comment": "Engine data: what each won battle of the boss stages gives (SYSTEM_BOSS_SINGLE 16, type 111 pages), by expedition. Source: EN wiki, From Zero to Hero, 'Fantasy Battlefield' (medium: the ranges and chances are the ones the wiki measured). The client only has award_display (what can drop, without amounts). gold [min, max]; resources [[resource, amount]]; rolls [[type, id, min, max, chance]] (an item_virtual_data_statistics id with display_icon drops as one of those at random, like the map rewards). No 'enabled': it is the official game.",
  "stages": {
   "1799001": {
    "name": "Western fortress (Lv. 20)",
@@ -20,7 +20,7 @@
    "rolls": [[2, 200113, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [3, 24160, 1, 1, 0.1]]
   },
   "1799004": {
-   "name": "Demon King's Castle (Lv. 110, una vez por día; Royal Coins 300 en el estreno, 600 en el rerun)",
+   "name": "Demon King's Castle (Lv. 110, once a day; Royal Coins 300 in the first run, 600 in the rerun)",
    "gold": [150, 270],
    "resources": [[402, 450], [401, 300]],
    "rolls": [[2, 200114, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [3, 24160, 1, 1, 0.1]]

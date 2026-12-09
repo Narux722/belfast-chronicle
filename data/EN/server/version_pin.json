@@ -1,5 +1,5 @@
 {
-  "_comment": "Version congelada del cliente (internal/gateway/pin.go). pin=false vuelve a pedirle la version al gateway oficial. Se maneja con: belfast version | belfast version pin | belfast version unpin",
+  "_comment": "Frozen client version (internal/gateway/pin.go). pin=false asks the official gateway for the version again. Managed with: belfast version | belfast version pin | belfast version unpin",
   "pin": true,
   "replies": {
     "72/0": {

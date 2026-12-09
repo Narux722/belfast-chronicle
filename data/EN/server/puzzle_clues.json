@@ -1,5 +1,5 @@
 {
-  "_comment": "Datos del motor (internal/game/puzzleclues.go): las pistas que se encuentran en un nodo de búsqueda de un mapa de la campaña y el premio de completar el rompecabezas (actividad tipo 21), por actividad. clues: chapter (chapter_template), piece (la pista, ítem virtual de virtual_type 1) y box (box_data_template, la caja '?' que la trae). Golden Awakening (5267): G en 1-2, l en 2-2, e en 1-4 y A en 2-4 (gametip caibulin_tip1/3/5/7; wiki EN 'Golden Awakening'); las cajas 10129-10132 ('线索', icono event8) son cuatro, como sus pistas de mapa: el orden caja-pista es inferido (medio). complete: lo que da completar (cmd 1) cuando config_client no trae premio: la skin 100011 'Prototype Advanced Weaponry (Prop)' de Prototype Bulin MKII (wiki EN, Reward; medio). Sin 'enabled': es el juego oficial. Se lee la primera vez que se usa.",
+  "_comment": "Engine data (internal/game/puzzleclues.go): the clues found on a search node of a campaign map and the reward for completing the puzzle (activity type 21), by activity. clues: chapter (chapter_template), piece (the clue, a virtual item of virtual_type 1) and box (box_data_template, the '?' box that brings it). Golden Awakening (5267): G on 1-2, l on 2-2, e on 1-4 and A on 2-4 (gametip caibulin_tip1/3/5/7; EN wiki 'Golden Awakening'); boxes 10129-10132 ('线索', icon event8) are four, like their map clues: the box-clue order is inferred (medium). complete: what completing gives (cmd 1) when config_client has no reward: skin 100011 'Prototype Advanced Weaponry (Prop)' of Prototype Bulin MKII (EN wiki, Reward; medium). No 'enabled': it is the official game. Read the first time it is used.",
   "activities": {
     "5267": {
       "clues": [
@@ -11,7 +11,7 @@
       "complete": [[7, 100011, 1]]
     },
     "4733": {
-      "_comment": "One-Punch! Bulin! (2023, r02): S en 1-2, p en 2-2, r en 1-4 y u en 2-4 (wiki EN 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); las piezas de mapa son las de drop_picturepuzzle en orden (60306, 60308, 60310, 60312). El cliente 9.3.397 no trae cajas de 2023: usa las de 2024 (10129-10132, mismo dibujo; inferido, medio); puzzleClueDrops da la pista del rompecabezas abierto. Sin 'complete': la wiki no dice el premio",
+      "_comment": "One-Punch! Bulin! (2023, r02): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. No 'complete': the wiki does not say the reward",
       "clues": [
         {"chapter": 102, "piece": 60306, "box": 10129},
         {"chapter": 202, "piece": 60308, "box": 10130},
@@ -20,7 +20,7 @@
       ]
     },
     "5879": {
-      "_comment": "The Bulin Brigade in: Down with the Megacorp! (2025, r08): l en 1-4 y n en 2-4 (wiki EN, Clue locations), las piezas 65583 y 65585 (drop_picturepuzzle), cajas 10133-10134 ('线索', event9; puzzleclues.go). Premio: The Bulin Bringer of Justice, skin 100021 (wiki EN, Reward)",
+      "_comment": "The Bulin Brigade in: Down with the Megacorp! (2025, r08): l on 1-4 and n on 2-4 (EN wiki, Clue locations), pieces 65583 and 65585 (drop_picturepuzzle), boxes 10133-10134 ('线索', event9; puzzleclues.go). Reward: The Bulin Bringer of Justice, skin 100021 (EN wiki, Reward)",
       "clues": [
         {"chapter": 104, "piece": 65583, "box": 10133},
         {"chapter": 204, "piece": 65585, "box": 10134}
@@ -28,7 +28,7 @@
       "complete": [[7, 100021, 1]]
     },
     "50493": {
-      "_comment": "Operation: Shining Bulin (2026, r11): g en 1-4 y c en 2-4 (wiki EN, Clue locations; gametip SuperBulin2_tip3/5), las piezas 60602 y 60604 (drop_picturepuzzle), cajas 10145-10146 ('Clue', event10; puzzleclues.go). Premio: Transform! Magical Girl ★ Bulin!, skin 100002 (wiki EN, Reward)",
+      "_comment": "Operation: Shining Bulin (2026, r11): g on 1-4 and c on 2-4 (EN wiki, Clue locations; gametip SuperBulin2_tip3/5), pieces 60602 and 60604 (drop_picturepuzzle), boxes 10145-10146 ('Clue', event10; puzzleclues.go). Reward: Transform! Magical Girl ★ Bulin!, skin 100002 (EN wiki, Reward)",
       "clues": [
         {"chapter": 104, "piece": 60602, "box": 10145},
         {"chapter": 204, "piece": 60604, "box": 10146}
