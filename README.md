@@ -145,7 +145,7 @@ See [INSTALL.md](INSTALL.md): building or downloading a binary, starting the ser
 ## Acknowledgements
 
 - [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast): the original server this fork is built on.
-- [OpenPhDs/AzurLane_Server](https://github.com/OpenPhDs/AzurLane_Server): their work pointed us to several engine behaviors we then implemented from the client: the general medals (Naval Service, Naval Devotion, Seaborne Explorer, Rose Vows), the War Archives boss rush progress, mail with cosmetic attachments, the expiry of 30-day frames, the augment storage expansion and the reroll guard, the Island's fish book and gather marks, and urgent commissions.
+- [OpenPhDs/AzurLane_Server](https://github.com/OpenPhDs/AzurLane_Server): their work pointed us to several engine behaviors we then implemented from the client: the general medals (Naval Service, Naval Devotion, Seaborne Explorer, Rose Vows), the War Archives boss rush progress, mail with cosmetic attachments, the expiry of 30-day frames, the augment storage expansion and the reroll guard, the Island's fish book and gather marks, urgent commissions, the furniture shop's limits, the META shop's crystal caps and conversions, META ships' repair bonuses and their Tactical Research rules, the META Showdown signal's lifecycle, the cruise pass's week boundary, the mail storage's own resources, and the EN construction times of the μ ships.
 - [vermilion10/belfast](https://github.com/vermilion10/belfast): their work pointed us to Akashi's questline (the pawprint task chain).
 
 ## License
