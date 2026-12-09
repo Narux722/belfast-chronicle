@@ -246,7 +246,7 @@ func applyRules(name string, raw []byte, rules []Rule) ([]byte, int, int, error)
 				continue
 			}
 			if apply(key, uint32(id), numeric, row) {
-				if object[key], err = json.Marshal(row); err != nil {
+				if object[key], err = joinFields(row); err != nil {
 					return nil, 0, 0, err
 				}
 			}
@@ -257,6 +257,38 @@ func applyRules(name string, raw []byte, rules []Rule) ([]byte, int, int, error)
 		return nil, 0, 0, fmt.Errorf("config table %s: overrides: %w", name, err)
 	}
 	return out, added, changed, nil
+}
+
+// joinFields writes a changed row back as an object, its fields in name order
+// and each value as it was read or as the rule gave it, less the spaces
+// around its parts. The fields no rule set stay what they were byte for
+// byte: json.Marshal would escape the <, > and & inside them, and what
+// compares a table with and without its rules (the client's tables) would
+// take every such field of a changed row for a change.
+func joinFields(row map[string]json.RawMessage) (json.RawMessage, error) {
+	names := make([]string, 0, len(row))
+	for name := range row {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	var out bytes.Buffer
+	out.WriteByte('{')
+	for i, name := range names {
+		key, err := json.Marshal(name)
+		if err != nil {
+			return nil, err
+		}
+		if i > 0 {
+			out.WriteByte(',')
+		}
+		out.Write(key)
+		out.WriteByte(':')
+		if err := json.Compact(&out, row[name]); err != nil {
+			return nil, err
+		}
+	}
+	out.WriteByte('}')
+	return out.Bytes(), nil
 }
 
 // joinRows writes the rows of a table back as the object keyed by id, in key

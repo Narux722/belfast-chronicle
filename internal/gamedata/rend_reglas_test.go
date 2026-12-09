@@ -426,3 +426,33 @@ func TestRend_Tablas_LasGrandesSeSueltan(t *testing.T) {
 		t.Errorf("la grande leída después de Trim: %d, tenía que quedar guardada", grande)
 	}
 }
+
+// TestRend_Tablas_LaFilaCambiadaNoTocaLoDemas: una regla que cambia un campo
+// de una fila deja los otros campos como estaban, byte por byte. Si al
+// reescribir la fila se escaparan los <, > y & de sus textos (lo que hace
+// json.Marshal), quien compara la tabla con y sin sus reglas tomaría cada uno
+// de esos campos por un cambio: las tablas del juego recibirían campos de más.
+func TestRend_Tablas_LaFilaCambiadaNoTocaLoDemas(t *testing.T) {
+	const texto = `"<color=#ff5e39>Ultra Rare</color>: 1.2% & más"`
+	const anidado = `{"tip":["<a>","b&c"],"n":[1,2.50,3]}`
+	tabla := []byte(`{"1":{"id":1,"nombre":` + texto + `,"datos":` + anidado + `,"valor":1},"2":{"id":2,"nombre":` + texto + `}}`)
+	rules := []Rule{{IDs: []uint32{1}, Set: map[string]json.RawMessage{"valor": json.RawMessage(` 2 `)}}}
+	salida, _, cambiadas, err := applyRules("prueba", tabla, rules)
+	if err != nil || cambiadas != 1 {
+		t.Fatalf("%d filas cambiadas, %v", cambiadas, err)
+	}
+	var filas map[string]map[string]json.RawMessage
+	if err := json.Unmarshal(salida, &filas); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(filas["1"]["valor"]); got != "2" {
+		t.Errorf("el campo cambiado: %q", got)
+	}
+	for fila, campos := range map[string]map[string]string{"1": {"nombre": texto, "datos": anidado, "id": "1"}, "2": {"nombre": texto, "id": "2"}} {
+		for campo, esperado := range campos {
+			if got := string(filas[fila][campo]); got != esperado {
+				t.Errorf("fila %s, campo %s: %s, tenía que quedar %s", fila, campo, got, esperado)
+			}
+		}
+	}
+}
