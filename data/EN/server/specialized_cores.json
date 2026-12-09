@@ -1,4 +1,4 @@
 {
-  "_comment": "Specialized Core sin tope mensual (internal/game/local_corecap.go). El juego oficial da como mucho 5000 por mes (gameset urpt_chapter_max) y el motor lo cuenta como el cliente. enabled=true: sin tope; el juego igual cuenta los suyos durante la sesión y empiezan de 0 al volver a entrar. enabled=false: el tope oficial. Se lee al arrancar.",
+  "_comment": "Specialized Core without a monthly cap (internal/game/local_corecap.go). The official game gives at most 5000 per month (gameset urpt_chapter_max) and the engine counts it as the client does. enabled=true: no cap; the game still counts its own during the session and they start from 0 on the next login. enabled=false: the official cap. Read at startup.",
   "enabled": true
 }

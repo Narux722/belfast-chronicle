@@ -1,5 +1,5 @@
 {
- "_comment": "Filas de las corridas de eventos que el cliente 9.3.397 borró (del historial público AzurLaneData EN). El servidor las suma a sus tablas y la rotación puede abrirlas; con sus ventanas oficiales (terminadas) solo las abre una rotación activa. Generado: no editar a mano. enabled false: las tablas quedan como las del cliente.",
+ "_comment": "Rows of the event runs that client 9.3.397 deleted (from the public AzurLaneData EN history). The server adds them to its tables and the rotation can open them; with their official windows (ended) only an active rotation opens them. Generated: do not edit by hand. enabled false: the tables stay as the client's.",
  "enabled": true,
  "tables": {
   "activity_template": {

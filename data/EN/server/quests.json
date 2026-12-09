@@ -1,9 +1,9 @@
 {
-  "_comment": "Misiones que no avanzaban (internal/game/questprogress.go). live_counters: las acciones cuentan cuando pasan (entrar a Private Quarters 502 y a la isla 350, entrenamiento tactico 71, entrenar cajas de meowfficer 170, mejorar naves 34, comida del dorm 60, unirse a operaciones del gremio 400, Hard Mode 182). derived: lo que es un estado se calcula al entrar y al cobrar (3 estrellas de un mapa 1021, N naves a nivel X 1017, una nave a nivel X 36, afinidad 1010/1012, nivel de habilidades 37). manual_autocomplete: los pasos del Manual del Comandante (tipo 17) que nada cuenta se dan por hechos. Se lee la primera vez que se usa: cambiarlo pide reiniciar.",
+  "_comment": "Missions that did not advance (internal/game/questprogress.go). live_counters: actions count when they happen (entering Private Quarters 502 and the island 350, tactical training 71, training meowfficer boxes 170, enhancing ships 34, dorm food 60, joining guild operations 400, Hard Mode 182). derived: what is a state is computed on login and on claiming (3 stars on a map 1021, N ships at level X 1017, a ship at level X 36, affinity 1010/1012, skill level 37). manual_autocomplete: the Commander's Manual steps (type 17) that nothing counts are counted as done. Read the first time it is used: changing it needs a restart.",
   "enabled": true,
   "live_counters": true,
   "derived": true,
   "manual_autocomplete": true,
-  "_lax_counts": "Misiones 1026 (estrellas en la campaña principal) y 1027 (naves con Limit Break X): true las cuenta con la regla amplia (estrellas de todos los capítulos terminados, eventos y difícil incluidos, y naves con cualquier Limit Break); false, como el oficial (solo los mapas normales de la campaña y la etapa de Limit Break que pide cada misión).",
+  "_lax_counts": "Missions 1026 (stars in the main campaign) and 1027 (ships at Limit Break X): true counts them with the broad rule (stars of every finished chapter, events and hard included, and ships at any Limit Break); false, as the official game (only the campaign's normal maps and the Limit Break stage each mission asks for).",
   "lax_counts": true
 }

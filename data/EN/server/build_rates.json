@@ -1,5 +1,5 @@
 {
-  "_comment": "Probabilidades de construccion (internal/game/local_buildrates.go), en porcentaje por tirada, para todos los pools (permanentes y de evento). Las rarezas que no se listan se reparten lo que queda en proporcion a sus tasas originales (aca solo common: se lleva el 28% restante). Rarezas: ur, ssr, elite, rare, common. Original: UR 1.2, SSR 7, Elite 12, Rare 51, Common 28.8. Hasta el 2026-11-29: UR 15, SSR 45. Desde el 2026-11-29 (pedido): UR 6, SSR 26, Elite 12, Rare 28, Common 28. En el pool Light (sin UR) Common se lleva tambien el 6 de UR. El juego sigue mostrando las tasas originales; los resultados siguen estas. Se lee al arrancar.",
+  "_comment": "Construction rates (internal/game/local_buildrates.go), as a percentage per pull, for every pool (permanent and event). Rarities not listed share what is left in proportion to their original rates (here only common: it takes the remaining 28%). Rarities: ur, ssr, elite, rare, common. Original: UR 1.2, SSR 7, Elite 12, Rare 51, Common 28.8. Until 2026-11-29: UR 15, SSR 45. Since 2026-11-29: UR 6, SSR 26, Elite 12, Rare 28, Common 28. In the Light pool (no UR) Common also takes UR's 6. The game still shows the original rates; the results follow these. Read at startup.",
   "enabled": true,
   "rates": {"ur": 6, "ssr": 26, "elite": 12, "rare": 28}
 }

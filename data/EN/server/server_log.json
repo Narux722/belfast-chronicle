@@ -1,5 +1,5 @@
 {
- "_comment": "El log del servidor también en archivos (internal/logger/local_filelog.go, entrypoint/local_serverlog.go). dir es relativo a la carpeta desde donde corre el servidor (belfast). Hay un archivo por día: belfast-AAAA-MM-DD.log, y el del servidor de prueba es belfast-18080-AAAA-MM-DD.log. Al llegar a max_file_mb se abre uno nuevo (-2, -3...). Se borran los de más de keep_days días y, si el total pasa de max_total_mb, los más viejos. Se lee al arrancar. Con enabled false queda solo la consola, como antes.",
+ "_comment": "The server log also in files (internal/logger/local_filelog.go, entrypoint/local_serverlog.go). dir is relative to the folder the server runs from (belfast). There is one file per day: belfast-YYYY-MM-DD.log, and a server on another port writes belfast-<port>-YYYY-MM-DD.log. On reaching max_file_mb a new one is opened (-2, -3...). Files older than keep_days days are deleted and, if the total goes over max_total_mb, the oldest ones. Read at startup. With enabled false only the console is left, as before.",
  "enabled": true,
  "dir": "logs",
  "max_file_mb": 50,

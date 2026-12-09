@@ -1,8 +1,8 @@
 {
-  "_comment": "Cambios locales a las tablas del juego (los aplica internal/gamedata/overrides.go al leerlas). No tocan los archivos oficiales de data/EN, asi que git pull no los pisa. Cada regla elige filas por ids y/o where (campo -> valores aceptados) y reemplaza los campos de set. Solo cambian lo que lee el servidor: el cliente tiene su propia copia de las tablas.",
+  "_comment": "Local changes to the game's tables (applied by internal/gamedata/overrides.go when reading them). They do not touch the official files of data/EN, so git pull does not overwrite them. Each rule picks rows by ids and/or where (field -> accepted values) and replaces the fields of set. They only change what the server reads: the client has its own copy of the tables.",
   "shop_template": [
     {
-      "comment": "Filas nuevas de la version 9.3.397 del cliente que los datos de Belfast (9.3.395) no tienen: los packs con gemas del evento actual (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Limited Build Supplies II). Convertidas del Lua del cliente (AzurLaneLuaScripts EN sharecfgdata/shop_template.lua). Se dejan afuera las skins nuevas (702131, 705101, 705111, 202352) y el item 30390, que no existen en los datos de Belfast.",
+      "comment": "New rows of client version 9.3.397 that Belfast's data (9.3.395) does not have: the gem packs of the then-current event (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Limited Build Supplies II). Converted from the client's Lua (AzurLaneLuaScripts EN sharecfgdata/shop_template.lua). Left out: the new skins (702131, 705101, 705111, 202352) and item 30390, which do not exist in Belfast's data.",
       "add": {
         "60892": {
           "group_type": 0,
@@ -327,7 +327,7 @@
       }
     },
     {
-      "comment": "Tienda: desbloquear por fecha los packs con gemas, las skins con gemas y los regalos de Private Quarters (incluye las filas discontinuadas 'stop'). Quedan afuera las skins temporales (skin_shop_timelimit, se pagan con fichas de cada evento), el pase de batalla (cruise_*), Operation Siren (world*), los packs de evento (gift_package_act) y la tienda de comandante nuevo (new_server_shop). (2026-11-30: gift_package sacado de esta regla; los packs con gemas los arma la tienda por rotación, shop_scheme.json)",
+      "comment": "Shop: unlock by date the gem packs, the gem skins and the Private Quarters gifts (includes the discontinued 'stop' rows). Left out: the temporary skins (skin_shop_timelimit, paid with each event's tokens), the battle pass (cruise_*), Operation Siren (world*), the event packs (gift_package_act) and the new commander shop (new_server_shop). (2026-11-30: gift_package taken out of this rule; the gem packs are arranged by the shop by rotation, shop_scheme.json)",
       "where": {
         "genre": [
           "skin_shop",
@@ -339,7 +339,7 @@
       }
     },
     {
-      "comment": "pack base: packs diarios (Build Supplies, Decor Tokens, Cognitive Chips, EXP Data) y de nivel 90-120",
+      "comment": "base pack: daily packs (Build Supplies, Decor Tokens, Cognitive Chips, EXP Data) and level 90-120 packs",
       "add": {
         "990001": {
           "package_tag_open": 0,
@@ -652,7 +652,7 @@
       }
     },
     {
-      "comment": "pack base: el Free Supplies Pack pasa de semanal a diario (grupo 7, group_type 1)",
+      "comment": "base pack: the Free Supplies Pack goes from weekly to daily (group 7, group_type 1)",
       "ids": [
         60000
       ],
@@ -661,7 +661,7 @@
       }
     },
     {
-      "comment": "pack de su época: packs con gemas que la tienda tuvo en su momento y la tabla de hoy ya no trae (los eventos de 2018 a 2023: Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Promise Crate), con su fila del historial público de datos EN y la caja que la tabla de hoy conserva. La tienda de cada rotación vende los de su período",
+      "comment": "pack of its time: gem packs the shop sold in their day that today's table no longer has (the events of 2018 to 2023: Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Promise Crate), with their row from the public EN data history and the box today's table keeps. The shop of each rotation sells the ones of its period",
       "add": {
         "60125": {"akashi_pick": 0, "collaboration_skin_time": "", "desc": "Spend 200 Gems to buy Mutsu Strategic Supplies", "discount": 0, "discount_time": [], "effect_args": [40107], "first_icon": "", "first_text": "", "genre": "gift_package", "group": 0, "group_buy_count": 0, "group_limit": 0, "group_type": 0, "id": 60125, "limit_args": [["time", 5]], "limit_args2": "", "num": 1, "order": 0, "package_sort_id": 0, "package_tag": "", "package_tag_open": 0, "resource_num": 200, "resource_type": 14, "second_text": "", "tag": 0, "time": [[[2019, 4, 11], [0, 0, 0]], [[2019, 4, 25], [23, 59, 59]]], "time_new": [], "time_second": 0, "type": 2, "type_order": 0},
         "60126": {"akashi_pick": 0, "collaboration_skin_time": "", "desc": "Spend 980 Gems to buy Mutsu Construction Supplies", "discount": 0, "discount_time": [], "effect_args": [40108], "first_icon": "", "first_text": "", "genre": "gift_package", "group": 0, "group_buy_count": 0, "group_limit": 0, "group_type": 0, "id": 60126, "limit_args": [["time", 1]], "limit_args2": "", "num": 1, "order": 0, "package_sort_id": 0, "package_tag": "", "package_tag_open": 0, "resource_num": 980, "resource_type": 14, "second_text": "", "tag": 0, "time": [[[2019, 4, 11], [0, 0, 0]], [[2019, 4, 25], [23, 59, 59]]], "time_new": [], "time_second": 0, "type": 2, "type_order": 0},
@@ -959,7 +959,7 @@
   ],
   "furniture_shop_template": [
     {
-      "comment": "Tienda de muebles del dormitorio: todo a la venta sin fecha (las filas not_for_sale siguen sin venderse). Los muebles de colaboración (412 filas, p. ej. 765 Production) se venden solo si su collaboration_furniture_time es igual a time (Furniture:inTime del cliente, dorm.go): con time \"always\" quedaba distinto y daba \"Unable to purchase this decoration at this time\", así que se vacía (2026-12-04).",
+      "comment": "Dorm furniture shop: everything on sale without a date (the not_for_sale rows still are not sold). The collaboration furniture (412 rows, e.g. 765 Production) is sold only if its collaboration_furniture_time equals time (the client's Furniture:inTime, dorm.go): with time \"always\" it was different and gave \"Unable to purchase this decoration at this time\", so it is emptied (2026-12-04).",
       "set": {
         "time": "always",
         "collaboration_furniture_time": ""
@@ -968,7 +968,7 @@
   ],
   "activity_template": [
     {
-      "comment": "Eventos retirados (2026-11-29): 4 recompensas por nivel (todas cobradas), 9 premio de la primera recarga (no se puede completar: las compras reales se rechazan; sus premios, gameset first_pay_drop, se mandaron por correo) y 30209 STAGE REWARD (premios por capitulo, activity_event_chapter_award 30209, mandados por correo) y 51688 Blueprint Catchup de Bayard (no funcionaba y el personaje ya estaba desbloqueado). Con time 'stop' el servidor no las abre ni las manda al juego. Para volver a mostrarlas, borrar esta regla y reiniciar.",
+      "comment": "Retired events (2026-11-29): 4 level rewards (all claimed), 9 first top-up reward (cannot be completed: real purchases are refused; its rewards, gameset first_pay_drop, were sent by mail), 30209 STAGE REWARD (per-chapter rewards, activity_event_chapter_award 30209, sent by mail) and 51688 Bayard's Blueprint Catchup (did not work and the character was already unlocked). With time 'stop' the server neither opens them nor sends them to the game. To show them again, delete this rule and restart.",
       "ids": [
         4,
         9,
@@ -980,7 +980,7 @@
       }
     },
     {
-      "comment": "Evento actual retirado (2026-11-29): Veritas Academy (51401 banner, 51402 boss rush y entrada de Campana, 51403, 51404 PT, 51405, 51407, 51408 item de la Tienda general, 51409 misiones y stickers, 51410, 51412, 51413 rompecabezas, 51689, 7000 LevelDropUp), Black Friday 2026 (7306, 50661 a 50670: revista Port Fashion, Returnee, descuentos y cupones; 51690), restos de It's Showtime (51302), login new server y su buff (8140, 8141) y los pases de crucero 7031 y 7032. Con time 'stop' el servidor no las abre ni las manda al juego. El progreso queda guardado en la base. PARA VOLVER ATRAS: poner \"disabled\": true en esta regla (o sacar ids de la lista) y reiniciar.",
+      "comment": "Then-current event retired (2026-11-29): Veritas Academy (51401 banner, 51402 boss rush and Campaign entry, 51403, 51404 PT, 51405, 51407, 51408 General Shop item, 51409 missions and stickers, 51410, 51412, 51413 puzzle, 51689, 7000 LevelDropUp), Black Friday 2026 (7306, 50661 to 50670: Port Fashion magazine, Returnee, discounts and coupons; 51690), leftovers of It's Showtime (51302), the new server login and its buff (8140, 8141) and cruise passes 7031 and 7032. With time 'stop' the server neither opens them nor sends them to the game. Progress stays stored in the database. TO GO BACK: set \"disabled\": true on this rule (or take ids off the list) and restart.",
       "disabled": false,
       "ids": [
         51401,
@@ -1019,7 +1019,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 4918 (pool 4), AzurLaneData EN 1ace71cf del 2023-06-29 (pool 4)",
+      "comment": "historical rate_tip: banner 4918 (pool 4), AzurLaneData EN 1ace71cf of 2023-06-29 (pool 4)",
       "ids": [
         4918
       ],
@@ -1041,7 +1041,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 4954 (pool 4), AzurLaneData EN afdc7713 del 2023-08-17 (pool 4)",
+      "comment": "historical rate_tip: banner 4954 (pool 4), AzurLaneData EN afdc7713 of 2023-08-17 (pool 4)",
       "ids": [
         4954
       ],
@@ -1067,7 +1067,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5005 (pool 10), AzurLaneData EN 9637f875 del 2023-09-14 (pool 10)",
+      "comment": "historical rate_tip: banner 5005 (pool 10), AzurLaneData EN 9637f875 of 2023-09-14 (pool 10)",
       "ids": [
         5005
       ],
@@ -1093,7 +1093,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5059 (pool 4), AzurLaneData EN e3d182a2 del 2023-10-26 (pool 4)",
+      "comment": "historical rate_tip: banner 5059 (pool 4), AzurLaneData EN e3d182a2 of 2023-10-26 (pool 4)",
       "ids": [
         5059
       ],
@@ -1117,7 +1117,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5067 (pool 10), AzurLaneData EN 5a384cb2 del 2023-11-09 (pool 10)",
+      "comment": "historical rate_tip: banner 5067 (pool 10), AzurLaneData EN 5a384cb2 of 2023-11-09 (pool 10)",
       "ids": [
         5067
       ],
@@ -1145,7 +1145,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5148 (pool 10), AzurLaneData EN 3d8d259d del 2023-12-21 (pool 10)",
+      "comment": "historical rate_tip: banner 5148 (pool 10), AzurLaneData EN 3d8d259d of 2023-12-21 (pool 10)",
       "ids": [
         5148
       ],
@@ -1171,7 +1171,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5165 (pool 10), AzurLaneData EN 992d3725 del 2024-01-11 (pool 10)",
+      "comment": "historical rate_tip: banner 5165 (pool 10), AzurLaneData EN 992d3725 of 2024-01-11 (pool 10)",
       "ids": [
         5165
       ],
@@ -1197,7 +1197,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5223 (pool 10), AzurLaneData EN 66d861e9 del 2024-02-29 (pool 10)",
+      "comment": "historical rate_tip: banner 5223 (pool 10), AzurLaneData EN 66d861e9 of 2024-02-29 (pool 10)",
       "ids": [
         5223
       ],
@@ -1223,7 +1223,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5285 (pool 10), AzurLaneData EN 04afa7ca del 2024-04-11 (pool 10)",
+      "comment": "historical rate_tip: banner 5285 (pool 10), AzurLaneData EN 04afa7ca of 2024-04-11 (pool 10)",
       "ids": [
         5285
       ],
@@ -1249,7 +1249,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5352 (pool 10), AzurLaneData EN e936ecc6 del 2024-06-01 (pool 10)",
+      "comment": "historical rate_tip: banner 5352 (pool 10), AzurLaneData EN e936ecc6 of 2024-06-01 (pool 10)",
       "ids": [
         5352
       ],
@@ -1276,7 +1276,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5372 (pool 4), AzurLaneData EN 29ae23ff del 2024-06-20 (pool 4)",
+      "comment": "historical rate_tip: banner 5372 (pool 4), AzurLaneData EN 29ae23ff of 2024-06-20 (pool 4)",
       "ids": [
         5372
       ],
@@ -1302,7 +1302,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5401 (pool 4), AzurLaneData EN d059c023 del 2024-06-27 (pool 4)",
+      "comment": "historical rate_tip: banner 5401 (pool 4), AzurLaneData EN d059c023 of 2024-06-27 (pool 4)",
       "ids": [
         5401
       ],
@@ -1324,7 +1324,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5425 (pool 10), AzurLaneData EN fe3fa472 del 2024-07-18 (pool 10)",
+      "comment": "historical rate_tip: banner 5425 (pool 10), AzurLaneData EN fe3fa472 of 2024-07-18 (pool 10)",
       "ids": [
         5425
       ],
@@ -1350,7 +1350,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5507 (pool 4), AzurLaneData EN 940ffcef del 2024-07-25 (pool 4)",
+      "comment": "historical rate_tip: banner 5507 (pool 4), AzurLaneData EN 940ffcef of 2024-07-25 (pool 4)",
       "ids": [
         5507
       ],
@@ -1372,7 +1372,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5530 (pool 4), AzurLaneData EN fb6a998c del 2024-08-15 (pool 4)",
+      "comment": "historical rate_tip: banner 5530 (pool 4), AzurLaneData EN fb6a998c of 2024-08-15 (pool 4)",
       "ids": [
         5530
       ],
@@ -1396,7 +1396,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5573 (pool 10), AzurLaneData EN da58cb2e del 2024-09-12 (pool 10)",
+      "comment": "historical rate_tip: banner 5573 (pool 10), AzurLaneData EN da58cb2e of 2024-09-12 (pool 10)",
       "ids": [
         5573
       ],
@@ -1423,7 +1423,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5596 (pool 4), AzurLaneData EN 2112548d del 2024-10-17 (pool 4)",
+      "comment": "historical rate_tip: banner 5596 (pool 4), AzurLaneData EN 2112548d of 2024-10-17 (pool 4)",
       "ids": [
         5596
       ],
@@ -1449,7 +1449,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5633 (pool 10), AzurLaneData EN 05e2db02 del 2024-11-14 (pool 10)",
+      "comment": "historical rate_tip: banner 5633 (pool 10), AzurLaneData EN 05e2db02 of 2024-11-14 (pool 10)",
       "ids": [
         5633
       ],
@@ -1475,7 +1475,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5692 (pool 4), AzurLaneData EN c5f4f1b3 del 2024-11-21 (pool 4)",
+      "comment": "historical rate_tip: banner 5692 (pool 4), AzurLaneData EN c5f4f1b3 of 2024-11-21 (pool 4)",
       "ids": [
         5692
       ],
@@ -1501,7 +1501,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5724 (pool 10), AzurLaneData EN a59d5741 del 2024-12-19 (pool 10)",
+      "comment": "historical rate_tip: banner 5724 (pool 10), AzurLaneData EN a59d5741 of 2024-12-19 (pool 10)",
       "ids": [
         5724
       ],
@@ -1527,7 +1527,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5758 (pool 10), AzurLaneData EN 98f6b6c0 del 2025-01-09 (pool 10)",
+      "comment": "historical rate_tip: banner 5758 (pool 10), AzurLaneData EN 98f6b6c0 of 2025-01-09 (pool 10)",
       "ids": [
         5758
       ],
@@ -1553,7 +1553,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5846 (pool 10), AzurLaneData EN ac0c512a del 2025-02-27 (pool 10)",
+      "comment": "historical rate_tip: banner 5846 (pool 10), AzurLaneData EN ac0c512a of 2025-02-27 (pool 10)",
       "ids": [
         5846
       ],
@@ -1579,7 +1579,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5853 (pool 10), AzurLaneData EN 2201c9fb del 2025-03-20 (pool 10)",
+      "comment": "historical rate_tip: banner 5853 (pool 10), AzurLaneData EN 2201c9fb of 2025-03-20 (pool 10)",
       "ids": [
         5853
       ],
@@ -1605,7 +1605,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5905 (pool 5), AzurLaneData EN 25e9e6b0 del 2025-04-24 (pool 5)",
+      "comment": "historical rate_tip: banner 5905 (pool 5), AzurLaneData EN 25e9e6b0 of 2025-04-24 (pool 5)",
       "ids": [
         5905
       ],
@@ -1628,7 +1628,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5965 (pool 10), AzurLaneData EN 02d0d6c7 del 2025-05-20 (pool 10)",
+      "comment": "historical rate_tip: banner 5965 (pool 10), AzurLaneData EN 02d0d6c7 of 2025-05-20 (pool 10)",
       "ids": [
         5965
       ],
@@ -1654,7 +1654,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 5996 (pool 10), AzurLaneData EN ab1bd268 del 2025-06-19 (pool 10)",
+      "comment": "historical rate_tip: banner 5996 (pool 10), AzurLaneData EN ab1bd268 of 2025-06-19 (pool 10)",
       "ids": [
         5996
       ],
@@ -1680,7 +1680,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 6041 (pool 4), AzurLaneData EN 73aa816e del 2026-04-23 (pool 4)",
+      "comment": "historical rate_tip: banner 6041 (pool 4), AzurLaneData EN 73aa816e of 2026-04-23 (pool 4)",
       "ids": [
         6041
       ],
@@ -1704,7 +1704,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50012 (pool 4), AzurLaneData EN 4e1c5033 del 2025-06-26 (pool 4)",
+      "comment": "historical rate_tip: banner 50012 (pool 4), AzurLaneData EN 4e1c5033 of 2025-06-26 (pool 4)",
       "ids": [
         50012
       ],
@@ -1724,7 +1724,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50062 (pool 4), AzurLaneData EN 7057ba4b del 2025-07-24 (pool 4)",
+      "comment": "historical rate_tip: banner 50062 (pool 4), AzurLaneData EN 7057ba4b of 2025-07-24 (pool 4)",
       "ids": [
         50062
       ],
@@ -1748,7 +1748,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50093 (pool 4), AzurLaneData EN 11f27d31 del 2025-08-14 (pool 4)",
+      "comment": "historical rate_tip: banner 50093 (pool 4), AzurLaneData EN 11f27d31 of 2025-08-14 (pool 4)",
       "ids": [
         50093
       ],
@@ -1772,7 +1772,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50127 (pool 10), AzurLaneData EN 71d0b2b3 del 2025-09-12 (pool 10)",
+      "comment": "historical rate_tip: banner 50127 (pool 10), AzurLaneData EN 71d0b2b3 of 2025-09-12 (pool 10)",
       "ids": [
         50127
       ],
@@ -1799,7 +1799,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50175 (pool 4), AzurLaneData EN d1467eab del 2025-10-16 (pool 4)",
+      "comment": "historical rate_tip: banner 50175 (pool 4), AzurLaneData EN d1467eab of 2025-10-16 (pool 4)",
       "ids": [
         50175
       ],
@@ -1825,7 +1825,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50226 (pool 10), AzurLaneData EN 77f2b88f del 2025-11-13 (pool 10)",
+      "comment": "historical rate_tip: banner 50226 (pool 10), AzurLaneData EN 77f2b88f of 2025-11-13 (pool 10)",
       "ids": [
         50226
       ],
@@ -1851,7 +1851,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50250 (pool 4), AzurLaneData EN dbca0a72 del 2025-11-20 (pool 4)",
+      "comment": "historical rate_tip: banner 50250 (pool 4), AzurLaneData EN dbca0a72 of 2025-11-20 (pool 4)",
       "ids": [
         50250
       ],
@@ -1875,7 +1875,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50294 (pool 10), AzurLaneData EN 894ee4f5 del 2025-12-18 (pool 10)",
+      "comment": "historical rate_tip: banner 50294 (pool 10), AzurLaneData EN 894ee4f5 of 2025-12-18 (pool 10)",
       "ids": [
         50294
       ],
@@ -1902,7 +1902,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50335 (pool 10), AzurLaneData EN 71ebb3ea del 2026-01-15 (pool 10)",
+      "comment": "historical rate_tip: banner 50335 (pool 10), AzurLaneData EN 71ebb3ea of 2026-01-15 (pool 10)",
       "ids": [
         50335
       ],
@@ -1928,7 +1928,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50350 (pool 4), AzurLaneData EN c6dc49c7 del 2026-01-22 (pool 4)",
+      "comment": "historical rate_tip: banner 50350 (pool 4), AzurLaneData EN c6dc49c7 of 2026-01-22 (pool 4)",
       "ids": [
         50350
       ],
@@ -1948,7 +1948,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50433 (pool 10), AzurLaneData EN 0ec5a016 del 2026-02-26 (pool 10)",
+      "comment": "historical rate_tip: banner 50433 (pool 10), AzurLaneData EN 0ec5a016 of 2026-02-26 (pool 10)",
       "ids": [
         50433
       ],
@@ -1975,7 +1975,7 @@
       }
     },
     {
-      "comment": "rate_tip histórico: banner 50467 (pool 10), AzurLaneData EN 9a0d1557 del 2026-03-12 (pool 10)",
+      "comment": "historical rate_tip: banner 50467 (pool 10), AzurLaneData EN 9a0d1557 of 2026-03-12 (pool 10)",
       "ids": [
         50467
       ],
@@ -2002,7 +2002,7 @@
       }
     },
     {
-      "comment": "Frostfall (boss rush 5888, BossRushKurskScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushKurskMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada. PT_ACT apunta a la pagina de PT del mismo evento (5890, cuyo linkActID es 5888). El resto del config_client es el del cliente.",
+      "comment": "Frostfall (boss rush 5888, BossRushKurskScene): its row does not say which is its PT activity and client 9.3.397's mediator asks for it (BossRushKurskMediator: GetConfigClientPTActivity reads config_client.PT_ACT, PTID or ptId); without it the scene gives 'ActivityPtData: attempt to index a nil value' and gets stuck. PT_ACT points to the same event's PT page (5890, whose linkActID is 5888). The rest of config_client is the client's.",
       "ids": [
         5888
       ],
@@ -2044,7 +2044,7 @@
       }
     },
     {
-      "comment": "Welcome to Little Academy (boss rush 5402, BossRushAlvitScene): su fila no dice cual es su actividad de PT y el mediador del cliente 9.3.397 la pide (BossRushAlvitMediator: GetConfigClientPTActivity lee config_client.PT_ACT, PTID o ptId); sin ella la escena da 'ActivityPtData: attempt to index a nil value' y queda trabada. PT_ACT apunta a la pagina de PT del mismo evento (5404, cuyo linkActID es 5402). El resto del config_client es el del cliente.",
+      "comment": "Welcome to Little Academy (boss rush 5402, BossRushAlvitScene): its row does not say which is its PT activity and client 9.3.397's mediator asks for it (BossRushAlvitMediator: GetConfigClientPTActivity reads config_client.PT_ACT, PTID or ptId); without it the scene gives 'ActivityPtData: attempt to index a nil value' and gets stuck. PT_ACT points to the same event's PT page (5404, whose linkActID is 5402). The rest of config_client is the client's.",
       "ids": [
         5402
       ],
@@ -2073,7 +2073,7 @@
       }
     },
     {
-      "comment": "From Zero to Hero (5264, OTHER_WORLD_TERMINAL_LOTTERY_ID, tipo 22 LOTTERY): su fila no trae config_client.resId. LevelScene:IsActShopActive (levelscene.lua:3898) y LevelMediator2 GO_ACT_SHOP (levelmediator2.lua:390) comparan el resId de la loteria abierta (getActivityByType 22) con el PTID del dueno del mapa; en un mapa sin PTID (Heart-Linking Harmony 5301, misma rotacion r05) da nil == nil: el boton 'Supplies' aparece sin icono (cuadrado blanco, updateActivityRes no tiene actividad de PT) y abre LotteryLayer con resId nil (id2res(nil): error de Lua). En el oficial no pasaba: From Zero to Hero termino antes de Heart-Linking Harmony. resId 625 es la moneda de esa loteria (activity_random_award_template 17-19 resource_type); no coincide con ningun PTID de mapa y nadie mas lee resId de 5264 (OtherWorld toma el recurso de activity_random_award_template). El resto del config_client es el del cliente.",
+      "comment": "From Zero to Hero (5264, OTHER_WORLD_TERMINAL_LOTTERY_ID, type 22 LOTTERY): its row has no config_client.resId. LevelScene:IsActShopActive (levelscene.lua:3898) and LevelMediator2 GO_ACT_SHOP (levelmediator2.lua:390) compare the open lottery's resId (getActivityByType 22) with the map owner's PTID; on a map without PTID (Heart-Linking Harmony 5301, same rotation r05) it gives nil == nil: the 'Supplies' button appears without an icon (a white square, updateActivityRes has no PT activity) and opens LotteryLayer with resId nil (id2res(nil): a Lua error). In the official game it did not happen: From Zero to Hero ended before Heart-Linking Harmony. resId 625 is that lottery's currency (activity_random_award_template 17-19 resource_type); it matches no map PTID and nobody else reads 5264's resId (OtherWorld takes the resource from activity_random_award_template). The rest of config_client is the client's.",
       "ids": [
         5264
       ],
@@ -2093,7 +2093,7 @@
       }
     },
     {
-      "comment": "One-Punch! Bulin! (4733, r02, corrida de 2023 restaurada de deleted_events): config_client.lastChapter dice 136004, que no existe; AprilFoolDiscoveryRePage:GetLinkStage la pasa a ON_SIMULATION_COMBAT como la etapa secreta y el boton del Bulin no la abria. Es 1360004 ('One Punch Bulin', expedition_data_template; la misma que activity_event_picturepuzzle[4733].chapter, como en 5267/5879/50493). El resto del config_client es el del cliente. Llega al juego con las tablas del servidor",
+      "comment": "One-Punch! Bulin! (4733, r02, the 2023 run restored from the deleted events): config_client.lastChapter says 136004, which does not exist; AprilFoolDiscoveryRePage:GetLinkStage passes it to ON_SIMULATION_COMBAT as the secret stage and the Bulin's button did not open it. It is 1360004 ('One Punch Bulin', expedition_data_template; the same as activity_event_picturepuzzle[4733].chapter, as in 5267/5879/50493). The rest of config_client is the client's. Reaches the game with the server's tables",
       "ids": [
         4733
       ],
@@ -2107,21 +2107,21 @@
         }
       }
     },
-    {"comment": "rate_tip de la wiki: banner 51037 (pool 10, la UR de Light of the Martyrium, r06): sin rate_tip propio ni versión en el historial EN de AzurLaneData; las naves y tasas de la wiki EN (Light of the Martyrium, Ships and Construction: Alsace 1.2%, Brennus 2.0%, Béarn META 0.5%, Fleuret 2.5%) con el formato de los otros banners UR del pool 10", "ids": [51037], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Béarn META</color>: 0.5%", " ", "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 30452 (pool 4, Ink-Stained Steel Sakura, h02): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Nagato 2.0%, Kawakaze 2.0%, Yoizuki 2.5%, Harutsuki 2.5%, Fumizuki 5.0%, Asashio 5.0%)", "ids": [30452], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Nagato</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Kawakaze</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Yoizuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Harutsuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Fumizuki</color>: 5.0% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Asashio</color>: 5.0% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 50614 (pool 10, Alliance Before the Hagiobull, r12): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Götz von Berlichingen 1.2%, Prinz Moritz 2.0%, Elbe META 0.5%, Z15 2.5%)", "ids": [50614], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Götz von Berlichingen</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Prinz Moritz</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Elbe META</color>: 0.5%", " ", "<color=#d797ff>Z15</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51070 (pool 4, Authentic Horror Story: Escape from White Night Manor!, r12): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Superb 2.0%, Surrey 2.0%)", "ids": [51070], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Superb</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Surrey</color>: 2.0% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51103 (pool 4, Depths of the Astrarium, r13): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Bennington 2.0%, Vicksburg 2.0%, Collett 0.5%, Harrison 2.5%)", "ids": [51103], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Bennington</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Vicksburg</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Collett</color>: 0.5%", " ", "<color=#d797ff>Harrison</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
-    {"comment": "rate_tip de la wiki: banner 51147 (pool 10, Tales of the Paranormal, r13): sin rate_tip propio ni versión en el historial EN de AzurLaneData, el servidor sorteaba las naves de otro banner del pool o solo la UR y las limitadas no salían (como Brennus en 51037); naves y tasas de la wiki EN del evento (Limited Construction Pool: Azuchi 1.2%, I-14 2.0%, Victorious META 0.5%, Hasty 2.5%)", "ids": [51147], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Azuchi</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>I-14</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Victorious META</color>: 0.5%", " ", "<color=#d797ff>Hasty</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 51037 (pool 10, Light of the Martyrium's UR, r06): no rate_tip of its own and no version in the EN AzurLaneData history; the ships and rates of the EN wiki (Light of the Martyrium, Ships and Construction: Alsace 1.2%, Brennus 2.0%, Béarn META 0.5%, Fleuret 2.5%) in the format of the other UR banners of pool 10", "ids": [51037], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Alsace</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Brennus</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Béarn META</color>: 0.5%", " ", "<color=#d797ff>Fleuret</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 30452 (pool 4, Ink-Stained Steel Sakura, h02): no rate_tip of its own and no version in the EN AzurLaneData history, the server drew the ships of another banner of the pool or only the UR and the limited ones did not come out (like Brennus in 51037); ships and rates from the event's EN wiki (Limited Construction Pool: Nagato 2.0%, Kawakaze 2.0%, Yoizuki 2.5%, Harutsuki 2.5%, Fumizuki 5.0%, Asashio 5.0%)", "ids": [30452], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Nagato</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Kawakaze</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Yoizuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#d797ff>Harutsuki</color>: 2.5% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Fumizuki</color>: 5.0% (<color=#92fc63>up!</color>)", " ", "<color=#3dc6ff>Asashio</color>: 5.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 50614 (pool 10, Alliance Before the Hagiobull, r12): no rate_tip of its own and no version in the EN AzurLaneData history, the server drew the ships of another banner of the pool or only the UR and the limited ones did not come out (like Brennus in 51037); ships and rates from the event's EN wiki (Limited Construction Pool: Götz von Berlichingen 1.2%, Prinz Moritz 2.0%, Elbe META 0.5%, Z15 2.5%)", "ids": [50614], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Götz von Berlichingen</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Prinz Moritz</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Elbe META</color>: 0.5%", " ", "<color=#d797ff>Z15</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 51070 (pool 4, Authentic Horror Story: Escape from White Night Manor!, r12): no rate_tip of its own and no version in the EN AzurLaneData history, the server drew the ships of another banner of the pool or only the UR and the limited ones did not come out (like Brennus in 51037); ships and rates from the event's EN wiki (Limited Construction Pool: Superb 2.0%, Surrey 2.0%)", "ids": [51070], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Superb</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Surrey</color>: 2.0% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 51103 (pool 4, Depths of the Astrarium, r13): no rate_tip of its own and no version in the EN AzurLaneData history, the server drew the ships of another banner of the pool or only the UR and the limited ones did not come out (like Brennus in 51037); ships and rates from the event's EN wiki (Limited Construction Pool: Bennington 2.0%, Vicksburg 2.0%, Collett 0.5%, Harrison 2.5%)", "ids": [51103], "set": {"config_client": {"id": 4, "rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Normal: 30%", " ", "<color=#ffde38>Bennington</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Vicksburg</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Collett</color>: 0.5%", " ", "<color=#d797ff>Harrison</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
+    {"comment": "wiki rate_tip: banner 51147 (pool 10, Tales of the Paranormal, r13): no rate_tip of its own and no version in the EN AzurLaneData history, the server drew the ships of another banner of the pool or only the UR and the limited ones did not come out (like Brennus in 51037); ships and rates from the event's EN wiki (Limited Construction Pool: Azuchi 1.2%, I-14 2.0%, Victorious META 0.5%, Hasty 2.5%)", "ids": [51147], "set": {"config_client": {"bg": "loadingbg/bg_build_4_act", "id": 10, "rate_tip": ["<color=#ff5e39>Ultra Rare</color>: 1.2%", "<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "<color=#3dc6ff>Rare</color>: 51%", "Common: 28.8%", " ", "<color=#ff5e39>Azuchi</color>: 1.2% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>I-14</color>: 2.0% (<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Victorious META</color>: 0.5%", " ", "<color=#d797ff>Hasty</color>: 2.5% (<color=#92fc63>up!</color>)"]}}},
     {
-      "comment": "Black Friday 2023 (5081, r04): la fila del cliente 9.3.397 es la de una corrida posterior en otro servidor (su pagina es la variante en chino, BlackFridayWithManualSignPageInCH). Vuelve la pagina de la corrida EN del 2023-11-16 (los datos EN de ese dia), que muestra el arte en ingles de ese Black Friday.",
+      "comment": "Black Friday 2023 (5081, r04): client 9.3.397's row is that of a later run on another server (its page is the Chinese variant, BlackFridayWithManualSignPageInCH). The page of the EN run of 2023-11-16 comes back (the EN data of that day), which shows that Black Friday's English art.",
       "ids": [5081],
       "set": {"page_info": {"class_name": "BlackFridayWithManualSignPage", "ui_name": "BlackFridayWithManualSignPage"}}
     }
   ],
   "gameset": [
     {
-      "comment": "Topes de oro y petroleo del juego (2026-11-30): 600000 / 25000 en el oficial. El juego los chequea solo antes de cobrar correo, comisiones, compras y premios (Player:GoldMax/OilMax) y el servidor los usa igual (correo, compensaciones, recursos infinitos). Con recursos infinitos en 500000 / 18000 cualquier premio grande de oro o la Trade License (6000 de petroleo) pasaba el tope. Llegan al juego con las tablas del servidor.",
+      "comment": "The game's gold and oil caps (2026-11-30): 600000 / 25000 in the official game. The game checks them only before claiming mail, commissions, purchases and rewards (Player:GoldMax/OilMax) and the server uses them the same way (mail, compensations, infinite resources). With infinite resources at 500000 / 18000 any large gold reward or the Trade License (6000 oil) went over the cap. They reach the game with the server's tables.",
       "keys": [
         "max_gold"
       ],
@@ -2130,7 +2130,7 @@
       }
     },
     {
-      "comment": "Tope de petroleo (ver la regla anterior).",
+      "comment": "Oil cap (see the previous rule).",
       "keys": [
         "max_oil"
       ],
@@ -2141,7 +2141,7 @@
   ],
   "item_data_statistics": [
     {
-      "comment": "T1 y T2 EXP Data Pack sin el tope oficial (3000 y 500): con ~100000 de cada uno en el inventario el juego los veia pasados del tope y bloqueaba los premios que los dan (Task:isOverMax, auto-busqueda, Daily Raids) y podia mostrar cantidades negativas (Drop, max_num - cantidad). El servidor recortaba las de la busqueda automatica a 0. Llega al juego con las tablas del servidor.",
+      "comment": "T1 and T2 EXP Data Pack without the official cap (3000 and 500): with ~100000 of each in the inventory the game saw them over the cap and blocked the rewards that give them (Task:isOverMax, auto-search, Daily Raids) and could show negative amounts (Drop, max_num - amount). The server cut the auto-search ones to 0. Reaches the game with the server's tables.",
       "ids": [
         16501,
         16502
@@ -2151,7 +2151,7 @@
       }
     },
     {
-      "comment": "Los tickets de canje que venden las tiendas de evento 50807 (h03, fila 3911: 70219 Venus Exchange Ticket) y 4930 (h04, fila 2142: 70145 SSSS Exchange Ticket) no están en el cliente 9.3.397 (los podó al vencer) y la tienda daba un error de Lua al dibujarlos (Drop sin config). Filas del historial EN de AzurLaneData (70219: 2026-05-08; 70145: 2023-07-20, con el esquema de 70219), sin la frase de vencimiento (time_limit 0). El juego las ve con las tablas del servidor",
+      "comment": "The exchange tickets sold by event shops 50807 (h03, row 3911: 70219 Venus Exchange Ticket) and 4930 (h04, row 2142: 70145 SSSS Exchange Ticket) are not in client 9.3.397 (it pruned them on expiring) and the shop gave a Lua error drawing them (Drop without config). Rows from the EN AzurLaneData history (70219: 2026-05-08; 70145: 2023-07-20, with 70219's schema), without the expiry sentence (time_limit 0). The game sees them with the server's tables",
       "add": {
         "70219": {
           "combination_display": [],
@@ -2338,7 +2338,7 @@
       }
     },
     {
-      "comment": "pack base: cajas de los packs base nuevos (EXP Data, niveles 90-120)",
+      "comment": "base pack: boxes of the new base packs (EXP Data, levels 90-120)",
       "add": {
         "990001": {
           "target_id": 0,
@@ -2807,7 +2807,7 @@
       }
     },
     {
-      "comment": "pack base: la caja del Free Supplies Pack (60000) se llama diaria, como su límite",
+      "comment": "base pack: the Free Supplies Pack box (60000) is called daily, like its limit",
       "ids": [
         40000
       ],
@@ -2818,7 +2818,7 @@
   ],
   "activity_shop_template": [
     {
-      "comment": "Las tiendas de los eventos de r04 venden 20 Gear Skin Boxes (venían 10) para las misiones 'Buy 20 Gear Skin Boxes in the event shop' (sub_type 52, 19997, 24921, 25300); el juego ve el mismo tope con las tablas del servidor",
+      "comment": "r04's event shops sell 20 Gear Skin Boxes (they came with 10) for the missions 'Buy 20 Gear Skin Boxes in the event shop' (sub_type 52, 19997, 24921, 25300); the game sees the same cap with the server's tables",
       "ids": [
         3609,
         3832,
@@ -2829,7 +2829,7 @@
       }
     },
     {
-      "comment": "La tienda 30252 de Operation Divergent Chessboard (h01) lista las filas 50001-50020, que el cliente 9.3.397 no trae (aparecía vacía). Las 18 filas de la foto EN de AzurLaneData del 2021-08-28 (d70c29ba), con los campos nuevos del esquema vacíos; pagan con el PT 950. El juego las ve con las tablas del servidor",
+      "comment": "Shop 30252 of Operation Divergent Chessboard (h01) lists rows 50001-50020, which client 9.3.397 does not have (it appeared empty). The 18 rows of the EN AzurLaneData snapshot of 2021-08-28 (d70c29ba), with the schema's new fields empty; they pay with PT 950. The game sees them with the server's tables",
       "add": {
         "50001": {
           "activity": 30252,
@@ -3106,7 +3106,7 @@
   ],
   "activity_single_enemy": [
     {
-      "comment": "La etapa 1001 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799001. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
+      "comment": "Stage 1001 of From Zero to Hero (5260, r05) reached client 9.3.397 pruned (expedition_id 0); the EN AzurLaneData snapshot of 2024-03-28 (572678df) has 1799001. The rotation sets the window; the game sees it with the server's tables",
       "ids": [
         1001
       ],
@@ -3115,7 +3115,7 @@
       }
     },
     {
-      "comment": "La etapa 1002 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799002. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
+      "comment": "Stage 1002 of From Zero to Hero (5260, r05) reached client 9.3.397 pruned (expedition_id 0); the EN AzurLaneData snapshot of 2024-03-28 (572678df) has 1799002. The rotation sets the window; the game sees it with the server's tables",
       "ids": [
         1002
       ],
@@ -3124,7 +3124,7 @@
       }
     },
     {
-      "comment": "La etapa 1003 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799003. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
+      "comment": "Stage 1003 of From Zero to Hero (5260, r05) reached client 9.3.397 pruned (expedition_id 0); the EN AzurLaneData snapshot of 2024-03-28 (572678df) has 1799003. The rotation sets the window; the game sees it with the server's tables",
       "ids": [
         1003
       ],
@@ -3133,7 +3133,7 @@
       }
     },
     {
-      "comment": "La etapa 1004 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799004. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
+      "comment": "Stage 1004 of From Zero to Hero (5260, r05) reached client 9.3.397 pruned (expedition_id 0); the EN AzurLaneData snapshot of 2024-03-28 (572678df) has 1799004. The rotation sets the window; the game sees it with the server's tables",
       "ids": [
         1004
       ],
@@ -3142,7 +3142,7 @@
       }
     },
     {
-      "comment": "La etapa 1005 de From Zero to Hero (5260, r05) llegó podada al cliente 9.3.397 (expedition_id 0); la foto EN de AzurLaneData del 2024-03-28 (572678df) tiene la 1799005. La ventana la pone la rotación; el juego la ve con las tablas del servidor",
+      "comment": "Stage 1005 of From Zero to Hero (5260, r05) reached client 9.3.397 pruned (expedition_id 0); the EN AzurLaneData snapshot of 2024-03-28 (572678df) has 1799005. The rotation sets the window; the game sees it with the server's tables",
       "ids": [
         1005
       ],
@@ -3153,7 +3153,7 @@
   ],
   "activity_random_award_template": [
     {
-      "comment": "Datos de la corrida de 2024: los pools 17-19 del templo de From Zero to Hero (5264, r05) llegaron al cliente 9.3.397 con la moneda del rerun (recurso 625, Royal Coins del rerun 50374, que comparte estos pools); la corrida de 2024 paga y cuenta las Royal Coins como recurso 401 (ítem 59542): misiones 19856-19890 de 5261, award_display de la expedición 1799004, PT 5274 (pt 401) y la misión 19882 (sub_type 1001, target 401). El contador del mapa (OtherworldMapMediator), el de la capital y el templo leen este campo; el servidor cobra con él (lottery.go). El juego lo ve con las tablas del servidor. Si una rotación abre el rerun (50371-50379), apagar con \"disabled\": true",
+      "comment": "Data of the 2024 run: pools 17-19 of From Zero to Hero's temple (5264, r05) reached client 9.3.397 with the rerun's currency (resource 625, Royal Coins of rerun 50374, which shares these pools); the 2024 run pays and counts the Royal Coins as resource 401 (item 59542): missions 19856-19890 of 5261, award_display of expedition 1799004, PT 5274 (pt 401) and mission 19882 (sub_type 1001, target 401). The map's counter (OtherworldMapMediator), the capital's and the temple's read this field; the server charges with it (lottery.go). The game sees it with the server's tables. If a rotation opens the rerun (50371-50379), turn it off with \"disabled\": true",
       "ids": [
         17,
         18,
@@ -3166,7 +3166,7 @@
   ],
   "activity_event_picturepuzzle": [
     {
-      "comment": "La pista 'a' (60479) de Golden Awakening (5267, r05) se esconde en la pantalla de pickup_views[5], 'NewShopsScene', la tienda de 2024; en el cliente 9.3.397 la tienda es NewShopMainScene (scene.lua SHOP, CHARGE y NEW_SHOP; nada abre NewShopsScene) y ShowAprilFoolBulin busca la pantalla por su __cname, así que el Bulin no salía nunca. La corrida de 2026 (50493) ya dice NewShopMainScene. Solo lo lee el juego: llega con las tablas del servidor",
+      "comment": "Clue 'a' (60479) of Golden Awakening (5267, r05) hides on the screen of pickup_views[5], 'NewShopsScene', the 2024 shop; in client 9.3.397 the shop is NewShopMainScene (scene.lua SHOP, CHARGE and NEW_SHOP; nothing opens NewShopsScene) and ShowAprilFoolBulin looks for the screen by its __cname, so the Bulin never came out. The 2026 run (50493) already says NewShopMainScene. Only the game reads it: it arrives with the server's tables",
       "ids": [
         5267
       ],
@@ -3183,7 +3183,7 @@
       }
     },
     {
-      "comment": "El mismo caso que 5267 en las otras corridas del rompecabezas de Bulins: Bulin Brigade de 2023 (4733, r02) y de 2025 (5879, r08) esconden su pista pickup_views[5] en 'NewShopsScene', que el cliente 9.3.397 nunca abre (scene.lua SHOP, CHARGE y NEW_SHOP abren NewShopMainScene; AprilFoolBulinSubView.ShowAprilFoolBulin compara __cname): esa pieza no salia y el rompecabezas no se completaba. Mismo orden que la fila del cliente (cada posicion es la pieza de pickup_picturepuzzle). Solo lo lee el juego: llega con las tablas del servidor",
+      "comment": "The same case as 5267 in the other runs of the Bulins puzzle: Bulin Brigade of 2023 (4733, r02) and of 2025 (5879, r08) hide their clue pickup_views[5] in 'NewShopsScene', which client 9.3.397 never opens (scene.lua SHOP, CHARGE and NEW_SHOP open NewShopMainScene; AprilFoolBulinSubView.ShowAprilFoolBulin compares __cname): that piece did not come out and the puzzle could not be completed. Same order as the client's row (each position is the piece of pickup_picturepuzzle). Only the game reads it: it arrives with the server's tables",
       "ids": [
         4733
       ],
@@ -3199,7 +3199,7 @@
       }
     },
     {
-      "comment": "Bulin Brigade de 2025 (5879, r08), ver la regla anterior",
+      "comment": "Bulin Brigade of 2025 (5879, r08), see the previous rule",
       "ids": [
         5879
       ],
@@ -3218,7 +3218,7 @@
   ],
   "task_data_template": [
     {
-      "comment": "La tarea NPC de Illusory Drifters (5987, config_client npc 23844, r09) prestaba a Little Anchorage (103291), la misma nave que ya presta 5910 (21698) en la misma rotacion. El evento presta a BLACK★ROCK SHOOTER: wiki EN 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medio), y su pagina de Trust 5986 dobla si ella esta a flote (npc_trust.json, grupo 1120001). El juego muestra lo que dice la respuesta del cobro (FetchNpcShipCommand: award_list)",
+      "comment": "The NPC task of Illusory Drifters (5987, config_client npc 23844, r09) loaned Little Anchorage (103291), the same ship 5910 (21698) already loans in the same rotation. The event loans BLACK★ROCK SHOOTER: EN wiki 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medium), and its Trust page 5986 doubles if she is afloat (npc_trust.json, group 1120001). The game shows what the claim's answer says (FetchNpcShipCommand: award_list)",
       "ids": [
         23844
       ],
@@ -3233,27 +3233,27 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: las misiones de 60 PT de los pases 7011, 7013, 7014 pagan el recurso de PT que cada pase tenía hasta 2024-06 (4011, 4013, 4014). Desde 2024-07 el PT de todos los pases es el ítem 59599 y el juego migró las misiones desde el pase 7017 ([8, 59599, n]). La misma migración para estas: con el recurso viejo el pase no avanza.",
+      "comment": "old cruise pass: the 60 PT missions of passes 7011, 7013, 7014 pay the PT resource each pass had until 2024-06 (4011, 4013, 4014). Since 2024-07 the PT of every pass is item 59599 and the game migrated the missions from pass 7017 on ([8, 59599, n]). The same migration for these: with the old resource the pass does not advance.",
       "ids": [42318, 42319, 42320, 42325, 42326, 42327, 42332, 42333, 42334, 42339, 42340, 42341, 42346, 42347, 42348, 42353, 42354, 42355, 42360, 42361, 42362, 42367, 42368, 42369, 42374, 42375, 42376, 42377, 42412, 42413, 42414, 42718, 42719, 42720, 42725, 42726, 42727, 42732, 42733, 42734, 42739, 42740, 42741, 42746, 42747, 42748, 42753, 42754, 42755, 42760, 42761, 42762, 42767, 42768, 42769, 42774, 42775, 42776, 42777, 42812, 42813, 42814, 42918, 42919, 42920, 42925, 42926, 42927, 42932, 42933, 42934, 42939, 42940, 42941, 42946, 42947, 42948, 42953, 42954, 42955, 42960, 42961, 42962, 42967, 42968, 42969, 42974, 42975, 42976, 42977, 43012, 43013, 43014],
       "set": {"award_display": [[8, 59599, 60]]}
     },
     {
-      "comment": "pase de crucero viejo: las misiones de 120 PT de los pases 7011, 7013, 7014 pagan el recurso de PT que cada pase tenía hasta 2024-06 (4011, 4013, 4014). Desde 2024-07 el PT de todos los pases es el ítem 59599 y el juego migró las misiones desde el pase 7017 ([8, 59599, n]). La misma migración para estas: con el recurso viejo el pase no avanza.",
+      "comment": "old cruise pass: the 120 PT missions of passes 7011, 7013, 7014 pay the PT resource each pass had until 2024-06 (4011, 4013, 4014). Since 2024-07 the PT of every pass is item 59599 and the game migrated the missions from pass 7017 on ([8, 59599, n]). The same migration for these: with the old resource the pass does not advance.",
       "ids": [42321, 42322, 42323, 42328, 42329, 42330, 42335, 42336, 42337, 42342, 42343, 42344, 42349, 42350, 42351, 42356, 42357, 42358, 42363, 42364, 42365, 42370, 42371, 42372, 42378, 42379, 42380, 42381, 42383, 42384, 42385, 42386, 42387, 42388, 42389, 42390, 42391, 42392, 42393, 42394, 42395, 42396, 42401, 42402, 42403, 42404, 42405, 42406, 42407, 42408, 42411, 42415, 42416, 42721, 42722, 42723, 42728, 42729, 42730, 42735, 42736, 42737, 42742, 42743, 42744, 42749, 42750, 42751, 42756, 42757, 42758, 42763, 42764, 42765, 42770, 42771, 42772, 42778, 42779, 42780, 42781, 42783, 42784, 42785, 42786, 42787, 42788, 42789, 42790, 42791, 42792, 42793, 42794, 42795, 42796, 42801, 42802, 42803, 42804, 42805, 42806, 42807, 42808, 42811, 42815, 42816, 42921, 42922, 42923, 42928, 42929, 42930, 42935, 42936, 42937, 42942, 42943, 42944, 42949, 42950, 42951, 42956, 42957, 42958, 42963, 42964, 42965, 42970, 42971, 42972, 42978, 42979, 42980, 42981, 42983, 42984, 42985, 42986, 42987, 42988, 42989, 42990, 42991, 42992, 42993, 42994, 42995, 42996, 43001, 43002, 43003, 43004, 43005, 43006, 43007, 43008, 43011, 43015, 43016],
       "set": {"award_display": [[8, 59599, 120]]}
     },
     {
-      "comment": "pase de crucero viejo: las misiones de 180 PT de los pases 7011, 7013, 7014 pagan el recurso de PT que cada pase tenía hasta 2024-06 (4011, 4013, 4014). Desde 2024-07 el PT de todos los pases es el ítem 59599 y el juego migró las misiones desde el pase 7017 ([8, 59599, n]). La misma migración para estas: con el recurso viejo el pase no avanza.",
+      "comment": "old cruise pass: the 180 PT missions of passes 7011, 7013, 7014 pay the PT resource each pass had until 2024-06 (4011, 4013, 4014). Since 2024-07 the PT of every pass is item 59599 and the game migrated the missions from pass 7017 on ([8, 59599, n]). The same migration for these: with the old resource the pass does not advance.",
       "ids": [42397, 42398, 42399, 42400, 42797, 42798, 42799, 42800, 42997, 42998, 42999, 43000],
       "set": {"award_display": [[8, 59599, 180]]}
     },
     {
-      "comment": "pase de crucero viejo: las misiones de 240 PT de los pases 7011, 7013, 7014 pagan el recurso de PT que cada pase tenía hasta 2024-06 (4011, 4013, 4014). Desde 2024-07 el PT de todos los pases es el ítem 59599 y el juego migró las misiones desde el pase 7017 ([8, 59599, n]). La misma migración para estas: con el recurso viejo el pase no avanza.",
+      "comment": "old cruise pass: the 240 PT missions of passes 7011, 7013, 7014 pay the PT resource each pass had until 2024-06 (4011, 4013, 4014). Since 2024-07 the PT of every pass is item 59599 and the game migrated the missions from pass 7017 on ([8, 59599, n]). The same migration for these: with the old resource the pass does not advance.",
       "ids": [42324, 42331, 42338, 42345, 42352, 42359, 42366, 42373, 42382, 42409, 42410, 42417, 42418, 42724, 42731, 42738, 42745, 42752, 42759, 42766, 42773, 42782, 42809, 42810, 42817, 42818, 42924, 42931, 42938, 42945, 42952, 42959, 42966, 42973, 42982, 43009, 43010, 43017, 43018],
       "set": {"award_display": [[8, 59599, 240]]}
     },
     {
-      "comment": "pase de crucero viejo: las 101 misiones del Fair Winds Cruise Pass (2021.10) (7001), que el cliente 9.3.397 ya no trae (con el pase abierto el juego recibía una misión sin fila y se colgaba al entrar). De la foto de su época del historial público de datos EN (AzurLaneData a23bf2c4dd, 2022-07-14), con los campos que la tabla sumó después tomados de la misión del pase 7017 en su mismo lugar, el premio en el PT de hoy ([8, 59599, n]) y los contadores que el juego cambió después (4 misiones: desafíos diarios 26 a 186, modo difícil 182 a 185), como en las misiones de los pases que conservó.",
+      "comment": "old cruise pass: the 101 missions of the Fair Winds Cruise Pass (2021.10) (7001), which client 9.3.397 no longer has (with the pass open the game received a mission without a row and hung on login). From the snapshot of its time in the public EN data history (AzurLaneData a23bf2c4dd, 2022-07-14), with the fields the table added later taken from the mission of pass 7017 in the same place, the reward in today's PT ([8, 59599, n]) and the counters the game changed later (4 missions: daily challenges 26 to 186, hard mode 182 to 185), as in the missions of the passes it kept.",
       "add": {
         "41011": {"added_tip": 0, "auto_commit": 1, "award": 100001, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Sortie and obtain 60 A-rank victories.", "fix_task": 0, "guild_coin_award": 0, "id": 41011, "is_head": 1, "level": 1, "name": "【通行证第一周】任务一", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "scene": ["LEVEL"], "story_icon": "", "story_id": "", "sub_type": 23, "target_id": "0", "target_id_2": "", "target_num": 60, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "ryza_icon": "", "ryza_type": 0, "story_icon_shift": "", "tutorial_handbook_pic": ""},
         "41012": {"added_tip": 0, "auto_commit": 1, "award": 100001, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Enhance gear 10 times.", "fix_task": 0, "guild_coin_award": 0, "id": 41012, "is_head": 1, "level": 1, "name": "【通行证第一周】任务二", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "scene": "", "story_icon": "", "story_id": "", "sub_type": 40, "target_id": "0", "target_id_2": "", "target_num": 10, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "ryza_icon": "", "ryza_type": 0, "story_icon_shift": "", "tutorial_handbook_pic": ""},
@@ -3359,7 +3359,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: las 101 misiones del Fair Winds Cruise Pass (2022.8) (7006), que el cliente 9.3.397 ya no trae (con el pase abierto el juego recibía una misión sin fila y se colgaba al entrar). De la foto de su época del historial público de datos EN (AzurLaneData 338d6b75b7, 2022-07-28), con los campos que la tabla sumó después tomados de la misión del pase 7017 en su mismo lugar, el premio en el PT de hoy ([8, 59599, n]) y los contadores que el juego cambió después (4 misiones: desafíos diarios 26 a 186, modo difícil 182 a 185), como en las misiones de los pases que conservó.",
+      "comment": "old cruise pass: the 101 missions of the Fair Winds Cruise Pass (2022.8) (7006), which client 9.3.397 no longer has (with the pass open the game received a mission without a row and hung on login). From the snapshot of its time in the public EN data history (AzurLaneData 338d6b75b7, 2022-07-28), with the fields the table added later taken from the mission of pass 7017 in the same place, the reward in today's PT ([8, 59599, n]) and the counters the game changed later (4 missions: daily challenges 26 to 186, hard mode 182 to 185), as in the missions of the passes it kept.",
       "add": {
         "41516": {"added_tip": 0, "auto_commit": 1, "award": 101021, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Sortie and obtain 60 A-rank victories.", "fix_task": 0, "guild_coin_award": 0, "id": 41516, "is_head": 1, "level": 1, "name": "六期·【通行证第一周】任务1", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "scene": ["LEVEL"], "story_icon": "", "story_id": "", "sub_type": 23, "target_id": "0", "target_id_2": "", "target_num": 60, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "ryza_icon": "", "ryza_type": 0, "story_icon_shift": "", "tutorial_handbook_pic": ""},
         "41517": {"added_tip": 0, "auto_commit": 1, "award": 101021, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Enhance gear 10 times.", "fix_task": 0, "guild_coin_award": 0, "id": 41517, "is_head": 1, "level": 1, "name": "六期·【通行证第一周】任务2", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "scene": "", "story_icon": "", "story_id": "", "sub_type": 40, "target_id": "0", "target_id_2": "", "target_num": 10, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "ryza_icon": "", "ryza_type": 0, "story_icon_shift": "", "tutorial_handbook_pic": ""},
@@ -3465,7 +3465,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: las 101 misiones del Fair Winds Cruise Pass (2022.12) (7008), que el cliente 9.3.397 ya no trae (con el pase abierto el juego recibía una misión sin fila y se colgaba al entrar). De la foto de su época del historial público de datos EN (AzurLaneData 227563c569, 2022-11-24), con los campos que la tabla sumó después tomados de la misión del pase 7017 en su mismo lugar, el premio en el PT de hoy ([8, 59599, n]) y los contadores que el juego cambió después (4 misiones: desafíos diarios 26 a 186, modo difícil 182 a 185), como en las misiones de los pases que conservó.",
+      "comment": "old cruise pass: the 101 missions of the Fair Winds Cruise Pass (2022.12) (7008), which client 9.3.397 no longer has (with the pass open the game received a mission without a row and hung on login). From the snapshot of its time in the public EN data history (AzurLaneData 227563c569, 2022-11-24), with the fields the table added later taken from the mission of pass 7017 in the same place, the reward in today's PT ([8, 59599, n]) and the counters the game changed later (4 missions: daily challenges 26 to 186, hard mode 182 to 185), as in the missions of the passes it kept.",
       "add": {
         "41718": {"added_tip": 0, "auto_commit": 1, "award": 101429, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Sortie and obtain 60 victories with A-rating.", "fix_task": 0, "guild_coin_award": 0, "id": 41718, "is_head": 1, "level": 1, "name": "八期·【通行证第一周】任务1", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "ryza_icon": "", "ryza_type": 0, "scene": ["LEVEL"], "story_icon": "", "story_id": "", "sub_type": 23, "target_id": "0", "target_id_2": "", "target_num": 60, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "story_icon_shift": "", "tutorial_handbook_pic": ""},
         "41719": {"added_tip": 0, "auto_commit": 1, "award": 101429, "award_choice": "", "award_display": [[8, 59599, 60]], "count_inherit": 0, "desc": "Enhance gear 10 times.", "fix_task": 0, "guild_coin_award": 0, "id": 41719, "is_head": 1, "level": 1, "name": "八期·【通行证第一周】任务2", "next_task": "0", "open_need": [], "priority_type": 0, "quick_finish": 1, "ryza_icon": "", "ryza_type": 0, "scene": "", "story_icon": "", "story_id": "", "sub_type": 40, "target_id": "0", "target_id_2": "", "target_num": 10, "task_fold": 0, "type": 6, "visibility": 0, "activity_client_config": "", "story_icon_shift": "", "tutorial_handbook_pic": ""},
@@ -3572,14 +3572,14 @@
     }
   ],
   "activity_series_enemy": [
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2001 (Easy): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2001], "set": {"pass_awards_display": [[1, 421, 40], [2, 200174, 0], [2, 59001, 0], [2, 54012, 0]], "additional_awards_display": ""}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2002 (Normal): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2002], "set": {"pass_awards_display": [[1, 421, 140], [2, 200175, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 25], [1, 1, 0]]}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2003 (Hard): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2003], "set": {"pass_awards_display": [[1, 421, 360], [2, 200176, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 60], [1, 1, 0]]}},
-    {"comment": "Welcome to Little Academy (boss rush 5402, r06), serie 2004 (SP): el cliente 9.3.397 trae las cantidades de relleno (todo en 1) y el servidor pagaba 1 Colorful Doodle (PT 421) más 1 de cada objeto que solo puede salir. Cantidades de la wiki EN (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalición; Hard 360 / 420; SP 800) con la estructura de las otras corridas del cliente (activity_series_enemy 3001-3004: el resto en 0, el extra de coalición aparte).", "ids": [2004], "set": {"pass_awards_display": [[1, 421, 800], [2, 200177, 0], [2, 59001, 0], [2, 54016, 0]], "additional_awards_display": ""}}
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), series 2001 (Easy): client 9.3.397 has placeholder amounts (all at 1) and the server paid 1 Colorful Doodle (PT 421) plus 1 of each item that can only drop. Amounts from the EN wiki (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalition; Hard 360 / 420; SP 800) with the structure of the client's other runs (activity_series_enemy 3001-3004: the rest at 0, the coalition extra apart).", "ids": [2001], "set": {"pass_awards_display": [[1, 421, 40], [2, 200174, 0], [2, 59001, 0], [2, 54012, 0]], "additional_awards_display": ""}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), series 2002 (Normal): client 9.3.397 has placeholder amounts (all at 1) and the server paid 1 Colorful Doodle (PT 421) plus 1 of each item that can only drop. Amounts from the EN wiki (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalition; Hard 360 / 420; SP 800) with the structure of the client's other runs (activity_series_enemy 3001-3004: the rest at 0, the coalition extra apart).", "ids": [2002], "set": {"pass_awards_display": [[1, 421, 140], [2, 200175, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 25], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), series 2003 (Hard): client 9.3.397 has placeholder amounts (all at 1) and the server paid 1 Colorful Doodle (PT 421) plus 1 of each item that can only drop. Amounts from the EN wiki (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalition; Hard 360 / 420; SP 800) with the structure of the client's other runs (activity_series_enemy 3001-3004: the rest at 0, the coalition extra apart).", "ids": [2003], "set": {"pass_awards_display": [[1, 421, 360], [2, 200176, 0], [2, 59001, 0], [2, 54017, 0]], "additional_awards_display": [[1, 421, 60], [1, 1, 0]]}},
+    {"comment": "Welcome to Little Academy (boss rush 5402, r06), series 2004 (SP): client 9.3.397 has placeholder amounts (all at 1) and the server paid 1 Colorful Doodle (PT 421) plus 1 of each item that can only drop. Amounts from the EN wiki (Welcome to Little Academy, Event Stage: Easy 40; Normal 140 solo / 165 coalition; Hard 360 / 420; SP 800) with the structure of the client's other runs (activity_series_enemy 3001-3004: the rest at 0, the coalition extra apart).", "ids": [2004], "set": {"pass_awards_display": [[1, 421, 800], [2, 200177, 0], [2, 59001, 0], [2, 54016, 0]], "additional_awards_display": ""}}
   ],
   "battlepass_event_award": [
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2021.10) (7001). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2021.10) (7001). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "100004": {"id": 100004, "drop_client": [1, 1, 1500]},
         "100005": {"id": 100005, "drop_client": [2, 30307, 1]},
@@ -3784,7 +3784,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2022.8) (7006). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2022.8) (7006). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "101024": {"id": 101024, "drop_client": [1, 1, 2000]},
         "101025": {"id": 101025, "drop_client": [2, 30314, 1]},
@@ -3989,7 +3989,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2022.12) (7008). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2022.12) (7008). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "101432": {"id": 101432, "drop_client": [1, 1, 2000]},
         "101433": {"id": 101433, "drop_client": [2, 30318, 1]},
@@ -4194,7 +4194,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2023.6) (7011). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2023.6) (7011). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "102332": {"id": 102332, "drop_client": [1, 1, 2000]},
         "102333": {"id": 102333, "drop_client": [2, 30321, 1]},
@@ -4399,7 +4399,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2023.10) (7013). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2023.10) (7013). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "102932": {"id": 102932, "drop_client": [1, 1, 2000]},
         "102933": {"id": 102933, "drop_client": [2, 30325, 1]},
@@ -4604,7 +4604,7 @@
       }
     },
     {
-      "comment": "pase de crucero viejo: los 200 premios por nivel del Fair Winds Cruise Pass (2023.12) (7014). El cliente 9.3.397 nombra en award y award_pay de su fila filas de battlepass_event_award que nunca existieron: hasta 2024-06 los premios iban en la fila del pase (drop_client y drop_client_pay) y el juego migró los pases desde el 7017. Los de esa fila, del historial público de datos EN (AzurLaneData 01bf56e41d, 2024-06-20; los mismos en la foto de la época del pase). Sin ellos el juego corta la pantalla del pase y el panel lateral de la principal.",
+      "comment": "old cruise pass: the 200 level rewards of the Fair Winds Cruise Pass (2023.12) (7014). Client 9.3.397 names in the award and award_pay of its row battlepass_event_award rows that never existed: until 2024-06 the rewards were in the pass row (drop_client and drop_client_pay) and the game migrated the passes from 7017 on. Those of that row, from the public EN data history (AzurLaneData 01bf56e41d, 2024-06-20; the same in the snapshot of the pass's time). Without them the game cuts off the pass screen and the main screen's side panel.",
       "add": {
         "103232": {"id": 103232, "drop_client": [1, 1, 2000]},
         "103233": {"id": 103233, "drop_client": [2, 30326, 1]},
@@ -4811,7 +4811,7 @@
   ],
   "gametip": [
     {
-      "comment": "pase de crucero viejo: el título de la pantalla del pase (cruise_title_<temporada>) de los pases 7001, 7006, 7008, 7011, 7013, 7014. El cliente 9.3.397 lo trae desde la temporada 17 (la pantalla de hoy es posterior a estos pases) y sin él escribe el nombre de la clave. Con la forma del de la 17 y el número de temporada de cada pase (su id menos 7000).",
+      "comment": "old cruise pass: the pass screen title (cruise_title_<season>) of passes 7001, 7006, 7008, 7011, 7013, 7014. Client 9.3.397 has it from season 17 on (today's screen is later than these passes) and without it writes the key's name. With the form of season 17's and each pass's season number (its id minus 7000).",
       "add": {
         "cruise_title_2110": {"tip": "Cruise Missions - S1"},
         "cruise_title_2208": {"tip": "Cruise Missions - S6"},

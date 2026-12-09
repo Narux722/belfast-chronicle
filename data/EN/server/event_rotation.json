@@ -4,10 +4,10 @@
  "official_calendar": false,
  "system_days": 365,
  "duration_days": 365,
- "_duration_days": "Dias que duran los eventos de la rotacion desde activated_at (0 = hasta 2099-12-31, que el juego mostraba como \"11/29 - 12/31\" y en pases o buffs contaba decenas de miles de dias). `belfast events use rNN` pone activated_at en hoy.",
+ "_duration_days": "Days the rotation's events last from activated_at (0 = until 2099-12-31, which the game showed as \"11/29 - 12/31\" and counted as tens of thousands of days in passes or buffs). `belfast events use rNN` sets activated_at to today.",
  "all_map_events": true,
- "_all_map_events": "true (desde el 2026-11-30): los mapas de todos los eventos de la rotacion a la vez, cada pagina entra a los suyos y la entrada de Campaign al evento principal (el que tiene una UR; si hay varios, el mas nuevo; \"main_event\": \"<nombre>\" en la rotacion elige otro). Necesita un juego modificado para abrir los mapas de varios eventos, que reciba las tablas del servidor. false: un solo evento, elegido con \"$ mapas <n>\" en el chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
- "_comment": "Rotaciones en orden cronológico: cada evento en su estreno EN; h01-h02 históricas (2018-2021), r01 en adelante la línea estable.",
+ "_all_map_events": "true (since 2026-11-30): the maps of every event of the rotation at once, each page enters its own and the Campaign entry goes to the main event (the one with a UR; if there are several, the newest; \"main_event\": \"<name>\" in the rotation picks another). Needs a game modified to open the maps of several events, which receives the server's tables. false: a single event, picked with \"$ maps <n>\" in the chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
+ "_comment": "Rotations in chronological order: each event at its EN release; h01-h04 historical (2018-2022), r01 on the stable line.",
  "system_types": [
   800,
   5001,
@@ -19,7 +19,7 @@
  "rotations": [
   {
    "id": "h01",
-   "name": "[2 páginas sin pantalla] 2018-09 a 2018-12: Visitors Dyed in Red, Operation Divergent Chessboard",
+   "name": "[2 pages without a screen] 2018-09 to 2018-12: Visitors Dyed in Red, Operation Divergent Chessboard",
    "events": [
     {
      "name": "Visitors Dyed in Red",
@@ -59,7 +59,7 @@
   },
   {
    "id": "h02",
-   "name": "[3 páginas sin pantalla] 2019-04 a 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+1 sin mapas)",
+   "name": "[3 pages without a screen] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+1 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -134,7 +134,7 @@
   },
   {
    "id": "h03",
-   "name": "[completa] 2020-11 a 2021-02: Vacation Lane, Combat Preparation: Iron Blood + Inverted Orthant, Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
+   "name": "[complete] 2020-11 to 2021-02: Vacation Lane, Combat Preparation: Iron Blood + Inverted Orthant, Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
    "events": [
     {
      "name": "Vacation Lane",
@@ -216,7 +216,7 @@
   },
   {
    "id": "h04",
-   "name": "[completa] 2021-04 a 2022-06: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, The Flame-Touched Dagger, World-Spanning Arclight (+4 sin mapas)",
+   "name": "[complete] 2021-04 to 2022-06: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, The Flame-Touched Dagger, World-Spanning Arclight (+4 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -338,7 +338,7 @@
   },
   {
    "id": "r01",
-   "name": "[completa] 2022-07 a 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+14 sin mapas)",
+   "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+14 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + PR-Catchup: Mainz + Splendorous Invitation",
@@ -354,7 +354,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Rate UP for Baltimore , Alabama, Allen M. Sumner, and more!",
+     "name": "Construction rate-up: Rate UP for Baltimore , Alabama, Allen M. Sumner, and more!",
      "official_start": "2022-07-21",
      "activities": [
       30845
@@ -384,7 +384,7 @@
      }
     },
     {
-     "name": "Filas del 2022-08-11",
+     "name": "Rows of 2022-08-11",
      "official_start": "2022-08-11",
      "activities": [
       4482,
@@ -408,7 +408,7 @@
      }
     },
     {
-     "name": "Filas del 2022-08-18",
+     "name": "Rows of 2022-08-18",
      "official_start": "2022-08-18",
      "activities": [
       4496
@@ -523,7 +523,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Rate UP for Kazagumo, Suruga, Ryuuhou and more！",
+     "name": "Construction rate-up: Rate UP for Kazagumo, Suruga, Ryuuhou and more！",
      "official_start": "2022-10-13",
      "activities": [
       30850,
@@ -597,10 +597,10 @@
   },
   {
    "id": "r02",
-   "name": "[2 páginas sin pantalla] 2022-11 a 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+18 sin mapas)",
+   "name": "[2 pages without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+18 without maps)",
    "events": [
     {
-     "name": "Filas del 2022-11-24",
+     "name": "Rows of 2022-11-24",
      "official_start": "2022-11-24",
      "activities": [
       4592,
@@ -780,7 +780,7 @@
      }
     },
     {
-     "name": "Filas del 2023-02-23",
+     "name": "Rows of 2023-02-23",
      "official_start": "2023-02-23",
      "activities": [
       4711
@@ -826,7 +826,7 @@
      }
     },
     {
-     "name": "Actividades sin nombre del 2023-03-09 (tipos 13)",
+     "name": "Unnamed activities of 2023-03-09 (types 13)",
      "official_start": "2023-03-09",
      "activities": [
       4724
@@ -840,7 +840,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Baltimore μ added to standard build pool! ",
+     "name": "Construction rate-up: Baltimore μ added to standard build pool! ",
      "official_start": "2023-03-16",
      "activities": [
       30858,
@@ -852,7 +852,7 @@
      }
     },
     {
-     "name": "Filas del 2023-03-23",
+     "name": "Rows of 2023-03-23",
      "official_start": "2023-03-23",
      "activities": [
       4731,
@@ -896,7 +896,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Rate UP for Le Terrible, Richelieu, Algérie and others! ",
+     "name": "Construction rate-up: Rate UP for Le Terrible, Richelieu, Algérie and others! ",
      "official_start": "2023-04-20",
      "activities": [
       30870,
@@ -918,7 +918,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Rate UP for Tashkent, Sovetskaya Rossiya, Grozny and others! ",
+     "name": "Construction rate-up: Rate UP for Tashkent, Sovetskaya Rossiya, Grozny and others! ",
      "official_start": "2023-05-11",
      "activities": [
       30872,
@@ -976,10 +976,10 @@
   },
   {
    "id": "r03",
-   "name": "[completa] 2023-05 a 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+11 sin mapas)",
+   "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+11 without maps)",
    "events": [
     {
-     "name": "Actividades sin nombre del 2023-05-25 (tipos 14)",
+     "name": "Unnamed activities of 2023-05-25 (types 14)",
      "official_start": "2023-05-25",
      "activities": [
       4877,
@@ -1055,7 +1055,7 @@
      }
     },
     {
-     "name": "Filas del 2023-06-01",
+     "name": "Rows of 2023-06-01",
      "official_start": "2023-06-01",
      "activities": [
       4882
@@ -1102,7 +1102,7 @@
      }
     },
     {
-     "name": "Actividades sin nombre del 2023-06-15 (tipos 13,43)",
+     "name": "Unnamed activities of 2023-06-15 (types 13,43)",
      "official_start": "2023-06-15",
      "activities": [
       4890,
@@ -1151,7 +1151,7 @@
      }
     },
     {
-     "name": "Skins/tareas: SaDingFramePage, AugustTecCatchupPage",
+     "name": "Skins/tasks: SaDingFramePage, AugustTecCatchupPage",
      "official_start": "2023-08-10",
      "activities": [
       4948,
@@ -1201,7 +1201,7 @@
      }
     },
     {
-     "name": "Actividades: CardPuzzlePage, BulvxieerSPSkinPage",
+     "name": "Activities: CardPuzzlePage, BulvxieerSPSkinPage",
      "official_start": "2023-08-31",
      "activities": [
       4887,
@@ -1215,7 +1215,7 @@
      }
     },
     {
-     "name": "Skins/tareas: ChongYingFramePage, YueYeWeiYangPage",
+     "name": "Skins/tasks: ChongYingFramePage, YueYeWeiYangPage",
      "official_start": "2023-09-07",
      "activities": [
       4972,
@@ -1232,7 +1232,7 @@
   },
   {
    "id": "r04",
-   "name": "[completa] 2023-09 a 2023-12: Effulgence Before Eclipse, Tempesta and the Fountain of Youth, The Ninja Scrolls: Azur Flash (+9 sin mapas)",
+   "name": "[complete] 2023-09 to 2023-12: Effulgence Before Eclipse, Tempesta and the Fountain of Youth, The Ninja Scrolls: Azur Flash (+9 without maps)",
    "events": [
     {
      "name": "Effulgence Before Eclipse",
@@ -1303,7 +1303,7 @@
      }
     },
     {
-     "name": "Skins/tareas: NeihuadaSkinPage",
+     "name": "Skins/tasks: NeihuadaSkinPage",
      "official_start": "2023-10-12",
      "activities": [
       5022
@@ -1406,7 +1406,7 @@
      }
     },
     {
-     "name": "Rate-up de construcción: Sovetskaya Rossiya added to standard build pool! ",
+     "name": "Construction rate-up: Sovetskaya Rossiya added to standard build pool! ",
      "official_start": "2023-12-07",
      "activities": [
       30881,
@@ -1418,7 +1418,7 @@
      }
     },
     {
-     "name": "Skins/tareas: StarSeaFramePage, StarSeaFacilityPage",
+     "name": "Skins/tasks: StarSeaFramePage, StarSeaFacilityPage",
      "official_start": "2023-12-14",
      "activities": [
       5105,
@@ -1448,7 +1448,7 @@
   },
   {
    "id": "r05",
-   "name": "[completa] 2023-12 a 2024-05: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony (+12 sin mapas)",
+   "name": "[complete] 2023-12 to 2024-05: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony (+12 without maps)",
    "events": [
     {
      "name": "Light-Chasing Sea of Stars",
@@ -1490,7 +1490,7 @@
      }
     },
     {
-     "name": "Skins/tareas: SkinMagazinePage4",
+     "name": "Skins/tasks: SkinMagazinePage4",
      "official_start": "2023-12-28",
      "activities": [
       5150,
@@ -1505,7 +1505,7 @@
      }
     },
     {
-     "name": "Año Nuevo 2024",
+     "name": "New Year 2024",
      "official_start": "2024-01-04",
      "activities": [
       5152,
@@ -1550,7 +1550,7 @@
      }
     },
     {
-     "name": "Skins/tareas: SkinMagazineSpringPage2",
+     "name": "Skins/tasks: SkinMagazineSpringPage2",
      "official_start": "2024-02-06",
      "activities": [
       5196,
@@ -1565,7 +1565,7 @@
      }
     },
     {
-     "name": "San Valentín 2024",
+     "name": "Valentine's Day 2024",
      "official_start": "2024-02-14",
      "activities": [
       5201
@@ -1575,7 +1575,7 @@
      }
     },
     {
-     "name": "Minijuego (ChkalovTecCatchupPage)",
+     "name": "Mini-game (ChkalovTecCatchupPage)",
      "official_start": "2024-02-22",
      "activities": [
       5202,
@@ -1636,7 +1636,7 @@
      }
     },
     {
-     "name": "Actividades: MonopolyPtPage",
+     "name": "Activities: MonopolyPtPage",
      "official_start": "2024-03-21",
      "activities": [
       5244,
@@ -1723,7 +1723,7 @@
      }
     },
     {
-     "name": "Actividades: BrestTecCatchupPage, LinerSignPage",
+     "name": "Activities: BrestTecCatchupPage, LinerSignPage",
      "official_start": "2024-05-16",
      "activities": [
       5318,
@@ -1798,7 +1798,7 @@
   },
   {
    "id": "r06",
-   "name": "[completa] 2024-05 a 2024-08: Light of the Martyrium, Interlude of Illusions, Windborne Steel Wings (+6 sin mapas)",
+   "name": "[complete] 2024-05 to 2024-08: Light of the Martyrium, Interlude of Illusions, Windborne Steel Wings (+6 without maps)",
    "events": [
     {
      "name": "Light of the Martyrium",
@@ -1866,7 +1866,7 @@
      }
     },
     {
-     "name": "Skins/tareas: LongwuSkinPage",
+     "name": "Skins/tasks: LongwuSkinPage",
      "official_start": "2024-06-06",
      "activities": [
       5364
@@ -1876,7 +1876,7 @@
      }
     },
     {
-     "name": "Skins/tareas: KelifulanSkinRePage",
+     "name": "Skins/tasks: KelifulanSkinRePage",
      "official_start": "2024-06-13",
      "activities": [
       5365,
@@ -1951,7 +1951,7 @@
      }
     },
     {
-     "name": "Skins/tareas: RupprechtTecCatchupPage, OutPostTaskPage",
+     "name": "Skins/tasks: RupprechtTecCatchupPage, OutPostTaskPage",
      "official_start": "2024-08-08",
      "activities": [
       5511,
@@ -2006,7 +2006,7 @@
   },
   {
    "id": "r07",
-   "name": "[completa] 2024-08 a 2024-10: Whence Flowers Bear No Fruit, Ode of Everblooming Crimson, Tempesta and the Sleeping Sea (+3 sin mapas)",
+   "name": "[complete] 2024-08 to 2024-10: Whence Flowers Bear No Fruit, Ode of Everblooming Crimson, Tempesta and the Sleeping Sea (+3 without maps)",
    "events": [
     {
      "name": "Whence Flowers Bear No Fruit",
@@ -2087,7 +2087,7 @@
      }
     },
     {
-     "name": "Skins/tareas: SaDingSkinPage",
+     "name": "Skins/tasks: SaDingSkinPage",
      "official_start": "2024-10-10",
      "activities": [
       5585
@@ -2147,7 +2147,7 @@
   },
   {
    "id": "r08",
-   "name": "[completa] 2024-11 a 2025-04: Dangerous Inventions Incoming!, Substellar Crepuscule, Paradiso of Shackled Light (+14 sin mapas)",
+   "name": "[complete] 2024-11 to 2025-04: Dangerous Inventions Incoming!, Substellar Crepuscule, Paradiso of Shackled Light (+14 without maps)",
    "events": [
     {
      "name": "Dangerous Inventions Incoming!",
@@ -2190,7 +2190,7 @@
      }
     },
     {
-     "name": "Actividades: SurveyPage",
+     "name": "Activities: SurveyPage",
      "official_start": "2024-12-05",
      "activities": [
       5695
@@ -2200,7 +2200,7 @@
      }
     },
     {
-     "name": "Skins/tareas: NewPlymouthTecCatchupPage, DeXiV6TaskPage",
+     "name": "Skins/tasks: NewPlymouthTecCatchupPage, DeXiV6TaskPage",
      "official_start": "2024-12-12",
      "activities": [
       5698,
@@ -2254,7 +2254,7 @@
      }
     },
     {
-     "name": "Fiestas de fin de año 2024",
+     "name": "Year-end festivities 2024",
      "official_start": "2024-12-23",
      "activities": [
       30890,
@@ -2265,7 +2265,7 @@
      }
     },
     {
-     "name": "Actividades: SkinMagazinePage7",
+     "name": "Activities: SkinMagazinePage7",
      "official_start": "2024-12-26",
      "activities": [
       5735,
@@ -2281,7 +2281,7 @@
      }
     },
     {
-     "name": "Skins/tareas: AmericanIISkinRePage",
+     "name": "Skins/tasks: AmericanIISkinRePage",
      "official_start": "2025-01-01",
      "activities": [
       5760
@@ -2291,7 +2291,7 @@
      }
     },
     {
-     "name": "Actividades: CollectionEventPtPage",
+     "name": "Activities: CollectionEventPtPage",
      "official_start": "2025-01-02",
      "activities": [
       5736,
@@ -2335,7 +2335,7 @@
      }
     },
     {
-     "name": "Actividades: NewSkinMagazinePage4",
+     "name": "Activities: NewSkinMagazinePage4",
      "official_start": "2025-01-23",
      "activities": [
       5785,
@@ -2355,7 +2355,7 @@
      }
     },
     {
-     "name": "Minijuego (ValentineQte2Page)",
+     "name": "Mini-game (ValentineQte2Page)",
      "official_start": "2025-02-13",
      "activities": [
       5806
@@ -2365,7 +2365,7 @@
      }
     },
     {
-     "name": "San Valentín 2025",
+     "name": "Valentine's Day 2025",
      "official_start": "2025-02-14",
      "activities": [
       5807
@@ -2375,7 +2375,7 @@
      }
     },
     {
-     "name": "Skins/tareas: FlandreTecCatchupPage, YidaliV4SkinPage",
+     "name": "Skins/tasks: FlandreTecCatchupPage, YidaliV4SkinPage",
      "official_start": "2025-02-20",
      "activities": [
       5808,
@@ -2420,7 +2420,7 @@
      }
     },
     {
-     "name": "Actividades sin nombre del 2025-03-13 (tipos 13)",
+     "name": "Unnamed activities of 2025-03-13 (types 13)",
      "official_start": "2025-03-13",
      "activities": [
       5848
@@ -2470,7 +2470,7 @@
   },
   {
    "id": "r09",
-   "name": "[completa] 2025-04 a 2025-08: Toward Tulipa's Seas, A Rose on the High Tower, The Alchemist and the Tower of Horizons (+6 sin mapas)",
+   "name": "[complete] 2025-04 to 2025-08: Toward Tulipa's Seas, A Rose on the High Tower, The Alchemist and the Tower of Horizons (+6 without maps)",
    "events": [
     {
      "name": "Toward Tulipa's Seas",
@@ -2515,7 +2515,7 @@
      }
     },
     {
-     "name": "Actividades: FrancescaPage, HolidayVillaPage",
+     "name": "Activities: FrancescaPage, HolidayVillaPage",
      "official_start": "2025-05-14",
      "activities": [
       5921,
@@ -2687,7 +2687,7 @@
      }
     },
     {
-     "name": "Actividades: ForestVacationSkinPage, KearsargeTecCatchupPage",
+     "name": "Activities: ForestVacationSkinPage, KearsargeTecCatchupPage",
      "official_start": "2025-08-07",
      "activities": [
       50068,
@@ -2703,7 +2703,7 @@
   },
   {
    "id": "r10",
-   "name": "[completa] 2025-08 a 2025-12: Secrets of the Abyss, A Dance for Amahara Above, Tempesta and Islas de Libertád (+8 sin mapas)",
+   "name": "[complete] 2025-08 to 2025-12: Secrets of the Abyss, A Dance for Amahara Above, Tempesta and Islas de Libertád (+8 without maps)",
    "events": [
     {
      "name": "Secrets of the Abyss",
@@ -2741,7 +2741,7 @@
      }
     },
     {
-     "name": "Actividades: SurveyPage, AierdeliqiAlterItemRePage",
+     "name": "Activities: SurveyPage, AierdeliqiAlterItemRePage",
      "official_start": "2025-08-28",
      "activities": [
       50099
@@ -2751,7 +2751,7 @@
      }
     },
     {
-     "name": "Skins/tareas: ShimantoTecCatchupPage, TianYuTianYuanFramePage",
+     "name": "Skins/tasks: ShimantoTecCatchupPage, TianYuTianYuanFramePage",
      "official_start": "2025-09-04",
      "activities": [
       50100,
@@ -2806,7 +2806,7 @@
      }
     },
     {
-     "name": "Actividades: SportAndRacingSkinEncoreLoginPage",
+     "name": "Activities: SportAndRacingSkinEncoreLoginPage",
      "official_start": "2025-09-25",
      "activities": [
       50140,
@@ -2837,7 +2837,7 @@
      }
     },
     {
-     "name": "Actividades: ExpoTicketTaskRePage",
+     "name": "Activities: ExpoTicketTaskRePage",
      "official_start": "2025-10-10",
      "activities": [
       30117,
@@ -2933,7 +2933,7 @@
      }
     },
     {
-     "name": "Skins/tareas: XingdengbaoTecCatchupPage, HelenaFramePage",
+     "name": "Skins/tasks: XingdengbaoTecCatchupPage, HelenaFramePage",
      "official_start": "2025-12-11",
      "activities": [
       50263,
@@ -2949,7 +2949,7 @@
   },
   {
    "id": "r11",
-   "name": "[completa] 2025-12 a 2026-04: A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan (+6 sin mapas)",
+   "name": "[complete] 2025-12 to 2026-04: A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan (+6 without maps)",
    "events": [
     {
      "name": "A Note Through the Firmament",
@@ -2992,7 +2992,7 @@
      }
     },
     {
-     "name": "Fiestas de fin de año 2025",
+     "name": "Year-end festivities 2025",
      "official_start": "2025-12-25",
      "activities": [
       50298,
@@ -3046,7 +3046,7 @@
      }
     },
     {
-     "name": "Actividades: CollectionEventPtPage",
+     "name": "Activities: CollectionEventPtPage",
      "official_start": "2026-01-29",
      "activities": [
       50362,
@@ -3158,7 +3158,7 @@
      }
     },
     {
-     "name": "Actividades: VotingResulitAward2Page",
+     "name": "Activities: VotingResulitAward2Page",
      "official_start": "2026-04-09",
      "activities": [
       6040,
@@ -3173,7 +3173,7 @@
   },
   {
    "id": "r12",
-   "name": "[completa] 2026-04 a 2026-08: Vacation Lane - Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight (+6 sin mapas)",
+   "name": "[complete] 2026-04 to 2026-08: Vacation Lane - Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight (+6 without maps)",
    "events": [
     {
      "name": "Vacation Lane - Beachside Brilliance",
@@ -3217,7 +3217,7 @@
      }
     },
     {
-     "name": "Aniversario 2026 (actividades)",
+     "name": "Anniversary 2026 (activities)",
      "official_start": "2026-05-14",
      "activities": [
       51001,
@@ -3392,7 +3392,7 @@
      }
     },
     {
-     "name": "Minijuego (EelTecCatchupPage)",
+     "name": "Mini-game (EelTecCatchupPage)",
      "official_start": "2026-08-06",
      "activities": [
       51085,
@@ -3410,7 +3410,7 @@
   },
   {
    "id": "r13",
-   "name": "[completa] 2026-08 a 2026-11: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+9 sin mapas)",
+   "name": "[complete] 2026-08 to 2026-11: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+9 without maps)",
    "events": [
     {
      "name": "Depths of the Astrarium",
@@ -3475,7 +3475,7 @@
      }
     },
     {
-     "name": "Skins/tareas: SimulationTecCatchupPage, ShadowCityFramePage",
+     "name": "Skins/tasks: SimulationTecCatchupPage, ShadowCityFramePage",
      "official_start": "2026-09-04",
      "activities": [
       51118,
@@ -3537,7 +3537,7 @@
      }
     },
     {
-     "name": "Actividades sin nombre del 2026-09-17 (tipos 13)",
+     "name": "Unnamed activities of 2026-09-17 (types 13)",
      "official_start": "2026-09-17",
      "activities": [
       51162
@@ -3559,7 +3559,7 @@
      }
     },
     {
-     "name": "Skins/tareas: DormTaskTwoPage",
+     "name": "Skins/tasks: DormTaskTwoPage",
      "official_start": "2026-09-24",
      "activities": [
       7507
@@ -3569,7 +3569,7 @@
      }
     },
     {
-     "name": "Actividades sin nombre del 2026-10-08 (tipos 13)",
+     "name": "Unnamed activities of 2026-10-08 (types 13)",
      "official_start": "2026-10-08",
      "activities": [
       51163
@@ -4027,7 +4027,7 @@
      }
     },
     {
-     "name": "Sistemas abiertos hoy: pase de crucero (7031) y catch-up de investigación Bayard (51688)",
+     "name": "Systems open today: cruise pass (7031) and Bayard research catch-up (51688)",
      "official_start": "2026-10-01",
      "activities": [
       7031,

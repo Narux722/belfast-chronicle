@@ -1,5 +1,5 @@
 {
-  "_comment": "Capa (internal/game/local_buildtimes.go): el tiempo de construcción de las naves de banners limitados que no tienen tiempo en ninguna fuente (ni build_times.json ni build_times.wiki.json): la mediana de su rareza (1680, 4800 o 7200 s). Elección de la capa. Nunca reemplaza un tiempo del motor. enabled=false: esas naves no salen de los pools (el motor no las sortea sin tiempo). Con fast_timers.json los tiempos no se notan.",
+  "_comment": "Single-player layer (internal/game/local_buildtimes.go): the construction time of the limited-banner ships that have no time in any source (neither build_times.json nor build_times.wiki.json): the median of their rarity (1680, 4800 or 7200 s). A choice of the layer. It never replaces an engine time. enabled=false: those ships do not come out of the pools (the engine does not draw them without a time). With fast_timers.json the times are not noticed.",
   "enabled": true,
   "102321": 4800,
   "105121": 7200,

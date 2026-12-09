@@ -1,5 +1,5 @@
 {
-  "_comment": "Páginas de evento terminadas fuera del panel de Eventos (internal/game/local_finishedpages.go; 2026-12-06). Al entrar, el servidor manda como vencidas las páginas que no son más que premios y ya se cobraron enteras, y el juego las saca del panel como a una oficial que terminó: 3 logins de 7 días (todos los días), 18 listas de tareas por día y 86 revistas y guías de skins (todas las tareas). Mapas, plazas, minijuegos, páginas de PT y canjes quedan. enabled false: todas quedan como antes. Se lee la primera vez que se usa: reiniciar después de cambiarlo.",
+  "_comment": "Event pages finished off the Events panel (internal/game/local_finishedpages.go; 2026-12-06). On login, the server sends as ended the pages that are nothing but rewards and have been fully claimed, and the game takes them off the panel like an official one that ended: 3 7-day logins (every day), 18 daily task lists and 86 skin magazines and guides (every task). Maps, plazas, mini-games, PT pages and exchanges stay. enabled false: all stay as before. Read the first time it is used: restart after changing it.",
   "enabled": true,
   "types": [3, 18, 86]
 }

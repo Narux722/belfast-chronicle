@@ -1,4 +1,4 @@
 {
-  "_comment": "Cupos diarios del mapa sin límite (internal/game/local_mapquotas.go). El juego oficial permite 3 victorias por día en los mapas difíciles y una por día en las etapas SP (chapter_template count); el motor los cuenta y los aplica como el oficial. enabled=true: el servidor no los cuenta ni rechaza salidas; el juego igual cuenta los suyos durante la sesión y empiezan de 0 al volver a entrar. enabled=false: los cupos oficiales. Se lee al arrancar.",
+  "_comment": "Daily map quotas without a limit (internal/game/local_mapquotas.go). The official game allows 3 wins per day on hard maps and one per day on SP stages (chapter_template count); the engine counts and applies them as the official game. enabled=true: the server neither counts them nor refuses sorties; the game still counts its own during the session and they start from 0 on the next login. enabled=false: the official quotas. Read at startup.",
   "enabled": true
 }

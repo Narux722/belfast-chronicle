@@ -1,5 +1,5 @@
 {
-  "_comment": "Caida de objetos en los mapas (internal/game/local_droprates.go). item_multiplier multiplica los sorteos de objetos del jefe (tech packs, piezas de equipo y demas objetos del mapa) y sus Specialized Cores; las naves no cambian. enemy_item_draws: sorteos de objetos por cada flota enemiga comun (antes solo daban 9 de oro). Vale tambien para el Traspaso Operacional. Se lee la primera vez que se reparte botin: cambiarlo pide reiniciar.",
+  "_comment": "Item drops on the maps (internal/game/local_droprates.go). item_multiplier multiplies the boss's item draws (tech packs, gear parts and other map items) and its Specialized Cores; ships do not change. enemy_item_draws: item draws for each common enemy fleet (before, they only gave 9 gold). Also applies to the Operational Handover. Read the first time loot is handed out: changing it needs a restart.",
   "enabled": true,
   "item_multiplier": 5,
   "enemy_item_draws": 2

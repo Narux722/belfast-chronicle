@@ -1,19 +1,19 @@
 {
-  "_comment": "Balance single-player de Daily Raids / misiones diarias y semanales con Quick Raid (internal/game/local_dailyraids.go). Cambiar 'enabled' a false restaura el comportamiento vanilla. Se recarga al reiniciar el servidor.",
+  "_comment": "Single-player balance of Daily Raids / daily and weekly missions with Quick Raid (internal/game/local_dailyraids.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
   "enabled": true,
   "attempts_per_day": 10,
   "all_days_open": true,
   "all_daily_reset": true,
   "vanilla_loot_multiplier": 2,
-  "_client_limit": "Intentos que muestra el juego. 0 = juego oficial (muestra 3 y el servidor traduce el contador). 10 = juego modificado para mostrar 10 (el servidor manda los intentos reales). Cambiarlo junto con el juego y reiniciar el servidor.",
+  "_client_limit": "Attempts the game shows. 0 = official game (shows 3 and the server translates the counter). 10 = a game modified to show 10 (the server sends the real attempts). Change it together with the game and restart the server.",
   "client_limit": 10,
-  "_gems_per_battle": "Gemas por cada batalla de Daily Raids (fuente diaria de gemas para un jugador, 2026-11-30): base en la etapa mas baja de cada raid y per_tier mas por cada nivel de etapa (6 niveles: 10 a 60). Las muestra la ficha de cada etapa (con las tablas del servidor en el juego).",
+  "_gems_per_battle": "Gems for each Daily Raids battle (a daily source of gems for a single player, 2026-11-30): base on each raid's lowest stage and per_tier more for each stage level (6 levels: 10 to 60). Each stage's sheet shows them (with the server's tables in the game).",
   "gems_per_battle": {"base": 10, "per_tier": 10},
-  "_commander_exp": "EXP del capitán en cada batalla ganada: la de una batalla de campaña de esa etapa con el rango obtenido (con exp_rates.json). Ninguna fuente dice cuánto da el oficial: es una elección de la capa. false = sin EXP de capitán, como el motor.",
+  "_commander_exp": "Captain EXP on each won battle: that of a campaign battle of that stage with the rank obtained (with exp_rates.json). No source says how much the official game gives: it is a choice of the layer. false = no captain EXP, as the engine.",
   "commander_exp": true,
   "raids": {
     "201": {
-      "_name": "Escort Mission (Placas T4 + Gear Lab + Cajas T4 + Planos 2x)",
+      "_name": "Escort Mission (T4 Plates + Gear Lab + T4 Boxes + Blueprints 2x)",
       "extra_drops": [
         { "pick_from": [17004, 17014, 17024, 17034, 17044], "rolls": 3, "count": 1 },
         { "item_id": 30913, "count": 2 },
@@ -22,7 +22,7 @@
       ]
     },
     "301": {
-      "_name": "Advance Mission (Libros T4 Arcoíris + T3 + Libros META T2)",
+      "_name": "Advance Mission (T4 Rainbow Books + T3 + T2 META Books)",
       "extra_drops": [
         { "pick_from": [16004, 16014, 16024], "rolls": 2, "count": 1 },
         { "pick_from": [16003, 16013, 16023], "rolls": 3, "count": 1 },
@@ -30,7 +30,7 @@
       ]
     },
     "401": {
-      "_name": "Fierce Assault (Cajas T5 Arcoíris + Cajas T4 + Packs SR y Gear Lab)",
+      "_name": "Fierce Assault (T5 Rainbow Boxes + T4 Boxes + SR Packs and Gear Lab)",
       "extra_drops": [
         { "pick_from": [30015, 30025, 30035, 30045], "rolls": 2, "count": 1 },
         { "pick_from": [30014, 30024, 30034, 30044], "rolls": 3, "count": 1 },
@@ -39,7 +39,7 @@
       ]
     },
     "501": {
-      "_name": "Supply Line Disruption (Submarinos + Planos UR/SR Gear Lab - Diario)",
+      "_name": "Supply Line Disruption (Submarines + UR/SR Gear Lab Blueprints - Daily)",
       "extra_drops": [
         { "pick_from": [11035, 11036, 11037], "rolls": 2, "count": 1 },
         { "item_id": 30914, "count": 2 },
@@ -48,7 +48,7 @@
       ]
     },
     "601": {
-      "_name": "Tactical Training (Cognitive Arrays + Tarjetas Premium DR/PR del Astillero + Combat Data Packs - Diario)",
+      "_name": "Tactical Training (Cognitive Arrays + Shipyard DR/PR Premium Cards + Combat Data Packs - Daily)",
       "extra_drops": [
         { "item_id": 15012, "count": 25 },
         { "pick_from": [42017, 42026, 42036, 42046, 42056, 42066, 42076, 42086], "rolls": 2, "count": 1 },
@@ -57,7 +57,7 @@
       ]
     },
     "701": {
-      "_name": "Module Development (Augment Cores/Stones T3 + Planos UR + Pack SR + Caja T5 - Diario)",
+      "_name": "Module Development (Augment Cores/Stones T3 + UR Blueprints + SR Pack + T5 Box - Daily)",
       "extra_drops": [
         { "item_id": 15014, "count": 2 },
         { "item_id": 15017, "count": 6 },

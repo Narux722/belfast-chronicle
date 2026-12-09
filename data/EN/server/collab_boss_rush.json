@@ -1,5 +1,5 @@
 {
-  "_comment": "Colaboración de boss rush para un jugador (internal/game/local_collabbossrush.go; DATE A LANE, r10). Oficial: el jefe de cada sector pierde 1 HP por cada vez que un comandante del servidor gana el sector, y tiene 300, 700 o 7000 HP: con un solo jugador harían falta cientos o miles de victorias. clears_per_sector: en cuántas victorias propias cae el jefe de cada sector. enabled false o 0: 1 HP por victoria, como el motor. Se lee la primera vez que se usa.",
+  "_comment": "Boss rush collaboration for a single player (internal/game/local_collabbossrush.go; DATE A LANE). Official: each sector's boss loses 1 HP each time a commander of the server clears the sector, and has 300, 700 or 7000 HP: with a single player it would take hundreds or thousands of wins. clears_per_sector: in how many of your own wins each sector's boss falls. enabled false or 0: 1 HP per win, as the engine. Read the first time it is used.",
   "enabled": true,
   "clears_per_sector": 3
 }

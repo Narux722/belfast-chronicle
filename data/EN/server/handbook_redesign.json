@@ -1,5 +1,5 @@
 {
-  "_comment": "Rediseño single-player del Handbook: Rookie Missions (100101..100901), Mechanic Tutorials (200101..203401) y Dev. Missions (51101..51240) (internal/game/local_handbook.go). Cambiar 'enabled' a false restaura las recompensas vanilla. Se recarga al reiniciar el servidor.",
+  "_comment": "Single-player redesign of the Handbook: Rookie Missions (100101..100901), Mechanic Tutorials (200101..203401) and Dev. Missions (51101..51240) (internal/game/local_handbook.go). Setting 'enabled' to false restores the vanilla rewards. Reloaded on server restart.",
   "enabled": true,
   "keep_vanilla_drops": true,
   "rookie_phases": {

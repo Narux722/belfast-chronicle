@@ -1,5 +1,5 @@
 {
-  "_comment": "Balance single-player de META Showdown, Dossier Analysis y META Lab (internal/game/local_worldboss.go). Cambiar 'enabled' a false restaura el comportamiento vanilla. Se recarga al reiniciar el servidor.",
+  "_comment": "Single-player balance of META Showdown, Dossier Analysis and META Lab (internal/game/local_worldboss.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
   "enabled": true,
   "infinite_summons": true,
   "free_battle_oil": true,
@@ -16,7 +16,7 @@
     "leave_hp_percent": 0
   },
   "bot_bosses": {
-    "_comment": "Jefes de otros comandantes, de bots (local_worldbossbots.go): hasta count a la vez, uno nuevo cada refresh_minutes, 3 asistencias por dia como el oficial.",
+    "_comment": "Other commanders' bosses, from bots (local_worldbossbots.go): up to count at a time, a new one every refresh_minutes, 3 assists per day as in the official game.",
     "enabled": true,
     "count": 4,
     "refresh_minutes": 30,

@@ -1,5 +1,5 @@
 {
-  "_comment": "Mision semanal del gremio (internal/game/local_guildmissions.go). Oficial: una mision por semana; con 100 cumplimientos queda 'Mission Complete' hasta el lunes 00:00 del servidor (domingo 22:00 de Uruguay) y el lider elige la siguiente. Con los bots se completa en un dia. new_mission_when_done: al completarse se borra en el acto (el juego muestra el boton para elegir otra) y el lider elige la siguiente esa misma semana; las monedas del gremio de la tarea personal siguen siendo una vez por semana. Se lee la primera vez que se completa una mision: cambiarlo pide reiniciar.",
+  "_comment": "Guild weekly mission (internal/game/local_guildmissions.go). Official: one mission per week; with 100 completions it stays 'Mission Complete' until Monday 00:00 server time and the leader picks the next one. With the bots it is completed in a day. new_mission_when_done: on completion it is cleared at once (the game shows the button to pick another) and the leader picks the next one that same week; the guild coins of the personal task are still once per week. Read the first time a mission is completed: changing it needs a restart.",
   "enabled": false,
   "new_mission_when_done": true
 }
