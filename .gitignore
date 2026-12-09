@@ -41,3 +41,5 @@ data/*/server/.*
 
 # The local CDN file of an installation: the bundles built for its client
 data/*/server/local_cdn.json
+# The client pack unpacked into the folder (INSTALL-CLIENT.md)
+/client-pack/

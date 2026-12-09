@@ -26,7 +26,10 @@ package gateway
 //     the official CDN is asked only for what is not here (local_cdnmirror.go);
 //   - "rotations": a directory with a folder per rotation, the bundles and
 //     the table rows the client gets only while that rotation runs
-//     (local_cdnrotation.go).
+//     (local_cdnrotation.go);
+//   - the group file of the client's basic download, with the overrides'
+//     names appended, so a fresh client that installs only its basic assets
+//     gets the pack before it starts (local_cdnbasic.go).
 //
 // It listens on 127.0.0.1 only. The config and the override files are
 // reloaded when they change: a tool may edit the overrides
@@ -122,6 +125,7 @@ type localCDN struct {
 	listed    bool            // the server tables file is in what load made
 	rotation  cdnRotation     // what the running rotation's folder gives
 	mirror    *cdnMirror      // what is kept of the official CDN, never nil once loaded
+	basic     cdnBasic        // the group file of the basic download, with the pack in it
 	sig       string
 	cfgStamp  fileStamp        // the config file when the files were last compared
 	checked   time.Time        // when they were
@@ -467,7 +471,12 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 	sum := ""
 	if i := strings.Index(path, "/resource/"); i >= 0 {
 		sum = path[i+len("/resource/"):]
-		if o, ok := byMD5[sum]; ok {
+		o, ok := byMD5[sum]
+		if !ok {
+			o = c.basicFile(sum)
+			ok = o != nil
+		}
+		if ok {
 			logger.LogEvent("LocalCDN", "Serve", fmt.Sprintf("%s: patched %s (range %q)", path, o.name, r.Header.Get("Range")), logger.LOG_LEVEL_INFO)
 			if o.data != nil {
 				http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(o.data))
@@ -484,7 +493,7 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 	isList := strings.Contains(path, "/hash/")
 	if isList {
 		if body, ok := mirror.list(path); ok {
-			c.writeList(w, nil, path, body, overrides, added)
+			c.writeList(w, nil, path, body, c.withBasicGroup(path, body, cfg, overrides, mirror), added)
 			return
 		}
 	}
@@ -514,7 +523,7 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		mirror.storeList(path, body)
-		c.writeList(w, resp, path, body, overrides, added)
+		c.writeList(w, resp, path, body, c.withBasicGroup(path, body, cfg, overrides, mirror), added)
 		return
 	}
 

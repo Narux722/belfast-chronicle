@@ -165,7 +165,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-09** — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run.
+- **2026-12-09** — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run. A client installed from nothing gets the client pack in its first download; `INSTALL-CLIENT.md` takes a new PC from nothing to the game.
 - **2026-12-08** — Each rotation sells the packs and runs the cruise pass of its own period; the cruise passes of 2021 to 2023 work; one rate-up notice per permanent pool. The local CDN serves the table changes as a file, the art of the active rotation, a mirror of the official CDN and a client's own files.
 - **2026-12-05** — Log files.
 - **2026-12-04** — Chronological rotations: thirteen from July 2022 and four historical ones, each keeping its own progress, with the event runs the client removed rebuilt from the public data history. `$ dia`, events open from their first day, the dorm proof of concept.
@@ -238,3 +238,5 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The art that changes with the rotation (the main screen's carousel and event entry, the page of an event the client keeps only the last run of) can be made once for every rotation: the local CDN serves the folder of the rotation the server runs (`rotations` in `local_cdn.json`), with the table rows that go with it. Changing rotation is then `belfast events use <id>` and a restart.
 - `local_cdn.json` is the installation's own file and is no longer shipped: it holds what was built for its client. `local_cdn.example.json` lists its settings; without the file the local CDN stays off.
 - The local CDN no longer looks at every bundle it serves on each request, nor reads them all when the server starts: a request takes a fraction of a millisecond whatever the number of bundles, and their md5s are kept between starts (`.local_cdn.sums`, beside `local_cdn.json`) for the size and the modification time each file had. A bundle rewritten while the server runs is served with its new md5 within two seconds.
+- A client installed from nothing that downloads only its basic assets gets the pack's bundles and the server's table changes in that download: the local CDN adds their names to the group file of the basic download (`splitpack/group_default_res`) and lists it with its new size and md5. Before, they came at the end of the game's background download, and the game started without the server's table changes.
+- `INSTALL-CLIENT.md` installs the server and the game client on a PC with nothing: what is needed, the client pack and its `local_cdn.json`, the emulator, the game without opening it, the gateway, the first download and moving a commander to a new installation.
