@@ -242,3 +242,34 @@ func TestRend_SQL_TopeDeSentencias(t *testing.T) {
 		t.Fatalf("%d sentencias guardadas, el tope es %d", n, maxStatements)
 	}
 }
+
+// BenchmarkRend_SQL_EscritoresALaVez: transacciones cortas que escriben,
+// desde cuatro lugares a la vez, como los pedidos de un cliente y el trabajo
+// de fondo del servidor. El tiempo es el de una transacción.
+func BenchmarkRend_SQL_EscritoresALaVez(b *testing.B) {
+	store, err := Open(filepath.Join(b.TempDir(), "prueba.db"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.conn.Close()
+	ctx := context.Background()
+	if _, err := store.Queries.db.ExecContext(ctx, `CREATE TABLE prueba_rend (id INTEGER PRIMARY KEY, valor INTEGER)`); err != nil {
+		b.Fatal(err)
+	}
+	if _, err := store.Queries.db.ExecContext(ctx, `INSERT INTO prueba_rend (id, valor) VALUES (1, 0)`); err != nil {
+		b.Fatal(err)
+	}
+	b.SetParallelism(4)
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			if err := store.InTx(ctx, func(tx *Queries) error {
+				_, err := tx.db.ExecContext(ctx, `UPDATE prueba_rend SET valor = valor + 1 WHERE id = 1`)
+				return err
+			}); err != nil {
+				b.Error(err)
+				return
+			}
+		}
+	})
+}
