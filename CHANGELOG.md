@@ -1,8 +1,19 @@
 # Changelog
 
-What this fork adds to the server, in terms of the game. The engine section is the official behavior the EN client 9.3.397 expects; the layer section is optional single-player conveniences, each with its own switch in `data/<region>/server`.
+What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine section is the official behavior the EN client 9.3.397 expects; the layer section is optional single-player conveniences, each with its own switch in `data/<region>/server`.
 
 ## Engine
+
+### Timeline
+
+- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions.
+- **2026-12-08** — Orderly shutdown, hot backups, `doctor` and the client's own login accounts. The profile's battle record, the general and faction medals, Akashi's questline, the War Archives boss rush progress, mail with cosmetics, 30-day frames, lent ships kept out of the archives, the cruise shop.
+- **2026-12-07** — Extension points: the engine builds and tests alone (`-tags core`). Operation Siren zone structures no longer wall anything in.
+- **2026-12-05** — Operation Siren: traps, reinforcements, Obscured zones, Strongholds. Stickers, affinity and morale as the game has them, enemy waves and Siren fleets on maps.
+- **2026-12-04** — Event hubs and mini-games of past events (shrine, liner, villa, frontier town, island camp, castle, Zuma, Dreamland…), event boss battles, dorm meal buffs.
+- **2026-12-02** — The engine checked against the client: campaign oil, daily quotas, first-win bonus, Specialized Core cap. The campaign map: submarines, boxes, ambushes, air raids, strategies, repairs, map drops, clear bonus. Monopoly, the Wishing Well and other event types.
+- **2026-12-01** — Every change of this fork marked in the code, the single-player conveniences moved out of the engine, characterization tests.
+- **2026-11-29** — The data of the EN client 9.3.397, the version pin, cruise passes, event pages, level rewards, the research catch-up, boss rush events, picture puzzles and many missions that never advanced.
 
 ### Data
 

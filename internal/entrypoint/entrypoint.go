@@ -61,7 +61,7 @@ func rootCommand() *cobra.Command {
 	root.RegisterFlagCompletionFunc("region", cobra.FixedCompletions(region.All, cobra.ShellCompDirectiveNoFileComp))
 
 	flags := root.Flags()
-	flags.StringVar(&opts.listen, "listen", "127.0.0.1:80", "listen address (gateway and game server share it)") // motor: solo loopback por defecto (upstream: 0.0.0.0:80)
+	flags.StringVar(&opts.listen, "listen", "127.0.0.1:80", "listen address (gateway and game server share it)") // motor: loopback only by default (upstream: 0.0.0.0:80)
 	flags.StringVar(&opts.serverHost, "server-host", "127.0.0.1", "game server host handed to clients in the server list")
 	flags.UintVar(&opts.serverPort, "server-port", 80, "game server port handed to clients in the server list")
 	flags.StringVar(&opts.upstream, "upstream-gateway", "", "official gateway, CS_10800 is relayed there for the asset hashes (default: the region's official gateway)")

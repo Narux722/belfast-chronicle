@@ -1,15 +1,150 @@
-# Belfast
+# Belfast (engine)
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients without jailbreak or root.
 
-![Packet progress](https://cdn.molly.sh/belfast/implem.png)
+This branch is the **engine**: the server behaving as the official one does for the EN client 9.3.397, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
-## About this fork
+> Looking for the single-player setup (past events in rotations, faster timers, bots, development aids)? That lives in the `local/single-player` branch, which is this engine plus an optional layer. Its README describes what the layer adds.
 
-This is a modified version of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), released under the same license, the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The changes were made from November 2026 on, on top of upstream commit `8eaa50b8`.
+- [What the engine does](#what-the-engine-does)
+- [Engineering](#engineering)
+- [Getting started](#getting-started)
+- [How the code is organised](#how-the-code-is-organised)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
 
-How to install and run it is in [INSTALL.md](INSTALL.md). What they change for someone playing is listed in [CHANGELOG.md](CHANGELOG.md). In the code:
+## What the engine does
 
-- a line changed in one of upstream's files carries a `// motor:` comment that says why, and where the behavior comes from (a client script or table, a wiki page);
-- the files added to the engine hold what the client expects and upstream did not answer yet, with the same kind of source in their comments;
-- optional single-player conveniences are kept out of the engine. Where a branch carries them, they are files named `local_*.go`, each with a switch in its own file under `data/EN/server`, and they reach the engine only through the extension points declared in each package's `motor_ext.go`. `go build -tags core ./...` builds the server without them.
+Everything below is the official game's behavior, taken from the client's own scripts and tables and, where the client has no answer, from the community wikis. Where no source gives a value the code says so.
+
+### Data and protocol
+
+- The server knows the content of the EN client 9.3.397: its newer ships, items, events, shops and maps (data overlay on top of upstream's 9.3.395 tables).
+- Tables can be patched from `data/<region>/server/overlay` and changed by rules (`table_overrides.json`: set or add rows, by id, by key or by condition) without touching the shipped data.
+- More than 620 of the 654 requests the client can send are answered; the rest are never sent by this client.
+
+### Server and operations
+
+- Graceful stop: Ctrl-C or a closed console lets the requests in progress finish, tells the clients and leaves the database in a single file.
+- `belfast backup --to <dir>` copies the database while the server runs, as one file checked before the command ends, with the server's configuration and its binary.
+- `belfast doctor` checks the data, the database, the version pin, the port and, through adb, the game's device (both gateways in its `hosts`, the game installed, the version of its assets).
+- `belfast version pin|unpin|official` keeps the client on the version the data matches.
+- `belfast account list|link|unlink` manages the client's own username and password login, and can tie a username to an existing commander.
+- A failure inside one request closes that client's connection instead of the server, and its transaction is rolled back.
+- The log says why a sortie or a reply was refused.
+- The admin panel refuses requests from other hosts and from other web pages.
+- Names follow the client's own rules.
+- Real-money purchases are always refused: the client would otherwise call the store's billing.
+
+### Ships, equipment and fleets
+
+- Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time; morale recovers while the player is away.
+- "Automatically Lock New Characters" works.
+- Retrofitted ships are accepted in Hard-mode fleets.
+- Chat stickers and event sticker albums are earned and shown.
+- Avatar and chat frames that last 30 days end when they should.
+- Random Skin boxes give a skin of their pool, gems when all are owned; a repeated META ship becomes crystals.
+- The augment storage expansion of the gem shop can be bought; an augment reroll can't be kept when none is waiting.
+- The Extreme Challenge fleets keep their meowfficers, also when they lead a regular fleet.
+
+### Missions, profile and medals
+
+- Many missions that never advanced now do: stars, levels, affinity, skills, purchases, event counters.
+- Daily missions renew at every day change; random daily event missions are handed out.
+- Mystery reward items open when claimed; Handbook pages unlock as their tasks are done.
+- META Tactical Research missions count.
+- Akashi's questline can be played, pawprints included.
+- The profile keeps the battle record (sorties, victories, exercises, commissions, highest exercise rank).
+- The general medals advance (Naval Service, Naval Devotion, Seaborne Explorer, Rose Vows) and the faction medals count each ship once at its best.
+- A ship lent by an event stays out of the archives until it becomes the commander's own.
+
+### Shops, commissions, dorm, guild and island
+
+- Shops refresh on their official periods; event items appear in the general shop; the monthly card delivers its daily items.
+- The cruise shop sells the ship and gear skins of past passes.
+- Urgent commissions appear after Main Campaign battles and handed-over stages.
+- Dorm meals give their EXP buff and event dorm bonuses apply.
+- The guild boss shows up without restarting the game; guild supplies are counted as the game does.
+- The island reports market prices and visiting characters; caught fish can be unlocked in its illustrated book.
+
+### Campaign maps
+
+- Hard maps and SP stages have their daily quota; Specialized Cores have their monthly cap; campaign battles cost oil.
+- Clearing Mode uses its own enemy layout and air control.
+- Submarine fleets enter the map, support battles in their range, can be repositioned and act on their own in attack mode.
+- Map repairs, fleet strategies, the missile strike and air support work as in the game.
+- Ammo supplies and "?" boxes sit on their cells and can be opened.
+- Ambushes and enemy air raids use the game's formula (reconnaissance and air control lower them).
+- Map enemies can drop ships, and the boss drops one on an S rank.
+- Stars are judged as in the game; chapters 9 to 16 give their clear bonus; enemy waves arrive as battles are won.
+- Siren fleets appear on event maps; meowfficer map skills take effect.
+- The High-Efficiency Combat Logistics Plan doubles EXP and drops.
+
+### Operation Siren
+
+- The story advances chapter by chapter, tutorial included, and survives the monthly reset.
+- Zones never wall in enemies or rewards behind islands; weather and fog zones can be secured.
+- Archive, abyssal and Obscured zones are playable, with their Rally Points, devices and reinforcements.
+- Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them; the ice puzzles work.
+- Ports sell their goods; Strongholds have their layout, allied nodes and one retake.
+- Fleets heal, submarines follow their orders, loot matches what the game shows, zone records and achievements are kept.
+
+### Events
+
+- Cruise passes, PT pages, rankings, avatar frames, coupons, magazines, collections and sign-ins work.
+- Event maps pay PT, with the first-win-of-the-day bonus, and close with their event.
+- Limited construction banners work, with rate-ups, pity exchange and tickets.
+- Boss rush events (auto-battle included), event boss battles, boss stages and picture puzzles are playable.
+- The War Archives keep the progress of each boss rush archive.
+- Event hubs and mini-games work: Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma, buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
+- Other event pages: Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
+
+## Engineering
+
+### Performance
+
+Measured release against release on the same machine (start-up and requests measured end to end from a test client):
+
+| | before | now |
+|---|---|---|
+| server start | 3.92 s | 1.24 s |
+| login | 137 ms | 94 ms |
+| first login after a start | 769 ms | 354 ms |
+| granting a reward | 12.5 ms | 2.67 ms |
+| moving on a campaign map | 6.43 ms | 0.29 ms |
+
+How: every table is read once at load, with its overlay and its rules applied only to the rows they change; SQL statements are prepared once; the tasks after a request are worked out from one read; transactions take their turn instead of sleeping on the database lock. Benchmarks live next to the code (`go test ./internal/game/ -run '^$' -bench Rend`).
+
+### Resilience
+
+- A panic in a handler is recovered where the client's queue runs it: logged with its stack, it closes that connection and rolls back its transaction.
+- Writers queue for the database instead of waiting on SQLite's sleeps; a turn that never comes is released after five seconds.
+- Hot backups and an orderly shutdown keep the database in one consistent file.
+- A configuration file with a syntax error or an unknown key leaves only its own feature off, with a line in the log.
+
+### Extending and modding
+
+- **Extension points**: about 190 function variables declared in each package's `motor_ext.go`, holding the official behavior by default. Other code replaces them from an `init()` without editing the engine. This is how the single-player branch plugs in.
+- `go build -tags core ./...` builds and tests the engine alone; the test suite runs the same way.
+- Data overlay and table rules (above) change what the server reads without editing the shipped tables.
+- Characterization and oracle tests (`internal/game/*_test.go`) pin the replies to what the client expects; they never touch a real database or the network.
+
+## Getting started
+
+See [INSTALL.md](INSTALL.md): building or downloading a binary, starting the server, pointing an emulator or phone at it, pinning the client version, `doctor`, backups and updating.
+
+## How the code is organised
+
+- A line changed in one of upstream's files carries a `// motor:` comment that says why, and where the behavior comes from (a client script or table, a wiki page).
+- Files added to the engine hold what the client expects and upstream did not answer yet, with the same kind of source in their comments.
+- Packages: `connection` (TCP, framing, per-client queue), `packets`, `gateway` (version, login, server list, version pin), `game` (one file per game system), `gamedata` (tables, overlay, rules), `db` (SQLite, migrations, queries), `admin` (back-office and its API).
+
+## Acknowledgements
+
+- [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast): the original server this fork is built on.
+- [OpenPhDs/AzurLane_Server](https://github.com/OpenPhDs/AzurLane_Server): their work pointed us to several engine behaviors we then implemented from the client: the general medals (Naval Service, Naval Devotion, Seaborne Explorer, Rose Vows), the War Archives boss rush progress, mail with cosmetic attachments, the expiry of 30-day frames, the augment storage expansion and the reroll guard, the Island's fish book and gather marks, and urgent commissions.
+- [vermilion10/belfast](https://github.com/vermilion10/belfast): their work pointed us to Akashi's questline (the pawprint task chain).
+
+## License
+
+GNU General Public License v3.0, as upstream. See [LICENSE](LICENSE).
