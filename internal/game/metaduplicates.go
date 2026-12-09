@@ -36,6 +36,45 @@ func loadMetaTransforms() error {
 	return nil
 }
 
+// metaCrystalsLeft is how many of its crystals the commander's META ship of
+// group still lacks for its last Somatic Activation, the crystals in the bag
+// taken off, never below 0 (MetaCharacter:getSpecialMaterialInfoToMaxStar's
+// count minus BagProxy's count of its item1); owned is false when no ship of
+// the group is in the dock.
+func (tx *Tx) metaCrystalsLeft(group uint32) (left uint32, owned bool, err error) {
+	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return 0, false, err
+	}
+	template := uint32(0)
+	for _, ship := range ships {
+		if _, meta := metaBreakouts[ship.TemplateID]; meta && ship.TemplateID/10 == group {
+			template = ship.TemplateID
+			break
+		}
+	}
+	if template == 0 {
+		return 0, false, nil
+	}
+	need, item := uint32(0), metaBreakouts[template].Item1
+	for step, guard := metaBreakouts[template], 0; step.BreakoutID != 0 && guard < 20; step, guard = metaBreakouts[step.BreakoutID], guard+1 {
+		need += step.Item1Num
+	}
+	if need == 0 || item == 0 {
+		return 0, true, nil
+	}
+	items, err := tx.ListItems(tx.ctx, tx.commanderID)
+	if err != nil {
+		return 0, true, err
+	}
+	for _, row := range items {
+		if row.ItemID == item {
+			return need - min(need, uint32(row.Count)), true, nil
+		}
+	}
+	return need, true, nil
+}
+
 // metaDuplicateDrop is what a META ship drop turns into when the commander
 // owns a ship of its group (nil, false otherwise).
 func (tx *Tx) metaDuplicateDrop(templateID uint32) (*protobuf.DROPINFO, bool, error) {

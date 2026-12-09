@@ -6,7 +6,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions. `belfast hosts` and `belfast lua-table`, and `cmd/boundary` to keep code built on the extension points apart.
+- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions. `belfast hosts` and `belfast lua-table`, and `cmd/boundary` to keep code built on the extension points apart. Furniture, META shop and META Showdown rules checked against the client.
 - **2026-12-08** — Orderly shutdown, hot backups, `doctor` and the client's own login accounts. The profile's battle record, the general and faction medals, Akashi's questline, the War Archives boss rush progress, mail with cosmetics, 30-day frames, lent ships kept out of the archives, the cruise shop.
 - **2026-12-07** — Extension points: the engine builds and tests alone (`-tags core`). Operation Siren zone structures no longer wall anything in.
 - **2026-12-05** — Operation Siren: traps, reinforcements, Obscured zones, Strongholds. Stickers, affinity and morale as the game has them, enemy waves and Siren fleets on maps.
@@ -19,6 +19,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - The server knows the content of the EN client 9.3.397: its newer ships, items, events, shops and maps.
 - Tables can be patched from `server/overlay` without touching the shipped data.
+- Construction times from the EN wiki for the μ ships of Heart-Linking Harmony (Boise, Formidable, Noshiro, Kongou, Prinz Eugen), and the right times for Kasumi (Venus Vacation) and Fubuki (Senran Kagura), which had their namesake destroyers'.
 
 ### Server
 
@@ -46,6 +47,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The avatar and chat frames that last 30 days (Returnee, Leader) end when they should, and getting one again adds to its time; they were kept for good.
 - Random Skin boxes give a skin of their pool, gems when all are owned.
 - A repeated META ship becomes crystals.
+- A META ship's repairs and the repair milestones it reached add to its stats as the game shows them; on the map its evasion against ambushes counts them.
+- A META ship studies only in its Tactical Research: an ordinary Tactical Class lesson for one is refused before a book is spent, and Tactical Research no longer switches to a skill already at its max level.
 - The Extreme Challenge fleets keep their meowfficers: a meowfficer already in a regular fleet was refused there.
 - The gem shop's augment storage expansion can be bought and is kept; the storage always had its starting size.
 - Keeping an augment reroll when none is waiting is refused instead of zeroing the augment's attributes.
@@ -53,6 +56,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 ### Dorm
 
 - Dorm meals (Naval Curry, Royal Gourmet, Full Course) give their EXP buff, and event dorm bonuses apply.
+- The furniture shop sells a piece up to its own limit less the copies owned, and an event piece only once one is owned, as the shop shows them.
 
 ### Missions
 
@@ -77,6 +81,9 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Event items appear in the general shop and can be bought.
 - The monthly card delivers its daily items.
 - The cruise shop of the pass screen sells: the ship skins and the gear skins of past passes, for gems, up to what the commander may own of each and four gear skins a month.
+- Event and META shops sell a META ship's crystals up to what it still lacks for its last Somatic Activation; in the shops that convert, the copies beyond that become the common META material, as the purchase warning says. Goods that need a stage cleared open once it is.
+- Mail with gold or oil for the mail storage, sent by the server, respects the storage's capacity.
+- A cruise pass week opens at the pass's start hour, as the pass screen counts it, not at the server's midnight of that Monday.
 
 ### Commissions, guild and island
 
@@ -123,6 +130,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Siren Strongholds have their layout, allied nodes and one retake.
 - Zone records and achievements are kept.
 - A fleet slides over ice when it steps onto it from the next cell too, so the ice puzzles of the Siren Research Facilities work as puzzles.
+- META Showdown: an expired boss with a kill still to claim, or with a Dossier auto-deploy running, is kept until it is settled instead of being replaced or given up; an auto-deploy starts only if it ends before the boss expires; a Dossier whose META already reached the last Sync Point target can't be picked again.
 
 ### Events
 

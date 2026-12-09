@@ -608,10 +608,13 @@ func (tx *Tx) claimMails(commander db.Commander, mails []db.Mail) ([]*protobuf.D
 	var granted, rest []*protobuf.DROPINFO
 	for _, drop := range drops {
 		store, capacity := uint32(0), uint32(0)
+		// motor: an attachment of the storage's own resource (ResStoreGold /
+		// ResStoreOil, as a mail the server writes may carry) shares the same
+		// storage and its capacity (Player:OverStore)
 		switch {
-		case drop.GetType() == dropTypeResource && drop.GetId() == ResourceGold:
+		case drop.GetType() == dropTypeResource && (drop.GetId() == ResourceGold || drop.GetId() == ResourceStoreGold): // motor: the storage's own gold too
 			store, capacity = ResourceStoreGold, storeroom.GoldStore
-		case drop.GetType() == dropTypeResource && drop.GetId() == ResourceOil:
+		case drop.GetType() == dropTypeResource && (drop.GetId() == ResourceOil || drop.GetId() == ResourceStoreOil): // motor: the storage's own oil too
 			store, capacity = ResourceStoreOil, storeroom.OilStore
 		default:
 			rest = append(rest, drop)

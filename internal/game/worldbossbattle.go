@@ -104,8 +104,10 @@ func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40
 	var metaSkillUpdates []*protobuf.SKILL_INFO // motor: an extension point (motor_ext.go), Tactical Research EXP
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		return afterMetaBattleExt(tx, &metaSkillUpdates, statShips, now, tx.updateWorldBoss(now, func(boss *worldBoss) error { // motor: an extension point (motor_ext.go)
-			// a battle begun before the boss expired still counts
-			if req.GetData() != client.CommanderID || !boss.summoned() || boss.BossHp == 0 {
+			// a battle begun before the boss expired still counts; motor: not
+			// while a Dossier auto-deploy is running, whose oil was paid on the
+			// boss's hp and best damage as they stood (CS_34523)
+			if req.GetData() != client.CommanderID || !boss.summoned() || boss.BossHp == 0 || boss.AutoFightFinishTime != 0 {
 				return errRefused
 			}
 			tx.event(TaskEvent{SubType: metaSubShowdown, Count: 1}) // motor: a META Showdown battle, for the META missions (metatasks.go)
@@ -168,6 +170,11 @@ func (game *Game) handleWorldBossAutoBattle(client *connection.Client, req *prot
 		return tx.updateWorldBoss(now, func(boss *worldBoss) error {
 			if req.GetBossId() != client.CommanderID || !boss.fightable(now) || !archivedWorldBoss(boss.BossTemplateID) ||
 				boss.AutoFightFinishTime != 0 || boss.BossFightCount == 0 || boss.AutoFightMaxDamage == 0 {
+				return errRefused
+			}
+			// motor: the whole auto-deploy has to fit before the boss expires
+			// (ArchivesWorldBossDetailPage: world_no_time_to_auto_battle)
+			if now.Unix()+int64(worldBossAutoTime) > boss.BossLastTime {
 				return errRefused
 			}
 			_, oil := autoBattleOilExt(boss.autoBattles()) // motor: an extension point (motor_ext.go), free battle oil

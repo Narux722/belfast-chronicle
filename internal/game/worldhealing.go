@@ -42,6 +42,10 @@ func (tx *Tx) worldShipDurability(id uint32) (float64, error) {
 	for _, equip := range activeEquipments(slots) {
 		gear += equipEvasions[equip].durability
 	}
-	base := shipBaseProperty(reconShip{ship: ship, strengths: strengths, retrofits: retrofits, slots: slots}, propertyDurability, attributeDurability)
+	meta, err := metaAttrAdditions(tx.ctx, tx.Queries, ship) // motor: a META ship's repair milestones may add durability (chapterrecon.go)
+	if err != nil {
+		return 0, err
+	}
+	base := shipBaseProperty(reconShip{ship: ship, strengths: strengths, retrofits: retrofits, slots: slots, meta: meta}, propertyDurability, attributeDurability)
 	return calcFloor(base) + gear, nil
 }

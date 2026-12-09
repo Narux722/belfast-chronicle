@@ -186,6 +186,54 @@ type reconShip struct {
 	strengths []db.ShipStrength
 	retrofits []db.ShipTransform
 	slots     []uint32
+	meta      map[string]float64 // motor: a META ship's additions by attribute (metaAttrAdditions)
+}
+
+// metaAttrAdditions is MetaCharacter:getAttrAddition by attribute, what
+// getShipProperties adds to a META ship before its affinity: the repairs
+// done (getRepairAddition: cannon, torpedo, air and reload, none for a
+// locked one) plus the repair_effect milestones its repair rate reached
+// (getPercentageAddition: getRepairRate * 100 >= progress, any attribute,
+// evasion too). Nil for any other ship.
+func metaAttrAdditions(ctx context.Context, queries *db.Queries, ship db.Ship) (map[string]float64, error) {
+	if _, meta := metaBreakouts[ship.TemplateID]; !meta {
+		return nil, nil
+	}
+	group := ship.TemplateID / 10
+	config, known := metaShips[group]
+	if !known {
+		return nil, nil
+	}
+	lab, err := metaLab()
+	if err != nil {
+		return nil, err
+	}
+	done, err := queries.ListMetaRepairs(ctx, ship.ID)
+	if err != nil {
+		return nil, err
+	}
+	levels, exp := metaRepairLevels(config, done)
+	out := map[string]float64{}
+	for i, list := range config.repairs() {
+		for j, id := range list {
+			if uint32(j) < levels[i]-1 {
+				_, value, _ := metaAttrValue(lab.steps[id].EffectAttr)
+				out[metaRepairAttrs[i]] += value
+			}
+		}
+	}
+	total := lab.ships[group].RepairTotalExp
+	for _, effect := range lab.ships[group].RepairEffect {
+		if len(effect) < 2 || total == 0 || uint64(exp)*100 < uint64(effect[0])*uint64(total) {
+			continue
+		}
+		for _, pair := range lab.effects[effect[1]].EffectAttr {
+			if attr, value, ok := metaAttrValue(pair); ok {
+				out[attr] += value
+			}
+		}
+	}
+	return out, nil
 }
 
 // shipBaseProperty is getShipProperties' attribute (index in Ship.PROPERTIES,
@@ -212,6 +260,7 @@ func shipBaseProperty(s reconShip, index int, name string) float64 {
 			}
 		}
 	}
+	value += s.meta[name] // motor: a META ship's repairs and milestones, before its affinity (getShipProperties)
 	if intimacyStats[name] {
 		value *= 1 + float64(intimacyBonus(s.ship.Intimacy, s.ship.Propose != 0))/10000
 	}
@@ -386,6 +435,9 @@ func readGroupRecon(ctx context.Context, queries *db.Queries, commanderID uint32
 		}
 		s := reconShip{ship: ship, slots: make([]uint32, shipEquipSlots)}
 		if s.strengths, err = queries.ListShipStrengths(ctx, ship.ID); err != nil {
+			return groupRecon{}, err
+		}
+		if s.meta, err = metaAttrAdditions(ctx, queries, ship); err != nil { // motor: a META ship's additions
 			return groupRecon{}, err
 		}
 		if s.retrofits, err = queries.ListShipTransforms(ctx, ship.ID); err != nil {

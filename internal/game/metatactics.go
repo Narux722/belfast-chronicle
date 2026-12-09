@@ -315,6 +315,12 @@ func (game *Game) handleMetaTacticsSwitch(client *connection.Client, req *protob
 			t.state.Switches >= metaSwitchesPerDayExt() { // motor: an extension point (motor_ext.go)
 			return errRefused
 		}
+		// motor: a skill at its max level shows the max panel, not the study
+		// button (MetaCharacterTacticsLayer:updateTaskPanel, isSkillLevelMax):
+		// it is never switched to, and no switch is spent
+		if t.skillLevel(skill) >= skillMaxLevel(skill) {
+			return errRefused
+		}
 		t.state.SkillID = skill
 		t.state.Switches++
 		left = metaSwitchesPerDayExt() - t.state.Switches // motor: an extension point (motor_ext.go)
