@@ -1,0 +1,6 @@
+# Generated files: hidden in GitHub's diffs and left out of the language statistics.
+# The game's tables, converted from the client:
+data/** linguist-generated=true
+# protobuf messages and the admin panel's lock file:
+internal/protobuf/*.pb.go linguist-generated=true
+admin/package-lock.json linguist-generated=true
