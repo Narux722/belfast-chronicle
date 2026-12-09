@@ -1,5 +1,5 @@
 {
-  "_comment": "Example of local_cdn.json, the local CDN file of an installation. local_cdn.json does not come with the repository: each installation has its own, with the bundles built for its game, and without it the local CDN stays off. To use it: copy this file as local_cdn.json and adjust it. Relative paths are read from the file's folder. Keys that start with _ are notes.",
+  "_comment": "Example of local_cdn.json, the local CDN file of an installation. local_cdn.json does not come with the repository. The client pack, cloned as client-pack/ beside the data folder, brings one with its bundles, used when this folder has none; an installation that builds its own bundles keeps its file here instead. Without either, the local CDN stays off. To write one by hand: copy this file as local_cdn.json and adjust it. Relative paths are read from the file's folder. Keys that start with _ are notes.",
   "enabled": false,
   "_enabled": "With true the server gives public_url to the game (SC_10801, cdn_list) and the game downloads its hash lists and bundles from here: what is not in overrides is forwarded to the official CDN. With false the game stays on the official CDN.",
   "listen": "127.0.0.1:8090",

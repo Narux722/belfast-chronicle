@@ -158,14 +158,10 @@ func (c *localCDN) now() time.Time {
 var cdn = &localCDN{client: &http.Client{Timeout: 15 * time.Minute}}
 
 // localCDNPath is the config file: $BELFAST_LOCAL_CDN when set (a second,
-// test server with its own port and overrides next to the main one),
-// else the region's server/local_cdn.json.
-func localCDNPath() string {
-	if path := os.Getenv("BELFAST_LOCAL_CDN"); path != "" {
-		return path
-	}
-	return filepath.Join(gamedata.RegionDir(), "server", localCDNFile)
-}
+// test server with its own port and overrides next to the main one), else
+// the region's server/local_cdn.json, else the client pack's
+// (gamedata.LocalCDNConfigPath).
+func localCDNPath() string { return gamedata.LocalCDNConfigPath() }
 
 // overrideNames are the names of the bundles served from local files, sorted.
 func overrideNames(cfg localCDNConfig) []string {

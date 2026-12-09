@@ -2,7 +2,7 @@
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, set up for **one player**: past events playable again in chronological rotations, and a set of switches that make a private server comfortable to develop and test on.
 
-This branch is the engine of `core/main` (the official behavior for the EN client 9.3.397, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
+This branch is the engine of the `core` branch (the official behavior for the EN client 9.3.397, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
 
 - [Status of this branch](#status-of-this-branch)
 - [Event rotations](#event-rotations)
@@ -12,13 +12,14 @@ This branch is the engine of `core/main` (the official behavior for the EN clien
 - [Testing status](#testing-status)
 - [What is not included](#what-is-not-included)
 - [Getting started](#getting-started)
+- [Branches and releases](#branches-and-releases)
 - [Acknowledgements](#acknowledgements)
 
 ## Status of this branch
 
 This is a **development build**. The rotations are the main feature and are meant to stay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **not** a design for how the game should play. The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop. Until then the values here are placeholders.
 
-The client side is not part of this repository. Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. No client files, patches or game assets are distributed here.
+Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens. This repository itself distributes no client files or game assets.
 
 ## Event rotations
 
@@ -40,7 +41,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![July 2022 – November 2022: the rotation's event pages and screens](docs/rotations/2022-07_2022-11.jpg)
+![July 2022 – November 2022: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2022-07_2022-11.jpg)
 
 </details>
 
@@ -52,7 +53,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![November 2022 – May 2023: the rotation's event pages and screens](docs/rotations/2022-11_2023-05.jpg)
+![November 2022 – May 2023: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2022-11_2023-05.jpg)
 
 </details>
 
@@ -63,7 +64,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![May 2023 – September 2023: the rotation's event pages and screens](docs/rotations/2023-05_2023-09.jpg)
+![May 2023 – September 2023: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2023-05_2023-09.jpg)
 
 </details>
 
@@ -74,7 +75,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![September 2023 – December 2023: the rotation's event pages and screens](docs/rotations/2023-09_2023-12.jpg)
+![September 2023 – December 2023: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2023-09_2023-12.jpg)
 
 </details>
 
@@ -85,7 +86,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![December 2023 – May 2024: the rotation's event pages and screens](docs/rotations/2023-12_2024-05.jpg)
+![December 2023 – May 2024: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2023-12_2024-05.jpg)
 
 </details>
 
@@ -96,7 +97,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![May 2024 – August 2024: the rotation's event pages and screens](docs/rotations/2024-05_2024-08.jpg)
+![May 2024 – August 2024: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2024-05_2024-08.jpg)
 
 </details>
 
@@ -107,7 +108,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![August 2024 – October 2024: the rotation's event pages and screens](docs/rotations/2024-08_2024-10.jpg)
+![August 2024 – October 2024: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2024-08_2024-10.jpg)
 
 </details>
 
@@ -118,7 +119,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![November 2024 – April 2025: the rotation's event pages and screens](docs/rotations/2024-11_2025-04.jpg)
+![November 2024 – April 2025: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2024-11_2025-04.jpg)
 
 </details>
 
@@ -129,7 +130,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![April 2025 – August 2025: the rotation's event pages and screens](docs/rotations/2025-04_2025-08.jpg)
+![April 2025 – August 2025: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-04_2025-08.jpg)
 
 </details>
 
@@ -140,7 +141,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![August 2025 – December 2025: the rotation's event pages and screens](docs/rotations/2025-08_2025-12.jpg)
+![August 2025 – December 2025: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-08_2025-12.jpg)
 
 </details>
 
@@ -151,7 +152,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![December 2025 – April 2026: the rotation's event pages and screens](docs/rotations/2025-12_2026-04.jpg)
+![December 2025 – April 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-12_2026-04.jpg)
 
 </details>
 
@@ -162,7 +163,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![April 2026 – August 2026: the rotation's event pages and screens](docs/rotations/2026-04_2026-08.jpg)
+![April 2026 – August 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-04_2026-08.jpg)
 
 </details>
 
@@ -173,7 +174,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 <details><summary>Screens of this rotation</summary>
 
-![August 2026 – November 2026: the rotation's event pages and screens](docs/rotations/2026-08_2026-11.jpg)
+![August 2026 – November 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-08_2026-11.jpg)
 
 </details>
 
@@ -188,7 +189,7 @@ Four more rotations cover the years before July 2022. They are **not** a continu
 | November 2020 – February 2021 | `h03` | Vacation Lane; Combat Preparation: Iron Blood with Inverted Orthant; Call to Arms: Northern Parliament with Khorovod of Dawn's Rime | Complete, but the events run on the data of their later reruns. |
 | April 2021 – June 2022 | `h04` | Call to Arms: Sardegna Empire with Daedalian Hymn and Young Tactician's Learning Log; Soar Fledgling Wings!; Hatsuharu in the Limelight; The Flame-Touched Dagger; World-Spanning Arclight; Sugary-Sweet Käsekuchen; Commission Exchange Plan | Complete as listed, but it spans a year with most of that year's events absent, and the events run on the data of their reruns (2023). |
 
-Their screens: [September – December 2018](docs/rotations/2018-09_2018-12.jpg) · [April 2019 – September 2020](docs/rotations/2019-04_2020-09.jpg) · [November 2020 – February 2021](docs/rotations/2020-11_2021-02.jpg) · [April 2021 – June 2022](docs/rotations/2021-04_2022-06.jpg).
+Their screens: [September – December 2018](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2018-09_2018-12.jpg) · [April 2019 – September 2020](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2019-04_2020-09.jpg) · [November 2020 – February 2021](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2020-11_2021-02.jpg) · [April 2021 – June 2022](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2021-04_2022-06.jpg).
 
 Before 2022 the game's data keeps only the reruns of most events, the original runs having been removed from the client, and 82 groups of older event data are not in any rotation yet. These four rotations are playable but are not a faithful picture of their period.
 
@@ -236,7 +237,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 - **Server clock**: the server's day can start at any hour of any time zone (`server_clock.json`); the game follows it.
 - **Log files**: one file a day, rotated by size and pruned by age (`server_log.json`).
-- **Local CDN** (`local_cdn.json`, see `local_cdn.example.json`): serves patched bundles to the game, a file with the table changes the game reads at start-up, the art of the active rotation, a mirror of what the official CDN served and the bundles of a client's own files folder. A rotation change then reaches the game with nothing rebuilt on the client side. The bundles themselves are not provided.
+- **Local CDN** (`local_cdn.json`, see `local_cdn.example.json`): serves patched bundles to the game, a file with the table changes the game reads at start-up, the art of the active rotation, a mirror of what the official CDN served and the bundles of a client's own files folder. A rotation change then reaches the game with nothing rebuilt on the client side. The bundles are in the client pack's repository.
 - `belfast client-tables` lists what a client must read to match the server.
 - `belfast shop-reset` and `belfast meta-dedupe` are maintenance commands (run them with the server stopped, after a backup).
 
@@ -244,7 +245,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 | | Rotations |
 |---|---|
-| **Played by the maintainer** on a live install, the whole content | December 2023 – May 2024 (`r05`) and May 2024 – August 2024 (`r06`) |
+| **Played by the maintainer** on a live install, the whole content | December 2023 – May 2024 (`r05`); May 2024 – August 2024 (`r06`) is being played now |
 | **Tested by automated agents** | all of them: an emulator walkthrough opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09`, `r13` and `h04`. |
 | **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r07` – `r13`; the historical rotations were only opened, not played. |
 
@@ -255,15 +256,28 @@ More solid than the aids above, and meant to grow into real features, but still 
 - **Pages without a screen anywhere**: two in September – December 2018, three in April 2019 – September 2020 and two in November 2022 – May 2023 (a Lunar New Year page and a Sweet Workshop page): no client version, regional asset list or archive found carries them.
 - **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.
 - **Art of a later run**: the client keeps only the last run of a screen, so some pages show the dates or the "Rerun" label of a later run. Where an English original existed (older client versions, asset archives, wiki files) it was put back; a few screens keep the official art of another region because no English version was found (the Manjuu race of 2022, Manjuu Tower, Special Invitation, the main page of Little Academy, the Manjuu Cake Tower title).
-- **Juustagram** posts the client never defined, and the client side in general (see [Status](#status-of-this-branch)).
+- **Juustagram** posts the client never defined.
 
 ## Getting started
 
-[INSTALL.md](INSTALL.md) covers building, starting the server and pointing a device at it. For this branch, after the first start:
+- **From a PC with nothing to the game**: [INSTALL-CLIENT.md](INSTALL-CLIENT.md) — what is needed, this branch and its binary, the client pack, the emulator, the game (with the command that downloads it), the gateway and the first download. It was followed step by step on a new Android instance.
+- **The server's own options** (ports, backups, the version pin, `doctor`, the game's own login accounts): [INSTALL.md](INSTALL.md).
+
+Then:
 
 1. Read the start-up log: each layer feature prints whether it is on.
-2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again.
+2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05`**, the one played through to the end.
 3. Turn off what you don't want by setting `"enabled": false` in its file under `data/EN/server`; a restart applies it.
+
+## Branches and releases
+
+| Branch | What it is |
+|---|---|
+| `single-player` | This setup as last released (the default branch); releases are tagged `vYYYY.MM.N`, and the client pack has the same tag |
+| `dev` | This setup being worked on; layer pull requests go here |
+| `core` / `core-dev` | The engine alone, released and being worked on; engine pull requests go to `core-dev` |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how a change gets in.
 
 ## Acknowledgements
 

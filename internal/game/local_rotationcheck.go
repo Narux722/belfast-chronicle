@@ -220,10 +220,7 @@ type checkActivityRow struct {
 // (local_cdn.json "added": the screens rescued from older official lists and
 // the Events bar images of a client patch), lowercase.
 func checkAddedBundles() map[string]bool {
-	path := os.Getenv("BELFAST_LOCAL_CDN")
-	if path == "" {
-		path = filepath.Join(gamedata.RegionDir(), "server", "local_cdn.json")
-	}
+	path := gamedata.LocalCDNConfigPath()
 	var cfg struct {
 		Added []string `json:"added"`
 	}

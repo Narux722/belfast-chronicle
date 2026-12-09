@@ -1,6 +1,6 @@
 # Installing the server and the game client
 
-This branch comes with a **client pack**: the bundles the server's local CDN gives the game (patched scripts and tables, event screens recovered from older official asset lists, the art of each rotation) and the local CDN's configuration, with paths relative to it. With the pack, the official EN client installed from its APK turns into the client this branch is made for by itself, the first time it is opened: nothing is copied into the device by hand and no tool other than the server is needed.
+This branch works with a **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game (patched scripts and tables, event screens recovered from older official asset lists, the art of each rotation) and the local CDN's configuration, with paths relative to it. With the pack, the official EN client installed from its APK turns into the client this branch is made for by itself, the first time it is opened: nothing is copied into the device by hand and no tool other than the server is needed.
 
 This guide takes a Windows PC with nothing installed to the game's main screen. It was followed step by step on a new Android instance with only the published pieces (see [How it was tested](#how-it-was-tested)). [INSTALL.md](INSTALL.md) covers the server's own options in more depth.
 
@@ -12,29 +12,27 @@ This guide takes a Windows PC with nothing installed to the game's main screen. 
 | Free disk space | about 65 GB | the game's files twice (about 31 GB in the emulator, 29 GB in the local CDN's mirror), the APK and the pack | |
 | Memory | 8 GB or more | the emulator instance takes 4 GB | |
 | Internet connection | | the game's sign-in screen (the publisher's SDK) and the game's own files (the official asset CDN) | |
-| This branch | the release the pack belongs to | the server | GitHub: a release, or `git clone` |
-| `belfast.exe` | the same release | running the server | the release, or built from source (below) |
-| The client pack | the same release | the modified client | the release |
+| This repository, `single-player` branch | a release tag (`vYYYY.MM.N`) or the branch | the server | GitHub |
+| `belfast.exe` | the same release | running the server | the release's files, or built from source (step 1) |
+| The client pack | the same tag as the server | the modified client | [belfast-client-pack](https://github.com/Narux722/belfast-client-pack) |
 | MuMu Player (Global) | tested 6.8.15, Android 15 instance | running the game | the emulator's site |
-| The game's APK and OBB | 9.3.23 (see the table below) | the game | an APK mirror site |
-| Git | any | only to clone instead of downloading | git-scm.com |
+| The game's APK and OBB | 9.3.23 | the game | the command at step 5 |
+| Git | any | cloning the two repositories | git-scm.com |
 | Go | 1.27.2 or newer (`go.mod`) | only to build `belfast.exe` | go.dev |
 | Node.js and npm | tested with Node 26 | only to build the back-office page into the binary | nodejs.org |
 
 **SQLite is not installed separately**: the server embeds it (`modernc.org/sqlite`, pure Go) and creates its database by itself. A C compiler is not needed either. To look into the database, any SQLite viewer opens `.cache/belfast.db` with the server stopped.
 
-The game client must be this one; a newer APK may not run the assets of the version the server is pinned to (9.3.397):
-
-| File | Bytes | md5 |
-|---|---|---|
-| `base.apk` (`com.YoStarEN.AzurLane`, version 9.3.23, code 93023, arm64) | 70,391,596 | `35c1d5ac481a3886b713515df4b63b0c` |
-| `main.93023.com.YoStarEN.AzurLane.obb` | 1,810,147,633 | `c0789cf48daac69aa9f4a62adba90e19` |
-
-Check a download with `certutil -hashfile base.apk MD5` (PowerShell: `Get-FileHash base.apk -Algorithm MD5`).
+`curl.exe` and `tar.exe`, used at step 5, come with Windows 10 and 11.
 
 ## 1. The server
 
-Put this branch in a folder (a release's source archive, or `git clone --branch local/single-player <repository URL> belfast`) and the binary in `bin\belfast.exe`. To build it instead, from that folder:
+```
+git clone --branch single-player https://github.com/Narux722/belfast belfast
+cd belfast
+```
+
+`--branch vYYYY.MM.N` instead takes a given release; `single-player` is always the latest one. Put the release's `belfast.exe` in `bin\`, or build it:
 
 ```
 go build -trimpath -ldflags "-s -w" -o bin/belfast.exe ./cmd/belfast
@@ -44,16 +42,23 @@ Go downloads the modules the first time. The back-office page (`http://127.0.0.1
 
 ## 2. The client pack
 
-Unpack the client pack into the same folder. It adds:
+From the same folder (the one that holds `data`), with the tag of the release you run:
+
+```
+git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-client-pack client-pack
+```
+
+(`--branch main` takes the latest pack, which goes with the `single-player` branch.) The server finds `client-pack/local_cdn.json` by itself, as long as the installation has no `data/EN/server/local_cdn.json` of its own. The pack holds:
 
 | Path | What it is |
 |---|---|
-| `client-pack/bundles/` | the patched and added bundles: 1,163 files, 426 MB |
-| `client-pack/rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
-| `client-pack/mirror/` | the hash lists of the pinned version (10 files, 6 MB); it also keeps every file the official CDN serves through the local one |
-| `data/EN/server/local_cdn.json` | the local CDN's configuration |
+| `bundles/` | the patched and added bundles: 1,163 files, 426 MB |
+| `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
+| `mirror/` | the hash lists of the pinned version and the group file of the basic download; it also keeps every file the official CDN serves through the local one (git ignores those) |
+| `local_cdn.json` | the local CDN's configuration |
+| `PACK.json`, `SHA256SUMS` | what was built, and each file's sum |
 
-`local_cdn.json` works as it comes. Its paths are relative to the file itself, so the folder can be anywhere. What each key does, for when something has to change:
+`local_cdn.json` works as it comes. What each key does, for when something has to change:
 
 | Key | Value in the pack | What it does |
 |---|---|---|
@@ -61,15 +66,15 @@ Unpack the client pack into the same folder. It adds:
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,163 bundles | the files served instead of the official ones (relative paths) |
+| `overrides` | 1,163 bundles | the files served instead of the official ones (`bundles/…`) |
 | `added` | 1,160 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
-| `rotations` | `../../../client-pack/rotations` | each rotation's own bundles and rows; the running one is served |
-| `mirror` | `../../../client-pack/mirror` | where the official CDN's lists and files are kept and served from again |
+| `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
+| `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
 | `client_files` | absent | optional: the `files` folder of a client that has everything downloaded, served by md5 instead of asking the official CDN |
 | `built_for` | the rotation the pack was built with | informative |
 
-To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). `BELFAST_LOCAL_CDN` may point at a configuration file elsewhere.
+To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). Edit a copy in `data/EN/server/local_cdn.json` (paths relative to that file) or point `BELFAST_LOCAL_CDN` at it, so the pack stays as cloned.
 
 The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.3.397: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
 
@@ -93,7 +98,7 @@ pause
 - Port 80 must be free (`netstat -ano | findstr :80`). The game always asks for its gateway on port 80.
 - `--server-host 10.0.2.2` is the PC as an Android emulator sees it; `127.0.0.1` would be the emulator itself.
 - Everything listens on `127.0.0.1` only. Windows needs no firewall rule: the emulator reaches the PC through its own network translation.
-- The first start creates `.cache/belfast.db`, reads every bundle of the pack once (a few seconds; the sums go to `data/EN/server/.local_cdn.sums`) and makes the table file. The log ends with lines like:
+- The first start creates `.cache/belfast.db`, reads every bundle of the pack once (a few seconds; the sums go to `client-pack/.local_cdn.sums`) and makes the table file. The log ends with lines like:
 
   ```
   LocalCDN/Load | overrides: 1171 bundles (1160 added to the main list)
@@ -110,7 +115,7 @@ pause
 
 The server opens past events in rotations: 17 of them, each a period of the EN calendar (`h01` to `h04` from 2018 to 2022, `r01` to `r13` from July 2022), with that period's events, banners, shops, packs and cruise pass. The data comes with `r06` running.
 
-**Start with `r04` or `r05`.** They are the rotations that were played through from start to end in the game; the others pass the server's checks and their screens were walked through, but nobody played them to the end yet.
+**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony). It is the rotation played through from start to end in the game; the others pass the server's checks and their screens were walked through, but nobody played them to the end yet.
 
 With the server stopped:
 
@@ -139,11 +144,29 @@ If an instance stays starting forever, switch its renderer to DirectX: `MuMuMana
 
 ## 5. The game, without opening it
 
+Download the game 9.3.23 (the APK and its OBB in one XAPK file, 1.88 GB) and take the two files out of it:
+
+```
+curl.exe -L -A "Mozilla/5.0" -o AzurLane-9.3.23.xapk "https://d.apkpure.com/b/XAPK/com.YoStarEN.AzurLane?versionCode=93023"
+tar.exe -xf AzurLane-9.3.23.xapk com.YoStarEN.AzurLane.apk Android/obb
+```
+
+Check them: the OBB must be exactly this one, and the APK this one or the Play Store's (the two differ only in their signing block's metadata; their content and their signing certificate are the same):
+
+| File | Bytes | md5 |
+|---|---|---|
+| `Android/obb/com.YoStarEN.AzurLane/main.93023.com.YoStarEN.AzurLane.obb` | 1,810,147,633 | `c0789cf48daac69aa9f4a62adba90e19` |
+| `com.YoStarEN.AzurLane.apk` (version 9.3.23, code 93023) | 70,391,596 | `94960a5ae6c748215e23ae0efdc62ce1` (this download) or `35c1d5ac481a3886b713515df4b63b0c` (Play Store) |
+
+`certutil -hashfile <file> MD5` gives a file's md5. A newer APK may not run the assets of the version the server is pinned to.
+
+Install them:
+
 ```
 adb connect 127.0.0.1:16384
-adb -s 127.0.0.1:16384 install base.apk
+adb -s 127.0.0.1:16384 install com.YoStarEN.AzurLane.apk
 adb -s 127.0.0.1:16384 shell mkdir -p /sdcard/Android/obb/com.YoStarEN.AzurLane
-adb -s 127.0.0.1:16384 push main.93023.com.YoStarEN.AzurLane.obb /sdcard/Android/obb/com.YoStarEN.AzurLane/
+adb -s 127.0.0.1:16384 push Android\obb\com.YoStarEN.AzurLane\main.93023.com.YoStarEN.AzurLane.obb /sdcard/Android/obb/com.YoStarEN.AzurLane/
 ```
 
 Answer the game's notification permission now, so that Android doesn't ask for it in the middle of the first start (the game then stays on LOADING; see step 8). This denies it; `pm grant` instead allows it:
@@ -188,7 +211,7 @@ Download everything now. The game's own files come from the official CDN, throug
 2. On the new one, with the server stopped, put that `belfast.db` in `.cache\` and start the server (it migrates the database if needed).
 3. Give the commander a username: `bin\belfast.exe account link <username> --commander <id>`, with the password on the first line of standard input (it can't be empty). `bin\belfast.exe account list` shows it.
 4. Once the game has been opened (its data folder has to be the game's own), turn its login panel on: `adb -s 127.0.0.1:16384 shell touch /sdcard/Android/data/com.YoStarEN.AzurLane/files/server_config.txt`. The game reads it when it starts: if it is running, close it and open it again.
-5. The title screen then shows the panel. It is not translated: the first box is the username (请输入您的账号), the second the password, 登录 logs in, and 注册账号 registers a new username (it asks only the username, so that account's password is empty).
+5. The title screen then shows the **Account** button and the panel: **Username**, **Password (if any)**, **Log in**, and **Register**, which asks only for a username (an account made that way has no password).
 
 A commander with many ships and skins needs their files before the main screen: if everything was not downloaded at step 7, the game downloads them right after the sign-in (5.7 GB for a level 121 commander).
 
@@ -196,8 +219,8 @@ A commander with many ships and skins needs their files before the main screen: 
 
 | What | Where |
 |---|---|
-| The server, its data, the version pin | this branch |
-| The patched and added bundles, each rotation's art | the client pack |
+| The server, its data, the version pin | this repository, `single-player` |
+| The patched and added bundles, each rotation's art | the client pack repository |
 | The server's changes to the game's tables | made by the server when it starts, served as `servidor/tablas` |
 | The game's own files of version 9.3.397 | the OBB, then the official CDN by md5, kept in `client-pack/mirror` |
 | The game | the APK and the OBB |
@@ -207,6 +230,7 @@ A commander with many ships and skins needs their files before the main screen: 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
 - **The game stays on LOADING after a download.** Close it and open it again.
 - **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr servidor` shows the number of rows it read (8653 with the shipped data), or that the file was missing.
+- **The local CDN doesn't start.** The log says which configuration it read (`LocalCDN/Load`); without `client-pack/local_cdn.json` and without a file of the installation's own it stays off, and the game downloads the official client.
 - **The login panel doesn't show.** `server_config.txt` must be in the game's own data folder, made after the game ran once.
 - **Port 80 is taken.** Free it; the game's gateway port can't change.
 - **A request is refused.** The server's log names it (`request=… reply=… result=…`). A few refusals are known and harmless (`61005`, `11701`).
@@ -215,9 +239,10 @@ A commander with many ships and skins needs their files before the main screen: 
 
 On 2026-12-09, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, a binary built from it, the client pack, and the APK and OBB above. Measured:
 
+- The XAPK download took 2 min 52 s; its OBB is the one above byte for byte, and its APK has the same 1,454 entries and signing certificate as the Play Store's.
 - Installing the APK took 5 s and copying the OBB 44 s.
 - The first start got 9.3.397 from the server and its lists from the pack, without asking the official servers anything.
-- With the basic download, 689 MB of the game's own files came from the official CDN. The full download is 29.2 GB in 60,915 files; the official CDN served 59,758 files, 28.8 GB, all of them kept in `client-pack/mirror`.
+- With the basic download, 689 MB of the game's own files came from the official CDN. The full download is 29.2 GB in 60,915 files; the official CDN served 59,758 files, 28.8 GB, all of them kept in the local CDN's mirror.
 - Without the notification permission answered, the first start after a download stayed on LOADING twice out of twice, and went on after the game was reopened; with it answered at step 5, the first start went straight to the sign-in.
-- The game's own login panel registered a username and made a new commander (its first battle started); then, with a copy of an existing database and `account link`, it reached the main screen of a level 121 commander with the running rotation's art, and its event list with every entry of the rotation.
+- The game's own login panel, in English, registered a username and made a new commander (its first battle started); then, with a copy of an existing database and `account link`, it reached the main screen of a level 121 commander with the running rotation's art, and its event list with every entry of the rotation.
 - The test ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
