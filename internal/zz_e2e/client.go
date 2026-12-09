@@ -107,6 +107,7 @@ func (c *Client) Call(req proto.Message, trail time.Duration) (proto.Message, []
 	if err != nil {
 		return nil, nil, err
 	}
+	sent := time.Now()
 	if err := c.send(req); err != nil {
 		return nil, nil, err
 	}
@@ -123,6 +124,7 @@ func (c *Client) Call(req proto.Message, trail time.Duration) (proto.Message, []
 		}
 		if replyID, _ := protocol.ServerPacketID(msg); replyID == id+1 {
 			reply = msg
+			timed(id, time.Since(sent))
 		} else {
 			pushes = append(pushes, msg)
 		}
