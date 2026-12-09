@@ -42,3 +42,27 @@ func BenchmarkRend_Tablas_ConOverlay(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkRend_Tablas_ConOverlayPrimera: the same table read by a process
+// that hasn't read it yet: the file, its overlay and its rules.
+func BenchmarkRend_Tablas_ConOverlayPrimera(b *testing.B) {
+	rendData(b)
+	for b.Loop() {
+		Forget()
+		if _, err := Table[json.RawMessage]("item_data_statistics"); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_Tablas_Descripcion: one gameset setting that holds a list,
+// as the handlers read it.
+func BenchmarkRend_Tablas_Descripcion(b *testing.B) {
+	rendData(b)
+	for b.Loop() {
+		var value []uint32
+		if err := GamesetDescription("urpt_chapter_max", &value); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

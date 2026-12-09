@@ -61,12 +61,16 @@ func ServerFile(name string) ([]byte, error) {
 // (overrides.go: server/table_overrides.json and the event rotation) are
 // applied to what it returns.
 func file(name string) ([]byte, error) {
-	// motor: the overlay applied when a table is read (overrides.go)
-	raw, err := rawFile(name)
-	if err != nil {
-		return nil, err
-	}
-	return applyOverrides(name, raw)
+	// motor: read once for a data dir and shared (memo.go): its callers only
+	// decode it, and every read paid the file, the overlay and the rules
+	return keptTable(name, func(name string) ([]byte, error) {
+		// motor: the overlay applied when a table is read (overrides.go)
+		raw, err := rawFile(name)
+		if err != nil {
+			return nil, err
+		}
+		return applyOverrides(name, raw)
+	})
 }
 
 // rawFile is file without the local overrides: the table as the data dir
@@ -166,27 +170,10 @@ func rows[T any](raw []byte) (map[uint32]T, error) {
 
 // Gameset reads the gameset settings' key_value, by setting name.
 func Gameset() (map[string]uint32, error) {
-	// motor: read once for a data dir and shared, read-only (memo.go): the
+	// motor: decoded once for a data dir and shared, read-only (memo.go): the
 	// handlers that ask for it on every request paid the whole read each time
-	if kept := keptGameset(); kept != nil {
-		return kept, nil
-	}
-	raw, err := file("gameset")
-	if err != nil {
-		return nil, err
-	}
-	var rows map[string]struct {
-		KeyValue uint32 `json:"key_value"`
-	}
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		return nil, fmt.Errorf("config table gameset: %w", err)
-	}
-	gameset := make(map[string]uint32, len(rows))
-	for key, row := range rows {
-		gameset[key] = row.KeyValue
-	}
-	keepGameset(gameset) // motor: memo.go
-	return gameset, nil
+	kept := keptGameset()
+	return kept.gameset, kept.gamesetErr
 }
 
 // Setting is a row of a settings table keyed by name (guildset...): a
@@ -239,21 +226,17 @@ func Gametip() (map[string]string, error) {
 // GamesetDescription decodes a gameset setting's description (the lists some
 // settings hold instead of a key_value) into value.
 func GamesetDescription(key string, value any) error {
-	raw, err := file("gameset")
-	if err != nil {
-		return err
+	// motor: the settings decoded once (memo.go); only the one asked for is
+	// decoded here
+	kept := keptGameset()
+	if kept.descriptionsErr != nil {
+		return kept.descriptionsErr
 	}
-	var rows map[string]struct {
-		Description json.RawMessage `json:"description"`
-	}
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		return fmt.Errorf("config table gameset: %w", err)
-	}
-	row, ok := rows[key]
+	description, ok := kept.descriptions[key] // motor: the one asked for (memo.go)
 	if !ok {
 		return fmt.Errorf("config table gameset in %s: no %s: %w", RegionDir(), key, errAbsent)
 	}
-	if json.Unmarshal(row.Description, value) != nil {
+	if json.Unmarshal(description, value) != nil { // motor: memo.go
 		return Missing("gameset", "%s description", key)
 	}
 	return nil

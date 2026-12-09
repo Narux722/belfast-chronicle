@@ -25,9 +25,11 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// BenchmarkRend_Tablas_CargaCompleta: every table the engine loads at start.
+// BenchmarkRend_Tablas_CargaCompleta: every table the engine loads at start,
+// by a process that has read none yet.
 func BenchmarkRend_Tablas_CargaCompleta(b *testing.B) {
 	for b.Loop() {
+		gamedata.Forget()
 		if err := loadGameData(); err != nil {
 			b.Fatal(err)
 		}
@@ -144,8 +146,38 @@ func BenchmarkRend_Mapa_Reconocimiento(b *testing.B) {
 
 // BenchmarkRend_Entrada: a commander's login (CS_11001) on a copy of a real
 // database: PERF_DB is its path (the -wal and -shm next to it are copied too)
-// and PERF_COMMANDER the commander (1 by default).
+// and PERF_COMMANDER the commander (1 by default). A login before the timed
+// ones leaves out what only the first of a process pays.
 func BenchmarkRend_Entrada(b *testing.B) {
+	game, commanderID := rendEntrada(b)
+	if err := game.handleLoadPlayerData(clienteFalso(commanderID), &protobuf.CS_11001{Timestamp: proto.Uint32(0)}); err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		if err := game.handleLoadPlayerData(clienteFalso(commanderID), &protobuf.CS_11001{Timestamp: proto.Uint32(0)}); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkRend_Entrada_Primera: the first login of a process, with the
+// tables that are read when they are first used. It means that only when it
+// runs once and before any other login:
+//
+//	go test ./internal/game/ -run '^$' -bench 'Rend_Entrada_Primera$' -benchtime 1x
+func BenchmarkRend_Entrada_Primera(b *testing.B) {
+	game, commanderID := rendEntrada(b)
+	for b.Loop() {
+		if err := game.handleLoadPlayerData(clienteFalso(commanderID), &protobuf.CS_11001{Timestamp: proto.Uint32(0)}); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// rendEntrada opens a copy of the database of PERF_DB and gives the commander
+// to log in.
+func rendEntrada(b *testing.B) (*Game, uint32) {
+	b.Helper()
 	origen := os.Getenv("PERF_DB")
 	if origen == "" {
 		b.Skip("PERF_DB is not set")
@@ -165,11 +197,7 @@ func BenchmarkRend_Entrada(b *testing.B) {
 		}
 		commanderID = uint32(n)
 	}
-	for b.Loop() {
-		if err := game.handleLoadPlayerData(clienteFalso(commanderID), &protobuf.CS_11001{Timestamp: proto.Uint32(0)}); err != nil {
-			b.Fatal(err)
-		}
-	}
+	return game, commanderID
 }
 
 func copyFile(from, to string) error {
