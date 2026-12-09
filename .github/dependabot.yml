@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # the engine's dependencies; the layer branch takes them by merging the engine
+  - package-ecosystem: gomod
+    directory: /
+    target-branch: core/main
+    schedule:
+      interval: weekly
+    groups:
+      go-modules:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /admin
+    target-branch: core/main
+    schedule:
+      interval: weekly
+    groups:
+      admin-panel:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: core/main
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
