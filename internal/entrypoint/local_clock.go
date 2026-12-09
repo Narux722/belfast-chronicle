@@ -9,7 +9,7 @@ package entrypoint
 //	{"enabled": true, "utc_offset_minutes": -60}
 //
 // -60 is UTC-1: the day (daily missions, Daily Raids, every daily count)
-// starts at 01:00 UTC, 22:00 in Uruguay (UTC-3); the week on Monday at that
+// starts at 01:00 UTC (22:00 at UTC-3); the week on Monday at that
 // hour and the month on the 1st. The official EN clock is UTC-7 (-420).
 // Read once at start, before anything else, by every command (the server,
 // events check...). Moving the clock forward starts the new day at once:
@@ -35,8 +35,8 @@ const serverClockFile = "server_clock.json"
 type serverClockConfig struct {
 	Enabled          bool `json:"enabled"`
 	UTCOffsetMinutes *int `json:"utc_offset_minutes"`
-	// DayShiftSeconds is what "$ dia" moved the clock forward, added to
-	// the offset (game/local_gmday.go): each "$ dia" starts the next day
+	// DayShiftSeconds is what "$ day" moved the clock forward, added to
+	// the offset (game/local_gmday.go): each "$ day" starts the next day
 	// at once
 	DayShiftSeconds int64 `json:"day_shift_seconds,omitempty"`
 	// DisplayUTCOffsetMinutes is the zone the client's clock shows; the game
@@ -72,9 +72,8 @@ func loadServerClock() {
 		return
 	}
 	offset := *config.UTCOffsetMinutes
-	// local: a test server can move its own day (BELFAST_CLOCK_OFFSET_MINUTES,
-	// prueba\iniciar-prueba.bat) to try a day change now, without touching
-	// the shared server_clock.json
+	// local: a test server can move its own day (BELFAST_CLOCK_OFFSET_MINUTES)
+	// to try a day change now, without touching the shared server_clock.json
 	if raw := os.Getenv("BELFAST_CLOCK_OFFSET_MINUTES"); raw != "" {
 		if minutes, err := strconv.Atoi(raw); err == nil && minutes >= -12*60 && minutes <= 14*60 {
 			log.Warn(fmt.Sprintf("BELFAST_CLOCK_OFFSET_MINUTES %d replaces utc_offset_minutes %d (tests only)", minutes, offset))
@@ -82,7 +81,7 @@ func loadServerClock() {
 		}
 	}
 	zone := time.FixedZone(offsetName(offset), offset*60)
-	// local: the days "$ dia" moved forward (game/local_gmday.go)
+	// local: the days "$ day" moved forward (game/local_gmday.go)
 	if config.DayShiftSeconds != 0 {
 		zone = region.ShiftedZone(offsetName(offset), offset, config.DayShiftSeconds)
 	}

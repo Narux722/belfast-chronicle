@@ -2,15 +2,14 @@
 
 package game
 
-// Pedidos diarios de los eventos de una batalla (tipo 112): cuántos por día
-// (capa).
+// Daily orders of the one-battle events (type 112): how many a day (layer).
 //
-// El cliente no dice cuántos pedidos ofrece el servidor oficial por día; el
-// motor (singleevents.go) ofrece todos. Con esta función prendida, per_day al
-// azar entre los del evento.
+// The client doesn't say how many orders the official server offers a day;
+// the engine (singleevents.go) offers them all. With this feature on,
+// per_day at random among the event's.
 //
 // server/single_events.json: {"enabled": true, "per_day": 3}
-// Se lee la primera vez que el juego pide los pedidos del día.
+// Read the first time the game asks for the day's orders.
 
 import (
 	"fmt"
@@ -20,7 +19,7 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
-// singleEventsPerDay es single_events.json per_day, 0 con la función apagada.
+// singleEventsPerDay is single_events.json's per_day, 0 with the feature off.
 var singleEventsPerDay = sync.OnceValue(func() int {
 	raw, err := gamedata.ServerFile("single_events.json")
 	if err != nil || raw == nil {
@@ -41,8 +40,8 @@ var singleEventsPerDay = sync.OnceValue(func() int {
 	return file.PerDay
 })
 
-// localSingleEventsPerDay es cuántos pedidos ofrece un día: per_day con la
-// función prendida, todos (official) apagada.
+// localSingleEventsPerDay is how many orders a day offers: per_day with the
+// feature on, all of them (official) off.
 func localSingleEventsPerDay(official int) int {
 	if n := singleEventsPerDay(); n > 0 {
 		return min(n, official)

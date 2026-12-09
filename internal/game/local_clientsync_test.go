@@ -3,7 +3,7 @@
 package game
 
 // Lo que la capa le manda al juego en sus tablas (ClientDerived, lo
-// que da `client-tables`) tiene que tener el tipo de la tabla del cliente: el Lua
+// que da `client-tables`) tiene que tener el tipo de la tabla del client: el Lua
 // del juego no lo convierte (el usage_arg de los libros META mandado
 // como lista; MetaQuickTacticsLayer hace tonumber y se cae con nil).
 

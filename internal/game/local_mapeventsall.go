@@ -4,7 +4,7 @@ package game
 
 // Every event's maps at once (local, 2026-11-30):
 // with event_rotation.json "all_map_events": true the
-// server lists every type 12 activity of the rotation (no "$ mapas" choice,
+// server lists every type 12 activity of the rotation (no "$ maps" choice,
 // filterMapEvents) and the client finds each event's maps from its own page:
 //
 //   - each map activity's config_client.fightLinkActID is its event's map

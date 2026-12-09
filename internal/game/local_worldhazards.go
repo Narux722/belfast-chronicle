@@ -2,18 +2,18 @@
 
 package game
 
-// Operación Sirena sin trampas (capa).
+// Operation Siren without traps (layer).
 //
-// El motor pone las trampas como el oficial (worldtraps.go): los efectos 28
-// y 46 de las tablas las ponen y las sacan, pisarlas deja su anomalía en la
-// flota (Maelstrom, fuego, EMP, frío, interferencia) y el fuego quema un 5 %
-// de la vida actual por capa en cada paso. Con esta función prendida
-// (no_traps), el servidor no pone ninguna trampa, como antes: el
-// modo queda más fácil y nada de eso pasa.
+// The engine places traps as the official game does (worldtraps.go): the
+// tables' effects 28 and 46 place and remove them, stepping on one leaves its
+// anomaly on the fleet (Maelstrom, fire, EMP, cold, interference) and fire
+// burns 5 % of the current HP per stack at each step. With this feature on
+// (no_traps), the server places no trap, as before: the mode is easier and
+// none of that happens.
 //
-// El motor también manda los refuerzos de las Obscured (worldreinforce.go):
-// una oleada cada 5 turnos mientras quede un Rally Point y otra al destruir
-// uno. Con no_reinforcements no llega ninguna, como antes.
+// The engine also sends the Obscured zones' reinforcements
+// (worldreinforce.go): a wave every 5 turns while a Rally Point is left and
+// another when one is destroyed. With no_reinforcements none arrives, as before.
 //
 // server/world_hazards.json: {"enabled": true, "no_traps": true, "no_reinforcements": true}
 
@@ -53,13 +53,13 @@ func loadWorldHazards() error {
 	return nil
 }
 
-// localNoWorldTraps dice si la capa saca las trampas de Sirena.
+// localNoWorldTraps tells whether the layer removes Siren traps.
 func localNoWorldTraps() bool {
 	return worldHazards.noTraps
 }
 
-// localNoWorldReinforcements dice si la capa saca los refuerzos de las
-// Obscured.
+// localNoWorldReinforcements tells whether the layer removes the Obscured
+// zones' reinforcements.
 func localNoWorldReinforcements() bool {
 	return worldHazards.noReinforcements
 }

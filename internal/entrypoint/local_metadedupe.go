@@ -35,7 +35,7 @@ func metaDedupeCommand(dbPath *string) *cobra.Command {
 			if err != nil {
 				fail(err)
 			}
-			mode := "simulación (sin --apply no se cambia nada)"
+			mode := "dry run (nothing changes without --apply)"
 			if apply {
 				mode = "aplicado"
 			}

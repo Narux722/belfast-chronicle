@@ -2,32 +2,32 @@
 
 package game
 
-// El dormitorio para un jugador (capa, 2026-12-04: "Train
-// 6/6" con más personajes, el segundo piso entrenando, confort sin techo, más
-// EXP y más comida). Capa: local_dormplus.go, JSON dorm_plus.json.
+// The dorm for one player (layer, 2026-12-04: "Train 6/6" with more
+// characters, the second floor training, comfort without a ceiling, more EXP
+// and more food). Layer: local_dormplus.go, JSON dorm_plus.json.
 //
-// Cada opción tiene su "enabled"; apagada, queda el valor oficial:
-//   - slots: per_floor naves en cada piso (training_ship_number y
-//     fix_ship_number). La última ampliación de plazas (la fila dorm_exp_pos
-//     de rango más alto, shop_template 26) se vende hasta per_floor: su
-//     limit_args pasa a ["number", 5, per_floor-1] (el juego elige la fila
-//     por ese rango, Dorm:getExtendTrainPosShopId).
-//   - rest_floor_trains: las naves del segundo piso también entrenan (EXP y
-//     comida) y cuentan con las del primero para las tablas por cantidad.
-//   - comfort: el término del confort sin techo, lineal (exp × C / divisor
-//     en lugar de exp × C/(C+100)); las piezas que cuentan por grupo de
-//     comfortable_count × count_multiplier; el confort de cada nivel.
-//   - exp: dorm_exp_ratio_by_N (por nave, según cuántas entrenan), la exp de
-//     cada nivel y el tope por liquidación (dorm_exp_once_limit_*).
-//   - food: la capacidad de cada nivel, las ampliaciones de comida
-//     (dorm_food_max) × extension_multiplier, dorm_food_ratio_by_N (la comida
-//     de un tick de N naves, ×100/consume) y los bonos de EXP de las comidas
-//     × meal_buff_multiplier (redondeado: 5→8, 10→15, 20→30).
-// El juego recibe los mismos valores por ClientDerived (`client-tables`)
-// y un juego modificado hace lo que no sale por tablas (la EXP y la comida
-// del segundo piso, el confort lineal, las 10 tarjetas): las filas de gameset
-// mod_dorm_rest_trains y mod_dorm_comfort_divisor le dicen qué está prendido.
-// Decisiones del usuario, 2026-12-04 (los valores, en dorm_plus.json).
+// Each option has its "enabled"; off, the official value stays:
+//   - slots: per_floor ships on each floor (training_ship_number and
+//     fix_ship_number). The last slot expansion (the dorm_exp_pos row of the
+//     highest range, shop_template 26) is sold up to per_floor: its
+//     limit_args becomes ["number", 5, per_floor-1] (the game picks the row
+//     by that range, Dorm:getExtendTrainPosShopId).
+//   - rest_floor_trains: the second floor's ships train too (EXP and food)
+//     and count with the first floor's for the tables by count.
+//   - comfort: the comfort term without a ceiling, linear (exp × C / divisor
+//     instead of exp × C/(C+100)); the furniture counted per group of
+//     comfortable_count × count_multiplier; each level's comfort.
+//   - exp: dorm_exp_ratio_by_N (per ship, by how many train), each level's
+//     exp and the cap per settlement (dorm_exp_once_limit_*).
+//   - food: each level's capacity, the food expansions (dorm_food_max) ×
+//     extension_multiplier, dorm_food_ratio_by_N (the food of a tick of N
+//     ships, ×100/consume) and the meals' EXP buffs × meal_buff_multiplier
+//     (rounded: 5→8, 10→15, 20→30).
+// The game gets the same values through ClientDerived (`client-tables`), and
+// a modified game does what tables can't carry (the second floor's EXP and
+// food, the linear comfort, the 10 cards): the gameset rows
+// mod_dorm_rest_trains and mod_dorm_comfort_divisor tell it what is on.
+// The values are in dorm_plus.json.
 
 import (
 	"fmt"
@@ -45,10 +45,10 @@ import (
 
 const dormPlusFile = "dorm_plus.json"
 
-// dormPlusConfig es dorm_plus.json leído; cada opción apagada es su valor cero.
+// dormPlusConfig is dorm_plus.json as read; each option off is its zero value.
 type dormPlusConfig struct {
 	on           bool
-	perFloor     uint32 // 0: las plazas oficiales
+	perFloor     uint32 // 0: the official slots
 	restTrains   bool
 	comfortOn    bool
 	divisor      float64
@@ -113,26 +113,26 @@ func loadDormPlus() error {
 	config := dormPlusConfig{on: true}
 	if file.Slots.Enabled {
 		if file.Slots.PerFloor < 2 || file.Slots.PerFloor > 30 {
-			return fmt.Errorf("server/%s: slots.per_floor %d fuera de 2..30", dormPlusFile, file.Slots.PerFloor)
+			return fmt.Errorf("server/%s: slots.per_floor %d out of 2..30", dormPlusFile, file.Slots.PerFloor)
 		}
 		config.perFloor = file.Slots.PerFloor
 	}
 	config.restTrains = file.RestFloorTrains.Enabled
 	if c := file.Comfort; c.Enabled {
 		if c.Divisor <= 0 {
-			return fmt.Errorf("server/%s: comfort.divisor tiene que ser mayor que 0", dormPlusFile)
+			return fmt.Errorf("server/%s: comfort.divisor must be greater than 0", dormPlusFile)
 		}
 		config.comfortOn, config.divisor, config.countMult, config.levelComfort = true, c.Divisor, max(c.CountMultiplier, 1), c.LevelComfort
 	}
 	if e := file.Exp; e.Enabled {
 		if slices.Contains(e.RatioByShips, 0) {
-			return fmt.Errorf("server/%s: exp.ratio_by_ships con un 0", dormPlusFile)
+			return fmt.Errorf("server/%s: exp.ratio_by_ships with a 0", dormPlusFile)
 		}
 		config.expOn, config.expRatios, config.levelExp, config.onceBase, config.onceByLevel = true, e.RatioByShips, e.LevelExp, e.OnceLimitBase, e.OnceLimitByLevel
 	}
 	if f := file.Food; f.Enabled {
 		if slices.Contains(f.RatioByShips, 0) {
-			return fmt.Errorf("server/%s: food.ratio_by_ships con un 0", dormPlusFile)
+			return fmt.Errorf("server/%s: food.ratio_by_ships with a 0", dormPlusFile)
 		}
 		config.foodOn, config.capacity, config.extensionMul, config.foodRatios = true, f.Capacity, max(f.ExtensionMultiplier, 1), f.RatioByShips
 		config.mealMul = f.MealBuffMultiplier
@@ -141,22 +141,22 @@ func loadDormPlus() error {
 		}
 	}
 	dormPlus = config
-	// la comida de un tick es ratio × consume / 100 en el servidor (entero) y
-	// en el juego (con decimales): un ratio que no da entero los desacomoda
+	// a tick's food is ratio × consume / 100 on the server (an integer) and in
+	// the game (with decimals): a ratio that doesn't give an integer sets them apart
 	for n, r := range config.foodRatios {
 		for level := uint32(1); level <= dormMaxLevel; level++ {
 			if consume := dormLevel(level).Consume; r*consume%100 != 0 {
-				logger.WithFields("DormPlus").Warn(fmt.Sprintf("food.ratio_by_ships[%d] = %d: con consume %d un tick no come comida entera (el juego cuenta con decimales)", n+1, r, consume))
+				logger.WithFields("DormPlus").Warn(fmt.Sprintf("food.ratio_by_ships[%d] = %d: with consume %d a tick doesn't eat whole food (the game counts decimals)", n+1, r, consume))
 				break
 			}
 		}
 	}
-	logger.WithFields("DormPlus").Info(fmt.Sprintf("on: %d naves por piso, 2.º piso entrena %v, confort lineal /%g (piezas ×%d), EXP por nivel %v, comida por nivel %v (ampliaciones ×%d), comidas ×%g",
+	logger.WithFields("DormPlus").Info(fmt.Sprintf("on: %d ships a floor, 2nd floor trains %v, linear comfort /%g (furniture ×%d), EXP by level %v, food by level %v (expansions ×%d), meals ×%g",
 		dormLevel(dormMaxLevel).TrainingShips, config.restTrains, config.divisor, config.countMult, config.levelExp, config.capacity, config.extensionMul, config.mealMul))
 	return nil
 }
 
-// dormPlusAt es values[level-1], ok si está.
+// dormPlusAt is values[level-1], ok when it is there.
 func dormPlusAt(values []uint32, level uint32) (uint32, bool) {
 	if level < 1 || int(level) > len(values) {
 		return 0, false
@@ -164,8 +164,8 @@ func dormPlusAt(values []uint32, level uint32) (uint32, bool) {
 	return values[level-1], true
 }
 
-// localDormLevel es la fila de dorm_data_template de un nivel con las opciones
-// prendidas.
+// localDormLevel is a level's dorm_data_template row with the options that are
+// on.
 func localDormLevel(level uint32, row dormConfig) dormConfig {
 	if !dormPlus.on {
 		return row
@@ -192,8 +192,7 @@ func localDormLevel(level uint32, row dormConfig) dormConfig {
 	return row
 }
 
-// localDormRules son las filas de gameset del dormitorio con las opciones
-// prendidas.
+// localDormRules are the dorm's gameset rows with the options that are on.
 func localDormRules(rules dormGameset) dormGameset {
 	if !dormPlus.on {
 		return rules
@@ -215,14 +214,14 @@ func localDormRules(rules dormGameset) dormGameset {
 	return rules
 }
 
-// localDormRestTrains dice si las naves de un piso entrenan por la capa: el
-// segundo, con rest_floor_trains.
+// localDormRestTrains tells whether a floor's ships train through the layer:
+// the second one, with rest_floor_trains.
 func localDormRestTrains(floor uint32) bool {
 	return dormPlus.on && dormPlus.restTrains && floor == dormFloorRest
 }
 
-// localDormComfortExp es el término del confort: lineal con comfort
-// prendido, el del motor si no.
+// localDormComfortExp is the comfort term: linear with comfort on, the
+// engine's otherwise.
 func localDormComfortExp(levelExp, comfort uint32, scaled float64) float64 {
 	if !dormPlus.on || !dormPlus.comfortOn {
 		return scaled
@@ -230,8 +229,8 @@ func localDormComfortExp(levelExp, comfort uint32, scaled float64) float64 {
 	return float64(levelExp) * float64(comfort) / dormPlus.divisor
 }
 
-// dormLastSlotGoods es la ampliación de plazas de rango más alto
-// (shop_template 26 en 9.3.397), 0 si no hay.
+// dormLastSlotGoods is the slot expansion of the highest range
+// (shop_template 26 in 9.3.397), 0 when there is none.
 func dormLastSlotGoods() uint32 {
 	last := uint32(0)
 	for _, id := range slices.Sorted(maps.Keys(shopTemplate)) {
@@ -243,8 +242,8 @@ func dormLastSlotGoods() uint32 {
 	return last
 }
 
-// dormSlotRange es el rango de plazas de la última ampliación con slots
-// prendido (desde su mínimo hasta per_floor-1).
+// dormSlotRange is the slot range of the last expansion with slots on (from
+// its minimum up to per_floor-1).
 func dormSlotRange(goods shopGoods) (uint32, uint32, bool) {
 	if !dormPlus.on || dormPlus.perFloor == 0 || goods.effect != effectDormExpPos || !goods.hasCount {
 		return 0, 0, false
@@ -256,9 +255,9 @@ func dormSlotRange(goods shopGoods) (uint32, uint32, bool) {
 	return goods.countMin, dormPlus.perFloor - 1, true
 }
 
-// localDormExtension es una ampliación del dormitorio con las opciones
-// prendidas: la última de plazas llega hasta per_floor, las de comida dan
-// extension_multiplier veces más.
+// localDormExtension is a dorm expansion with the options that are on: the
+// last slot one goes up to per_floor, the food ones give
+// extension_multiplier times more.
 func localDormExtension(goods shopGoods, amount uint32) (shopGoods, uint32) {
 	if !dormPlus.on {
 		return goods, amount
@@ -272,8 +271,8 @@ func localDormExtension(goods shopGoods, amount uint32) (shopGoods, uint32) {
 	return goods, amount
 }
 
-// dormMealBuffs son los buffs que dan las comidas (usage_food con buff),
-// buff -> las comidas que lo dan.
+// dormMealBuffs are the buffs the meals give (usage_food with a buff), buff ->
+// the meals that give it.
 var dormMealBuffs = sync.OnceValue(func() map[uint32][]uint32 {
 	buffs := map[uint32][]uint32{}
 	for _, id := range slices.Sorted(maps.Keys(itemUses)) {
@@ -284,8 +283,8 @@ var dormMealBuffs = sync.OnceValue(func() map[uint32][]uint32 {
 	return buffs
 })
 
-// localDormBuffEffect es el benefit_effect de un buff dorm_exp: el de las
-// comidas × meal_buff_multiplier, redondeado, con food prendido.
+// localDormBuffEffect is the benefit_effect of a dorm_exp buff: the meals'
+// × meal_buff_multiplier, rounded, with food on.
 func localDormBuffEffect(id uint32, effect float64) float64 {
 	if !dormPlus.on || !dormPlus.foodOn || dormPlus.mealMul == 1 {
 		return effect
@@ -296,19 +295,18 @@ func localDormBuffEffect(id uint32, effect float64) float64 {
 	return math.Floor(effect*dormPlus.mealMul + 0.5)
 }
 
-// dormNumberText cambia en un texto el porcentaje old por new ("5.0%" -> "8.0%",
-// "+10%" -> "+15%", "by 5%" -> "by 8%"), sin tocar otros números.
+// dormNumberText changes in a text the percentage old into new ("5.0%" ->
+// "8.0%", "+10%" -> "+15%", "by 5%" -> "by 8%"), leaving other numbers alone.
 func dormNumberText(text string, old, new float64) string {
 	format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	re := regexp.MustCompile(`(^|[^0-9.])` + regexp.QuoteMeta(format(old)) + `((?:\.0)?%)`)
 	return re.ReplaceAllString(text, "${1}"+format(new)+"${2}")
 }
 
-// clientDormPlus pone las filas del juego que cambia la capa (ClientDerived):
-// dorm_data_template, las filas de gameset (también las
-// nuevas: dorm_*_ratio_by_7.. y las mod_dorm_* que lee el mod
-// dormitorio-plus), la última ampliación de plazas y las de comida, y los
-// bonos de las comidas con sus textos.
+// clientDormPlus sets the game's rows the layer changes (ClientDerived):
+// dorm_data_template, the gameset rows (the new ones too:
+// dorm_*_ratio_by_7.. and the mod_dorm_* a modified game reads), the last
+// slot expansion and the food ones, and the meals' buffs with their texts.
 func clientDormPlus(set func(table, key, field string, value any)) {
 	if !dormPlus.on {
 		return
@@ -343,8 +341,8 @@ func clientDormPlus(set func(table, key, field string, value any)) {
 	}
 	ratios("exp", official.expRatio, plus.expRatio)
 	ratios("food", official.foodRatio, plus.foodRatio)
-	// el juego pide la fila de la cantidad que entrena: las dos tablas llegan
-	// hasta la más larga (la otra repite su última, como ratio() en el servidor)
+	// the game asks for the row of the count that trains: both tables reach
+	// the longer one (the other repeats its last, as ratio() on the server)
 	for n := len(plus.foodRatio); n < len(plus.expRatio); n++ {
 		set("gameset", fmt.Sprintf("dorm_food_ratio_by_%d", n+1), "key_value", ratio(plus.foodRatio, n+1))
 	}

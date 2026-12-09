@@ -12,11 +12,11 @@ package game
 // the client's own table, tied to its own events) all lead to one of them.
 // Only the server decides which type 12 activities the client has.
 //
-// "$ mapas <n>" in the world chat (CS_11100, gm.go) picks the n-th event with
+// "$ maps <n>" in the world chat (CS_11100, gm.go) picks the n-th event with
 // maps of the active rotation (in event_rotation.json's order): the other
 // events' type 12 activities aren't listed in SC_11200 (their main pages go
 // with them, the rest of their pages stay), so every map button leads to
-// that event. "$ mapas 0" lists them all again (the client then picks one).
+// that event. "$ maps 0" lists them all again (the client then picks one).
 // The choice is pushed at once (a fresh SC_11200, which ActivityProxy takes
 // whole) and kept in settings (local_rotation_map_event, "<rotation>:<n>"),
 // for the rotation it was made in. Nothing changes for the server: every
@@ -39,8 +39,10 @@ import (
 )
 
 const (
-	mapEventCmd     = "mapas"
-	mapEventSetting = "local_rotation_map_event"
+	mapEventCmd = "maps"
+	// mapEventCmdAlias is the command's earlier name, still accepted
+	mapEventCmdAlias = "mapas"
+	mapEventSetting  = "local_rotation_map_event"
 	// activityTypeEventMaps is ACTIVITY_TYPE_ZPROJECT, an event's maps
 	activityTypeEventMaps = 12
 )
@@ -125,7 +127,7 @@ func mapEventsList(events []mapEvent) string {
 	return strings.Join(parts, ", ")
 }
 
-// logMapEvents notes at startup the "$ mapas" choices of the active rotation.
+// logMapEvents notes at startup the "$ maps" choices of the active rotation.
 func logMapEvents() {
 	rotation, events := rotationMapEvents()
 	if len(events) < 2 {
@@ -135,13 +137,13 @@ func logMapEvents() {
 		logger.WithFields("MapEvents").Info(fmt.Sprintf("rotation %s has %d events with maps, all listed at once (all_map_events): each event page leads to its maps, Campaign's entrance to the main event %q (%s)", rotation, len(events), rotationMainEvent(), mapEventsList(events)))
 		return
 	}
-	logger.WithFields("MapEvents").Info(fmt.Sprintf("rotation %s has %d events with maps; the client opens one: \"$ mapas <n>\" in the world chat picks it (%s; 0: all listed)", rotation, len(events), mapEventsList(events)))
+	logger.WithFields("MapEvents").Info(fmt.Sprintf("rotation %s has %d events with maps; the client opens one: \"$ maps <n>\" in the world chat picks it (%s; 0: all listed)", rotation, len(events), mapEventsList(events)))
 }
 
-// mapEventCommand answers "$ mapas <n>"; handled is false for any other
+// mapEventCommand answers "$ maps <n>"; handled is false for any other
 // command.
 func (game *Game) mapEventCommand(client *connection.Client, req *protobuf.CS_11100) (handled bool, err error) {
-	if req.GetCmd() != mapEventCmd {
+	if req.GetCmd() != mapEventCmd && req.GetCmd() != mapEventCmdAlias {
 		return false, nil
 	}
 	ctx := context.Background()
@@ -149,7 +151,7 @@ func (game *Game) mapEventCommand(client *connection.Client, req *protobuf.CS_11
 	n, convErr := strconv.Atoi(strings.TrimSpace(req.GetArg1()))
 	fields := logger.WithFields("MapEvents", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("arg", req.GetArg1()))
 	if rotation == "" || len(events) < 2 || convErr != nil || n < 0 || n > len(events) {
-		msg := fmt.Sprintf("CMD:%s Result:use $ mapas <n>: %s (0 all)", mapEventCmd, mapEventsList(events))
+		msg := fmt.Sprintf("CMD:%s Result:use $ maps <n>: %s (0 all)", mapEventCmd, mapEventsList(events))
 		fields.Warn("refused: " + msg)
 		return true, client.Send(&protobuf.SC_11101{Result: result(errRefused), Msg: proto.String(msg)})
 	}

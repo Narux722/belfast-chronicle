@@ -2,17 +2,17 @@
 
 package game
 
-// Sobres rojos: la "cantidad al azar" de oro y petróleo de un sobre común
-// (capa).
+// Red envelopes: the "random amount" of coins and oil of a common envelope
+// (layer).
 //
-// El motor (redpackets.go) da lo que la wiki EN fija: las gemas y el oro de
-// los 15 especiales, el objeto del sobre común y las skins de 15 y 25
-// abiertos. De los comunes la wiki solo dice "random amount of coins and
-// oil", sin cantidades: con esta función prendida cada sobre común suma oro y
-// petróleo entre los topes de acá.
+// The engine (redpackets.go) gives what the EN wiki fixes: the gems and coins
+// of the 15 special ones, the common envelope's item and the skins at 15 and
+// 25 opened. Of the common ones the wiki only says "random amount of coins
+// and oil", without amounts: with this feature on each common envelope adds
+// coins and oil between the bounds here.
 //
 // server/red_packets.json: {"enabled": true, "coins": [200, 1000], "oil": [50, 200]}
-// Se lee la primera vez que se abre un sobre.
+// Read the first time an envelope is opened.
 
 import (
 	"fmt"
@@ -29,7 +29,7 @@ type redPacketConfig struct {
 	coins, oils [2]uint32
 }
 
-// redPacketSettings es red_packets.json, leído la primera vez.
+// redPacketSettings is red_packets.json, read the first time.
 var redPacketSettings = sync.OnceValue(func() redPacketConfig {
 	raw, err := gamedata.ServerFile("red_packets.json")
 	if err != nil || raw == nil {
@@ -52,8 +52,8 @@ var redPacketSettings = sync.OnceValue(func() redPacketConfig {
 	return config
 })
 
-// localRedPacketExtras es el oro y el petróleo al azar de un sobre común: nada
-// con la función apagada.
+// localRedPacketExtras is a common envelope's random coins and oil: nothing
+// with the feature off.
 func localRedPacketExtras() []*protobuf.DROPINFO {
 	settings := redPacketSettings()
 	if !settings.on {

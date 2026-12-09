@@ -33,7 +33,7 @@ func fuenteCliente(t *testing.T, ruta string) string {
 }
 
 // TestOraculo_EventsCheck_RamasDelCliente: los tipos de las ramas de
-// ActivityOperationCommand [cliente:
+// ActivityOperationCommand [client:
 // controller/command/activity/activityoperationcommand.lua, sus claves
 // [ActivityConst.ACTIVITY_TYPE_*], con los valores de
 // model/const/activityconst.lua] están todos en checkClientOperated.

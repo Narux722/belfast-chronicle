@@ -2,14 +2,14 @@
 
 package game
 
-// Specialized Core sin tope mensual (capa).
+// Specialized Core without a monthly cap (layer).
 //
-// El juego oficial da como mucho 5000 Specialized Core por mes (gameset
-// urpt_chapter_max) y el motor lo cuenta como el cliente (corelimit.go). Con
-// esta función prendida no hay tope, como antes (modo fácil): el
-// servidor los da todos y le manda al juego 0 en limit_list al entrar. El
-// juego igual cuenta los suyos durante la sesión; al volver a entrar empiezan
-// de 0.
+// The official game gives at most 5000 Specialized Cores a month (gameset
+// urpt_chapter_max) and the engine counts them as the client does
+// (corelimit.go). With this feature on there is no cap, as before (easy
+// mode): the server gives them all and sends the game 0 in limit_list at
+// login. The game still counts its own during the session; they start from
+// 0 at the next login.
 //
 // server/specialized_cores.json: {"enabled": true}
 
@@ -43,7 +43,7 @@ func loadSpecializedCores() error {
 	return nil
 }
 
-// specializedCoreCapLifted dice si la capa saca el tope mensual.
+// specializedCoreCapLifted tells whether the layer lifts the monthly cap.
 func specializedCoreCapLifted() bool {
 	return specializedCoresUncapped
 }

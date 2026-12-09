@@ -3,8 +3,8 @@
 package game
 
 // Daily missions handed out again right away, once every one of them is
-// claimed (local, the "easy" rule asked for; off since 2026-11-29: "que
-// funcionen como siempre"): after the claim's reply (SC_20006 / SC_20012 /
+// claimed (local, the "easy" rule; off since 2026-11-29, as the official
+// game): after the claim's reply (SC_20006 / SC_20012 /
 // SC_20014), SC_20004 takes them out of TaskProxy, then SC_20003 adds them
 // back at their starting progress. Pushed after the reply because
 // SubmitTaskCommand moves the claimed task to finishData when the reply

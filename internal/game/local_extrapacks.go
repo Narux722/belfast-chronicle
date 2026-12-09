@@ -182,13 +182,13 @@ func (tx *Tx) claimGiftPackage(id uint32) (string, error) {
 
 // localGMCommand answers the local layer's world chat commands
 // (handleGMCommand's hook): "$ pack <id>" delivers an out-of-season pack,
-// "$ mapas <n>" picks the rotation's event with maps (local_mapevents.go).
+// "$ maps <n>" picks the rotation's event with maps (local_mapevents.go).
 // It tells whether one of them was the command.
 func (game *Game) localGMCommand(client *connection.Client, req *protobuf.CS_11100) (bool, error) {
 	if handled, err := game.extraPackCommand(client, req); handled {
 		return true, err
 	}
-	if handled, err := game.gmDayCommand(client, req); handled { // local_gmday.go, "$ dia"
+	if handled, err := game.gmDayCommand(client, req); handled { // local_gmday.go, "$ day"
 		return true, err
 	}
 	return game.mapEventCommand(client, req)

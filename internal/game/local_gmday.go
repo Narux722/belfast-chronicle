@@ -2,7 +2,7 @@
 
 package game
 
-// "$ dia" in the world chat (local, 2026-12-04: to test every
+// "$ day" in the world chat (local, 2026-12-04: to test every
 // event without waiting for the day, without anything handed out or lost on
 // its own): starts the next server day now. server/gm_day.json
 //
@@ -10,7 +10,7 @@ package game
 //
 // Everything daily on both sides counts days on the server clock: the server
 // from gamedata.Zone(), the client from the monday_0oclock_timestamp sent at
-// login (TimeMgr._sAnchorTime: floor((t - anchor) / 86400)). "$ dia" moves
+// login (TimeMgr._sAnchorTime: floor((t - anchor) / 86400)). "$ day" moves
 // that clock forward to the next day, in whole days, so the day keeps starting
 // at the zone's midnight (22:00 in Uruguay for UTC-1; the user, 2026-12-07:
 // the day should change at 10 pm; before, the clock moved by what was left of
@@ -48,8 +48,10 @@ import (
 )
 
 const (
-	gmDayCmd  = "dia"
-	gmDayFile = "gm_day.json"
+	gmDayCmd = "day"
+	// gmDayCmdAlias is the command's earlier name, still accepted
+	gmDayCmdAlias = "dia"
+	gmDayFile     = "gm_day.json"
 	// the file the shift is kept in (entrypoint/local_clock.go reads it)
 	serverClockFileName = "server_clock.json"
 )
@@ -75,7 +77,7 @@ func gmDayEnabled() bool {
 
 // dayShiftTotal is the day_shift_seconds for the next server day at now: the
 // day after the current one, in whole days from the base zone. A total that
-// is not whole days (left by the old "$ dia") goes to the next whole day.
+// is not whole days (left by the old "$ day") goes to the next whole day.
 func dayShiftTotal(now time.Time, base int, current int64) int64 {
 	date := func(shift int64) time.Time {
 		y, m, d := now.In(region.ShiftedZone("", base, shift)).Date()
@@ -112,7 +114,7 @@ func currentDayShift(raw []byte) int64 {
 }
 
 func (game *Game) gmDayCommand(client *connection.Client, req *protobuf.CS_11100) (bool, error) {
-	if req.GetCmd() != gmDayCmd {
+	if req.GetCmd() != gmDayCmd && req.GetCmd() != gmDayCmdAlias {
 		return false, nil
 	}
 	fields := logger.WithFields("GMDay", logger.FieldValue("commander", client.CommanderID))

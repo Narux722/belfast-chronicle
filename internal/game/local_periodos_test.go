@@ -3,7 +3,7 @@
 package game
 
 // Semanas y meses guardados como instantes: un cambio de zona del
-// reloj del servidor ("$ dia" corre días enteros) no los vuelve a empezar.
+// reloj del servidor ("$ day" corre días enteros) no los vuelve a empezar.
 
 import (
 	"testing"

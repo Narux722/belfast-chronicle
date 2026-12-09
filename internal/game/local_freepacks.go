@@ -493,15 +493,15 @@ func (game *Game) mailFreePack(client *connection.Client, shopID uint32) {
 	logger.WithFields("FreePacks", logger.FieldValue("commander", client.CommanderID), logger.FieldValue("shop", shopID)).Info("mailed for free: " + pack.Name + effect)
 }
 
-// localRepeatPassPt dice si cada compra gratis de un pack de pase suma su PT
-// (repeat_pass_pt; el oficial, solo la primera).
+// localRepeatPassPt tells whether each free purchase of a pass pack adds its
+// PT (repeat_pass_pt; the official game, only the first).
 func localRepeatPassPt() bool {
 	return repeatPassPt
 }
 
-// localRandomSkinPool es el pool de una Random Skin: con
-// random_skin_lacking_first, solo las que faltan mientras haya alguna; si no,
-// el pool entero, como el oficial.
+// localRandomSkinPool is a Random Skin's pool: with random_skin_lacking_first,
+// only the missing ones while there are some; otherwise the whole pool, as the
+// official game.
 func localRandomSkinPool(pool []randomSkinOption, owned map[uint32]bool) []randomSkinOption {
 	if !randomSkinLacking {
 		return pool

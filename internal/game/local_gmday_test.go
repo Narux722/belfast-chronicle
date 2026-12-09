@@ -2,7 +2,7 @@
 
 package game
 
-// "$ dia" (capa, local_gmday.go) y eventos desbloqueados desde el primer día
+// "$ day" (capa, local_gmday.go) y eventos desbloqueados desde el primer día
 // (capa, gamedata/local_eventunlock.go), 2026-12-04.
 
 import (
@@ -16,7 +16,7 @@ import (
 	"github.com/ggmolly/belfast/internal/region"
 )
 
-// TestLocal_DiaGM_DiaSiguienteConLaMismaHoraDeCorte: "$ dia" pasa al día
+// TestLocal_DiaGM_DiaSiguienteConLaMismaHoraDeCorte: "$ day" pasa al día
 // siguiente del servidor corriendo días enteros, así el día sigue empezando a
 // la medianoche de la zona (01:00 UTC con UTC-1, las 22:00 de Uruguay; pedido
 // del usuario del 2026-12-07). Un corrimiento viejo que no es de días enteros

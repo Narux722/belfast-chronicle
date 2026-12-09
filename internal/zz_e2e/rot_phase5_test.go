@@ -2,7 +2,7 @@ package e2e
 
 // Fase 5 de PLAN-ROTACION (2026-11-29, scratch): arreglos encontrados en el
 // emulador. Jefes de eventos viejos con loop_flag 1 (oldptboss.go) y
-// "$ mapas <n>" (mapevents.go). Variables: E2E_ADDR, E2E_DB.
+// "$ maps <n>" (mapevents.go). Variables: E2E_ADDR, E2E_DB.
 
 import (
 	"slices"
@@ -56,7 +56,7 @@ func p5Maps(t *testing.T, c *Client, arg string) (uint32, []uint32) {
 	res := uint32(9999)
 	if reply, ok := Find[*protobuf.SC_11101](msgs); ok {
 		res = reply.GetResult()
-		t.Logf("$ mapas %s: result %d msg %q", arg, res, reply.GetMsg())
+		t.Logf("$ maps %s: result %d msg %q", arg, res, reply.GetMsg())
 	}
 	var ids []uint32
 	if list, ok := Find[*protobuf.SC_11200](msgs); ok {
@@ -82,7 +82,7 @@ func TestRotPhase5Maps(t *testing.T) {
 		return out
 	}
 	res, ids := p5Maps(t, c, "2")
-	t.Logf("con $ mapas 2: %d actividades, mapas presentes %v", len(ids), present(ids))
+	t.Logf("con $ maps 2: %d actividades, mapas presentes %v", len(ids), present(ids))
 	if res != 0 || !slices.Equal(present(ids), []uint32{50461, 50462}) {
 		t.Errorf("se esperaban solo los mapas de Snowrealm")
 	}
@@ -99,13 +99,13 @@ func TestRotPhase5Maps(t *testing.T) {
 		t.Errorf("la elección no se guardó")
 	}
 	res, ids = p5Maps(t, c2, "0")
-	t.Logf("con $ mapas 0: mapas presentes %v", present(ids))
+	t.Logf("con $ maps 0: mapas presentes %v", present(ids))
 	if res != 0 || len(present(ids)) != 5 {
 		t.Errorf("se esperaban los 5 otra vez")
 	}
 	bad, _ := p5Maps(t, c2, "9")
 	if bad == 0 {
-		t.Errorf("$ mapas 9 aceptado")
+		t.Errorf("$ maps 9 aceptado")
 	}
 	c2.Close()
 }

@@ -3,7 +3,7 @@
 package game
 
 // Tiempos de construcción agregados (build_times.local.json,
-// motor con valores sin fuente). Ahora: las wikis en
+// motor con valores no source). Ahora: las wikis en
 // build_times.wiki.json (motor) y la mediana en build_times.local.json (capa,
 // con "enabled").
 

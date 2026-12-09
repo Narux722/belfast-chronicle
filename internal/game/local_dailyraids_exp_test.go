@@ -13,7 +13,7 @@ import (
 )
 
 // TestMotor_Experiencia_CapitanCD: con rango C o D el capitán no gana EXP
-// (sin fuente; sin el aviso del log).
+// (no source; sin el aviso del log).
 func TestMotor_Experiencia_CapitanCD(t *testing.T) {
 	var expedition expeditionTemplate
 	for _, e := range expeditionTemplates {

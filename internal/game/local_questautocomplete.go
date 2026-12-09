@@ -32,9 +32,9 @@ var manualUncounted = map[uint32]bool{
 
 type questsConfig struct {
 	liveCounters, derived, manualAuto bool
-	// lax_counts: las misiones 1026 y 1027 se cuentan como antes:
-	// estrellas de todos los capítulos terminados, eventos y difícil incluidos
-	// (3 por capítulo sin reglas), y naves con cualquier Limit Break
+	// lax_counts: missions 1026 and 1027 count as before: the stars of every
+	// cleared chapter, events and Hard included (3 for a chapter without rules),
+	// and ships at any Limit Break
 	laxCounts bool
 }
 
@@ -63,9 +63,9 @@ var questSettings = sync.OnceValue(func() questsConfig {
 	return config
 })
 
-// localLaxCampaignStars es la misión 1026 con lax_counts: las estrellas de
-// todos los capítulos terminados (eventos y difícil incluidos), 3 por
-// capítulo sin reglas, como antes; ok false con la opción apagada.
+// localLaxCampaignStars is mission 1026 with lax_counts: the stars of every
+// cleared chapter (events and Hard included), 3 for a chapter without rules,
+// as before; ok false with the option off.
 func localLaxCampaignStars(chapters map[uint32]db.ChapterProgress) (uint32, bool) {
 	if !questSettings().laxCounts {
 		return 0, false
@@ -84,8 +84,8 @@ func localLaxCampaignStars(chapters map[uint32]db.ChapterProgress) (uint32, bool
 	return total, true
 }
 
-// localLaxLimitBreaks es la misión 1027 con lax_counts: las naves con
-// cualquier Limit Break, como antes; ok false con la opción apagada.
+// localLaxLimitBreaks is mission 1027 with lax_counts: the ships at any Limit
+// Break, as before; ok false with the option off.
 func localLaxLimitBreaks(ships []db.Ship) (uint32, bool) {
 	if !questSettings().laxCounts {
 		return 0, false

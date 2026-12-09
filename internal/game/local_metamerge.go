@@ -60,7 +60,7 @@ func MergeMetaDuplicates(ctx context.Context, store *db.Store, commanderID uint3
 			report = append(report, lines...)
 		}
 		if len(report) == 0 {
-			report = append(report, "no hay naves META repetidas")
+			report = append(report, "no repeated META ships")
 		}
 		if !apply {
 			return errMetaMergeDryRun
@@ -122,7 +122,7 @@ func (tx *Tx) mergeMetaGroup(group uint32, ships []db.Ship) ([]string, error) {
 	name := shipNames()[keep.ship.TemplateID]
 	for _, c := range rest {
 		if c.refs > 0 {
-			return []string{fmt.Sprintf("%s (grupo %d): la copia %d está en uso (flota, secretaria, comisión...); el grupo queda como está", name, group, c.ship.ID)}, nil
+			return []string{fmt.Sprintf("%s (group %d): copy %d is in use (fleet, secretary, commission...); the group stays as it is", name, group, c.ship.ID)}, nil
 		}
 	}
 
@@ -278,7 +278,7 @@ func (tx *Tx) mergeMetaGroup(group uint32, ships []db.Ship) ([]string, error) {
 	for _, c := range rest {
 		removed = append(removed, c.ship.ID)
 	}
-	line := fmt.Sprintf("%s (grupo %d): queda la nave %d (nivel %d, Rigging Fortification %d -> %d exp, %d pasos; %d habilidades mejoradas); quitadas %v",
+	line := fmt.Sprintf("%s (group %d): ship %d stays (level %d, Rigging Fortification %d -> %d exp, %d steps; %d skills raised); removed %v",
 		name, group, keep.ship.ID, level, keep.exp, mergedExp, len(keep.repairs)-before, raised, removed)
 	for _, item := range sortedKeys(crystals) {
 		line += fmt.Sprintf("; cristales: %d x %d", crystals[item], item)

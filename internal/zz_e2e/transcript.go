@@ -45,7 +45,7 @@ func testName() string {
 			return name
 		}
 		if !more {
-			return "sin-prueba"
+			return "no-test"
 		}
 	}
 }

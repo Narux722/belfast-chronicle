@@ -2,13 +2,13 @@
 
 package game
 
-// Misiones diarias al azar: cuántas por día (capa).
+// Random daily missions: how many a day (layer).
 //
-// El motor da una por día (la wiki EN, débil; randomdaily.go). Con esta
-// función prendida, per_day (3 como antes).
+// The engine gives one a day (the EN wiki, weak; randomdaily.go). With this
+// feature on, per_day (3, as before).
 //
 // server/random_daily_tasks.json: {"enabled": true, "per_day": 3}
-// Se lee la primera vez que el juego las pide.
+// Read the first time the game asks for them.
 
 import (
 	"fmt"
@@ -23,7 +23,7 @@ type randomDailyConfig struct {
 	perDay int
 }
 
-// randomDailySettings es random_daily_tasks.json, leído la primera vez.
+// randomDailySettings is random_daily_tasks.json, read the first time.
 var randomDailySettings = sync.OnceValue(func() randomDailyConfig {
 	raw, err := gamedata.ServerFile("random_daily_tasks.json")
 	if err != nil || raw == nil {
@@ -45,8 +45,8 @@ var randomDailySettings = sync.OnceValue(func() randomDailyConfig {
 	return config
 })
 
-// localRandomDailyPerDay es cuántas misiones al azar da un día: per_day con
-// la función prendida, las del motor apagada.
+// localRandomDailyPerDay is how many random missions a day gives: per_day with
+// the feature on, the engine's off.
 func localRandomDailyPerDay(official int) int {
 	if settings := randomDailySettings(); settings.on {
 		return settings.perDay

@@ -2,9 +2,8 @@
 
 package game
 
-// Finished event pages leave the Events panel (local, 2026-12-06, the user's
-// request: "que cuando terminen desaparezcan para que no ocupen espacio
-// innecesario en el panel de evento"). The client lists a page until it ends
+// Finished event pages leave the Events panel (local, 2026-12-06: pages
+// done don't take room in the event panel). The client lists a page until it ends
 // (ActivityProxy:getPanelActivities: not isEnd()); a rotation keeps its
 // events open for a year, so pages done long ago stayed in the list. A page
 // whose rewards are all claimed is sent ended (stop_time a second ago) and

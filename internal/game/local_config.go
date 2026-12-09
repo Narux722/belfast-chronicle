@@ -2,12 +2,11 @@
 
 package game
 
-// Los JSON de la capa: cada
-// función nuestra tiene su archivo en data\<región>\server\ con su
-// interruptor. loadLocalFeatures los lee al arrancar, después de las tablas
-// del motor (algunos se comprueban contra ellas: los bots de ejercicios).
-// Un archivo con un error ya no frena el arranque: se
-// registra y esa función queda apagada (cada cargador la apaga antes de leer).
+// The layer's JSON files: each of our features has its file in
+// data/<region>/server/ with its switch. loadLocalFeatures reads them at
+// start, after the engine's tables (some are checked against them: the
+// exercise bots). A file with a mistake no longer stops the start: it is
+// logged and that feature stays off (each loader turns it off before reading).
 
 import (
 	"fmt"
@@ -15,22 +14,22 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
-// loadLocalFeatures lee los JSON de la capa una vez que las tablas cargaron
-// (tables es el error de esa carga: si falló, no lee nada y lo devuelve).
+// loadLocalFeatures reads the layer's JSON files once the tables are loaded
+// (tables is that load's error: if it failed, nothing is read and it is returned).
 func loadLocalFeatures(tables error) error {
 	if tables != nil {
 		return tables
 	}
 	for _, feature := range []struct {
 		name string
-		load func() error // nil: lo lee otro (ver readBy)
-		// readBy es quién lo lee cuando no es este cargador: una función
-		// la primera vez que se usa (sync.OnceValue) u otro paquete
+		load func() error // nil: read elsewhere (see readBy)
+		// readBy is who reads it when this loader doesn't: a function the
+		// first time it is used (sync.OnceValue) or another package
 		readBy string
 	}{
 		{"fast_timers.json", loadFastTimers, ""},
 		{"infinite_resources.json", loadInfiniteResources, ""},
-		{"free_packs.json", loadFreePacks, ""}, // con pay_data_display.json
+		{"free_packs.json", loadFreePacks, ""}, // with pay_data_display.json
 		{"auto_lock.json", loadAutoLock, ""},
 		{"blueprint_tasks.json", loadBlueprintTasks, ""},
 		{"shop_refresh.json", loadShopRefresh, ""},
@@ -50,35 +49,35 @@ func loadLocalFeatures(tables error) error {
 		{"handbook_redesign.json", loadHandbookPlus, ""},
 		{"daily_raids.json", loadDailyRaidsPlus, ""},
 		{"dorm_plus.json", loadDormPlus, ""},
-		{"build_rates.json", nil, "buildRateTargets, en la primera construcción"},
-		{"drop_rates.json", nil, "dropRates, en la primera batalla"},
-		{"exp_rates.json", nil, "expRates, en la primera batalla"},
-		{"extra_packs.json", nil, "extraPacks, en el primer \"$ pack\" o al entrar"},
-		{"world_loot.json", nil, "worldLootPlus, en el primer loot de Sirena"},
-		{"shop_scheme.json", nil, "shopScheme, abajo"},
-		{"pay_data_display.json", nil, "loadFreePacks y shopScheme (los packs de pago)"},
-		{"event_rotation.json", nil, "gamedata (al cargar las tablas) y belfast events"},
-		{"table_overrides.json", nil, "gamedata, al cargar cada tabla"},
-		{"server_clock.json", nil, "entrypoint, antes de los datos"},
-		{"version_pin.json", nil, "gateway, en cada CS_10800"},
-		{"local_cdn.json", nil, "gateway, que lo vuelve a leer cuando cambia"},
-		{"build_times.local.json", nil, "loadBuildTimes, al cargar los datos (local_buildtimes.go)"},
-		{"random_daily_tasks.json", nil, "randomDailySettings, la primera vez que el juego pide las misiones al azar"},
-		{"red_packets.json", nil, "redPacketSettings, la primera vez que se abre un sobre rojo común"},
-		{"zuma.json", nil, "zumaSettings, la primera ronda del Zuma que da premio (local_zuma.go)"},
-		{"single_events.json", nil, "singleEventsPerDay, la primera vez que el juego pide los pedidos del día"},
-		{"map_boxes.json", nil, "mapBoxes, la primera vez que un mapa pone cajas (local_mapboxes.go)"},
-		{"map_strikes.json", nil, "mapStrikes, el primer misil (local_mapstrikes.go)"},
-		{"map_ships.json", nil, "mapShips, la primera nave que se sortea en un mapa (local_mapships.go)"},
-		{"chapter_handover.json", nil, "handoverAtMostClient, el primer traspaso que termina (local_handover.go)"},
-		{"npc_loans.json", nil, "npcLoansLayer, el primer drop de nave (local_npcloans.go)"},
-		{"monopoly.json", nil, "monopolyLayer, la primera tirada del Monopoly (local_monopoly.go)"},
-		{"puzzle_connect.json", nil, "puzzleConnectLayer, el primer jefe de campaña (local_puzzleconnect.go)"},
-		{"town.json", nil, "townLayer, la primera burbuja o mejora de la posada (local_town.go)"},
-		{"mall.json", nil, "mallLayer, los primeros atributos de un Manjuu (local_mall.go)"},
-		{"guild_missions.json", nil, "guildMissionsRepeat, la primera misión semanal del gremio completada (local_guildmissions.go)"},
-		{"affinity.json", nil, "affinityLayer, la primera afinidad que se gana (local_affinity.go)"},
-		{"finished_pages.json", nil, "finishedPagesLayer, la primera lista de actividades al entrar (local_finishedpages.go)"},
+		{"build_rates.json", nil, "buildRateTargets, at the first construction"},
+		{"drop_rates.json", nil, "dropRates, at the first battle"},
+		{"exp_rates.json", nil, "expRates, at the first battle"},
+		{"extra_packs.json", nil, "extraPacks, at the first \"$ pack\" or at login"},
+		{"world_loot.json", nil, "worldLootPlus, at the first Siren loot"},
+		{"shop_scheme.json", nil, "shopScheme, below"},
+		{"pay_data_display.json", nil, "loadFreePacks and shopScheme (the real-money packs)"},
+		{"event_rotation.json", nil, "gamedata (when the tables load) and belfast events"},
+		{"table_overrides.json", nil, "gamedata, when each table loads"},
+		{"server_clock.json", nil, "entrypoint, before the data"},
+		{"version_pin.json", nil, "gateway, at each CS_10800"},
+		{"local_cdn.json", nil, "gateway, which reads it again when it changes"},
+		{"build_times.local.json", nil, "loadBuildTimes, when the data loads (local_buildtimes.go)"},
+		{"random_daily_tasks.json", nil, "randomDailySettings, the first time the game asks for the random missions"},
+		{"red_packets.json", nil, "redPacketSettings, the first time a common red envelope is opened"},
+		{"zuma.json", nil, "zumaSettings, the first Zuma round that gives a reward (local_zuma.go)"},
+		{"single_events.json", nil, "singleEventsPerDay, the first time the game asks for the day's orders"},
+		{"map_boxes.json", nil, "mapBoxes, the first time a map places boxes (local_mapboxes.go)"},
+		{"map_strikes.json", nil, "mapStrikes, the first missile (local_mapstrikes.go)"},
+		{"map_ships.json", nil, "mapShips, the first ship drawn on a map (local_mapships.go)"},
+		{"chapter_handover.json", nil, "handoverAtMostClient, the first handover that ends (local_handover.go)"},
+		{"npc_loans.json", nil, "npcLoansLayer, the first ship drop (local_npcloans.go)"},
+		{"monopoly.json", nil, "monopolyLayer, the first Monopoly roll (local_monopoly.go)"},
+		{"puzzle_connect.json", nil, "puzzleConnectLayer, the first campaign boss (local_puzzleconnect.go)"},
+		{"town.json", nil, "townLayer, the inn's first bubble or upgrade (local_town.go)"},
+		{"mall.json", nil, "mallLayer, a Manjuu's first attributes (local_mall.go)"},
+		{"guild_missions.json", nil, "guildMissionsRepeat, the guild's first completed weekly mission (local_guildmissions.go)"},
+		{"affinity.json", nil, "affinityLayer, the first affinity earned (local_affinity.go)"},
+		{"finished_pages.json", nil, "finishedPagesLayer, the first activity list at login (local_finishedpages.go)"},
 	} {
 		if feature.load == nil {
 			continue
@@ -89,7 +88,7 @@ func loadLocalFeatures(tables error) error {
 	}
 	logRotationPacks() // the active rotation's packs, for "$ pack" (local_rotationpacks.go)
 	shopScheme()       // the rotation's shop (local_shopscheme.go)
-	logMapEvents()     // the "$ mapas" choices (local_mapevents.go)
+	logMapEvents()     // the "$ maps" choices (local_mapevents.go)
 	return nil
 }
 

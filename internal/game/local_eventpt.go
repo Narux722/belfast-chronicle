@@ -101,9 +101,9 @@ func localEventPT(template *chapterTemplate, expedition uint32, boss bool, now t
 	return drops
 }
 
-// localFramePoints son los puntos de un marco (PT_OTHER, 87) que ve el juego
-// y que pide el cobro: con avatar_frames_reached, el objetivo;
-// si no, los del motor.
+// localFramePoints are the points of a frame (PT_OTHER, 87) the game sees and
+// the claim asks for: the target with avatar_frames_reached, the engine's
+// otherwise.
 func localFramePoints(points, target uint32) uint32 {
 	if eventPTSettings().framesReached {
 		return max(points, target)

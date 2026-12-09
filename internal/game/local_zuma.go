@@ -2,17 +2,17 @@
 
 package game
 
-// Zuma (Youkai Resort, actividad 4990): lo que da cada ronda (capa).
+// Zuma (Youkai Resort, activity 4990): what each round gives (layer).
 //
-// El motor (zuma.go) lleva las rondas como el cliente: las de historia, las
-// exclusivas, el récord de la ronda sin fin y la invitación. Lo que da cada
-// una son tablas de drop del servidor oficial (9006xx) que ni el cliente ni
-// las wikis traen. Con esta función prendida cada drop da lo que dice
-// server/zuma.json: PT del minijuego (recurso 369) repartido para que, con
-// las 40 tareas del evento (2000 PT), alcance para toda su tienda (4500 PT).
+// The engine (zuma.go) runs the rounds as the client does: the story ones,
+// the exclusive ones, the endless round's record and the invitation. What
+// each one gives is the official server's drop tables (9006xx), which neither
+// the client nor the wikis carry. With this feature on, each drop gives what
+// server/zuma.json says: the mini-game's PT (resource 369) spread so that,
+// with the event's 40 tasks (2000 PT), it covers its whole shop (4500 PT).
 //
-// server/zuma.json: {"enabled": true, "drops": {"<drop>": [[tipo, id, n]...]}}
-// Se lee la primera vez que una ronda da premio.
+// server/zuma.json: {"enabled": true, "drops": {"<drop>": [[type, id, n]...]}}
+// Read the first time a round gives a reward.
 
 import (
 	"fmt"
@@ -23,7 +23,7 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
-// zumaSettings es zuma.json, leído la primera vez: lo que da cada drop.
+// zumaSettings is zuma.json, read the first time: what each drop gives.
 var zumaSettings = sync.OnceValue(func() map[uint32][][]uint32 {
 	raw, err := gamedata.ServerFile("zuma.json")
 	if err != nil || raw == nil {
@@ -50,8 +50,8 @@ var zumaSettings = sync.OnceValue(func() map[uint32][][]uint32 {
 	return drops
 })
 
-// localZumaDrops es lo que da un drop de una ronda del Zuma: nada con la
-// función apagada o para un drop que el JSON no nombra.
+// localZumaDrops is what a Zuma round's drop gives: nothing with the feature
+// off or for a drop the JSON doesn't name.
 func localZumaDrops(id uint32) [][]uint32 {
 	return zumaSettings()[id]
 }

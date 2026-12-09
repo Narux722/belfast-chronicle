@@ -2,15 +2,15 @@
 
 package game
 
-// Cupos diarios del mapa sin límite (capa).
+// Daily map quotas without a limit (layer).
 //
-// El motor cuenta los cupos del día como el oficial (dailyquotas.go): 3
-// victorias por día en los mapas difíciles (gameset elite_quota) y las etapas
-// con chapter_template count (las SP, una por día), y rechaza la salida sin
-// cupo. Con esta función prendida, el servidor no los cuenta ni los aplica,
-// como antes (modo fácil): manda 0 al juego y deja salir siempre. El
-// juego igual cuenta los suyos durante la sesión (DailyLevelProxy), como
-// antes; al volver a entrar empiezan de 0.
+// The engine counts the day's quotas as the official game does
+// (dailyquotas.go): 3 wins a day on Hard maps (gameset elite_quota) and the
+// stages with a chapter_template count (the SP ones, one a day), and refuses
+// a sortie without quota. With this feature on, the server neither counts
+// nor applies them, as before (easy mode): it sends the game 0 and always
+// lets the fleet sortie. The game still counts its own during the session
+// (DailyLevelProxy), as before; they start from 0 at the next login.
 //
 // server/map_quotas.json: {"enabled": true}
 
@@ -45,13 +45,13 @@ func loadMapQuotas() error {
 	return nil
 }
 
-// mapQuotasLifted dice si la capa saca los cupos diarios.
+// mapQuotasLifted tells whether the layer lifts the daily quotas.
 func mapQuotasLifted() bool {
 	return mapQuotasOff
 }
 
-// localMapQuotas son los cupos que se le mandan al juego: con la función
-// prendida, ninguno usado; apagada, los del motor.
+// localMapQuotas are the quotas sent to the game: with the feature on, none
+// used; off, the engine's.
 func localMapQuotas(elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT) (uint32, []*protobuf.EXPEDITION_DAILY_COUNT) {
 	if mapQuotasOff {
 		return 0, nil

@@ -2,17 +2,17 @@
 
 package game
 
-// Planos de las actividades PR-Catchup (capa).
+// Blueprints of the PR-Catchup activities (layer).
 //
-// El motor da los planos de la actividad tipo 69 abierta al cobrar un
-// proyecto de Research Academy (blueprintcatchupact.go), pero ninguna fuente
-// dice cuántos por proyecto: la wiki EN (Blueprint Completion Plan) dice "for
-// every research you complete", sin número. Elección de la capa:
-// uno cada hours_per_blueprint horas del proyecto
-// (como mínimo uno), con el tope de la actividad (obtain_max, 30).
+// The engine gives the blueprints of the open type 69 activity when a
+// Research Academy project is claimed (blueprintcatchupact.go), but no source
+// says how many per project: the EN wiki (Blueprint Completion Plan) says
+// "for every research you complete", without a number. The layer's choice:
+// one per hours_per_blueprint hours of the project (at least one), up to the
+// activity's cap (obtain_max, 30).
 //
 // server/research_catchup_activity.json: {"enabled": true, "hours_per_blueprint": 2}
-// Apagado (o sin el archivo), el motor no da planos de la actividad.
+// Off (or without the file), the engine gives no blueprints of the activity.
 
 import (
 	"fmt"
@@ -23,8 +23,7 @@ import (
 
 const catchupActivityFile = "research_catchup_activity.json"
 
-// catchupActivityHours es hours_per_blueprint con la función prendida; 0
-// apagada.
+// catchupActivityHours is hours_per_blueprint with the feature on; 0 off.
 var catchupActivityHours uint32
 
 func loadCatchupActivity() error {
@@ -48,8 +47,8 @@ func loadCatchupActivity() error {
 	return nil
 }
 
-// catchupActivityUnits es cuántos planos de la actividad PR-Catchup da un
-// proyecto: 0 con la función apagada (el motor no da ninguno).
+// catchupActivityUnits is how many PR-Catchup activity blueprints a project
+// gives: 0 with the feature off (the engine gives none).
 func catchupActivityUnits(config researchConfig) uint32 {
 	if catchupActivityHours == 0 {
 		return 0

@@ -2,14 +2,14 @@
 
 package game
 
-// Tiempos de construcción sin fuente (capa).
+// Construction times without a source (layer).
 //
-// Las naves de banners limitados que no tienen tiempo ni en build_times.json
-// (la Cargo de upstream) ni en build_times.wiki.json (las wikis, motor)
-// toman la mediana de su rareza (elección de la capa).
-// Sin tiempo, el motor no las sortea.
+// The limited banners' ships that have no time in build_times.json
+// (upstream's Cargo) nor in build_times.wiki.json (the wikis, engine) take the
+// median of their rarity (the layer's choice). Without a time, the engine
+// doesn't draw them.
 //
-// server/build_times.local.json: {"enabled": true, "<id de plantilla>": segundos, ...}
+// server/build_times.local.json: {"enabled": true, "<template id>": seconds, ...}
 
 import (
 	"encoding/json"
@@ -19,8 +19,8 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// localBuildTimes agrega a times (sin reemplazar ninguno) los tiempos de
-// build_times.local.json con la función prendida.
+// localBuildTimes adds to times (replacing none) the times of
+// build_times.local.json with the feature on.
 func localBuildTimes(times map[uint32]uint32) error {
 	raw, err := gamedata.ServerFile("build_times.local.json")
 	if err != nil || raw == nil {

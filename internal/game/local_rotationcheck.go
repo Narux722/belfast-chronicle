@@ -33,7 +33,7 @@ const (
 	checkWorks   = "funciona"
 	checkPassive = "pasiva"
 	checkTry     = "probar"
-	checkMissing = "FALTA"   // sin handler: the client sends CS_11202 and the server refuses it
+	checkMissing = "MISSING" // no handler: the client sends CS_11202 and the server refuses it
 	checkReview  = "revisar" // a type no list knows
 )
 
@@ -42,7 +42,7 @@ const (
 //     it: activityOperation, the function handleActivityOperation itself
 //     uses, so the list is the dispatcher's own (it was once a list
 //     here, which said 100 and 111 worked and they didn't);
-//   - "sin handler" (FALTA) when the client operates it with CS_11202 and
+//   - "no handler" (MISSING) when the client operates it with CS_11202 and
 //     the dispatcher has none: checkClientOperated;
 //   - the types other packets serve (their own requests or data the client
 //     reads), the passive ones (nothing to answer: buffs, rankings,
@@ -50,15 +50,15 @@ const (
 //   - any other type is to review.
 var (
 	// checkClientOperated are the types the client sends CS_11202 for: the
-	// branches of ActivityOperationCommand [cliente:
+	// branches of ActivityOperationCommand [client:
 	// controller/command/activity/activityoperationcommand.lua, its
 	// [ActivityConst.ACTIVITY_TYPE_*] keys, 47], and the other commands
-	// that send it, mapped type by type [cliente: each type's own
+	// that send it, mapped type by type [client: each type's own
 	// command]: 15 FetchNpcShipActivity, 19 Vote, 134 the
 	// love letter mail (29 isn't operated: valentinemail.go), 32/53/106/109/112/114/118, 51 Monopoly, 117
 	// UnlockStory, 135 Town, 137 Reverse Pac-Man, 140 Mall; and 76, the
 	// event commissions, whose command sends it through
-	// EventProxy:SendEventRequest [cliente: activitycollectioneventcommand.lua]
+	// EventProxy:SendEventRequest [client: activitycollectioneventcommand.lua]
 	// (missed before). Left out: 60 (Juustagram goes by CS_117xx; only the
 	// idol PT ranking sends cmd 6) and 56 (returning players,
 	// accepted for one player).
@@ -72,7 +72,7 @@ var (
 		117: true, 118: true, 134: true, 135: true, 137: true, 140: true, 76: true, 116: true, 96: true, 99: true, 95: true, 98: true,
 		107: true,
 		// local (DATE A LANE): the collab boss rush (132) sends cmd 1 and 2
-		// like the boss rush's [cliente: bossrushtracingcommand.lua,
+		// like the boss rush's [client: bossrushtracingcommand.lua,
 		// bossrushsettlementcommand.lua]; until collabbossrush.go it was in
 		// checkOtherPackets for its CS_26081, and the check said "funciona"
 		// while its series couldn't be fought
@@ -90,7 +90,7 @@ var (
 		12: true, 13: true, 16: true, 26: true, 27: true, 52: true, 57: true, 69: true, 80: true,
 		83: true, 86: true, 89: true, 94: true, 103: true, 120: true, 123: true,
 		// local: the Atelier (88) synthesizes with CS_26051/53/55
-		// [cliente: ateliercompositecommand.lua], atelier.go
+		// [client: ateliercompositecommand.lua], atelier.go
 		88: true,
 		// local: the commission merits (11, ACTIVITY_TYPE_EVENT)
 		// come with the commissions' own replies (commissionmerits.go); the
@@ -103,14 +103,14 @@ var (
 		29: true,
 		// local: 121 (NOT_TRACEABLE, the US Christmas 2024 page) is a
 		// list of tasks by day that come in SC_20201 and are claimed with
-		// CS_20205 (tasks.go taskActivityTypes) [cliente: totaltaskproxy.lua]
+		// CS_20205 (tasks.go taskActivityTypes) [client: totaltaskproxy.lua]
 		121: true,
 	}
 	// 10 (the UR ship's refetch once its banner ended) never applies in a
 	// rotation: the banner and it open and close together; 115 (the UR
 	// exchange page) doesn't operate: its exchange is a purchase in its shop
-	// (type 14) [cliente: config_client.shopId, ON_ACT_SHOPPING]. Pages
-	// that only read their activity [cliente: activityproxy.lua, activity.lua
+	// (type 14) [client: config_client.shopId, ON_ACT_SHOPPING]. Pages
+	// that only read their activity [client: activityproxy.lua, activity.lua
 	// and their pages]: 38 the player summary, 101 the survey, 108 the gift
 	// shop's page; 128 (COMMON_BUFF) the client only names in
 	// activityconst.lua; 23 has no ActivityConst at all. 107 (TRAIN) is the
@@ -119,7 +119,7 @@ var (
 		0: true, 10: true, 23: true, 30: true, 36: true, 38: true, 41: true, 58: true, 101: true,
 		108: true, 115: true, 128: true,
 		// local: 70 (CLIENT_DISPLAY) only shows links to shops
-		// [cliente: activity.lua isShow, display_link]
+		// [client: activity.lua isShow, display_link]
 		70: true,
 		// local: 46 (BOSS_RANK) is a leaderboard the boss scene
 		// asks the billboard for (GET_POWERRANK, answered empty: billboard.go);
@@ -131,30 +131,30 @@ var (
 		126: true,
 		// local: 122 is the counter of the US Christmas 2024 page
 		// (its Gacha Tokens, virtual_type 101, add to its data1: island_draw.go
-		// addDrawTickets) [cliente: uschristmas2024page.lua awardNum, drop.lua]
+		// addDrawTickets) [client: uschristmas2024page.lua awardNum, drop.lua]
 		122: true,
 	}
 	// 57 (mini-games) is handled since phase 2: hub tickets, stages and the
 	// final reward tested on r04 (5310)
 	checkTryTypes  = map[uint32]bool{60: true}
 	checkTypeNames = map[uint32]string{
-		0: "nada", 1: "banner", 3: "login 7 días", 4: "premios por nivel", 6: "firma mensual",
-		10: "premio por construcciones", 12: "mapas", 13: "misiones", 14: "tienda del evento",
-		16: "ranking PT", 18: "lista de misiones", 19: "votación", 21: "rompecabezas",
-		26: "tasa de construcción", 27: "ítem Tienda general", 30: "buff", 36: "ranking EX",
-		41: "bolsa virtual", 51: "dados", 52: "jefe", 55: "pozo de deseos", 57: "minijuego",
-		58: "buff de naves", 60: "Juustagram", 68: "cupones", 74: "PT", 80: "construcción gratis",
-		85: "construcción (nuevos)", 86: "revista de skins", 87: "marco por PT", 88: "atelier",
-		93: "boss rush", 94: "ranking boss rush", 100: "aguas termales", 103: "colección",
-		110: "misiones al azar", 111: "jefe", 115: "canje UR", 117: "historia", 119: "tienda con elección",
-		123: "jefe", 124: "cupones (conteo)", 174: "PT", 1001: "rompecabezas (conectar)",
-		15: "nave prestada", 23: "sin constante", 38: "resumen", 67: "edificios", 69: "planos PR",
-		76: "comisiones del evento", 91: "aguas termales", 101: "encuesta", 107: "entrenamiento",
-		108: "regalos", 128: "buff", 135: "Town", 137: "Reverse Pac-Man", 140: "Mall",
-		11: "méritos de comisiones", 43: "colorear", 46: "ranking de jefe", 113: "fecha de tienda", 136: "subasta",
-		121: "misiones por día", 122: "contador de fichas", 116: "pueblo del oeste",
-		96: "banco de trabajo", 97: "edificios de la isla", 99: "regalos esculpidos", 95: "isla", 98: "campo de flores",
-		132: "boss rush de la colaboración",
+		0: "nothing", 1: "banner", 3: "7-day login", 4: "level rewards", 6: "monthly sign-in",
+		10: "construction reward", 12: "maps", 13: "missions", 14: "event shop",
+		16: "PT ranking", 18: "mission list", 19: "vote", 21: "picture puzzle",
+		26: "construction rate", 27: "general shop item", 30: "buff", 36: "EX ranking",
+		41: "virtual bag", 51: "dice", 52: "boss", 55: "wishing well", 57: "mini-game",
+		58: "ship buff", 60: "Juustagram", 68: "coupons", 74: "PT", 80: "free construction",
+		85: "construction (new)", 86: "skin magazine", 87: "PT frame", 88: "atelier",
+		93: "boss rush", 94: "boss rush ranking", 100: "hot springs", 103: "collection",
+		110: "random missions", 111: "boss", 115: "UR exchange", 117: "story", 119: "shop with a choice",
+		123: "boss", 124: "coupons (count)", 174: "PT", 1001: "puzzle (connect)",
+		15: "lent ship", 23: "no constant", 38: "summary", 67: "buildings", 69: "PR blueprints",
+		76: "event commissions", 91: "hot springs", 101: "survey", 107: "training",
+		108: "gifts", 128: "buff", 135: "Town", 137: "Reverse Pac-Man", 140: "Mall",
+		11: "commission merits", 43: "coloring", 46: "boss ranking", 113: "shop date", 136: "auction",
+		121: "missions by day", 122: "token counter", 116: "frontier town",
+		96: "workbench", 97: "island buildings", 99: "carved gifts", 95: "island", 98: "flower field",
+		132: "collaboration boss rush",
 	}
 	// checkCountedSubTypes are the task sub types the server counts or works
 	// out (tx.event callers, clienttaskprogress.go, questprogress.go); the
@@ -171,10 +171,10 @@ var (
 		1041: true, 1050: true, 9001: true, 9002: true, 9003: true, 1006: true,
 		// questmore.go, chapterfever.go
 		13: true, 109: true, 410: true, 411: true, 412: true, 413: true, 414: true, 434: true, 436: true, 1060: true,
-		// los que el código ya contaba y faltaban aquí
-		// (84, 211, 1027 questprogress.go; 418 singleevents.go; 180 y 306 META;
-		// 3001-3007 la subasta) y los nuevos (14 y 82 al pasar, 122 el oro
-		// gastado, 123 lo gastado en una actividad, questmore.go los demás)
+		// the ones the code already counted that were missing here
+		// (84, 211, 1027 questprogress.go; 418 singleevents.go; 180 and 306 META;
+		// 3001-3007 the auction) and the new ones (14 and 82 on passing, 122 the
+		// gold spent, 123 what an activity spent, questmore.go the others)
 		84: true, 211: true, 1027: true, 418: true, 180: true, 306: true,
 		3001: true, 3002: true, 3003: true, 3004: true, 3005: true, 3006: true, 3007: true,
 		14: true, 33: true, 63: true, 82: true, 99: true, 122: true, 123: true, 131: true,
@@ -218,7 +218,7 @@ type checkActivityRow struct {
 
 // checkAddedBundles are the bundles the local CDN adds to the client's list
 // (local_cdn.json "added": the screens rescued from older official lists and
-// the Events bar images of the entradas-eventos mod), lowercase.
+// the Events bar images of a client patch), lowercase.
 func checkAddedBundles() map[string]bool {
 	path := os.Getenv("BELFAST_LOCAL_CDN")
 	if path == "" {
@@ -237,8 +237,9 @@ func checkAddedBundles() map[string]bool {
 }
 
 // checkBarEntry tells whether the Events bar has an entry for one of the
-// activities (the entradas-eventos mod names its images
-// activitybanner/rot_<kind>_<activity>; the local CDN adds them).
+// activities (the client patch names its images
+// activitybanner/rot_<kind>_<activity>, kind "mapas" for maps; the local CDN
+// adds them).
 func checkBarEntry(added map[string]bool, kind string, ids ...uint32) bool {
 	for _, id := range ids {
 		if added[fmt.Sprintf("activitybanner/rot_%s_%d", kind, id)] {
@@ -334,9 +335,9 @@ func RotationCheck(id string, out io.Writer) error {
 	bundles := clientBundles()
 	added := checkAddedBundles()
 
-	fmt.Fprintf(out, "Rotación %s: %s\n", rotation.ID, rotation.Name)
+	fmt.Fprintf(out, "Rotation %s: %s\n", rotation.ID, rotation.Name)
 	if bundles == nil {
-		fmt.Fprintln(out, "(sin lista de bundles del cliente en .cache/assets/hash: no se verifican los prefabs)")
+		fmt.Fprintln(out, "(no client bundle list in .cache/assets/hash: the prefabs are not checked)")
 	}
 	missing, review := map[uint32][]uint32{}, map[uint32][]uint32{}
 	pools := map[uint32][]uint32{}
@@ -363,7 +364,7 @@ func RotationCheck(id string, out io.Writer) error {
 		for _, aid := range event.Activities {
 			row, ok := activities[aid]
 			if !ok {
-				fmt.Fprintf(out, "  %-8d ¿no está en activity_template?\n", aid)
+				fmt.Fprintf(out, "  %-8d not in activity_template?\n", aid)
 				continue
 			}
 			var page struct {
@@ -371,17 +372,17 @@ func RotationCheck(id string, out io.Writer) error {
 				UIName string `json:"ui_name"`
 			}
 			_ = json.Unmarshal(row.PageInfo, &page)
-			tab := "sin pestaña"
+			tab := "no tab"
 			prefab := ""
 			if row.IsShow > 0 {
-				tab = "pestaña " + page.Class
+				tab = "tab " + page.Class
 				if row.PageCore != "" {
-					tab = "núcleo " + row.PageCore + " / " + page.Class
+					tab = "core " + row.PageCore + " / " + page.Class
 				}
 				if page.UIName != "" && bundles != nil {
 					prefab = "prefab ok"
 					if !bundles["ui/"+strings.ToLower(page.UIName)] {
-						prefab = "PREFAB FALTA"
+						prefab = "PREFAB MISSING"
 					}
 				}
 			}
@@ -395,31 +396,31 @@ func RotationCheck(id string, out io.Writer) error {
 			var notes []string
 			var client map[string]json.RawMessage
 			_ = json.Unmarshal(row.ConfigClient, &client)
-			// local (fase 5): screens the client opens only from a main
+			// local: screens the client opens only from a main
 			// screen button, which its own table ties to its own events
 			switch {
 			case row.IsShow == 0 || row.PageCore == "" || checkCoreEntry(row.PageCore, rotationIDs, activities):
 			case checkBarEntry(added, "nucleo", checkCoreActivities(row.PageCore, rotationIDs, activities)...):
-				notes = append(notes, "núcleo en la barra de Eventos (mod entradas-eventos)")
+				notes = append(notes, "core in the Events bar (client patch)")
 			case strings.Contains(row.PageCore, "Remaster"):
 				// a Capsule Rerun's core opens from the reruns button
 				// (MainActRemasterActivaingBtn, pg.activity_re), not
 				// activity_link_button: not checked here
-				notes = append(notes, "probar: núcleo de Rerun (botón de reruns de la pantalla principal)")
+				notes = append(notes, "to try: rerun core (the main screen's reruns button)")
 			default:
-				notes = append(notes, "SIN ENTRADA: página núcleo sin botón en la pantalla principal")
+				notes = append(notes, "NO ENTRY: core page without a main screen button")
 				noEntry = append(noEntry, aid)
 			}
 			if _, has := client["scene"]; has && !checkSceneEntry(aid) {
 				if checkBarEntry(added, "plaza", aid) {
-					notes = append(notes, "plaza en la barra de Eventos (mod entradas-eventos)")
+					notes = append(notes, "scene in the Events bar (client patch)")
 				} else {
-					notes = append(notes, "SIN ENTRADA: su plaza (scene) se abre con un botón de la pantalla principal atado a otro evento")
+					notes = append(notes, "NO ENTRY: its scene opens from a main screen button tied to another event")
 					noEntry = append(noEntry, aid)
 				}
 			}
 			if row.IsShow == 0 && checkBarEntry(added, "mapas", aid) {
-				notes = append(notes, "mapas desde la barra de Eventos (mod entradas-eventos)")
+				notes = append(notes, "maps from the Events bar (client patch)")
 			}
 			if row.Type == activityTypeEventMaps {
 				oldBosses += checkOldPTBosses(aid)
@@ -429,7 +430,7 @@ func RotationCheck(id string, out io.Writer) error {
 				pools[row.ConfigID] = append(pools[row.ConfigID], aid)
 				note := fmt.Sprintf("pool %d", row.ConfigID)
 				if _, has := client["rate_tip"]; !has {
-					note += ", sin rate_tip"
+					note += ", no rate_tip"
 					noRateTip = append(noRateTip, aid)
 				}
 				notes = append(notes, note)
@@ -440,19 +441,19 @@ func RotationCheck(id string, out io.Writer) error {
 						count++
 					}
 				}
-				note := fmt.Sprintf("%d capítulos", count)
+				note := fmt.Sprintf("%d chapters", count)
 				if _, has := client["entrance_bg"]; has {
 					var order uint32 = 1
 					if raw, ok := client["order"]; ok {
 						_ = json.Unmarshal(raw, &order)
 					}
 					campaign = append(campaign, entry{aid, order})
-					note += ", entrada de Campaña"
+					note += ", Campaign entrance"
 				}
 				notes = append(notes, note)
 			case 74, 174:
 				if pt, ok := pts[row.ConfigID]; ok {
-					kind := map[uint32]string{1: "recurso", 8: "ítem", 3: "bajas", 4: "otro"}[pt.Type]
+					kind := map[uint32]string{1: "resource", 8: "item", 3: "kills", 4: "other"}[pt.Type]
 					if kind == "" {
 						kind = fmt.Sprint(pt.Type)
 					}
@@ -462,11 +463,11 @@ func RotationCheck(id string, out io.Writer) error {
 					}
 				}
 			case 57:
-				// local (2026-11-29, fase 5): the mini-game's own screen,
+				// local (2026-11-29): the mini-game's own screen,
 				// which the client loads when it's played (r04's 5310 hung
 				// the game: ui/MusicGameUI isn't in the 9.3.397 client)
 				if missingUI := miniGameMissingUI(row.ConfigID, bundles); len(missingUI) > 0 {
-					notes = append(notes, "PANTALLA DEL MINIJUEGO FALTA: "+strings.Join(missingUI, ", "))
+					notes = append(notes, "MINI-GAME SCREEN MISSING: "+strings.Join(missingUI, ", "))
 					brokenGames = append(brokenGames, aid)
 				}
 			case 14:
@@ -484,9 +485,9 @@ func RotationCheck(id string, out io.Writer) error {
 					paid = append(paid, strconv.Itoa(int(c)))
 				}
 				if count == 0 {
-					notes = append(notes, "0 artículos")
+					notes = append(notes, "0 goods")
 				} else {
-					notes = append(notes, fmt.Sprintf("%d artículos, paga con %s", count, strings.Join(paid, " y ")))
+					notes = append(notes, fmt.Sprintf("%d goods, paid with %s", count, strings.Join(paid, " and ")))
 				}
 			case 13, 18, 86, 110:
 				ids := checkIDs(row.ConfigData)
@@ -507,7 +508,7 @@ func RotationCheck(id string, out io.Writer) error {
 				tasksTotal += known
 				tasksCounted += counted
 				if known > 0 {
-					notes = append(notes, fmt.Sprintf("misiones %d/%d cuentan", counted, known))
+					notes = append(notes, fmt.Sprintf("missions %d/%d counted", counted, known))
 				}
 			}
 			fmt.Fprintf(out, "  %-8d %-24s %-9s %-44s %-12s %s\n", aid, checkTypeName(row.Type), server, tab, prefab, strings.Join(notes, "; "))
@@ -525,43 +526,43 @@ func RotationCheck(id string, out io.Writer) error {
 		}
 	}
 
-	fmt.Fprintln(out, "\n== Resumen")
-	fmt.Fprintf(out, "Misiones: %d de %d cuentan.", tasksCounted, tasksTotal)
+	fmt.Fprintln(out, "\n== Summary")
+	fmt.Fprintf(out, "Missions: %d of %d counted.", tasksCounted, tasksTotal)
 	if len(uncounted) > 0 {
 		var list []string
 		for sub, n := range uncounted {
 			list = append(list, fmt.Sprintf("sub_type %d ×%d", sub, n))
 		}
 		sort.Strings(list)
-		fmt.Fprintf(out, " Sin contar: %s.", strings.Join(list, ", "))
+		fmt.Fprintf(out, " Not counted: %s.", strings.Join(list, ", "))
 	}
 	fmt.Fprintln(out)
 	for _, list := range []struct {
 		title string
 		kinds map[uint32][]uint32
 	}{
-		{"Tipos sin handler (el juego manda CS_11202 y el servidor lo rechaza):", missing},
-		{"Tipos a revisar (ninguna lista del chequeo los conoce):", review},
+		{"Types without a handler (the game sends CS_11202 and the server refuses it):", missing},
+		{"Types to review (no list of this check knows them):", review},
 	} {
 		if len(list.kinds) == 0 {
 			continue
 		}
 		fmt.Fprintln(out, list.title)
 		for _, kind := range slices.Sorted(maps.Keys(list.kinds)) {
-			fmt.Fprintf(out, "  - %s (tipo %d): %v\n", checkTypeName(kind), kind, list.kinds[kind])
+			fmt.Fprintf(out, "  - %s (type %d): %v\n", checkTypeName(kind), kind, list.kinds[kind])
 		}
 	}
 	if len(noEntry) > 0 {
-		fmt.Fprintf(out, "SIN ENTRADA en el cliente %v: páginas núcleo o plazas que solo abre un botón de la pantalla principal (activity_link_button, tabla del cliente atada a sus eventos). No se pueden usar; lo demás del evento sí.\n", noEntry)
+		fmt.Fprintf(out, "NO ENTRY in the client %v: core pages or scenes only a main screen button opens (activity_link_button, a client table tied to their own events). They can't be used; the rest of the event can.\n", noEntry)
 	}
 	if oldBosses > 0 {
-		fmt.Fprintf(out, "Jefes con la fila de PT vieja: %d. Su pantalla previa cuelga el juego; el servidor los manda en modo de limpieza (oldptboss.go) y hay que prender el botón de batalla automática del mapa antes del jefe.\n", oldBosses)
+		fmt.Fprintf(out, "Bosses with an old PT row: %d. Their pre-battle screen hangs the game; the server sends them in clearing mode (oldptboss.go) and the map's auto-battle button has to be on before the boss.\n", oldBosses)
 	}
 	if len(brokenGames) > 0 {
-		fmt.Fprintf(out, "MINIJUEGOS SIN PANTALLA en el cliente %v: el juego se cuelga al jugarlos. Sacarlos de la rotación (event_rotation.json).\n", brokenGames)
+		fmt.Fprintf(out, "MINI-GAMES WITHOUT A SCREEN in the client %v: the game hangs when they are played. Take them out of the rotation (event_rotation.json).\n", brokenGames)
 	}
 	if resourcePT > 0 {
-		fmt.Fprintf(out, "Páginas de PT de tipo recurso: %d (el PT sale de los mapas del evento y de las misiones, y suma en data1: event_pt.json).\n", resourcePT)
+		fmt.Fprintf(out, "Resource PT pages: %d (the PT comes from the event's maps and missions and adds up in data1: event_pt.json).\n", resourcePT)
 	}
 	if len(campaign) > 1 {
 		sort.Slice(campaign, func(i, j int) bool {
@@ -570,13 +571,13 @@ func RotationCheck(id string, out io.Writer) error {
 			}
 			return campaign[i].id > campaign[j].id
 		})
-		fmt.Fprintf(out, "Campaña y los botones de combate abren los mapas de un solo evento (el cliente elige; hay %d con entrada). Elegirlo con \"$ mapas <n>\" en el chat mundial (mapevents.go).\n", len(campaign))
+		fmt.Fprintf(out, "Campaign and the battle buttons open the maps of one event (the client picks it; %d have an entrance). Pick it with \"$ maps <n>\" in the world chat (mapevents.go).\n", len(campaign))
 	} else if len(campaign) == 1 {
-		fmt.Fprintf(out, "Entrada de Campaña: %d.\n", campaign[0].id)
+		fmt.Fprintf(out, "Campaign entrance: %d.\n", campaign[0].id)
 	}
 	for pool, ids := range pools {
 		if len(ids) > 1 {
-			fmt.Fprintf(out, "Pool %d con %d banners %v: el de id mayor queda en el pool y los otros abren en un pool propio (%d01 en adelante; gamedata/local_rotation.go ownPools).\n", pool, len(ids), ids, pool)
+			fmt.Fprintf(out, "Pool %d with %d banners %v: the highest id stays in the pool and the others open on a pool of their own (%d01 on; gamedata/local_rotation.go ownPools).\n", pool, len(ids), ids, pool)
 		}
 	}
 	if len(noRateTip) > 0 {
@@ -586,14 +587,14 @@ func RotationCheck(id string, out io.Writer) error {
 				urs = append(urs, fmt.Sprintf("%d: %d", aid, ur))
 			}
 		}
-		fmt.Fprintf(out, "Banners sin rate_tip %v: el servidor destaca su UR limitada (%s), no las naves de otro banner del pool. La ventana de probabilidades del juego sigue mostrando el texto de su propia tabla.\n", noRateTip, strings.Join(urs, ", "))
+		fmt.Fprintf(out, "Banners without a rate_tip %v: the server features their limited UR (%s), not the ships of another banner of the pool. The game's rates window still shows the text of its own table.\n", noRateTip, strings.Join(urs, ", "))
 	}
 	if packs > 0 {
-		fmt.Fprintf(out, "Packs de tienda: %d filas (%d de regalo). El juego no los muestra (los filtra por su fecha): se compran escribiendo \"$ pack <id>\" en el chat mundial.\n", packs, packsGift)
+		fmt.Fprintf(out, "Shop packs: %d rows (%d gift ones). The game doesn't show them (it filters them by date): they are bought by typing \"$ pack <id>\" in the world chat.\n", packs, packsGift)
 	}
 	// local: the packs, by id (local_rotationpacks.go)
 	if list, err := rotationPacks(rotation); err != nil {
-		fmt.Fprintf(out, "  (lista de packs: %v)\n", err)
+		fmt.Fprintf(out, "  (pack list: %v)\n", err)
 	} else {
 		write := func(title string, packs []rotationPack) {
 			if len(packs) == 0 {
@@ -604,10 +605,10 @@ func RotationCheck(id string, out io.Writer) error {
 				fmt.Fprintf(out, "    $ pack %s\n", pack)
 			}
 		}
-		write("Packs de gemas (cobran sus gemas; la caja llega por correo)", list.gift)
-		write("Packs con dinero real que empiezan el mismo día que un evento o sus packs (gratis por correo)", list.pay)
+		write("Gem packs (their gems are charged; the box arrives by mail)", list.gift)
+		write("Real-money packs that start the same day as an event or its packs (free, by mail)", list.pay)
 		if list.skins > 0 {
-			fmt.Fprintf(out, "  %d filas de la tienda de skins (skins o alquileres con tickets del evento): no hace falta, las skins ya están todas.\n", list.skins)
+			fmt.Fprintf(out, "  %d skin shop rows (skins or rentals for event tickets): not needed, every skin is owned already.\n", list.skins)
 		}
 	}
 	return nil

@@ -19,7 +19,7 @@ import (
 // seis sectores (extraenemy_series_template) con una serie Normal y
 // una Hard cada uno (activity_series_enemy 4001/4002...). El cliente traza con
 // CS_11202 cmd 1 (arg1 la serie de la dificultad), pelea con CS_40001/40003
-// del sistema 18 y liquida con cmd 2 [cliente: bossrushtracingcommand.lua,
+// del sistema 18 y liquida con cmd 2 [client: bossrushtracingcommand.lua,
 // battlegatebossrushcollabrate.lua, bossrushsettlementcommand.lua]. Antes no
 // había handler para el 132: el cmd 1 daba 1 y la serie no se podía jugar.
 
@@ -180,7 +180,7 @@ func TestMotor_ColabDAL_SerieDelSector(t *testing.T) {
 
 // TestMotor_ColabDAL_SectorTomado: el sector 2 se traza recién con el jefe del
 // sector 1 muerto y el sector 1 ganado por el comandante (IsPlayerUnlock), y
-// la misión 426 del sector 1 (24702) se cobra cuando su jefe murió [cliente:
+// la misión 426 del sector 1 (24702) se cobra cuando su jefe murió [client:
 // task.lua getProgress, GetBossTimeStamp ~= 0].
 func TestMotor_ColabDAL_SectorTomado(t *testing.T) {
 	rot := rotacionCon(t, dalActividad)
@@ -266,7 +266,7 @@ func TestMotor_ColabDAL_SinSerieAjena(t *testing.T) {
 }
 
 // TestLocal_EventsCheck_ColabDAL: `events check` ve el 132 como el
-// despachador: el cliente lo opera con CS_11202 [cliente:
+// despachador: el cliente lo opera con CS_11202 [client:
 // bossrushtracingcommand.lua] y, con su handler, "funciona"; antes figuraba
 // en checkOtherPackets y decía "funciona" sin poder jugarse. La misión
 // 426 se cuenta.

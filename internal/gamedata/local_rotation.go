@@ -608,7 +608,7 @@ func rotationMaps(events []RotationEvent, opened map[uint32]bool, official map[u
 // of chapters for every run of an event, bound to its last run (Anthem of
 // Remembrance: 4940 lists 1730001-3, bound to the rerun's 50213; Tempesta and
 // Islas de Libertad: 50181 and 51601), and refuses a sortie on a chapter
-// whose bound activity isn't running [cliente: view/level/levelstageview.lua,
+// whose bound activity isn't running [client: view/level/levelstageview.lua,
 // ChapterConst.ReasonActivityOutTime; model/vo/chapterleveldata.lua inActTime].
 func rotationChapters(opened map[uint32]bool, official map[uint32]activityRow) (map[uint32]uint32, error) {
 	rawChapters, err := layeredFile("chapter_template")
@@ -840,7 +840,7 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 		var client map[string]json.RawMessage
 		rawClient := row["config_client"]
 		// the config_client the row ends with: a rule of table_overrides.json
-		// may set it before this one (the "rate_tip histórico" ones give
+		// may set it before this one (the "historical rate_tip" ones give
 		// {id: 4, ...} to 4918, 5401, 5692, 50012, 50350 and 6041), and its id
 		// must name the new pool too
 		if over := overriddenConfigClient(id); over != nil {

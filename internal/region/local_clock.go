@@ -9,7 +9,7 @@ package region
 // monday_0oclock_timestamp it is sent at login (TimeMgr:_SetServerTime_),
 // so both move together.
 //
-// "$ dia" (game/local_gmday.go, 2026-12-04) moves it while the server runs:
+// "$ day" (game/local_gmday.go, 2026-12-04) moves it while the server runs:
 // the zone is an atomic pointer, read by every request.
 
 import (
@@ -29,7 +29,7 @@ func OfficialZone() *time.Location {
 }
 
 // baseOffset is server_clock.json's utc_offset_minutes, -1 when the clock
-// is the region's own (then "$ dia" can't move it).
+// is the region's own (then "$ day" can't move it).
 var baseOffset atomic.Int64
 
 func init() {
@@ -66,7 +66,7 @@ func BaseOffset() (minutes int, ok bool) {
 }
 
 // ShiftedZone is the clock at offsetMinutes (named name) moved forward
-// shiftSeconds by "$ dia": its name says how far ("UTC-1 +2d03:10").
+// shiftSeconds by "$ day": its name says how far ("UTC-1 +2d03:10").
 func ShiftedZone(name string, offsetMinutes int, shiftSeconds int64) *time.Location {
 	shift := time.Duration(shiftSeconds) * time.Second
 	days := int(shift / (24 * time.Hour))
