@@ -589,6 +589,12 @@ func frontierTaskProgress(ctx context.Context, queries *db.Queries, commanderID 
 		}
 	}
 	tables, s, open, err := openFrontier(ctx, queries, commanderID, now)
+	return frontierProgressIn(config, tables, s, open, err, now)
+}
+
+// frontierProgressIn is frontierTaskProgress for a town already read
+// (openFrontier's answer): a pass over many tasks reads it once.
+func frontierProgressIn(config taskConfig, tables frontierData, s frontierState, open bool, err error, now time.Time) (uint32, bool, error) {
 	if err != nil || !open {
 		return 0, config.SubType != taskSubVitem, err
 	}

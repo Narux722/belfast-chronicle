@@ -125,6 +125,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Every table is read once, with its overlay and its rules, and the rules only rewrite the rows they change: the load at start takes a third of the time and the first login after a start, half.
 - A login no longer writes the archive entry of every ship owned, only the ones a ship raises: with a large dock it takes a fifth less.
 - Each database query runs through a statement prepared once for its text instead of being compiled at every run: a query takes less than half the time.
+- Working out the tasks after a request reads the open frontier town, the claimed tasks and the activities' lists once instead of once per task: a request that grants a reward takes less than a third of the time while such an event runs.
 
 ### Extension points
 

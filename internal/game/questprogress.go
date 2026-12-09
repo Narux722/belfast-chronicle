@@ -123,6 +123,32 @@ type questState struct {
 	chapters  map[uint32]db.ChapterProgress
 	commander db.Commander
 	read      map[string]bool
+
+	// motor: the frontier town open when the state first needed it, with the
+	// commander's, and that moment (townProgress)
+	townTables frontierData
+	town       frontierState
+	townOpen   bool
+	townErr    error
+	townAt     time.Time
+	// motor: the claimed tasks, the activities' lists and the open
+	// activities, read once too (questmore.go)
+	claimed []db.ListSubmittedTasksRow
+	lists   activityLists
+	open    []activityConfig
+}
+
+// townProgress is the progress of a task of the frontier town
+// (frontierTaskProgress), with the town read once for all the tasks the
+// state works out: every one of them looked for the open town among the
+// activities and read its state again.
+func (s *questState) townProgress(config taskConfig) (uint32, bool, error) {
+	if !s.read["town"] {
+		s.townAt = time.Now()
+		s.townTables, s.town, s.townOpen, s.townErr = openFrontier(s.ctx, s.queries, s.commanderID, s.townAt)
+		s.read["town"] = true
+	}
+	return frontierProgressIn(config, s.townTables, s.town, s.townOpen, s.townErr, s.townAt)
 }
 
 func newQuestState(ctx context.Context, queries *db.Queries, commanderID uint32) *questState {
@@ -212,7 +238,7 @@ func (s *questState) progress(config taskConfig) (uint32, bool, error) {
 	ids := gamedata.IDs(config.TargetID)
 	switch config.SubType {
 	case TaskSubTownLevel, TaskSubTownPlace: // motor: the frontier town's level and its worksites' (frontiertown.go)
-		return frontierTaskProgress(s.ctx, s.queries, s.commanderID, config, time.Now())
+		return s.townProgress(config) // motor: the town read once for the state's tasks
 	case taskSubChapterStars:
 		chapters, err := s.loadChapters()
 		if err != nil || len(ids) == 0 {

@@ -1,6 +1,8 @@
 package game
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -172,4 +174,52 @@ func TestRend_Archivo_SubeLoMismoQueNavePorNave(t *testing.T) {
 	if otra := entradas(nuevo, comandanteNuevo); !slices.Equal(obtenido, otra) {
 		t.Errorf("una segunda pasada cambió las entradas:\n %+v\n %+v", otra, obtenido)
 	}
+}
+
+// TestRend_Tareas_UnaLecturaPorPasada: el progreso de las tareas que se
+// calcula del estado del comandante da lo mismo con una sola lectura del
+// pueblo de frontera, de las tareas cobradas, de las listas de las
+// actividades y de las actividades abiertas para todas las tareas de una
+// pasada que leyendo todo de nuevo en cada tarea, que es lo que hacía. Corre
+// sobre una copia de una base real (PERF_DB), con todas las tareas de los
+// datos: es donde hay un pueblo abierto, tareas cobradas y listas con algo.
+func TestRend_Tareas_UnaLecturaPorPasada(t *testing.T) {
+	origen := os.Getenv("PERF_DB")
+	if origen == "" {
+		t.Skip("PERF_DB no está: la comparación necesita una base con estado")
+	}
+	copia := filepath.Join(t.TempDir(), "belfast.db")
+	if err := copyFile(origen, copia); err != nil {
+		t.Fatal(err)
+	}
+	game := &Game{DB: abrirBase(t, copia)}
+	ctx := t.Context()
+	ids := make([]uint32, 0, len(taskConfigs))
+	for id := range taskConfigs {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	una := newQuestState(ctx, game.DB.Queries, 1)
+	calculadas, conValor, distintas := 0, 0, 0
+	for _, id := range ids {
+		config := taskConfigs[id]
+		valor, ok, err := una.progress(config)
+		valorSola, okSola, errSola := newQuestState(ctx, game.DB.Queries, 1).progress(config)
+		if (err == nil) != (errSola == nil) || ok != okSola || valor != valorSola {
+			distintas++
+			if distintas <= 10 {
+				t.Errorf("tarea %d (sub tipo %d): %d %v %v en la pasada, %d %v %v sola", id, config.SubType, valor, ok, err, valorSola, okSola, errSola)
+			}
+		}
+		if ok {
+			calculadas++
+			if valor > 0 {
+				conValor++
+			}
+		}
+	}
+	if calculadas == 0 || conValor == 0 {
+		t.Fatalf("la comparación no miró nada: %d tareas calculadas, %d con progreso", calculadas, conValor)
+	}
+	t.Logf("%d tareas, %d calculadas del estado (%d con progreso), %d distintas", len(ids), calculadas, conValor, distintas)
 }
