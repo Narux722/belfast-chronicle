@@ -206,7 +206,7 @@ A commander with many ships and skins needs their files before the main screen: 
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
 - **The game stays on LOADING after a download.** Close it and open it again.
-- **Events or shops don't match the server.** The game didn't read the server's table changes. In the device's log, `adb -s 127.0.0.1:16384 logcat | findstr tablas-servidor` shows `[tablas-servidor] 8653 filas, sello …` when it read them at start, and `sin cargar` when it couldn't.
+- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr servidor` shows the number of rows it read (8653 with the shipped data), or that the file was missing.
 - **The login panel doesn't show.** `server_config.txt` must be in the game's own data folder, made after the game ran once.
 - **Port 80 is taken.** Free it; the game's gateway port can't change.
 - **A request is refused.** The server's log names it (`request=… reply=… result=…`). A few refusals are known and harmless (`61005`, `11701`).
