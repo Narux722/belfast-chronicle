@@ -67,6 +67,10 @@ func TestMain(m *testing.M) {
 }
 
 func correrPruebas(m *testing.M) int {
+	// las comisiones urgentes salen al azar después de una batalla: apagadas,
+	// para que los avisos de una batalla sean siempre los mismos (la prueba
+	// de las urgentes las prende)
+	urgentCommissionRoll = func() bool { return false }
 	dir, err := os.MkdirTemp("", "belfast-pruebas-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "TestMain:", err)
