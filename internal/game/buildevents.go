@@ -52,7 +52,7 @@ import (
 //     pools' rate_tip has a UR rate without a limited UR, and those with one
 //     give it all to that UR), or only the Light pool's for a pool with the
 //     Light pool's icon (pool 9, "Limited Build – Light", at the Light
-//     pool's costs and rates). No source exacta: the wiki EN (Building §
+//     pool's costs and rates). No exact source: the wiki EN (Building §
 //     Limited, weak) says "based on one of the 3 pools above" without
 //     which; kept as it was.
 //   - A rate-up in a permanent pool, type 26 (activityTypeBuildRateUp,

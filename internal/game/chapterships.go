@@ -22,7 +22,7 @@ import (
 //   - When: a boss beaten with S always drops one [W EN: Combat §
 //     End-of-Battle Screen, "S-Rank guaranteeing a ship drop from certain
 //     nodes, such as the boss node"; W CN: "BOSS战S评价必掉落一艘船";
-//     medio]. Any other chance has no source: the local layer gives it
+//     medium]. Any other chance has no source: the local layer gives it
 // else none.
 //   - Which one: no source either; the layer's rarity weights, else even
 //     odds over the list.

@@ -46,7 +46,7 @@ import (
 //     gives a number);
 //   - no encounter on enemy, elite, boss, ammo, box or start cells, nor on
 //     a cell a fleet already triggered [W EN: Combat § Encounters; W CN:
-//     侦查值与伏击; medio].
+//     侦查值与伏击; medium].
 //
 // A ship's Air and Dodge are Ship:getProperties with the fleet's cats: its
 // stats at its level with its enhancement, affinity and retrofits

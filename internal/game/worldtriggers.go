@@ -6,7 +6,7 @@ package game
 //
 // The client has no code for these types (WorldMapAttachment knows none of
 // them) and no client or data history ships the server's trigger table.
-// What is read here comes from the tables themselves [inferido]:
+// What is read here comes from the tables themselves [inferred]:
 //   - 25 [T] arms trigger T. The event that "waits" on T (has 26 [T] among
 //     its effects) is what T brings: a Siren Rally Point arms 100011-100014
 //     and the Ice Floe / Weather / Sea Fog / Ocean Current Control Device

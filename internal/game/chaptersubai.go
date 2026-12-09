@@ -15,7 +15,7 @@ import (
 //
 // In Attack Mode (CURRENTCHAPTERINFO.is_submarine_auto_attack 1, set by
 // OpSubState; "The Submarine Fleet can move on their own and attack enemies
-// within their range" [Tabla: gametip.help_shipinfo_hunting]) the server
+// within their range" [Table: gametip.help_shipinfo_hunting]) the server
 // moves the submarine and torpedoes the enemies in its hunting range, and
 // sends it in SC_13104.submarine_act_list, which the client plays as
 // SubAIAction after the fleet's move [client: controller/command/stage/

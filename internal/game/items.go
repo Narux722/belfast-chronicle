@@ -538,8 +538,8 @@ func (tx *Tx) useItem(id, count uint32, arg []uint32) ([]*protobuf.DROPINFO, err
 // item entry that isn't an item is a placeholder for what the server draws:
 // a "Mystery" one of dropPacks, or a container virtual item whose own
 // display_icon lists what it turns into (dropPools: 150001 T2 Development
-// Materials Container...), drawn once per unit, each element alike (sin
-// fuente, the client lists them without rates, and so does the wiki;
+// Materials Container...), drawn once per unit, each element alike (no
+// source, the client lists them without rates, and so does the wiki;
 // kept as it was). What can't be resolved is
 // left as is, for storableDrop to refuse.
 func resolveContent(drops []*protobuf.DROPINFO, kind, id, number uint32) []*protobuf.DROPINFO {

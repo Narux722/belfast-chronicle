@@ -586,7 +586,7 @@ func (game *Game) handleDailyQuickBattle(client *connection.Client, req *protobu
 		}
 		reply.RewardList = dailyQuickRewardsExt(reply.RewardList) // motor: an extension point (motor_ext.go), one popup
 		// motor: a Quick Battle counts for the daily challenge missions as the
-		// fights it stands for (questprogress.go live counters; sin verificar)
+		// fights it stands for (questprogress.go live counters; unverified)
 		tx.event(TaskEvent{SubType: TaskSubDailyStage, Target: stage.id, Count: req.GetCnt()})
 		return nil
 	})

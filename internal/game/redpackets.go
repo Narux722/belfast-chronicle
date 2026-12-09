@@ -19,7 +19,7 @@ package game
 //     event's mini-games and the colouring book give them.
 //
 // What the official server decides, from the EN wiki [wiki EN: Happy Lunar
-// New Year 2023 to 2026, "Manjuu Resort"; medio]: "The first 15 envelopes are
+// New Year 2023 to 2026, "Manjuu Resort"; medium]: "The first 15 envelopes are
 // Special envelopes (SP) which contain 8 to 48 gems for a total of 300 gems and
 // 888 coins. Subsequent envelopes contain random goods" (a random amount of
 // coins and oil, a Wisdom Cube, a random T3 skill book, a Royal Gourmet, a

@@ -6,42 +6,42 @@ import (
 	"testing"
 )
 
-// TestMotor_Cierre: al cerrar, lo escrito pasa del registro de escritura al
-// archivo de la base, que queda sola, y al reabrir está todo.
-func TestMotor_Cierre(t *testing.T) {
-	ruta := filepath.Join(t.TempDir(), "belfast.db")
-	store, err := Open(ruta)
+// TestEngine_Closing: on closing, what was written moves from the write-ahead
+// log to the database file, which is left alone, and on reopening it is all there.
+func TestEngine_Closing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "belfast.db")
+	store, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.conn.Exec("CREATE TABLE algo (n INTEGER)"); err != nil {
+	if _, err := store.conn.Exec("CREATE TABLE something (n INTEGER)"); err != nil {
 		t.Fatal(err)
 	}
 	for n := 0; n < 200; n++ {
-		if _, err := store.conn.Exec("INSERT INTO algo VALUES (?)", n); err != nil {
+		if _, err := store.conn.Exec("INSERT INTO something VALUES (?)", n); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if info, err := os.Stat(ruta + "-wal"); err != nil || info.Size() == 0 {
-		t.Fatalf("antes de cerrar no hay registro de escritura (%v): la prueba no prueba nada", err)
+	if info, err := os.Stat(path + "-wal"); err != nil || info.Size() == 0 {
+		t.Fatalf("before closing there is no write-ahead log (%v): the test tests nothing", err)
 	}
 	ocupada, err := store.Close()
 	if err != nil || ocupada {
 		t.Fatalf("cierre: ocupada %v, error %v", ocupada, err)
 	}
-	if info, err := os.Stat(ruta + "-wal"); err == nil && info.Size() != 0 {
-		t.Fatalf("después de cerrar quedan %d bytes en el registro de escritura", info.Size())
+	if info, err := os.Stat(path + "-wal"); err == nil && info.Size() != 0 {
+		t.Fatalf("after closing %d bytes are left in the write-ahead log", info.Size())
 	}
-	otra, err := Open(ruta)
+	other, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var filas int
-	if err := otra.conn.QueryRow("SELECT count(*) FROM algo").Scan(&filas); err != nil {
+	var rows int
+	if err := other.conn.QueryRow("SELECT count(*) FROM something").Scan(&rows); err != nil {
 		t.Fatal(err)
 	}
-	otra.Close()
-	if filas != 200 {
-		t.Fatalf("al reabrir hay %d filas, van 200", filas)
+	other.Close()
+	if rows != 200 {
+		t.Fatalf("on reopening there are %d rows, 200 expected", rows)
 	}
 }

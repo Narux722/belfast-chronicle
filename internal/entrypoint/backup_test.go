@@ -10,27 +10,27 @@ import (
 	"github.com/ggmolly/belfast/internal/region"
 )
 
-// TestMotor_Backup: `belfast backup --to <carpeta>` deja, con la base abierta
-// por un servidor, la base en un solo archivo que abre, las configuraciones
-// del servidor con sus subcarpetas y el binario; no pisa una copia anterior, y
-// con --only-db deja la base sola.
-func TestMotor_Backup(t *testing.T) {
+// TestEngine_Backup: `belfast backup --to <folder>` leaves, with the database
+// open by a server, the database in a single file that opens, the server's
+// configurations with their subfolders and the binary; it does not overwrite
+// a previous copy, and with --only-db it leaves the database alone.
+func TestEngine_Backup(t *testing.T) {
 	dir := t.TempDir()
-	datos := filepath.Join(dir, "data")
-	t.Setenv("BELFAST_DATA", datos)
+	data := filepath.Join(dir, "data")
+	t.Setenv("BELFAST_DATA", data)
 	if err := region.Set("EN"); err != nil {
 		t.Fatal(err)
 	}
-	for ruta, texto := range map[string]string{
-		"EN/server/uno.json":         `{"enabled": true}`,
-		"EN/server/overlay/dos.json": `{"1": {}}`,
-		"EN/ShareCfg/tabla.json":     `{}`,
+	for path, text := range map[string]string{
+		"EN/server/one.json":         `{"enabled": true}`,
+		"EN/server/overlay/two.json": `{"1": {}}`,
+		"EN/ShareCfg/table.json":     `{}`,
 	} {
-		archivo := filepath.Join(datos, filepath.FromSlash(ruta))
-		if err := os.MkdirAll(filepath.Dir(archivo), 0o755); err != nil {
+		file := filepath.Join(data, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(archivo, []byte(texto), 0o644); err != nil {
+		if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -38,55 +38,55 @@ func TestMotor_Backup(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(base), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	store, err := db.Open(base) // queda abierta, como con el servidor corriendo
+	store, err := db.Open(base) // it stays open, as with the server running
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { store.Close() })
 
-	destino := filepath.Join(dir, "copia")
-	lineas, err := runBackup(base, destino, false)
+	destination := filepath.Join(dir, "copy")
+	lines, err := runBackup(base, destination, false)
 	if err != nil {
-		t.Fatalf("%v (%v)", err, lineas)
+		t.Fatalf("%v (%v)", err, lines)
 	}
-	if len(lineas) != 3 {
-		t.Fatalf("el comando dijo %d cosas, van 3: %v", len(lineas), lineas)
+	if len(lines) != 3 {
+		t.Fatalf("the command said %d things, 3 expected: %v", len(lines), lines)
 	}
-	copia, err := sql.Open("sqlite", "file:"+filepath.Join(destino, "belfast.db")+"?mode=ro")
+	dup, err := sql.Open("sqlite", "file:"+filepath.Join(destination, "belfast.db")+"?mode=ro")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var tablas int
-	err = copia.QueryRow("SELECT count(*) FROM sqlite_master WHERE type = 'table'").Scan(&tablas)
-	copia.Close()
-	if err != nil || tablas == 0 {
-		t.Fatalf("la copia de la base no abre o está vacía: %d tablas, %v", tablas, err)
+	var tables int
+	err = dup.QueryRow("SELECT count(*) FROM sqlite_master WHERE type = 'table'").Scan(&tables)
+	dup.Close()
+	if err != nil || tables == 0 {
+		t.Fatalf("the database copy does not open or is empty: %d tables, %v", tables, err)
 	}
-	for _, ruta := range []string{"server/uno.json", "server/overlay/dos.json"} {
-		if _, err := os.Stat(filepath.Join(destino, filepath.FromSlash(ruta))); err != nil {
-			t.Fatalf("falta %s en la copia: %v", ruta, err)
+	for _, path := range []string{"server/one.json", "server/overlay/two.json"} {
+		if _, err := os.Stat(filepath.Join(destination, filepath.FromSlash(path))); err != nil {
+			t.Fatalf("%s is missing in the copy: %v", path, err)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(destino, "ShareCfg")); err == nil {
-		t.Fatal("la copia se llevó las tablas del juego: van solo las configuraciones del servidor")
+	if _, err := os.Stat(filepath.Join(destination, "ShareCfg")); err == nil {
+		t.Fatal("the copy took the game's tables: only the server's configurations go")
 	}
-	binario, _ := os.Executable()
-	if info, err := os.Stat(filepath.Join(destino, filepath.Base(binario))); err != nil || info.Size() == 0 {
-		t.Fatalf("falta el binario en la copia: %v", err)
-	}
-
-	// una copia no pisa otra
-	if _, err := runBackup(base, destino, false); err == nil {
-		t.Fatal("una segunda copia en la misma carpeta no falló")
+	binaryPath, _ := os.Executable()
+	if info, err := os.Stat(filepath.Join(destination, filepath.Base(binaryPath))); err != nil || info.Size() == 0 {
+		t.Fatalf("the binary is missing in the copy: %v", err)
 	}
 
-	sola := filepath.Join(dir, "sola")
-	lineas, err = runBackup(base, sola, true)
-	if err != nil || len(lineas) != 1 {
-		t.Fatalf("--only-db: %v, %v", err, lineas)
+	// one copy does not overwrite another
+	if _, err := runBackup(base, destination, false); err == nil {
+		t.Fatal("a second copy in the same folder did not fail")
 	}
-	entradas, err := os.ReadDir(sola)
-	if err != nil || len(entradas) != 1 || entradas[0].Name() != "belfast.db" {
-		t.Fatalf("--only-db dejó %v (%v)", entradas, err)
+
+	single := filepath.Join(dir, "single")
+	lines, err = runBackup(base, single, true)
+	if err != nil || len(lines) != 1 {
+		t.Fatalf("--only-db: %v, %v", err, lines)
+	}
+	logins, err := os.ReadDir(single)
+	if err != nil || len(logins) != 1 || logins[0].Name() != "belfast.db" {
+		t.Fatalf("--only-db left %v (%v)", logins, err)
 	}
 }

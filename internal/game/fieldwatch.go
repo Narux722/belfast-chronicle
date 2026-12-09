@@ -16,7 +16,7 @@ import (
 // view/main/commission/commissioninfolayer.lua], and the official
 // server pushes SC_11004 at every 20-minute tick of the fields, on a clock
 // from the commander's registration, with the lecture hall's SC_22013
-// [captura (upstream): resourcefields.go tick, classTick]. Without the pushes
+// [capture (upstream): resourcefields.go tick, classTick]. Without the pushes
 // the game showed the fields as they were at login until a harvest.
 
 // fieldWatch pushes a client's field ticks while it plays.

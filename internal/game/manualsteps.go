@@ -374,7 +374,7 @@ func manualScenarioEvents(session *chapterSession, boss bool) []TaskEvent {
 // manualHardChallenge tells whether a limit challenge (Extreme Challenge)
 // is of this month's Hard level or above: the second of
 // constellation_challenge_month stage (LimitChallengeConst.GetChallengeIDByLevel;
-// the levels Normal, Hard, Extreme [inferido from their order]).
+// the levels Normal, Hard, Extreme [inferred from their order]).
 func manualHardChallenge(id uint32) bool {
 	levels := limitChallengeMonths[uint32(serverNow().Month())].Stage
 	return slices.Index(levels, id) >= 1

@@ -31,7 +31,7 @@ import (
 // and can also be rerolled with a short delay" and that "completing Requests
 // can also occasionally spawn Urgent requests, which are available only for
 // a limited time and cannot be rerolled" (Island Planner). Every rule below
-// marked marco: cada regla de abajo lleva su clase is belfast's own.
+// marked "no source" is belfast's own.
 //
 // The client computes an order's rewards itself (IslandOrder
 // GetAwardItemAndExp: island_order_price by the order's level and

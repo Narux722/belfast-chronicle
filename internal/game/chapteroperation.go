@@ -129,12 +129,12 @@ func sortieOil(session *chapterSession, fleets sortieFleets) uint32 {
 //     scenariooil.go battleMorale);
 //   - extra_drop (8, 1): one more roll of the battle's random drops [W EN:
 //     Combat § High-Efficiency Combat Logistics Plan, "random drops are
-//     rolled twice instead of being doubled"; medio], which the reply lists
+//     rolled twice instead of being doubled"; medium], which the reply lists
 //     apart in SC_40004.extra_drop_info and the client shows apart: the
 //     items and the ship, not the coins nor the Specialized Cores;
 //   - extra_activity_drop (9, 1): "Provide an extra drop for event stages",
 //     the event's drops once more [W EN: the event pages, "doubles drops and
-//     the boss PT"; medio]; the stage's daily first-win bonus never meets it
+//     the boss PT"; medium]; the stage's daily first-win bonus never meets it
 //     (the item isn't taken with the bonus left).
 
 const (

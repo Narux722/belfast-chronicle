@@ -16,10 +16,10 @@ package game
 //     you clear 3 siren zones"), against one of the allied nodes: its marker
 //     6020400 becomes one of the two fleets (the tables' unreferenced
 //     60003010 / 60003011). Which of the two captures and which fleet is
-//     drawn evenly [inferido].
+//     drawn evenly [inferred].
 //   - Unless beaten, it retakes the node after 1 to 5 turns (the guide: "will
 //     capture the zone ... after 1-5 turns if not defeated"), drawn evenly
-//     [inferido]; before, three moves (a guess).
+//     [inferred]; before, three moves (a guess).
 
 const strongholdAlliedCells = 20 // X020, X021 of a layout family
 

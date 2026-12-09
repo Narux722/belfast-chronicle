@@ -12,116 +12,116 @@ import (
 	"github.com/ggmolly/belfast/internal/gateway"
 )
 
-// baseConComandantes arma una base nueva con dos comandantes y devuelve su
-// ruta y sus filas.
-func baseConComandantes(t *testing.T) (string, db.Commander, db.Commander) {
+// baseWithCommanders builds a new database with two commanders and returns
+// its path and their rows.
+func baseWithCommanders(t *testing.T) (string, db.Commander, db.Commander) {
 	t.Helper()
-	ruta := filepath.Join(t.TempDir(), "belfast.db")
-	store, err := db.Open(ruta)
+	path := filepath.Join(t.TempDir(), "belfast.db")
+	store, err := db.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	crear := func(cuenta uint32, nombre string) db.Commander {
-		c, err := store.CreateCommander(ctx, db.CreateCommanderParams{AccountID: cuenta, Name: nombre, StarterShip: 101171, RegisteredAt: 1})
+	create := func(accountRow uint32, name string) db.Commander {
+		c, err := store.CreateCommander(ctx, db.CreateCommanderParams{AccountID: accountRow, Name: name, StarterShip: 101171, RegisteredAt: 1})
 		if err != nil {
 			t.Fatal(err)
 		}
 		return c
 	}
-	uno, dos := crear(3477593005, "Uno"), crear(77, "Dos")
+	one, two := create(3477593005, "One"), create(77, "Two")
 	if _, err := store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	return ruta, uno, dos
+	return path, one, two
 }
 
-func cuenta(t *testing.T, ruta, usuario string) (db.InnerAccount, bool) {
+func accountRow(t *testing.T, path, user string) (db.InnerAccount, bool) {
 	t.Helper()
-	store, err := db.Open(ruta)
+	store, err := db.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	fila, err := store.GetInnerAccount(context.Background(), usuario)
-	return fila, err == nil
+	row, err := store.GetInnerAccount(context.Background(), user)
+	return row, err == nil
 }
 
-// TestMotor_Cuenta_AtarUnUsuarioAUnComandante: `account link` deja una
-// cuenta de login propio con la cuenta del comandante que ya existe, sea
-// cual sea la cuenta con la que se creó, y con el hash de la contraseña que
-// el gateway compara. Atar otro usuario al mismo comandante reemplaza el
-// anterior; un usuario de otro comandante no se pisa.
-func TestMotor_Cuenta_AtarUnUsuarioAUnComandante(t *testing.T) {
-	ruta, uno, dos := baseConComandantes(t)
-	ahora := time.Unix(1_800_000_000, 0)
+// TestEngine_Account_BindAUserToACommander: `account link` leaves an own
+// login account with the account of the commander that already exists,
+// whatever account it was created with, and with the password hash the
+// gateway compares. Binding another user to the same commander replaces the
+// previous one; a user of another commander is not overwritten.
+func TestEngine_Account_BindAUserToACommander(t *testing.T) {
+	path, one, two := baseWithCommanders(t)
+	now := time.Unix(1_800_000_000, 0)
 
-	lineas, err := runAccountLink(ruta, "capitan", uno.ID, "clave de prueba", ahora)
+	lines, err := runAccountLink(path, "captain", one.ID, "test password", now)
 	if err != nil {
 		t.Fatal(err)
 	}
-	fila, ok := cuenta(t, ruta, "capitan")
-	if !ok || fila.AccountID != uno.AccountID || !bytes.Equal(fila.PasswordHash, gateway.InnerPasswordHash("clave de prueba")) || fila.RegisteredAt != ahora.Unix() {
-		t.Fatalf("la cuenta quedó %+v (ok %v); líneas %v", fila, ok, lineas)
+	row, ok := accountRow(t, path, "captain")
+	if !ok || row.AccountID != one.AccountID || !bytes.Equal(row.PasswordHash, gateway.InnerPasswordHash("test password")) || row.RegisteredAt != now.Unix() {
+		t.Fatalf("the account was left %+v (ok %v); lines %v", row, ok, lines)
 	}
 
-	// otro usuario para el mismo comandante: el anterior deja de existir
-	if _, err := runAccountLink(ruta, "almirante", uno.ID, "otra clave", ahora); err != nil {
+	// another user for the same commander: the previous one stops existing
+	if _, err := runAccountLink(path, "admiral", one.ID, "another password", now); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := cuenta(t, ruta, "capitan"); ok {
-		t.Error("el usuario anterior del comandante tenía que irse")
+	if _, ok := accountRow(t, path, "captain"); ok {
+		t.Error("the commander's previous user had to go")
 	}
-	if fila, ok := cuenta(t, ruta, "almirante"); !ok || fila.AccountID != uno.AccountID {
-		t.Errorf("almirante: %+v (ok %v)", fila, ok)
+	if row, ok := accountRow(t, path, "admiral"); !ok || row.AccountID != one.AccountID {
+		t.Errorf("admiral: %+v (ok %v)", row, ok)
 	}
-	// la misma contraseña otra vez: se puede volver a atar el mismo usuario (cambia la clave)
-	if _, err := runAccountLink(ruta, "almirante", uno.ID, "clave nueva", ahora); err != nil {
+	// the same password again: the same user can be bound again (the key changes)
+	if _, err := runAccountLink(path, "admiral", one.ID, "new password", now); err != nil {
 		t.Fatal(err)
 	}
-	if fila, _ := cuenta(t, ruta, "almirante"); !bytes.Equal(fila.PasswordHash, gateway.InnerPasswordHash("clave nueva")) {
-		t.Error("volver a atar el mismo usuario tenía que cambiar la contraseña")
+	if row, _ := accountRow(t, path, "admiral"); !bytes.Equal(row.PasswordHash, gateway.InnerPasswordHash("new password")) {
+		t.Error("binding the same user again had to change the password")
 	}
 
-	// un usuario que ya entra a otro comandante no se pisa
-	if _, err := runAccountLink(ruta, "almirante", dos.ID, "x", ahora); err == nil || !strings.Contains(err.Error(), "another account") {
-		t.Errorf("atar a otro comandante un usuario tomado: %v", err)
+	// a user that already logs in to another commander is not overwritten
+	if _, err := runAccountLink(path, "admiral", two.ID, "x", now); err == nil || !strings.Contains(err.Error(), "another account") {
+		t.Errorf("linking a taken user to another commander: %v", err)
 	}
-	// ni se acepta un comandante que no existe, una contraseña vacía o un usuario vacío
-	for _, caso := range []struct {
-		usuario, clave string
-		comandante     uint32
-	}{{"x", "y", 999}, {"x", "", dos.ID}, {" ", "y", dos.ID}} {
-		if _, err := runAccountLink(ruta, caso.usuario, caso.comandante, caso.clave, ahora); err == nil {
-			t.Errorf("%+v tenía que rechazarse", caso)
+	// nor is a commander that does not exist, an empty password or an empty user accepted
+	for _, tc := range []struct {
+		user, key string
+		commander     uint32
+	}{{"x", "y", 999}, {"x", "", two.ID}, {" ", "y", two.ID}} {
+		if _, err := runAccountLink(path, tc.user, tc.commander, tc.key, now); err == nil {
+			t.Errorf("%+v had to be refused", tc)
 		}
 	}
 
-	lista, err := runAccountList(ruta)
-	if err != nil || len(lista) != 1 || !strings.Contains(lista[0], "almirante") || !strings.Contains(lista[0], `"Uno"`) {
-		t.Errorf("lista %v (%v)", lista, err)
+	list, err := runAccountList(path)
+	if err != nil || len(list) != 1 || !strings.Contains(list[0], "admiral") || !strings.Contains(list[0], `"One"`) {
+		t.Errorf("list %v (%v)", list, err)
 	}
-	if _, err := runAccountUnlink(ruta, "almirante"); err != nil {
+	if _, err := runAccountUnlink(path, "admiral"); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := cuenta(t, ruta, "almirante"); ok {
-		t.Error("unlink tenía que sacar la cuenta")
+	if _, ok := accountRow(t, path, "admiral"); ok {
+		t.Error("unlink had to remove the account")
 	}
-	if _, err := runAccountUnlink(ruta, "almirante"); err == nil {
-		t.Error("sacar una cuenta que no existe tenía que avisar")
+	if _, err := runAccountUnlink(path, "admiral"); err == nil {
+		t.Error("removing an account that does not exist had to warn")
 	}
 }
 
-// TestMotor_Cuenta_LaContrasenaEsLaPrimeraLinea: la contraseña se lee de la
-// entrada, sin el fin de línea, y no hay contraseña sin entrada.
-func TestMotor_Cuenta_LaContrasenaEsLaPrimeraLinea(t *testing.T) {
-	for entrada, quiere := range map[string]string{"secreta\n": "secreta", "con espacios \r\notra\n": "con espacios ", "sin fin": "sin fin"} {
-		var aviso bytes.Buffer
-		if clave, err := readPassword(strings.NewReader(entrada), &aviso); err != nil || clave != quiere {
-			t.Errorf("%q: %q (%v), quería %q", entrada, clave, err, quiere)
+// TestEngine_Account_PasswordIsTheFirstLine: the password is read from the
+// input, without the line ending, and there is no password without input.
+func TestEngine_Account_PasswordIsTheFirstLine(t *testing.T) {
+	for login, wants := range map[string]string{"secret\n": "secret", "with spaces \r\nother\n": "with spaces ", "no end": "no end"} {
+		var notice bytes.Buffer
+		if key, err := readPassword(strings.NewReader(login), &notice); err != nil || key != wants {
+			t.Errorf("%q: %q (%v), wanted %q", login, key, err, wants)
 		}
 	}
 	if _, err := readPassword(strings.NewReader(""), &bytes.Buffer{}); err == nil {
-		t.Error("sin entrada no hay contraseña")
+		t.Error("without input there is no password")
 	}
 }

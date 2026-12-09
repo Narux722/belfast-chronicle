@@ -30,7 +30,7 @@ const (
 	worldReinforceWave       = 10000101
 	// the promoted wave (1000014: "Detecting powerful Siren reinforcements",
 	// two of the Promoted Mass-Produced Reinforcement Fleets 1000015-1000017,
-	// up to 30): once the first Rally Point is down [inferido, from the
+	// up to 30): once the first Rally Point is down [inferred, from the
 	// tables]: that one brings 1000030, which says "Powerful hostile
 	// reinforcements are approaching" and moves the zone from 100000 to
 	// 100001, triggers nothing fires nor waits on: the zone's phase, which

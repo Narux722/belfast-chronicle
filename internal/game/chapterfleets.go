@@ -42,7 +42,7 @@ import (
 // equipment in limit), plus its active equipment's equip_parameters.ammo
 // [client: model/vo/ship.lua getShipAmmo, IsBenefitSkillActive,
 // getAllSkills, GetEquipmentSkills]. A sortie starts with that much ammo
-// (conocimiento\04 §2.6). Not modeled: getAllSkills' trigger skills (the
+// (EN wiki). Not modeled: getAllSkills' trigger skills (the
 // AddBuff of skill effects) and an augment's skill; no skill_benefit_
 // template row giving ammo is one of them (the three that give ammo are
 // the ship skills 152370 and 11460 and Round Shot's 60120).
