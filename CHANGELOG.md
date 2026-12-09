@@ -68,6 +68,8 @@ What this fork adds to the server, in terms of the game. The engine section is t
 
 - The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
 - The island reports market prices and visiting characters while the player is there.
+- A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
+- The Island's wild resources keep a visitor's mark when the island is loaded again, as the mark's push sent it.
 
 ### Campaign maps
 

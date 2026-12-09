@@ -155,6 +155,15 @@ func islandBookCollect(state *islandState, id uint32) *protobuf.PB_BOOK_COLLECT 
 	return collect
 }
 
+// islandFishCaught tells whether the island caught the fish
+// (fish_sys.fish_weight, IslandFishingAgency:GetFish).
+// motor: the client's caught fish [cliente: islandbookagency.lua, islandfishingagency.lua]
+func islandFishCaught(state *islandState, fishID uint32) bool {
+	return slices.ContainsFunc(state.private().GetFishSys().GetFishWeight(), func(fish *protobuf.PB_FISH_WEIGHT) bool {
+		return fish.GetFishId() == fishID
+	})
+}
+
 // handleIslandBookUnlock answers IslandUnlockIllustrationCommand
 // (CS_21343): met entries unlocked, worth their collect_add points, with
 // their award_unlock rewards.
@@ -173,6 +182,10 @@ func (game *Game) handleIslandBookUnlock(client *connection.Client, req *protobu
 			})
 			// a character the island has counts as met (IslandBookAgency.InitShipTypeData)
 			if entry.Type == islandBookChar && islandShipOwned(state, entry.UnlockID) {
+				met = true
+			}
+			// motor: a fish caught counts as met (IslandBookAgency.InitFishTypeData, OnFishingEnd)
+			if entry.Type == islandBookFish && islandFishCaught(state, entry.UnlockID) {
 				met = true
 			}
 			if !ok || !met || slices.Contains(book.BookList, id) {
