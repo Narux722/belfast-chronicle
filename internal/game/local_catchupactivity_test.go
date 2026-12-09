@@ -6,30 +6,30 @@ import (
 	"testing"
 )
 
-// TestLocal_CatchupActivity: la capa decide cuántos planos da un proyecto
-// (uno cada 2 h, como mínimo uno); apagada, 0.
+// TestLocal_CatchupActivity: the layer decides how many blueprints a project
+// gives (one per 2 h, at least one); off, 0.
 func TestLocal_CatchupActivity(t *testing.T) {
-	seisHoras := researchConfig{Time: 21600}
-	unaHora := researchConfig{Time: 3600}
-	if err := conConfig(t, catchupActivityFile, texto(`{"enabled": true, "hours_per_blueprint": 2}`), loadCatchupActivity); err != nil {
+	sixHours := researchConfig{Time: 21600}
+	anHour := researchConfig{Time: 3600}
+	if err := withConfig(t, catchupActivityFile, text(`{"enabled": true, "hours_per_blueprint": 2}`), loadCatchupActivity); err != nil {
 		t.Fatal(err)
 	}
-	if got := catchupActivityUnits(seisHoras); got != 3 {
-		t.Errorf("6 h: %d planos, se esperaban 3", got)
+	if got := catchupActivityUnits(sixHours); got != 3 {
+		t.Errorf("6 h: %d blueprints, expected 3", got)
 	}
-	if got := catchupActivityUnits(unaHora); got != 1 {
-		t.Errorf("1 h: %d planos, se esperaba 1 (el mínimo)", got)
+	if got := catchupActivityUnits(anHour); got != 1 {
+		t.Errorf("1 h: %d blueprints, expected 1 (the minimum)", got)
 	}
-	if err := conConfig(t, catchupActivityFile, texto(`{"enabled": false, "hours_per_blueprint": 2}`), loadCatchupActivity); err != nil {
+	if err := withConfig(t, catchupActivityFile, text(`{"enabled": false, "hours_per_blueprint": 2}`), loadCatchupActivity); err != nil {
 		t.Fatal(err)
 	}
-	if got := catchupActivityUnits(seisHoras); got != 0 {
-		t.Errorf("apagada: %d planos, el motor no da ninguno", got)
+	if got := catchupActivityUnits(sixHours); got != 0 {
+		t.Errorf("off: %d blueprints, the engine gives none", got)
 	}
-	if err := conConfig(t, catchupActivityFile, nil, loadCatchupActivity); err != nil {
+	if err := withConfig(t, catchupActivityFile, nil, loadCatchupActivity); err != nil {
 		t.Fatal(err)
 	}
-	if got := catchupActivityUnits(seisHoras); got != 0 {
-		t.Errorf("sin el archivo: %d planos", got)
+	if got := catchupActivityUnits(sixHours); got != 0 {
+		t.Errorf("without the file: %d blueprints", got)
 	}
 }

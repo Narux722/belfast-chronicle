@@ -42,7 +42,7 @@ func TestLocalCDN(t *testing.T) {
 	}
 	ver, _ := reply.(*protobuf.SC_10801)
 	public := os.Getenv("E2E_CDN_PUBLIC")
-	rep.check("Versión", "CS_10800 state 72", "cdn_list = "+public, fmt.Sprint(ver.GetCdnList()), len(ver.GetCdnList()) == 1 && ver.GetCdnList()[0] == public)
+	rep.check("Version", "CS_10800 state 72", "cdn_list = "+public, fmt.Sprint(ver.GetCdnList()), len(ver.GetCdnList()) == 1 && ver.GetCdnList()[0] == public)
 	var azhash string
 	for _, v := range ver.GetVersion() {
 		if strings.HasPrefix(v, "$azhash$") {
@@ -67,17 +67,17 @@ func TestLocalCDN(t *testing.T) {
 			lines[name] = rest
 		}
 	}
-	rep.check("Lista de hashes", "/android/hash/"+azhash, "200 y la lista completa", fmt.Sprintf("%d, %d líneas", status, len(lines)), status == 200 && len(lines) > 60000)
+	rep.check("Hash list", "/android/hash/"+azhash, "200 and the whole list", fmt.Sprintf("%d, %d lines", status, len(lines)), status == 200 && len(lines) > 60000)
 	for _, pair := range strings.Split(os.Getenv("E2E_CDN_OVERRIDES"), ",") {
 		name, sum, ok := strings.Cut(pair, "=")
 		if !ok {
 			continue
 		}
-		rep.check("Línea de "+name, "lista servida", "md5 "+sum, lines[name], strings.HasSuffix(lines[name], ","+sum))
+		rep.check("Line of "+name, "served list", "md5 "+sum, lines[name], strings.HasSuffix(lines[name], ","+sum))
 		body, status := get("/android/resource/" + sum)
 		h := md5.Sum(body)
-		rep.check("Paquete "+name, "/android/resource/"+sum, "200 y el mismo md5", fmt.Sprintf("%d, md5 %s", status, hex.EncodeToString(h[:])), status == 200 && hex.EncodeToString(h[:]) == sum)
+		rep.check("Bundle "+name, "/android/resource/"+sum, "200 and the same md5", fmt.Sprintf("%d, md5 %s", status, hex.EncodeToString(h[:])), status == 200 && hex.EncodeToString(h[:]) == sum)
 	}
 	other, status := get("/android/resource/" + strings.Split(lines["ammo"], ",")[1])
-	rep.check("Otro paquete", "/android/resource/<md5 de ammo>", "200 desde el CDN oficial", fmt.Sprintf("%d, %d bytes", status, len(other)), status == 200 && len(other) > 0)
+	rep.check("Another bundle", "/android/resource/<ammo's md5>", "200 from the official CDN", fmt.Sprintf("%d, %d bytes", status, len(other)), status == 200 && len(other) > 0)
 }

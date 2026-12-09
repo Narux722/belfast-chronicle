@@ -41,7 +41,7 @@ func TestFleetTaskCounters(t *testing.T) {
 	fleetLoadJSON(t, "sharecfgdata/task_data_template.json", &cfg)
 
 	// new player: story task 1 after the first win
-	c, burst := fleetNewAccount(t, env, "QA-Tareas")
+	c, burst := fleetNewAccount(t, env, "QA-Tasks")
 	id := c.CommanderID
 	fleet1 := fleetGroups(burst)[1].GetShipList()
 	m, _ := fleetSortie(t, c, 101, fleetMainFleet(1, fleet1), 0)
@@ -49,7 +49,7 @@ func TestFleetTaskCounters(t *testing.T) {
 	m.op(0, 0, 0, 0)
 	sub, pushes := fleetCall[*protobuf.SC_20006](t, c, &protobuf.CS_20005{Id: proto.Uint32(1)}, 300*time.Millisecond)
 	_, accepted := Find[*protobuf.SC_20003](pushes)
-	rep.check("Primera mision (tarea 1)", "1-1 ganado + CS_20005 id 1", "result 0, premio y tarea 2 aceptada", fmt.Sprintf("result %d premios %s SC_20003 %v pushes %v", sub.GetResult(), fleetDrops(sub.GetAwardList()), accepted, Names(pushes)), sub.GetResult() == 0)
+	rep.check("First mission (task 1)", "1-1 won + CS_20005 id 1", "result 0, reward and task 2 accepted", fmt.Sprintf("result %d rewards %s SC_20003 %v pushes %v", sub.GetResult(), fleetDrops(sub.GetAwardList()), accepted, Names(pushes)), sub.GetResult() == 0)
 	c.Close()
 	c, burst = fleetRelogin(t, env, id)
 	tasks := fleetTaskMap(burst)
@@ -59,7 +59,7 @@ func TestFleetTaskCounters(t *testing.T) {
 			story = append(story, fmt.Sprintf("%d:%d/%d %q", tid, p, cfg[fmt.Sprint(tid)].TargetNum, cfg[fmt.Sprint(tid)].Desc))
 		}
 	}
-	rep.check("Historia: siguiente tarea", "relogin SC_20001", "tarea 2 presente", fmt.Sprintf("%v", story), tasks[2] > 0 || len(story) > 0)
+	rep.check("Story: next task", "relogin SC_20001", "task 2 present", fmt.Sprintf("%v", story), tasks[2] > 0 || len(story) > 0)
 	c.Close()
 
 	// commander 1: fleet actions and their counters
@@ -117,7 +117,7 @@ func TestFleetTaskCounters(t *testing.T) {
 	for _, st := range []uint32{34, 31, 71} {
 		ids := bySub[st]
 		if len(ids) == 0 {
-			rep.limit(fmt.Sprintf("Contador sub_type %d", st), "accion de flota", "sube", "ninguna tarea abierta de ese tipo en la copia")
+			rep.limit(fmt.Sprintf("Counter sub_type %d", st), "fleet action", "rises", "no open task of that type in the copy")
 			continue
 		}
 		var desc []string
@@ -128,7 +128,7 @@ func TestFleetTaskCounters(t *testing.T) {
 				moved = true
 			}
 		}
-		name := map[uint32]string{34: "mejorar nave (CS_12017)", 31: "retirar (CS_12004)", 71: "clase tactica (CS_22201/22203)"}[st]
-		rep.check(fmt.Sprintf("Contador de tarea sub_type %d", st), name, "progreso sube", fmt.Sprintf("%v", desc), moved)
+		name := map[uint32]string{34: "enhance ship (CS_12017)", 31: "retire (CS_12004)", 71: "tactical class (CS_22201/22203)"}[st]
+		rep.check(fmt.Sprintf("Task counter sub_type %d", st), name, "progress rises", fmt.Sprintf("%v", desc), moved)
 	}
 }

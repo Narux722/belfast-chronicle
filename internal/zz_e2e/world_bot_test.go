@@ -515,11 +515,11 @@ func (b *wsBot) battle(enemy *protobuf.WORLDITEMINFO, score, hp uint32) (*protob
 	for _, id := range ships {
 		req.Statistics = append(req.Statistics, &protobuf.STATISTICSINFO{ShipId: proto.Uint32(id), DamageCause: proto.Uint32(1000), DamageCaused: proto.Uint32(100), HpRest: proto.Uint32(hp), MaxDamageOnce: proto.Uint32(500), ShipGearScore: proto.Uint32(100)})
 	}
-	fin, pushes, err := b.c.Call(req, 300*time.Millisecond)
+	end, pushes, err := b.c.Call(req, 300*time.Millisecond)
 	if err != nil {
 		return nil, nil, err
 	}
-	finish := fin.(*protobuf.SC_40004)
+	finish := end.(*protobuf.SC_40004)
 	if finish.GetResult() != 0 {
 		b.BattleRefuse++
 		b.problem("CS_40003 enemy %d result %d", enemy.GetItemId(), finish.GetResult())

@@ -24,7 +24,7 @@ func TestFleetExtras(t *testing.T) {
 
 	// Clearing Mode asked on a chapter never cleared
 	m, _ := fleetSortie(t, c, 101, fleetMainFleet(1, fleet1), 1)
-	rep.check("Clearing Mode en mapa no superado", "CS_13101 1-1 loop_flag 1 (sin progreso)", "loop_flag 0", fmt.Sprintf("loop_flag %d", m.info.GetLoopFlag()), m.info.GetLoopFlag() == 0)
+	rep.check("Clearing Mode on an uncleared map", "CS_13101 1-1 loop_flag 1 (without progress)", "loop_flag 0", fmt.Sprintf("loop_flag %d", m.info.GetLoopFlag()), m.info.GetLoopFlag() == 0)
 	// fight the scripted ambush instead of evading it
 	m.moveTo(1, 4, 6)
 	g := m.group(1)
@@ -33,13 +33,13 @@ func TestFleetExtras(t *testing.T) {
 		ans := m.op(4, 1, 0, 0)
 		m.merge(ans.GetMapUpdate())
 		cell := m.cell(g.GetPos().GetRow(), g.GetPos().GetColumn())
-		rep.check("Emboscada: pelear", "CS_13103 act 4 arg1 0", "celda enemiga activa", fmt.Sprintf("result %d celda %s", ans.GetResult(), m.cellStr(cell)), ans.GetResult() == 0 && fleetIsEnemy(cell))
+		rep.check("Ambush: fight", "CS_13103 act 4 arg1 0", "active enemy cell", fmt.Sprintf("result %d cell %s", ans.GetResult(), m.cellStr(cell)), ans.GetResult() == 0 && fleetIsEnemy(cell))
 		if fleetIsEnemy(cell) {
 			r := m.battle(1, 4, 8000)
-			rep.check("Emboscada: batalla", fmt.Sprintf("CS_40001/40003 contra %d", cell.GetItemId()), "result 0 y drops", fmt.Sprintf("result %d drops %s", fleetRes(r), fleetDrops(r.GetDropInfo())), r != nil && r.GetResult() == 0)
+			rep.check("Ambush: battle", fmt.Sprintf("CS_40001/40003 against %d", cell.GetItemId()), "result 0 and drops", fmt.Sprintf("result %d drops %s", fleetRes(r), fleetDrops(r.GetDropInfo())), r != nil && r.GetResult() == 0)
 		}
 	} else {
-		rep.limit("Emboscada: pelear", "move por (4,3)", "emboscada", fmt.Sprintf("no salto: %s", m.cellStr(here)))
+		rep.limit("Ambush: fight", "move through (4,3)", "ambush", fmt.Sprintf("it did not trigger: %s", m.cellStr(here)))
 	}
 	m.clear(1, 6)
 	m.op(0, 0, 0, 0)
@@ -51,7 +51,7 @@ func TestFleetExtras(t *testing.T) {
 	c.Close()
 	c, burst = fleetRelogin(t, env, id)
 	e2 := fleetShips(burst)[fleet1[0]].GetEnergy()
-	rep.check("Moral vista por el cliente al entrar", "relogin x2 tras 3 batallas (SC_12001 energy)", "150 en el primer login", fmt.Sprintf("1.er login %d, 2.o login %d", e1, e2), e1 == 150)
+	rep.check("Morale seen by the client on login", "relogin x2 after 3 battles (SC_12001 energy)", "150 on the first login", fmt.Sprintf("1st login %d, 2nd login %d", e1, e2), e1 == 150)
 	// within a session: battles lower it, the server's refill (60 s) isn't pushed
 	m2, _ := fleetSortie(t, c, 101, fleetMainFleet(1, fleet1), 0)
 	m2.clear(1, 6)
@@ -66,7 +66,7 @@ func TestFleetExtras(t *testing.T) {
 			}
 		}
 	}
-	rep.check("Moral repuesta durante la sesion", "2 batallas y 65 s conectado", "push con la moral repuesta (SC_12010) o equivalente", fmt.Sprintf("pushes %v ships %v", Names(pushes), ships), len(ships) > 0)
+	rep.check("Morale restored during the session", "2 battles and 65 s connected", "push with the restored morale (SC_12010) or equivalent", fmt.Sprintf("pushes %v ships %v", Names(pushes), ships), len(ships) > 0)
 	c.Close()
 
 	// a submarine team on a SelectFleet chapter: commander 1's submarine fleet
@@ -82,9 +82,9 @@ func TestFleetExtras(t *testing.T) {
 	if ms != nil {
 		sub := ms.info.GetSubmarineGroupList()
 		ok := len(subs) > 0 && len(sub) == 1 && len(sub[0].GetShipList()) == len(subs)
-		rep.check("Flota de submarinos en el mapa", "CS_13101 3-4 con submarine_team (flota 11)", "submarine_group_list con la flota", fmt.Sprintf("submarinos %v, submarine_group_list %d, support %d", subs, len(sub), len(ms.info.GetSupportGroupList())), ok)
+		rep.check("Submarine fleet on the map", "CS_13101 3-4 with submarine_team (fleet 11)", "submarine_group_list with the fleet", fmt.Sprintf("submarines %v, submarine_group_list %d, support %d", subs, len(sub), len(ms.info.GetSupportGroupList())), ok)
 		ms.op(0, 0, 0, 0)
 	} else {
-		rep.check("Flota de submarinos en el mapa", "CS_13101 3-4 con submarine_team (flota 11)", "result 0", fmt.Sprintf("result %d", reply.GetResult()), false)
+		rep.check("Submarine fleet on the map", "CS_13101 3-4 with submarine_team (fleet 11)", "result 0", fmt.Sprintf("result %d", reply.GetResult()), false)
 	}
 }

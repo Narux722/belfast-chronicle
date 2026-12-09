@@ -43,7 +43,7 @@ func TestGuildBotsOnline(t *testing.T) {
 	if info, ok := reply.(*protobuf.SC_60000); ok {
 		for _, mem := range info.GetGuild().GetMember() {
 			if l, ok := lastLiveness[mem.GetId()]; ok && l != mem.GetLiveness() {
-				t.Errorf("FALLA: member %d liveness pushed %d, SC_60000 %d", mem.GetId(), l, mem.GetLiveness())
+				t.Errorf("FAIL: member %d liveness pushed %d, SC_60000 %d", mem.GetId(), l, mem.GetLiveness())
 			}
 			t.Logf("member %d %s duty %d liveness %d online %d seen %d", mem.GetId(), mem.GetName(), mem.GetDuty(), mem.GetLiveness(), mem.GetOnline(), mem.GetPreOnlineTime())
 		}

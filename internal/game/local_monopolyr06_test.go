@@ -7,110 +7,108 @@ import (
 	"time"
 )
 
-// TestLocal_Monopoly_TableroR06: el
-// tablero de Manjuu Grand Prix Season 3 (5460 de r06, config 8) no estaba en
-// monopoly.json y sus casillas no tenían evento: se tiraba pero no daba nada.
-// Sus eventos 601-625 son los de r13 (mismas historias) y dan lo mismo.
-func TestLocal_Monopoly_TableroR06(t *testing.T) {
-	for icon, rango := range map[string][2]uint32{"icon_2": {601, 603}, "icon_5": {604, 606}, "icon_4": {607, 622}, "icon_1": {623, 625}, "icon_3": {601, 625}} {
+// TestLocal_Monopoly_BoardR06: Manjuu Grand Prix Season 3's board (5460 of
+// r06, config 8) was not in monopoly.json and its cells had no event: it
+// rolled but gave nothing. Its events 601-625 are r13's (the same stories)
+// and give the same.
+func TestLocal_Monopoly_BoardR06(t *testing.T) {
+	for icon, rank := range map[string][2]uint32{"icon_2": {601, 603}, "icon_5": {604, 606}, "icon_4": {607, 622}, "icon_1": {623, 625}, "icon_3": {601, 625}} {
 		for range 20 {
-			if e := localMonopolyEvent(8, icon); e < rango[0] || e > rango[1] {
-				t.Fatalf("casilla %s del tablero 8: evento %d, se esperaba %d-%d", icon, e, rango[0], rango[1])
+			if e := localMonopolyEvent(8, icon); e < rank[0] || e > rank[1] {
+				t.Fatalf("cell %s of board 8: event %d, expected %d-%d", icon, e, rank[0], rank[1])
 			}
 		}
 	}
-	for drop, esperado := range map[uint32][3]uint32{902792: {1, 1, 100}, 902799: {2, 15008, 10}, 902814: {2, 15003, 1}} {
+	for drop, expected := range map[uint32][3]uint32{902792: {1, 1, 100}, 902799: {2, 15008, 10}, 902814: {2, 15003, 1}} {
 		got := localMonopolyDrops(drop)
-		if len(got) != 1 || got[0].GetType() != esperado[0] || got[0].GetId() != esperado[1] || got[0].GetNumber() != esperado[2] {
-			t.Errorf("drop %d: %v, se esperaba %v", drop, got, esperado)
+		if len(got) != 1 || got[0].GetType() != expected[0] || got[0].GetId() != expected[1] || got[0].GetNumber() != expected[2] {
+			t.Errorf("drop %d: %v, expected %v", drop, got, expected)
 		}
 	}
 }
 
-// TestMotor_Monopoly_VueltasEnOrden: la página de 2024
-// (5460, MonopolyCar2024Page) cobra sus tres premios de vuelta en orden, con
-// arg1 = cobrados + 1; la de r13 (51111) sigue con las vueltas de
-// MONOPOLY_AWARD_LIST.
-func TestMotor_Monopoly_VueltasEnOrden(t *testing.T) {
+// TestEngine_Monopoly_LapsInOrder: the 2024 page (5460,
+// MonopolyCar2024Page) claims its three lap rewards in order, with arg1 =
+// claimed + 1; r13's (51111) keeps MONOPOLY_AWARD_LIST's laps.
+func TestEngine_Monopoly_LapsInOrder(t *testing.T) {
 	if !monopolyLapsInOrder()[5460] || monopolyLapsInOrder()[51111] {
-		t.Fatalf("páginas en orden: %v", monopolyLapsInOrder())
+		t.Fatalf("pages in order: %v", monopolyLapsInOrder())
 	}
-	tablas, err := monopolyTables()
+	tables, err := monopolyTables()
 	if err != nil {
 		t.Fatal(err)
 	}
-	row := tablas.configs[8]
-	for n, esperado := range [][]uint32{{1, 1, 2000}, {1, 2, 200}, {5, 282, 1}} {
+	row := tables.configs[8]
+	for n, expected := range [][]uint32{{1, 1, 2000}, {1, 2, 200}, {5, 282, 1}} {
 		got, ok := row.lapAwardAt(uint32(n+1), uint32(n))
-		if !ok || len(got) != 3 || got[0] != esperado[0] || got[1] != esperado[1] || got[2] != esperado[2] {
-			t.Errorf("premio %d: %v %v", n+1, got, ok)
+		if !ok || len(got) != 3 || got[0] != expected[0] || got[1] != expected[1] || got[2] != expected[2] {
+			t.Errorf("reward %d: %v %v", n+1, got, ok)
 		}
 	}
 	if _, ok := row.lapAwardAt(3, 0); ok {
-		t.Error("cobró el tercero sin los anteriores")
+		t.Error("claimed the third without the previous ones")
 	}
 	if _, ok := row.lapAwardAt(4, 3); ok {
-		t.Error("hay un cuarto premio")
+		t.Error("there is a fourth reward")
 	}
 }
 
-// TestLocal_Monopoly_TopeDeDias: con max_days 14, las tiradas del
-// tablero 8 cuentan como mucho 14 días: data1 no queda antes de 13 días
-// atrás; un inicio más nuevo queda igual; el tablero 9, sin tope, igual.
-func TestLocal_Monopoly_TopeDeDias(t *testing.T) {
-	ahora := time.Now()
-	viejo := uint32(ahora.AddDate(0, 0, -60).Unix())
-	got := localMonopolyRollStart(8, viejo, ahora)
-	dias := (ahora.Unix() - int64(got) + 86399) / 86400
-	if dias != 14 {
-		t.Errorf("tablero 8 con inicio hace 60 días: %d días de tiradas, se esperaban 14", dias)
+// TestLocal_Monopoly_CapOfDays: with max_days 14, board 8's rolls count at
+// most 14 days: data1 does not stay earlier than 13 days back; a newer start
+// stays the same; board 9, without a cap, the same.
+func TestLocal_Monopoly_CapOfDays(t *testing.T) {
+	now := time.Now()
+	old := uint32(now.AddDate(0, 0, -60).Unix())
+	got := localMonopolyRollStart(8, old, now)
+	days := (now.Unix() - int64(got) + 86399) / 86400
+	if days != 14 {
+		t.Errorf("board 8 started 60 days ago: %d days of rolls, expected 14", days)
 	}
-	nuevo := uint32(ahora.AddDate(0, 0, -3).Unix())
-	if got := localMonopolyRollStart(8, nuevo, ahora); got != nuevo {
-		t.Errorf("inicio de hace 3 días movido a %d", got)
+	fresh := uint32(now.AddDate(0, 0, -3).Unix())
+	if got := localMonopolyRollStart(8, fresh, now); got != fresh {
+		t.Errorf("a start 3 days ago moved to %d", got)
 	}
-	if got := localMonopolyRollStart(9, viejo, ahora); got != viejo {
-		t.Errorf("tablero 9 sin tope movido")
+	if got := localMonopolyRollStart(9, old, now); got != old {
+		t.Errorf("board 9 without a cap moved")
 	}
 }
 
-// TestLocal_Monopoly_SinTiradasNegativas: el tablero
-// 8 (5460, r06) jugado antes del tope de 14 días tenía 51 tiradas usadas y la
-// página daba 42 - 51 = -9; ahora quedan 0, y con usadas dentro del tope no
-// cambia nada.
-func TestLocal_Monopoly_SinTiradasNegativas(t *testing.T) {
-	ahora := time.Now()
+// TestLocal_Monopoly_WithoutNegativeRolls: board 8 (5460, r06) played before
+// the 14-day cap had 51 rolls used and the page gave 42 - 51 = -9; now 0 are
+// left, and with the used ones inside the cap nothing changes.
+func TestLocal_Monopoly_WithoutNegativeRolls(t *testing.T) {
+	now := time.Now()
 	config := activityConfig{ID: 5460, ConfigID: 8}
-	for _, caso := range []struct{ usadas, quedan uint32 }{{51, 0}, {40, 2}} {
+	for _, tc := range []struct{ usedN, stay uint32 }{{51, 0}, {40, 2}} {
 		s := monopolyState{}
-		s.Data1 = uint32(ahora.AddDate(0, 0, -60).Unix())
-		s.Data1List = []uint32{0, caso.usadas}
+		s.Data1 = uint32(now.AddDate(0, 0, -60).Unix())
+		s.Data1List = []uint32{0, tc.usedN}
 		s.normalize(config)
-		tablas, err := monopolyTables()
+		tables, err := monopolyTables()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := s.rollsLeft(tablas.configs[8], ahora); got != int64(caso.quedan) {
-			t.Errorf("%d usadas: quedan %d, se esperaban %d", caso.usadas, got, caso.quedan)
+		if got := s.rollsLeft(tables.configs[8], now); got != int64(tc.stay) {
+			t.Errorf("%d used: %d left, expected %d", tc.usedN, got, tc.stay)
 		}
 	}
 }
 
-// TestLocal_Monopoly_TableroR01:
-// el tablero de Akashi's Gratitude (4538 de r01, config 7) tampoco estaba en
-// monopoly.json. Sus casillas dan lo que dicen sus historias.
-func TestLocal_Monopoly_TableroR01(t *testing.T) {
-	for icon, rango := range map[string][2]uint32{"icon_2": {504, 506}, "icon_5": {508, 510}, "icon_1": {511, 526}, "icon_6": {529, 531}} {
+// TestLocal_Monopoly_BoardR01: Akashi's Gratitude's board (4538 of r01,
+// config 7) was not in monopoly.json either. Its cells give what their
+// stories say.
+func TestLocal_Monopoly_BoardR01(t *testing.T) {
+	for icon, rank := range map[string][2]uint32{"icon_2": {504, 506}, "icon_5": {508, 510}, "icon_1": {511, 526}, "icon_6": {529, 531}} {
 		for range 20 {
-			if e := localMonopolyEvent(7, icon); e < rango[0] || e > rango[1] {
-				t.Fatalf("casilla %s del tablero 7: evento %d, se esperaba %d-%d", icon, e, rango[0], rango[1])
+			if e := localMonopolyEvent(7, icon); e < rank[0] || e > rank[1] {
+				t.Fatalf("cell %s of board 7: event %d, expected %d-%d", icon, e, rank[0], rank[1])
 			}
 		}
 	}
-	for drop, esperado := range map[uint32][3]uint32{98219: {1, 1, 100}, 98228: {2, 15008, 150}, 98241: {2, 15003, 1}} {
+	for drop, expected := range map[uint32][3]uint32{98219: {1, 1, 100}, 98228: {2, 15008, 150}, 98241: {2, 15003, 1}} {
 		got := localMonopolyDrops(drop)
-		if len(got) != 1 || got[0].GetType() != esperado[0] || got[0].GetId() != esperado[1] || got[0].GetNumber() != esperado[2] {
-			t.Errorf("drop %d: %v, se esperaba %v", drop, got, esperado)
+		if len(got) != 1 || got[0].GetType() != expected[0] || got[0].GetId() != expected[1] || got[0].GetNumber() != expected[2] {
+			t.Errorf("drop %d: %v, expected %v", drop, got, expected)
 		}
 	}
 }

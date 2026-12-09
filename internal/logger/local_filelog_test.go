@@ -10,84 +10,84 @@ import (
 	"time"
 )
 
-func hoyArchivo(dir, prefijo string, parte int) string {
-	nombre := prefijo + time.Now().Format(time.DateOnly)
-	if parte > 1 {
-		nombre += "-" + string(rune('0'+parte))
+func todayFile(dir, prefix string, part int) string {
+	name := prefix + time.Now().Format(time.DateOnly)
+	if part > 1 {
+		name += "-" + string(rune('0'+part))
 	}
-	return filepath.Join(dir, nombre+".log")
+	return filepath.Join(dir, name+".log")
 }
 
-// TestLocal_ServerLog_ArchivoSinColores: cada línea del log va también al
-// archivo del día, sin los colores de la consola, y un ERROR se escribe en el
-// acto (sin esperar al vaciado de cada segundo).
-func TestLocal_ServerLog_ArchivoSinColores(t *testing.T) {
+// TestLocal_ServerLog_FileWithoutColors: each log line also goes to the
+// day's file, without the console's colors, and an ERROR is written at once
+// (without waiting for the once-a-second flush).
+func TestLocal_ServerLog_FileWithoutColors(t *testing.T) {
 	dir := t.TempDir()
 	if err := StartFileLog(FileLogConfig{Dir: dir}); err != nil {
 		t.Fatal(err)
 	}
 	defer CloseFileLog()
-	WithFields("Prueba", FieldValue("a", 1)).Info("hola")
-	LogEvent("Server", "Run", "algo falló", LOG_LEVEL_ERROR)
-	datos, err := os.ReadFile(hoyArchivo(dir, "belfast-", 1))
+	WithFields("Test", FieldValue("a", 1)).Info("hello")
+	LogEvent("Server", "Run", "something failed", LOG_LEVEL_ERROR)
+	data, err := os.ReadFile(todayFile(dir, "belfast-", 1))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(datos), "| ERROR | Server/Run | event=Run | algo falló") {
-		t.Errorf("el ERROR no está en el archivo antes del vaciado:\n%s", datos)
+	if !strings.Contains(string(data), "| ERROR | Server/Run | event=Run | something failed") {
+		t.Errorf("the ERROR is not in the file before the flush:\n%s", data)
 	}
 	CloseFileLog()
-	datos, _ = os.ReadFile(hoyArchivo(dir, "belfast-", 1))
-	texto := string(datos)
-	if !strings.Contains(texto, "| INFO | Prueba | a=1 | hola") {
-		t.Errorf("falta la línea INFO:\n%s", texto)
+	data, _ = os.ReadFile(todayFile(dir, "belfast-", 1))
+	text := string(data)
+	if !strings.Contains(text, "| INFO | Test | a=1 | hello") {
+		t.Errorf("the INFO line is missing:\n%s", text)
 	}
-	if strings.Contains(texto, "\x1b[") {
-		t.Errorf("el archivo tiene códigos de color:\n%q", texto)
+	if strings.Contains(text, "\x1b[") {
+		t.Errorf("the file has color codes:\n%q", text)
 	}
 }
 
-// TestLocal_ServerLog_RotaPorTamano: al llegar al tope, el día sigue en -2; un
-// reinicio el mismo día sigue en la última parte.
-func TestLocal_ServerLog_RotaPorTamano(t *testing.T) {
+// TestLocal_ServerLog_BrokenBySize: on reaching the cap, the day goes on in
+// -2; a restart the same day goes on in the last part.
+func TestLocal_ServerLog_BrokenBySize(t *testing.T) {
 	dir := t.TempDir()
 	if err := StartFileLog(FileLogConfig{Dir: dir, MaxFileMB: 1}); err != nil {
 		t.Fatal(err)
 	}
-	actual := fileLog.Load()
-	actual.mu.Lock()
-	actual.written = 1 << 20
-	actual.mu.Unlock()
-	WithFields("Prueba").Info("después del tope")
+	current := fileLog.Load()
+	current.mu.Lock()
+	current.written = 1 << 20
+	current.mu.Unlock()
+	WithFields("Test").Info("after the cap")
 	CloseFileLog()
-	datos, err := os.ReadFile(hoyArchivo(dir, "belfast-", 2))
-	if err != nil || !strings.Contains(string(datos), "después del tope") {
-		t.Fatalf("la línea no pasó a la parte 2: %v %q", err, datos)
+	data, err := os.ReadFile(todayFile(dir, "belfast-", 2))
+	if err != nil || !strings.Contains(string(data), "after the cap") {
+		t.Fatalf("the line did not move to part 2: %v %q", err, data)
 	}
 	if err := StartFileLog(FileLogConfig{Dir: dir, MaxFileMB: 1}); err != nil {
 		t.Fatal(err)
 	}
-	WithFields("Prueba").Info("reinicio")
+	WithFields("Test").Info("restart")
 	CloseFileLog()
-	datos, _ = os.ReadFile(hoyArchivo(dir, "belfast-", 2))
-	if !strings.Contains(string(datos), "reinicio") {
-		t.Errorf("el reinicio no siguió en la parte 2: %q", datos)
+	data, _ = os.ReadFile(todayFile(dir, "belfast-", 2))
+	if !strings.Contains(string(data), "restart") {
+		t.Errorf("the restart did not go on in part 2: %q", data)
 	}
 }
 
-// TestLocal_ServerLog_Poda: se borran los archivos propios de más de
-// keep_days días; los de otro servidor en la misma carpeta (el de prueba,
-// belfast-18080-) no se tocan.
-func TestLocal_ServerLog_Poda(t *testing.T) {
+// TestLocal_ServerLog_Prune: the server's own files older than keep_days
+// days are deleted; those of another server in the same folder (a test one,
+// belfast-18080-) are not touched.
+func TestLocal_ServerLog_Prune(t *testing.T) {
 	dir := t.TempDir()
-	viejo := time.Now().AddDate(0, 0, -40)
-	propio := filepath.Join(dir, "belfast-"+viejo.Format(time.DateOnly)+".log")
-	ajeno := filepath.Join(dir, "belfast-18080-"+viejo.Format(time.DateOnly)+".log")
-	for _, p := range []string{propio, ajeno} {
+	old := time.Now().AddDate(0, 0, -40)
+	own := filepath.Join(dir, "belfast-"+old.Format(time.DateOnly)+".log")
+	foreign := filepath.Join(dir, "belfast-18080-"+old.Format(time.DateOnly)+".log")
+	for _, p := range []string{own, foreign} {
 		if err := os.WriteFile(p, []byte("x\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Chtimes(p, viejo, viejo); err != nil {
+		if err := os.Chtimes(p, old, old); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -95,19 +95,19 @@ func TestLocal_ServerLog_Poda(t *testing.T) {
 		t.Fatal(err)
 	}
 	CloseFileLog()
-	if _, err := os.Stat(propio); !os.IsNotExist(err) {
-		t.Errorf("el archivo propio de hace 40 días sigue: %v", err)
+	if _, err := os.Stat(own); !os.IsNotExist(err) {
+		t.Errorf("the own file from 40 days ago is still there: %v", err)
 	}
-	if _, err := os.Stat(ajeno); err != nil {
-		t.Errorf("se borró el archivo del otro servidor: %v", err)
+	if _, err := os.Stat(foreign); err != nil {
+		t.Errorf("the other server's file was deleted: %v", err)
 	}
 }
 
-// TestLocal_ServerLog_ApagadoNoEscribe: sin StartFileLog, el log no crea nada.
-func TestLocal_ServerLog_ApagadoNoEscribe(t *testing.T) {
+// TestLocal_ServerLog_OffNoWrites: without StartFileLog, the log creates nothing.
+func TestLocal_ServerLog_OffNoWrites(t *testing.T) {
 	CloseFileLog()
-	WithFields("Prueba").Info("sin archivo")
+	WithFields("Test").Info("without a file")
 	if fileLog.Load() != nil {
-		t.Error("el log a archivo quedó prendido")
+		t.Error("the file log was left on")
 	}
 }

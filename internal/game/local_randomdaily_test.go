@@ -4,15 +4,15 @@ package game
 
 import "testing"
 
-// TestLocal_Misiones_AlAzarPorDia: apagada, la capa deja la misión al azar
-// por día del motor; prendida (random_daily_tasks.json), da per_day.
-func TestLocal_Misiones_AlAzarPorDia(t *testing.T) {
-	conValor(t, &randomDailySettings, randomDailyConfig{})
+// TestLocal_Missions_OnRandomPerDay: off, the layer leaves the engine's one
+// random mission per day; on (random_daily_tasks.json), it gives per_day.
+func TestLocal_Missions_OnRandomPerDay(t *testing.T) {
+	withValue(t, &randomDailySettings, randomDailyConfig{})
 	if got := localRandomDailyPerDay(randomDailyPerDay); got != 1 {
-		t.Errorf("capa apagada: %d por día, el motor da 1", got)
+		t.Errorf("layer off: %d per day, the engine gives 1", got)
 	}
-	conValor(t, &randomDailySettings, randomDailyConfig{on: true, perDay: 3})
+	withValue(t, &randomDailySettings, randomDailyConfig{on: true, perDay: 3})
 	if got := localRandomDailyPerDay(randomDailyPerDay); got != 3 {
-		t.Errorf("capa prendida: %d por día, se esperaban 3", got)
+		t.Errorf("layer on: %d per day, expected 3", got)
 	}
 }

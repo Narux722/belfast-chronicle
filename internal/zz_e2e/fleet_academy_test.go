@@ -28,7 +28,7 @@ func TestFleetAcademyCondition(t *testing.T) {
 				}
 			}
 		}
-		return "52007 no esta en SC_20001"
+		return "52007 is not in SC_20001"
 	}
 	t.Logf("before: %s", progress(burst))
 	won := 0
@@ -47,6 +47,6 @@ func TestFleetAcademyCondition(t *testing.T) {
 	c.Close()
 	c, burst = fleetRelogin(t, env, 1)
 	p := progress(burst)
-	fin, _ := fleetCall[*protobuf.SC_63004](t, c, &protobuf.CS_63003{TechId: proto.Uint32(517), RefreshId: proto.Uint32(2)}, 200*time.Millisecond)
-	rep.check("Academia: condicion 'Clear Chapter 9 or onward stages x4' (sub_type 181)", "4 victorias en 9-1 + CS_63003 tech 517", "tarea 52007 en 4 y result 0", fmt.Sprintf("%d victorias; %s; CS_63003 result %d", won, p, fin.GetResult()), fin.GetResult() == 0)
+	end, _ := fleetCall[*protobuf.SC_63004](t, c, &protobuf.CS_63003{TechId: proto.Uint32(517), RefreshId: proto.Uint32(2)}, 200*time.Millisecond)
+	rep.check("Academy: condition 'Clear Chapter 9 or onward stages x4' (sub_type 181)", "4 wins in 9-1 + CS_63003 tech 517", "task 52007 at 4 and result 0", fmt.Sprintf("%d wins; %s; CS_63003 result %d", won, p, end.GetResult()), end.GetResult() == 0)
 }

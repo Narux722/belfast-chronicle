@@ -16,15 +16,15 @@ import (
 	"testing"
 )
 
-// cdnDePrueba arma un CDN local con esa configuración (el JSON sin la llave
-// de cierre ni "enabled") delante de un CDN oficial de mentira y devuelve
-// cómo pedirle y cuántos pedidos llegaron al oficial.
-func cdnDePrueba(t *testing.T, oficial http.HandlerFunc, config string) (pedir func(path string, rango string) (int, string), alOficial *atomic.Int64, cortar func()) {
+// cdnOfTest builds a local CDN with that configuration (the JSON without the
+// closing brace or "enabled") in front of a fake official CDN and returns
+// how to ask it and how many requests reached the official one.
+func cdnOfTest(t *testing.T, official http.HandlerFunc, config string) (request func(path string, rank string) (int, string), officialOn *atomic.Int64, cut func()) {
 	t.Helper()
-	alOficial = &atomic.Int64{}
+	officialOn = &atomic.Int64{}
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		alOficial.Add(1)
-		oficial(w, r)
+		officialOn.Add(1)
+		official(w, r)
 	}))
 	t.Cleanup(upstream.Close)
 	cfg := filepath.Join(t.TempDir(), "local_cdn.json")
@@ -42,13 +42,13 @@ func cdnDePrueba(t *testing.T, oficial http.HandlerFunc, config string) (pedir f
 	}
 	srv := httptest.NewServer(http.HandlerFunc(c.serve))
 	t.Cleanup(srv.Close)
-	pedir = func(path, rango string) (int, string) {
+	request = func(path, rank string) (int, string) {
 		req, err := http.NewRequest(http.MethodGet, srv.URL+path, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if rango != "" {
-			req.Header.Set("Range", rango)
+		if rank != "" {
+			req.Header.Set("Range", rank)
 		}
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -58,153 +58,153 @@ func cdnDePrueba(t *testing.T, oficial http.HandlerFunc, config string) (pedir f
 		b, _ := io.ReadAll(resp.Body)
 		return resp.StatusCode, string(b)
 	}
-	return pedir, alOficial, upstream.Close
+	return request, officialOn, upstream.Close
 }
 
-func md5De(texto string) string {
-	sum := md5.Sum([]byte(texto))
+func md5Of(text string) string {
+	sum := md5.Sum([]byte(text))
 	return hex.EncodeToString(sum[:])
 }
 
-// TestLocal_CDN_Espejo: con "mirror", la lista y el paquete que el CDN
-// oficial sirvió una vez quedan guardados y se vuelven a servir sin pedírselos
-// de nuevo, también con el oficial cortado; lo que nunca se bajó sigue
-// necesitando al oficial.
-func TestLocal_CDN_Espejo(t *testing.T) {
-	const paquete = "the official bundle"
-	const lista = "ui/algo,19,xx\n"
-	suma := md5De(paquete)
-	espejo := filepath.Join(t.TempDir(), "espejo")
-	pedir, alOficial, cortar := cdnDePrueba(t, func(w http.ResponseWriter, r *http.Request) {
+// TestLocal_CDN_Mirror: with "mirror", the list and the bundle the official
+// CDN served once stay saved and are served again without asking for them
+// again, also with the official one cut off; what was never downloaded
+// still needs the official one.
+func TestLocal_CDN_Mirror(t *testing.T) {
+	const bundle = "the official bundle"
+	const list = "ui/something,19,xx\n"
+	adds := md5Of(bundle)
+	mirror := filepath.Join(t.TempDir(), "mirror")
+	request, officialOn, cut := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/hash/$azhash$9$3$397$x"):
-			fmt.Fprint(w, lista)
-		case strings.HasSuffix(r.URL.Path, "/resource/"+suma):
-			// el juego pide con Range: bytes=0- y el CDN contesta 206 con todo
-			w.Header().Set("Content-Range", fmt.Sprintf("bytes 0-%d/%d", len(paquete)-1, len(paquete)))
+			fmt.Fprint(w, list)
+		case strings.HasSuffix(r.URL.Path, "/resource/"+adds):
+			// the game asks with Range: bytes=0- and the CDN answers 206 with everything
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes 0-%d/%d", len(bundle)-1, len(bundle)))
 			w.WriteHeader(http.StatusPartialContent)
-			fmt.Fprint(w, paquete)
-		case strings.HasSuffix(r.URL.Path, "/resource/"+md5De("otro contenido")):
-			fmt.Fprint(w, "no es lo que dice su nombre")
+			fmt.Fprint(w, bundle)
+		case strings.HasSuffix(r.URL.Path, "/resource/"+md5Of("other content")):
+			fmt.Fprint(w, "not what its name says")
 		default:
 			http.NotFound(w, r)
 		}
-	}, fmt.Sprintf(`, "mirror": %q`, espejo))
+	}, fmt.Sprintf(`, "mirror": %q`, mirror))
 
-	if estado, cuerpo := pedir("/android/hash/$azhash$9$3$397$x", ""); estado != 200 || cuerpo != lista {
-		t.Fatalf("la lista, la primera vez: %d %q", estado, cuerpo)
+	if state, body := request("/android/hash/$azhash$9$3$397$x", ""); state != 200 || body != list {
+		t.Fatalf("the list, the first time: %d %q", state, body)
 	}
-	if estado, cuerpo := pedir("/android/resource/"+suma, "bytes=0-"); estado != 206 || cuerpo != paquete {
-		t.Fatalf("el paquete, la primera vez: %d %q", estado, cuerpo)
+	if state, body := request("/android/resource/"+adds, "bytes=0-"); state != 206 || body != bundle {
+		t.Fatalf("the bundle, the first time: %d %q", state, body)
 	}
-	if n := alOficial.Load(); n != 2 {
-		t.Fatalf("pedidos al oficial la primera vez: %d, van 2", n)
+	if n := officialOn.Load(); n != 2 {
+		t.Fatalf("requests to the official one the first time: %d, 2 expected", n)
 	}
-	guardado, err := os.ReadFile(filepath.Join(espejo, "android", "resource", suma))
-	if err != nil || string(guardado) != paquete {
-		t.Fatalf("el paquete no quedó en el espejo: %v %q", err, guardado)
-	}
-
-	// un paquete cuyo contenido no es el de su nombre no se guarda
-	otro := md5De("otro contenido")
-	pedir("/android/resource/"+otro, "bytes=0-")
-	if _, err := os.Stat(filepath.Join(espejo, "android", "resource", otro)); err == nil {
-		t.Fatal("se guardó un paquete con otro contenido que el de su md5")
-	}
-	antes := alOficial.Load()
-
-	// la segunda vez sale del espejo, sin pedirle nada al oficial
-	if estado, cuerpo := pedir("/android/hash/$azhash$9$3$397$x", ""); estado != 200 || cuerpo != lista {
-		t.Fatalf("la lista, del espejo: %d %q", estado, cuerpo)
-	}
-	if estado, cuerpo := pedir("/android/resource/"+suma, "bytes=0-"); (estado != 200 && estado != 206) || cuerpo != paquete {
-		t.Fatalf("el paquete, del espejo: %d %q", estado, cuerpo)
-	}
-	if n := alOficial.Load(); n != antes {
-		t.Fatalf("con la lista y el paquete en el espejo se le pidió igual al oficial (%d pedidos más)", n-antes)
+	saved, err := os.ReadFile(filepath.Join(mirror, "android", "resource", adds))
+	if err != nil || string(saved) != bundle {
+		t.Fatalf("the bundle was not left in the mirror: %v %q", err, saved)
 	}
 
-	// y con el oficial cortado
-	cortar()
-	if estado, cuerpo := pedir("/android/hash/$azhash$9$3$397$x", ""); estado != 200 || cuerpo != lista {
-		t.Fatalf("la lista, con el oficial cortado: %d %q", estado, cuerpo)
+	// a bundle whose contents are not those of its name is not saved
+	other := md5Of("other content")
+	request("/android/resource/"+other, "bytes=0-")
+	if _, err := os.Stat(filepath.Join(mirror, "android", "resource", other)); err == nil {
+		t.Fatal("a bundle with contents other than its md5's was saved")
 	}
-	if estado, cuerpo := pedir("/android/resource/"+suma, ""); estado != 200 || cuerpo != paquete {
-		t.Fatalf("el paquete, con el oficial cortado: %d %q", estado, cuerpo)
+	before := officialOn.Load()
+
+	// the second time it comes from the mirror, without asking the official one anything
+	if state, body := request("/android/hash/$azhash$9$3$397$x", ""); state != 200 || body != list {
+		t.Fatalf("the list, from the mirror: %d %q", state, body)
 	}
-	if estado, _ := pedir("/android/resource/"+md5De("nunca bajado"), ""); estado != http.StatusBadGateway {
-		t.Fatalf("un paquete que no está en el espejo, con el oficial cortado: %d, va 502", estado)
+	if state, body := request("/android/resource/"+adds, "bytes=0-"); (state != 200 && state != 206) || body != bundle {
+		t.Fatalf("the bundle, from the mirror: %d %q", state, body)
+	}
+	if n := officialOn.Load(); n != before {
+		t.Fatalf("with the list and the bundle in the mirror the official one was asked anyway (%d more requests)", n-before)
+	}
+
+	// and with the official one cut off
+	cut()
+	if state, body := request("/android/hash/$azhash$9$3$397$x", ""); state != 200 || body != list {
+		t.Fatalf("the list, with the official one cut off: %d %q", state, body)
+	}
+	if state, body := request("/android/resource/"+adds, ""); state != 200 || body != bundle {
+		t.Fatalf("the bundle, with the official one cut off: %d %q", state, body)
+	}
+	if state, _ := request("/android/resource/"+md5Of("never downloaded"), ""); state != http.StatusBadGateway {
+		t.Fatalf("a bundle not in the mirror, with the official one cut off: %d, 502 expected", state)
 	}
 }
 
-// TestLocal_CDN_EspejoConParches: sobre la lista guardada en el espejo van
-// igual las líneas de los paquetes parcheados.
-func TestLocal_CDN_EspejoConParches(t *testing.T) {
+// TestLocal_CDN_MirrorWithPatches: on the list saved in the mirror the lines
+// of the patched bundles still go.
+func TestLocal_CDN_MirrorWithPatches(t *testing.T) {
 	dir := t.TempDir()
-	parche := filepath.Join(dir, "scripts64")
-	if err := os.WriteFile(parche, []byte("patched scripts"), 0o644); err != nil {
+	patch := filepath.Join(dir, "scripts64")
+	if err := os.WriteFile(patch, []byte("patched scripts"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	espejo := filepath.Join(dir, "espejo")
-	lista := filepath.Join(espejo, "android", "hash", "$azhash$9$3$397$x")
-	if err := os.MkdirAll(filepath.Dir(lista), 0o755); err != nil {
+	mirror := filepath.Join(dir, "mirror")
+	list := filepath.Join(mirror, "android", "hash", "$azhash$9$3$397$x")
+	if err := os.MkdirAll(filepath.Dir(list), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(lista, []byte("scripts64,10,aaaa\nui/algo,19,xx\n"), 0o644); err != nil {
+	if err := os.WriteFile(list, []byte("scripts64,10,aaaa\nui/something,19,xx\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	pedir, alOficial, _ := cdnDePrueba(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) },
-		fmt.Sprintf(`, "mirror": %q, "overrides": {"scripts64": %q}`, espejo, parche))
-	quiero := fmt.Sprintf("scripts64,15,%s\nui/algo,19,xx\n", md5De("patched scripts"))
-	if estado, cuerpo := pedir("/android/hash/$azhash$9$3$397$x", ""); estado != 200 || cuerpo != quiero {
-		t.Fatalf("la lista del espejo con el parche: %d %q, va %q", estado, cuerpo, quiero)
+	request, officialOn, _ := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) },
+		fmt.Sprintf(`, "mirror": %q, "overrides": {"scripts64": %q}`, mirror, patch))
+	want := fmt.Sprintf("scripts64,15,%s\nui/something,19,xx\n", md5Of("patched scripts"))
+	if state, body := request("/android/hash/$azhash$9$3$397$x", ""); state != 200 || body != want {
+		t.Fatalf("the mirror's list with the patch: %d %q, %q expected", state, body, want)
 	}
-	if n := alOficial.Load(); n != 0 {
-		t.Fatalf("se le pidió al oficial una lista que está en el espejo (%d pedidos)", n)
+	if n := officialOn.Load(); n != 0 {
+		t.Fatalf("the official one was asked for a list that is in the mirror (%d requests)", n)
 	}
 }
 
-// TestLocal_CDN_ArchivosDelCliente: con "client_files", un paquete de la
-// carpeta de archivos de un cliente se sirve por su md5 sin pedírselo al
-// oficial; uno cuyo contenido no es el que dice su lista no se sirve.
-func TestLocal_CDN_ArchivosDelCliente(t *testing.T) {
-	archivos := filepath.Join(t.TempDir(), "files")
-	poner := func(nombre, contenido string) {
-		ruta := filepath.Join(archivos, "AssetBundles", filepath.FromSlash(nombre))
-		if err := os.MkdirAll(filepath.Dir(ruta), 0o755); err != nil {
+// TestLocal_CDN_FilesOfTheClient: with "client_files", a bundle of a client's
+// files folder is served by its md5 without asking the official one; one
+// whose contents are not what its list says is not served.
+func TestLocal_CDN_FilesOfTheClient(t *testing.T) {
+	files := filepath.Join(t.TempDir(), "files")
+	put := func(name, contents string) {
+		path := filepath.Join(files, "AssetBundles", filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(ruta, []byte(contenido), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	const bueno, cambiado = "a bundle the client downloaded", "changed after it was listed!!"
-	poner("ui/bueno", bueno)
-	poner("painting/cambiado", cambiado)
-	listas := map[string]string{
-		"hashes.csv":          fmt.Sprintf("ui/bueno,%d,%s\r\nui/falta,5,%s\r\n", len(bueno), md5De(bueno), md5De("falta")),
-		"hashes-painting.csv": fmt.Sprintf("painting/cambiado,%d,%s\n", len(cambiado), md5De("lo que decía la lista........")),
-	}
-	for nombre, texto := range listas {
-		if err := os.WriteFile(filepath.Join(archivos, nombre), []byte(texto), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	pedir, alOficial, _ := cdnDePrueba(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) },
-		fmt.Sprintf(`, "client_files": %q`, archivos))
+	const good, changed = "a bundle the client downloaded", "changed after it was listed!!"
+	put("ui/good", good)
+	put("painting/changed", changed)
+	lists := map[string]string{
+		"hashes.csv":          fmt.Sprintf("ui/good,%d,%s\r\nui/missing,5,%s\r\n", len(good), md5Of(good), md5Of("missing")),
+		"hashes-painting.csv": fmt.Sprintf("painting/changed,%d,%s\n", len(changed), md5Of("what the list said............")),
+	}
+	for name, text := range lists {
+		if err := os.WriteFile(filepath.Join(files, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	request, officialOn, _ := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) },
+		fmt.Sprintf(`, "client_files": %q`, files))
 
-	if estado, cuerpo := pedir("/android/resource/"+md5De(bueno), "bytes=0-"); (estado != 200 && estado != 206) || cuerpo != bueno {
-		t.Fatalf("un paquete de los archivos del cliente: %d %q", estado, cuerpo)
+	if state, body := request("/android/resource/"+md5Of(good), "bytes=0-"); (state != 200 && state != 206) || body != good {
+		t.Fatalf("a bundle of the client's files: %d %q", state, body)
 	}
-	if n := alOficial.Load(); n != 0 {
-		t.Fatalf("se le pidió al oficial un paquete que está en los archivos del cliente (%d pedidos)", n)
+	if n := officialOn.Load(); n != 0 {
+		t.Fatalf("the official one was asked for a bundle that is in the client's files (%d requests)", n)
 	}
-	for _, suma := range []string{md5De("lo que decía la lista........"), md5De("falta")} {
-		if estado, cuerpo := pedir("/android/resource/"+suma, ""); estado == 200 && cuerpo != "" {
-			t.Fatalf("se sirvió un paquete que no tiene ese md5 o no está: %q", cuerpo)
+	for _, adds := range []string{md5Of("what the list said............"), md5Of("missing")} {
+		if state, body := request("/android/resource/"+adds, ""); state == 200 && body != "" {
+			t.Fatalf("a bundle that does not have that md5 or is not there was served: %q", body)
 		}
 	}
-	if n := alOficial.Load(); n != 2 {
-		t.Fatalf("lo que los archivos del cliente no tienen bien va al oficial: %d pedidos, van 2", n)
+	if n := officialOn.Load(); n != 2 {
+		t.Fatalf("what the client's files do not have right goes to the official one: %d requests, 2 expected", n)
 	}
 }

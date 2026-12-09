@@ -7,15 +7,15 @@ import (
 	"testing"
 )
 
-// TestLocal_Zuma_LoQueDaCadaRonda: zuma.json dice que da cada ronda del Zuma
-// del Youkai Resort (4990): las de historia, la exclusiva, la invitacion y
-// los escalones de puntaje.
-func TestLocal_Zuma_LoQueDaCadaRonda(t *testing.T) {
-	config := abrirDesde(t, 4990, activityTypeZuma, 3)
-	reglas := zumaRulesOf(config)
-	for _, id := range append(append(slices.Clone(reglas.story), reglas.exclusiveDrop, reglas.invitation), reglas.scores[0][1], reglas.scores[7][1]) {
+// TestLocal_Zuma_ThatGivesEachRound: zuma.json says what each round of the
+// Youkai Resort's Zuma gives (4990): the story ones, the exclusive one, the
+// invitation and the score steps.
+func TestLocal_Zuma_ThatGivesEachRound(t *testing.T) {
+	config := openFrom(t, 4990, activityTypeZuma, 3)
+	rules := zumaRulesOf(config)
+	for _, id := range append(append(slices.Clone(rules.story), rules.exclusiveDrop, rules.invitation), rules.scores[0][1], rules.scores[7][1]) {
 		if len(localZumaDrops(id)) == 0 {
-			t.Errorf("zuma.json no dice que da el drop %d", id)
+			t.Errorf("zuma.json does not say what drop %d gives", id)
 		}
 	}
 }

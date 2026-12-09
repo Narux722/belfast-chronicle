@@ -2,8 +2,8 @@
 
 package game
 
-// "$ day" (capa, local_gmday.go) y eventos desbloqueados desde el primer día
-// (capa, gamedata/local_eventunlock.go), 2026-12-04.
+// "$ day" (layer, local_gmday.go) and events unlocked from the first day
+// (layer, gamedata/local_eventunlock.go), 2026-12-04.
 
 import (
 	"encoding/json"
@@ -16,48 +16,47 @@ import (
 	"github.com/ggmolly/belfast/internal/region"
 )
 
-// TestLocal_DiaGM_DiaSiguienteConLaMismaHoraDeCorte: "$ day" pasa al día
-// siguiente del servidor corriendo días enteros, así el día sigue empezando a
-// la medianoche de la zona (01:00 UTC con UTC-1, las 22:00 de Uruguay; pedido
-// del usuario del 2026-12-07). Un corrimiento viejo que no es de días enteros
-// (321480 s, 3d17:18, el que quedó en el principal) pasa al día entero siguiente.
-func TestLocal_DiaGM_DiaSiguienteConLaMismaHoraDeCorte(t *testing.T) {
-	anterior := gamedata.Zone()
-	t.Cleanup(func() { region.SetZone(anterior) })
+// TestLocal_DayGM_NextDayWithSameHourOfCut: "$ day" moves to the server's
+// next day by moving whole days, so the day keeps starting at the zone's
+// midnight (01:00 UTC with UTC-1). An old shift that is not whole days
+// (321480 s, 3d17:18) moves to the next whole day.
+func TestLocal_DayGM_NextDayWithSameHourOfCut(t *testing.T) {
+	previous := gamedata.Zone()
+	t.Cleanup(func() { region.SetZone(previous) })
 	base := -60
-	for _, inicial := range []int64{0, 64800, 321480, 345600} {
-		total := inicial
-		for _, hora := range []string{"2026-12-07T04:40:00Z", "2026-12-07T00:59:30Z", "2026-12-07T01:00:00Z", "2026-12-08T23:17:42Z"} {
-			ahora, err := time.Parse(time.RFC3339, hora)
+	for _, initial := range []int64{0, 64800, 321480, 345600} {
+		total := initial
+		for _, hour := range []string{"2026-12-07T04:40:00Z", "2026-12-07T00:59:30Z", "2026-12-07T01:00:00Z", "2026-12-08T23:17:42Z"} {
+			now, err := time.Parse(time.RFC3339, hour)
 			if err != nil {
 				t.Fatal(err)
 			}
 			region.SetZone(region.ShiftedZone(region.ClockName(base), base, total))
-			antes := ahora.In(gamedata.Zone()).Format(time.DateOnly)
-			nuevoTotal := dayShiftTotal(ahora, base, total)
-			if nuevoTotal%86400 != 0 || nuevoTotal <= total-86400 {
-				t.Fatalf("%d, %s: total %d no es de días enteros o va para atrás", inicial, hora, nuevoTotal)
+			before := now.In(gamedata.Zone()).Format(time.DateOnly)
+			newTotal := dayShiftTotal(now, base, total)
+			if newTotal%86400 != 0 || newTotal <= total-86400 {
+				t.Fatalf("%d, %s: total %d is not whole days or goes backwards", initial, hour, newTotal)
 			}
-			total = nuevoTotal
+			total = newTotal
 			region.SetZone(region.ShiftedZone(region.ClockName(base), base, total))
-			dia := startOfDay(ahora)
-			if got := ahora.In(gamedata.Zone()).Format(time.DateOnly); got != mustDate(t, antes).AddDate(0, 0, 1).Format(time.DateOnly) {
-				t.Errorf("%d, %s: el día del servidor pasó de %s a %s, no al siguiente", inicial, hora, antes, got)
+			day := startOfDay(now)
+			if got := now.In(gamedata.Zone()).Format(time.DateOnly); got != mustDate(t, before).AddDate(0, 0, 1).Format(time.DateOnly) {
+				t.Errorf("%d, %s: the server's day went from %s to %s, not to the next", initial, hour, before, got)
 			}
-			if !sameServerDay(dia, ahora) || dia.After(ahora) {
-				t.Errorf("%d, %s: ahora no está en el día nuevo (%s)", inicial, hora, dia.UTC())
+			if !sameServerDay(day, now) || day.After(now) {
+				t.Errorf("%d, %s: now is not in the new day (%s)", initial, hour, day.UTC())
 			}
-			if h, m, _ := dia.UTC().Clock(); h != 1 || m != 0 {
-				t.Errorf("%d, %s: el día empieza a las %02d:%02d UTC, no a las 01:00", inicial, hora, h, m)
+			if h, m, _ := day.UTC().Clock(); h != 1 || m != 0 {
+				t.Errorf("%d, %s: the day starts at %02d:%02d UTC, not at 01:00", initial, hour, h, m)
 			}
-			if got := nextDay(ahora).Sub(dia); got != 24*time.Hour {
-				t.Errorf("%d, %s: el día siguiente empieza %s después, no 24 h", inicial, hora, got)
+			if got := nextDay(now).Sub(day); got != 24*time.Hour {
+				t.Errorf("%d, %s: the next day starts %s later, not 24 h", initial, hour, got)
 			}
 		}
 	}
 }
 
-// mustDate lee una fecha del servidor (AAAA-MM-DD).
+// mustDate reads a server date (YYYY-MM-DD).
 func mustDate(t *testing.T, s string) time.Time {
 	d, err := time.Parse(time.DateOnly, s)
 	if err != nil {
@@ -66,94 +65,93 @@ func mustDate(t *testing.T, s string) time.Time {
 	return d
 }
 
-// TestLocal_DiaGM_ArchivoDelReloj: el corrimiento se guarda en
-// server_clock.json después de utc_offset_minutes, sin tocar el resto, y se
-// acumula.
-func TestLocal_DiaGM_ArchivoDelReloj(t *testing.T) {
+// TestLocal_DayGM_FileOfClock: the shift is saved in server_clock.json after
+// utc_offset_minutes, without touching the rest, and accumulates.
+func TestLocal_DayGM_FileOfClock(t *testing.T) {
 	original := "{\n  \"_comment\": \"x\",\n  \"enabled\": true,\n  \"utc_offset_minutes\": -60,\n  \"display_utc_offset_minutes\": -180\n}\n"
 	if got := currentDayShift([]byte(original)); got != 0 {
-		t.Fatalf("sin corrimiento lee %d", got)
+		t.Fatalf("without a shift it reads %d", got)
 	}
-	uno, err := withDayShift([]byte(original), 64800)
+	one, err := withDayShift([]byte(original), 64800)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := currentDayShift(uno); got != 64800 {
-		t.Fatalf("después del primero lee %d, no 64800", got)
+	if got := currentDayShift(one); got != 64800 {
+		t.Fatalf("after the first it reads %d, not 64800", got)
 	}
-	dos, err := withDayShift(uno, 64800+86400)
+	two, err := withDayShift(one, 64800+86400)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := currentDayShift(dos); got != 151200 {
-		t.Fatalf("después del segundo lee %d, no 151200", got)
+	if got := currentDayShift(two); got != 151200 {
+		t.Fatalf("after the second it reads %d, not 151200", got)
 	}
-	var campos map[string]any
-	if err := json.Unmarshal(dos, &campos); err != nil {
-		t.Fatalf("el archivo dejó de ser JSON: %v\n%s", err, dos)
+	var fields map[string]any
+	if err := json.Unmarshal(two, &fields); err != nil {
+		t.Fatalf("the file stopped being JSON: %v\n%s", err, two)
 	}
-	for _, clave := range []string{"_comment", "enabled", "utc_offset_minutes", "display_utc_offset_minutes"} {
-		if _, ok := campos[clave]; !ok {
-			t.Errorf("se perdió %s", clave)
+	for _, key := range []string{"_comment", "enabled", "utc_offset_minutes", "display_utc_offset_minutes"} {
+		if _, ok := fields[key]; !ok {
+			t.Errorf("%s was lost", key)
 		}
 	}
-	if strings.Count(string(dos), "day_shift_seconds") != 1 {
-		t.Errorf("day_shift_seconds repetido:\n%s", dos)
+	if strings.Count(string(two), "day_shift_seconds") != 1 {
+		t.Errorf("day_shift_seconds repeated:\n%s", two)
 	}
 }
 
-// TestLocal_EventosDesbloqueados_VentanaAtras: con event_unlock.json
-// prendido, las ventanas que abre la rotación activa empiezan days días antes
-// de su activación y terminan igual (5273, la construcción de From Zero to
-// Hero en r05). Apagado, empiezan el día de la activación.
-func TestLocal_EventosDesbloqueados_VentanaAtras(t *testing.T) {
-	for _, caso := range []struct {
-		nombre string
+// TestLocal_UnlockedEvents_WindowBack: with event_unlock.json on, the windows
+// the active rotation opens start days days before its activation and end
+// the same (5273, From Zero to Hero's construction in r05). Off, they start
+// on the activation day.
+func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
+	for _, tc := range []struct {
+		name string
 		config string
-		dias   int
+		days   int
 	}{
-		{"prendido", `{"enabled": true, "days": 60}`, 60},
-		{"apagado", `{"enabled": false, "days": 60}`, 0},
+		{"on", `{"enabled": true, "days": 60}`, 60},
+		{"off", `{"enabled": false, "days": 60}`, 0},
 	} {
-		t.Run(caso.nombre, func(t *testing.T) {
-			ruta, err := rutaServer("event_rotation.json")
+		t.Run(tc.name, func(t *testing.T) {
+			path, err := pathServer("event_rotation.json")
 			if err != nil {
 				t.Fatal(err)
 			}
-			raw, err := os.ReadFile(ruta)
+			raw, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
 			}
-			var rotacion map[string]any
-			if err := json.Unmarshal(raw, &rotacion); err != nil {
+			var rotation map[string]any
+			if err := json.Unmarshal(raw, &rotation); err != nil {
 				t.Fatal(err)
 			}
-			rotacion["active"] = "r05"
-			rotacion["activated_at"] = hoyDelServidor()
-			delete(rotacion, "resumed_at")
-			nuevo, err := json.Marshal(rotacion)
+			rotation["active"] = "r05"
+			rotation["activated_at"] = todayOfTheServer()
+			delete(rotation, "resumed_at")
+			fresh, err := json.Marshal(rotation)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !enProcesoAparte(t, map[string]*string{"event_rotation.json": texto(string(nuevo)), "event_unlock.json": texto(caso.config)}) {
+			if !inProcessApart(t, map[string]*string{"event_rotation.json": text(string(fresh)), "event_unlock.json": text(tc.config)}) {
 				return
 			}
 			config, ok := activityConfigs[5273]
 			if !ok {
-				t.Fatal("falta la actividad 5273")
+				t.Fatal("activity 5273 is missing")
 			}
-			activada, err := time.ParseInLocation(time.DateOnly, hoyDelServidor(), gamedata.Zone())
+			activatedOn, err := time.ParseInLocation(time.DateOnly, todayOfTheServer(), gamedata.Zone())
 			if err != nil {
 				t.Fatal(err)
 			}
-			if want := activada.AddDate(0, 0, -caso.dias); !config.Time.Start.Equal(want) {
-				t.Errorf("5273 empieza %s, se esperaba %s", config.Time.Start, want)
+			if want := activatedOn.AddDate(0, 0, -tc.days); !config.Time.Start.Equal(want) {
+				t.Errorf("5273 starts %s, expected %s", config.Time.Start, want)
 			}
 			if !config.Time.End.After(time.Now().AddDate(0, 0, 300)) {
-				t.Errorf("5273 termina %s: el fin no debía moverse", config.Time.End)
+				t.Errorf("5273 ends %s: the end was not to move", config.Time.End)
 			}
-			if _, abierta := openActivity(5273, time.Now()); !abierta {
-				t.Error("5273 no está abierta")
+			if _, open := openActivity(5273, time.Now()); !open {
+				t.Error("5273 is not open")
 			}
 		})
 	}

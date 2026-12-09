@@ -2,7 +2,7 @@
 
 package game
 
-// La ronda de votación en la ventana de la rotación (capa,
+// The voting round in the rotation's window (layer,
 // gamedata/local_rotation.go).
 
 import (
@@ -12,43 +12,43 @@ import (
 	"time"
 )
 
-// TestLocal_Rotacion_VotoEnSuVentana: con r11 activa desde hoy, la ronda
-// 41 de su votación (1094) vota y se muestra en la ventana de la rotación
-// (su time_vote oficial es de diciembre de 2025, y VoteGroup:GetStage la
-// daba por cerrada); el time_vote queda como [inicio, fin], la forma que
-// indexan las pantallas de votación.
-func TestLocal_Rotacion_VotoEnSuVentana(t *testing.T) {
-	ruta, err := rutaServer("event_rotation.json")
+// TestLocal_Rotation_VoteInItsWindow: with r11 active since today, round 41
+// of its voting (1094) votes and shows in the rotation's window (its official
+// time_vote is from December 2025, and VoteGroup:GetStage counted it as
+// closed); the time_vote stays as [start, end], the form the voting screens
+// index.
+func TestLocal_Rotation_VoteInItsWindow(t *testing.T) {
+	path, err := pathServer("event_rotation.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(ruta)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var rotacion map[string]any
-	if err := json.Unmarshal(raw, &rotacion); err != nil {
+	var rotation map[string]any
+	if err := json.Unmarshal(raw, &rotation); err != nil {
 		t.Fatal(err)
 	}
-	rot := rotacionCon(t, 1094) // la de la votación (r11 en la numeración vieja)
+	rot := rotationWith(t, 1094) // the voting's (r11 in the old numbering)
 	if rot == "" {
-		t.Skip("ninguna rotación abre 1094")
+		t.Skip("no rotation opens 1094")
 	}
-	rotacion["active"] = rot
-	rotacion["activated_at"] = hoyDelServidor()
-	nuevo, err := json.Marshal(rotacion)
+	rotation["active"] = rot
+	rotation["activated_at"] = todayOfTheServer()
+	fresh, err := json.Marshal(rotation)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !enProcesoAparte(t, map[string]*string{"event_rotation.json": texto(string(nuevo))}) {
+	if !inProcessApart(t, map[string]*string{"event_rotation.json": text(string(fresh))}) {
 		return
 	}
-	ahora := time.Now()
-	if _, abierta := openActivity(1094, ahora); !abierta {
-		t.Fatalf("1094 no está abierta con %s", rot)
+	now := time.Now()
+	if _, open := openActivity(1094, now); !open {
+		t.Fatalf("1094 is not open with %s", rot)
 	}
-	ronda := voteRounds()[41]
-	if !ronda.TimeVote.Open(ahora) || ronda.TimeVote.Always {
-		t.Errorf("ronda 41: time_vote %+v, tiene que abarcar hoy como [inicio, fin]", ronda.TimeVote)
+	round := voteRounds()[41]
+	if !round.TimeVote.Open(now) || round.TimeVote.Always {
+		t.Errorf("round 41: time_vote %+v, it must cover today as [start, end]", round.TimeVote)
 	}
 }

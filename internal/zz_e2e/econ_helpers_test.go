@@ -1,9 +1,8 @@
 package e2e
 
-// QA de economía y vida (agente QA-Economía, 2026-11-29): helpers comunes.
-// Los tests econ_* solo corren con ECON_ADDR (servidor de prueba) y, para los
-// que entran como el comandante 1, ECON_DB (la copia de la base que usa ese
-// servidor). Nunca contra el servidor real.
+// Economy and life QA: common helpers. The econ_* tests only run with
+// ECON_ADDR (test server) and, for those that log in as commander 1, ECON_DB
+// (a copy of the database that server uses). Never against the real server.
 
 import (
 	"encoding/json"
@@ -93,19 +92,19 @@ func ecShort(msg proto.Message, n int) string {
 }
 
 // check logs one QA row (grep CHECK in the output).
-func ecCheck(t *testing.T, flow, sent, expected, actual string, ok bool) {
+func ecCheck(t *testing.T, flow, sent, expected, current string, ok bool) {
 	t.Helper()
 	state := "OK"
 	if !ok {
-		state = "FALLA"
+		state = "FAIL"
 	}
-	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, actual, state)
+	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, current, state)
 }
 
-// note logs a LIMITE/INFO row.
-func ecNote(t *testing.T, flow, sent, expected, actual, state string) {
+// note logs a LIMIT/INFO row.
+func ecNote(t *testing.T, flow, sent, expected, current, state string) {
 	t.Helper()
-	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, actual, state)
+	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, current, state)
 }
 
 // resources reads the resource list of an SC_11003 or SC_11004 in msgs (the

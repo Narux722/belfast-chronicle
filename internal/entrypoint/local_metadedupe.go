@@ -37,9 +37,9 @@ func metaDedupeCommand(dbPath *string) *cobra.Command {
 			}
 			mode := "dry run (nothing changes without --apply)"
 			if apply {
-				mode = "aplicado"
+				mode = "applied"
 			}
-			fmt.Printf("meta-dedupe, comandante %d, %s (%s):\n", commander, mode, *dbPath)
+			fmt.Printf("meta-dedupe, commander %d, %s (%s):\n", commander, mode, *dbPath)
 			for _, line := range report {
 				fmt.Println("  " + line)
 			}

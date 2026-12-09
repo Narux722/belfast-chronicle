@@ -17,12 +17,12 @@ import (
 	"github.com/ggmolly/belfast/internal/game"
 )
 
-// TestLocal_CDN_Agregados: the bundles rescued from older official lists
+// TestLocal_CDN_Added: the bundles rescued from older official lists
 // are appended to the main list
 // ($azhash$) and served by their md5; the other lists (paintings, Live2D)
 // don't get them, and an override already in the list is still replaced in
 // place, not appended twice.
-func TestLocal_CDN_Agregados(t *testing.T) {
+func TestLocal_CDN_Added(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name, body string) (string, string) {
 		path := filepath.Join(dir, strings.ReplaceAll(name, "/", "_"))
@@ -102,11 +102,11 @@ func TestLocal_CDN_Agregados(t *testing.T) {
 	}
 }
 
-// TestLocal_CDN_TablasDelServidor: with "server_tables" the file the server
+// TestLocal_CDN_TablesOfTheServer: with "server_tables" the file the server
 // makes of its table changes is listed in the main list like an added bundle
 // and served by its md5; it is made for the overrides' names, once (a reload
 // of the same overrides keeps it), and without the key nothing is listed.
-func TestLocal_CDN_TablasDelServidor(t *testing.T) {
+func TestLocal_CDN_TablesOfTheServer(t *testing.T) {
 	dir := t.TempDir()
 	banner := filepath.Join(dir, "banner")
 	if err := os.WriteFile(banner, []byte("a banner background"), 0o644); err != nil {

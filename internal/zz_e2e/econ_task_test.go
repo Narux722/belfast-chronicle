@@ -45,7 +45,7 @@ func ecDailyState(tasks map[uint32]*protobuf.TASKINFO) string {
 		case !ok:
 			s += fmt.Sprintf("%d:—  ", id)
 		case task.GetSubmitTime() != 0:
-			s += fmt.Sprintf("%d:cobrada  ", id)
+			s += fmt.Sprintf("%d:claimed  ", id)
 		default:
 			s += fmt.Sprintf("%d:%d  ", id, task.GetProgress())
 		}
@@ -73,7 +73,7 @@ func TestEconTasksCmd1(t *testing.T) {
 	t.Logf("food items: 50001=%d 50002=%d 50003=%d", it[50001], it[50002], it[50003])
 	reply, pushes := ecCall(t, c, &protobuf.CS_15002{Id: ecU32(50001), Count: ecU32(1)}, 300*time.Millisecond)
 	prog := ecProgress(pushes)
-	ecCheck(t, "Diaria 7203 (reponer comida)", "CS_15002 id=50001 count=1", "result 0 y SC_20002 7203→1",
+	ecCheck(t, "Daily 7203 (refill food)", "CS_15002 id=50001 count=1", "result 0 and SC_20002 7203→1",
 		fmt.Sprintf("%s, 7203 → %d, pushes %v", ecShort(reply, 80), prog[7203], Names(pushes)), ecRes(reply) == 0 && prog[7203] >= 1)
 
 	// 7206: guild donation
@@ -83,7 +83,7 @@ func TestEconTasksCmd1(t *testing.T) {
 	if len(user.GetDonateTasks()) > 0 {
 		reply, pushes = ecCall(t, c, &protobuf.CS_62002{Id: ecU32(user.GetDonateTasks()[0])}, 300*time.Millisecond)
 		prog = ecProgress(pushes)
-		ecCheck(t, "Diaria 7206 (aporte al gremio)", fmt.Sprintf("CS_62002 id=%d", user.GetDonateTasks()[0]), "result 0 y SC_20002 7206→1",
+		ecCheck(t, "Daily 7206 (guild contribution)", fmt.Sprintf("CS_62002 id=%d", user.GetDonateTasks()[0]), "result 0 and SC_20002 7206→1",
 			fmt.Sprintf("%s, 7206 → %d, pushes %v", ecShort(reply, 80), prog[7206], Names(pushes)), ecRes(reply) == 0 && prog[7206] >= 1)
 	}
 
@@ -136,10 +136,10 @@ func TestEconTasksCmd1(t *testing.T) {
 	if p, ok := Find[*protobuf.SC_13011](pushes); ok && len(p.GetCollection()) > 0 {
 		finish = p.GetCollection()[0].GetFinishTime()
 	}
-	ecCheck(t, "Comisión: empezar", fmt.Sprintf("CS_13003 id=%d con destructores libres", commission), "result 0, SC_13011 con fin ≤5 s",
-		fmt.Sprintf("%s, fin en %d s, pushes %v", ecShort(reply, 80), int64(finish)-time.Now().Unix(), Names(pushes)), ecRes(reply) == 0 && finish > 0 && int64(finish)-time.Now().Unix() <= 5)
+	ecCheck(t, "Commission: start", fmt.Sprintf("CS_13003 id=%d with free destroyers", commission), "result 0, SC_13011 with an end ≤5 s",
+		fmt.Sprintf("%s, end in %d s, pushes %v", ecShort(reply, 80), int64(finish)-time.Now().Unix(), Names(pushes)), ecRes(reply) == 0 && finish > 0 && int64(finish)-time.Now().Unix() <= 5)
 	reply, _ = ecCall(t, c, &protobuf.CS_13005{Id: ecU32(commission)}, 0)
-	ecCheck(t, "Comisión: terminar antes de tiempo", "CS_13005 enseguida", "rechazo", ecShort(reply, 80), ecRes(reply) != 0)
+	ecCheck(t, "Commission: finish early", "CS_13005 right away", "refusal", ecShort(reply, 80), ecRes(reply) != 0)
 	time.Sleep(6 * time.Second)
 	reply, pushes = ecCall(t, c, &protobuf.CS_13005{Id: ecU32(commission)}, 300*time.Millisecond)
 	prog = ecProgress(pushes)
@@ -147,10 +147,10 @@ func TestEconTasksCmd1(t *testing.T) {
 	if f, ok := reply.(*protobuf.SC_13006); ok {
 		drops = fmt.Sprintf("exp %d cri %d drops %s new %d", f.GetExp(), f.GetIsCri(), ecDrops(f.GetDropList()), len(f.GetNewCollection()))
 	}
-	ecCheck(t, "Comisión: terminar (Diaria 7207)", fmt.Sprintf("CS_13005 id=%d a los 6 s", commission), "result 0, premios y SC_20002 7207→1",
+	ecCheck(t, "Commission: finish (Daily 7207)", fmt.Sprintf("CS_13005 id=%d after 6 s", commission), "result 0, rewards and SC_20002 7207→1",
 		fmt.Sprintf("result %d, %s, 7207 → %d, pushes %v", ecRes(reply), drops, prog[7207], Names(pushes)), ecRes(reply) == 0 && prog[7207] >= 1)
 	reply, _ = ecCall(t, c, &protobuf.CS_13009{Type: ecU32(0)}, 0)
-	ecNote(t, "Comisiones: refrescar", "CS_13009", "result 0", ecShort(reply, 120), map[bool]string{true: "OK", false: "FALLA"}[ecRes(reply) == 0])
+	ecNote(t, "Commissions: refresh", "CS_13009", "result 0", ecShort(reply, 120), map[bool]string{true: "OK", false: "FAIL"}[ecRes(reply) == 0])
 
 	// 7209: research project
 	if sc, ok := Find[*protobuf.SC_63000](burst); ok {
@@ -181,7 +181,7 @@ func TestEconTasksCmd1(t *testing.T) {
 					if _, condition := Find[*protobuf.SC_20003](pushes); condition {
 						// a project with a condition task: stop it, try the next
 						stop, _ := ecCall(t, c, &protobuf.CS_63005{TechId: ecU32(tech.GetId()), RefreshId: ecU32(r.GetId())}, 300*time.Millisecond)
-						tried = append(tried, fmt.Sprintf("(con tarea, parada: %d)", ecRes(stop)))
+						tried = append(tried, fmt.Sprintf("(with a task, stop: %d)", ecRes(stop)))
 						continue
 					}
 					techID, refreshID = tech.GetId(), r.GetId()
@@ -189,11 +189,11 @@ func TestEconTasksCmd1(t *testing.T) {
 				}
 			}
 		}
-		ecNote(t, "Investigación: empezar", "CS_63001 con cada oferta", "alguna en 0 (las que piden ítems o tarea se rechazan)", fmt.Sprintf("%v", tried), map[bool]string{true: "OK", false: "FALLA"}[techID != 0])
+		ecNote(t, "Research: start", "CS_63001 with each offer", "some at 0 (those that ask for items or a task are refused)", fmt.Sprintf("%v", tried), map[bool]string{true: "OK", false: "FAIL"}[techID != 0])
 		time.Sleep(6 * time.Second)
 		reply, pushes = ecCall(t, c, &protobuf.CS_63003{TechId: ecU32(techID), RefreshId: ecU32(refreshID)}, 300*time.Millisecond)
 		prog = ecProgress(pushes)
-		ecCheck(t, "Investigación (Diaria 7209)", fmt.Sprintf("CS_63001 + CS_63003 tech=%d refresh=%d", techID, refreshID), "result 0 y 7209→1",
+		ecCheck(t, "Research (Daily 7209)", fmt.Sprintf("CS_63001 + CS_63003 tech=%d refresh=%d", techID, refreshID), "result 0 and 7209→1",
 			fmt.Sprintf("%s, 7209 → %d, pushes %v", ecShort(reply, 150), prog[7209], Names(pushes)), ecRes(reply) == 0 && prog[7209] >= 1)
 	}
 
@@ -210,23 +210,23 @@ func TestEconTasksCmd1(t *testing.T) {
 	}
 	if len(ready) > 0 {
 		reply, pushes = ecCall(t, c, &protobuf.CS_20005{Id: ecU32(ready[0])}, 300*time.Millisecond)
-		ecCheck(t, "Cobrar diaria", fmt.Sprintf("CS_20005 id=%d", ready[0]), "result 0 con premio",
+		ecCheck(t, "Claim daily", fmt.Sprintf("CS_20005 id=%d", ready[0]), "result 0 with a reward",
 			fmt.Sprintf("%s pushes %v", ecShort(reply, 200), Names(pushes)), ecRes(reply) == 0)
 		reply, _ = ecCall(t, c, &protobuf.CS_20005{Id: ecU32(ready[0])}, 0)
-		ecCheck(t, "Cobrar diaria dos veces", fmt.Sprintf("CS_20005 id=%d otra vez", ready[0]), "rechazo", ecShort(reply, 80), ecRes(reply) != 0)
+		ecCheck(t, "Claim a daily twice", fmt.Sprintf("CS_20005 id=%d again", ready[0]), "refusal", ecShort(reply, 80), ecRes(reply) != 0)
 	}
 	for _, id := range ecDailies {
 		if task, ok := tasks[id]; ok && task.GetSubmitTime() == 0 && task.GetProgress() == 0 {
 			reply, _ = ecCall(t, c, &protobuf.CS_20005{Id: ecU32(id)}, 0)
-			ecCheck(t, "Cobrar diaria sin cumplir", fmt.Sprintf("CS_20005 id=%d (progreso 0)", id), "rechazo", ecShort(reply, 80), ecRes(reply) != 0)
+			ecCheck(t, "Claim an unmet daily", fmt.Sprintf("CS_20005 id=%d (progress 0)", id), "refusal", ecShort(reply, 80), ecRes(reply) != 0)
 			break
 		}
 	}
 	if len(ready) > 1 {
 		reply, pushes = ecCall(t, c, &protobuf.CS_20011{IdList: ready[1:]}, 300*time.Millisecond)
 		got := reply.(*protobuf.SC_20012)
-		ecCheck(t, "Cobrar todas (claim-all)", fmt.Sprintf("CS_20011 %v", ready[1:]), "las mismas ids en SC_20012 con premios",
-			fmt.Sprintf("ids %v, premios %s, pushes %v", got.GetIdList(), ecDrops(got.GetAwardList()), Names(pushes)), len(got.GetIdList()) == len(ready)-1)
+		ecCheck(t, "Claim all (claim-all)", fmt.Sprintf("CS_20011 %v", ready[1:]), "the same ids in SC_20012 with rewards",
+			fmt.Sprintf("ids %v, rewards %s, pushes %v", got.GetIdList(), ecDrops(got.GetAwardList()), Names(pushes)), len(got.GetIdList()) == len(ready)-1)
 	}
 
 	// the combat ones (7204 daily challenge, 7205 hard, 7208 exercise and 7201 if open) set done in the COPY
@@ -257,13 +257,13 @@ func TestEconTasksCmd1(t *testing.T) {
 		}
 	}
 	slices.Sort(addedIDs)
-	ecCheck(t, "Diarias: renovación al cobrar las 9", fmt.Sprintf("CS_20011 %v (las que faltaban)", open), "SC_20012 y después SC_20004 + SC_20003 con 7201-7209",
-		fmt.Sprintf("cobradas %v; pushes %v; SC_20004 %v; SC_20003 %v", got.GetIdList(), Names(pushes), removed.GetIdList(), addedIDs),
+	ecCheck(t, "Dailies: renewal on claiming the 9", fmt.Sprintf("CS_20011 %v (the missing ones)", open), "SC_20012 and then SC_20004 + SC_20003 with 7201-7209",
+		fmt.Sprintf("claimed %v; pushes %v; SC_20004 %v; SC_20003 %v", got.GetIdList(), Names(pushes), removed.GetIdList(), addedIDs),
 		len(got.GetIdList()) == len(open) && len(addedIDs) == 9)
 	c.Close()
 	c, burst = econCmd1(t)
 	tasks = ecTaskList(burst)
-	ecCheck(t, "Diarias: estado tras renovar (relogin)", "login", "las 9 en progreso 0 (7202 puede arrancar en 1)",
+	ecCheck(t, "Dailies: state after renewing (relogin)", "login", "the 9 at progress 0 (7202 can start at 1)",
 		ecDailyState(tasks), tasks[7203] != nil && tasks[7203].GetSubmitTime() == 0)
 
 	// handbook (commander manual) task 23069 on cmd1 (already claimed live)

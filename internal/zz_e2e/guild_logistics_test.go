@@ -29,7 +29,7 @@ func gLogin1(t *testing.T) *Client {
 func TestGuildChat(t *testing.T) {
 	c := gLogin1(t)
 	defer c.Close()
-	if err := c.Send(&protobuf.CS_60007{Chat: proto.String("QA hola gremio")}); err != nil {
+	if err := c.Send(&protobuf.CS_60007{Chat: proto.String("QA hello guild")}); err != nil {
 		t.Fatal(err)
 	}
 	got := c.Drain(1500 * time.Millisecond)
@@ -37,7 +37,7 @@ func TestGuildChat(t *testing.T) {
 		t.Logf("after send: %s", gText(m, 600))
 	}
 	if _, ok := Find[*protobuf.SC_60008](got); !ok {
-		t.Errorf("FALLA: no SC_60008 echo")
+		t.Errorf("FAIL: no SC_60008 echo")
 	}
 	// empty and oversized
 	c.Send(&protobuf.CS_60007{Chat: proto.String("")})

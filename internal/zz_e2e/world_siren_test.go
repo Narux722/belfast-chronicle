@@ -41,7 +41,7 @@ func wsEnv(t *testing.T) (addr, dbPath string, out *os.File) {
 func wsCheck(b *wsBot, name, sent, want, got string, ok bool) {
 	status := "OK"
 	if !ok {
-		status = "FALLA"
+		status = "FAIL"
 	}
 	b.logf("CHECK [%s] %s | sent: %s | want: %s | got: %s", status, name, sent, want, got)
 	if !ok {
@@ -57,8 +57,8 @@ func wsResult(msg proto.Message) string {
 // TestWorldSiren0NewAccount: a fresh level 1 account and the world.
 func TestWorldSiren0NewAccount(t *testing.T) {
 	addr, _, out := wsEnv(t)
-	uid := fmt.Sprintf("qa-sirena-%d", time.Now().Unix())
-	c, burst, err := NewAccount(addr, uid, "QA-Sirena", 101171)
+	uid := fmt.Sprintf("qa-siren-%d", time.Now().Unix())
+	c, burst, err := NewAccount(addr, uid, "QA-Siren", 101171)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestWorldSiren0NewAccount(t *testing.T) {
 	b := newWSBot(t, c, out)
 	b.logf("new commander %d, burst %v", c.CommanderID, Names(burst))
 	base, ok := Find[*protobuf.SC_33114](burst)
-	wsCheck(b, "SC_33114 en el login", "CS_11001", "SC_33114 is_world_open=1 progress=0", fmt.Sprintf("found=%v open=%d progress=%d ships=%v", ok, base.GetIsWorldOpen(), base.GetProgress(), base.GetShipIdList()), ok && base.GetIsWorldOpen() == 1)
+	wsCheck(b, "SC_33114 on login", "CS_11001", "SC_33114 is_world_open=1 progress=0", fmt.Sprintf("found=%v open=%d progress=%d ships=%v", ok, base.GetIsWorldOpen(), base.GetProgress(), base.GetShipIdList()), ok && base.GetIsWorldOpen() == 1)
 	var level uint32
 	if p, ok := Find[*protobuf.SC_11003](burst); ok {
 		level = p.GetLevel()
@@ -83,7 +83,7 @@ func TestWorldSiren0NewAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	full := reply.(*protobuf.SC_33001)
-	wsCheck(b, "CS_33000 cuenta nueva", "type 0", "SC_33001 map_id 0 (sin activar)", fmt.Sprintf("open=%d map=%d AP=%d camp=%d", full.GetIsWorldOpen(), full.GetWorld().GetMapId(), full.GetWorld().GetActionPower(), full.GetCamp()), full.GetWorld().GetMapId() == 0)
+	wsCheck(b, "CS_33000 new account", "type 0", "SC_33001 map_id 0 (not activated)", fmt.Sprintf("open=%d map=%d AP=%d camp=%d", full.GetIsWorldOpen(), full.GetWorld().GetMapId(), full.GetWorld().GetActionPower(), full.GetCamp()), full.GetWorld().GetMapId() == 0)
 
 	var fleet []uint32
 	if fleets, ok := Find[*protobuf.SC_12101](burst); ok && len(fleets.GetGroupList()) > 0 {
@@ -95,7 +95,7 @@ func TestWorldSiren0NewAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	act := reply.(*protobuf.SC_33102)
-	b.logf("CHECK [LIMITE] Activacion con nivel %d (el cliente exige 60, open_systems_limited 19) | sent: CS_33101 id 200 entrance 1 fleet %v | got: %s map=%d", level, fleet, wsResult(act), act.GetWorld().GetMapId())
+	b.logf("CHECK [LIMIT] Activation at level %d (the client requires 60, open_systems_limited 19) | sent: CS_33101 id 200 entrance 1 fleet %v | got: %s map=%d", level, fleet, wsResult(act), act.GetWorld().GetMapId())
 	if act.GetResult() == 0 {
 		b.setWorld(act.GetWorld())
 		if err := b.loadMap(); err != nil {
@@ -115,7 +115,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 	defer c.Close()
 	b := newWSBot(t, c, out)
 	base, ok := Find[*protobuf.SC_33114](burst)
-	wsCheck(b, "SC_33114 en el login (cmdt 1)", "CS_11001", "is_world_open=1", fmt.Sprintf("found=%v open=%d progress=%d ships=%d cmds=%d", ok, base.GetIsWorldOpen(), base.GetProgress(), len(base.GetShipIdList()), len(base.GetCmdIdList())), ok && base.GetIsWorldOpen() == 1)
+	wsCheck(b, "SC_33114 on login (cmdt 1)", "CS_11001", "is_world_open=1", fmt.Sprintf("found=%v open=%d progress=%d ships=%d cmds=%d", ok, base.GetIsWorldOpen(), base.GetProgress(), len(base.GetShipIdList()), len(base.GetCmdIdList())), ok && base.GetIsWorldOpen() == 1)
 
 	reply, _, err := c.Call(&protobuf.CS_34501{Type: proto.Uint32(0)}, 0)
 	if err != nil {
@@ -134,7 +134,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 		wsAlreadyActive(t, b, c, burst, w)
 		return
 	}
-	wsCheck(b, "CS_33000 antes de activar", "type 0", "map_id 0, AP 0/200 o 200", fmt.Sprintf("open=%d map=%d AP=%d+%d last=%d fleets(default)=%d count=%+v", full.GetIsWorldOpen(), w.GetMapId(), w.GetActionPower(), w.GetActionPowerExtra(), w.GetLastRecoverTimestamp(), len(full.GetFleetList()), full.GetCountInfo()), w.GetMapId() == 0)
+	wsCheck(b, "CS_33000 before activating", "type 0", "map_id 0, AP 0/200 or 200", fmt.Sprintf("open=%d map=%d AP=%d+%d last=%d fleets(default)=%d count=%+v", full.GetIsWorldOpen(), w.GetMapId(), w.GetActionPower(), w.GetActionPowerExtra(), w.GetLastRecoverTimestamp(), len(full.GetFleetList()), full.GetCountInfo()), w.GetMapId() == 0)
 
 	// what the client never sends before an activation must be refused
 	for _, req := range []proto.Message{
@@ -155,7 +155,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 				r = 1
 			}
 		}
-		wsCheck(b, "Rechazo sin activar "+Name(req), fmt.Sprintf("%v", req), "result != 0", wsResult(reply), r != 0)
+		wsCheck(b, "Refusal without activating "+Name(req), fmt.Sprintf("%v", req), "result != 0", wsResult(reply), r != 0)
 	}
 
 	fleets, _ := Find[*protobuf.SC_12101](burst)
@@ -172,14 +172,14 @@ func TestWorldSiren1Activate(t *testing.T) {
 		name string
 		req  *protobuf.CS_33101
 	}{
-		{"mapa que no es el tutorial (id 1)", &protobuf.CS_33101{Id: proto.Uint32(99999), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}}}},
-		{"barco inexistente", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: []uint32{4000000000}}}}},
-		{"submarino mezclado en flota normal", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: append(slices.Clone(f1[:5]), subs[0])}}}},
-		{"flota de submarinos con progreso 0", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f2}, {ShipIdList: subs}}}},
-		{"gato ajeno", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1, Commanders: []*protobuf.COMMANDERSINFO{{Pos: proto.Uint32(1), Id: proto.Uint32(4000000000)}}}}}},
-		{"barco repetido", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f1[:1]}}}},
-		{"3 flotas con progreso 0", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f2}, {ShipIdList: f3}}}},
-		{"sin flotas", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1)}},
+		{"a map that is not the tutorial (id 1)", &protobuf.CS_33101{Id: proto.Uint32(99999), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}}}},
+		{"nonexistent ship", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: []uint32{4000000000}}}}},
+		{"a submarine mixed in a normal fleet", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: append(slices.Clone(f1[:5]), subs[0])}}}},
+		{"a submarine fleet with progress 0", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f2}, {ShipIdList: subs}}}},
+		{"another's cat", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1, Commanders: []*protobuf.COMMANDERSINFO{{Pos: proto.Uint32(1), Id: proto.Uint32(4000000000)}}}}}},
+		{"repeated ship", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f1[:1]}}}},
+		{"3 fleets with progress 0", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1), EliteFleetList: []*protobuf.ELITEFLEETINFO{{ShipIdList: f1}, {ShipIdList: f2}, {ShipIdList: f3}}}},
+		{"without fleets", &protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1)}},
 	}
 	for _, tc := range bad {
 		reply, _, err := c.Call(tc.req, 0)
@@ -187,7 +187,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 			t.Fatal(err)
 		}
 		r, _ := Result(reply)
-		wsCheck(b, "CS_33101 invalida: "+tc.name, "", "result != 0", wsResult(reply), r != 0)
+		wsCheck(b, "CS_33101 invalid: "+tc.name, "", "result != 0", wsResult(reply), r != 0)
 	}
 
 	reply, pushes, err := c.Call(&protobuf.CS_33101{Id: proto.Uint32(200), EnterMapId: proto.Uint32(1), Camp: proto.Uint32(1),
@@ -197,7 +197,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 	}
 	act := reply.(*protobuf.SC_33102)
 	w = act.GetWorld()
-	wsCheck(b, "CS_33101 activacion (tutorial 200, entrada 1, flotas 1 y 2)", "id 200 enter 1 camp 1", "result 0, map 200, 2 flotas, AP 200",
+	wsCheck(b, "CS_33101 activation (tutorial 200, entrance 1, fleets 1 and 2)", "id 200 enter 1 camp 1", "result 0, map 200, 2 fleets, AP 200",
 		fmt.Sprintf("%s map=%d enter=%d groups=%d AP=%d+%d chapters=%v expire=%s awards=%d pushes=%v", wsResult(act), w.GetMapId(), w.GetEnterMapId(), len(w.GetGroupList()), w.GetActionPower(), w.GetActionPowerExtra(), w.GetChapterList(), time.Unix(int64(w.GetLastChangeGroupTimestamp()), 0).Format(time.DateTime), len(act.GetChapterAward()), Names(pushes)),
 		act.GetResult() == 0 && w.GetMapId() == 200 && len(w.GetGroupList()) == 2)
 	if act.GetResult() != 0 {
@@ -213,7 +213,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _ := Result(reply)
-	wsCheck(b, "CS_33101 segunda vez (ya activado)", "", "result != 0", wsResult(reply), r != 0)
+	wsCheck(b, "CS_33101 a second time (already activated)", "", "result != 0", wsResult(reply), r != 0)
 
 	if err := b.loadMap(); err != nil {
 		t.Fatal(err)
@@ -225,13 +225,13 @@ func TestWorldSiren1Activate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wsCheck(b, "CS_33000 type 1 tras activar", "type 1", "map 200, fleet_list = flotas", fmt.Sprintf("map=%d fleet_list=%d progress=%d", again.GetWorld().GetMapId(), len(again.GetFleetList()), again.GetCountInfo().GetTaskProgress()), again.GetWorld().GetMapId() == 200)
+	wsCheck(b, "CS_33000 type 1 after activating", "type 1", "map 200, fleet_list = fleets", fmt.Sprintf("map=%d fleet_list=%d progress=%d", again.GetWorld().GetMapId(), len(again.GetFleetList()), again.GetCountInfo().GetTaskProgress()), again.GetWorld().GetMapId() == 200)
 	reply, _, err = c.Call(&protobuf.CS_33112{Type: proto.Uint32(1)}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	kill := reply.(*protobuf.SC_33113)
-	wsCheck(b, "CS_33112 type 1 (reset no vencido)", "type 1", "result 0, time = vencimiento", fmt.Sprintf("%s time=%s", wsResult(kill), time.Unix(int64(kill.GetTime()), 0).Format(time.DateTime)), kill.GetResult() == 0 && kill.GetTime() > uint32(time.Now().Unix()))
+	wsCheck(b, "CS_33112 type 1 (reset not expired)", "type 1", "result 0, time = expiry", fmt.Sprintf("%s time=%s", wsResult(kill), time.Unix(int64(kill.GetTime()), 0).Format(time.DateTime)), kill.GetResult() == 0 && kill.GetTime() > uint32(time.Now().Unix()))
 	reply, _, err = c.Call(&protobuf.CS_33112{Type: proto.Uint32(2)}, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -247,7 +247,7 @@ func TestWorldSiren1Activate(t *testing.T) {
 // still ahead.
 func wsAlreadyActive(t *testing.T, b *wsBot, c *Client, burst []proto.Message, w *protobuf.WORLDINFO) {
 	t.Helper()
-	b.logf("CHECK [INFO] Sirena ya activa en la copia (map %d, AP %d): sin los rechazos previos ni la activación", w.GetMapId(), w.GetActionPower())
+	b.logf("CHECK [INFO] Siren already active in the copy (map %d, AP %d): without the previous refusals or the activation", w.GetMapId(), w.GetActionPower())
 	fleets, _ := Find[*protobuf.SC_12101](burst)
 	var f1 []uint32
 	for _, g := range fleets.GetGroupList() {
@@ -261,13 +261,13 @@ func wsAlreadyActive(t *testing.T, b *wsBot, c *Client, burst []proto.Message, w
 		t.Fatal(err)
 	}
 	r, _ := Result(reply)
-	wsCheck(b, "CS_33101 con Sirena activa", "id 200 enter 1 camp 1", "result != 0", wsResult(reply), r != 0)
+	wsCheck(b, "CS_33101 with Siren active", "id 200 enter 1 camp 1", "result != 0", wsResult(reply), r != 0)
 	reply, _, err = c.Call(&protobuf.CS_33112{Type: proto.Uint32(1)}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	kill := reply.(*protobuf.SC_33113)
-	wsCheck(b, "CS_33112 type 1 (reset no vencido)", "type 1", "result 0, time = vencimiento", fmt.Sprintf("%s time=%s", wsResult(kill), time.Unix(int64(kill.GetTime()), 0).Format(time.DateTime)), kill.GetResult() == 0 && kill.GetTime() > uint32(time.Now().Unix()))
+	wsCheck(b, "CS_33112 type 1 (reset not expired)", "type 1", "result 0, time = expiry", fmt.Sprintf("%s time=%s", wsResult(kill), time.Unix(int64(kill.GetTime()), 0).Format(time.DateTime)), kill.GetResult() == 0 && kill.GetTime() > uint32(time.Now().Unix()))
 	if len(b.Problems) > 0 {
 		t.Errorf("checks failed: %v", b.Problems)
 	}

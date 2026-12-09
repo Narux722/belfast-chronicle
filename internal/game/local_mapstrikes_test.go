@@ -9,34 +9,34 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestLocal_Mapa_AtaqueAereoSinDano: con map_strikes.json apagado el ataque
-// aéreo no saca vida.
-func TestLocal_Mapa_AtaqueAereoSinDano(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"map_strikes.json": texto(`{"enabled": false}`)}) {
+// TestLocal_Map_AttackAirWithoutDamage: with map_strikes.json off the
+// airstrike takes no HP.
+func TestLocal_Map_AttackAirWithoutDamage(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"map_strikes.json": text(`{"enabled": false}`)}) {
 		return
 	}
 	group := &protobuf.GROUPINCHAPTER_P13{ShipList: []*protobuf.SHIPINCHAPTER_P13{{Id: proto.Uint32(1), HpRant: proto.Uint32(fullHP)}}}
 	reply := opReply(nil)
 	airStrike(group, reply)
 	if len(reply.GetShipUpdate()) != 0 || group.ShipList[0].GetHpRant() != fullHP {
-		t.Errorf("con la opción apagada: %v", reply.GetShipUpdate())
+		t.Errorf("with the option off: %v", reply.GetShipUpdate())
 	}
 }
 
-// TestLocal_Mapa_MisilSinDano: con map_strikes.json apagado el misil explota
-// sin sacarle vida a nadie, como antes.
-func TestLocal_Mapa_MisilSinDano(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"map_strikes.json": texto(`{"enabled": false}`)}) {
+// TestLocal_Map_MissileWithoutDamage: with map_strikes.json off the missile
+// explodes without taking HP from anyone, as before.
+func TestLocal_Map_MissileWithoutDamage(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"map_strikes.json": text(`{"enabled": false}`)}) {
 		return
 	}
-	game, cid, enemigo, _ := salidaConMisil(t)
-	if r := misil(t, game, cid, enemigo); r.GetResult() != 0 || len(r.GetAiActList()[0].GetMapUpdate()) != 0 {
-		t.Errorf("con la opción apagada: result %d, %v", r.GetResult(), r.GetAiActList())
+	game, cid, enemy, _ := sortieWithMissile(t)
+	if r := missile(t, game, cid, enemy); r.GetResult() != 0 || len(r.GetAiActList()[0].GetMapUpdate()) != 0 {
+		t.Errorf("with the option off: result %d, %v", r.GetResult(), r.GetAiActList())
 	}
 }
 
-// TestLocal_Mapa_MisilDeLaCapa: con map_strikes.json como viene, el misil le
-// saca al enemigo el 10 %.
-func TestLocal_Mapa_MisilDeLaCapa(t *testing.T) {
-	misilDeLaNave(t)
+// TestLocal_Map_MissileOfLayer: with map_strikes.json as it comes, the missile
+// takes 10 % from the enemy.
+func TestLocal_Map_MissileOfLayer(t *testing.T) {
+	missileOfShip(t)
 }

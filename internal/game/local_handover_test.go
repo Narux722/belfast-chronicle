@@ -2,35 +2,35 @@
 
 package game
 
-// La cuenta del Operational Handover al terminar (local_handover.go).
+// The Operational Handover's count on finishing (local_handover.go).
 
 import "testing"
 
-// TestLocal_Handover_MenorCuenta: con chapter_handover.json prendido, de las
-// salidas con permiso que el servidor dio por terminadas se pagan a lo sumo
-// las num que cuenta el juego; las sin permiso no cuentan; apagado, todas.
-func TestLocal_Handover_MenorCuenta(t *testing.T) {
-	t.Run("prendida", func(t *testing.T) {
-		pagadas := uint32(0)
-		var pasadas []bool
+// TestLocal_Handover_LowerCount: with chapter_handover.json on, of the
+// sorties with a permit the server counted as finished at most the num the
+// game counts are paid; those without a permit do not count; off, all.
+func TestLocal_Handover_LowerCount(t *testing.T) {
+	t.Run("on", func(t *testing.T) {
+		paid := uint32(0)
+		var passes []bool
 		for range 4 {
-			pasadas = append(pasadas, localHandoverPastClient(true, &pagadas, 2))
+			passes = append(passes, localHandoverPastClient(true, &paid, 2))
 		}
-		if pasadas[0] || pasadas[1] || !pasadas[2] || !pasadas[3] {
-			t.Errorf("con num 2: %v (las dos primeras se pagan, las demás no)", pasadas)
+		if passes[0] || passes[1] || !passes[2] || !passes[3] {
+			t.Errorf("with num 2: %v (the first two are paid, the others not)", passes)
 		}
-		if localHandoverPastClient(false, &pagadas, 0) {
-			t.Error("una salida sin permiso quedó fuera de la cuenta")
+		if localHandoverPastClient(false, &paid, 0) {
+			t.Error("a sortie without a permit was left out of the count")
 		}
 	})
-	t.Run("apagada", func(t *testing.T) {
-		if !enProcesoAparte(t, map[string]*string{"chapter_handover.json": texto(`{"enabled": false}`)}) {
+	t.Run("off", func(t *testing.T) {
+		if !inProcessApart(t, map[string]*string{"chapter_handover.json": text(`{"enabled": false}`)}) {
 			return
 		}
-		pagadas := uint32(0)
+		paid := uint32(0)
 		for range 3 {
-			if localHandoverPastClient(true, &pagadas, 0) {
-				t.Fatal("con la opción apagada se descontó una salida")
+			if localHandoverPastClient(true, &paid, 0) {
+				t.Fatal("with the option off a sortie was deducted")
 			}
 		}
 	})

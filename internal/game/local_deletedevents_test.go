@@ -2,9 +2,9 @@
 
 package game
 
-// Eventos borrados (capa, gamedata/local_deletedevents.go, 2026-12-02): las
-// filas de las corridas que el cliente 9.3.397 borró, recuperadas de la
-// historia EN de AzurLaneData (data/EN/server/deleted_events.json).
+// Deleted events (layer, gamedata/local_deletedevents.go, 2026-12-02): the
+// rows of the runs client 9.3.397 deleted, recovered from AzurLaneData's EN
+// history (data/EN/server/deleted_events.json).
 
 import (
 	"encoding/json"
@@ -13,63 +13,63 @@ import (
 	"time"
 )
 
-// TestLocal_EventosBorrados_RotacionLosAbre: con deleted_events.json prendido,
-// la actividad 4482 (la página principal del 2022-08-11, borrada del cliente)
-// existe con sus tareas (17834) y los capítulos de Violet Tempest (1460001), y
-// una rotación que la nombra la abre como a las del cliente. Su ventana oficial
-// terminó en 2022: sin la rotación queda cerrada.
-func TestLocal_EventosBorrados_RotacionLosAbre(t *testing.T) {
-	ruta, err := rutaServer("event_rotation.json")
+// TestLocal_EventsDeleted_RotationOpens: with deleted_events.json on,
+// activity 4482 (the main page of 2022-08-11, deleted from the client) exists
+// with its tasks (17834) and Violet Tempest's chapters (1460001), and a
+// rotation that names it opens it like the client's. Its official window
+// ended in 2022: without the rotation it stays closed.
+func TestLocal_EventsDeleted_RotationOpens(t *testing.T) {
+	path, err := pathServer("event_rotation.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(ruta)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var rotacion map[string]any
-	if err := json.Unmarshal(raw, &rotacion); err != nil {
+	var rotation map[string]any
+	if err := json.Unmarshal(raw, &rotation); err != nil {
 		t.Fatal(err)
 	}
-	lista, _ := rotacion["rotations"].([]any)
-	rotacion["rotations"] = append(lista, map[string]any{
-		"id":   "zz-borrados",
-		"name": "prueba de eventos borrados",
+	list, _ := rotation["rotations"].([]any)
+	rotation["rotations"] = append(list, map[string]any{
+		"id":   "zz-deleted",
+		"name": "test of deleted events",
 		"events": []any{map[string]any{
-			"name":       "Filas del 2022-08-11",
+			"name":       "Rows of 2022-08-11",
 			"activities": []any{4482, 4483, 4484},
 		}},
 	})
-	rotacion["active"] = "zz-borrados"
-	rotacion["activated_at"] = hoyDelServidor()
-	nuevo, err := json.Marshal(rotacion)
+	rotation["active"] = "zz-deleted"
+	rotation["activated_at"] = todayOfTheServer()
+	fresh, err := json.Marshal(rotation)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !enProcesoAparte(t, map[string]*string{"event_rotation.json": texto(string(nuevo))}) {
+	if !inProcessApart(t, map[string]*string{"event_rotation.json": text(string(fresh))}) {
 		return
 	}
-	if _, abierta := openActivity(4482, time.Now()); !abierta {
-		t.Fatal("4482 no está abierta con la rotación que la nombra")
+	if _, open := openActivity(4482, time.Now()); !open {
+		t.Fatal("4482 is not open with the rotation that names it")
 	}
 	if _, ok := taskConfigs[17834]; !ok {
-		t.Error("falta la tarea 17834 de la actividad borrada 4482")
+		t.Error("task 17834 of the deleted activity 4482 is missing")
 	}
 	if _, ok := chapterTemplates[1460001]; !ok {
-		t.Error("falta el capítulo 1460001 (Violet Tempest)")
+		t.Error("chapter 1460001 (Violet Tempest) is missing")
 	}
 }
 
-// TestLocal_EventosBorrados_Apagado: con "enabled": false las tablas quedan
-// como las del cliente (la actividad 4482 no existe).
-func TestLocal_EventosBorrados_Apagado(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"deleted_events.json": texto(`{"enabled": false, "tables": {"activity_template": {"4482": {"id": 4482}}}}`)}) {
+// TestLocal_EventsDeleted_Off: with "enabled": false the tables stay as the
+// client's (activity 4482 does not exist).
+func TestLocal_EventsDeleted_Off(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"deleted_events.json": text(`{"enabled": false, "tables": {"activity_template": {"4482": {"id": 4482}}}}`)}) {
 		return
 	}
 	if _, ok := activityConfigs[4482]; ok {
-		t.Error("con enabled false la actividad 4482 no tiene que existir")
+		t.Error("with enabled false activity 4482 must not exist")
 	}
 	if _, ok := taskConfigs[17834]; ok {
-		t.Error("con enabled false la tarea 17834 no tiene que existir")
+		t.Error("with enabled false task 17834 must not exist")
 	}
 }

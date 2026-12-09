@@ -30,11 +30,11 @@ import (
 
 // how the server stands with an activity type
 const (
-	checkWorks   = "funciona"
-	checkPassive = "pasiva"
-	checkTry     = "probar"
+	checkWorks   = "works"
+	checkPassive = "passive"
+	checkTry     = "to test"
 	checkMissing = "MISSING" // no handler: the client sends CS_11202 and the server refuses it
-	checkReview  = "revisar" // a type no list knows
+	checkReview  = "review" // a type no list knows
 )
 
 // How the check sees an activity type:
@@ -74,7 +74,7 @@ var (
 		// local (DATE A LANE): the collab boss rush (132) sends cmd 1 and 2
 		// like the boss rush's [client: bossrushtracingcommand.lua,
 		// bossrushsettlementcommand.lua]; until collabbossrush.go it was in
-		// checkOtherPackets for its CS_26081, and the check said "funciona"
+		// checkOtherPackets for its CS_26081, and the check said "works"
 		// while its series couldn't be fought
 		132: true,
 	}
@@ -188,7 +188,7 @@ func checkTypeName(kind uint32) string {
 	if name, ok := checkTypeNames[kind]; ok {
 		return name
 	}
-	return fmt.Sprintf("tipo %d", kind)
+	return fmt.Sprintf("type %d", kind)
 }
 
 func checkServer(kind uint32) string {

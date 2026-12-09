@@ -15,13 +15,13 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// rotacionDePrueba arma una configuración con dos rotaciones que comparten el
-// hub 50 (Sail Boat): rA con el minijuego 5047 y la lista de misiones 5625, rB
-// con el minijuego 5626.
-func rotacionDePrueba(activa string) gamedata.RotationConfig {
+// rotationOfTest builds a configuration with two rotations that share hub 50
+// (Sail Boat): rA with minigame 5047 and mission list 5625, rB with minigame
+// 5626.
+func rotationOfTest(active string) gamedata.RotationConfig {
 	return gamedata.RotationConfig{
-		Active:     activa,
-		Generation: "prueba",
+		Active:     active,
+		Generation: "test",
 		Rotations: []gamedata.RotationEntry{
 			{ID: "rA", Events: []gamedata.RotationEvent{{Name: "a", Activities: []uint32{5047, 5625}}}},
 			{ID: "rB", Events: []gamedata.RotationEvent{{Name: "b", Activities: []uint32{5626}}}},
@@ -29,25 +29,25 @@ func rotacionDePrueba(activa string) gamedata.RotationConfig {
 	}
 }
 
-// filasDe cuenta las filas vivas de una tabla para unos ids (las saca y las
-// vuelve a poner).
-func filasDe(t *testing.T, store *db.Store, tabla, columna string, ids ...uint32) []db.SlotRow {
+// rowsOf counts a table's live rows for some ids (it takes them out and puts
+// them back).
+func rowsOf(t *testing.T, store *db.Store, table, column string, ids ...uint32) []db.SlotRow {
 	t.Helper()
-	var filas []db.SlotRow
+	var rows []db.SlotRow
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
 		var err error
-		if filas, err = q.TakeRows(context.Background(), tabla, columna, ids, nil); err != nil {
+		if rows, err = q.TakeRows(context.Background(), table, column, ids, nil); err != nil {
 			return err
 		}
-		return q.PutRows(context.Background(), tabla, filas)
+		return q.PutRows(context.Background(), table, rows)
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return filas
+	return rows
 }
 
-func cambiar(t *testing.T, store *db.Store, config gamedata.RotationConfig) {
+func change(t *testing.T, store *db.Store, config gamedata.RotationConfig) {
 	t.Helper()
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
 		return switchRotation(context.Background(), q, config, time.Now())
@@ -57,103 +57,104 @@ func cambiar(t *testing.T, store *db.Store, config gamedata.RotationConfig) {
 	}
 }
 
-func sembrar(t *testing.T, store *db.Store, tabla string, filas ...db.SlotRow) {
+func seed(t *testing.T, store *db.Store, table string, rows ...db.SlotRow) {
 	t.Helper()
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
-		return q.PutRows(context.Background(), tabla, filas)
+		return q.PutRows(context.Background(), table, rows)
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 }
 
-// Al cambiar de rotación el estado de los eventos de la que se deja va a su
-// ranura y vuelve al retomarla; lo que comparten dos rotaciones (el hub 50)
-// queda uno por rotación; --restart aparta lo guardado sin restaurarlo.
-func TestLocal_Rotacion_CambioDeRanura(t *testing.T) {
+// On changing rotation the state of the events of the one left goes to its
+// slot and comes back on resuming it; what two rotations share (hub 50)
+// stays one per rotation; --restart sets aside what was saved without
+// restoring it.
+func TestLocal_Rotation_ChangeOfSlot(t *testing.T) {
 	if _, ok := activityConfigs[5047]; !ok {
-		t.Skip("sin la actividad 5047 en los datos")
+		t.Skip("no activity 5047 in the data")
 	}
-	store := nuevaBase(t)
-	comandante := nuevoComandante(t, store, time.Now())
-	id := int64(comandante.ID)
+	store := newBase(t)
+	commander := newTestCommander(t, store, time.Now())
+	id := int64(commander.ID)
 
-	// primera corrida con ranuras: nada que guardar, queda rA como la actual
-	cambiar(t, store, rotacionDePrueba("rA"))
-	sembrar(t, store, "commander_activities", db.SlotRow{"commander_id": id, "activity_id": int64(5047), "data1": int64(7), "data2": int64(0), "data3": int64(0), "data4": int64(0), "data1_list": "", "str_data1": ""})
-	sembrar(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(3), "ultimate": int64(0), "opened_at": int64(0)})
-	tarea := activityConfigs[5625].tasks
-	if len(tarea) == 0 {
-		t.Fatal("la 5625 no trae tareas")
+	// first run with slots: nothing to save, rA stays as the current one
+	change(t, store, rotationOfTest("rA"))
+	seed(t, store, "commander_activities", db.SlotRow{"commander_id": id, "activity_id": int64(5047), "data1": int64(7), "data2": int64(0), "data3": int64(0), "data4": int64(0), "data1_list": "", "str_data1": ""})
+	seed(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(3), "ultimate": int64(0), "opened_at": int64(0)})
+	task := activityConfigs[5625].tasks
+	if len(task) == 0 {
+		t.Fatal("5625 brings no tasks")
 	}
-	sembrar(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(tarea[0]), "progress": int64(2), "accept_time": int64(100), "submit_time": int64(0)})
-	// una tarea que no es de ninguna rotación no se mueve
-	sembrar(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(7201), "progress": int64(1), "accept_time": int64(100), "submit_time": int64(0)})
+	seed(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(task[0]), "progress": int64(2), "accept_time": int64(100), "submit_time": int64(0)})
+	// a task that belongs to no rotation does not move
+	seed(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(7201), "progress": int64(1), "accept_time": int64(100), "submit_time": int64(0)})
 
-	// rA -> rB: lo de rA sale de las tablas vivas
-	cambiar(t, store, rotacionDePrueba("rB"))
-	if n := len(filasDe(t, store, "commander_activities", "activity_id", 5047)); n != 0 {
-		t.Errorf("la actividad 5047 sigue viva tras dejar rA: %d filas", n)
+	// rA -> rB: rA's things leave the live tables
+	change(t, store, rotationOfTest("rB"))
+	if n := len(rowsOf(t, store, "commander_activities", "activity_id", 5047)); n != 0 {
+		t.Errorf("activity 5047 is still live after leaving rA: %d rows", n)
 	}
-	if n := len(filasDe(t, store, "commander_minigame_hubs", "hub_id", 50)); n != 0 {
-		t.Errorf("el hub 50 de rA sigue vivo en rB: %d filas", n)
+	if n := len(rowsOf(t, store, "commander_minigame_hubs", "hub_id", 50)); n != 0 {
+		t.Errorf("rA's hub 50 is still live in rB: %d rows", n)
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", tarea[0])); n != 0 {
-		t.Errorf("la tarea %d de rA sigue viva en rB", tarea[0])
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", task[0])); n != 0 {
+		t.Errorf("rA's task %d is still live in rB", task[0])
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", 7201)); n != 1 {
-		t.Errorf("la tarea diaria 7201 se movió con la rotación: %d filas", n)
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", 7201)); n != 1 {
+		t.Errorf("daily task 7201 moved with the rotation: %d rows", n)
 	}
-	// en rB el hub 50 empieza de cero y avanza por su cuenta
-	sembrar(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(9), "ultimate": int64(1), "opened_at": int64(0)})
+	// in rB hub 50 starts from zero and advances on its own
+	seed(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(9), "ultimate": int64(1), "opened_at": int64(0)})
 
-	// rB -> rA: vuelve lo de rA, lo de rB queda guardado
-	cambiar(t, store, rotacionDePrueba("rA"))
-	hub := filasDe(t, store, "commander_minigame_hubs", "hub_id", 50)
+	// rB -> rA: rA's things come back, rB's stay saved
+	change(t, store, rotationOfTest("rA"))
+	hub := rowsOf(t, store, "commander_minigame_hubs", "hub_id", 50)
 	if len(hub) != 1 || hub[0]["used_cnt"] != int64(3) {
-		t.Errorf("el hub 50 de rA no volvió como estaba: %v", hub)
+		t.Errorf("rA's hub 50 did not come back as it was: %v", hub)
 	}
-	act := filasDe(t, store, "commander_activities", "activity_id", 5047)
+	act := rowsOf(t, store, "commander_activities", "activity_id", 5047)
 	if len(act) != 1 || act[0]["data1"] != int64(7) {
-		t.Errorf("la actividad 5047 no volvió como estaba: %v", act)
+		t.Errorf("activity 5047 did not come back as it was: %v", act)
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", tarea[0])); n != 1 {
-		t.Errorf("la tarea %d no volvió con rA", tarea[0])
-	}
-
-	// la misma rotación otra vez: nada cambia
-	cambiar(t, store, rotacionDePrueba("rA"))
-	if hub := filasDe(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(3) {
-		t.Errorf("volver a arrancar con la misma rotación tocó el hub: %v", hub)
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", task[0])); n != 1 {
+		t.Errorf("task %d did not come back with rA", task[0])
 	}
 
-	// rA -> rB: el hub de rB vuelve con lo suyo
-	cambiar(t, store, rotacionDePrueba("rB"))
-	if hub := filasDe(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(9) {
-		t.Errorf("el hub 50 de rB no volvió como estaba: %v", hub)
+	// the same rotation again: nothing changes
+	change(t, store, rotationOfTest("rA"))
+	if hub := rowsOf(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(3) {
+		t.Errorf("starting again with the same rotation touched the hub: %v", hub)
 	}
 
-	// empezar rA de nuevo estando en rB: lo guardado de rA no se restaura
-	otra := rotacionDePrueba("rA")
-	otra.Restart.ID, otra.Restart.Token = "rA", "ficha-1"
-	cambiar(t, store, otra)
-	if n := len(filasDe(t, store, "commander_activities", "activity_id", 5047)); n != 0 {
-		t.Errorf("rA empezada de nuevo trajo su estado viejo: %d filas", n)
+	// rA -> rB: rB's hub comes back with its own
+	change(t, store, rotationOfTest("rB"))
+	if hub := rowsOf(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(9) {
+		t.Errorf("rB's hub 50 did not come back as it was: %v", hub)
 	}
-	// la misma ficha no vuelve a empezar: lo que se juegue después queda
-	sembrar(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(1), "ultimate": int64(0), "opened_at": int64(0)})
-	cambiar(t, store, otra)
-	if hub := filasDe(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(1) {
-		t.Errorf("la ficha de reinicio se aplicó dos veces: %v", hub)
+
+	// starting rA anew while in rB: rA's saved state is not restored
+	other := rotationOfTest("rA")
+	other.Restart.ID, other.Restart.Token = "rA", "token-1"
+	change(t, store, other)
+	if n := len(rowsOf(t, store, "commander_activities", "activity_id", 5047)); n != 0 {
+		t.Errorf("rA started again brought its old state: %d rows", n)
 	}
-	// y lo apartado sigue en la base (no se pierde nada)
+	// the same token does not start again: what is played afterwards stays
+	seed(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": id, "hub_id": int64(50), "used_cnt": int64(1), "ultimate": int64(0), "opened_at": int64(0)})
+	change(t, store, other)
+	if hub := rowsOf(t, store, "commander_minigame_hubs", "hub_id", 50); len(hub) != 1 || hub[0]["used_cnt"] != int64(1) {
+		t.Errorf("the restart token was applied twice: %v", hub)
+	}
+	// and what was set aside is still in the database (nothing is lost)
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
-		var actual rotationCurrent
-		if _, err := readSlotJSON(context.Background(), q, rotationCurrentKey, &actual); err != nil {
+		var current rotationCurrent
+		if _, err := readSlotJSON(context.Background(), q, rotationCurrentKey, &current); err != nil {
 			return err
 		}
-		if actual.ID != "rA" || actual.Generation != "prueba" {
-			t.Errorf("la rotación actual guardada es %+v", actual)
+		if current.ID != "rA" || current.Generation != "test" {
+			t.Errorf("the saved current rotation is %+v", current)
 		}
 		return nil
 	})
@@ -162,44 +163,44 @@ func TestLocal_Rotacion_CambioDeRanura(t *testing.T) {
 	}
 }
 
-// Una salida en curso en un mapa de un evento que no está abierto se cierra al
-// cambiar de rotación; una de campaña queda.
-func TestLocal_Rotacion_SalidaEnMapaCerrado(t *testing.T) {
-	var cerrado uint32
-	for capitulo, actividad := range chapterActIDs() {
-		if actividad == 0 {
+// A sortie in progress on a map of an event that is not open is closed on
+// changing rotation; a campaign one stays.
+func TestLocal_Rotation_SortieInMapClosed(t *testing.T) {
+	var closed uint32
+	for chapter, activity := range chapterActIDs() {
+		if activity == 0 {
 			continue
 		}
-		if _, abierta := openActivity(actividad, time.Now()); !abierta {
-			cerrado = capitulo
+		if _, open := openActivity(activity, time.Now()); !open {
+			closed = chapter
 			break
 		}
 	}
-	if cerrado == 0 {
-		t.Skip("sin capítulos de eventos cerrados en los datos")
+	if closed == 0 {
+		t.Skip("no closed event chapters in the data")
 	}
-	store := nuevaBase(t)
-	uno := nuevoComandante(t, store, time.Now())
-	dos := nuevoComandante(t, store, time.Now())
-	guardar := func(comandante, capitulo uint32) {
-		estado, _ := proto.MarshalOptions{AllowPartial: true}.Marshal(&protobuf.CURRENTCHAPTERINFO{Id: proto.Uint32(capitulo)})
+	store := newBase(t)
+	one := newTestCommander(t, store, time.Now())
+	two := newTestCommander(t, store, time.Now())
+	save := func(commander, chapter uint32) {
+		state, _ := proto.MarshalOptions{AllowPartial: true}.Marshal(&protobuf.CURRENTCHAPTERINFO{Id: proto.Uint32(chapter)})
 		err := store.InTx(context.Background(), func(q *db.Queries) error {
-			return q.SaveChapterState(context.Background(), db.SaveChapterStateParams{CommanderID: comandante, State: estado})
+			return q.SaveChapterState(context.Background(), db.SaveChapterStateParams{CommanderID: commander, State: state})
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	guardar(uno.ID, cerrado)
-	guardar(dos.ID, 101)
-	cambiar(t, store, rotacionDePrueba("rA"))
+	save(one.ID, closed)
+	save(two.ID, 101)
+	change(t, store, rotationOfTest("rA"))
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
-		quedan, err := q.ListChapterStateOwners(context.Background())
+		stay, err := q.ListChapterStateOwners(context.Background())
 		if err != nil {
 			return err
 		}
-		if len(quedan) != 1 || quedan[0] != dos.ID {
-			t.Errorf("quedan las salidas de %v; se esperaba solo la de campaña (%d)", quedan, dos.ID)
+		if len(stay) != 1 || stay[0] != two.ID {
+			t.Errorf("the sorties of %v are left; only the campaign one (%d) was expected", stay, two.ID)
 		}
 		return nil
 	})
@@ -208,62 +209,62 @@ func TestLocal_Rotacion_SalidaEnMapaCerrado(t *testing.T) {
 	}
 }
 
-// El pase de Black Friday (7301: config_data son grupos del pase, 1-13; comparte
-// misiones con el de 2026, 7306, listado en la otra rotación como en la
-// propuesta) y el
-// boss rush de la colaboración DAL (50256: config_data son sus series, 1-6) no
-// se llevan con la rotación las misiones 1-13 de la campaña ("Clear 1-1"…);
-// las de los grupos del pase sí son de la rotación. Una misión de campaña que
-// un binario viejo ya guardó en una ranura vuelve solo si no hay fila viva.
-func TestLocal_Rotacion_MisionesDeCampanaQuedan(t *testing.T) {
-	pase, ok := activityConfigs[7301]
-	if !ok || !isPassType(pase.Type) {
-		t.Skip("sin el pase 7301 en los datos")
+// The Black Friday pass (7301: config_data are pass groups, 1-13; it shares
+// missions with 2026's, 7306, listed in the other rotation as in the
+// proposal) and the DAL collaboration's boss rush (50256: config_data are
+// its series, 1-6) do not take campaign missions 1-13 ("Clear 1-1"…) with
+// the rotation; those of the pass groups do belong to the rotation. A
+// campaign mission an old binary already saved in a slot comes back only if
+// there is no live row.
+func TestLocal_Rotation_MissionsOfCampaignStay(t *testing.T) {
+	pass, ok := activityConfigs[7301]
+	if !ok || !isPassType(pass.Type) {
+		t.Skip("no pass 7301 in the data")
 	}
-	if tareas := rotationTasksOf(activityConfigs[50256]); len(tareas) != 0 {
-		t.Errorf("el boss rush 50256 da tareas %v", tareas)
+	if tasks := rotationTasksOf(activityConfigs[50256]); len(tasks) != 0 {
+		t.Errorf("boss rush 50256 gives tasks %v", tasks)
 	}
-	if azar, ok := activityConfigs[50344]; ok && len(randomDailyPools()[50344]) > 0 && !slices.Equal(rotationTasksOf(azar), randomDailyPools()[50344]) {
-		t.Errorf("las misiones al azar 50344 no llevan su pool: %v", rotationTasksOf(azar))
+	if random, ok := activityConfigs[50344]; ok && len(randomDailyPools()[50344]) > 0 && !slices.Equal(rotationTasksOf(random), randomDailyPools()[50344]) {
+		t.Errorf("random missions 50344 do not carry their pool: %v", rotationTasksOf(random))
 	}
-	delPase := rotationTasksOf(pase)
-	if len(delPase) == 0 {
-		t.Fatal("el pase 7301 no da las tareas de sus grupos")
+	ofPass := rotationTasksOf(pass)
+	if len(ofPass) == 0 {
+		t.Fatal("pass 7301 does not give its groups' tasks")
 	}
-	for _, tarea := range delPase {
-		if tarea >= 1 && tarea <= 13 {
-			t.Fatalf("el pase 7301 da la tarea de campaña %d", tarea)
+	for _, task := range ofPass {
+		if task >= 1 && task <= 13 {
+			t.Fatalf("pass 7301 gives campaign task %d", task)
 		}
 	}
-	config := gamedata.RotationConfig{Active: "rP", Generation: "prueba", Rotations: []gamedata.RotationEntry{
+	config := gamedata.RotationConfig{Active: "rP", Generation: "test", Rotations: []gamedata.RotationEntry{
 		{ID: "rP", Events: []gamedata.RotationEvent{{Name: "bf", Activities: []uint32{7301, 50256}}}},
-		{ID: "rQ", Events: []gamedata.RotationEvent{{Name: "otra", Activities: []uint32{5626, 7306}}}},
+		{ID: "rQ", Events: []gamedata.RotationEvent{{Name: "another", Activities: []uint32{5626, 7306}}}},
 	}}
-	alcance := rotationScopeOf(config.Rotations[0], config.Rotations)
-	for _, tarea := range alcance.Tasks {
-		if tarea >= 1 && tarea <= 13 {
-			t.Fatalf("el alcance de la rotación tiene la misión de campaña %d", tarea)
+	reach := rotationScopeOf(config.Rotations[0], config.Rotations)
+	for _, task := range reach.Tasks {
+		if task >= 1 && task <= 13 {
+			t.Fatalf("the rotation's scope has campaign mission %d", task)
 		}
 	}
-	store := nuevaBase(t)
-	comandante := nuevoComandante(t, store, time.Now())
-	id := int64(comandante.ID)
-	cambiar(t, store, config)
-	sembrar(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(5), "progress": int64(1), "accept_time": int64(100), "submit_time": int64(0)})
-	sembrar(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(delPase[0]), "progress": int64(2), "accept_time": int64(100), "submit_time": int64(0)})
+	store := newBase(t)
+	commander := newTestCommander(t, store, time.Now())
+	id := int64(commander.ID)
+	change(t, store, config)
+	seed(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(5), "progress": int64(1), "accept_time": int64(100), "submit_time": int64(0)})
+	seed(t, store, "commander_tasks", db.SlotRow{"commander_id": id, "task_id": int64(ofPass[0]), "progress": int64(2), "accept_time": int64(100), "submit_time": int64(0)})
 	config.Active = "rQ"
-	cambiar(t, store, config)
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", 5)); n != 1 {
-		t.Errorf("la misión de campaña 5 se fue con la rotación: %d filas", n)
+	change(t, store, config)
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", 5)); n != 1 {
+		t.Errorf("campaign mission 5 went away with the rotation: %d rows", n)
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", delPase[0])); n != 0 {
-		t.Errorf("la tarea %d del pase sigue viva fuera de su rotación", delPase[0])
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", ofPass[0])); n != 0 {
+		t.Errorf("the pass's task %d is still live outside its rotation", ofPass[0])
 	}
-	// una ranura vieja con la misión 6 de campaña (binario anterior): vuelve
-	// solo si no está viva; la 5, viva, gana sobre la guardada
+	// an old slot with campaign mission 6 (a previous binary): it comes back
+	// only if it is not live; 5, live, wins over the saved one
 	err := store.InTx(context.Background(), func(q *db.Queries) error {
 		var slot rotationSlot
-		key := rotationSlotKey(rotationSlotPrefix, "prueba", "rP")
+		key := rotationSlotKey(rotationSlotPrefix, "test", "rP")
 		if _, err := readSlotJSON(context.Background(), q, key, &slot); err != nil {
 			return err
 		}
@@ -276,14 +277,14 @@ func TestLocal_Rotacion_MisionesDeCampanaQuedan(t *testing.T) {
 		t.Fatal(err)
 	}
 	config.Active = "rP"
-	cambiar(t, store, config)
-	if filas := filasDe(t, store, "commander_tasks", "task_id", 5); len(filas) != 1 || filas[0]["progress"] != int64(1) {
-		t.Errorf("la misión viva 5 fue pisada por la de la ranura: %v", filas)
+	change(t, store, config)
+	if rows := rowsOf(t, store, "commander_tasks", "task_id", 5); len(rows) != 1 || rows[0]["progress"] != int64(1) {
+		t.Errorf("live mission 5 was overwritten by the slot's: %v", rows)
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", 6)); n != 1 {
-		t.Errorf("la misión 6 guardada por un binario viejo no volvió: %d filas", n)
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", 6)); n != 1 {
+		t.Errorf("mission 6 saved by an old binary did not come back: %d rows", n)
 	}
-	if n := len(filasDe(t, store, "commander_tasks", "task_id", delPase[0])); n != 1 {
-		t.Errorf("la tarea %d del pase no volvió con su rotación", delPase[0])
+	if n := len(rowsOf(t, store, "commander_tasks", "task_id", ofPass[0])); n != 1 {
+		t.Errorf("the pass's task %d did not come back with its rotation", ofPass[0])
 	}
 }

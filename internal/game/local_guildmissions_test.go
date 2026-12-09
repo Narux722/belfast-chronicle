@@ -12,24 +12,24 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// misionCasiCompleta crea un gremio con el comandante de líder y la misión
-// semanal 12 (Guild Operation III, tarea personal 70033) en max_num - 1, y
-// cobra la tarea personal: el cumplimiento que la completa. Devuelve los
-// avisos del cobro y la logística como quedó.
-func misionCasiCompleta(t *testing.T) (*Game, db.Commander, *guildNotices, db.GuildLogistic) {
+// missionAlmostComplete creates a guild with the commander as leader and
+// weekly mission 12 (Guild Operation III, personal task 70033) at max_num -
+// 1, and claims the personal task: the completion that finishes it. Returns
+// the claim's notices and the logistics as they were left.
+func missionAlmostComplete(t *testing.T) (*Game, db.Commander, *guildNotices, db.GuildLogistic) {
 	t.Helper()
-	game := nuevoJuego(t)
+	game := newGame(t)
 	now := serverNow()
-	c := nuevoComandante(t, game.DB, now)
+	c := newTestCommander(t, game.DB, now)
 	mission, ok := guildMissions[12]
 	if !ok || taskConfigs[mission.TaskID].Type != taskTypeGuildWeekly {
-		t.Fatalf("sin la misión 12 o su tarea personal %d", mission.TaskID)
+		t.Fatalf("no mission 12 or its personal task %d", mission.TaskID)
 	}
 	ctx := context.Background()
 	var guildID uint32
 	err := game.DB.InTx(ctx, func(q *db.Queries) error {
 		var err error
-		if guildID, err = q.CreateGuild(ctx, db.CreateGuildParams{Name: "Prueba", Policy: 1, Faction: 1, CreatedAt: uint32(now.Unix())}); err != nil {
+		if guildID, err = q.CreateGuild(ctx, db.CreateGuildParams{Name: "Tester", Policy: 1, Faction: 1, CreatedAt: uint32(now.Unix())}); err != nil {
 			return err
 		}
 		if err := q.AddGuildMember(ctx, db.AddGuildMemberParams{CommanderID: c.ID, GuildID: guildID, Duty: guildDutyCommander, JoinTime: uint32(now.Unix())}); err != nil {
@@ -46,7 +46,7 @@ func misionCasiCompleta(t *testing.T) (*Game, db.Commander, *guildNotices, db.Gu
 		t.Fatal(err)
 	}
 	var notices *guildNotices
-	enTx(t, game, c.ID, func(tx *Tx) error {
+	inTx(t, game, c.ID, func(tx *Tx) error {
 		_, n, err := game.guildTaskClaimed(tx, mission.TaskID, taskConfigs[mission.TaskID])
 		notices = n
 		return err
@@ -58,7 +58,7 @@ func misionCasiCompleta(t *testing.T) (*Game, db.Commander, *guildNotices, db.Gu
 	return game, c, notices, logistics
 }
 
-func sinMision(notices *guildNotices) bool {
+func withoutMission(notices *guildNotices) bool {
 	for _, msg := range notices.everyone {
 		if push, ok := msg.(*protobuf.SC_62004); ok && push.GetThisWeeklyTasks().GetId() == 0 {
 			return true
@@ -67,48 +67,48 @@ func sinMision(notices *guildNotices) bool {
 	return false
 }
 
-// TestMotor_Gremio_MisionSemanalCompleta: como el
-// oficial, la misión completa queda (100/100, "Mission Complete") hasta el
-// lunes; el líder no puede elegir otra esa semana.
-func TestMotor_Gremio_MisionSemanalCompleta(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"guild_missions.json": ausente}) {
+// TestEngine_Guild_WeeklyMissionComplete: like the official game, the
+// completed mission stays (100/100, "Mission Complete") until Monday; the
+// leader cannot pick another that week.
+func TestEngine_Guild_WeeklyMissionComplete(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"guild_missions.json": absent}) {
 		return
 	}
-	game, c, notices, logistics := misionCasiCompleta(t)
+	game, c, notices, logistics := missionAlmostComplete(t)
 	if logistics.WeeklyTaskID != 12 || logistics.WeeklyTaskProgress != guildMissions[12].MaxNum {
-		t.Fatalf("logística %+v: se esperaba la misión 12 completa", logistics)
+		t.Fatalf("logistics %+v: mission 12 complete was expected", logistics)
 	}
-	if sinMision(notices) {
-		t.Fatal("se avisó una misión vacía sin guild_missions.json")
+	if withoutMission(notices) {
+		t.Fatal("an empty mission was notified without guild_missions.json")
 	}
-	client := clienteFalso(c.ID)
+	client := fakeClient(c.ID)
 	if err := game.handleGuildSelectWeeklyTask(client, &protobuf.CS_62013{Id: proto.Uint32(4)}); err != nil {
 		t.Fatal(err)
 	}
-	if r := primero[*protobuf.SC_62014](t, client, 62014).GetResult(); r == 0 {
-		t.Fatal("se eligió otra misión la misma semana")
+	if r := firstOne[*protobuf.SC_62014](t, client, 62014).GetResult(); r == 0 {
+		t.Fatal("another mission was picked the same week")
 	}
 }
 
-// TestLocal_Gremio_MisionSemanalNueva: con new_mission_when_done, al
-// completarse la misión se borra, los miembros reciben SC_62004 sin misión y
-// el líder elige otra la misma semana.
-func TestLocal_Gremio_MisionSemanalNueva(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"guild_missions.json": texto(`{"enabled": true, "new_mission_when_done": true}`)}) {
+// TestLocal_Guild_WeeklyNewMission: with new_mission_when_done, on
+// completion the mission is cleared, the members receive SC_62004 without a
+// mission and the leader picks another the same week.
+func TestLocal_Guild_WeeklyNewMission(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"guild_missions.json": text(`{"enabled": true, "new_mission_when_done": true}`)}) {
 		return
 	}
-	game, c, notices, logistics := misionCasiCompleta(t)
+	game, c, notices, logistics := missionAlmostComplete(t)
 	if logistics.WeeklyTaskID != 0 || logistics.WeeklyTaskProgress != 0 {
-		t.Fatalf("logística %+v: se esperaba la misión borrada", logistics)
+		t.Fatalf("logistics %+v: the mission cleared was expected", logistics)
 	}
-	if !sinMision(notices) {
-		t.Fatal("no se avisó la misión vacía (SC_62004)")
+	if !withoutMission(notices) {
+		t.Fatal("the empty mission was not notified (SC_62004)")
 	}
-	client := clienteFalso(c.ID)
+	client := fakeClient(c.ID)
 	if err := game.handleGuildSelectWeeklyTask(client, &protobuf.CS_62013{Id: proto.Uint32(4)}); err != nil {
 		t.Fatal(err)
 	}
-	if r := primero[*protobuf.SC_62014](t, client, 62014).GetResult(); r != 0 {
-		t.Fatalf("elegir la siguiente misión: result %d", r)
+	if r := firstOne[*protobuf.SC_62014](t, client, 62014).GetResult(); r != 0 {
+		t.Fatalf("picking the next mission: result %d", r)
 	}
 }

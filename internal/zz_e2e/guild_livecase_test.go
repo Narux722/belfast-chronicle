@@ -64,7 +64,7 @@ func TestGuildLiveBoss(t *testing.T) {
 	start, _ := gCall(t, c, &protobuf.CS_40001{System: proto.Uint32(5), ShipIdList: fleet, Data: proto.Uint32(stage), OtherShipIdList: []*protobuf.OTHERSHIPID{}}, 300*time.Millisecond, 400)
 	s, ok := start.(*protobuf.SC_40002)
 	if !ok || s.GetResult() != 0 {
-		t.Fatalf("FALLA: CS_40001 refused: %s", gText(start, 0))
+		t.Fatalf("FAIL: CS_40001 refused: %s", gText(start, 0))
 	}
 	if os.Getenv("E2E_FINISH") == "" {
 		return

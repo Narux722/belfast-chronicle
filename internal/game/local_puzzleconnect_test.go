@@ -2,48 +2,48 @@
 
 package game
 
-// La capa local_puzzleconnect.go.
+// The local_puzzleconnect.go layer.
 
 import (
 	"testing"
 	"time"
 )
 
-// TestLocal_PuzzleConnect_Fragmentos: con puzzle_connect.json y la página
-// abierta, el jefe de una etapa normal de la campaña desde el capítulo 3 da
-// 40 Energy Fragments (recurso 441); el capítulo 2, un mapa difícil, un
-// enemigo común o la página cerrada no dan nada; apagada, tampoco.
-func TestLocal_PuzzleConnect_Fragmentos(t *testing.T) {
-	ahora := time.Now()
-	normal3, normal2, dificil := chapterTemplates[301], chapterTemplates[202], chapterTemplates[10301]
-	if normal3 == nil || normal2 == nil || dificil == nil {
-		t.Fatal("faltan las etapas 3-1, 2-2 o la 3-1 difícil (10301)")
+// TestLocal_PuzzleConnect_Fragments: with puzzle_connect.json and the page
+// open, the boss of a normal campaign stage from chapter 3 on gives 40 Energy
+// Fragments (resource 441); chapter 2, a hard map, a common enemy or the page
+// closed give nothing; off, neither.
+func TestLocal_PuzzleConnect_Fragments(t *testing.T) {
+	now := time.Now()
+	normal3, normal2, hard := chapterTemplates[301], chapterTemplates[202], chapterTemplates[10301]
+	if normal3 == nil || normal2 == nil || hard == nil {
+		t.Fatal("stages 3-1, 2-2 or hard 3-1 (10301) are missing")
 	}
-	t.Run("prendida", func(t *testing.T) {
-		if d := localPuzzleConnectFragments(normal3, true, ahora); len(d) != 0 {
-			t.Errorf("página cerrada: %v", d)
+	t.Run("on", func(t *testing.T) {
+		if d := localPuzzleConnectFragments(normal3, true, now); len(d) != 0 {
+			t.Errorf("page closed: %v", d)
 		}
-		abrirMissLala(t, 0)
-		d := localPuzzleConnectFragments(normal3, true, ahora)
+		openMissLala(t, 0)
+		d := localPuzzleConnectFragments(normal3, true, now)
 		if len(d) != 1 || d[0].GetType() != dropTypeResource || d[0].GetId() != 441 || d[0].GetNumber() != 40 {
-			t.Errorf("jefe de 3-1: %v (40 del recurso 441)", d)
+			t.Errorf("3-1's boss: %v (40 of resource 441)", d)
 		}
-		for nombre, caso := range map[string]struct {
+		for name, tc := range map[string]struct {
 			template *chapterTemplate
 			boss     bool
-		}{"2-2": {normal2, true}, "3-1 difícil": {dificil, true}, "común de 3-1": {normal3, false}} {
-			if d := localPuzzleConnectFragments(caso.template, caso.boss, ahora); len(d) != 0 {
-				t.Errorf("%s: %v", nombre, d)
+		}{"2-2": {normal2, true}, "hard 3-1": {hard, true}, "3-1 common": {normal3, false}} {
+			if d := localPuzzleConnectFragments(tc.template, tc.boss, now); len(d) != 0 {
+				t.Errorf("%s: %v", name, d)
 			}
 		}
 	})
-	t.Run("apagada", func(t *testing.T) {
-		if !enProcesoAparte(t, map[string]*string{"puzzle_connect.json": texto(`{"enabled": false, "fragments_per_stage": 40, "from_chapter": 3}`)}) {
+	t.Run("off", func(t *testing.T) {
+		if !inProcessApart(t, map[string]*string{"puzzle_connect.json": text(`{"enabled": false, "fragments_per_stage": 40, "from_chapter": 3}`)}) {
 			return
 		}
-		abrirMissLala(t, 0)
-		if d := localPuzzleConnectFragments(normal3, true, ahora); len(d) != 0 {
-			t.Errorf("apagada: %v", d)
+		openMissLala(t, 0)
+		if d := localPuzzleConnectFragments(normal3, true, now); len(d) != 0 {
+			t.Errorf("off: %v", d)
 		}
 	})
 }

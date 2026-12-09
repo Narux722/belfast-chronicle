@@ -2,10 +2,10 @@
 
 package game
 
-// Lo que la capa le manda al juego en sus tablas (ClientDerived, lo
-// que da `client-tables`) tiene que tener el tipo de la tabla del client: el Lua
-// del juego no lo convierte (el usage_arg de los libros META mandado
-// como lista; MetaQuickTacticsLayer hace tonumber y se cae con nil).
+// What the layer sends the game in its tables (ClientDerived, what
+// `client-tables` gives) must have the client table's type: the game's Lua
+// does not convert it (the META books' usage_arg sent as a list;
+// MetaQuickTacticsLayer does tonumber and crashes with nil).
 
 import (
 	"encoding/json"
@@ -15,65 +15,65 @@ import (
 	"time"
 )
 
-// tipoJSON es la clase de un valor como lo ve el Lua del juego.
-func tipoJSON(v any) string {
+// typeJSON is a value's class as the game's Lua sees it.
+func typeJSON(v any) string {
 	raw, err := json.Marshal(v)
 	if err != nil || len(raw) == 0 {
 		return "?"
 	}
 	switch raw[0] {
 	case '"':
-		return "texto"
+		return "string"
 	case '[', '{':
-		return "tabla"
+		return "table"
 	case 't', 'f':
 		return "bool"
 	case 'n':
 		return "nil"
 	}
-	return "número"
+	return "number"
 }
 
-// vacio es el texto vacío, como el cliente escribe "nada" en un campo.
-func vacio(v any) bool {
+// blankText is the empty text, as the client writes "nothing" in a field.
+func blankText(v any) bool {
 	s, ok := v.(string)
 	return ok && s == ""
 }
 
-func TestLocal_ClientSync_TiposDelCliente(t *testing.T) {
-	derivado := ClientDerived(time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC))
-	if len(derivado) == 0 {
-		t.Fatal("ClientDerived no devolvió nada")
+func TestLocal_ClientSync_TypesOfTheClient(t *testing.T) {
+	derived := ClientDerived(time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC))
+	if len(derived) == 0 {
+		t.Fatal("ClientDerived returned nothing")
 	}
-	if got := derivado["item_data_statistics"]["16031"]["usage_arg"]; got != nil {
+	if got := derived["item_data_statistics"]["16031"]["usage_arg"]; got != nil {
 		if s, ok := got.(string); !ok || s == "" {
-			t.Errorf("libro META 16031: usage_arg %#v, el cliente lo tiene como texto ('100')", got)
+			t.Errorf("META book 16031: usage_arg %#v, the client has it as text ('100')", got)
 		}
 	}
-	for tabla, filas := range derivado {
-		t.Run(tabla, func(t *testing.T) {
-			cliente := tablaCliente(t, tabla)
-			for clave, campos := range filas {
-				fila, ok := cliente[clave].(map[string]any)
+	for table, rows := range derived {
+		t.Run(table, func(t *testing.T) {
+			client := tableClient(t, table)
+			for key, fields := range rows {
+				row, ok := client[key].(map[string]any)
 				if !ok {
-					continue // fila que el cliente no tiene: no hay tipo con qué comparar
+					continue // a row the client does not have: there is no type to compare with
 				}
-				for campo, valor := range campos {
-					if strings.Contains(campo, ".") {
-						continue // un campo dentro de otro (config_client.x)
+				for field, value := range fields {
+					if strings.Contains(field, ".") {
+						continue // a field inside another (config_client.x)
 					}
-					oficial, ok := fila[campo]
+					official, ok := row[field]
 					if !ok {
 						continue
 					}
-					if campo == "time" {
-						continue // pg.TimeMgr:inTime toma 'always', 'stop' o las fechas
+					if field == "time" {
+						continue // pg.TimeMgr:inTime takes 'always', 'stop' or the dates
 					}
-					if vacio(oficial) || vacio(valor) {
-						continue // "" es "nada" (otras filas lo usan): el cliente mira el tipo antes de usarlo (pt_drop_display, limit_period)
+					if blankText(official) || blankText(value) {
+						continue // "" is "nothing" (other rows use it): the client looks at the type before using it (pt_drop_display, limit_period)
 					}
-					if a, b := tipoJSON(oficial), tipoJSON(valor); a != b {
-						t.Errorf("%s %s.%s: el cliente tiene %s (%v), el servidor manda %s (%v)", tabla, clave, campo, a, oficial, b, valor)
+					if a, b := typeJSON(official), typeJSON(value); a != b {
+						t.Errorf("%s %s.%s: the client has %s (%v), the server sends %s (%v)", table, key, field, a, official, b, value)
 					}
 				}
 			}
@@ -81,17 +81,17 @@ func TestLocal_ClientSync_TiposDelCliente(t *testing.T) {
 	}
 }
 
-// TestLocal_Eventos_PTSinClienteEnElJuego: con la página 5185 abierta, el
-// juego ve antes del combate los Festive Shooting Stars que paga el jefe de
-// 3-1, con el multiplicador de la capa.
-func TestLocal_Eventos_PTSinClienteEnElJuego(t *testing.T) {
+// TestLocal_Events_PTWithoutClientInGame: with page 5185 open, the game sees
+// before the battle the Festive Shooting Stars 3-1's boss pays, with the
+// layer's multiplier.
+func TestLocal_Events_PTWithoutClientInGame(t *testing.T) {
 	now := time.Now()
 	if _, open := openActivity(5185, now); !open {
-		t.Skip("la página 5185 está cerrada en los datos de prueba")
+		t.Skip("page 5185 is closed in the test data")
 	}
-	fila := ClientDerived(now)["expedition_activity_template"]["301000"]["pt_drop_display"]
+	row := ClientDerived(now)["expedition_activity_template"]["301000"]["pt_drop_display"]
 	want := fmt.Sprint([]uint32{5185, dropTypeResource, 391, uint32(70*clientTableScale() + 0.5)})
-	if !strings.Contains(fmt.Sprint(fila), want) {
-		t.Errorf("3-1 en el juego: pt_drop_display %v, falta %s", fila, want)
+	if !strings.Contains(fmt.Sprint(row), want) {
+		t.Errorf("3-1 in the game: pt_drop_display %v, %s is missing", row, want)
 	}
 }

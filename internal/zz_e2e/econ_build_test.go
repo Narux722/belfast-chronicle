@@ -24,8 +24,8 @@ func TestEconBuildNew(t *testing.T) {
 	}
 	t.Logf("login ships: %d", len(ships))
 	gold, oil := ecInfinite(t)
-	ecCheck(t, "Recursos infinitos (cuenta nueva)", "login", fmt.Sprintf("oro %d, petróleo %d (infinite_resources.json)", gold, oil),
-		fmt.Sprintf("oro %d, petróleo %d", res0[1], res0[2]), res0[1] == gold && res0[2] == oil)
+	ecCheck(t, "Infinite resources (new account)", "login", fmt.Sprintf("gold %d, oil %d (infinite_resources.json)", gold, oil),
+		fmt.Sprintf("gold %d, oil %d", res0[1], res0[2]), res0[1] == gold && res0[2] == oil)
 
 	// one light build with materials
 	reply, pushes := ecCall(t, c, &protobuf.CS_12002{Id: ecU32(2), Count: ecU32(1), Costtype: ecU32(0)}, 300*time.Millisecond)
@@ -34,14 +34,14 @@ func TestEconBuildNew(t *testing.T) {
 	if len(r.GetBuildInfo()) > 0 {
 		dur = r.GetBuildInfo()[0].GetTime() // BUILDINFO.time is the duration
 	}
-	ecCheck(t, "Construcción pool 2 ×1", "CS_12002 id=2 count=1 costtype=0", "result 0, 1 build, ≤5 s",
-		fmt.Sprintf("result %d, %d builds, duración %d s, pushes %v", r.GetResult(), len(r.GetBuildInfo()), dur, Names(pushes)),
+	ecCheck(t, "Construction pool 2 ×1", "CS_12002 id=2 count=1 costtype=0", "result 0, 1 build, ≤5 s",
+		fmt.Sprintf("result %d, %d builds, duration %d s, pushes %v", r.GetResult(), len(r.GetBuildInfo()), dur, Names(pushes)),
 		r.GetResult() == 0 && len(r.GetBuildInfo()) == 1 && dur <= 5)
 	t.Logf("build: %s", ecShort(r, 300))
 
 	// 10 more must exceed the queue (1 + 10 > 10)
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(2), Count: ecU32(10), Costtype: ecU32(0)}, 0)
-	ecCheck(t, "Cola de construcción llena", "CS_12002 count=10 con 1 en cola", "result ≠0 (cola máx 10)",
+	ecCheck(t, "Construction queue full", "CS_12002 count=10 with 1 queued", "result ≠0 (queue max 10)",
 		fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
 
 	// 4 more (the new account has 5 cubes: 1 each in pool 2)
@@ -59,20 +59,20 @@ func TestEconBuildNew(t *testing.T) {
 		last = r.GetBuildInfo()[n-1].GetFinishTime()
 	}
 	t.Logf("9 builds: %s", ecShort(r, 600))
-	ecCheck(t, "Construcción pool 2 ×4 (cubos restantes)", "CS_12002 id=2 count=4 costtype=0", "result 0, 4 builds ≤5 s c/u",
-		fmt.Sprintf("result %d, %d builds, duración máx %d s, la última termina en %d s", r.GetResult(), len(r.GetBuildInfo()), maxDur, int64(last)-time.Now().Unix()),
+	ecCheck(t, "Construction pool 2 ×4 (remaining cubes)", "CS_12002 id=2 count=4 costtype=0", "result 0, 4 builds ≤5 s each",
+		fmt.Sprintf("result %d, %d builds, max duration %d s, the last ends in %d s", r.GetResult(), len(r.GetBuildInfo()), maxDur, int64(last)-time.Now().Unix()),
 		r.GetResult() == 0 && len(r.GetBuildInfo()) == 4 && maxDur <= 5)
 
 	// quick finish all
 	reply, pushes = ecCall(t, c, &protobuf.CS_12008{Type: ecU32(0), PosList: []uint32{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}, 300*time.Millisecond)
-	ecCheck(t, "Quick Finisher", "CS_12008 pos 1..10", "result 0 (o rechazo si ya terminaron)",
+	ecCheck(t, "Quick Finisher", "CS_12008 pos 1..10", "result 0 (or refusal if already finished)",
 		fmt.Sprintf("%s pushes %v", ecShort(reply, 200), Names(pushes)), true)
 
 	time.Sleep(1500 * time.Millisecond)
 	reply, _ = ecCall(t, c, &protobuf.CS_12043{}, 0)
 	info := reply.(*protobuf.SC_12044).GetInfoList()
-	ecCheck(t, "Resultados de construcción", "CS_12043", "5 terminadas",
-		fmt.Sprintf("%d terminadas", len(info)), len(info) == 5)
+	ecCheck(t, "Construction results", "CS_12043", "5 finished",
+		fmt.Sprintf("%d finished", len(info)), len(info) == 5)
 
 	reply, pushes = ecCall(t, c, &protobuf.CS_12025{Type: ecU32(0), PosList: []uint32{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}, 500*time.Millisecond)
 	got := reply.(*protobuf.SC_12026)
@@ -83,10 +83,10 @@ func TestEconBuildNew(t *testing.T) {
 		rar[fmt.Sprint(s.GetTemplateId())]++
 	}
 	t.Logf("collected: %v; pushes %v", rar, Names(pushes))
-	ecCheck(t, "Recoger construcciones", "CS_12025 pos 1..10", "result 0, 5 naves",
-		fmt.Sprintf("result %d, %d naves", got.GetResult(), len(got.GetShipList())), got.GetResult() == 0 && len(got.GetShipList()) == 5)
+	ecCheck(t, "Collecting constructions", "CS_12025 pos 1..10", "result 0, 5 ships",
+		fmt.Sprintf("result %d, %d ships", got.GetResult(), len(got.GetShipList())), got.GetResult() == 0 && len(got.GetShipList()) == 5)
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(2), Count: ecU32(1), Costtype: ecU32(0)}, 0)
-	ecCheck(t, "Construcción sin cubos", "CS_12002 id=2 count=1 con 0 cubos", "rechazo", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
+	ecCheck(t, "Construction without cubes", "CS_12002 id=2 count=1 with 0 cubes", "refusal", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
 
 	// retire: the unlocked ones
 	var retire []uint32
@@ -102,14 +102,14 @@ func TestEconBuildNew(t *testing.T) {
 	if len(retire) > 0 {
 		reply, pushes = ecCall(t, c, &protobuf.CS_12004{ShipIdList: retire}, 500*time.Millisecond)
 		res1 := ecResources(pushes)
-		ecCheck(t, "Retirar naves", fmt.Sprintf("CS_12004 %d naves sin bloqueo", len(retire)), "result 0",
-			fmt.Sprintf("%s, pushes %v, recursos push %v", ecShort(reply, 120), Names(pushes), res1), ecRes(reply) == 0)
+		ecCheck(t, "Retiring ships", fmt.Sprintf("CS_12004 %d unlocked ships", len(retire)), "result 0",
+			fmt.Sprintf("%s, pushes %v, resources push %v", ecShort(reply, 120), Names(pushes), res1), ecRes(reply) == 0)
 	}
 	// retire a locked one must fail
 	for _, s := range collected {
 		if s.GetIsLocked() != 0 {
 			reply, _ = ecCall(t, c, &protobuf.CS_12004{ShipIdList: []uint32{s.GetId()}}, 0)
-			ecCheck(t, "Retirar nave bloqueada", "CS_12004 nave con auto-lock", "result ≠0",
+			ecCheck(t, "Retiring a locked ship", "CS_12004 ship with auto-lock", "result ≠0",
 				fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
 			break
 		}
@@ -123,20 +123,20 @@ func TestEconBuildNew(t *testing.T) {
 
 	// tickets: costtype 1 on a permanent pool
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(2), Count: ecU32(1), Costtype: ecU32(1)}, 0)
-	ecNote(t, "Construcción con ticket en pool permanente", "CS_12002 id=2 costtype=1", "rechazo (los tickets son de eventos)",
+	ecNote(t, "Construction with a ticket in the permanent pool", "CS_12002 id=2 costtype=1", "refusal (tickets are for events)",
 		fmt.Sprintf("result %d", ecRes(reply)), map[bool]string{true: "OK", false: "INFO"}[ecRes(reply) != 0])
 
 	// invalid counts
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(2), Count: ecU32(0), Costtype: ecU32(0)}, 0)
-	ecCheck(t, "Construcción count=0", "CS_12002 count=0", "rechazo", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
+	ecCheck(t, "Construction count=0", "CS_12002 count=0", "refusal", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(99), Count: ecU32(1), Costtype: ecU32(0)}, 0)
-	ecCheck(t, "Construcción pool inexistente", "CS_12002 id=99", "rechazo", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
+	ecCheck(t, "Construction in a nonexistent pool", "CS_12002 id=99", "refusal", fmt.Sprintf("result %d", ecRes(reply)), ecRes(reply) != 0)
 	reply, _ = ecCall(t, c, &protobuf.CS_12002{Id: ecU32(4), Count: ecU32(1), Costtype: ecU32(0)}, 0)
-	ecNote(t, "Construcción pool 4 (banner) por CS_12002", "CS_12002 id=4", "depende de si el pool está abierto",
+	ecNote(t, "Construction pool 4 (banner) through CS_12002", "CS_12002 id=4", "depends on whether the pool is open",
 		fmt.Sprintf("result %d", ecRes(reply)), "INFO")
 }
 
-// TestEconBuildRates: 100 builds in pool 1 on a new account, rarity counted.
+// TestEconBuildCmd1: 100 builds in pool 1 on a new account, rarity counted.
 // Gold 1500 and 2 cubes each: the new account has 5 cubes, so it needs cubes;
 // it runs on commander 1 copy instead (see TestEconBuildCmd1).
 func TestEconBuildCmd1(t *testing.T) {
@@ -164,8 +164,8 @@ func TestEconBuildCmd1(t *testing.T) {
 			for _, b := range r.GetBuild() {
 				dur = max(dur, b.GetTime())
 			}
-			ecCheck(t, "Banner del evento 51401", "CS_11202 act=51401 cmd=1 arg1=10 arg2=0", "result 0, 10 builds ≤5 s",
-				fmt.Sprintf("result %d, %d builds, duración %d s, pushes %v", r.GetResult(), len(r.GetBuild()), dur, Names(pushes)),
+			ecCheck(t, "Event banner 51401", "CS_11202 act=51401 cmd=1 arg1=10 arg2=0", "result 0, 10 builds ≤5 s",
+				fmt.Sprintf("result %d, %d builds, duration %d s, pushes %v", r.GetResult(), len(r.GetBuild()), dur, Names(pushes)),
 				r.GetResult() == 0 && len(r.GetBuild()) == 10 && dur <= 5)
 		}
 		if r.GetResult() != 0 {
@@ -177,8 +177,8 @@ func TestEconBuildCmd1(t *testing.T) {
 			last = max(last, b.GetFinishTime())
 		}
 		if round == 0 {
-			ecNote(t, "Banner 51401: 10 a la vez", "CS_11202 cmd1 arg1=10", "10 × ≤5 s (2 diques en paralelo)",
-				fmt.Sprintf("la última termina en %d s", int64(last)-time.Now().Unix()), "INFO")
+			ecNote(t, "Banner 51401: 10 at once", "CS_11202 cmd1 arg1=10", "10 × ≤5 s (2 docks in parallel)",
+				fmt.Sprintf("the last ends in %d s", int64(last)-time.Now().Unix()), "INFO")
 		}
 		ecWaitBuilds(t, c, 10, 40*time.Second)
 		reply, _ = ecCall(t, c, &protobuf.CS_12025{Type: ecU32(0), PosList: []uint32{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}, 300*time.Millisecond)
@@ -194,19 +194,19 @@ func TestEconBuildCmd1(t *testing.T) {
 	}
 	t.Logf("banner: %d ships: %v", total, rarity)
 	// write the templates to the log so the rarity can be read from the data
-	ecNote(t, "Banner 51401: 50 construcciones", "5 × (CS_11202 cmd1 arg1=10 + CS_12025)", "50 naves, UR ~15 %, SSR ~45 %",
-		fmt.Sprintf("%d naves recogidas (rarezas en el log: templates %v)", total, rarity), "INFO")
+	ecNote(t, "Banner 51401: 50 constructions", "5 × (CS_11202 cmd1 arg1=10 + CS_12025)", "50 ships, UR ~15 %, SSR ~45 %",
+		fmt.Sprintf("%d ships collected (rarities in the log: templates %v)", total, rarity), "INFO")
 
 	// ticket build on the banner (arg2 1)
 	reply, _ = ecCall(t, c, &protobuf.CS_11202{ActivityId: ecU32(51401), Cmd: ecU32(1), Arg1: ecU32(1), Arg2: ecU32(1)}, 300*time.Millisecond)
-	ecNote(t, "Banner 51401 con ticket", "CS_11202 act=51401 cmd=1 arg1=1 arg2=1", "result 0 si hay tickets del evento",
+	ecNote(t, "Banner 51401 with a ticket", "CS_11202 act=51401 cmd=1 arg1=1 arg2=1", "result 0 if there are event tickets",
 		ecShort(reply, 200), "INFO")
 	ecWaitBuilds(t, c, 1, 10*time.Second)
 	reply, _ = ecCall(t, c, &protobuf.CS_12025{Type: ecU32(0), PosList: []uint32{1}}, 300*time.Millisecond)
 	t.Logf("collect ticket build: %s", ecShort(reply, 200))
 	// pity exchange cmd 2
 	reply, _ = ecCall(t, c, &protobuf.CS_11202{ActivityId: ecU32(51401), Cmd: ecU32(2), Arg1: ecU32(0)}, 0)
-	ecNote(t, "Pity del banner (cmd 2)", "CS_11202 act=51401 cmd=2", "rechazo (51401 no tiene fila de pity)", ecShort(reply, 120), "INFO")
+	ecNote(t, "Banner pity (cmd 2)", "CS_11202 act=51401 cmd=2", "refusal (51401 has no pity row)", ecShort(reply, 120), "INFO")
 }
 
 // ecWaitBuilds polls CS_12043 until n builds are done (or the timeout).

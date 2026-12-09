@@ -2,7 +2,7 @@
 
 package game
 
-// El tope de Specialized Core que recibe el juego (capa, local_corecap.go).
+// The Specialized Core cap the game receives (layer, local_corecap.go).
 
 import (
 	"slices"
@@ -10,53 +10,53 @@ import (
 	"time"
 )
 
-// TestLocal_CoreCap_ElJuegoSinTope: con specialized_cores.json prendido, el
-// juego recibe por tablas un tope de urpt_chapter_max que no alcanza (al
-// retirar naves, CalcDestoryRes recortaba a 5000 lo que el servidor daba
-// entero); apagado, el juego queda con el suyo.
-func TestLocal_CoreCap_ElJuegoSinTope(t *testing.T) {
-	for _, caso := range []struct {
-		nombre string
+// TestLocal_CoreCap_GameWithoutCap: with specialized_cores.json on, the game
+// receives through the tables an urpt_chapter_max cap it does not reach (on
+// retiring ships, CalcDestoryRes cut to 5000 what the server gave whole);
+// off, the game keeps its own.
+func TestLocal_CoreCap_GameWithoutCap(t *testing.T) {
+	for _, tc := range []struct {
+		name string
 		config string
-		tope   bool
+		limitCap   bool
 	}{
-		{"prendido", `{"enabled": true}`, true},
-		{"apagado", `{"enabled": false}`, false},
+		{"on", `{"enabled": true}`, true},
+		{"off", `{"enabled": false}`, false},
 	} {
-		t.Run(caso.nombre, func(t *testing.T) {
-			if !enProcesoAparte(t, map[string]*string{"specialized_cores.json": texto(caso.config)}) {
+		t.Run(tc.name, func(t *testing.T) {
+			if !inProcessApart(t, map[string]*string{"specialized_cores.json": text(tc.config)}) {
 				return
 			}
-			fila, ok := ClientDerived(time.Now())["gameset"]["urpt_chapter_max"]
-			if !caso.tope {
+			row, ok := ClientDerived(time.Now())["gameset"]["urpt_chapter_max"]
+			if !tc.limitCap {
 				if ok {
-					t.Fatalf("apagado, el juego recibe %v", fila)
+					t.Fatalf("off, the game receives %v", row)
 				}
 				return
 			}
-			got, _ := fila["description"].([]uint32)
+			got, _ := row["description"].([]uint32)
 			if !slices.Equal(got, []uint32{specializedCoreCap[0], specializedCoreClientCap}) {
-				t.Fatalf("urpt_chapter_max %v, se esperaba [%d %d]", fila, specializedCoreCap[0], specializedCoreClientCap)
+				t.Fatalf("urpt_chapter_max %v, expected [%d %d]", row, specializedCoreCap[0], specializedCoreClientCap)
 			}
 		})
 	}
 }
 
-// TestLocal_CoreCap_SinTope: apagada (specialized_cores.json), el tope
-// mensual del motor; prendida, sin tope y con limit_list en 0.
-func TestLocal_CoreCap_SinTope(t *testing.T) {
-	if err := conConfig(t, specializedCoresFile, texto(`{"enabled": false}`), loadSpecializedCores); err != nil {
+// TestLocal_CoreCap_WithoutCap: off (specialized_cores.json), the engine's
+// monthly cap; on, no cap and with limit_list at 0.
+func TestLocal_CoreCap_WithoutCap(t *testing.T) {
+	if err := withConfig(t, specializedCoresFile, text(`{"enabled": false}`), loadSpecializedCores); err != nil {
 		t.Fatal(err)
 	}
-	topeDeCores(t, func(dar func(uint32) uint32, limite func(time.Time) uint32) {
-		if err := conConfig(t, specializedCoresFile, texto(`{"enabled": true}`), loadSpecializedCores); err != nil {
+	capOfCores(t, func(give func(uint32) uint32, limit func(time.Time) uint32) {
+		if err := withConfig(t, specializedCoresFile, text(`{"enabled": true}`), loadSpecializedCores); err != nil {
 			t.Fatal(err)
 		}
-		if got := dar(7000); got != 7000 {
-			t.Errorf("capa prendida: se dieron %d de 7000", got)
+		if got := give(7000); got != 7000 {
+			t.Errorf("layer on: %d of 7000 were given", got)
 		}
-		if got := limite(time.Now()); got != 0 {
-			t.Errorf("capa prendida: limit_list %d, se manda 0", got)
+		if got := limit(time.Now()); got != 0 {
+			t.Errorf("layer on: limit_list %d, 0 is sent", got)
 		}
 	})
 }

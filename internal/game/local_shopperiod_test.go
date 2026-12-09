@@ -4,15 +4,15 @@ package game
 
 import "testing"
 
-// TestLocal_Rotacion_LasComprasDePacksNoSonDeLaRanura: lo que se compra en
-// la tienda es del comandante, no de la rotación. Al dejar una rotación no se
-// guarda aparte ni se quita, así que un pack comprado sigue comprado en otra
-// rotación y al volver.
-func TestLocal_Rotacion_LasComprasDePacksNoSonDeLaRanura(t *testing.T) {
-	for _, tabla := range rotationSlotTables {
-		switch tabla.table {
+// TestLocal_Rotation_PurchasesOfPacksNoAreOfSlot: what is bought in the shop
+// belongs to the commander, not to the rotation. On leaving a rotation it is
+// neither saved apart nor removed, so a bought pack stays bought in another
+// rotation and on coming back.
+func TestLocal_Rotation_PurchasesOfPacksNoAreOfSlot(t *testing.T) {
+	for _, theTable := range rotationSlotTables {
+		switch theTable.table {
 		case "commander_shop_purchases", "commander_shop_group_purchases":
-			t.Errorf("%s está entre las tablas que se guardan por rotación: una compra se perdería al cambiar", tabla.table)
+			t.Errorf("%s is among the tables saved per rotation: a purchase would be lost on changing", theTable.table)
 		}
 	}
 }

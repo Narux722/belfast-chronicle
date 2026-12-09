@@ -13,7 +13,7 @@ func TestNewAccountLogin(t *testing.T) {
 		t.Skip("E2E_ADDR not set")
 	}
 	uid := fmt.Sprintf("claude-e2e-%d", time.Now().Unix())
-	c, burst, err := NewAccount(addr, uid, "ClaudeQA", 101171)
+	c, burst, err := NewAccount(addr, uid, "QA", 101171)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,9 +1,9 @@
 package e2e
 
-// QA de eventos y actividades (agente QA-Eventos, 2026-11-29). Helpers con
-// prefijo ev para no chocar con los tests de otros agentes del paquete.
-// Variables: E2E_ADDR (servidor de prueba), E2E_DB (copia de la base que usa),
-// E2E_OUT (carpeta de salida para los JSON).
+// Events and activities QA. Helpers with the ev prefix so they do not clash
+// with the package's other tests. Variables: E2E_ADDR (test server), E2E_DB
+// (a copy of the database it uses), E2E_OUT (output folder for the JSON
+// files).
 
 import (
 	"encoding/json"
@@ -87,14 +87,14 @@ type evLog struct {
 func (l *evLog) check(flow, sent, want, got string, ok bool) bool {
 	status := "OK"
 	if !ok {
-		status = "FALLA"
+		status = "FAIL"
 	}
 	l.recs = append(l.recs, evRecord{flow, sent, want, got, status})
 	l.t.Logf("[%s] %s | sent %s | want %s | got %s", status, flow, sent, want, got)
 	return ok
 }
 
-// note records an informative line (LIMITE / INFO).
+// note records an informative line (LIMIT / INFO).
 func (l *evLog) note(flow, sent, want, got, status string) {
 	l.recs = append(l.recs, evRecord{flow, sent, want, got, status})
 	l.t.Logf("[%s] %s | sent %s | want %s | got %s", status, flow, sent, want, got)

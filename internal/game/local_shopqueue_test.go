@@ -12,77 +12,76 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestLocal_TiendaRotacion_RepetidosDeAUno (2026-12-06:
-// "que no aparezcan paquetes de más si no reclamaste el anterior"): con
-// dedupe, los packs con gemas de la rotación con la misma caja y el mismo
-// precio (r05: un Limited Build Supplies por evento) se venden de a uno. El
-// juego solo ve el primero que no está agotado: los de atrás se informan
-// comprados hasta su límite. Sin dedupe se ven todos.
-func TestLocal_TiendaRotacion_RepetidosDeAUno(t *testing.T) {
+// TestLocal_ShopRotation_RepeatedOneAtATime (a play report: "no extra
+// packages should appear if you did not claim the previous one"): with
+// dedupe, the rotation's gem packs with the same box and the same price
+// (r05: a Limited Build Supplies per event) are sold one at a time. The game
+// only sees the first one not sold out: the ones behind are reported bought
+// up to their limit. Without dedupe all are seen.
+func TestLocal_ShopRotation_RepeatedOneAtATime(t *testing.T) {
 	base := shopSchemeConfig{Enabled: true, RotationOnly: true, Permanent: true, NoCountdown: true}
-	sin, err := buildShopScheme(base, time.Now())
+	without, err := buildShopScheme(base, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(sin.queues) != 0 {
-		t.Errorf("sin dedupe hay %d colas", len(sin.queues))
+	if len(without.queues) != 0 {
+		t.Errorf("without dedupe there are %d queues", len(without.queues))
 	}
 	base.Dedupe = true
 	state, err := buildShopScheme(base, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
-	// la cola más larga de la rotación activa (r05: los Limited Build Supplies)
-	var cola []uint32
+	// the active rotation's longest queue (r05: the Limited Build Supplies)
+	var queue []uint32
 	for _, q := range state.queues {
-		if len(q) > len(cola) {
-			cola = q
+		if len(q) > len(queue) {
+			queue = q
 		}
 	}
-	if len(cola) < 3 {
-		t.Fatalf("sin una cola de al menos 3 packs repetidos: %v", state.queues)
+	if len(queue) < 3 {
+		t.Fatalf("no queue of at least 3 repeated packs: %v", state.queues)
 	}
-	informado := func(reply *protobuf.SC_16105) map[uint32]uint32 {
+	reported := func(reply *protobuf.SC_16105) map[uint32]uint32 {
 		m := map[uint32]uint32{}
 		for _, info := range reply.GetNormalList() {
 			m[info.GetShopId()] = info.GetPayCount()
 		}
 		return m
 	}
-	// nada comprado: se ve el primero, los otros figuran agotados
+	// nothing bought: the first is seen, the others show as sold out
 	reply := &protobuf.SC_16105{}
 	queuedSoldOut(state, reply)
-	m := informado(reply)
-	if _, ok := m[cola[0]]; ok {
-		t.Errorf("el primero (%d) figura comprado: %d", cola[0], m[cola[0]])
+	m := reported(reply)
+	if _, ok := m[queue[0]]; ok {
+		t.Errorf("the first (%d) shows as bought: %d", queue[0], m[queue[0]])
 	}
-	for _, id := range cola[1:] {
+	for _, id := range queue[1:] {
 		if m[id] != shopTemplate[id].times || m[id] == 0 {
-			t.Errorf("%d en espera figura con %d compras (límite %d)", id, m[id], shopTemplate[id].times)
+			t.Errorf("%d waiting shows %d purchases (limit %d)", id, m[id], shopTemplate[id].times)
 		}
 	}
-	// el primero comprado hasta su límite: se ve el segundo
-	limite := shopTemplate[cola[0]].times
-	reply = &protobuf.SC_16105{NormalList: []*protobuf.SHOPINFO{{ShopId: proto.Uint32(cola[0]), PayCount: proto.Uint32(limite)}}}
+	// the first bought up to its limit: the second is seen
+	limit := shopTemplate[queue[0]].times
+	reply = &protobuf.SC_16105{NormalList: []*protobuf.SHOPINFO{{ShopId: proto.Uint32(queue[0]), PayCount: proto.Uint32(limit)}}}
 	queuedSoldOut(state, reply)
-	m = informado(reply)
-	if m[cola[0]] != limite {
-		t.Errorf("las compras reales del primero cambiaron: %d", m[cola[0]])
+	m = reported(reply)
+	if m[queue[0]] != limit {
+		t.Errorf("the first's real purchases changed: %d", m[queue[0]])
 	}
-	if _, ok := m[cola[1]]; ok {
-		t.Errorf("comprado el primero, el segundo (%d) sigue en espera", cola[1])
+	if _, ok := m[queue[1]]; ok {
+		t.Errorf("with the first bought, the second (%d) is still waiting", queue[1])
 	}
-	for _, id := range cola[2:] {
+	for _, id := range queue[2:] {
 		if m[id] != shopTemplate[id].times {
-			t.Errorf("%d tendría que seguir en espera", id)
+			t.Errorf("%d should still be waiting", id)
 		}
 	}
 }
 
-// TestLocal_TiendaRotacion_Escondidos:
-// los packs de hide (los Lv. Pack (Old), 60001-60004) no se venden aunque
-// sean del período de la rotación.
-func TestLocal_TiendaRotacion_Escondidos(t *testing.T) {
+// TestLocal_ShopRotation_Hidden: the hide packs (the Lv. Pack (Old),
+// 60001-60004) are not sold even if they are of the rotation's period.
+func TestLocal_ShopRotation_Hidden(t *testing.T) {
 	config := shopSchemeConfig{Enabled: true, RotationOnly: true, Permanent: true, NoCountdown: true, Hide: []uint32{60001, 60002, 60003, 60004}}
 	state, err := buildShopScheme(config, time.Now())
 	if err != nil {
@@ -90,7 +89,7 @@ func TestLocal_TiendaRotacion_Escondidos(t *testing.T) {
 	}
 	for _, id := range config.Hide {
 		if slices.Contains(state.gift, id) {
-			t.Errorf("%d sigue a la venta", id)
+			t.Errorf("%d is still on sale", id)
 		}
 	}
 }

@@ -435,18 +435,18 @@ type fleetReport struct {
 	lines []string
 }
 
-func (r *fleetReport) check(flow, sent, expected, actual string, ok bool) {
+func (r *fleetReport) check(flow, sent, expected, current string, ok bool) {
 	status := "OK"
 	if !ok {
-		status = "FALLA"
+		status = "FAIL"
 	}
-	line := fmt.Sprintf("QA| %s | %s | %s | %s | %s", flow, sent, expected, actual, status)
+	line := fmt.Sprintf("QA| %s | %s | %s | %s | %s", flow, sent, expected, current, status)
 	r.lines = append(r.lines, line)
 	r.t.Log(line)
 }
 
-func (r *fleetReport) limit(flow, sent, expected, actual string) {
-	line := fmt.Sprintf("QA| %s | %s | %s | %s | LIMITE", flow, sent, expected, actual)
+func (r *fleetReport) limit(flow, sent, expected, current string) {
+	line := fmt.Sprintf("QA| %s | %s | %s | %s | LIMIT", flow, sent, expected, current)
 	r.lines = append(r.lines, line)
 	r.t.Log(line)
 }

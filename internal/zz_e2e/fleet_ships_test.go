@@ -86,11 +86,11 @@ func TestFleetShipManagement(t *testing.T) {
 		}
 	}
 	r12102, _ := fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: f2}, 0)
-	rep.check("Formar flota 2", fmt.Sprintf("CS_12102 id 2 %v", f2), "result 0", fmt.Sprintf("result %d", r12102.GetResult()), r12102.GetResult() == 0)
-	r12104, _ := fleetCall[*protobuf.SC_12105](t, c, &protobuf.CS_12104{Id: proto.Uint32(1), Name: proto.String("QA Flota")}, 0)
-	rep.check("Renombrar flota 1", "CS_12104 'QA Flota'", "result 0", fmt.Sprintf("result %d", r12104.GetResult()), r12104.GetResult() == 0)
+	rep.check("Form fleet 2", fmt.Sprintf("CS_12102 id 2 %v", f2), "result 0", fmt.Sprintf("result %d", r12102.GetResult()), r12102.GetResult() == 0)
+	r12104, _ := fleetCall[*protobuf.SC_12105](t, c, &protobuf.CS_12104{Id: proto.Uint32(1), Name: proto.String("QA Fleet")}, 0)
+	rep.check("Rename fleet 1", "CS_12104 'QA Fleet'", "result 0", fmt.Sprintf("result %d", r12104.GetResult()), r12104.GetResult() == 0)
 	foreign, _ := fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: []uint32{2047}}, 0)
-	rep.check("Flota con nave ajena", "CS_12102 con nave de otro comandante", "rechazo", fmt.Sprintf("result %d", foreign.GetResult()), foreign.GetResult() != 0)
+	rep.check("Fleet with another's ship", "CS_12102 with another commander's ship", "refusal", fmt.Sprintf("result %d", foreign.GetResult()), foreign.GetResult() != 0)
 	// back
 	fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: nil}, 0)
 
@@ -99,7 +99,7 @@ func TestFleetShipManagement(t *testing.T) {
 		target := free[len(free)-1].GetId()
 		lk, _ := fleetCall[*protobuf.SC_12023](t, c, &protobuf.CS_12022{ShipIdList: []uint32{target}, IsLocked: proto.Uint32(1)}, 0)
 		ul, _ := fleetCall[*protobuf.SC_12023](t, c, &protobuf.CS_12022{ShipIdList: []uint32{target}, IsLocked: proto.Uint32(0)}, 0)
-		rep.check("Bloquear/desbloquear", fmt.Sprintf("CS_12022 %d lock 1 y 0", target), "result 0 y 0", fmt.Sprintf("%d y %d", lk.GetResult(), ul.GetResult()), lk.GetResult() == 0 && ul.GetResult() == 0)
+		rep.check("Lock/unlock", fmt.Sprintf("CS_12022 %d lock 1 and 0", target), "result 0 and 0", fmt.Sprintf("%d and %d", lk.GetResult(), ul.GetResult()), lk.GetResult() == 0 && ul.GetResult() == 0)
 	}
 
 	used := map[uint32]bool{}
@@ -158,38 +158,38 @@ func TestFleetShipManagement(t *testing.T) {
 			used[m] = true
 		}
 		r, _ := fleetCall[*protobuf.SC_12028](t, c, &protobuf.CS_12027{ShipId: proto.Uint32(s.GetId()), MaterialIdList: mats}, 0)
-		rep.check("Romper limite", fmt.Sprintf("CS_12027 nave %d (%d lv%d) materiales %v", s.GetId(), s.GetTemplateId(), s.GetLevel(), mats), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
+		rep.check("Limit break", fmt.Sprintf("CS_12027 ship %d (%d lv%d) materials %v", s.GetId(), s.GetTemplateId(), s.GetLevel(), mats), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
 		lb = append(lb, s.GetId())
 		lbDone = true
 		break
 	}
 	if !lbDone {
-		rep.limit("Romper limite", "CS_12027", "result 0", "sin candidato libre (nave + copia desbloqueada)")
+		rep.limit("Limit break", "CS_12027", "result 0", "no free candidate (ship + unlocked copy)")
 	}
 	// limit break refused: locked material
 	if len(fleet1) > 0 {
 		r, _ := fleetCall[*protobuf.SC_12028](t, c, &protobuf.CS_12027{ShipId: proto.Uint32(fleet1[0]), MaterialIdList: []uint32{fleet1[1]}}, 0)
-		rep.check("Romper limite con material en flota", "CS_12027 material de la flota 1", "rechazo", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+		rep.check("Limit break with a material in a fleet", "CS_12027 material from fleet 1", "refusal", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	}
 
 	// enhance: fleet 1's first ship with two free ships
 	m1, m2 := pick(func(*protobuf.SHIPINFO) bool { return true }), pick(func(*protobuf.SHIPINFO) bool { return true })
 	if m1 != nil && m2 != nil {
 		r, _ := fleetCall[*protobuf.SC_12018](t, c, &protobuf.CS_12017{ShipId: proto.Uint32(fleet1[0]), MaterialIdList: []uint32{m1.GetId(), m2.GetId()}}, 0)
-		rep.check("Mejorar (enhance)", fmt.Sprintf("CS_12017 nave %d materiales %d,%d", fleet1[0], m1.GetId(), m2.GetId()), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
+		rep.check("Enhance", fmt.Sprintf("CS_12017 ship %d materials %d,%d", fleet1[0], m1.GetId(), m2.GetId()), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
 	}
 
 	// retire two free ships
 	r1, r2 := pick(func(*protobuf.SHIPINFO) bool { return true }), pick(func(*protobuf.SHIPINFO) bool { return true })
 	if r1 != nil && r2 != nil {
 		r, pushes := fleetCall[*protobuf.SC_12005](t, c, &protobuf.CS_12004{ShipIdList: []uint32{r1.GetId(), r2.GetId()}}, 200*time.Millisecond)
-		rep.check("Retirar", fmt.Sprintf("CS_12004 %d,%d", r1.GetId(), r2.GetId()), "result 0", fmt.Sprintf("result %d list %v pushes %v", r.GetResult(), r.GetShipIdList(), Names(pushes)), r.GetResult() == 0)
+		rep.check("Retire", fmt.Sprintf("CS_12004 %d,%d", r1.GetId(), r2.GetId()), "result 0", fmt.Sprintf("result %d list %v pushes %v", r.GetResult(), r.GetShipIdList(), Names(pushes)), r.GetResult() == 0)
 		again, _ := fleetCall[*protobuf.SC_12005](t, c, &protobuf.CS_12004{ShipIdList: []uint32{r1.GetId()}}, 0)
-		rep.check("Retirar dos veces", "CS_12004 nave ya retirada", "rechazo", fmt.Sprintf("result %d", again.GetResult()), again.GetResult() != 0)
+		rep.check("Retire twice", "CS_12004 ship already retired", "refusal", fmt.Sprintf("result %d", again.GetResult()), again.GetResult() != 0)
 	}
 	locked := fleet1[0]
 	rl, _ := fleetCall[*protobuf.SC_12005](t, c, &protobuf.CS_12004{ShipIdList: []uint32{locked}}, 0)
-	rep.check("Retirar nave en flota/bloqueada", fmt.Sprintf("CS_12004 %d (flota 1)", locked), "rechazo", fmt.Sprintf("result %d", rl.GetResult()), rl.GetResult() != 0)
+	rep.check("Retire a ship in a fleet/locked", fmt.Sprintf("CS_12004 %d (fleet 1)", locked), "refusal", fmt.Sprintf("result %d", rl.GetResult()), rl.GetResult() != 0)
 
 	// exp books
 	var book uint32
@@ -201,9 +201,9 @@ func TestFleetShipManagement(t *testing.T) {
 	low := pick(func(s *protobuf.SHIPINFO) bool { return s.GetLevel() < s.GetMaxLevel() })
 	if book != 0 && low != nil {
 		r, _ := fleetCall[*protobuf.SC_22012](t, c, &protobuf.CS_22011{ShipId: proto.Uint32(low.GetId()), Books: []*protobuf.ITEM_INFO{{Id: proto.Uint32(book), Num: proto.Uint32(1)}}}, 0)
-		rep.check("Libros de EXP", fmt.Sprintf("CS_22011 nave %d libro %d x1", low.GetId(), book), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
+		rep.check("EXP books", fmt.Sprintf("CS_22011 ship %d book %d x1", low.GetId(), book), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
 	} else {
-		rep.limit("Libros de EXP", "CS_22011", "result 0", fmt.Sprintf("sin libros (16501-16503: %d/%d/%d)", items[16501], items[16502], items[16503]))
+		rep.limit("EXP books", "CS_22011", "result 0", fmt.Sprintf("no books (16501-16503: %d/%d/%d)", items[16501], items[16502], items[16503]))
 	}
 
 	// equipment: unequip slot 1 of fleet 1's first ship and put it back
@@ -213,18 +213,18 @@ func TestFleetShipManagement(t *testing.T) {
 		slot1 = eq[0].GetId()
 	}
 	if slot1 != 0 {
-		un, _ := fleetCall[*protobuf.SC_12007](t, c, &protobuf.CS_12006{ShipId: proto.Uint32(s0.GetId()), EquipId: proto.Uint32(0), Pos: proto.Uint32(1), Type: proto.Uint32(0)}, 0)
+		a, _ := fleetCall[*protobuf.SC_12007](t, c, &protobuf.CS_12006{ShipId: proto.Uint32(s0.GetId()), EquipId: proto.Uint32(0), Pos: proto.Uint32(1), Type: proto.Uint32(0)}, 0)
 		re, _ := fleetCall[*protobuf.SC_12007](t, c, &protobuf.CS_12006{ShipId: proto.Uint32(s0.GetId()), EquipId: proto.Uint32(slot1), Pos: proto.Uint32(1), Type: proto.Uint32(0)}, 0)
-		rep.check("Quitar y poner equipo", fmt.Sprintf("CS_12006 nave %d pos 1 equip 0 y %d", s0.GetId(), slot1), "result 0 y 0", fmt.Sprintf("%d y %d", un.GetResult(), re.GetResult()), un.GetResult() == 0 && re.GetResult() == 0)
+		rep.check("Remove and equip gear", fmt.Sprintf("CS_12006 ship %d pos 1 equip 0 and %d", s0.GetId(), slot1), "result 0 and 0", fmt.Sprintf("%d and %d", a.GetResult(), re.GetResult()), a.GetResult() == 0 && re.GetResult() == 0)
 		up, _ := fleetCall[*protobuf.SC_14003](t, c, &protobuf.CS_14002{ShipId: proto.Uint32(s0.GetId()), Pos: proto.Uint32(1), Lv: proto.Uint32(1)}, 0)
-		rep.check("Mejorar equipo en ranura", fmt.Sprintf("CS_14002 nave %d pos 1 lv 1 (equip %d)", s0.GetId(), slot1), "result 0 (o rechazo si ya esta al maximo)", fmt.Sprintf("result %d", up.GetResult()), true)
+		rep.check("Upgrade gear in a slot", fmt.Sprintf("CS_14002 ship %d pos 1 lv 1 (equip %d)", s0.GetId(), slot1), "result 0 (or a refusal if already at max)", fmt.Sprintf("result %d", up.GetResult()), true)
 	}
 	// depot equipment upgrade
 	if eq, ok := Find[*protobuf.SC_14001](burst); ok {
 		for _, e := range eq.GetEquipList() {
 			if e.GetCount() > 0 && e.GetId()%20 == 0 { // a +0 piece
 				up, _ := fleetCall[*protobuf.SC_14005](t, c, &protobuf.CS_14004{EquipId: proto.Uint32(e.GetId()), Lv: proto.Uint32(1)}, 0)
-				rep.check("Mejorar equipo del deposito", fmt.Sprintf("CS_14004 equip %d lv 1", e.GetId()), "result 0", fmt.Sprintf("result %d", up.GetResult()), up.GetResult() == 0)
+				rep.check("Upgrade gear from the depot", fmt.Sprintf("CS_14004 equip %d lv 1", e.GetId()), "result 0", fmt.Sprintf("result %d", up.GetResult()), up.GetResult() == 0)
 				break
 			}
 		}
@@ -266,14 +266,14 @@ func TestFleetShipManagement(t *testing.T) {
 			continue
 		}
 		r, _ := fleetCall[*protobuf.SC_12012](t, c, &protobuf.CS_12011{ShipId: proto.Uint32(s.GetId()), RemouldId: proto.Uint32(node)}, 0)
-		rep.check("Reacondicionar (retrofit) primer nodo", fmt.Sprintf("CS_12011 nave %d (%d) nodo %d", s.GetId(), s.GetTemplateId(), node), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
+		rep.check("Retrofit first node", fmt.Sprintf("CS_12011 ship %d (%d) node %d", s.GetId(), s.GetTemplateId(), node), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
 		r2, _ := fleetCall[*protobuf.SC_12012](t, c, &protobuf.CS_12011{ShipId: proto.Uint32(s.GetId()), RemouldId: proto.Uint32(node)}, 0)
-		rep.check("Retrofit nodo ya completo", fmt.Sprintf("CS_12011 nave %d nodo %d otra vez", s.GetId(), node), "rechazo", fmt.Sprintf("result %d", r2.GetResult()), r2.GetResult() != 0)
+		rep.check("Retrofit node already complete", fmt.Sprintf("CS_12011 ship %d node %d again", s.GetId(), node), "refusal", fmt.Sprintf("result %d", r2.GetResult()), r2.GetResult() != 0)
 		remoulded = true
 		break
 	}
 	if !remoulded {
-		rep.limit("Retrofit", "CS_12011", "result 0", "sin candidato (nivel/estrellas/planos)")
+		rep.limit("Retrofit", "CS_12011", "result 0", "no candidate (level/stars/blueprints)")
 	}
 
 	// tactical class: learn the first skill of fleet 1's second ship
@@ -295,18 +295,18 @@ func TestFleetShipManagement(t *testing.T) {
 		}
 		if bookID != 0 && skill != 0 {
 			st, _ := fleetCall[*protobuf.SC_22202](t, c, &protobuf.CS_22201{RoomId: proto.Uint32(1), ShipId: proto.Uint32(s.GetId()), SkillPos: proto.Uint32(skill), ItemId: proto.Uint32(bookID)}, 0)
-			rep.check("Clase tactica: empezar", fmt.Sprintf("CS_22201 sala 1 nave %d skill %d libro %d (salas %d)", s.GetId(), skill, bookID, p.GetSkillClassNum()), "result 0 y class_info", fmt.Sprintf("result %d class %v", st.GetResult(), st.GetClassInfo()), st.GetResult() == 0)
+			rep.check("Tactical class: start", fmt.Sprintf("CS_22201 room 1 ship %d skill %d book %d (rooms %d)", s.GetId(), skill, bookID, p.GetSkillClassNum()), "result 0 and class_info", fmt.Sprintf("result %d class %v", st.GetResult(), st.GetClassInfo()), st.GetResult() == 0)
 			time.Sleep(6 * time.Second) // fast_timers lesson <= 5s
 			end, _ := fleetCall[*protobuf.SC_22204](t, c, &protobuf.CS_22203{RoomId: proto.Uint32(1), Type: proto.Uint32(0)}, 0)
-			rep.check("Clase tactica: terminar (tiempo cumplido)", "CS_22203 sala 1 type 0", "result 0 y exp > 0", fmt.Sprintf("result %d exp %d", end.GetResult(), end.GetExp()), end.GetResult() == 0 && end.GetExp() > 0)
+			rep.check("Tactical class: finish (time done)", "CS_22203 room 1 type 0", "result 0 and exp > 0", fmt.Sprintf("result %d exp %d", end.GetResult(), end.GetExp()), end.GetResult() == 0 && end.GetExp() > 0)
 		} else {
-			rep.limit("Clase tactica", "CS_22201", "result 0", fmt.Sprintf("sin libro (%d) o habilidad (%d)", bookID, skill))
+			rep.limit("Tactical class", "CS_22201", "result 0", fmt.Sprintf("no book (%d) or skill (%d)", bookID, skill))
 		}
 	}
 
 	// dock count check (the client closes the session when it has less)
 	cnt, _ := fleetCall[*protobuf.SC_11801](t, c, &protobuf.CS_11800{Type: proto.Uint32(0)}, 0)
-	rep.check("Conteo del dique", "CS_11800", "ship_count = naves que quedan", fmt.Sprintf("ship_count %d (login %d)", cnt.GetShipCount(), len(ships)), cnt.GetShipCount() > 0)
+	rep.check("Dock count", "CS_11800", "ship_count = ships left", fmt.Sprintf("ship_count %d (login %d)", cnt.GetShipCount(), len(ships)), cnt.GetShipCount() > 0)
 	_ = lb
 
 	// relogin: state persisted
@@ -324,13 +324,13 @@ func TestFleetShipManagement(t *testing.T) {
 			gone++
 		}
 	}
-	rep.check("Retiradas persistidas", "relogin SC_12001", "las 2 naves retiradas no estan", fmt.Sprintf("%d de 2 fuera; naves %d -> %d", gone, len(ships), len(after)), gone == 2)
+	rep.check("Retirements persisted", "relogin SC_12001", "the 2 retired ships are not there", fmt.Sprintf("%d of 2 gone; ships %d -> %d", gone, len(ships), len(after)), gone == 2)
 	g1 := fleetGroups(burst)[1]
-	rep.check("Nombre de flota persistido", "relogin SC_12101", "QA Flota", fmt.Sprintf("%q", g1.GetName()), g1.GetName() == "QA Flota")
+	rep.check("Fleet name persisted", "relogin SC_12101", "QA Fleet", fmt.Sprintf("%q", g1.GetName()), g1.GetName() == "QA Fleet")
 	if len(lb) > 0 {
 		s := after[lb[0]]
-		rep.check("Limite roto persistido", "relogin SC_12001", "template +1", fmt.Sprintf("%d -> %d", ships[lb[0]].GetTemplateId(), s.GetTemplateId()), s.GetTemplateId() == ships[lb[0]].GetTemplateId()+1)
+		rep.check("Limit Break persisted", "relogin SC_12001", "template +1", fmt.Sprintf("%d -> %d", ships[lb[0]].GetTemplateId(), s.GetTemplateId()), s.GetTemplateId() == ships[lb[0]].GetTemplateId()+1)
 	}
 	st := after[fleet1[0]]
-	rep.check("Mejora persistida", "relogin SC_12001 strength_list", "strength_list con exp", fmt.Sprintf("%v", st.GetStrengthList()), len(st.GetStrengthList()) > 0)
+	rep.check("Enhance persisted", "relogin SC_12001 strength_list", "strength_list with exp", fmt.Sprintf("%v", st.GetStrengthList()), len(st.GetStrengthList()) > 0)
 }

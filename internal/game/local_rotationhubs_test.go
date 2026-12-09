@@ -2,8 +2,8 @@
 
 package game
 
-// El hub de un minijuego compartido por dos eventos apunta a la
-// actividad de la rotación activa (capa, gamedata/local_rotation.go).
+// The hub of a minigame shared by two events points to the active
+// rotation's activity (layer, gamedata/local_rotation.go).
 
 import (
 	"encoding/json"
@@ -11,15 +11,15 @@ import (
 	"testing"
 )
 
-// conRotacionActiva corre el resto de la prueba en otro proceso con rotacion activa
-// desde hoy; false en el proceso que la lanzó.
-func conRotacionActiva(t *testing.T, rotacion string, extra ...map[string]*string) bool {
+// withRotationActive runs the rest of the test in another process with the
+// rotation active since today; false in the process that launched it.
+func withRotationActive(t *testing.T, rotation string, extra ...map[string]*string) bool {
 	t.Helper()
-	ruta, err := rutaServer("event_rotation.json")
+	path, err := pathServer("event_rotation.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(ruta)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,31 +27,31 @@ func conRotacionActiva(t *testing.T, rotacion string, extra ...map[string]*strin
 	if err := json.Unmarshal(raw, &config); err != nil {
 		t.Fatal(err)
 	}
-	config["active"] = rotacion
-	config["activated_at"] = hoyDelServidor()
-	nuevo, err := json.Marshal(config)
+	config["active"] = rotation
+	config["activated_at"] = todayOfTheServer()
+	fresh, err := json.Marshal(config)
 	if err != nil {
 		t.Fatal(err)
 	}
-	archivos := map[string]*string{"event_rotation.json": texto(string(nuevo))}
+	files := map[string]*string{"event_rotation.json": text(string(fresh))}
 	for _, m := range extra {
 		for k, v := range m {
-			archivos[k] = v
+			files[k] = v
 		}
 	}
-	return enProcesoAparte(t, archivos)
+	return inProcessApart(t, files)
 }
 
-// rotacionCon es el id de la rotación de event_rotation.json que abre la
-// actividad ("" si ninguna): las pruebas no dependen de cómo estén numeradas
-// las rotaciones (la línea cronológica las renumera).
-func rotacionCon(t *testing.T, actividad uint32, sin ...uint32) string {
+// rotationWith is the id of the event_rotation.json rotation that opens the
+// activity ("" if none): the tests do not depend on how the rotations are
+// numbered (the chronological line renumbers them).
+func rotationWith(t *testing.T, activity uint32, without ...uint32) string {
 	t.Helper()
-	ruta, err := rutaServer("event_rotation.json")
+	path, err := pathServer("event_rotation.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(ruta)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,44 +67,44 @@ func rotacionCon(t *testing.T, actividad uint32, sin ...uint32) string {
 		t.Fatal(err)
 	}
 	for _, r := range config.Rotations {
-		tiene, excluida := false, false
+		has, excluded := false, false
 		for _, e := range r.Events {
 			for _, a := range e.Activities {
-				if a == actividad {
-					tiene = true
+				if a == activity {
+					has = true
 				}
-				for _, x := range sin {
+				for _, x := range without {
 					if a == x {
-						excluida = true
+						excluded = true
 					}
 				}
 			}
 		}
-		if tiene && !excluida {
+		if has && !excluded {
 			return r.ID
 		}
 	}
 	return ""
 }
 
-// conRotacionDe deja activa desde el día `desde` la rotación que abre la
-// actividad y corre el resto de la prueba en otro proceso (false en el que la
-// lanzó). Si ninguna rotación la abre, la prueba sigue en este proceso con los
-// datos como están.
-func conRotacionDe(t *testing.T, actividad uint32, desde string) bool {
+// withRotationOf leaves active since day `from` the rotation that opens the
+// activity and runs the rest of the test in another process (false in the
+// one that launched it). If no rotation opens it, the test goes on in this
+// process with the data as it is.
+func withRotationOf(t *testing.T, activity uint32, from string) bool {
 	t.Helper()
-	if esHijo {
+	if isChild {
 		return true
 	}
-	rot := rotacionCon(t, actividad)
+	rot := rotationWith(t, activity)
 	if rot == "" {
 		return true
 	}
-	ruta, err := rutaServer("event_rotation.json")
+	path, err := pathServer("event_rotation.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(ruta)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,45 +113,45 @@ func conRotacionDe(t *testing.T, actividad uint32, desde string) bool {
 		t.Fatal(err)
 	}
 	config["active"] = rot
-	config["activated_at"] = desde
+	config["activated_at"] = from
 	delete(config, "resumed_at")
 	delete(config, "started")
-	nuevo, err := json.Marshal(config)
+	fresh, err := json.Marshal(config)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return enProcesoAparte(t, map[string]*string{"event_rotation.json": texto(string(nuevo))})
+	return inProcessApart(t, map[string]*string{"event_rotation.json": text(string(fresh))})
 }
 
-// TestLocal_Rotacion_HubDeSailBoatEnR03: el hub 50 (Sail Boat) apunta a 5626
-// (Tempesta and the Sleeping Sea, r06) en el cliente 9.3.397; con r03 activa
-// su minijuego es 5047 (Fountain of Youth) y el hub pasa a 5047, así el
-// servidor da tickets y el juego no se queda en la ronda 0
+// TestLocal_Rotation_HubOfSailBoatInR03: hub 50 (Sail Boat) points to 5626
+// (Tempesta and the Sleeping Sea, r06) in client 9.3.397; with r03 active its
+// minigame is 5047 (Fountain of Youth) and the hub moves to 5047, so the
+// server gives tickets and the game does not stay at round 0
 // (SailBoatEquipUI:showUI, game_equip_round[0]).
-func TestLocal_Rotacion_HubDeSailBoatEnR03(t *testing.T) {
-	rot := rotacionCon(t, 5047, 5626) // la de Fountain of Youth (r03 en la numeración vieja)
+func TestLocal_Rotation_HubOfSailBoatInR03(t *testing.T) {
+	rot := rotationWith(t, 5047, 5626) // the Fountain of Youth one (r03 in the old numbering)
 	if rot == "" {
-		t.Skip("ninguna rotación abre 5047 sin 5626")
+		t.Skip("no rotation opens 5047 without 5626")
 	}
-	if !conRotacionActiva(t, rot) {
+	if !withRotationActive(t, rot) {
 		return
 	}
 	if got := miniGameHub[50].ActID; got != 5047 {
-		t.Fatalf("hub 50 con %s: act_id %d, se esperaba 5047", rot, got)
+		t.Fatalf("hub 50 with %s: act_id %d, expected 5047", rot, got)
 	}
 }
 
-// TestLocal_Rotacion_HubDeSailBoatEnR06: con r06 (donde 5626 está abierta)
-// el hub queda como en el cliente.
-func TestLocal_Rotacion_HubDeSailBoatEnR06(t *testing.T) {
-	rot := rotacionCon(t, 5626) // la de Tempesta and the Sleeping Sea (r06 en la numeración vieja)
+// TestLocal_Rotation_HubOfSailBoatInR06: with r06 (where 5626 is open) the
+// hub stays as in the client.
+func TestLocal_Rotation_HubOfSailBoatInR06(t *testing.T) {
+	rot := rotationWith(t, 5626) // the Tempesta and the Sleeping Sea one (r06 in the old numbering)
 	if rot == "" {
-		t.Skip("ninguna rotación abre 5626")
+		t.Skip("no rotation opens 5626")
 	}
-	if !conRotacionActiva(t, rot) {
+	if !withRotationActive(t, rot) {
 		return
 	}
 	if got := miniGameHub[50].ActID; got != 5626 {
-		t.Fatalf("hub 50 con %s: act_id %d, se esperaba 5626 (la del cliente)", rot, got)
+		t.Fatalf("hub 50 with %s: act_id %d, expected 5626 (the client's)", rot, got)
 	}
 }

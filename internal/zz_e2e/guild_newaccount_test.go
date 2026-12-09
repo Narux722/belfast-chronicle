@@ -21,7 +21,7 @@ func gNewAccount(t *testing.T, nick string) *Client {
 	addr, _ := gEnv(t)
 	uid := os.Getenv("E2E_UID")
 	if uid == "" {
-		uid = fmt.Sprintf("qa-gremio-%d", time.Now().UnixNano())
+		uid = fmt.Sprintf("qa-guild-%d", time.Now().UnixNano())
 	}
 	c, burst, err := NewAccount(addr, uid, nick, 101171)
 	if err != nil {
@@ -43,7 +43,7 @@ func gNewAccount(t *testing.T, nick string) *Client {
 // search, apply to commander 1's guild (E2E_ACCEPT=1 has commander 1 accept
 // it), then as a member: info, chat, quit, cooldown.
 func TestGuildNewApply(t *testing.T) {
-	c := gNewAccount(t, "QA-Gremio")
+	c := gNewAccount(t, "QA-Guild")
 	defer c.Close()
 	gCallAs(t, c, &protobuf.CS_60037{Type: proto.Uint32(0)}, "SC_60000", 300*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_60102{Type: proto.Uint32(0)}, 200*time.Millisecond, 0) // public guild user data
@@ -55,7 +55,7 @@ func TestGuildNewApply(t *testing.T) {
 	gCall(t, c, &protobuf.CS_60028{Type: proto.Uint32(0), Keyword: proto.String("100001")}, 200*time.Millisecond, 800)
 	gCall(t, c, &protobuf.CS_60028{Type: proto.Uint32(1), Keyword: proto.String("Guild")}, 200*time.Millisecond, 800)
 	gCall(t, c, &protobuf.CS_60028{Type: proto.Uint32(1), Keyword: proto.String("zzznothing")}, 200*time.Millisecond, 0)
-	gCall(t, c, &protobuf.CS_60005{Id: proto.Uint32(100001), Content: proto.String("QA quiero entrar")}, 300*time.Millisecond, 0)
+	gCall(t, c, &protobuf.CS_60005{Id: proto.Uint32(100001), Content: proto.String("QA wants to join")}, 300*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_60005{Id: proto.Uint32(999999), Content: proto.String("x")}, 300*time.Millisecond, 0) // no such guild
 	if os.Getenv("E2E_ACCEPT") == "" {
 		return
@@ -81,7 +81,7 @@ func TestGuildNewApply(t *testing.T) {
 	}
 	gCall(t, c, &protobuf.CS_60100{Count: proto.Uint32(100)}, 200*time.Millisecond, 400)
 	gCall(t, c, &protobuf.CS_60102{Type: proto.Uint32(0)}, 200*time.Millisecond, 0)
-	c.Send(&protobuf.CS_60007{Chat: proto.String("hola soy QA-Gremio")})
+	c.Send(&protobuf.CS_60007{Chat: proto.String("hello, this is QA-Guild")})
 	for _, m := range c.Drain(time.Second) {
 		t.Logf("member chat echo: %s", gText(m, 300))
 	}
@@ -102,20 +102,20 @@ func TestGuildNewApply(t *testing.T) {
 		t.Logf("commander 1 got: %s", gText(m, 300))
 	}
 	gCallAs(t, c, &protobuf.CS_60037{Type: proto.Uint32(0)}, "SC_60000", 300*time.Millisecond, 200)
-	gCall(t, c, &protobuf.CS_60005{Id: proto.Uint32(100001), Content: proto.String("otra vez")}, 300*time.Millisecond, 0)
+	gCall(t, c, &protobuf.CS_60005{Id: proto.Uint32(100001), Content: proto.String("again")}, 300*time.Millisecond, 0)
 }
 
 // TestGuildNewCreate: a new account creates its own guild (gems granted
 // first through the test server's panel when E2E_ADMIN is set), the bots
 // stay with commander 1, then modify, dissolve.
 func TestGuildNewCreate(t *testing.T) {
-	uid := fmt.Sprintf("qa-gremio2-%d", time.Now().UnixNano())
+	uid := fmt.Sprintf("qa-guild2-%d", time.Now().UnixNano())
 	t.Setenv("E2E_UID", uid)
-	c := gNewAccount(t, "QA-Gremio2")
+	c := gNewAccount(t, "QA-Guild2")
 	if admin := os.Getenv("E2E_ADMIN"); admin != "" {
 		t.Logf("grant gems: %s", gGrantGems(t, admin, c.CommanderID, 5000))
 		c.Close()
-		c = gNewAccount(t, "QA-Gremio2")
+		c = gNewAccount(t, "QA-Guild2")
 	}
 	defer c.Close()
 	name := "QAGuild" + strconv.Itoa(int(time.Now().Unix()%100000))
@@ -130,7 +130,7 @@ func TestGuildNewCreate(t *testing.T) {
 	gCall(t, c, &protobuf.CS_60100{Count: proto.Uint32(100)}, 200*time.Millisecond, 300)
 	gCall(t, c, &protobuf.CS_60102{Type: proto.Uint32(0)}, 200*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_61001{ChapterId: proto.Uint32(1)}, 200*time.Millisecond, 0) // funds 0: refused
-	gCall(t, c, &protobuf.CS_60026{Type: proto.Uint32(5), Str: proto.String("anuncio QA")}, 300*time.Millisecond, 300)
+	gCall(t, c, &protobuf.CS_60026{Type: proto.Uint32(5), Str: proto.String("QA announcement")}, 300*time.Millisecond, 300)
 	gCall(t, c, &protobuf.CS_60026{Type: proto.Uint32(3), Int: proto.Uint32(2)}, 300*time.Millisecond, 300)
 	gCall(t, c, &protobuf.CS_60026{Type: proto.Uint32(2), Int: proto.Uint32(2)}, 300*time.Millisecond, 300)
 	gCall(t, c, &protobuf.CS_60026{Type: proto.Uint32(2), Int: proto.Uint32(1)}, 300*time.Millisecond, 0) // faction cooldown

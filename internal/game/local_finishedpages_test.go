@@ -12,127 +12,125 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestLocal_PaginasTerminadas_SalenDelPanel:
-// una página que no es más que premios y está cobrada entera se
-// manda vencida (el juego la saca del panel de Eventos); a medio cobrar,
-// con su fin de siempre. Login de 7 días (5152 de r05, tipo 3) y lista de
-// tareas por día (5140, tipo 18).
-func TestLocal_PaginasTerminadas_SalenDelPanel(t *testing.T) {
-	conConfig(t, "finished_pages.json", texto(`{"enabled": true, "types": [3, 18, 86]}`), nil)
-	game := nuevoJuego(t)
-	com := nuevoComandante(t, game.DB, time.Now())
-	ctx, ahora := context.Background(), time.Now()
-	const fin = uint32(4102444799)
+// TestLocal_PagesFinished_DropOfPanel: a page that is nothing but rewards and
+// is fully claimed is sent as ended (the game takes it off the Events
+// panel); half claimed, with its usual end. 7-day login (5152 of r05, type
+// 3) and daily task list (5140, type 18).
+func TestLocal_PagesFinished_DropOfPanel(t *testing.T) {
+	withConfig(t, "finished_pages.json", text(`{"enabled": true, "types": [3, 18, 86]}`), nil)
+	game := newGame(t)
+	com := newTestCommander(t, game.DB, time.Now())
+	ctx, now := context.Background(), time.Now()
+	const end = uint32(4102444799)
 
 	login, ok := activityConfigs[5152]
 	if !ok || login.Type != activityType7DaysLogin {
 		t.Fatalf("5152: %+v", login)
 	}
-	dias := uint32(len(sevenDaySignConfigs[login.ConfigID].FrontDrops))
-	if dias == 0 {
-		t.Fatal("5152 sin días")
+	days := uint32(len(sevenDaySignConfigs[login.ConfigID].FrontDrops))
+	if days == 0 {
+		t.Fatal("5152 without days")
 	}
-	for _, caso := range []struct {
-		cobrados uint32
-		vencida  bool
-	}{{dias - 1, false}, {dias, true}} {
-		stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, login, db.CommanderActivity{Data1: caso.cobrados}, fin, ahora)
+	for _, tc := range []struct {
+		claimedDays uint32
+		expired  bool
+	}{{days - 1, false}, {days, true}} {
+		stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, login, db.CommanderActivity{Data1: tc.claimedDays}, end, now)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := stop < uint32(ahora.Unix()); got != caso.vencida {
-			t.Errorf("login con %d de %d días: vencida %v, se esperaba %v", caso.cobrados, dias, got, caso.vencida)
+		if got := stop < uint32(now.Unix()); got != tc.expired {
+			t.Errorf("login with %d of %d days: ended %v, expected %v", tc.claimedDays, days, got, tc.expired)
 		}
 	}
 
-	lista, ok := activityConfigs[5140]
-	if !ok || lista.Type != activityTypeTaskList {
-		t.Fatalf("5140: %+v", lista)
+	list, ok := activityConfigs[5140]
+	if !ok || list.Type != activityTypeTaskList {
+		t.Fatalf("5140: %+v", list)
 	}
-	var tareas []uint32
-	for _, dia := range taskListDays(lista) {
-		tareas = append(tareas, dia...)
+	var tasks []uint32
+	for _, day := range taskListDays(list) {
+		tasks = append(tasks, day...)
 	}
-	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tareas, uint32(ahora.Unix())); err != nil {
+	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tasks, uint32(now.Unix())); err != nil {
 		t.Fatal(err)
 	}
-	vencida := func() bool {
-		stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, lista, db.CommanderActivity{}, fin, ahora)
+	expired := func() bool {
+		stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, list, db.CommanderActivity{}, end, now)
 		if err != nil {
 			t.Fatal(err)
 		}
-		return stop < uint32(ahora.Unix())
+		return stop < uint32(now.Unix())
 	}
-	for _, id := range tareas[:len(tareas)-1] {
-		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(ahora.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
+	for _, id := range tasks[:len(tasks)-1] {
+		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if vencida() {
-		t.Error("lista con una tarea sin cobrar mandada vencida")
+	if expired() {
+		t.Error("a list with an unclaimed task sent as ended")
 	}
-	if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(ahora.Unix()), CommanderID: com.ID, TaskID: tareas[len(tareas)-1]}); err != nil {
+	if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: tasks[len(tasks)-1]}); err != nil {
 		t.Fatal(err)
 	}
-	if !vencida() {
-		t.Error("lista cobrada entera sigue en el panel")
+	if !expired() {
+		t.Error("a fully claimed list is still in the panel")
 	}
 }
 
-// TestLocal_PaginasTerminadas_AlCobrar: al cobrar la
-// última tarea de una lista por días abierta, el juego recibe la página
-// vencida en el acto (SC_11201), sin esperar al próximo inicio de sesión;
-// antes de la última, nada.
-func TestLocal_PaginasTerminadas_AlCobrar(t *testing.T) {
-	conConfig(t, "finished_pages.json", texto(`{"enabled": true, "types": [3, 18, 86]}`), nil)
-	game := nuevoJuego(t)
-	ahora := time.Now()
-	com := nuevoComandante(t, game.DB, ahora)
+// TestLocal_PagesFinished_OnClaim: on claiming the last task of an open
+// daily list, the game receives the page as ended at once (SC_11201),
+// without waiting for the next login; before the last one, nothing.
+func TestLocal_PagesFinished_OnClaim(t *testing.T) {
+	withConfig(t, "finished_pages.json", text(`{"enabled": true, "types": [3, 18, 86]}`), nil)
+	game := newGame(t)
+	now := time.Now()
+	com := newTestCommander(t, game.DB, now)
 	ctx := context.Background()
-	var lista activityConfig
+	var list activityConfig
 	for id, config := range activityConfigs {
 		if config.Type != activityTypeTaskList || len(taskListDays(config)) == 0 {
 			continue
 		}
-		if _, open := openActivity(id, ahora); open && (lista.ID == 0 || id < lista.ID) {
-			lista = config
+		if _, open := openActivity(id, now); open && (list.ID == 0 || id < list.ID) {
+			list = config
 		}
 	}
-	if lista.ID == 0 {
-		t.Skip("ninguna lista de tareas por día abierta en la rotación")
+	if list.ID == 0 {
+		t.Skip("no daily task list open in the rotation")
 	}
-	var tareas []uint32
-	for _, dia := range taskListDays(lista) {
-		tareas = append(tareas, dia...)
+	var tasks []uint32
+	for _, day := range taskListDays(list) {
+		tasks = append(tasks, day...)
 	}
-	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tareas, uint32(ahora.Unix())); err != nil {
+	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tasks, uint32(now.Unix())); err != nil {
 		t.Fatal(err)
 	}
-	vencidas := func(pushes []proto.Message) int {
+	expired := func(pushes []proto.Message) int {
 		n := 0
 		for _, m := range pushes {
-			if p, ok := m.(*protobuf.SC_11201); ok && p.GetActivityInfo().GetId() == lista.ID && p.GetActivityInfo().GetStopTime() < uint32(ahora.Unix()) {
+			if p, ok := m.(*protobuf.SC_11201); ok && p.GetActivityInfo().GetId() == list.ID && p.GetActivityInfo().GetStopTime() < uint32(now.Unix()) {
 				n++
 			}
 		}
 		return n
 	}
-	ultima := tareas[len(tareas)-1]
-	for _, id := range tareas[:len(tareas)-1] {
-		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(ahora.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
+	last := tasks[len(tasks)-1]
+	for _, id := range tasks[:len(tasks)-1] {
+		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if tx, _ := enTx(t, game, com.ID, func(tx *Tx) error { return tx.localPageFinishedNow(tareas[0], ahora) }); vencidas(tx.pushesAfterReply) != 0 {
-		t.Errorf("%d: con la última sin cobrar ya se mandó vencida", lista.ID)
+	if tx, _ := inTx(t, game, com.ID, func(tx *Tx) error { return tx.localPageFinishedNow(tasks[0], now) }); expired(tx.pushesAfterReply) != 0 {
+		t.Errorf("%d: with the last unclaimed it was already sent as ended", list.ID)
 	}
-	tx, _ := enTx(t, game, com.ID, func(tx *Tx) error {
-		if _, err := tx.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(ahora.Unix()), CommanderID: com.ID, TaskID: ultima}); err != nil {
+	tx, _ := inTx(t, game, com.ID, func(tx *Tx) error {
+		if _, err := tx.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: last}); err != nil {
 			return err
 		}
-		return tx.localPageFinishedNow(ultima, ahora)
+		return tx.localPageFinishedNow(last, now)
 	})
-	if vencidas(tx.pushesAfterReply) != 1 {
-		t.Errorf("%d: al cobrar la última no se mandó vencida (%d avisos)", lista.ID, len(tx.pushesAfterReply))
+	if expired(tx.pushesAfterReply) != 1 {
+		t.Errorf("%d: on claiming the last it was not sent as ended (%d notices)", list.ID, len(tx.pushesAfterReply))
 	}
 }

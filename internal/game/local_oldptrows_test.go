@@ -7,29 +7,29 @@ import (
 	"time"
 )
 
-// TestLocal_FilasDePTViejasConvertidas: las filas de PT de formato viejo
-// ({actividad, recurso, cantidad}) van al juego en el formato actual
-// ({actividad, 1, recurso, cantidad}) por `client-tables`, y ninguna salida se
-// manda a modo limpieza por ellas (antes la r05 cronológica dejaba 80 etapas de
-// campaña y los mapas de evento sin emboscadas ni submarinos).
-func TestLocal_FilasDePTViejasConvertidas(t *testing.T) {
-	filas := oldPTClientRows()
-	if len(filas) == 0 {
-		t.Skip("sin filas de formato viejo en expedition_activity_template")
+// TestLocal_RowsOfOldPTConverted: the old-format PT rows ({activity,
+// resource, amount}) go to the game in the current format ({activity, 1,
+// resource, amount}) through `client-tables`, and no sortie is sent to
+// clearing mode because of them (before, the chronological r05 left 80
+// campaign stages and the event maps without ambushes or submarines).
+func TestLocal_RowsOfOldPTConverted(t *testing.T) {
+	rows := oldPTClientRows()
+	if len(rows) == 0 {
+		t.Skip("no old-format rows in expedition_activity_template")
 	}
-	derivadas := ClientDerived(time.Now())["expedition_activity_template"]
-	for id, entradas := range filas {
-		for _, e := range entradas {
+	derived := ClientDerived(time.Now())["expedition_activity_template"]
+	for id, logins := range rows {
+		for _, e := range logins {
 			if len(e) != 4 || e[1] != dropTypeResource {
-				t.Fatalf("expedición %d: entrada %v sin convertir", id, e)
+				t.Fatalf("expedition %d: entry %v not converted", id, e)
 			}
 		}
-		if _, ok := derivadas[itoa(id)]; !ok {
-			t.Fatalf("expedición %d: no va a client-tables", id)
+		if _, ok := derived[itoa(id)]; !ok {
+			t.Fatalf("expedition %d: it does not go to client-tables", id)
 		}
 	}
 	if oldPTChapter(chapterTemplates[304], time.Now()) {
-		t.Error("la 3-4 sigue en modo limpieza forzado")
+		t.Error("3-4 is still in forced clearing mode")
 	}
 }
 

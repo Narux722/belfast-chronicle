@@ -46,7 +46,7 @@ const (
 	rewardPackTemplate = 40000 // the item row a pack copies (a supplies box)
 	// the packs' icon: the premium shop's gold crate, with a gold frame
 	// (rarity 4); the rainbow frame (5) only for packs holding a UR-tier
-	// piece (local, 2026-11-30, the user's choice: "dorado en todos")
+	// piece (a layer choice: gold for all of them)
 	rewardPackIcon = "ChargeIcon/pack_2024_198"
 	// the random groups' icon: a bundle's, not their first piece's (a skill
 	// book's icon read as a skill book), with that piece's rarity frame

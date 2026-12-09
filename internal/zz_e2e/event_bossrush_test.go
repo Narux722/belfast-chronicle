@@ -76,7 +76,7 @@ func evRunSeries(t *testing.T, l *evLog, c *Client, series, mode uint32, fleets 
 	t.Helper()
 	ids := evFleets(t, c, series, fleets...)
 	start, pushes := evOp(t, c, evBossRush, 1, series, mode, ids)
-	l.check(label+": cmd 1 empezar serie", fmt.Sprintf("CS_11202 51402 cmd1 arg1=%d arg2=%d arg_list=%v", series, mode, ids), "result 0", fmt.Sprintf("result %d", start.GetResult()), start.GetResult() == 0)
+	l.check(label+": cmd 1 start series", fmt.Sprintf("CS_11202 51402 cmd1 arg1=%d arg2=%d arg_list=%v", series, mode, ids), "result 0", fmt.Sprintf("result %d", start.GetResult()), start.GetResult() == 0)
 	if start.GetResult() != 0 {
 		return start, pushes
 	}
@@ -107,12 +107,12 @@ func evRunSeries(t *testing.T, l *evLog, c *Client, series, mode uint32, fleets 
 			got += fmt.Sprintf(", SC_24100 %v score %d act %d", has, sc.GetScore(), sc.GetActId())
 			ok = has && sc.GetActId() == evBossRush && sc.GetScore() > 0
 		}
-		l.check(fmt.Sprintf("%s: batalla %d/%d sys %d", label, i+1, len(evSeries[series]), system), fmt.Sprintf("CS_40001/40003 data=%d score=%d", exp, score), "0 / 0", got, ok)
+		l.check(fmt.Sprintf("%s: battle %d/%d sys %d", label, i+1, len(evSeries[series]), system), fmt.Sprintf("CS_40001/40003 data=%d score=%d", exp, score), "0 / 0", got, ok)
 		if lose {
 			// the next battle must be refused after a loss
 			if i+1 < len(evSeries[series]) {
 				r2, _, _ := evBattle(t, c, system, evSeries[series][i+1], ships, 4, nil)
-				l.check(label+": batalla siguiente tras derrota", fmt.Sprintf("CS_40001 data=%d", evSeries[series][i+1]), "SC_40002 result != 0", fmt.Sprintf("SC_40002 %d", r2), r2 != 0)
+				l.check(label+": next battle after a defeat", fmt.Sprintf("CS_40001 data=%d", evSeries[series][i+1]), "SC_40002 result != 0", fmt.Sprintf("SC_40002 %d", r2), r2 != 0)
 			}
 			break
 		}
@@ -129,7 +129,7 @@ func evRunSeries(t *testing.T, l *evLog, c *Client, series, mode uint32, fleets 
 	if lose {
 		want = 1
 	}
-	l.check(label+": cmd 2 cierre", "CS_11202 51402 cmd2", fmt.Sprintf("SC_40009 antes del SC_11203 con %d batallas; result 0", want), got, settle.GetResult() == 0 && has && len(sc40009.GetRe40004()) == want && sc40009.GetArg1() == series)
+	l.check(label+": cmd 2 closing", "CS_11202 51402 cmd2", fmt.Sprintf("SC_40009 before SC_11203 with %d battles; result 0", want), got, settle.GetResult() == 0 && has && len(sc40009.GetRe40004()) == want && sc40009.GetArg1() == series)
 	return settle, append(all, pushes...)
 }
 
@@ -169,62 +169,62 @@ func TestEventBossRush(t *testing.T) {
 	defer c.Close()
 	c.Drain(500 * time.Millisecond)
 	br := evActivity(burst, evBossRush)
-	l.note("login: 51402 en SC_11200", "CS_11001", "data1 0, data1_list 5 ceros", evJSON(br), "INFO")
+	l.note("login: 51402 in SC_11200", "CS_11001", "data1 0, data1_list 5 zeros", evJSON(br), "INFO")
 
 	// refusals before anything
 	r, _ := evOp(t, c, evBossRush, 2, 0, 0, nil)
-	l.check("rechazo: cierre sin serie", "CS_11202 51402 cmd2", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: closing without a series", "CS_11202 51402 cmd2", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	r1, _, _ := evBattle(t, c, 12, 2079101, []uint32{1, 3, 4}, 4, nil)
-	l.check("rechazo: batalla sin serie", "CS_40001 sys12 data 2079101", "SC_40002 != 0", fmt.Sprintf("%d", r1), r1 != 0)
+	l.check("refusal: battle without a series", "CS_40001 sys12 data 2079101", "SC_40002 != 0", fmt.Sprintf("%d", r1), r1 != 0)
 	r, _ = evOp(t, c, evBossRush, 1, 7002, 1, []uint32{70021})
-	l.check("rechazo: 7002 bloqueada (7001 sin pasar)", "cmd1 arg1 7002", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: 7002 locked (7001 not passed)", "cmd1 arg1 7002", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	r, _ = evOp(t, c, evBossRush, 1, 9999, 1, []uint32{99991})
-	l.check("rechazo: serie inexistente", "cmd1 arg1 9999", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: nonexistent series", "cmd1 arg1 9999", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	r, _ = evOp(t, c, evBossRush, 1, 7001, 3, []uint32{70011})
-	l.check("rechazo: modo 3", "cmd1 arg1 7001 arg2 3", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: mode 3", "cmd1 arg1 7001 arg2 3", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	r, _ = evOp(t, c, evBossRush, 1, 7001, 1, nil)
-	l.check("rechazo: sin flotas", "cmd1 arg1 7001 arg_list []", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: without fleets", "cmd1 arg1 7001 arg_list []", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	r, _ = evOp(t, c, evBossRush, 9, 0, 0, nil)
-	l.check("rechazo: cmd desconocido", "cmd 9", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: unknown cmd", "cmd 9", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 
 	dd := []uint32{1, 3, 4, 124, 125, 191}        // DD + CL
 	heavy := []uint32{26, 49, 52, 57, 79, 82, 19} // CA + BB + CV
 	heavy2 := []uint32{61, 85, 23, 24}            // CA + BB + CV
 	heavy3 := []uint32{97 /*BC*/, 2, 8}           // BC + CVL
-	set, _ := evRunSeries(t, l, c, 7001, 1, [][]uint32{dd[:3]}, false, "7001 Easy modo 1")
-	l.check("7001: premio", "", "award_list [8,66133,40]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,40]]")
+	set, _ := evRunSeries(t, l, c, 7001, 1, [][]uint32{dd[:3]}, false, "7001 Easy mode 1")
+	l.check("7001: reward", "", "award_list [8,66133,40]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,40]]")
 
 	// a loss in 7002 (mode 1), then a pass in mode 2
-	set, _ = evRunSeries(t, l, c, 7002, 1, [][]uint32{dd[:3]}, true, "7002 derrota")
-	l.check("7002 derrota: sin premios", "", "award_list vacío", evDrops(set.GetAwardList()), len(set.GetAwardList()) == 0)
-	set, _ = evRunSeries(t, l, c, 7002, 2, [][]uint32{dd[:3], dd[3:]}, false, "7002 Normal modo 2")
-	l.check("7002 modo 2: premio + extra", "", "award_list [8,66133,165]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,165]]")
+	set, _ = evRunSeries(t, l, c, 7002, 1, [][]uint32{dd[:3]}, true, "7002 defeat")
+	l.check("7002 defeat: no rewards", "", "empty award_list", evDrops(set.GetAwardList()), len(set.GetAwardList()) == 0)
+	set, _ = evRunSeries(t, l, c, 7002, 2, [][]uint32{dd[:3], dd[3:]}, false, "7002 Normal mode 2")
+	l.check("7002 mode 2: reward + extra", "", "award_list [8,66133,165]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,165]]")
 
 	// 7003 coalition: without CA/CB, CV/CVL, BB/BC/BM -> 29203-29205
-	set, pushes := evRunSeries(t, l, c, 7003, 2, [][]uint32{dd[:2], dd[2:4], dd[4:]}, false, "7003 Hard coalición DD+CL")
+	set, pushes := evRunSeries(t, l, c, 7003, 2, [][]uint32{dd[:2], dd[2:4], dd[4:]}, false, "7003 Hard coalition DD+CL")
 	got107 := evActTasks(pushes, 51405)
-	l.check("7003 coalición DD+CL: misiones 107", "", "SC_20202 de 51405 con 29203, 29204, 29205", got107, got107 == "[29203:1 29204:1 29205:1]")
-	l.check("7003 modo 2: premio", "", "award_list [8,66133,420]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,420]]")
-	set, pushes = evRunSeries(t, l, c, 7003, 2, [][]uint32{heavy[:3], heavy[3:6], heavy2}, false, "7003 Hard coalición CA+BB+CV")
+	l.check("7003 coalition DD+CL: missions 107", "", "51405's SC_20202 with 29203, 29204, 29205", got107, got107 == "[29203:1 29204:1 29205:1]")
+	l.check("7003 mode 2: reward", "", "award_list [8,66133,420]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,420]]")
+	set, pushes = evRunSeries(t, l, c, 7003, 2, [][]uint32{heavy[:3], heavy[3:6], heavy2}, false, "7003 Hard coalition CA+BB+CV")
 	got107 = evActTasks(pushes, 51405)
-	l.check("7003 coalición CA+BB+CV: misiones 107", "", "SC_20202 de 51405 con 29201, 29202", got107, got107 == "[29201:1 29202:1]")
+	l.check("7003 coalition CA+BB+CV: missions 107", "", "51405's SC_20202 with 29201, 29202", got107, got107 == "[29201:1 29202:1]")
 	_ = heavy3
 
 	// 7004 S.P.: once a day
 	set, _ = evRunSeries(t, l, c, 7004, 1, [][]uint32{heavy[:6]}, false, "7004 S.P.")
-	l.check("7004: premio", "", "award_list [8,66133,800]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,800]]")
+	l.check("7004: reward", "", "award_list [8,66133,800]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,800]]")
 	r, _ = evOp(t, c, evBossRush, 1, 7004, 1, []uint32{70041})
-	l.check("rechazo: 7004 segunda salida del día", "cmd1 arg1 7004", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+	l.check("refusal: 7004 the day's second sortie", "cmd1 arg1 7004", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 
 	// 7005 EX: system 12 refused, then a full run
 	ids := evFleets(t, c, 7005, heavy[:6])
 	r, _ = evOp(t, c, evBossRush, 1, 7005, 1, ids)
 	if r.GetResult() == 0 {
 		r1, _, _ = evBattle(t, c, 12, 2079501, heavy[:6], 4, nil)
-		l.check("rechazo: EX con system 12", "CS_40001 sys12 data 2079501", "SC_40002 != 0", fmt.Sprintf("%d", r1), r1 != 0)
+		l.check("refusal: EX with system 12", "CS_40001 sys12 data 2079501", "SC_40002 != 0", fmt.Sprintf("%d", r1), r1 != 0)
 	}
 	set, _ = evRunSeries(t, l, c, 7005, 1, [][]uint32{heavy[:6]}, false, "7005 EX")
-	l.check("7005 EX: sin premios de serie", "", "award_list vacío", evDrops(set.GetAwardList()), len(set.GetAwardList()) == 0)
+	l.check("7005 EX: no series rewards", "", "empty award_list", evDrops(set.GetAwardList()), len(set.GetAwardList()) == 0)
 
 	// rankings
 	for _, rk := range []struct{ kind, act uint32 }{{3, 51407}, {10, 51403}, {10, 0}, {3, 0}} {
@@ -243,7 +243,7 @@ func TestEventBossRush(t *testing.T) {
 			got += fmt.Sprintf(" first (%d, %d, %q, lv %d)", list.GetList()[0].GetUserId(), list.GetList()[0].GetPoint(), list.GetList()[0].GetName(), list.GetList()[0].GetLv())
 		}
 		got += fmt.Sprintf("; mine point %d rank %d", mine.GetPoint(), mine.GetRank())
-		l.check(fmt.Sprintf("ranking tipo %d act %d", rk.kind, rk.act), fmt.Sprintf("CS_18201/18203 type %d act %d", rk.kind, rk.act), "1 fila con el comandante, rank 1, puntos > 0", got, len(list.GetList()) == 1 && mine.GetRank() == 1 && mine.GetPoint() > 0)
+		l.check(fmt.Sprintf("ranking type %d act %d", rk.kind, rk.act), fmt.Sprintf("CS_18201/18203 type %d act %d", rk.kind, rk.act), "1 row with the commander, rank 1, points > 0", got, len(list.GetList()) == 1 && mine.GetRank() == 1 && mine.GetPoint() > 0)
 	}
 
 	// story mode: read the stories, then a story battle (system 7)
@@ -253,17 +253,17 @@ func TestEventBossRush(t *testing.T) {
 			t.Fatal(err)
 		}
 		if r, _ := Result(reply); r != 0 {
-			l.check("historia: leer", fmt.Sprintf("CS_11017 %d", id), "0", fmt.Sprintf("%d", r), false)
+			l.check("story: read", fmt.Sprintf("CS_11017 %d", id), "0", fmt.Sprintf("%d", r), false)
 		}
 	}
-	l.note("historia: CS_11017 8181-8200", "20 pedidos", "0", "ver arriba (solo se listan fallas)", "INFO")
+	l.note("story: CS_11017 8181-8200", "20 requests", "0", "see above (only failures are listed)", "INFO")
 	for _, exp := range []uint32{2079601, 2079602} {
-		r1, fin, _ := evBattle(t, c, 7, exp, heavy[:6], 4, nil)
+		r1, end, _ := evBattle(t, c, 7, exp, heavy[:6], 4, nil)
 		got := fmt.Sprintf("SC_40002 %d", r1)
-		if fin != nil {
-			got += fmt.Sprintf(" SC_40004 %d", fin.GetResult())
+		if end != nil {
+			got += fmt.Sprintf(" SC_40004 %d", end.GetResult())
 		}
-		l.check("historia: batalla PERFORM", fmt.Sprintf("CS_40001/40003 sys7 data %d", exp), "0/0", got, r1 == 0 && fin != nil && fin.GetResult() == 0)
+		l.check("story: PERFORM battle", fmt.Sprintf("CS_40001/40003 sys7 data %d", exp), "0/0", got, r1 == 0 && end != nil && end.GetResult() == 0)
 	}
 	c.Close()
 
@@ -276,10 +276,10 @@ func TestEventBossRush(t *testing.T) {
 	c2.Drain(500 * time.Millisecond)
 	evDump(t, env, "login_c1_after_br.json", burst2)
 	for _, id := range []uint32{51402, 51403, 51407, 51404} {
-		l.note(fmt.Sprintf("relogin: %d en SC_11200", id), "CS_11001", "", evJSON(evActivity(burst2, id)), "INFO")
+		l.note(fmt.Sprintf("relogin: %d in SC_11200", id), "CS_11001", "", evJSON(evActivity(burst2, id)), "INFO")
 	}
 	a := evActivity(burst2, 51402)
-	l.check("relogin: 51402 series pasadas", "", "data2_list [7001 7004 7005] data3_list [7002 7003] data1_list [1 2 2 1 1]", fmt.Sprintf("data2 %v data3 %v data1 %v", a.GetData2List(), a.GetData3List(), a.GetData1List()), fmt.Sprint(a.GetData2List()) == "[7001 7004 7005]" && fmt.Sprint(a.GetData3List()) == "[7002 7003]")
+	l.check("relogin: 51402 series passed", "", "data2_list [7001 7004 7005] data3_list [7002 7003] data1_list [1 2 2 1 1]", fmt.Sprintf("data2 %v data3 %v data1 %v", a.GetData2List(), a.GetData3List(), a.GetData1List()), fmt.Sprint(a.GetData2List()) == "[7001 7004 7005]" && fmt.Sprint(a.GetData3List()) == "[7002 7003]")
 	a = evActivity(burst2, 51403)
 	l.check("relogin: 51403 mejor EX", "", "data1 > 0", fmt.Sprintf("data1 %d", a.GetData1()), a.GetData1() > 0)
 
@@ -291,8 +291,8 @@ func TestEventBossRush(t *testing.T) {
 		want, ok := "result 0", reply.GetResult() == 0
 		if k.id == 25753 {
 			// 40 clears: about 20 here
-			want, ok = "result != 0 (progreso < 40)", reply.GetResult() != 0
+			want, ok = "result != 0 (progress < 40)", reply.GetResult() != 0
 		}
-		l.check(fmt.Sprintf("misión %d/%d tras boss rush", k.act, k.id), fmt.Sprintf("CS_20205 act %d task %d (progreso en SC_20201: %d)", k.act, k.id, prog), want, fmt.Sprintf("result %d award %s pushes %s", reply.GetResult(), evDrops(reply.GetAwardList()), evPushNames(pushes)), ok)
+		l.check(fmt.Sprintf("mission %d/%d after the boss rush", k.act, k.id), fmt.Sprintf("CS_20205 act %d task %d (progress in SC_20201: %d)", k.act, k.id, prog), want, fmt.Sprintf("result %d award %s pushes %s", reply.GetResult(), evDrops(reply.GetAwardList()), evPushNames(pushes)), ok)
 	}
 }

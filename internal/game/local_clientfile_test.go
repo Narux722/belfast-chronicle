@@ -18,180 +18,180 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// El archivo y su parche se arman una vez para todas las pruebas: leen y
-// comparan todas las tablas con reglas, y ninguna prueba los cambia.
+// The file and its patch are built once for all the tests: they read and
+// compare every table with rules, and no test changes them.
 var (
-	archivoDePrueba = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil, nil) })
-	parcheDePrueba  = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil, nil) })
+	fileOfTest = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil, nil) })
+	patchOfTest  = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil, nil) })
 )
 
-// lineasDelArchivo parte el archivo de tablas en su cabecera y sus líneas
-// (tipo, tabla, JSON).
-func lineasDelArchivo(t *testing.T, datos []byte) (string, [][3]string) {
+// linesOfFile splits the tables file into its header and its lines (type,
+// table, JSON).
+func linesOfFile(t *testing.T, data []byte) (string, [][3]string) {
 	t.Helper()
-	lineas := strings.Split(strings.TrimSuffix(string(datos), "\n"), "\n")
-	var salida [][3]string
-	for i, linea := range lineas[1:] {
-		partes := strings.SplitN(linea, "\t", 3)
-		if len(partes) != 3 {
-			t.Fatalf("línea %d: %d campos, van 3", i+2, len(partes))
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	var sortie [][3]string
+	for i, line := range lines[1:] {
+		parts := strings.SplitN(line, "\t", 3)
+		if len(parts) != 3 {
+			t.Fatalf("line %d: %d fields, 3 expected", i+2, len(parts))
 		}
-		salida = append(salida, [3]string{partes[0], partes[1], partes[2]})
+		sortie = append(sortie, [3]string{parts[0], parts[1], parts[2]})
 	}
-	return lineas[0], salida
+	return lines[0], sortie
 }
 
-// TestLocal_TablasArchivo_Formato: el archivo que lee el juego lleva su
-// cabecera con la versión del formato y un sello, una línea por tabla con JSON
-// válido de una sola línea, y sale igual cada vez con los mismos datos (el
-// juego lo vuelve a bajar cuando cambia su md5).
-func TestLocal_TablasArchivo_Formato(t *testing.T) {
-	ahora := time.Now()
-	datos, err := archivoDePrueba()
+// TestLocal_TablesFile_Format: the file the game reads has its header with
+// the format version and a seal, one line per table with valid single-line
+// JSON, and comes out the same each time with the same data (the game
+// downloads it again when its md5 changes).
+func TestLocal_TablesFile_Format(t *testing.T) {
+	now := time.Now()
+	data, err := fileOfTest()
 	if err != nil {
 		t.Fatal(err)
 	}
-	cabeza, lineas := lineasDelArchivo(t, datos)
-	if !regexp.MustCompile(`^belfast-tablas\t2\t[0-9a-f]{12}$`).MatchString(cabeza) {
-		t.Fatalf("cabecera %q", cabeza)
+	head, lines := linesOfFile(t, data)
+	if !regexp.MustCompile(`^belfast-tablas\t2\t[0-9a-f]{12}$`).MatchString(head) {
+		t.Fatalf("header %q", head)
 	}
-	if len(lineas) == 0 {
-		t.Fatal("el archivo no trae ninguna tabla")
+	if len(lines) == 0 {
+		t.Fatal("the file has no table")
 	}
-	filas := 0
-	vistas := map[string]bool{}
-	for _, l := range lineas {
-		tipo, tabla, texto := l[0], l[1], l[2]
-		if vistas[tipo+tabla] {
-			t.Fatalf("%s %s: dos líneas", tipo, tabla)
+	rows := 0
+	views := map[string]bool{}
+	for _, l := range lines {
+		kind, table, text := l[0], l[1], l[2]
+		if views[kind+table] {
+			t.Fatalf("%s %s: two lines", kind, table)
 		}
-		vistas[tipo+tabla] = true
-		switch tipo {
+		views[kind+table] = true
+		switch kind {
 		case "T":
-			var contenido map[string]map[string]json.RawMessage
-			if err := json.Unmarshal([]byte(texto), &contenido); err != nil {
-				t.Fatalf("T %s: %v", tabla, err)
+			var contents map[string]map[string]json.RawMessage
+			if err := json.Unmarshal([]byte(text), &contents); err != nil {
+				t.Fatalf("T %s: %v", table, err)
 			}
-			filas += len(contenido)
+			rows += len(contents)
 		case "N":
 			var ids []any
-			if err := json.Unmarshal([]byte(texto), &ids); err != nil || len(ids) == 0 {
-				t.Fatalf("N %s: %v (%d ids)", tabla, err, len(ids))
+			if err := json.Unmarshal([]byte(text), &ids); err != nil || len(ids) == 0 {
+				t.Fatalf("N %s: %v (%d ids)", table, err, len(ids))
 			}
-			if !vistas["T"+tabla] {
-				t.Fatalf("N %s: filas nuevas de una tabla sin filas", tabla)
+			if !views["T"+table] {
+				t.Fatalf("N %s: new rows of a table without rows", table)
 			}
 		default:
-			t.Fatalf("tipo de línea %q", tipo)
+			t.Fatalf("line type %q", kind)
 		}
 	}
-	if filas == 0 {
-		t.Fatal("ninguna fila")
+	if rows == 0 {
+		t.Fatal("no row")
 	}
-	otra, err := ClientTablesFile(ahora, nil, nil)
+	other, err := ClientTablesFile(now, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(datos, otra) {
-		t.Fatal("dos veces con los mismos datos dan archivos distintos")
+	if !bytes.Equal(data, other) {
+		t.Fatal("twice with the same data gives different files")
 	}
 }
 
-// TestLocal_TablasArchivo_SinNulos: una tabla de Lua no guarda nil, así que
-// el archivo no puede traer null en ningún valor.
-func TestLocal_TablasArchivo_SinNulos(t *testing.T) {
-	datos, err := archivoDePrueba()
+// TestLocal_TablesFile_WithoutNull: a Lua table does not keep nil, so the
+// file cannot have null in any value.
+func TestLocal_TablesFile_WithoutNull(t *testing.T) {
+	data, err := fileOfTest()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var revisar func(donde string, v any)
-	revisar = func(donde string, v any) {
+	var check func(where string, v any)
+	check = func(where string, v any) {
 		switch x := v.(type) {
 		case nil:
-			t.Fatalf("%s: null", donde)
+			t.Fatalf("%s: null", where)
 		case []any:
 			for _, item := range x {
-				revisar(donde, item)
+				check(where, item)
 			}
 		case map[string]any:
 			for k, item := range x {
-				revisar(donde+"."+k, item)
+				check(where+"."+k, item)
 			}
 		}
 	}
-	_, lineas := lineasDelArchivo(t, datos)
-	for _, l := range lineas {
+	_, lines := linesOfFile(t, data)
+	for _, l := range lines {
 		var v any
 		if err := json.Unmarshal([]byte(l[2]), &v); err != nil {
 			t.Fatal(err)
 		}
-		revisar(l[1], v)
+		check(l[1], v)
 	}
 }
 
-// TestLocal_TablasArchivo_FilasNuevas: una fila marcada como nueva es una
-// que la copia del cliente de esa tabla no tiene, y va entera (con su id; las
-// de las tablas por nombre, como un texto de gametip, no tienen id propio).
-func TestLocal_TablasArchivo_FilasNuevas(t *testing.T) {
-	parche, err := parcheDePrueba()
+// TestLocal_TablesFile_NewRows: a row marked as new is one that the client's
+// copy of that table does not have, and it goes whole (with its id; those of
+// the tables by name, like a gametip text, have no id of their own).
+func TestLocal_TablesFile_NewRows(t *testing.T) {
+	patch, err := patchOfTest()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(parche.Added) == 0 {
-		t.Skip("con estos datos el servidor no agrega ninguna fila")
+	if len(patch.Added) == 0 {
+		t.Skip("with this data the server adds no row")
 	}
-	for tabla, ids := range parche.Added {
-		cliente, err := gamedata.ClientRows(tabla)
+	for table, ids := range patch.Added {
+		client, err := gamedata.ClientRows(table)
 		if err != nil {
-			t.Fatalf("%s: %v", tabla, err)
+			t.Fatalf("%s: %v", table, err)
 		}
 		for _, id := range ids {
-			if _, tiene := cliente[id]; tiene {
-				t.Fatalf("%s[%s]: marcada como nueva y el cliente la tiene", tabla, id)
+			if _, has := client[id]; has {
+				t.Fatalf("%s[%s]: marked as new and the client has it", table, id)
 			}
-			if _, err := strconv.ParseUint(id, 10, 64); err == nil && parche.Rows[tabla][id]["id"] == nil {
-				t.Fatalf("%s[%s]: fila nueva sin su id", tabla, id)
+			if _, err := strconv.ParseUint(id, 10, 64); err == nil && patch.Rows[table][id]["id"] == nil {
+				t.Fatalf("%s[%s]: new row without its id", table, id)
 			}
 		}
 		if len(ids) != len(slices.Compact(slices.Sorted(slices.Values(ids)))) {
-			t.Fatalf("%s: ids repetidos en las filas nuevas", tabla)
+			t.Fatalf("%s: repeated ids in the new rows", table)
 		}
 	}
 }
 
-// TestLocal_TablasArchivo_SoloLoQueCambia: ningún campo del archivo repite el
-// valor que el cliente ya lee de su copia de la tabla.
-func TestLocal_TablasArchivo_SoloLoQueCambia(t *testing.T) {
-	parche, err := parcheDePrueba()
+// TestLocal_TablesFile_OnlyThatChanges: no field of the file repeats the
+// value the client already reads from its copy of the table.
+func TestLocal_TablesFile_OnlyThatChanges(t *testing.T) {
+	patch, err := patchOfTest()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for tabla, filas := range parche.Rows {
-		cliente, err := gamedata.ClientRows(tabla)
+	for table, rows := range patch.Rows {
+		client, err := gamedata.ClientRows(table)
 		if err != nil {
-			continue // una tabla que solo tiene el cliente
+			continue // a table only the client has
 		}
-		for id, campos := range filas {
-			actual, tiene := cliente[id]
-			if !tiene {
+		for id, fields := range rows {
+			current, has := client[id]
+			if !has {
 				continue
 			}
-			for campo, valor := range campos {
-				if sameClientValue(clientField(actual, campo), valor) {
-					t.Fatalf("%s[%s].%s: el archivo repite el valor del cliente", tabla, id, campo)
+			for field, value := range fields {
+				if sameClientValue(clientField(current, field), value) {
+					t.Fatalf("%s[%s].%s: the file repeats the client's value", table, id, field)
 				}
 			}
 		}
 	}
 }
 
-// TestLocal_TablasArchivo_ValoresIguales: el cliente lee lo mismo de una
-// lista que de la tabla {1: ..., 2: ...}, de una lista vacía que de una tabla
-// vacía, y de 1 que de 1.0; un campo que no tiene no es igual a nada.
-func TestLocal_TablasArchivo_ValoresIguales(t *testing.T) {
-	casos := []struct {
+// TestLocal_TablesFile_ValuesEqual: the client reads the same from a list as
+// from the table {1: ..., 2: ...}, from an empty list as from an empty table,
+// and from 1 as from 1.0; a field it does not have is equal to nothing.
+func TestLocal_TablesFile_ValuesEqual(t *testing.T) {
+	cases := []struct {
 		a, b  string
-		igual bool
+		equal bool
 	}{
 		{`[]`, `{}`, true},
 		{`[1,2]`, `{"1":1,"2":2}`, true},
@@ -201,100 +201,100 @@ func TestLocal_TablasArchivo_ValoresIguales(t *testing.T) {
 		{`[1,2]`, `[2,1]`, false},
 		{`{"a":1}`, `{"a":1,"b":2}`, false},
 	}
-	for _, c := range casos {
-		if got := sameClientValue(json.RawMessage(c.a), json.RawMessage(c.b)); got != c.igual {
-			t.Fatalf("%s y %s: %v, va %v", c.a, c.b, got, c.igual)
+	for _, c := range cases {
+		if got := sameClientValue(json.RawMessage(c.a), json.RawMessage(c.b)); got != c.equal {
+			t.Fatalf("%s y %s: %v, va %v", c.a, c.b, got, c.equal)
 		}
 	}
 	if sameClientValue(nil, json.RawMessage(`1`)) {
-		t.Fatal("un campo que el cliente no tiene no es igual a un valor")
+		t.Fatal("a field the client does not have is not equal to a value")
 	}
 }
 
-// TestLocal_TablasArchivo_SubcampoEnElCampoEntero: si una fila lleva un campo
-// entero y un subcampo suyo, el subcampo entra en el valor entero (el juego
-// los aplicaría en cualquier orden); solo, queda como subcampo.
-func TestLocal_TablasArchivo_SubcampoEnElCampoEntero(t *testing.T) {
-	campos := map[string]json.RawMessage{
-		"config_client":          json.RawMessage(`{"bg":"x","rate_tip":["viejo"]}`),
-		"config_client.rate_tip": json.RawMessage(`["nuevo"]`),
+// TestLocal_TablesFile_SubfieldInWholeField: if a row has a whole field and
+// one of its subfields, the subfield goes into the whole value (the game
+// would apply them in any order); alone, it stays a subfield.
+func TestLocal_TablesFile_SubfieldInWholeField(t *testing.T) {
+	fields := map[string]json.RawMessage{
+		"config_client":          json.RawMessage(`{"bg":"x","rate_tip":["old"]}`),
+		"config_client.rate_tip": json.RawMessage(`["new"]`),
 		"config_data.1":          json.RawMessage(`7`),
 		"time":                   json.RawMessage(`"always"`),
 	}
-	mergeSubfields(campos)
-	if _, queda := campos["config_client.rate_tip"]; queda {
-		t.Fatal("el subcampo quedó suelto al lado del campo entero")
+	mergeSubfields(fields)
+	if _, stays := fields["config_client.rate_tip"]; stays {
+		t.Fatal("the subfield was left loose next to the whole field")
 	}
-	var entero map[string]json.RawMessage
-	if err := json.Unmarshal(campos["config_client"], &entero); err != nil {
+	var whole map[string]json.RawMessage
+	if err := json.Unmarshal(fields["config_client"], &whole); err != nil {
 		t.Fatal(err)
 	}
-	if string(entero["rate_tip"]) != `["nuevo"]` || string(entero["bg"]) != `"x"` {
-		t.Fatalf("config_client quedó %s", campos["config_client"])
+	if string(whole["rate_tip"]) != `["new"]` || string(whole["bg"]) != `"x"` {
+		t.Fatalf("config_client was left %s", fields["config_client"])
 	}
-	if string(campos["config_data.1"]) != `7` || string(campos["time"]) != `"always"` {
-		t.Fatalf("lo demás cambió: %v", campos)
+	if string(fields["config_data.1"]) != `7` || string(fields["time"]) != `"always"` {
+		t.Fatalf("the rest changed: %v", fields)
 	}
 }
 
-// TestLocal_TablasArchivo_FondoDeBanner: cada banner de construcción con un
-// fondo propio entre los paquetes que el juego puede bajar queda apuntado a
-// ese paquete: dentro de config_client si la fila ya lo lleva entero, como
-// subcampo si no. Los demás paquetes no tocan nada.
-func TestLocal_TablasArchivo_FondoDeBanner(t *testing.T) {
-	parche := clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{
+// TestLocal_TablesFile_BackgroundOfBanner: each construction banner with a
+// background of its own among the bundles the game can download points to
+// that bundle: inside config_client if the row already has it whole, as a
+// subfield if not. The other bundles touch nothing.
+func TestLocal_TablesFile_BackgroundOfBanner(t *testing.T) {
+	patch := clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{
 		"activity_template": {"5401": {"config_client": json.RawMessage(`{"rate_tip":["a"]}`)}},
 	}}
-	bannerBackgrounds(parche, []string{"loadingbg/bg_build_rot_5401", "loadingbg/bg_build_rot_5507", "scripts64", "loadingbg/bg_build_4_act"})
-	filas := parche.Rows["activity_template"]
-	if len(filas) != 2 {
-		t.Fatalf("filas tocadas: %d, van 2", len(filas))
+	bannerBackgrounds(patch, []string{"loadingbg/bg_build_rot_5401", "loadingbg/bg_build_rot_5507", "scripts64", "loadingbg/bg_build_4_act"})
+	rows := patch.Rows["activity_template"]
+	if len(rows) != 2 {
+		t.Fatalf("rows touched: %d, 2 expected", len(rows))
 	}
-	var entero map[string]json.RawMessage
-	if err := json.Unmarshal(filas["5401"]["config_client"], &entero); err != nil {
+	var whole map[string]json.RawMessage
+	if err := json.Unmarshal(rows["5401"]["config_client"], &whole); err != nil {
 		t.Fatal(err)
 	}
-	if string(entero["bg"]) != `"loadingbg/bg_build_rot_5401"` || string(entero["rate_tip"]) != `["a"]` {
-		t.Fatalf("5401: %s", filas["5401"]["config_client"])
+	if string(whole["bg"]) != `"loadingbg/bg_build_rot_5401"` || string(whole["rate_tip"]) != `["a"]` {
+		t.Fatalf("5401: %s", rows["5401"]["config_client"])
 	}
-	if string(filas["5507"]["config_client.bg"]) != `"loadingbg/bg_build_rot_5507"` {
-		t.Fatalf("5507: %v", filas["5507"])
+	if string(rows["5507"]["config_client.bg"]) != `"loadingbg/bg_build_rot_5507"` {
+		t.Fatalf("5507: %v", rows["5507"])
 	}
 }
 
-// TestLocal_TablasArchivo_BannersCerrados: un banner de la pantalla principal
-// abierto que lleva al núcleo de un evento que el servidor tiene cerrado se
-// cierra; el de un evento abierto, uno ya vencido y uno que va a otra pantalla
-// quedan como están.
-func TestLocal_TablasArchivo_BannersCerrados(t *testing.T) {
+// TestLocal_TablesFile_BannersClosed: an open main-screen banner that leads
+// to the core of an event the server has closed is closed; that of an open
+// event, an already expired one and one that goes to another screen stay as
+// they are.
+func TestLocal_TablesFile_BannersClosed(t *testing.T) {
 	banners, err := gamedata.ClientRows("activity_banner")
 	if err != nil {
 		t.Fatal(err)
 	}
-	actividades, err := gamedata.ClientRows("activity_template")
+	activities, err := gamedata.ClientRows("activity_template")
 	if err != nil {
 		t.Fatal(err)
 	}
-	// un banner que lleva a un núcleo, y la actividad de ese núcleo
-	var banner, nucleo, actividad string
-	for id, fila := range banners {
+	// a banner that leads to a core, and that core's activity
+	var banner, coreID, activity string
+	for id, row := range banners {
 		var param []json.RawMessage
-		var escena string
-		var destino struct {
+		var scene string
+		var destination struct {
 			CoreName string `json:"coreName"`
 		}
-		if json.Unmarshal(fila["param"], &param) != nil || len(param) < 2 || json.Unmarshal(param[0], &escena) != nil ||
-			escena != "scene core activity" || json.Unmarshal(param[1], &destino) != nil || destino.CoreName == "" {
+		if json.Unmarshal(row["param"], &param) != nil || len(param) < 2 || json.Unmarshal(param[0], &scene) != nil ||
+			scene != "scene core activity" || json.Unmarshal(param[1], &destination) != nil || destination.CoreName == "" {
 			continue
 		}
-		var fechas gamedata.Window
-		if json.Unmarshal(fila["time"], &fechas) != nil || fechas.Start.IsZero() {
-			continue // "always" o "stop": sin fechas no hay antes ni después
+		var dates gamedata.Window
+		if json.Unmarshal(row["time"], &dates) != nil || dates.Start.IsZero() {
+			continue // "always" or "stop": without dates there is no before or after
 		}
-		for aid, a := range actividades {
+		for aid, a := range activities {
 			var core string
-			if json.Unmarshal(a["page_core"], &core) == nil && core == destino.CoreName {
-				banner, nucleo, actividad = id, core, aid
+			if json.Unmarshal(a["page_core"], &core) == nil && core == destination.CoreName {
+				banner, coreID, activity = id, core, aid
 			}
 		}
 		if banner != "" {
@@ -302,127 +302,127 @@ func TestLocal_TablasArchivo_BannersCerrados(t *testing.T) {
 		}
 	}
 	if banner == "" {
-		t.Skip("ningún banner con fechas de la tabla del cliente lleva al núcleo de una actividad")
+		t.Skip("no banner with dates in the client's table leads to an activity's core")
 	}
-	// todas las actividades de ese núcleo, cerradas o abiertas por el servidor
-	conVentana := func(ventana string) map[string]map[string]json.RawMessage {
-		salida := map[string]map[string]json.RawMessage{}
-		for aid, a := range actividades {
+	// all the activities of that core, closed or opened by the server
+	withWindow := func(window string) map[string]map[string]json.RawMessage {
+		sortie := map[string]map[string]json.RawMessage{}
+		for aid, a := range activities {
 			var core string
-			if json.Unmarshal(a["page_core"], &core) == nil && core == nucleo {
-				salida[aid] = map[string]json.RawMessage{"time": json.RawMessage(ventana)}
+			if json.Unmarshal(a["page_core"], &core) == nil && core == coreID {
+				sortie[aid] = map[string]json.RawMessage{"time": json.RawMessage(window)}
 			}
 		}
-		return salida
+		return sortie
 	}
-	var ventana gamedata.Window
-	if err := json.Unmarshal(banners[banner]["time"], &ventana); err != nil || ventana.Start.IsZero() {
-		t.Skipf("el banner %s no tiene una ventana con fechas", banner)
+	var window gamedata.Window
+	if err := json.Unmarshal(banners[banner]["time"], &window); err != nil || window.Start.IsZero() {
+		t.Skipf("banner %s has no window with dates", banner)
 	}
-	dentro := ventana.Start.Add(time.Hour)
+	inside := window.Start.Add(time.Hour)
 
-	parche := clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
-	if err := closedMainBanners(parche, conVentana(`"stop"`), nil, dentro); err != nil {
+	patch := clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
+	if err := closedMainBanners(patch, withWindow(`"stop"`), nil, inside); err != nil {
 		t.Fatal(err)
 	}
-	if string(parche.Rows["activity_banner"][banner]["time"]) != `"stop"` {
-		t.Fatalf("el banner %s lleva a %s (actividad %s), cerrado por el servidor, y no se cerró", banner, nucleo, actividad)
+	if string(patch.Rows["activity_banner"][banner]["time"]) != `"stop"` {
+		t.Fatalf("banner %s leads to %s (activity %s), closed by the server, and was not closed", banner, coreID, activity)
 	}
 
-	parche = clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
-	if err := closedMainBanners(parche, conVentana(`"always"`), nil, dentro); err != nil {
+	patch = clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
+	if err := closedMainBanners(patch, withWindow(`"always"`), nil, inside); err != nil {
 		t.Fatal(err)
 	}
-	if parche.Rows["activity_banner"][banner] != nil {
-		t.Fatalf("el banner %s se cerró con su evento abierto", banner)
+	if patch.Rows["activity_banner"][banner] != nil {
+		t.Fatalf("banner %s was closed with its event open", banner)
 	}
 
-	parche = clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
-	if err := closedMainBanners(parche, conVentana(`"stop"`), nil, ventana.End.Add(48*time.Hour)); err != nil {
+	patch = clientPatch{Rows: map[string]map[string]map[string]json.RawMessage{}}
+	if err := closedMainBanners(patch, withWindow(`"stop"`), nil, window.End.Add(48*time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	if parche.Rows["activity_banner"][banner] != nil {
-		t.Fatalf("el banner %s ya había vencido y se tocó igual", banner)
+	if patch.Rows["activity_banner"][banner] != nil {
+		t.Fatalf("banner %s had already expired and was touched anyway", banner)
 	}
 }
 
-// TestLocal_TablasArchivo_FilasDeLaRotacion: las filas que van con los
-// paquetes de la rotación (el carrusel de la pantalla principal) entran al
-// archivo por encima de las reglas y de lo que cambian las funciones: una
-// fila que el cliente no tiene va entera y marcada como nueva, un campo de
-// una fila del cliente cambia, y uno que repite el valor del cliente no va.
-func TestLocal_TablasArchivo_FilasDeLaRotacion(t *testing.T) {
-	cliente, err := gamedata.ClientRows("activity_banner")
+// TestLocal_TablesFile_RowsOfTheRotation: the rows that go with the
+// rotation's bundles (the main screen's carousel) enter the file above the
+// rules and what the features change: a row the client does not have goes
+// whole and marked as new, a field of a client row changes, and one that
+// repeats the client's value does not go.
+func TestLocal_TablesFile_RowsOfTheRotation(t *testing.T) {
+	client, err := gamedata.ClientRows("activity_banner")
 	if err != nil {
-		t.Skip("los datos no traen activity_banner")
+		t.Skip("the data has no activity_banner")
 	}
-	base, err := parcheDePrueba()
+	base, err := patchOfTest()
 	if err != nil {
 		t.Fatal(err)
 	}
-	// una fila del cliente que el servidor no toca, con su pic, para repetir un valor
-	var conocida string
-	for _, id := range slices.Sorted(maps.Keys(cliente)) {
-		if cliente[id]["pic"] != nil && base.Rows["activity_banner"][id] == nil {
-			conocida = id
+	// a client row the server does not touch, with its pic, to repeat a value
+	var known string
+	for _, id := range slices.Sorted(maps.Keys(client)) {
+		if client[id]["pic"] != nil && base.Rows["activity_banner"][id] == nil {
+			known = id
 			break
 		}
 	}
-	if conocida == "" || cliente["9001"] != nil {
-		t.Fatalf("activity_banner del cliente: sin una fila libre con pic, o ya tiene la 9001")
+	if known == "" || client["9001"] != nil {
+		t.Fatalf("the client's activity_banner: no free row with pic, or it already has 9001")
 	}
-	// un campo que el servidor ya cambia en otra tabla: la rotación lo pisa
-	var tabla, fila, campo string
-buscar:
-	for _, nombre := range slices.Sorted(maps.Keys(base.Rows)) {
-		if nombre == "activity_banner" || nombre == "activity_template" {
+	// a field the server already changes in another table: the rotation overrides it
+	var table, row, field string
+find:
+	for _, name := range slices.Sorted(maps.Keys(base.Rows)) {
+		if name == "activity_banner" || name == "activity_template" {
 			continue
 		}
-		for _, id := range slices.Sorted(maps.Keys(base.Rows[nombre])) {
-			for _, c := range slices.Sorted(maps.Keys(base.Rows[nombre][id])) {
+		for _, id := range slices.Sorted(maps.Keys(base.Rows[name])) {
+			for _, c := range slices.Sorted(maps.Keys(base.Rows[name][id])) {
 				if !strings.Contains(c, ".") && c != "id" {
-					tabla, fila, campo = nombre, id, c
-					break buscar
+					table, row, field = name, id, c
+					break find
 				}
 			}
 		}
 	}
-	if tabla == "" {
-		t.Fatal("el servidor no cambia ningún campo simple en ninguna otra tabla")
+	if table == "" {
+		t.Fatal("the server changes no simple field in any other table")
 	}
-	crudo := func(texto string) json.RawMessage { return json.RawMessage(texto) }
-	filas := ClientRows{
+	raw := func(text string) json.RawMessage { return json.RawMessage(text) }
+	rows := ClientRows{
 		"activity_banner": {
-			"9001":   {"id": crudo(`9001`), "type": crudo(`2`), "pic": crudo(`"temp1"`), "time": crudo(`"always"`), "param": crudo(`["scene activity", {"id": 5401}]`)},
-			conocida: {"time": crudo(`"stop"`), "pic": cliente[conocida]["pic"]},
+			"9001":   {"id": raw(`9001`), "type": raw(`2`), "pic": raw(`"temp1"`), "time": raw(`"always"`), "param": raw(`["scene activity", {"id": 5401}]`)},
+			known: {"time": raw(`"stop"`), "pic": client[known]["pic"]},
 		},
-		tabla: {fila: {campo: crudo(`"de la rotación"`)}},
+		table: {row: {field: raw(`"from the rotation"`)}},
 	}
-	parche, err := clientTablesPatch(time.Now(), nil, filas)
+	patch, err := clientTablesPatch(time.Now(), nil, rows)
 	if err != nil {
 		t.Fatal(err)
 	}
-	banners := parche.Rows["activity_banner"]
-	if string(banners["9001"]["pic"]) != `"temp1"` || string(banners["9001"]["id"]) != `9001` || !slices.Contains(parche.Added["activity_banner"], "9001") {
-		t.Fatalf("la fila nueva: %v, nuevas %v", banners["9001"], parche.Added["activity_banner"])
+	banners := patch.Rows["activity_banner"]
+	if string(banners["9001"]["pic"]) != `"temp1"` || string(banners["9001"]["id"]) != `9001` || !slices.Contains(patch.Added["activity_banner"], "9001") {
+		t.Fatalf("the new row: %v, new %v", banners["9001"], patch.Added["activity_banner"])
 	}
-	if string(banners[conocida]["time"]) != `"stop"` {
-		t.Fatalf("la fila %s del cliente no quedó cerrada: %v", conocida, banners[conocida])
+	if string(banners[known]["time"]) != `"stop"` {
+		t.Fatalf("the client's row %s was not left closed: %v", known, banners[known])
 	}
-	if banners[conocida]["pic"] != nil {
-		t.Fatalf("la fila %s repite el pic que el cliente ya tiene", conocida)
+	if banners[known]["pic"] != nil {
+		t.Fatalf("row %s repeats the pic the client already has", known)
 	}
-	if got := string(parche.Rows[tabla][fila][campo]); got != `"de la rotación"` {
-		t.Fatalf("%s[%s].%s = %s: la fila de la rotación no ganó", tabla, fila, campo, got)
+	if got := string(patch.Rows[table][row][field]); got != `"from the rotation"` {
+		t.Fatalf("%s[%s].%s = %s: the rotation's row did not win", table, row, field, got)
 	}
-	// lo demás del archivo no cambia por llevar esas filas
-	for nombre, antes := range base.Rows {
-		for id, campos := range antes {
-			if (nombre == tabla && id == fila) || (nombre == "activity_banner" && id == conocida) {
+	// the rest of the file does not change for carrying those rows
+	for name, before := range base.Rows {
+		for id, fields := range before {
+			if (name == table && id == row) || (name == "activity_banner" && id == known) {
 				continue
 			}
-			if !reflect.DeepEqual(campos, parche.Rows[nombre][id]) {
-				t.Fatalf("%s[%s] cambió por las filas de la rotación", nombre, id)
+			if !reflect.DeepEqual(fields, patch.Rows[name][id]) {
+				t.Fatalf("%s[%s] changed because of the rotation's rows", name, id)
 			}
 		}
 	}

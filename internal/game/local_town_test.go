@@ -2,7 +2,7 @@
 
 package game
 
-// La capa local_town.go.
+// The local_town.go layer.
 
 import (
 	"testing"
@@ -13,62 +13,63 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestLocal_Town_Capa: con town.json, mejorar un local que produjo una hora
-// cobra antes sus 360.000 de oro (en award_list) y tres burbujas dan 3000 +
-// 2700 + 2400; apagada, la mejora no da nada y las burbujas tampoco.
-func TestLocal_Town_Capa(t *testing.T) {
-	caso := func(t *testing.T, prendida bool) {
-		config := abrirPosada(t)
-		game := nuevoJuego(t)
-		c := nuevoComandante(t, game.DB, diaTienda)
-		enTx(t, game, c.ID, func(tx *Tx) error {
+// TestLocal_Town_Layer: with town.json, upgrading a place that produced for
+// an hour first collects its 360,000 gold (in award_list) and three bubbles
+// give 3000 + 2700 + 2400; off, the upgrade gives nothing and neither do the
+// bubbles.
+func TestLocal_Town_Layer(t *testing.T) {
+	tc := func(t *testing.T, on bool) {
+		config := openInn(t)
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, dayShop)
+		inTx(t, game, c.ID, func(tx *Tx) error {
 			return tx.grantDrops(configDrops([][]uint32{{dropTypeVItem, 66011, 10000}}))
 		})
-		s := posadaDe(t, game, c.ID, config)
+		s := innOf(t, game, c.ID, config)
 		s.places[1], s.starts[1] = 2, uint32(time.Now().Add(-time.Hour).Unix())
-		enTx(t, game, c.ID, func(tx *Tx) error { return tx.saveTown(config, s) })
-		mejora := operarPosada(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(2), Arg1: proto.Uint32(2)})
-		if mejora.GetResult() != 0 {
-			t.Fatalf("mejorar: result %d", mejora.GetResult())
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.saveTown(config, s) })
+		upgrade := operateInn(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(2), Arg1: proto.Uint32(2)})
+		if upgrade.GetResult() != 0 {
+			t.Fatalf("upgrading: result %d", upgrade.GetResult())
 		}
-		cobrado := uint32(0)
-		for _, d := range mejora.GetAwardList() {
-			cobrado += d.GetNumber()
+		claimed := uint32(0)
+		for _, d := range upgrade.GetAwardList() {
+			claimed += d.GetNumber()
 		}
-		if prendida && (cobrado < 359_000 || cobrado > 361_000) {
-			t.Errorf("prendida: la mejora cobró %d (unos 360.000)", cobrado)
+		if on && (claimed < 359_000 || claimed > 361_000) {
+			t.Errorf("on: the upgrade collected %d (about 360,000)", claimed)
 		}
-		if !prendida && cobrado != 0 {
-			t.Errorf("apagada: la mejora cobró %d", cobrado)
+		if !on && claimed != 0 {
+			t.Errorf("off: the upgrade collected %d", claimed)
 		}
 		tables, _ := townTables()
 		want := uint32(0)
-		if prendida {
+		if on {
 			want = 8100
 		}
 		if got := localTownBubbleCoins(tables.configs[50434], 3); got != want {
-			t.Errorf("tres burbujas: %d, se esperaba %d", got, want)
+			t.Errorf("three bubbles: %d, expected %d", got, want)
 		}
 	}
-	t.Run("prendida", func(t *testing.T) { caso(t, true) })
-	t.Run("apagada", func(t *testing.T) {
-		if !enProcesoAparte(t, map[string]*string{"town.json": texto(`{"enabled": false}`)}) {
+	t.Run("on", func(t *testing.T) { tc(t, true) })
+	t.Run("off", func(t *testing.T) {
+		if !inProcessApart(t, map[string]*string{"town.json": text(`{"enabled": false}`)}) {
 			return
 		}
-		caso(t, false)
+		tc(t, false)
 	})
 }
 
-// TestLocal_Town_PosadaDeLaCapa: con town.json como viene, las tres burbujas
-// del final dan 3000, 2700 y 2400 de oro.
-func TestLocal_Town_PosadaDeLaCapa(t *testing.T) {
-	posada(t, 3000+2700+2400)
+// TestLocal_Town_InnOfLayer: with town.json as it comes, the three bubbles at
+// the end give 3000, 2700 and 2400 gold.
+func TestLocal_Town_InnOfLayer(t *testing.T) {
+	inn(t, 3000+2700+2400)
 }
 
-// TestLocal_PuebloDelOeste_Burbujas: con town.json como viene, dos burbujas
-// del pueblo del oeste dan 1500 y 1350 lingotes.
-func TestLocal_PuebloDelOeste_Burbujas(t *testing.T) {
+// TestLocal_TownOfWest_Bubbles: with town.json as it comes, two bubbles of
+// the frontier town give 1500 and 1350 ingots.
+func TestLocal_TownOfWest_Bubbles(t *testing.T) {
 	if got := localFrontierBubbleIngots(2); got != 1500+1350 {
-		t.Errorf("dos burbujas: %d lingotes, se esperaban 2850", got)
+		t.Errorf("two bubbles: %d ingots, expected 2850", got)
 	}
 }

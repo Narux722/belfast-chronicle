@@ -2,7 +2,7 @@
 
 package game
 
-// La capa de client-tables.
+// The client-tables layer.
 
 import (
 	"testing"
@@ -11,33 +11,33 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestLocal_ClientTables_PrayPool: con un Wishing Well abierto, client-tables
-// apunta activity_const.ACTIVITY_PRAY_POOL a esa actividad (el
-// juego 9.3.397 solo abre la 51151, que ninguna tabla tiene); sin
-// uno, no toca la fila.
+// TestLocal_ClientTables_PrayPool: with a Wishing Well open, client-tables
+// points activity_const.ACTIVITY_PRAY_POOL to that activity (game 9.3.397
+// only opens 51151, which no table has); without one, it does not touch the
+// row.
 func TestLocal_ClientTables_PrayPool(t *testing.T) {
-	ahora := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
-	fila := func() any {
-		return ClientDerived(ahora)["activity_const"]["ACTIVITY_PRAY_POOL"]["act_id"]
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	row := func() any {
+		return ClientDerived(now)["activity_const"]["ACTIVITY_PRAY_POOL"]["act_id"]
 	}
-	if openPrayActivity(ahora) == 0 && fila() != nil {
-		t.Errorf("sin Wishing Well abierto, ACTIVITY_PRAY_POOL = %v", fila())
+	if openPrayActivity(now) == 0 && row() != nil {
+		t.Errorf("without a Wishing Well open, ACTIVITY_PRAY_POOL = %v", row())
 	}
 	const act = 30409
-	// los otros Wishing Well que la rotación activa tenga abiertos (5010 en la
-	// línea cronológica), cerrados mientras dura la prueba
+	// the other Wishing Wells the active rotation has open (5010 in the
+	// chronological line), closed while the test lasts
 	for id, config := range activityConfigs {
 		if config.Type == activityTypeBuildPray && id != act {
-			cerrado := config
-			cerrado.Time = gamedata.Window{}
-			activityConfigs[id] = cerrado
+			closed := config
+			closed.Time = gamedata.Window{}
+			activityConfigs[id] = closed
 			defer func() { activityConfigs[id] = config }()
 		}
 	}
-	viejo := activityConfigs[act]
+	old := activityConfigs[act]
 	activityConfigs[act] = activityConfig{ID: act, Type: activityTypeBuildPray, Time: gamedata.Window{Always: true}}
-	defer func() { activityConfigs[act] = viejo }()
-	if got := fila(); got != uint32(act) {
-		t.Errorf("con 30409 abierta, ACTIVITY_PRAY_POOL = %v", got)
+	defer func() { activityConfigs[act] = old }()
+	if got := row(); got != uint32(act) {
+		t.Errorf("with 30409 open, ACTIVITY_PRAY_POOL = %v", got)
 	}
 }

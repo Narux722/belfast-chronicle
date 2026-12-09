@@ -49,11 +49,11 @@ func TestEventOrderAndFleets(t *testing.T) {
 				i40004 = i
 			}
 		}
-		l.check("EX: orden SC_24100 / SC_40004", "CS_40003 sys13 data 2079501", "SC_24100 antes del SC_40004", fmt.Sprint(names), i24100 >= 0 && i40004 >= 0 && i24100 < i40004)
+		l.check("EX: order SC_24100 / SC_40004", "CS_40003 sys13 data 2079501", "SC_24100 before SC_40004", fmt.Sprint(names), i24100 >= 0 && i40004 >= 0 && i24100 < i40004)
 		evOp(t, c, evBossRush, 2, 0, 0, nil)
 	}
 	for _, task := range []uint32{25748, 25749} {
-		evClaim(t, l, c, "c1", burst, 51409, task, false, "stickers (sub 131, sin contador)")
+		evClaim(t, l, c, "c1", burst, 51409, task, false, "stickers (sub 131, without a counter)")
 	}
 	c.Close()
 
@@ -67,7 +67,7 @@ func TestEventOrderAndFleets(t *testing.T) {
 	for _, g := range a.GetGroupList() {
 		ids = append(ids, g.GetId())
 	}
-	l.check("flotas del boss rush tras volver a entrar", "CS_11204 para 7001, 7002 y 7005 y CS_11001", "group_list 70011, 70021, 70022, 70051", fmt.Sprint(ids), len(ids) == 4)
+	l.check("boss rush fleets after logging in again", "CS_11204 for 7001, 7002 and 7005 and CS_11001", "group_list 70011, 70021, 70022, 70051", fmt.Sprint(ids), len(ids) == 4)
 }
 
 // TestEventStoreDate (commander 1): the type 113 activity 51114
@@ -86,7 +86,7 @@ func TestEventStoreDate(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _ := Result(reply)
-	l.check("51114 (113) guardar dato", "CS_26160 act 51114 int 7 str qa", "result 0", fmt.Sprintf("%s result %d", Name(reply), r), r == 0)
+	l.check("51114 (113) save a value", "CS_26160 act 51114 int 7 str qa", "result 0", fmt.Sprintf("%s result %d", Name(reply), r), r == 0)
 	c.Close()
 	c2, burst, err := LoginCommander(env.addr, env.db, 1)
 	if err != nil {
@@ -119,15 +119,15 @@ func TestEventEXRetry(t *testing.T) {
 			t.Fatal(err)
 		}
 		res := reply.(*protobuf.SC_40002).GetResult()
-		l.check(fmt.Sprintf("EX reintento: CS_40001 2079501 vez %d (sin CS_40003 = derrota)", i+1), "CS_40001 sys13 data 2079501", "SC_40002 0", fmt.Sprint(res), res == 0)
+		l.check(fmt.Sprintf("EX retry: CS_40001 2079501 time %d (without CS_40003 = defeat)", i+1), "CS_40001 sys13 data 2079501", "SC_40002 0", fmt.Sprint(res), res == 0)
 	}
 	// a normal series given up after one battle won
 	ids = evFleets(t, c, 7003, []uint32{1, 3, 4})
 	if r, _ := evOp(t, c, evBossRush, 1, 7003, 1, ids); r.GetResult() == 0 {
-		res, fin, _ := evBattle(t, c, 12, 2079301, []uint32{1, 3, 4}, 4, nil)
-		l.check("abandono: batalla 1 de 7003", "CS_40001/40003 2079301", "0/0", fmt.Sprintf("%d %d", res, fin.GetResult()), res == 0 && fin.GetResult() == 0)
+		res, end, _ := evBattle(t, c, 12, 2079301, []uint32{1, 3, 4}, 4, nil)
+		l.check("abandon: battle 1 of 7003", "CS_40001/40003 2079301", "0/0", fmt.Sprintf("%d %d", res, end.GetResult()), res == 0 && end.GetResult() == 0)
 		set, pushes := evOp(t, c, evBossRush, 2, 0, 0, nil)
 		sc, has := Find[*protobuf.SC_40009](pushes)
-		l.check("abandono: cierre tras 1 de 3", "CS_11202 51402 cmd 2", "result 0, SC_40009 con 1 batalla, sin premios", fmt.Sprintf("result %d award %s SC_40009 %v (%d)", set.GetResult(), evDrops(set.GetAwardList()), has, len(sc.GetRe40004())), set.GetResult() == 0 && has && len(sc.GetRe40004()) == 1 && len(set.GetAwardList()) == 0)
+		l.check("abandon: closing after 1 of 3", "CS_11202 51402 cmd 2", "result 0, SC_40009 with 1 battle, no rewards", fmt.Sprintf("result %d award %s SC_40009 %v (%d)", set.GetResult(), evDrops(set.GetAwardList()), has, len(sc.GetRe40004())), set.GetResult() == 0 && has && len(sc.GetRe40004()) == 1 && len(set.GetAwardList()) == 0)
 	}
 }

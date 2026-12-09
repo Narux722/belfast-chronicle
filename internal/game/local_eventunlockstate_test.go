@@ -14,53 +14,53 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestLocal_EventosDesbloqueados_ListaGuardada: una lista de tareas (tipo
-// 18, 5140 de r05) guardada cuando su ventana empezaba hoy, con
-// event_unlock.json prendido y la ventana movida 60 días atrás, entrega los
-// 7 días y el juego recibe el comienzo nuevo (data1). Apagado, sigue
-// entregando un día por día desde lo guardado.
-func TestLocal_EventosDesbloqueados_ListaGuardada(t *testing.T) {
-	for _, caso := range []struct {
-		nombre  string
+// TestLocal_UnlockedEvents_ListSaved: a task list (type 18, 5140 of r05)
+// saved when its window started today, with event_unlock.json on and the
+// window moved 60 days back, delivers the 7 days and the game receives the
+// new start (data1). Off, it keeps delivering one day per day from what was
+// saved.
+func TestLocal_UnlockedEvents_ListSaved(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
 		config  string
 		septimo bool
 	}{
-		{"prendido", `{"enabled": true, "days": 60}`, true},
-		{"apagado", `{"enabled": false, "days": 60}`, false},
+		{"on", `{"enabled": true, "days": 60}`, true},
+		{"off", `{"enabled": false, "days": 60}`, false},
 	} {
-		t.Run(caso.nombre, func(t *testing.T) {
-			conConfig(t, "event_unlock.json", texto(caso.config), nil)
-			vieja, ok := activityConfigs[5140]
-			if !ok || vieja.Type != activityTypeTaskList {
-				t.Fatalf("5140: %+v", vieja)
+		t.Run(tc.name, func(t *testing.T) {
+			withConfig(t, "event_unlock.json", text(tc.config), nil)
+			old, ok := activityConfigs[5140]
+			if !ok || old.Type != activityTypeTaskList {
+				t.Fatalf("5140: %+v", old)
 			}
-			t.Cleanup(func() { activityConfigs[5140] = vieja })
-			dias := taskListDays(vieja)
-			if len(dias) != 7 {
-				t.Fatalf("5140 con %d días", len(dias))
+			t.Cleanup(func() { activityConfigs[5140] = old })
+			days := taskListDays(old)
+			if len(days) != 7 {
+				t.Fatalf("5140 with %d days", len(days))
 			}
-			hoy := startOfDay(time.Now())
-			abrir := func(desde time.Time) {
-				c := vieja
-				c.Time = gamedata.Window{Start: desde, End: hoy.AddDate(0, 0, 30)}
+			today := startOfDay(time.Now())
+			open := func(from time.Time) {
+				c := old
+				c.Time = gamedata.Window{Start: from, End: today.AddDate(0, 0, 30)}
 				activityConfigs[5140] = c
 			}
-			game := nuevoJuego(t)
-			com := nuevoComandante(t, game.DB, time.Now())
-			pedir := func() {
-				if r := operar(t, game, com.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5140), Cmd: proto.Uint32(1)}); r.GetResult() != 0 {
+			game := newGame(t)
+			com := newTestCommander(t, game.DB, time.Now())
+			request := func() {
+				if r := operate(t, game, com.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5140), Cmd: proto.Uint32(1)}); r.GetResult() != 0 {
 					t.Fatalf("cmd 1: result %d", r.GetResult())
 				}
 			}
-			// la rotación se activó hoy: el juego pide la lista y queda guardada
-			abrir(hoy)
-			pedir()
-			// después las ventanas empiezan 60 días antes (event_unlock)
-			abrir(hoy.AddDate(0, 0, -60))
-			pedir()
-			_, err := game.DB.GetTask(context.Background(), db.GetTaskParams{CommanderID: com.ID, TaskID: dias[6][0]})
-			if got := err == nil; got != caso.septimo {
-				t.Errorf("tarea del día 7 (%d) entregada: %v, se esperaba %v", dias[6][0], got, caso.septimo)
+			// the rotation was activated today: the game asks for the list and it stays saved
+			open(today)
+			request()
+			// then the windows start 60 days earlier (event_unlock)
+			open(today.AddDate(0, 0, -60))
+			request()
+			_, err := game.DB.GetTask(context.Background(), db.GetTaskParams{CommanderID: com.ID, TaskID: days[6][0]})
+			if got := err == nil; got != tc.septimo {
+				t.Errorf("the day 7 task (%d) delivered: %v, expected %v", days[6][0], got, tc.septimo)
 			}
 		})
 	}

@@ -17,33 +17,34 @@ import (
 	"github.com/ggmolly/belfast/internal/game"
 )
 
-// TestLocal_CDN_CarpetaDeLaRotacion: con "rotations", los paquetes de la
-// carpeta de la rotación que corre se sirven en lugar de los del mismo nombre
-// (uno oficial y uno de los agregados comunes, que sigue agregado), sus filas
-// van al archivo de tablas, y otra rotación sirve los suyos sin tocar la
-// configuración. Una rotación sin carpeta deja lo común.
-func TestLocal_CDN_CarpetaDeLaRotacion(t *testing.T) {
+// TestLocal_CDN_FolderOfTheRotation: with "rotations", the bundles of the
+// running rotation's folder are served instead of those of the same name (an
+// official one and one of the common added ones, which stays added), its
+// rows go to the tables file, and another rotation serves its own without
+// touching the configuration. A rotation without a folder leaves the common
+// ones.
+func TestLocal_CDN_FolderOfTheRotation(t *testing.T) {
 	dir := t.TempDir()
-	escribir := func(ruta, cuerpo string) string {
-		ruta = filepath.Join(dir, filepath.FromSlash(ruta))
-		if err := os.MkdirAll(filepath.Dir(ruta), 0o755); err != nil {
+	write := func(thePath, body string) string {
+		thePath = filepath.Join(dir, filepath.FromSlash(thePath))
+		if err := os.MkdirAll(filepath.Dir(thePath), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(ruta, []byte(cuerpo), 0o644); err != nil {
+		if err := os.WriteFile(thePath, []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return ruta
+		return thePath
 	}
-	suma := func(cuerpo string) string {
-		s := md5.Sum([]byte(cuerpo))
+	adds := func(body string) string {
+		s := md5.Sum([]byte(body))
 		return hex.EncodeToString(s[:])
 	}
-	scripts := escribir("comun/scripts64", "patched scripts")
-	pagina := escribir("comun/page_atlas", "the page of the last run")
-	escribir("rot/r05/bundles/mainuibanner/temp1", "carousel of r05")
-	escribir("rot/r05/bundles/ui/page_atlas", "the page of the r05 run")
-	escribir("rot/r05/tables.json", `{"activity_banner": {"9001": {"id": 9001, "pic": "temp1"}, "1": {"time": "stop"}}}`)
-	escribir("rot/r06/bundles/mainuibanner/temp1", "carousel of r06, longer")
+	scripts := write("comun/scripts64", "patched scripts")
+	page := write("comun/page_atlas", "the page of the last run")
+	write("rot/r05/bundles/mainuibanner/temp1", "carousel of r05")
+	write("rot/r05/bundles/ui/page_atlas", "the page of the r05 run")
+	write("rot/r05/tables.json", `{"activity_banner": {"9001": {"id": 9001, "pic": "temp1"}, "1": {"time": "stop"}}}`)
+	write("rot/r06/bundles/mainuibanner/temp1", "carousel of r06, longer")
 
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.Path, "$azhash$") {
@@ -54,29 +55,29 @@ func TestLocal_CDN_CarpetaDeLaRotacion(t *testing.T) {
 	}))
 	defer upstream.Close()
 
-	contenido := []byte("belfast-tablas\t2\tstamp\n")
-	var hechoPara []string
-	var hechoCon []game.ClientRows
+	contents := []byte("belfast-tablas\t2\tstamp\n")
+	var doneFor []string
+	var doneWith []game.ClientRows
 	original := serverTablesFile
 	serverTablesFile = func(bundles []string, rows game.ClientRows) ([]byte, error) {
-		hechoPara = bundles
-		hechoCon = append(hechoCon, rows)
-		return contenido, nil
+		doneFor = bundles
+		doneWith = append(doneWith, rows)
+		return contents, nil
 	}
-	rotacionOriginal := runningRotation
-	defer func() { serverTablesFile, runningRotation = original, rotacionOriginal }()
+	rotationOriginal := runningRotation
+	defer func() { serverTablesFile, runningRotation = original, rotationOriginal }()
 
 	cfg := filepath.Join(dir, "local_cdn.json")
-	// la carpeta de las rotaciones, relativa a la del archivo
-	cuerpo := fmt.Sprintf(`{"enabled": true, "upstream": %q, "overrides": {"scripts64": %q, "ui/page_atlas": %q}, "added": ["ui/page_atlas"], "server_tables": "servidor/tablas", "rotations": "rot"}`,
-		upstream.URL, scripts, pagina)
-	if err := os.WriteFile(cfg, []byte(cuerpo), 0o644); err != nil {
+	// the rotations' folder, relative to the file's
+	body := fmt.Sprintf(`{"enabled": true, "upstream": %q, "overrides": {"scripts64": %q, "ui/page_atlas": %q}, "added": ["ui/page_atlas"], "server_tables": "servidor/tablas", "rotations": "rot"}`,
+		upstream.URL, scripts, page)
+	if err := os.WriteFile(cfg, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("BELFAST_LOCAL_CDN", cfg)
 	c := &localCDN{client: http.DefaultClient}
-	cargar := func(rotacion string) {
-		runningRotation = func() string { return rotacion }
+	theLoad := func(rotation string) {
+		runningRotation = func() string { return rotation }
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		if err := c.load(); err != nil {
@@ -85,7 +86,7 @@ func TestLocal_CDN_CarpetaDeLaRotacion(t *testing.T) {
 	}
 	srv := httptest.NewServer(http.HandlerFunc(c.serve))
 	defer srv.Close()
-	pedir := func(path string) string {
+	request := func(path string) string {
 		resp, err := http.Get(srv.URL + path)
 		if err != nil {
 			t.Fatal(err)
@@ -94,64 +95,64 @@ func TestLocal_CDN_CarpetaDeLaRotacion(t *testing.T) {
 		b, _ := io.ReadAll(resp.Body)
 		return string(b)
 	}
-	lista := func(temp1, pagina string) string {
-		// los agregados van al final, por nombre
+	list := func(temp1, page string) string {
+		// the added ones go at the end, by name
 		return fmt.Sprintf("scripts64,15,%s\nmainuibanner/temp1,%d,%s\nmainuibanner/temp2,30,cccc\nservidor/tablas,%d,%s\nui/page_atlas,%d,%s\n",
-			suma("patched scripts"), len(temp1), suma(temp1), len(contenido), suma(string(contenido)), len(pagina), suma(pagina))
+			adds("patched scripts"), len(temp1), adds(temp1), len(contents), adds(string(contents)), len(page), adds(page))
 	}
 
-	cargar("r05")
-	if got, want := pedir("/android/hash/$azhash$9$3$397$x"), lista("carousel of r05", "the page of the r05 run"); got != want {
-		t.Fatalf("la lista con r05:\n%q\nva\n%q", got, want)
+	theLoad("r05")
+	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r05", "the page of the r05 run"); got != want {
+		t.Fatalf("the list with r05:\n%q\nexpected\n%q", got, want)
 	}
-	if got := pedir("/android/resource/" + suma("carousel of r05")); got != "carousel of r05" {
-		t.Fatalf("el paquete de r05 por su md5: %q", got)
+	if got := request("/android/resource/" + adds("carousel of r05")); got != "carousel of r05" {
+		t.Fatalf("r05's bundle by its md5: %q", got)
 	}
-	if len(hechoCon) != 1 || string(hechoCon[0]["activity_banner"]["9001"]["pic"]) != `"temp1"` || string(hechoCon[0]["activity_banner"]["1"]["time"]) != `"stop"` {
-		t.Fatalf("el archivo de tablas no recibió las filas de r05: %v", hechoCon)
+	if len(doneWith) != 1 || string(doneWith[0]["activity_banner"]["9001"]["pic"]) != `"temp1"` || string(doneWith[0]["activity_banner"]["1"]["time"]) != `"stop"` {
+		t.Fatalf("the tables file did not get r05's rows: %v", doneWith)
 	}
-	if strings.Join(hechoPara, " ") != "mainuibanner/temp1 scripts64 ui/page_atlas" {
-		t.Fatalf("paquetes para el archivo de tablas: %v", hechoPara)
+	if strings.Join(doneFor, " ") != "mainuibanner/temp1 scripts64 ui/page_atlas" {
+		t.Fatalf("bundles for the tables file: %v", doneFor)
 	}
-	// pedir no relee los archivos: la carpeta no cambió
+	// asking does not reread the files: the folder did not change
 	c.mu.Lock()
-	cambio := c.signature() != c.sig
+	change := c.signature() != c.sig
 	c.mu.Unlock()
-	if cambio {
-		t.Fatal("con la carpeta de la rotación, cada pedido volvería a leer los paquetes")
+	if change {
+		t.Fatal("with the rotation's folder, each request would read the bundles again")
 	}
-	nombres, filas, err := LocalCDNClient()
-	if err != nil || strings.Join(nombres, " ") != "mainuibanner/temp1 scripts64 ui/page_atlas" || len(filas["activity_banner"]) != 2 {
-		t.Fatalf("LocalCDNClient: %v %v %v", nombres, filas, err)
-	}
-
-	// otra rotación: sus paquetes, la página común de vuelta y otro archivo de tablas (sin filas)
-	cargar("r06")
-	if got, want := pedir("/android/hash/$azhash$9$3$397$x"), lista("carousel of r06, longer", "the page of the last run"); got != want {
-		t.Fatalf("la lista con r06:\n%q\nva\n%q", got, want)
-	}
-	if len(hechoCon) != 2 || len(hechoCon[1]) != 0 {
-		t.Fatalf("el archivo de tablas de r06: hecho %d veces, con %v", len(hechoCon), hechoCon)
+	names, theRows, err := LocalCDNClient()
+	if err != nil || strings.Join(names, " ") != "mainuibanner/temp1 scripts64 ui/page_atlas" || len(theRows["activity_banner"]) != 2 {
+		t.Fatalf("LocalCDNClient: %v %v %v", names, theRows, err)
 	}
 
-	// una rotación sin carpeta, y el calendario oficial: lo común
-	for _, rotacion := range []string{"r07", ""} {
-		cargar(rotacion)
-		got := pedir("/android/hash/$azhash$9$3$397$x")
+	// another rotation: its bundles, the common page back and another tables file (without rows)
+	theLoad("r06")
+	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r06, longer", "the page of the last run"); got != want {
+		t.Fatalf("the list with r06:\n%q\nexpected\n%q", got, want)
+	}
+	if len(doneWith) != 2 || len(doneWith[1]) != 0 {
+		t.Fatalf("r06's tables file: made %d times, with %v", len(doneWith), doneWith)
+	}
+
+	// a rotation without a folder, and the official calendar: the common ones
+	for _, rotation := range []string{"r07", ""} {
+		theLoad(rotation)
+		got := request("/android/hash/$azhash$9$3$397$x")
 		want := fmt.Sprintf("scripts64,15,%s\nmainuibanner/temp1,20,bbbb\nmainuibanner/temp2,30,cccc\nservidor/tablas,%d,%s\nui/page_atlas,%d,%s\n",
-			suma("patched scripts"), len(contenido), suma(string(contenido)), len("the page of the last run"), suma("the page of the last run"))
+			adds("patched scripts"), len(contents), adds(string(contents)), len("the page of the last run"), adds("the page of the last run"))
 		if got != want {
-			t.Fatalf("la lista con la rotación %q:\n%q\nva\n%q", rotacion, got, want)
+			t.Fatalf("the list with rotation %q:\n%q\nexpected\n%q", rotation, got, want)
 		}
 	}
 
-	// unas filas que no son JSON: la carga falla y lo dice
-	escribir("rot/r05/tables.json", `{"activity_banner": `)
+	// some rows that are not JSON: the load fails and says so
+	write("rot/r05/tables.json", `{"activity_banner": `)
 	runningRotation = func() string { return "r05" }
 	c.mu.Lock()
 	err = c.load()
 	c.mu.Unlock()
 	if err == nil || !strings.Contains(err.Error(), "tables.json") {
-		t.Fatalf("filas rotas: %v", err)
+		t.Fatalf("broken rows: %v", err)
 	}
 }

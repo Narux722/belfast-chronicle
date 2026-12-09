@@ -9,39 +9,39 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestLocal_Rotacion_EtapasDeJefe: las etapas de From Zero to Hero (5260, r05)
-// tienen su expedición (table_overrides.json, la foto EN de 2024: el cliente
-// 9.3.397 las trae con 0) y están abiertas en la ventana de la rotación
-// (local_rotation.go bossStages). Sin eso el juego decía "This event has
-// ended" en cada fortaleza.
-func TestLocal_Rotacion_EtapasDeJefe(t *testing.T) {
-	rot := rotacionCon(t, 5260)
+// TestLocal_Rotation_StagesOfBoss: From Zero to Hero's stages (5260, r05)
+// have their expedition (table_overrides.json, the 2024 EN snapshot: client
+// 9.3.397 has them with 0) and are open in the rotation's window
+// (local_rotation.go bossStages). Without that the game said "This event has
+// ended" at every stronghold.
+func TestLocal_Rotation_StagesOfBoss(t *testing.T) {
+	rot := rotationWith(t, 5260)
 	if rot == "" {
-		t.Skip("ninguna rotación abre 5260")
+		t.Skip("no rotation opens 5260")
 	}
-	if !conRotacionActiva(t, rot) {
+	if !withRotationActive(t, rot) {
 		return
 	}
 	config, ok := activityConfigs[5260]
 	if !ok {
-		t.Fatal("sin la actividad 5260")
+		t.Fatal("no activity 5260")
 	}
-	etapas := gamedata.IDs(config.ConfigData)
-	if len(etapas) != 5 {
-		t.Fatalf("etapas de 5260: %v", etapas)
+	stages := gamedata.IDs(config.ConfigData)
+	if len(stages) != 5 {
+		t.Fatalf("stages of 5260: %v", stages)
 	}
 	now := time.Now()
-	for _, id := range etapas {
-		etapa, ok := bossSingleEnemies()[id]
+	for _, id := range stages {
+		stage, ok := bossSingleEnemies()[id]
 		switch {
 		case !ok:
-			t.Errorf("la etapa %d no está en activity_single_enemy", id)
-		case etapa.ExpeditionID == 0:
-			t.Errorf("la etapa %d sigue sin expedición", id)
-		case !expeditionKnown(etapa.ExpeditionID):
-			t.Errorf("la etapa %d apunta a la expedición %d, que no existe", id, etapa.ExpeditionID)
-		case !etapa.Time.Open(now):
-			t.Errorf("la etapa %d no está abierta en la rotación: %+v", id, etapa.Time)
+			t.Errorf("stage %d is not in activity_single_enemy", id)
+		case stage.ExpeditionID == 0:
+			t.Errorf("stage %d still has no expedition", id)
+		case !expeditionKnown(stage.ExpeditionID):
+			t.Errorf("stage %d points to expedition %d, which does not exist", id, stage.ExpeditionID)
+		case !stage.Time.Open(now):
+			t.Errorf("stage %d is not open in the rotation: %+v", id, stage.Time)
 		}
 	}
 }
@@ -51,49 +51,48 @@ func expeditionKnown(id uint32) bool {
 	return ok
 }
 
-// TestLocal_Rotacion_VentanaDelJefeDeEvento: el juego deja empezar las
-// batallas del jefe de Spring Festive Fiasco (5178, r05) solo dentro de
-// activity_event_worldboss time (checkBattleTimeInBossAct); la rotación lo pone
-// en su ventana (era 2024-01-30 a 02-21).
-func TestLocal_Rotacion_VentanaDelJefeDeEvento(t *testing.T) {
-	rot := rotacionCon(t, 5178)
+// TestLocal_Rotation_WindowOfBossOfEvent: the game lets Spring Festive
+// Fiasco's boss battles (5178, r05) start only inside
+// activity_event_worldboss time (checkBattleTimeInBossAct); the rotation
+// puts it in its window (it was 2024-01-30 to 02-21).
+func TestLocal_Rotation_WindowOfBossOfEvent(t *testing.T) {
+	rot := rotationWith(t, 5178)
 	if rot == "" {
-		t.Skip("ninguna rotación abre 5178")
+		t.Skip("no rotation opens 5178")
 	}
-	if !conRotacionActiva(t, rot) {
+	if !withRotationActive(t, rot) {
 		return
 	}
-	filas, err := gamedata.Table[struct {
+	rows, err := gamedata.Table[struct {
 		Time gamedata.Window `json:"time"`
 	}]("activity_event_worldboss")
 	if err != nil {
 		t.Fatal(err)
 	}
-	fila, ok := filas[activityConfigs[5178].ConfigID]
+	row, ok := rows[activityConfigs[5178].ConfigID]
 	if !ok {
-		t.Fatalf("sin la fila %d de activity_event_worldboss", activityConfigs[5178].ConfigID)
+		t.Fatalf("no row %d of activity_event_worldboss", activityConfigs[5178].ConfigID)
 	}
-	if !fila.Time.Open(time.Now()) {
-		t.Errorf("la ventana de batalla del jefe no está abierta: %+v", fila.Time)
+	if !row.Time.Open(time.Now()) {
+		t.Errorf("the boss's battle window is not open: %+v", row.Time)
 	}
 }
 
-// TestLocal_TicketsDeCanjeDeLasTiendas: las tiendas de evento de h03 (50807)
-// y h04 (4930) venden 70219 y 70145, que el cliente 9.3.397 no trae; las
-// filas vuelven por table_overrides.json, con su
-// selección de naves.
-func TestLocal_TicketsDeCanjeDeLasTiendas(t *testing.T) {
+// TestLocal_TicketsOfExchangeOfShops: the event shops of h03 (50807) and h04
+// (4930) sell 70219 and 70145, which client 9.3.397 does not have; the rows
+// come back through table_overrides.json, with their ship selection.
+func TestLocal_TicketsOfExchangeOfShops(t *testing.T) {
 	for _, id := range []uint32{70219, 70145} {
 		if !itemExists(id) {
-			t.Errorf("el ítem %d no está en item_data_statistics", id)
+			t.Errorf("item %d is not in item_data_statistics", id)
 		}
 	}
 }
 
-// TestLocal_TiendaDeDivergentChessboard: la tienda 30252 (h01) tiene sus 18
-// artículos (table_overrides.json, la foto EN de 2021; el cliente 9.3.397 no
-// los trae).
-func TestLocal_TiendaDeDivergentChessboard(t *testing.T) {
+// TestLocal_ShopOfDivergentChessboard: shop 30252 (h01) has its 18 items
+// (table_overrides.json, the 2021 EN snapshot; client 9.3.397 does not have
+// them).
+func TestLocal_ShopOfDivergentChessboard(t *testing.T) {
 	n := 0
 	for _, goods := range eventPages().goods {
 		if goods.Activity == 30252 {
@@ -101,6 +100,6 @@ func TestLocal_TiendaDeDivergentChessboard(t *testing.T) {
 		}
 	}
 	if n != 18 {
-		t.Errorf("la tienda 30252 tiene %d artículos, se esperaban 18", n)
+		t.Errorf("shop 30252 has %d items, expected 18", n)
 	}
 }

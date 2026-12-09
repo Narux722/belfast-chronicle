@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// TestLocal_Mall_Tirada: apagada la capa, el Mall no da atributos (cmd 8).
-func TestLocal_Mall_Tirada(t *testing.T) {
-	if !enProcesoAparte(t, map[string]*string{"mall.json": texto(`{"enabled": false}`)}) {
+// TestLocal_Mall_Roll: with the layer off, the Mall gives no attributes (cmd 8).
+func TestLocal_Mall_Roll(t *testing.T) {
+	if !inProcessApart(t, map[string]*string{"mall.json": text(`{"enabled": false}`)}) {
 		return
 	}
 	if _, ok := localMallStaffAttrs([][]uint32{{1, 2}}); ok {
-		t.Error("tiró atributos apagada")
+		t.Error("it rolled attributes while off")
 	}
 }

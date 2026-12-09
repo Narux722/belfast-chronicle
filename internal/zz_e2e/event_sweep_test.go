@@ -36,14 +36,14 @@ func evSanity(l *evLog, who string, burst []proto.Message) {
 			dups = append(dups, id)
 		}
 	}
-	l.check(who+": SC_11200 sin ids repetidos", "", "0 repetidos", fmt.Sprintf("%d actividades, repetidos %v", len(list.GetActivityList()), dups), len(dups) == 0)
-	l.check(who+": SC_11200 stop_time coherente", "", "ninguna vencida", fmt.Sprint(bad), len(bad) == 0)
+	l.check(who+": SC_11200 without repeated ids", "", "0 repeated", fmt.Sprintf("%d activities, repeated %v", len(list.GetActivityList()), dups), len(dups) == 0)
+	l.check(who+": SC_11200 consistent stop_time", "", "none expired", fmt.Sprint(bad), len(bad) == 0)
 	if a := evActivity(burst, 51402); a != nil {
-		l.check(who+": 51402 data1", "", "0 (sin cierre pendiente) y data1_list de 5", fmt.Sprintf("data1 %d data1_list %v", a.GetData1(), a.GetData1List()), a.GetData1() == 0 && len(a.GetData1List()) == 5)
+		l.check(who+": 51402 data1", "", "0 (no closing pending) and a data1_list of 5", fmt.Sprintf("data1 %d data1_list %v", a.GetData1(), a.GetData1List()), a.GetData1() == 0 && len(a.GetData1List()) == 5)
 	}
 	if a := evActivity(burst, 6); a != nil {
 		y, m, _ := time.Now().In(time.FixedZone("EN", -7*3600)).Date()
-		l.check(who+": 6 firma mensual año/mes", "", fmt.Sprintf("%d/%d", y, int(m)), fmt.Sprintf("%d/%d %v", a.GetData1(), a.GetData2(), a.GetData1List()), a.GetData1() == uint32(y) && a.GetData2() == uint32(m))
+		l.check(who+": 6 monthly sign-in year/month", "", fmt.Sprintf("%d/%d", y, int(m)), fmt.Sprintf("%d/%d %v", a.GetData1(), a.GetData2(), a.GetData1List()), a.GetData1() == uint32(y) && a.GetData2() == uint32(m))
 	}
 }
 
@@ -71,35 +71,35 @@ func evSweepOps(t *testing.T, l *evLog, c *Client, who string, burst []proto.Mes
 		args       []uint32
 	}
 	ops := []op{
-		{"7 días (Day7LoginPage, auto al abrir)", 3, 1, 0, 0, nil},
-		{"login nuevo servidor 8140 (auto)", 8140, 1, 0, 0, nil},
-		{"firma mensual (auto)", 6, 1, 0, 0, nil},
-		{"firma mensual repetida", 6, 1, 0, 0, nil},
-		{"premio por nivel 5 (LevelAwardPage)", 4, 1, 5, 0, nil},
-		{"premio por recarga 9 (ChargeAwardPage take)", 9, 1, 0, 0, nil},
-		{"tareas UR 30726 (UrExchangeTaskPage al abrir)", 30726, 1, 0, 0, nil},
-		{"tareas BF 50665 (tipo 18)", 50665, 1, 0, 0, nil},
-		{"premio de historia 30209 (StoryAwardPage)", 30209, 1, 101, 0, nil},
-		{"guía 30105 (tipo 44)", 30105, 1, 0, 0, nil},
-		{"pase crucero 7031 cobrar todo (cmd 4)", 7031, 4, 0, 0, nil},
-		{"pase crucero 7031 nivel base 100 (cmd 2)", 7031, 2, 100, 0, nil},
-		{"pase BF 7306 cobrar todo (cmd 1)", 7306, 1, 0, 0, nil},
+		{"7 days (Day7LoginPage, auto on opening)", 3, 1, 0, 0, nil},
+		{"new server login 8140 (auto)", 8140, 1, 0, 0, nil},
+		{"monthly sign-in (auto)", 6, 1, 0, 0, nil},
+		{"monthly sign-in repeated", 6, 1, 0, 0, nil},
+		{"level reward 5 (LevelAwardPage)", 4, 1, 5, 0, nil},
+		{"top-up reward 9 (ChargeAwardPage take)", 9, 1, 0, 0, nil},
+		{"UR tasks 30726 (UrExchangeTaskPage on opening)", 30726, 1, 0, 0, nil},
+		{"BF tasks 50665 (type 18)", 50665, 1, 0, 0, nil},
+		{"story reward 30209 (StoryAwardPage)", 30209, 1, 101, 0, nil},
+		{"guide 30105 (type 44)", 30105, 1, 0, 0, nil},
+		{"cruise pass 7031 claim all (cmd 4)", 7031, 4, 0, 0, nil},
+		{"cruise pass 7031 base level 100 (cmd 2)", 7031, 2, 100, 0, nil},
+		{"BF pass 7306 claim all (cmd 1)", 7306, 1, 0, 0, nil},
 		{"paquete de skins 50661 (cmd 1)", 50661, 1, 0, 0, nil},
-		{"paquete de skins 50661 repetido", 50661, 1, 0, 0, nil},
+		{"skin pack 50661 repeated", 50661, 1, 0, 0, nil},
 		{"contador de cupones 50664 (cmd 1)", 50664, 1, 0, 0, nil},
-		{"cupón 50666 tienda 71005 (cmd 1)", 50666, 1, 71005, 0, nil},
-		{"tienda META 7104 12012 x1", 7104, 1, 12012, 1, nil},
-		{"PT 51404 pedir number (cmd 2, al abrir)", 51404, 2, 0, 0, nil},
-		{"PT 51404 cobrar hasta 100000 (cmd 4)", 51404, 4, 100000, 0, nil},
-		{"construcción 51401 x1 (cmd 1)", 51401, 1, 1, 0, nil},
+		{"coupon 50666 shop 71005 (cmd 1)", 50666, 1, 71005, 0, nil},
+		{"META shop 7104 12012 x1", 7104, 1, 12012, 1, nil},
+		{"PT 51404 ask for number (cmd 2, on opening)", 51404, 2, 0, 0, nil},
+		{"PT 51404 claim up to 100000 (cmd 4)", 51404, 4, 100000, 0, nil},
+		{"construction 51401 x1 (cmd 1)", 51401, 1, 1, 0, nil},
 		{"catch-up 30445 serie 1 (cmd 1)", 30445, 1, 1, 0, nil},
 		{"catch-up 30445 final (cmd 2)", 30445, 2, 0, 0, nil},
-		{"catch-up 51688 Bayard (tipo 69, sin op)", 51688, 1, 0, 0, nil},
-		{"rompecabezas 51413 completar sin piezas (cmd 1)", 51413, 1, 0, 0, nil},
-		{"colección 51410 (pasiva)", 51410, 1, 0, 0, nil},
-		{"ranking 51403 (pasivo)", 51403, 1, 0, 0, nil},
-		{"tienda general 51408 (tipo 27, va por CS_16001)", 51408, 1, 0, 0, nil},
-		{"actividad cerrada 7032 (desde 12-01)", 7032, 4, 0, 0, nil},
+		{"catch-up 51688 Bayard (type 69, no op)", 51688, 1, 0, 0, nil},
+		{"puzzle 51413 complete without pieces (cmd 1)", 51413, 1, 0, 0, nil},
+		{"collection 51410 (passive)", 51410, 1, 0, 0, nil},
+		{"ranking 51403 (passive)", 51403, 1, 0, 0, nil},
+		{"general shop 51408 (type 27, goes through CS_16001)", 51408, 1, 0, 0, nil},
+		{"closed activity 7032 (since 12-01)", 7032, 4, 0, 0, nil},
 	}
 	for _, o := range ops {
 		reply, pushes := evOp(t, c, o.act, o.cmd, o.arg1, o.arg2, o.args)
@@ -138,21 +138,21 @@ func TestEventSweepNewAccount(t *testing.T) {
 	admin := os.Getenv("E2E_ADMIN")
 	l := &evLog{t: t}
 	defer l.write(env, "rec_sweep_new.json")
-	uid := fmt.Sprintf("qa-eventos-%d", time.Now().Unix())
-	c, burst, err := NewAccount(env.addr, uid, "QA-Eventos", 101171)
+	uid := fmt.Sprintf("qa-events-%d", time.Now().Unix())
+	c, burst, err := NewAccount(env.addr, uid, "QA-Events", 101171)
 	if err != nil {
 		t.Fatal(err)
 	}
 	c.Drain(500 * time.Millisecond)
-	l.note("nueva cuenta", "CS_10020/10022/10024/11001 uid "+uid, "comandante creado", fmt.Sprintf("commander %d, ráfaga %d mensajes", c.CommanderID, len(burst)), "INFO")
+	l.note("new account", "CS_10020/10022/10024/11001 uid "+uid, "commander created", fmt.Sprintf("commander %d, burst %d messages", c.CommanderID, len(burst)), "INFO")
 	evDump(t, env, "login_new.json", burst)
 	for _, m := range burst {
 		if r, ok := Result(m); ok && r != 0 {
-			l.check("nueva: ráfaga de login", "", "result 0 en todos", fmt.Sprintf("%s result %d", Name(m), r), false)
+			l.check("new: login burst", "", "result 0 in all", fmt.Sprintf("%s result %d", Name(m), r), false)
 		}
 	}
-	evSanity(l, "nueva", burst)
-	evSweepOps(t, l, c, "nueva", burst, map[string]bool{
+	evSanity(l, "new", burst)
+	evSweepOps(t, l, c, "new", burst, map[string]bool{
 		"3/1": true, "8140/1": true, "6/1": true, "30726/1": true, "50665/1": true, "7031/4": true, "7306/1": true, "51404/2": true, "51401/1": true, "30445/1": true,
 	})
 	id := c.CommanderID
@@ -164,19 +164,19 @@ func TestEventSweepNewAccount(t *testing.T) {
 			ships = append(ships, s.GetId())
 		}
 	}
-	l.note("nueva: barcos", "SC_12001", "", fmt.Sprint(ships), "INFO")
+	l.note("new: ships", "SC_12001", "", fmt.Sprint(ships), "INFO")
 	if len(ships) > 0 {
 		r, _ := evOp(t, c, evBossRush, 1, 7002, 1, []uint32{70021})
-		l.check("nueva: 7002 bloqueada", "cmd1 arg1 7002", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
-		set, _ := evRunSeries(t, l, c, 7001, 1, [][]uint32{ships[:1]}, false, "nueva: 7001")
-		l.check("nueva: 7001 premio", "", "[8,66133,40]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,40]]")
+		l.check("new: 7002 locked", "cmd1 arg1 7002", "result != 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
+		set, _ := evRunSeries(t, l, c, 7001, 1, [][]uint32{ships[:1]}, false, "new: 7001")
+		l.check("new: 7001 reward", "", "[8,66133,40]", evDrops(set.GetAwardList()), evDrops(set.GetAwardList()) == "[[8,66133,40]]")
 	}
 	// puzzle with a new account
-	evPuzzle(t, l, c, "nueva")
+	evPuzzle(t, l, c, "new")
 	c.Close()
 
 	if admin == "" {
-		l.note("nueva: premios por nivel", "", "", "E2E_ADMIN sin definir: no se probó", "LIMITE")
+		l.note("new: level rewards", "", "", "E2E_ADMIN undefined: not tested", "LIMIT")
 		return
 	}
 	evPanelLevel(t, admin, id, 55)
@@ -188,7 +188,7 @@ func TestEventSweepNewAccount(t *testing.T) {
 	defer c2.Close()
 	c2.Drain(500 * time.Millisecond)
 	if p, ok := Find[*protobuf.SC_11003](burst2); ok {
-		l.note("nueva: nivel tras el panel", "POST /api/commanders/id/level 55", "55", fmt.Sprint(p.GetLevel()), "INFO")
+		l.note("new: level after the panel", "POST /api/commanders/id/level 55", "55", fmt.Sprint(p.GetLevel()), "INFO")
 	}
 	for i, lv := range []uint32{5, 10, 20, 30, 40, 50, 5, 60} {
 		reply, _ := evOp(t, c2, 4, 1, lv, 0, nil)
@@ -197,7 +197,7 @@ func TestEventSweepNewAccount(t *testing.T) {
 			// 5 again, 60 not in the table
 			want, ok = "result != 0", reply.GetResult() != 0
 		}
-		l.check(fmt.Sprintf("nueva (nivel 55): premio por nivel %d", lv), fmt.Sprintf("CS_11202 act 4 cmd 1 arg1 %d", lv), want, fmt.Sprintf("result %d award %s", reply.GetResult(), evDrops(reply.GetAwardList())), ok)
+		l.check(fmt.Sprintf("new (level 55): level reward %d", lv), fmt.Sprintf("CS_11202 act 4 cmd 1 arg1 %d", lv), want, fmt.Sprintf("result %d award %s", reply.GetResult(), evDrops(reply.GetAwardList())), ok)
 	}
 }
 
@@ -208,19 +208,19 @@ func evPuzzle(t *testing.T, l *evLog, c *Client, who string) {
 		cmd, arg1 uint32
 		want0     bool
 	}{
-		{"pieza 68771", 2, 68771, true},
-		{"pieza 68771 repetida", 2, 68771, false},
-		{"pieza 99999 ajena", 2, 99999, false},
-		{"completar con piezas faltantes", 1, 0, false},
-		{"pieza 68772", 2, 68772, true},
-		{"pieza 68773", 2, 68773, true},
-		{"pieza 68774", 2, 68774, true},
-		{"pista 68771", 3, 68771, true},
-		{"pista 68771 repetida", 3, 68771, false},
-		{"completar", 1, 0, true},
-		{"completar repetido", 1, 0, false},
+		{"piece 68771", 2, 68771, true},
+		{"piece 68771 repeated", 2, 68771, false},
+		{"foreign piece 99999", 2, 99999, false},
+		{"complete with pieces missing", 1, 0, false},
+		{"piece 68772", 2, 68772, true},
+		{"piece 68773", 2, 68773, true},
+		{"piece 68774", 2, 68774, true},
+		{"clue 68771", 3, 68771, true},
+		{"clue 68771 repeated", 3, 68771, false},
+		{"complete", 1, 0, true},
+		{"complete repeated", 1, 0, false},
 		{"extra", 4, 0, true},
-		{"extra repetido", 4, 0, false},
+		{"extra repeated", 4, 0, false},
 	}
 	for _, s := range steps {
 		reply, _ := evOp(t, c, 51413, s.cmd, s.arg1, 0, nil)
@@ -228,6 +228,6 @@ func evPuzzle(t *testing.T, l *evLog, c *Client, who string) {
 		if s.want0 {
 			want, ok = "result 0", reply.GetResult() == 0
 		}
-		l.check(who+": rompecabezas 51413 "+s.label, fmt.Sprintf("CS_11202 51413 cmd %d arg1 %d", s.cmd, s.arg1), want, fmt.Sprintf("result %d award %s", reply.GetResult(), evDrops(reply.GetAwardList())), ok)
+		l.check(who+": puzzle 51413 "+s.label, fmt.Sprintf("CS_11202 51413 cmd %d arg1 %d", s.cmd, s.arg1), want, fmt.Sprintf("result %d award %s", reply.GetResult(), evDrops(reply.GetAwardList())), ok)
 	}
 }
