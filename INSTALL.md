@@ -137,7 +137,7 @@ The server refuses every real-money purchase. Do not change that: the client rea
 
 The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the guild and the exercises, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
 
-Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values, which this repository does not provide. In a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
+Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values: the single-player branch provides one, a client pack its `INSTALL-CLIENT.md` installs. Without it, in a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
 
 ## Troubleshooting
 
