@@ -1,0 +1,36 @@
+name: Base branch
+
+# Pull requests go to the branches where work comes in (core-dev for the
+# engine, dev for the single-player layer), never to the released ones.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  base-branch:
+    name: base-branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the base branch
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          case "$BASE" in
+            single-player|core) ;;
+            *) exit 0 ;;
+          esac
+          # a release moves these by fast-forward; only the matching branch of
+          # this repository may be proposed for them
+          if [ "$HEAD_REPO" = "$REPO" ]; then
+            if [ "$BASE" = "single-player" ] && [ "$HEAD" = "dev" ]; then exit 0; fi
+            if [ "$BASE" = "core" ] && [ "$HEAD" = "core-dev" ]; then exit 0; fi
+          fi
+          echo "::error::Pull requests go to core-dev (engine changes) or dev (single-player layer changes), not to the released branch $BASE. Change the base branch of this pull request."
+          exit 1

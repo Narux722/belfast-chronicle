@@ -19,4 +19,4 @@ Out of scope: the game client itself, the publisher's services, and setups that 
 
 ## Supported versions
 
-Only the tip of `core/main` and of `local/single-player` gets fixes.
+Only the latest release gets fixes: the tips of `single-player` and `core`. A fix is made in `dev` or `core-dev` and comes out in a new release.
