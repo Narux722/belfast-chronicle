@@ -20,6 +20,7 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Stopping the server (Ctrl-C, a closed console) lets the requests being handled finish, tells the clients and leaves the database in one file.
 - `belfast backup --to <dir>` copies the database while the server runs, into one file checked before the command ends, with the server's config files and its binary.
 - `belfast doctor` checks what has to be in place before the game is opened: the data and the database, the version pin, the port and, with adb, the game's device (its hosts file, the game installed and the version of its assets).
+- A failure in the middle of one request (a panic in its handler) closes that client's connection, which can come back, instead of stopping the server, and its transaction is undone instead of staying open.
 - `belfast account list|link|unlink` manages the accounts of the client's own login (its username and password panel): `link` makes a username log into a commander that already exists, whatever account it was made with.
 
 ### Ships and equipment

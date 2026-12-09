@@ -284,17 +284,7 @@ func (client *Client) dispatchLoop() {
 		client.queueCond.Signal()
 		client.queueMu.Unlock()
 
-		client.server.handling.Add(1) // motor: an orderly stop waits for it (shutdown.go)
-		var err error
-		switch item := item.(type) {
-		case []byte:
-			client.metrics.packets.Add(1)
-			err = client.handlePacket(item)
-			client.releasePacketBuffer(item)
-		case func(*Client) error:
-			err = client.runQueued(item)
-		}
-		client.server.handling.Add(-1) // motor: handled (shutdown.go)
+		err := client.handle(item) // motor: counted for an orderly stop, and a panic in it closes this client only (recover.go)
 		if err != nil {
 			client.closeWithError(err)
 			return
