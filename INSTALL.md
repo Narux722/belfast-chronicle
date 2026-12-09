@@ -2,6 +2,16 @@
 
 This guide takes a clean folder to a server a game client can log into. It covers the EN region, which is the one this fork is tested with. Everything here runs on your own machine: the server listens on the loopback address unless you tell it otherwise.
 
+## Quick start
+
+1. Get `data/` and a binary (a release package, or build it: see [Getting a binary](#getting-a-binary)).
+2. Start the server from the folder that holds `data`: `belfast --region EN --listen 127.0.0.1:80 --server-host 10.0.2.2 --admin 127.0.0.1:8081` (`10.0.2.2` is the host as most Android emulators see it).
+3. On the device, point `blhxusgate.yo-star.com` and `blhxusproxy.yo-star.com` at that address in its `hosts` file.
+4. Run `belfast doctor` (with `--adb` for an emulator) and fix what it reports.
+5. Open the game and log in. Close the game before you stop the server.
+
+The sections below explain each step.
+
 ## What you need
 
 - **The server**: a release package (binaries for Windows and Linux, the `data` folder and this guide), or the source and Go 1.27 to build it.
@@ -36,6 +46,17 @@ belfast --region EN --listen 127.0.0.1:80 --server-host <address the device reac
 - `--db` is the SQLite database, `.cache/belfast.db` by default. It is created on the first start and migrated on later ones.
 
 The log goes to the console. A line ending in `listening on …` means the server is up. Stop it with Ctrl-C: it stops taking connections, waits for the requests in progress, tells the clients and closes the database in a single file.
+
+## Ports and addresses
+
+| What | Default | Flag |
+|---|---|---|
+| Gateway and game server (one port) | `127.0.0.1:80` | `--listen`; `--server-host` and `--server-port` (80) are what the client is told to connect to |
+| Back-office (web page and its API) | `127.0.0.1:8081` | `--admin` (empty turns it off) |
+| Database | `.cache/belfast.db` | `--db` |
+| Data folder | `./data` | `BELFAST_DATA` |
+
+Keep everything on the loopback address unless another machine has to reach it. The back-office has no password unless you give one.
 
 ## Pointing the game at the server
 
@@ -98,6 +119,14 @@ The server refuses every real-money purchase. Do not change that: the client rea
 The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the guild and the exercises, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
 
 Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values, which this repository does not provide. In a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
+
+## Troubleshooting
+
+- **The game downloads an update or logs into the official server.** Both gateways must point at your server (see above) and the version must be pinned. Close the game before stopping the server.
+- **The game can't connect after the title screen.** `--server-host` must be an address the device reaches: `127.0.0.1` on an emulator is the emulator itself.
+- **A feature doesn't do anything.** Read the start-up log: every optional feature says whether it is on, and a configuration file with a mistake says so and leaves only that feature off.
+- **A request is refused.** The log names the request and why (`request=… reply=… result=…`, and a line from the system involved).
+- **Something broke after an update.** Restore the backup made before it (`belfast backup`) and the previous binary.
 
 ## Updating
 
