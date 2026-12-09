@@ -464,9 +464,9 @@ func (game *Game) handleBuyMeowfficerBoxes(client *connection.Client, req *proto
 // handleEquipMeowfficer puts a cat in a fleet's command (pos 1) or support
 // (pos 2) slot, or empties it with commanderid 0
 // (EquipCommanderToFleetCommande, CS_25006). The client first takes the cat
-// out of any other fleet or slot (SelectFleetCommanderCommand) and keeps two
-// cats of the same group apart; both are refused here too. Built from the
-// Lua alone.
+// out of any other slot of the same set of fleets (meowfficerFleetSet) and
+// keeps two cats of the same group apart; both are refused here too. Built
+// from the Lua alone.
 func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf.CS_25006) error {
 	fleetID, pos, catID := req.GetGroupid(), req.GetPos(), req.GetCommanderid()
 	err := errRefused
@@ -497,7 +497,7 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 				if slot.FleetID == fleetID && slot.Pos == pos {
 					continue
 				}
-				if slot.MeowfficerID == catID {
+				if slot.MeowfficerID == catID && meowfficerFleetSet(slot.FleetID) == meowfficerFleetSet(fleetID) { // motor: once per set of fleets, as the client checks
 					return errRefused
 				}
 				if slot.FleetID == fleetID {
@@ -517,4 +517,23 @@ func (game *Game) handleEquipMeowfficer(client *connection.Client, req *protobuf
 		return err
 	}
 	return client.Send(&protobuf.SC_25007{Result: result(err)})
+}
+
+// meowfficerFleetSet is the set of fleets a cat can be in only once. The
+// client checks two sets apart: the regular fleets (FleetProxy:getCommanders,
+// Fleet:isRegularFleet) and the extreme challenge's pair, which FleetProxy
+// keeps in extraFleets (LimitChallengePreCombatMediator.onSelectCommander and
+// CommanderCatUtil's FLEET_TYPE_LIMIT_CHALLENGE list look at those two only).
+// So a cat leading fleet 1 can lead fleet 102 as well; the challenge screen
+// saves its fleets' cats with CS_25006 when the battle starts. Any other
+// fleet is a set of its own.
+// motor: the client's sets of fleets [cliente: fleetproxy.lua, commandercatutil.lua]
+func meowfficerFleetSet(fleetID uint32) uint32 {
+	switch {
+	case regularFleet(fleetID):
+		return fleetRegular
+	case fleetID == fleetChallenge || fleetID == fleetChallengeSubmarine:
+		return fleetChallenge
+	}
+	return fleetID
 }
