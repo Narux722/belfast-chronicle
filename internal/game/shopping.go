@@ -55,6 +55,7 @@ const (
 	effectShipBagSize      = "ship_bag_size"
 	effectEquipBagSize     = "equip_bag_size"
 	effectCommanderBagSize = "commander_bag_size"
+	effectSpWeaponBagSize  = "spweapon_bag_size" // motor: the augment depot's room (ShopArgs.EffectSpWeaponBagSize)
 	effectDormExpPos       = "dorm_exp_pos"
 	effectDormFoodMax      = "dorm_food_max"
 	effectDormFloor        = "dorm_floor"
@@ -571,6 +572,8 @@ func (tx *Tx) extend(goods shopGoods, commander db.Commander, amount uint32, now
 			return errRefused
 		}
 		return tx.AddCommanderBagMax(tx.ctx, db.AddCommanderBagMaxParams{CommanderBagMax: amount, ID: commander.ID})
+	case effectSpWeaponBagSize: // motor: the augment depot's room, as the ship and gear depots'
+		return tx.extendSpWeaponBag(goods, amount)
 	case effectSkillRoomPos:
 		// limit_args "number": the rooms open before
 		if !goods.countAllows(commander.SkillClassNum) || commander.SkillClassNum >= maxSkillClassNum {

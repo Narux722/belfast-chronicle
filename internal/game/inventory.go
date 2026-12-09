@@ -31,6 +31,19 @@ const (
 // commander.
 const spweaponBagSize = 150
 
+// maxSpWeaponBag is EquipmentProxy.MAX_SPWEAPON_BAG: the most room the
+// augment depot reaches with the gem shop's spweapon_bag_size goods.
+const maxSpWeaponBag = 2000 // motor: the client's cap [cliente: equipmentproxy.lua]
+
+// spweaponCapacity is the augment depot's room: the starting room and what
+// the commander bought (EquipmentProxy:GetSpWeaponCapacity, which adds
+// SC_14001.spweapon_bag_size and each purchase, ExtendCommand).
+// motor: the room bought is kept [cliente: extendcommand.lua]
+func spweaponCapacity(ctx context.Context, queries *db.Queries, commanderID uint32) (uint32, error) {
+	extra, err := queries.SpWeaponBagExtra(ctx, commanderID)
+	return spweaponBagSize + extra, err
+}
+
 // AddResource gives the commander amount of a player_resource.
 func (tx *Tx) AddResource(resourceID, amount uint32) error {
 	return tx.Queries.AddResource(tx.ctx, db.AddResourceParams{CommanderID: tx.commanderID, ResourceID: resourceID, Amount: amount})
@@ -180,9 +193,13 @@ func equipmentDepot(ctx context.Context, queries *db.Queries, commanderID uint32
 	if err != nil {
 		return nil, err
 	}
+	capacity, err := spweaponCapacity(ctx, queries, commanderID) // motor: with the room bought
+	if err != nil {
+		return nil, err
+	}
 	msg := &protobuf.SC_14001{
 		EquipList:       make([]*protobuf.EQUIPINFO, len(rows)),
-		SpweaponBagSize: proto.Uint32(spweaponBagSize),
+		SpweaponBagSize: proto.Uint32(capacity), // motor: spweaponCapacity
 	}
 	for i, row := range rows {
 		msg.EquipList[i] = &protobuf.EQUIPINFO{Id: proto.Uint32(row.EquipID), Count: proto.Uint32(row.Count)}

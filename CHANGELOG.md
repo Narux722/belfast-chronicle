@@ -33,6 +33,8 @@ What this fork adds to the server, in terms of the game. The engine section is t
 - Random Skin boxes give a skin of their pool, gems when all are owned.
 - A repeated META ship becomes crystals.
 - The Extreme Challenge fleets keep their meowfficers: a meowfficer already in a regular fleet was refused there.
+- The gem shop's augment storage expansion can be bought and is kept; the storage always had its starting size.
+- Keeping an augment reroll when none is waiting is refused instead of zeroing the augment's attributes.
 
 ### Dorm
 
