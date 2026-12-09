@@ -204,6 +204,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Waits (construction, commissions, research, classes) take seconds.
 - Better construction rates, more EXP, more item drops and faster affinity.
+- The five μ ships of Heart-Linking Harmony leave the median build time: the engine has their real time now.
 
 ### Campaign maps
 

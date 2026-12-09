@@ -43,25 +43,37 @@ func timesOf(t *testing.T, name string) map[uint32]uint32 {
 // timesWiki reads build_times.wiki.json (id -> seconds).
 func timesWiki(t *testing.T) map[uint32]uint32 {
 	t.Helper()
+	times, _ := timesWikiCorrects(t)
+	return times
+}
+
+// timesWikiCorrects is timesWiki and the entries marked corrects (they
+// replace the official file's time).
+func timesWikiCorrects(t *testing.T) (map[uint32]uint32, map[uint32]bool) {
+	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", "build_times.wiki.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var file struct {
 		Times map[string]struct {
-			Seconds uint32 `json:"seconds"`
+			Seconds  uint32 `json:"seconds"`
+			Corrects bool   `json:"corrects"`
 		} `json:"times"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	out := map[uint32]uint32{}
+	out, corrects := map[uint32]uint32{}, map[uint32]bool{}
 	for k, v := range file.Times {
 		if id, err := strconv.ParseUint(k, 10, 32); err == nil {
 			out[uint32(id)] = v.Seconds
+			if v.Corrects {
+				corrects[uint32(id)] = true
+			}
 		}
 	}
-	return out
+	return out, corrects
 }
 
 func TestCharacterization_BuildTimes_Local(t *testing.T) {
@@ -80,7 +92,11 @@ func TestCharacterization_BuildTimes_Local(t *testing.T) {
 	}
 	t.Run("real_config", func(t *testing.T) {
 		// TestMain's load: the official ones plus the missing local ones
+		_, corrects := timesWikiCorrects(t)
 		for id, s := range official {
+			if corrects[id] {
+				s = wiki[id] // the wiki corrects a namesake's time
+			}
 			if buildTimes[id] != s {
 				t.Errorf("%d: %d, the official file says %d", id, buildTimes[id], s)
 			}
@@ -152,10 +168,10 @@ func TestCharacterization_BuildTimes_Local(t *testing.T) {
 // the median, and on only completes those without any source.
 func TestEngine_Construction_Times(t *testing.T) {
 	wiki := timesWiki(t)
-	if len(wiki) != 20 {
-		t.Fatalf("%d ships in build_times.wiki.json, the collection found 20", len(wiki))
+	if len(wiki) != 27 {
+		t.Fatalf("%d ships in build_times.wiki.json, the collection found 27", len(wiki))
 	}
-	// Nagato (305051): 04:20:00 en la wiki JP (イベント31 y 71)
+	// Nagato (305051): 04:20:00 on the JP wiki (イベント31 and 71)
 	if wiki[305051] != 15600 || buildTimes[305051] != 15600 {
 		t.Errorf("Nagato: wiki %d, engine %d; the JP wiki says 15600", wiki[305051], buildTimes[305051])
 	}
