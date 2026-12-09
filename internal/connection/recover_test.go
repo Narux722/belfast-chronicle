@@ -7,44 +7,45 @@ import (
 	"time"
 )
 
-// TestMotor_Panico_CierraSoloAEseCliente: un pánico en el handler de un
-// pedido (acá, uno a propósito y un puntero nulo) cierra la conexión de ese
-// cliente y nada más: el servidor sigue atendiendo a los que entran después,
-// y no queda contando un pedido en curso, que frenaría el apagado ordenado.
-func TestMotor_Panico_CierraSoloAEseCliente(t *testing.T) {
-	var pedidos, atendidos atomic.Int32
-	var nulo *Client
-	servidor, direccion, _ := servidorDePrueba(t, func(client *Client, id int, payload []byte) error {
-		switch pedidos.Add(1) {
+// TestEngine_Panic_ClosesOnlyThatClient: a panic in a request's handler
+// (here, one on purpose and a nil pointer) closes that client's connection
+// and nothing else: the server keeps serving the ones that come in later,
+// and does not keep counting a request in progress, which would hold up the
+// orderly shutdown.
+func TestEngine_Panic_ClosesOnlyThatClient(t *testing.T) {
+	var requests, servedN atomic.Int32
+	var null *Client
+	server, direccion, _ := serverOfTest(t, func(client *Client, id int, payload []byte) error {
+		switch requests.Add(1) {
 		case 1:
-			panic("a propósito")
+			panic("on purpose")
 		case 2:
-			_ = nulo.Port // un puntero nulo, como el error de un handler
+			_ = null.Port // a nil pointer, like a handler's bug
 		}
-		atendidos.Add(1)
+		servedN.Add(1)
 		return nil
 	})
-	cerrada := func(nombre string) {
+	closed := func(name string) {
 		t.Helper()
-		conn := pedir(t, direccion)
+		conn := request(t, direccion)
 		conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 		if _, err := conn.Read(make([]byte, 16)); err != io.EOF {
-			t.Fatalf("%s: la conexión del pedido que entró en pánico no se cerró (%v)", nombre, err)
+			t.Fatalf("%s: the connection of the request that panicked was not closed (%v)", name, err)
 		}
 	}
-	cerrada("pánico a propósito")
-	cerrada("puntero nulo")
-	// el servidor sigue: el tercero se atiende
-	pedir(t, direccion)
-	for i := 0; atendidos.Load() == 0; i++ {
+	closed("panic on purpose")
+	closed("nil pointer")
+	// the server goes on: the third is served
+	request(t, direccion)
+	for i := 0; servedN.Load() == 0; i++ {
 		if i > 400 {
-			t.Fatal("después de dos pánicos el servidor no atendió al cliente siguiente")
+			t.Fatal("after two panics the server did not serve the next client")
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	for i := 0; servidor.handling.Load() != 0; i++ {
+	for i := 0; server.handling.Load() != 0; i++ {
 		if i > 400 {
-			t.Fatalf("quedaron %d pedidos contados como en curso", servidor.handling.Load())
+			t.Fatalf("%d requests were left counted as in progress", server.handling.Load())
 		}
 		time.Sleep(5 * time.Millisecond)
 	}

@@ -24,11 +24,11 @@ import (
 //   - the icon goes next to the map activity's PT (MapBuilderNormal:
 //     UpdateBonusPtIconPath, Activity:GetConfigClientPTActivity): the bonus
 //     multiplies that PT, not the other drops (wiki EN "3x <PT> bonus", wiki
-//     JP "絵馬の獲得数が3倍": medio).
+//     JP "絵馬の獲得数が3倍": medium).
 //
 // The wiki EN says x3 on the original runs whose rows hold 0 (Sea of Stars,
 // Snowrealm, A Note Through the Firmament): the client wins, the server gives
-// what the game shows (regla 3).
+// what the game shows (rule 3).
 
 // eventDailyBonus is an expedition's bonus_time and bonus_rate.
 type eventDailyBonus struct {

@@ -11,24 +11,24 @@ import (
 	"github.com/ggmolly/belfast/internal/protocol"
 )
 
-// servidorDePrueba arranca un servidor en un puerto libre de 127.0.0.1 con
-// ese despachador y devuelve su dirección y un canal con lo que devuelve Run.
-func servidorDePrueba(t *testing.T, despachar Dispatcher) (*Server, string, <-chan error) {
+// serverOfTest starts a server on a free 127.0.0.1 port with that dispatcher
+// and returns its address and a channel with what Run returns.
+func serverOfTest(t *testing.T, dispatch Dispatcher) (*Server, string, <-chan error) {
 	t.Helper()
-	server := NewServer("127.0.0.1:0", despachar)
-	fin := make(chan error, 1)
-	go func() { fin <- server.Run() }()
+	server := NewServer("127.0.0.1:0", dispatch)
+	end := make(chan error, 1)
+	go func() { end <- server.Run() }()
 	for i := 0; server.Addr() == nil; i++ {
 		if i > 400 {
-			t.Fatal("el servidor no empezó a escuchar")
+			t.Fatal("the server did not start listening")
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	return server, server.Addr().String(), fin
+	return server, server.Addr().String(), end
 }
 
-// pedir abre una conexión y manda un pedido vacío.
-func pedir(t *testing.T, direccion string) net.Conn {
+// request opens a connection and sends an empty request.
+func request(t *testing.T, direccion string) net.Conn {
 	t.Helper()
 	conn, err := net.Dial("tcp", direccion)
 	if err != nil {
@@ -41,97 +41,97 @@ func pedir(t *testing.T, direccion string) net.Conn {
 	return conn
 }
 
-// TestMotor_Apagado_EsperaElPedidoEnCurso: al apagar, el servidor deja de
-// aceptar conexiones, espera a que termine el pedido que se está atendiendo,
-// le avisa al cliente y lo cierra; Run vuelve sin error.
-func TestMotor_Apagado_EsperaElPedidoEnCurso(t *testing.T) {
-	empezo := make(chan struct{})
-	var termino atomic.Bool
-	server, direccion, fin := servidorDePrueba(t, func(client *Client, id int, payload []byte) error {
-		close(empezo)
+// TestEngine_Off_WaitRequestInCourse: on shutting down, the server stops
+// accepting connections, waits for the request being served to finish,
+// notifies the client and closes it; Run returns without an error.
+func TestEngine_Off_WaitRequestInCourse(t *testing.T) {
+	started := make(chan struct{})
+	var finished atomic.Bool
+	server, direccion, end := serverOfTest(t, func(client *Client, id int, payload []byte) error {
+		close(started)
 		time.Sleep(300 * time.Millisecond)
-		termino.Store(true)
+		finished.Store(true)
 		return nil
 	})
-	conn := pedir(t, direccion)
+	conn := request(t, direccion)
 	select {
-	case <-empezo:
+	case <-started:
 	case <-time.After(3 * time.Second):
-		t.Fatal("el pedido no llegó al despachador")
+		t.Fatal("the request did not reach the dispatcher")
 	}
 
 	if server.Shutdown(consts.DR_CONNECTION_TO_SERVER_LOST, 5*time.Second) {
-		t.Fatal("el apagado dice que quedó un pedido sin terminar")
+		t.Fatal("the shutdown says a request was left unfinished")
 	}
-	if !termino.Load() {
-		t.Fatal("el apagado volvió antes de que terminara el pedido en curso")
+	if !finished.Load() {
+		t.Fatal("the shutdown returned before the request in progress finished")
 	}
 	select {
-	case err := <-fin:
+	case err := <-end:
 		if err != nil {
-			t.Fatalf("Run devolvió %v", err)
+			t.Fatalf("Run returned %v", err)
 		}
 	case <-time.After(3 * time.Second):
-		t.Fatal("Run no volvió después del apagado")
+		t.Fatal("Run did not return after the shutdown")
 	}
-	// el cliente recibe el aviso de desconexión y después el cierre
+	// the client receives the disconnection notice and then the close
 	conn.SetReadDeadline(time.Now().Add(3 * time.Second))
-	recibido, err := io.ReadAll(conn)
+	received, err := io.ReadAll(conn)
 	if err != nil {
-		t.Fatalf("leyendo lo que mandó el servidor: %v", err)
+		t.Fatalf("reading what the server sent: %v", err)
 	}
-	if len(recibido) < protocol.HeaderSize || protocol.ParseHeader(recibido).ID != 10999 {
-		t.Fatalf("el cliente no recibió el aviso de desconexión (%d bytes)", len(recibido))
+	if len(received) < protocol.HeaderSize || protocol.ParseHeader(received).ID != 10999 {
+		t.Fatalf("the client did not receive the disconnection notice (%d bytes)", len(received))
 	}
-	// y nadie más entra
-	if otra, err := net.DialTimeout("tcp", direccion, time.Second); err == nil {
-		otra.Close()
-		t.Fatal("el servidor aceptó una conexión después del apagado")
+	// and nobody else comes in
+	if other, err := net.DialTimeout("tcp", direccion, time.Second); err == nil {
+		other.Close()
+		t.Fatal("the server accepted a connection after the shutdown")
 	}
 }
 
-// TestMotor_Apagado_NoEsperaMasDelTope: un pedido que no termina no frena el
-// apagado más que el tope que se le da, y el apagado lo dice.
-func TestMotor_Apagado_NoEsperaMasDelTope(t *testing.T) {
-	empezo := make(chan struct{})
-	soltar := make(chan struct{})
-	t.Cleanup(func() { close(soltar) })
-	server, direccion, _ := servidorDePrueba(t, func(client *Client, id int, payload []byte) error {
-		close(empezo)
-		<-soltar
+// TestEngine_Off_NoWaitMoreOfCap: a request that does not finish does not
+// hold the shutdown longer than the cap it is given, and the shutdown says so.
+func TestEngine_Off_NoWaitMoreOfCap(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	server, direccion, _ := serverOfTest(t, func(client *Client, id int, payload []byte) error {
+		close(started)
+		<-release
 		return nil
 	})
-	pedir(t, direccion)
+	request(t, direccion)
 	select {
-	case <-empezo:
+	case <-started:
 	case <-time.After(3 * time.Second):
-		t.Fatal("el pedido no llegó al despachador")
+		t.Fatal("the request did not reach the dispatcher")
 	}
-	antes := time.Now()
+	before := time.Now()
 	if !server.Shutdown(consts.DR_CONNECTION_TO_SERVER_LOST, 150*time.Millisecond) {
-		t.Fatal("el apagado no avisó que quedó un pedido sin terminar")
+		t.Fatal("the shutdown did not report that a request was left unfinished")
 	}
-	if tardo := time.Since(antes); tardo > 2*time.Second {
-		t.Fatalf("el apagado tardó %s con un tope de 150 ms", tardo)
+	if took := time.Since(before); took > 2*time.Second {
+		t.Fatalf("the shutdown took %s with a 150 ms cap", took)
 	}
 }
 
-// TestMotor_Apagado_SinNadie: sin conexiones ni pedidos, el apagado es inmediato.
-func TestMotor_Apagado_SinNadie(t *testing.T) {
-	server, _, fin := servidorDePrueba(t, func(client *Client, id int, payload []byte) error { return nil })
-	antes := time.Now()
+// TestEngine_Off_WithoutNobody: without connections or requests, the shutdown is immediate.
+func TestEngine_Off_WithoutNobody(t *testing.T) {
+	server, _, end := serverOfTest(t, func(client *Client, id int, payload []byte) error { return nil })
+	before := time.Now()
 	if server.Shutdown(consts.DR_CONNECTION_TO_SERVER_LOST, 5*time.Second) {
-		t.Fatal("quedó un pedido sin terminar sin que hubiera ninguno")
+		t.Fatal("a request was left unfinished without there being any")
 	}
-	if tardo := time.Since(antes); tardo > time.Second {
-		t.Fatalf("el apagado sin nadie tardó %s", tardo)
+	if took := time.Since(before); took > time.Second {
+		t.Fatalf("the shutdown without anybody took %s", took)
 	}
 	select {
-	case err := <-fin:
+	case err := <-end:
 		if err != nil {
-			t.Fatalf("Run devolvió %v", err)
+			t.Fatalf("Run returned %v", err)
 		}
 	case <-time.After(3 * time.Second):
-		t.Fatal("Run no volvió")
+		t.Fatal("Run did not return")
 	}
 }

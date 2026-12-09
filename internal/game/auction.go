@@ -35,7 +35,7 @@ import (
 // Built from the Lua alone (only 23430/23431 were captured): the commands
 // in controller/command/auctiongame, the proxies, the views in
 // view/activity/auctiongame. What the client doesn't decide is marked
-// marco: cada regla de abajo lleva su clase.
+// "no source".
 
 const activityTypeAuctionGame = 136
 

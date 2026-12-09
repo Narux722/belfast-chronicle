@@ -7,31 +7,31 @@ import (
 	"testing"
 )
 
-// TestMotor_Revisar: una base recién abierta está sana y en la versión de
-// esquema de este binario; revisarla no la crea ni la migra.
-func TestMotor_Revisar(t *testing.T) {
+// TestEngine_Check: a freshly opened database is healthy and at this
+// binary's schema version; checking it neither creates nor migrates it.
+func TestEngine_Check(t *testing.T) {
 	dir := t.TempDir()
-	ruta := filepath.Join(dir, "belfast.db")
-	if _, err := Check(context.Background(), ruta); err == nil {
-		t.Fatal("revisar una base que no existe no falló")
+	path := filepath.Join(dir, "belfast.db")
+	if _, err := Check(context.Background(), path); err == nil {
+		t.Fatal("checking a database that does not exist did not fail")
 	}
-	if _, err := os.Stat(ruta); err == nil {
-		t.Fatal("revisar una base que no existe la creó")
+	if _, err := os.Stat(path); err == nil {
+		t.Fatal("checking a database that does not exist created it")
 	}
-	store, err := Open(ruta)
+	store, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	store.Close()
-	version, err := Check(context.Background(), ruta)
+	version, err := Check(context.Background(), path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if version != SchemaVersion() || version == 0 {
-		t.Fatalf("la base está en la versión %d y este binario lleva a la %d", version, SchemaVersion())
+		t.Fatalf("the database is at version %d and this binary takes it to %d", version, SchemaVersion())
 	}
-	// una base de otra versión se dice, no se toca
+	// a database of another version is reported, not touched
 	if _, err := store.conn.Exec("SELECT 1"); err == nil {
-		t.Fatal("la base cerrada todavía contesta")
+		t.Fatal("the closed database still answers")
 	}
 }

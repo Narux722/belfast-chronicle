@@ -24,7 +24,7 @@ import (
 // fragments (island_collect_fragment) lying about the scenes, and the
 // automatic collection of both. Built from the Lua and the tables alone: no
 // capture covers the island and the wiki has no numbers for it, so every
-// amount the tables don't give is marco: cada regla de abajo lleva su clase, said where it is made.
+// amount the tables don't give has no source, said where it is made.
 
 // island_production_slot.type
 const (

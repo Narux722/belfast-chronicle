@@ -1,0 +1,65 @@
+package game
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
+)
+
+// TestEngine_CluesOfPuzzleInMap: with Golden Awakening (5267) open, 1-2, 2-2,
+// 1-4 and 2-4 bring their clue's box while it is not owned; opening it gives
+// the clue (a virtual item), which is placed with cmd 2. Completing (cmd 1)
+// gives Prototype Bulin MKII's skin.
+func TestEngine_CluesOfPuzzleInMap(t *testing.T) {
+	openTestActivity(t, 5267, activityTypePuzzle)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	ctx := context.Background()
+	chapterMap := func(chapter uint32) *chapterSession {
+		t.Helper()
+		session := &chapterSession{template: chapterTemplateFor(chapter, false)}
+		session.info = newChapter(session.template, sortieFleets{}, uint32(time.Now().Unix()))
+		if err := placePuzzleClues(ctx, game.DB.Queries, c.ID, session, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		return session
+	}
+	theBox := func(s *chapterSession) uint32 {
+		for _, cell := range s.info.CellList {
+			if cell.GetItemType() == attachBox && puzzleClueDrops(cell.GetItemId()) != nil {
+				return cell.GetItemId()
+			}
+		}
+		return 0
+	}
+	if theBox(chapterMap(101)) != 0 {
+		t.Error("1-1 brings a clue box")
+	}
+	for _, p := range []struct{ chapter, clue uint32 }{{102, 60471}, {202, 60473}, {104, 60475}, {204, 60477}} {
+		box := theBox(chapterMap(p.chapter))
+		drops := puzzleClueDrops(box)
+		if box == 0 || len(drops) != 1 || drops[0].GetType() != dropTypeVItem || drops[0].GetId() != p.clue {
+			t.Errorf("chapter %d: box %d gives %v, expected clue %d", p.chapter, box, drops, p.clue)
+			continue
+		}
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(drops) })
+		if r := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5267), Cmd: proto.Uint32(2), Arg1: proto.Uint32(p.clue)}).GetResult(); r != 0 {
+			t.Errorf("placing clue %d: result %d", p.clue, r)
+		}
+		if theBox(chapterMap(p.chapter)) != 0 {
+			t.Errorf("chapter %d: the box comes back with the clue already owned", p.chapter)
+		}
+	}
+	for _, p := range []uint32{60472, 60474, 60476, 60478, 60479, 60480, 60481} {
+		if r := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5267), Cmd: proto.Uint32(2), Arg1: proto.Uint32(p)}).GetResult(); r != 0 {
+			t.Fatalf("placing the screen clue %d: result %d", p, r)
+		}
+	}
+	end := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5267), Cmd: proto.Uint32(1)})
+	if end.GetResult() != 0 || len(end.GetAwardList()) != 1 || end.GetAwardList()[0].GetType() != 7 || end.GetAwardList()[0].GetId() != 100011 {
+		t.Errorf("completing: result %d, rewards %v", end.GetResult(), end.GetAwardList())
+	}
+}

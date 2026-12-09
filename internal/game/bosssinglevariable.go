@@ -32,7 +32,7 @@ package game
 //     their clues (TaskProxy:getFinishTaskById), and the clue pages' and the
 //     endings' sub_type 90 tasks follow.
 // A 9006 task counts a win on one of its stages whose targets include all of
-// its own ([inferido]: the clue texts read "Clear X with A and B applied";
+// its own ([inferred]: the clue texts read "Clear X with A and B applied";
 // the 4-target ones are the ESP's whole set). Each task takes its own id as
 // target (clueTaskTarget, from loadTaskData), as bossafloat.go's do.
 // What a win drops: boss_single_variable_drops.json (wiki EN/CN/JP; the
@@ -258,7 +258,7 @@ var bossSingleVariableDropRows = sync.OnceValue(func() bossSingleVariableDropFil
 // strategy_percent per target applied (the "+5N%" the client shows on the PT
 // of the stage's award_display, ClueBuffSelectLayer:updateBuffView), plus
 // badge_pt with a badge spent.
-// sin verificar: rounded half up, as eventPTTableDrops; whether the targets'
+// unverified: rounded half up, as eventPTTableDrops; whether the targets'
 // bonus also counts the badge's PT
 func bossSingleVariableDrops(expedition uint32, targets int, badge bool) []*protobuf.DROPINFO {
 	file := bossSingleVariableDropRows()
