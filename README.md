@@ -274,3 +274,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 ## License
 
 GNU General Public License v3.0, as upstream. See [LICENSE](LICENSE).
+
+This is an unofficial, fan-made project, not affiliated with or endorsed by the developers or publishers of Azur Lane. The game's names and data belong to their owners. It comes without support or warranty.
+
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
