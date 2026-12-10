@@ -118,13 +118,13 @@ var gearBoxes = sync.OnceValue(func() map[uint32][][3]uint32 {
 			}
 			plus, _ := strconv.Atoi(match[1])
 			tech, _ := strconv.Atoi(match[3])
-			count, _ := strconv.Atoi(match[4])
+			count, _ := strconv.ParseUint(match[4], 10, 32)
 			gear, ok := bases[fmt.Sprintf("%s|%d", strings.TrimSpace(match[2]), tech)]
 			for step := 0; ok && step < plus; step++ {
 				gear = templates[gear].Next
 				ok = gear != 0
 			}
-			if !ok || count <= 0 {
+			if !ok || count == 0 {
 				resolved = false
 				break
 			}

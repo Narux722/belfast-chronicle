@@ -14,6 +14,7 @@ package region
 
 import (
 	"fmt"
+	"math"
 	"sync/atomic"
 	"time"
 )
@@ -68,6 +69,12 @@ func BaseOffset() (minutes int, ok bool) {
 // ShiftedZone is the clock at offsetMinutes (named name) moved forward
 // shiftSeconds by "$ day": its name says how far ("UTC-1 +2d03:10").
 func ShiftedZone(name string, offsetMinutes int, shiftSeconds int64) *time.Location {
+	// a zone offset is an int: a shift past 68 years either way stops there
+	if shiftSeconds > math.MaxInt32 {
+		shiftSeconds = math.MaxInt32
+	} else if shiftSeconds < math.MinInt32 {
+		shiftSeconds = math.MinInt32
+	}
 	shift := time.Duration(shiftSeconds) * time.Second
 	days := int(shift / (24 * time.Hour))
 	rest := shift - time.Duration(days)*24*time.Hour
