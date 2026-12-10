@@ -54,8 +54,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           case "$TAG" in
-            core-v*) title="belfast engine $TAG" ;;
-            *) title="belfast single-player $TAG (EN client 9.3.397)" ;;
+            core-v*) title="Belfast Chronicle engine $TAG (EN client 9.3.397)" ;;
+            *) title="Belfast Chronicle $TAG (EN client 9.3.397)" ;;
           esac
           gh release create "$TAG" dist/belfast.exe dist/belfast-linux-amd64 dist/SHA256SUMS.txt \
             --draft --verify-tag --title "$title" \
