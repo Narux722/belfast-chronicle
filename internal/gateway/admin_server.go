@@ -10,7 +10,7 @@ import (
 
 // PasswordHash is what inner_accounts.password_hash holds for a password,
 // as the inner login checks it.
-func PasswordHash(password string) []byte {
+func PasswordHash(password string) ([]byte, error) { // motor: a salted, slow hash, made once per call
 	return passwordHash(password)
 }
 

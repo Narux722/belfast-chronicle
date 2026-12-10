@@ -61,7 +61,7 @@ func TestEngine_Account_BindAUserToACommander(t *testing.T) {
 		t.Fatal(err)
 	}
 	row, ok := accountRow(t, path, "captain")
-	if !ok || row.AccountID != one.AccountID || !bytes.Equal(row.PasswordHash, gateway.InnerPasswordHash("test password")) || row.RegisteredAt != now.Unix() {
+	if !ok || row.AccountID != one.AccountID || !gateway.InnerPasswordMatches(row.PasswordHash, "test password") || row.RegisteredAt != now.Unix() {
 		t.Fatalf("the account was left %+v (ok %v); lines %v", row, ok, lines)
 	}
 
@@ -79,7 +79,7 @@ func TestEngine_Account_BindAUserToACommander(t *testing.T) {
 	if _, err := runAccountLink(path, "admiral", one.ID, "new password", now); err != nil {
 		t.Fatal(err)
 	}
-	if row, _ := accountRow(t, path, "admiral"); !bytes.Equal(row.PasswordHash, gateway.InnerPasswordHash("new password")) {
+	if row, _ := accountRow(t, path, "admiral"); !gateway.InnerPasswordMatches(row.PasswordHash, "new password") || gateway.InnerPasswordMatches(row.PasswordHash, "another password") {
 		t.Error("binding the same user again had to change the password")
 	}
 

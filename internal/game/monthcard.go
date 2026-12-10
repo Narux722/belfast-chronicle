@@ -17,7 +17,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sort"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -65,19 +65,19 @@ var monthCard = sync.OnceValue(func() (out monthCardConfig) {
 		logger.WithFields("MonthCard").Warn("pay_data_display.json: " + err.Error())
 		return out
 	}
-	ids := make([]int, 0, len(rows))
+	ids := make([]uint32, 0, len(rows))
 	for key := range rows {
-		if id, err := strconv.Atoi(key); err == nil {
-			ids = append(ids, id)
+		if id, err := strconv.ParseUint(key, 10, 32); err == nil {
+			ids = append(ids, uint32(id))
 		}
 	}
-	sort.Ints(ids)
+	slices.Sort(ids)
 	for _, id := range ids {
-		row := rows[strconv.Itoa(id)]
+		row := rows[strconv.FormatUint(uint64(id), 10)]
 		if row.ExtraService != 2 {
 			continue
 		}
-		out.id, out.limitArg = uint32(id), int64(luaNumber(row.LimitArg))
+		out.id, out.limitArg = id, int64(luaNumber(row.LimitArg))
 		var items [][]uint32
 		_ = json.Unmarshal(row.Items, &items) // "" in the rows without items
 		for _, item := range items {

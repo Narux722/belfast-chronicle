@@ -364,7 +364,7 @@ func (s *questState) bestStar(group uint32) (uint32, bool, error) {
 func (s *questState) lalaRequest(place uint32) (uint32, bool, error) {
 	for _, config := range s.openNow() {
 		requests := gamedata.IDs(config.ConfigData)
-		if config.Type != activityTypePuzzleConnect || place == 0 || int(place) > len(requests) {
+		if config.Type != activityTypePuzzleConnect || place == 0 || uint64(place) > uint64(len(requests)) {
 			continue
 		}
 		lists, err := s.keyValues()

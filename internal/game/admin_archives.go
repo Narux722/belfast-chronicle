@@ -354,7 +354,7 @@ func (game *Game) AdminArchiveCollections(ctx context.Context, commanderID uint3
 // given or taken back.
 func (game *Game) SetCollectionClaimed(ctx context.Context, commanderID, id, index uint32, claimed bool) (bool, error) {
 	config, ok := storeupConfigs[id]
-	if !ok || index == 0 || int(index) > len(config.Level) || int(index) > len(config.AwardDisplay) {
+	if !ok || index == 0 || uint64(index) > uint64(len(config.Level)) || uint64(index) > uint64(len(config.AwardDisplay)) { // motor: compared without narrowing the index
 		return false, adminRefused("no award %d in milestone %d", index, id)
 	}
 	return game.AdminWrite(ctx, commanderID, func(tx *Tx) error {

@@ -141,6 +141,10 @@ func runAccountLink(dbPath, username string, commanderID uint32, password string
 	if err != nil {
 		return nil, err
 	}
+	hash, err := gateway.InnerPasswordHash(password)
+	if err != nil {
+		return nil, err
+	}
 	var lines []string
 	err = store.InTx(ctx, func(queries *db.Queries) error {
 		taken, err := queries.GetInnerAccount(ctx, username)
@@ -160,7 +164,7 @@ func runAccountLink(dbPath, username string, commanderID uint32, password string
 		}
 		created, err := queries.CreateInnerAccount(ctx, db.CreateInnerAccountParams{
 			Username:     username,
-			PasswordHash: gateway.InnerPasswordHash(password),
+			PasswordHash: hash,
 			AccountID:    commander.AccountID,
 			RegisteredAt: now.Unix(),
 		})
