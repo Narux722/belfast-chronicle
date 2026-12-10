@@ -6,7 +6,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-09** — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions. `belfast hosts` and `belfast lua-table`, and `cmd/boundary` to keep code built on the extension points apart. Furniture, META shop and META Showdown rules checked against the client.
+- **2026-12-09** (`core-v2026.12.0`) — Performance pass (start-up, logins and rewards several times faster; prepared statements; tables read once), a panic in a handler no longer stops the server, database writers take turns. Extreme Challenge fleets keep their meowfficers, the augment storage expansion, the Island's fish book, urgent commissions. `belfast hosts` and `belfast lua-table`, and `cmd/boundary` to keep code built on the extension points apart. Furniture, META shop and META Showdown rules checked against the client.
 - **2026-12-08** — Orderly shutdown, hot backups, `doctor` and the client's own login accounts. The profile's battle record, the general and faction medals, Akashi's questline, the War Archives boss rush progress, mail with cosmetics, 30-day frames, lent ships kept out of the archives, the cruise shop.
 - **2026-12-07** — Extension points: the engine builds and tests alone (`-tags core`). Operation Siren zone structures no longer wall anything in.
 - **2026-12-05** — Operation Siren: traps, reinforcements, Obscured zones, Strongholds. Stickers, affinity and morale as the game has them, enemy waves and Siren fleets on maps.
