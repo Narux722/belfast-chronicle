@@ -167,6 +167,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
+- **2026-12-10** (`v2026.12.1`, with the client pack of the same tag) — The engine of `core-v2026.12.1` (salted passwords for the client's own login, numbers checked before they are narrowed); the layer checks the numbers it reads the same way.
 - **2026-12-09** (`v2026.12.0`, with the client pack of the same tag) — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run. A client installed from nothing gets the client pack in its first download; `INSTALL-CLIENT.md` takes a new PC from nothing to the game, with the client pack in its own repository and the command that downloads the game.
 - **2026-12-08** — Each rotation sells the packs and runs the cruise pass of its own period; the cruise passes of 2021 to 2023 work; one rate-up notice per permanent pool. The local CDN serves the table changes as a file, the art of the active rotation, a mirror of the official CDN and a client's own files.
 - **2026-12-05** — Log files.
