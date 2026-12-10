@@ -28,7 +28,7 @@ This guide takes a Windows PC with nothing installed to the game's main screen. 
 ## 1. The server
 
 ```
-git clone --branch single-player https://github.com/Narux722/belfast belfast
+git clone --branch single-player https://github.com/Narux722/belfast-chronicle belfast
 cd belfast
 ```
 

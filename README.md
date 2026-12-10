@@ -1,4 +1,4 @@
-# Belfast (single-player)
+# Belfast Chronicle
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, set up for **one player**: past events playable again in chronological rotations, and a set of switches that make a private server comfortable to develop and test on.
 
