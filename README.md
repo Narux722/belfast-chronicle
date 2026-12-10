@@ -282,7 +282,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how a change gets in.
 ## Acknowledgements
 
 - [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast): the original server.
-- [OpenPhDs/AzurLane_Server](https://github.com/OpenPhDs/AzurLane_Server) and [vermilion10/belfast](https://github.com/vermilion10/belfast): engine behaviors we implemented after studying their work; see the engine's README for the list.
+- [vermilion10/belfast](https://github.com/vermilion10/belfast): an engine behavior we implemented after studying their work; see the engine's README.
 - The community wikis (EN, JP and CN) and the public archives of the game's data, for the mechanics and the event history this branch rebuilds.
 
 ## License
