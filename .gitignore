@@ -43,3 +43,6 @@ data/*/server/.*
 data/*/server/local_cdn.json
 # The client pack unpacked into the folder (INSTALL-CLIENT.md)
 /client-pack/
+# The binary and the log files of an installation (INSTALL-CLIENT.md)
+/bin/
+/logs/
