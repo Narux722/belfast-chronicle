@@ -240,7 +240,7 @@ func loadMeowfficerBoxRates() error {
 	meowfficerBoxRates = nil
 	for _, match := range rateTipEntry.FindAllStringSubmatch(gametip["commander_build_rate_tip"], -1) {
 		rarity, ok := rarityByRateName[strings.TrimSpace(match[1])]
-		weight, _ := strconv.Atoi(match[2])
+		weight, _ := strconv.ParseUint(match[2], 10, 32) // motor: a rate that fits the uint32 it is kept in
 		pool, found := meowfficerPools[rarity-2]
 		if !ok || !found || weight == 0 {
 			continue

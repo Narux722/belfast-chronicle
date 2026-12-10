@@ -177,7 +177,11 @@ func (server *Server) handleAccountPassword(r *http.Request) (any, error) {
 	if len(body.Password) > maxPassword {
 		return nil, badRequest("password: too long")
 	}
-	err = server.Store.AdminSetInnerPassword(r.Context(), db.AdminSetInnerPasswordParams{PasswordHash: gateway.PasswordHash(body.Password), AccountID: account.AccountID})
+	hash, err := gateway.PasswordHash(body.Password) // motor: a salted, slow hash
+	if err != nil {
+		return nil, err
+	}
+	err = server.Store.AdminSetInnerPassword(r.Context(), db.AdminSetInnerPasswordParams{PasswordHash: hash, AccountID: account.AccountID})
 	return struct{}{}, err
 }
 
