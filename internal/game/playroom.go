@@ -387,14 +387,23 @@ func (game *Game) playRoomLoop() {
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 	for now := range ticker.C {
-		pr := &game.playRooms
-		box := game.playOutbox(nil)
+		game.playRoomStep(now) // motor: one tick at a time, recovered (tickrecover.go)
+	}
+}
+
+// playRoomStep runs one tick of the lobby (motor: a panic in it is logged
+// and the lobby keeps ticking, and its lock is always released).
+func (game *Game) playRoomStep(now time.Time) {
+	defer recoverTick("PlayRoom")
+	pr := &game.playRooms
+	box := game.playOutbox(nil)
+	func() {
 		pr.mu.Lock()
+		defer pr.mu.Unlock() // motor: released even when the tick panics
 		pr.init()
 		game.playRoomTick(box, now)
-		pr.mu.Unlock()
-		box.flush()
-	}
+	}()
+	box.flush() // motor: after the lobby is unlocked, as before
 }
 
 func (game *Game) playRoomTick(box *playOutbox, now time.Time) {

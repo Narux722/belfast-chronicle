@@ -165,6 +165,11 @@ func (server *Server) status() serverStatus {
 	// nothing was ever relayed
 	fetched := make(chan error, 1)
 	go func() {
+		defer func() { // motor: a failed fetch is the dashboard's error, not the server's end
+			if recovered := recover(); recovered != nil {
+				fetched <- fmt.Errorf("asset hash: %v", recovered)
+			}
+		}()
 		_, err := server.Gateway.AssetHash(gateway.AssetsMain)
 		fetched <- err
 	}()

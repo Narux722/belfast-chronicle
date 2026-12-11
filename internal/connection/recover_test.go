@@ -2,6 +2,7 @@ package connection
 
 import (
 	"io"
+	"net"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -48,5 +49,43 @@ func TestEngine_Panic_ClosesOnlyThatClient(t *testing.T) {
 			t.Fatalf("%d requests were left counted as in progress", server.handling.Load())
 		}
 		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// TestEngine_Panic_ReaderClosesOnlyThatClient: a panic while reading a
+// client's frames is recovered there: that client is closed and leaves the
+// server's list, and the panic does not reach the top of the goroutine,
+// which would end the program.
+func TestEngine_Panic_ReaderClosesOnlyThatClient(t *testing.T) {
+	server, _, _ := serverOfTest(t, func(*Client, int, []byte) error { return nil })
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	far, err := net.Dial("tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer far.Close()
+	near, err := listener.Accept()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer near.Close()
+	client := newClient(near, server)
+	server.addClient(client)
+	func() {
+		defer server.recoverReader(client)
+		panic("on purpose")
+	}()
+	if !client.isClosed() {
+		t.Fatal("the client whose reader panicked was not closed")
+	}
+	server.clientsMu.Lock()
+	_, listed := server.clients[client.ID]
+	server.clientsMu.Unlock()
+	if listed {
+		t.Fatal("the client whose reader panicked is still in the server's list")
 	}
 }
