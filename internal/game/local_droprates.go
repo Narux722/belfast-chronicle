@@ -5,8 +5,8 @@ package game
 // More item drops in the campaign (local), asked to make farming
 // pleasant. Upstream's loot follows one capture (scenarioDrops, battle.go):
 // a common enemy fleet gives 9 coins and nothing else; a boss a Specialized
-// Core, 44 coins, one draw of the chapter's tech packs, three of its gear
-// parts (the other non-ship award pools) and one ship. The same loot is
+// Core, 44 coins, draws from each of the chapter's award pools (one of the
+// tech packs, three of the gear parts...: bossloot.go) and one ship. The same loot is
 // rolled for the Operational Handover's sorties (chapterauto.go).
 //
 // With data/EN/server/drop_rates.json (read the first time loot is rolled):
@@ -23,6 +23,7 @@ package game
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
@@ -89,23 +90,11 @@ func enemyItemDrops(drops []*protobuf.DROPINFO, techPacks, parts []dropRef) []*p
 
 // localEnemyItemDrops is a common enemy fleet's drops (scenarioDrops'
 // hook): the gold, and enemy_item_draws draws from the chapter's tech pack
-// and gear part pools.
+// and gear part pools (all of each kind, as the boss draws them:
+// chapterAwardPools).
 func localEnemyItemDrops(template *chapterTemplate, drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
-	var techPacks, parts []dropRef
-	for _, award := range template.awards {
-		pool := dropPools[award]
-		if len(pool) == 0 {
-			continue
-		}
-		switch {
-		case pool[0].kind == dropTypeShip:
-		case pool[0].id >= 30000:
-			techPacks = pool
-		default:
-			parts = pool
-		}
-	}
-	return enemyItemDrops(drops, techPacks, parts)
+	pools := chapterAwardPools(template)
+	return enemyItemDrops(drops, slices.Concat(pools[awardTechPacks]...), slices.Concat(pools[awardGearParts]...))
 }
 
 // The layer comes in through the engine's extension points.

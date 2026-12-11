@@ -581,10 +581,6 @@ func commonName(names []string) string {
 	return strings.Join(common, " ")
 }
 
-// itemCoins is the coins' display item (award_display [2, 59001,
-// "Numerous"]), which gives gold.
-const itemCoins = 59001
-
 func isCoinsAward(kind, id uint32) bool {
 	return kind == dropTypeItem && id == itemCoins || kind == dropTypeResource && id == ResourceGold
 }
