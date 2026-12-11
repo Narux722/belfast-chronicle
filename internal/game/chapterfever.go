@@ -21,9 +21,8 @@ package game
 // a battle won with a buff of the chapter's buff_list on counts for task
 // sub_type 13 with that buff as its target ("Win 60 battles while in Fever
 // Mode", target_id 8761: 18481, 25408, 25518).
-// Not done: SSSS's "Achieve 60 victories with the Ally Support Gauge maxed"
-// (18981, h04, target the Mecha Support strategies 9401-9481): no source
-// says when the server gives those strategies.
+// SSSS's "Achieve 60 victories with the Ally Support Gauge maxed" (18981)
+// counts the same way, with chapterssss.go's flags.
 
 import (
 	"slices"
