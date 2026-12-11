@@ -213,15 +213,15 @@ func clientSyncRaidsAndMeta(set func(table, key, field string, value any), now t
 	if settings := guildBossSettings(); settings.attempts > 0 {
 		set("guildset", "operation_daily_boss_count", "key_value", guildBossDailyLimit())
 	}
-	// local: the zone the game shows its clock and day/night in (mod
-	// reloj-local), server_clock.json display_utc_offset_minutes; the game's
-	// day keeps utc_offset_minutes
+	// local: the zone a modified game shows its clock and day/night in,
+	// server_clock.json display_utc_offset_minutes with the server clock on;
+	// the game's day keeps utc_offset_minutes
 	if raw, err := gamedata.ServerFile("server_clock.json"); err == nil && raw != nil {
 		var clock struct {
 			Enabled bool `json:"enabled"`
 			Display *int `json:"display_utc_offset_minutes"`
 		}
-		if json.Unmarshal(raw, &clock) == nil && clock.Display != nil && *clock.Display >= -12*60 && *clock.Display <= 14*60 {
+		if json.Unmarshal(raw, &clock) == nil && clock.Enabled && clock.Display != nil && *clock.Display >= -12*60 && *clock.Display <= 14*60 {
 			set("gameset", "mod_display_utc_offset", "key_value", *clock.Display)
 		}
 	}

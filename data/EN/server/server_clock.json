@@ -1,8 +1,6 @@
 {
-  "_comment": "Server clock (internal/entrypoint/local_clock.go). utc_offset_minutes is the server's fixed time zone: the day, the week (Monday) and the month start at that zone's midnight. -60 = UTC-1: the day starts at 01:00 UTC. The official EN server is UTC-7 (-420). The game takes the server's zone on login. Read at startup: changing it needs a restart. Moving the zone ahead makes the new day start at once. enabled=false goes back to the official clock.",
-  "enabled": true,
-  "utc_offset_minutes": -60,
-  "day_shift_seconds": 345600,
-  "display_utc_offset_minutes": -180,
-  "_display_utc_offset_minutes": "Zone of the time the game shows (main screen clock, date and day/night; a modified game reads it from gameset.mod_display_utc_offset, which comes with the server's tables). -180 = UTC-3. It does not change the game's day (utc_offset_minutes). Changing it needs a restart and the game receiving the new tables."
+  "_comment": "Server clock (internal/entrypoint/local_clock.go). utc_offset_minutes is the server's fixed time zone: the day, the week (Monday) and the month start at that zone's midnight. The official EN server is UTC-7 (-420). The game takes the server's zone on login. Read at startup: changing it needs a restart. Moving the zone ahead makes the new day start at once. enabled=false is the official clock (UTC-7, the zone below is then unused); an installation sets its own in its profile.",
+  "enabled": false,
+  "utc_offset_minutes": -420,
+  "_display_utc_offset_minutes": "Zone of the time the game shows (main screen clock, date and day/night; a modified game reads it from gameset.mod_display_utc_offset, which comes with the server's tables). -180 = UTC-3. It does not change the game's day (utc_offset_minutes). Changing it needs a restart and the game receiving the new tables. Unset, the game shows its own clock; with enabled=false it is not sent."
 }
