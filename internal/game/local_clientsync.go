@@ -168,6 +168,15 @@ func clientSyncRaidsAndMeta(set func(table, key, field string, value any), now t
 		if level.period != nil && level.limit > 0 && dailyRaidAllDaysOpen() {
 			set("expedition_daily_template", id(rid), "limit_period", "")
 		}
+		// the attempts the game shows and counts down, the server's
+		if attempts := dailyRaidLimit(level); level.limit > 0 && attempts != level.limit {
+			set("expedition_daily_template", id(rid), "limit_time", attempts)
+		}
+		// the days the game shows it open: all of them when the server opens it
+		// every day
+		if len(level.weekdays) > 0 && len(level.weekdays) < 7 && dailyRaidAllDaysOpen() {
+			set("expedition_daily_template", id(rid), "weekday", []uint32{1, 2, 3, 4, 5, 6, 7})
+		}
 	}
 
 	if worldBossPlus.Enabled {

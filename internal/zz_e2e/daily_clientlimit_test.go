@@ -2,16 +2,12 @@ package e2e
 
 // Daily Raids counter as the client sees it.
 //
-// With daily_raids.json "client_limit" 0 (official client, 3 attempts in its
-// table) SC_13201 reports 0 used while at least 3 of the 10 attempts remain;
-// with "client_limit" 10 (a client patched to match) it reports the real count. Set E2E_CLIENT_LIMIT to what the
-// test server's daily_raids.json has (default 0). Needs E2E_ADDR and E2E_DB of
-// a test server with a COPY of the base.
+// The game gets the attempts from the server's tables (limit_time), so
+// SC_13201 reports the real count of the 10 attempts. Needs E2E_ADDR and
+// E2E_DB of a test server with a COPY of the base.
 
 import (
 	"fmt"
-	"os"
-	"strconv"
 	"testing"
 	"time"
 
@@ -36,16 +32,8 @@ func dailyReported(msgs []proto.Message, dailyID uint32) (uint32, bool) {
 
 func TestDailyRaidsClientLimit(t *testing.T) {
 	env := fleetEnvOrSkip(t)
-	shown, _ := strconv.Atoi(os.Getenv("E2E_CLIENT_LIMIT"))
 	const attempts = 10
-	expect := func(used int) uint32 { // the server's mapping, written out
-		limit := 3 // Escort Mission's limit_time in the official table
-		if shown > 0 {
-			limit = shown
-		}
-		remaining := attempts - min(used, attempts)
-		return uint32(limit - min(remaining, limit))
-	}
+	expect := func(used int) uint32 { return uint32(used) }
 	rep := &fleetReport{t: t}
 	c, burst := fleetRelogin(t, env, 1)
 	defer c.Close()

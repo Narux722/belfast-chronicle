@@ -204,6 +204,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Switching rotations no longer deletes part of a table's saved rows as if they were all of them when the database read stops early; the file log and the first server tables file at start-up no longer stop the server on a failure.
 - The game logs in only with the server's tables file in hand: with the local CDN on, while the file is not set up or could not be made, a login is refused and the game shows the server as not ready (the log says why). A modified game that did not load the file shows a notice and closes instead of entering with its own tables. With the local CDN off, the start-up log warns that the game gets none of the server's table changes.
 - A database remembers the profile it is played with, and the server won't start it with another one: `belfast profile list|show|use <name>` shows and switches the profile, with the server stopped, backing the database up first. The server clock, `$ day`, the rotation and the unlocked and deleted events follow the profile too, and `$ day` replaces the clock file instead of writing over it.
+- What the game shows of the Daily Raids comes from the server: their attempts and the days they are open reach it with the server's tables, so it shows the real count, and `client_limit` is no longer needed. `client_options.json` sets the battle speeds of the speed button and the cap of multiple sorties for each profile: without them the game does the official.
 
 ### Economy
 

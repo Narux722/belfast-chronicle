@@ -39,6 +39,7 @@ func loadLocalFeatures(tables error) error {
 		{"guild_bots.json", loadGuildBots, ""},
 		{"exercise_bots.json", loadExerciseBots, ""},
 		{"ship_enhance.json", loadShipEnhance, ""},
+		{"client_options.json", loadClientOptions, ""},
 		{"skip_chapter_stories.json", loadSkipChapterStories, ""},
 		{"world_boss.json", loadWorldBossPlus, ""},
 		{"research_redesign.json", loadResearchPlus, ""},

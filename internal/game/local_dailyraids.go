@@ -50,11 +50,9 @@ type dailyRaidsPlusConfig struct {
 	AllDaysOpen           bool            `json:"all_days_open"`
 	AllDailyReset         bool            `json:"all_daily_reset"`
 	VanillaLootMultiplier uint32          `json:"vanilla_loot_multiplier"`
-	// ClientLimit is the attempt limit the client shows. 0 = its own table's
-	// limit_time (official client). Set it to the patched value when the
-	// client's expedition_daily_template was changed (a client
-	// patch): with client_limit == attempts_per_day the real count
-	// goes out unchanged.
+	// ClientLimit is read and ignored: the game gets the attempts from the
+	// server's tables (expedition_daily_template.limit_time), so it shows the
+	// real count. An old file that still sets it keeps working.
 	ClientLimit uint32                   `json:"client_limit"`
 	Raids       map[uint32]dailyRaidRule `json:"raids"`
 	// GemsPerBattle: gems every Daily Raid battle gives (local, 2026-11-30,
@@ -133,6 +131,9 @@ func loadDailyRaidsPlus() error {
 	if cfg.VanillaLootMultiplier == 0 {
 		cfg.VanillaLootMultiplier = 1
 	}
+	if cfg.ClientLimit != 0 {
+		logger.LogEvent("DailyRaidsPlus", "Load", "client_limit is ignored: the game gets the attempts from the server's tables", logger.LOG_LEVEL_INFO)
+	}
 	dailyRaidsPlus = cfg
 	logger.LogEvent("DailyRaidsPlus", "Load", "single-player Daily Raids balance enabled", logger.LOG_LEVEL_INFO)
 	return nil
@@ -156,13 +157,11 @@ func dailyRaidAllDaysOpen() bool {
 	return dailyRaidsPlus.Enabled && dailyRaidsPlus.AllDaysOpen
 }
 
-// dailyRaidClientLimit is the attempt limit the client shows for a raid: its
-// table's limit_time, or client_limit when the client's table was patched.
+// dailyRaidClientLimit is the attempt limit the client shows for a raid: the
+// server's own, which reaches the game with the server's tables
+// (clientSyncRaidsAndMeta).
 func dailyRaidClientLimit(level *dailyLevel) uint32 {
-	if dailyRaidsPlus.ClientLimit > 0 && level.limit > 0 {
-		return dailyRaidsPlus.ClientLimit
-	}
-	return level.limit
+	return dailyRaidLimit(level)
 }
 
 // dailyRaidClientReportedUsed maps real attempts used (0..effectiveLimit) into

@@ -99,6 +99,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	clientSyncRows(setKey)
 	clientSpecializedCoreCap(setKey) // local: local_corecap.go, the game's own Specialized Core cap, lifted too
 	clientSyncRaidsAndMeta(setKey, now)
+	clientOptionsRows(setKey) // local: local_clientoptions.go, the game's options and constants a profile changes
 	clientRewardPacks(setKey)    // local: local_rewardpacks.go
 	clientTexts(setKey, now)     // local: local_clienttexts.go, help texts with the server's values
 	clientEventPT(setKey, now)   // local: local_clienteventpt.go, the PT shown before a battle

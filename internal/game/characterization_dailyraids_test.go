@@ -3,8 +3,9 @@
 package game
 
 // The Daily Raids count the game sees (dailylevels.go and
-// local_dailyraids.go): SC_13201.count_list with client_limit 0 (official
-// game) and 10 (a game modified to show 10), and with the feature off.
+// local_dailyraids.go): SC_13201.count_list, the real count whatever
+// client_limit says (the game reads the attempts from the server's tables),
+// and with the feature off.
 
 import (
 	"bytes"
@@ -94,19 +95,19 @@ func TestCharacterization_DailyRaids_Count(t *testing.T) {
 			}
 		}
 	})
+	// client_limit is ignored: the game gets the attempts from the server's
+	// tables, so with any value it sees the real count (it used to translate
+	// the count for a game showing its own 3, a value the game did not show)
 	t.Run("client_limit_0", func(t *testing.T) {
 		if err := withConfig(t, dailyRaidsPlusFile, withFields(t, dailyRaidsPlusFile, map[string]any{"enabled": true, "attempts_per_day": 10, "client_limit": 0}), loadDailyRaidsPlus); err != nil {
 			t.Fatal(err)
 		}
-		if dailyRaidClientLimit(level) != level.limit {
-			t.Fatalf("limit the game sees %d, the table says %d", dailyRaidClientLimit(level), level.limit)
+		if dailyRaidClientLimit(level) != 10 {
+			t.Fatalf("limit the game sees %d, the server's is 10", dailyRaidClientLimit(level))
 		}
-		// the official game sees 0 used while at least as many as its limit are left
 		for used := uint32(0); used <= 10; used++ {
-			stay := 10 - used
-			want := level.limit - min(stay, level.limit)
-			if got := state(t, used)[level.id]; got != want {
-				t.Errorf("used %d: the game sees %d, expected %d", used, got, want)
+			if got := state(t, used)[level.id]; got != used {
+				t.Errorf("used %d: the game sees %d, the real one was expected", used, got)
 			}
 		}
 	})
