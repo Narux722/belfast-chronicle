@@ -114,10 +114,13 @@ type packGroup struct {
 }
 
 // dropPack is a random pack's draw: its fixed [type, id, count] entries,
-// then one of its groups.
+// then one of its groups, then each of its chances on its own.
 type dropPack struct {
 	Fixed  [][]uint32  `json:"fixed"`
 	Groups []packGroup `json:"groups"`
+	// Chances are [hundredths of a percent, type, id, count] entries,
+	// each drawn on its own (the guild supplies' extras)
+	Chances [][]uint32 `json:"chances"` // motor: independent extras (the guild supplies)
 }
 
 // dropPacks are what the packs whose drop tables are server-side hold, by
@@ -163,6 +166,11 @@ func (pack dropPack) draw(count uint32) []*protobuf.DROPINFO {
 	for range count {
 		for _, entry := range pack.Fixed {
 			drops = mergeDrop(drops, entry[0], entry[1], entry[2])
+		}
+		for _, chance := range pack.Chances { // motor: each chance on its own
+			if len(chance) >= 4 && rand.Uint32N(10000) < chance[0] {
+				drops = mergeDrop(drops, chance[1], chance[2], chance[3])
+			}
 		}
 		if len(pack.Groups) == 0 {
 			continue
