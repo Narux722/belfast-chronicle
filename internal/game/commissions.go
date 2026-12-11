@@ -95,8 +95,8 @@ func grantCommissionsStarter(ctx context.Context, queries *db.Queries, commander
 }
 
 // commissionList is SC_13002, EventProxy's commissions (refreshed first,
-// refreshCommissions); max_team, how many can run at once, is user_level
-// max_collection at the commander's level.
+// refreshCommissions); max_team, how many can run at once, follows the
+// cleared chapters (commissionTeams).
 func commissionList(ctx context.Context, queries *db.Queries, commanderID, level uint32) (*protobuf.SC_13002, error) {
 	if _, err := refreshCommissions(ctx, queries, commanderID, level, time.Now()); err != nil {
 		return nil, err
@@ -105,5 +105,9 @@ func commissionList(ctx context.Context, queries *db.Queries, commanderID, level
 	if err != nil {
 		return nil, err
 	}
-	return &protobuf.SC_13002{MaxTeam: proto.Uint32(commanderLevels[level].MaxCollection), CollectionList: list}, nil
+	teams, err := commissionTeams(ctx, queries, commanderID) // motor: the teams by cleared chapters, not by level (commissionteams.go)
+	if err != nil {
+		return nil, err
+	}
+	return &protobuf.SC_13002{MaxTeam: proto.Uint32(teams), CollectionList: list}, nil // motor: max_team by cleared chapters
 }

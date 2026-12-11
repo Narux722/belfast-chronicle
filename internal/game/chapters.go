@@ -531,6 +531,10 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 			}
 			if progress.Progress < 100 && progress.Progress+session.template.progressBoss >= 100 {
 				tx.event(TaskEvent{SubType: TaskSubClearStage, Target: session.template.id, Count: 1})
+				// motor: a first clear that opens a commission team tells the client (commissionteams.go)
+				if err := tx.pushCommissionTeams(session.template.id); err != nil {
+					return err
+				}
 			}
 			// motor: "Sortie and clear N non-event Hard Mode stages"
 			// (teccatchup.go)

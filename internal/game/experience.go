@@ -269,11 +269,9 @@ func addShipExp(ship *db.Ship, gained uint32) {
 
 // addCommanderExp is Player:addExp: exp is the progress into the current
 // level, user_level exp per level; at the last level it keeps adding up.
-// A level up counts for the level tasks (SC_20002), and when the level
-// holds more commission teams (user_level max_collection, which EventProxy
-// only learns from SC_13002) the commissions are sent again: the client
-// levels the commander itself from player_exp, nothing else is pushed in
-// the capture. Reaching the Research Academy's level pushes its projects
+// A level up counts for the level tasks (SC_20002): the client levels the
+// commander itself from player_exp, nothing else is pushed in the capture.
+// Reaching the Research Academy's level pushes its projects
 // (researchUnlocked).
 func addCommanderExp(tx *Tx, gained uint32) error {
 	if gained == 0 {
@@ -302,15 +300,7 @@ func addCommanderExp(tx *Tx, gained uint32) error {
 	if err := tx.researchUnlocked(commander.Level, level); err != nil {
 		return err
 	}
-	if commanderLevels[level].MaxCollection == commanderLevels[commander.Level].MaxCollection {
-		return nil
-	}
-	commissions, err := commissionList(tx.ctx, tx.Queries, tx.commanderID, level)
-	if err != nil {
-		return err
-	}
-	tx.push(commissions)
-	return nil
+	return nil // motor: the commission teams follow the cleared chapters, not the level (commissionteams.go)
 }
 
 // shipExpBooks is the exp one ship exp book gives, by item: the
