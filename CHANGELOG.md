@@ -91,6 +91,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Commissions, guild and island
 
+- Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
 - A major commission is always offered or running, as in the game: a new account's first draw could hold none, and then the player never saw one.
 - The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
 - The island reports market prices and visiting characters while the player is there.

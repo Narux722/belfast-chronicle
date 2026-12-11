@@ -380,10 +380,7 @@ func (game *Game) handleStartCommission(client *connection.Client, req *protobuf
 		if row.FinishTime != 0 || (row.OverTime > 0 && row.OverTime <= now) {
 			return errRefused
 		}
-		commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
-		if err != nil {
-			return err
-		}
+		// motor: the level isn't read here any more, the teams follow the cleared chapters (commissionteams.go)
 		rows, err := tx.ListCommissions(tx.ctx, tx.commanderID)
 		if err != nil {
 			return err
@@ -394,7 +391,11 @@ func (game *Game) handleStartCommission(client *connection.Client, req *protobuf
 				running++
 			}
 		}
-		if running >= commanderLevels[commander.Level].MaxCollection {
+		teams, err := commissionTeams(tx.ctx, tx.Queries, tx.commanderID) // motor: the teams by cleared chapters, not by level (commissionteams.go)
+		if err != nil {
+			return err
+		}
+		if running >= teams { // motor: the teams by cleared chapters
 			return errRefused
 		}
 		ids := req.GetShipIdList()
