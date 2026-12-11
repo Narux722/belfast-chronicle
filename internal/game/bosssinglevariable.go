@@ -44,6 +44,7 @@ package game
 
 import (
 	"encoding/json"
+	"math/rand/v2"
 	"slices"
 	"sync"
 
@@ -64,6 +65,10 @@ const (
 	variableSortieStage   = 0xB0FF7B02 // 1 -> the expedition of those targets
 
 	bossSingleVariableDropsFile = "boss_single_variable_drops.json"
+	// bossSingleVariableDesignPercent is the chance a won variable stage
+	// drops its Mystery Design: deduced, about the Daily Raids' design
+	// chances at a like level (10 to 30 %)
+	bossSingleVariableDesignPercent = 20
 )
 
 var errVariableTargets = refusal{"investigation targets not of the stage, repeated or too many", resultFailed}
@@ -174,7 +179,40 @@ func (tx *Tx) winBossSingleVariable(stage bossSingleStage, extraParam uint32) ([
 	tx.event(clueTaskEvents(stage.id, targets)...)
 	logger.WithFields("BossSingle", logger.FieldValue("activity", stage.page.ID), logger.FieldValue("targets", targets),
 		logger.FieldValue("badge", badge)).Info("investigation settled")
-	return bossSingleVariableDrops(stage.enemy.ExpeditionID, len(targets), badge), nil
+	drops := bossSingleVariableDrops(stage.enemy.ExpeditionID, len(targets), badge)
+	return append(drops, bossSingleVariableLoot(stage.enemy.ExpeditionID)...), nil
+}
+
+// bossSingleVariableLoot is what a won variable stage drops besides its PT,
+// from its award_display, which lists the coins, a Mystery Design and a
+// Mystery Gear Part without amounts; no source gives them (the EN, CN and
+// JP wikis list the PT only). Deduced: a campaign boss battle's coins
+// (scenarioBossGold), one or two of the gear part and the design at
+// bossSingleVariableDesignPercent.
+func bossSingleVariableLoot(expedition uint32) []*protobuf.DROPINFO {
+	var display [][]uint32
+	if json.Unmarshal(expeditionTemplates[expedition].AwardDisplay, &display) != nil {
+		return nil
+	}
+	var drops []*protobuf.DROPINFO
+	for _, entry := range display {
+		if len(entry) < 2 || entry[0] != dropTypeItem {
+			continue
+		}
+		pool := dropPools[entry[1]]
+		switch {
+		case entry[1] == itemCoinsDisplay:
+			drops = mergeDrop(drops, dropTypeResource, ResourceGold, scenarioBossGold)
+		case len(pool) == 0:
+		case researchItems[pool[0].id].Type == itemTypeDesign:
+			if rand.IntN(100) < bossSingleVariableDesignPercent {
+				drops = resolveContent(drops, entry[0], entry[1], 1)
+			}
+		default:
+			drops = resolveContent(drops, entry[0], entry[1], 1+rand.Uint32N(2))
+		}
+	}
+	return drops
 }
 
 // bossSingleVariableInfo is a variable page as the client reads it
