@@ -92,6 +92,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Commissions, guild and island
 
+- The island's "Get Ready for Island Planner" sign-in gives one of its seven tasks a day, as a seven-day sign-in does, instead of all seven at once.
 - The hidden tasks that start the island's TB, Navi and Lora chains ("Finish the character's growth process 1 time") count a finished nurture game, also one finished before.
 - Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
 - A major commission is always offered or running, as in the game: a new account's first draw could hold none, and then the player never saw one.
