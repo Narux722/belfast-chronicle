@@ -49,7 +49,7 @@ func (c *localCDN) withBasicGroup(path string, list []byte, cfg localCDNConfig, 
 	if len(overrides) == 0 || !strings.Contains(path, "$azhash$") {
 		return overrides
 	}
-	match := cdnPath.FindStringSubmatch(path)
+	match := cdnRequest(path)
 	official := listedMD5(list, basicGroup)
 	if match == nil || official == "" {
 		return overrides

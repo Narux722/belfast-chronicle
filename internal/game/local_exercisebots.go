@@ -200,8 +200,9 @@ func exerciseBotWarning(format string, args ...any) {
 
 // loadExerciseBots reads exercise_bots.json, after the ship, skill and
 // equipment tables (it checks the bots against them). No file is no bot. A
-// file that isn't JSON stops the server; a bot or a ship the tables refuse
-// is left out with a warning, the rest loads.
+// file that isn't JSON or has a key the reader doesn't know leaves the bots
+// off (its error returned); a bot or a ship the tables refuse is left out
+// with a warning, the rest loads.
 func loadExerciseBots() error {
 	exerciseBots, exerciseBotList, exerciseRivalPool = nil, nil, exerciseRivalPoolDefault
 	raw, err := gamedata.ServerFile(exerciseBotsFile)
@@ -270,18 +271,15 @@ func loadExerciseBots() error {
 }
 
 // decodeExerciseBots decodes the file, a syntax or type error told with its
-// line and column. An unknown field (a typo of one) is a warning: it is
-// ignored and the rest decoded.
+// line and column. A key it doesn't know (a typo of one) is an error too, so
+// the bots stay off; the keys that start with "_" are notes.
 func decodeExerciseBots(raw []byte, config *exerciseBotsConfig) error {
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.DisallowUnknownFields()
-	err := decoder.Decode(config)
-	if err != nil && strings.HasPrefix(err.Error(), "json: unknown field") {
-		exerciseBotWarning("%s ignored (a typo?)", strings.TrimPrefix(err.Error(), "json: "))
-		*config = exerciseBotsConfig{}
-		err = json.Unmarshal(raw, config)
-	}
+	err := json.Unmarshal(raw, config)
 	if err == nil {
+		*config = exerciseBotsConfig{}
+		if err := gamedata.DecodeStrict(raw, config); err != nil {
+			return fmt.Errorf("server content %s: %w (a typo?)", exerciseBotsFile, err)
+		}
 		return nil
 	}
 	var syntax *json.SyntaxError

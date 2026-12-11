@@ -7,9 +7,12 @@ package db
 
 import (
 	"context"
-	"strconv"
 	"strings"
 )
+
+// resetShopChunk is how many shop ids one statement deletes: far under
+// SQLite's limit on a statement's parameters.
+const resetShopChunk = 500
 
 // ResetShopPurchases forgets the packs bought: the real-money pack counts
 // (commander_activity_key_values of activity 990000001) and the purchases of
@@ -24,17 +27,20 @@ func (s *Store) ResetShopPurchases(ctx context.Context, commanderID uint32, pack
 		return 0, 0, err
 	}
 	pay, _ = res.RowsAffected()
-	if len(packIDs) == 0 {
-		return pay, 0, nil
+	for start := 0; start < len(packIDs); start += resetShopChunk {
+		chunk := packIDs[start:min(start+resetShopChunk, len(packIDs))]
+		params := make([]any, 0, len(chunk)+len(args))
+		for _, id := range chunk {
+			params = append(params, id)
+		}
+		params = append(params, args...)
+		marks := strings.TrimSuffix(strings.Repeat("?,", len(chunk)), ",")
+		res, err = s.conn.ExecContext(ctx, "DELETE FROM commander_shop_purchases WHERE shop_id IN ("+marks+")"+where, params...)
+		if err != nil {
+			return pay, gift, err
+		}
+		n, _ := res.RowsAffected()
+		gift += n
 	}
-	ids := make([]string, len(packIDs))
-	for i, id := range packIDs {
-		ids[i] = strconv.FormatUint(uint64(id), 10)
-	}
-	res, err = s.conn.ExecContext(ctx, "DELETE FROM commander_shop_purchases WHERE shop_id IN ("+strings.Join(ids, ",")+")"+where, args...)
-	if err != nil {
-		return pay, 0, err
-	}
-	gift, _ = res.RowsAffected()
 	return pay, gift, nil
 }

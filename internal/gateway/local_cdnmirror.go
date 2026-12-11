@@ -37,6 +37,17 @@ import (
 // /<platform>/resource/<md5>.
 var cdnPath = regexp.MustCompile(`^/([a-z0-9]+)/(hash|resource)/([A-Za-z0-9$._-]+)$`)
 
+// cdnRequest is a request's platform, kind and name when the mirror keeps
+// it, nil for another one. A name of dots only or with ".." in it is
+// refused: a name never leads out of its directory.
+func cdnRequest(path string) []string {
+	match := cdnPath.FindStringSubmatch(path)
+	if match == nil || strings.Contains(match[3], "..") || strings.Trim(match[3], ".") == "" {
+		return nil
+	}
+	return match
+}
+
 // clientFile is a bundle of a client's files directory, by its md5.
 type clientFile struct {
 	path string
@@ -104,7 +115,7 @@ func (m *cdnMirror) on() bool { return m.dir != "" || len(m.files) > 0 }
 // file is where the mirror keeps the copy of a request's answer, "" for a
 // request it doesn't keep.
 func (m *cdnMirror) file(path string) string {
-	if m.dir == "" || !cdnPath.MatchString(path) {
+	if m.dir == "" || cdnRequest(path) == nil {
 		return ""
 	}
 	return filepath.Join(m.dir, filepath.FromSlash(strings.TrimPrefix(path, "/")))

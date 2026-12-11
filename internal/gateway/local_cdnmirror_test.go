@@ -208,3 +208,35 @@ func TestLocal_CDN_FilesOfTheClient(t *testing.T) {
 		t.Fatalf("what the client's files do not have right goes to the official one: %d requests, 2 expected", n)
 	}
 }
+
+// TestLocal_CDN_MirrorKeepsToItsDirectories: a name of dots only or with
+// ".." in it is not a request the mirror keeps, so it never reads or
+// writes out of its platform's directories; the other names still are.
+func TestLocal_CDN_MirrorKeepsToItsDirectories(t *testing.T) {
+	m := &cdnMirror{dir: t.TempDir()}
+	for _, path := range []string{
+		"/android/hash/..", "/android/hash/.", "/android/hash/...",
+		"/android/resource/..", "/android/hash/a..b", "/android/resource/..x",
+	} {
+		if file := m.file(path); file != "" {
+			t.Errorf("%s is kept in the mirror, as %s", path, file)
+		}
+	}
+	for _, path := range []string{"/android/hash/$azhash$9$3$397$x", "/android/resource/" + md5Of("x"), "/android/hash/v.1"} {
+		if m.file(path) == "" {
+			t.Errorf("%s is not kept in the mirror", path)
+		}
+	}
+
+	// a list asked by "..": relayed, and nothing written in the mirror
+	mirror := filepath.Join(t.TempDir(), "mirror")
+	request, _, _ := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "ui/something,19,xx\n")
+	}, fmt.Sprintf(`, "mirror": %q`, mirror))
+	if state, _ := request("/android/hash/..", ""); state != 200 {
+		t.Fatalf("the list asked by \"..\": %d, relayed (200) expected", state)
+	}
+	if _, err := os.Stat(filepath.Join(mirror, "android")); err == nil {
+		t.Fatal("a list asked by \"..\" was written in the mirror")
+	}
+}

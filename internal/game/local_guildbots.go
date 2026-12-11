@@ -29,7 +29,6 @@ package game
 // "enabled": false or with an error in it: logged, the server starts anyway).
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -256,21 +255,18 @@ func loadGuildBots() error {
 }
 
 // decodeGuildBots decodes the file over the defaults; a syntax or type error
-// is returned with its line and column, an unknown field is a warning.
+// is returned with its line and column. A key it doesn't know (a typo of
+// one) is an error too, so the bots stay off; the keys that start with "_"
+// are notes.
 func decodeGuildBots(raw []byte, config *guildBotsConfig) error {
-	strict := *config
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.DisallowUnknownFields()
-	err := decoder.Decode(&strict)
+	loose := *config
+	err := json.Unmarshal(raw, &loose)
 	if err == nil {
+		strict := *config
+		if err := gamedata.DecodeStrict(raw, &strict); err != nil {
+			return fmt.Errorf("%w (a typo?)", err)
+		}
 		*config = strict
-		return nil
-	}
-	if strings.HasPrefix(err.Error(), "json: unknown field") {
-		guildBotsWarning("%s ignored (a typo?)", strings.TrimPrefix(err.Error(), "json: "))
-		err = json.Unmarshal(raw, config)
-	}
-	if err == nil {
 		return nil
 	}
 	var syntax *json.SyntaxError
