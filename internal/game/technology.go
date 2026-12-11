@@ -38,6 +38,7 @@ import (
 // items and the item_virtual_data_statistics placeholders of random
 // rewards).
 type researchConfig struct {
+	Name       string     `json:"name"` // motor: its kind (researchyields.go)
 	Version    uint32     `json:"blueprint_version"`
 	Rarity     uint32     `json:"rarity"` // motor: what researchShuffleExt may weigh (motor_ext.go)
 	Time       uint32     `json:"time"`
@@ -428,11 +429,10 @@ func (tx *Tx) startResearchTask(config researchConfig, now time.Time) error {
 }
 
 // researchUnits is how many of a drop_client entry a project gives, by
-// what it is: these amounts are server-side and guessed from the project's
-// time (one blueprint per two hours, one design per four hours, ten
-// Cognitive Chips per hour, at least one), the rest one each.
-// no source: the wiki lists what a project gives, not how many; kept
-// as they are.
+// what it is, where nothing measured says (researchMeasuredDrops): guessed
+// from the project's time (one blueprint per two hours, one design per four
+// hours, ten Cognitive Chips per hour, at least one), the rest one each.
+// no source: the wiki lists what a project gives, not how many.
 func researchUnits(config researchConfig, kind, id uint32) uint32 {
 	hours := config.Time / 3600
 	itemType := uint32(0)
@@ -472,11 +472,19 @@ func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 			drops = mergeDrop(drops, dropTypeResource, ResourceGold, max(100, 100*(config.Time/3600)))
 		case id == vitemResearchT2Design:
 			for range units {
-				if len(researchT2Designs) > 0 {
-					drops = mergeDrop(drops, dropTypeItem, researchT2Designs[rand.IntN(len(researchT2Designs))], 1)
+				if design := researchT2Design(config); design != 0 { // motor: a purple project's may be Super Rare (researchyields.go)
+					drops = mergeDrop(drops, dropTypeItem, design, 1)
 				}
 			}
 		default:
+			if measured, ok := researchMeasuredDrops(config, kind, id); ok { // motor: the measured yields (researchyields.go)
+				for _, drop := range measured {
+					if storableDrop(drop.GetType(), drop.GetId()) {
+						drops = mergeDrop(drops, drop.GetType(), drop.GetId(), drop.GetNumber())
+					}
+				}
+				continue
+			}
 			for _, drop := range resolveContent(nil, kind, id, units) {
 				if storableDrop(drop.GetType(), drop.GetId()) {
 					drops = mergeDrop(drops, drop.GetType(), drop.GetId(), drop.GetNumber())
@@ -492,8 +500,7 @@ func researchDrops(config researchConfig) []*protobuf.DROPINFO {
 // (catchup_list) for the ship the commander picked (wiki: extra blueprints
 // with every research done, 300 priority ones per series shared by its
 // priority ships, 150 per decisive ship: obtain_max / obtain_max_per_ur),
-// guessed as many as the project's own blueprints (one per two hours:
-// no source, kept as it was).
+// one to three by the project's time (researchCatchupCount).
 // TechnologyProxy:addCatupPrintsNum counts them on the client.
 func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, error) {
 	state, err := researchState(tx.ctx, tx.Queries, tx.commanderID)
@@ -522,7 +529,7 @@ func (tx *Tx) researchCatchupDrop(config researchConfig) ([]*protobuf.DROPINFO, 
 	if got >= top {
 		return nil, nil
 	}
-	count := min(researchCatchupUnitsExt(max(1, config.Time/7200)), top-got) // motor: an extension point (motor_ext.go)
+	count := min(researchCatchupUnitsExt(researchCatchupCount(config)), top-got) // motor: an extension point (motor_ext.go); one to three (researchyields.go)
 	err = tx.AddTechnologyCatchup(tx.ctx, db.AddTechnologyCatchupParams{CommanderID: tx.commanderID, Version: state.CatchupVersion, ShipGroup: group, Number: count})
 	if err != nil {
 		return nil, err

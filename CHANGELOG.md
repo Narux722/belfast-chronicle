@@ -44,6 +44,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Ships and equipment
 
+- Research Academy projects give what players measured over 56,000 projects instead of amounts guessed from their time: the cube projects give more blueprints (an H-0.5 about 6) and 6 to 13 Cognitive Chips per cube, the targeted ones up to 9 of their ship, the others far fewer; the series' research designs are a chance (2 % to 34 %) instead of one every time; a random blueprint is three times as likely a priority ship's as a decisive one's; catch-up adds 1 to 3 blueprints; a purple project's random T2 design can be Super Rare.
 - Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time.
 - Morale recovers while the player is away.
 - "Automatically Lock New Characters" works.
