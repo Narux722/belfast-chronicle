@@ -552,23 +552,7 @@ func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, sco
 		dropInfo(dropTypeVItem, vitemSpecializedCore, bossCoresExt()), // motor: an extension point (motor_ext.go)
 		dropInfo(dropTypeResource, ResourceGold, scenarioBossGold),
 	}
-	var techPacks, parts []dropRef // motor: the ship comes from scenarioShipDrop (chapterships.go)
-	for _, award := range template.awards {
-		pool := dropPools[award]
-		if len(pool) == 0 {
-			continue
-		}
-		switch {
-		case pool[0].kind == dropTypeShip:
-			continue // motor: (chapterships.go)
-		case pool[0].id >= 30000:
-			techPacks = pool
-		default:
-			parts = pool
-		}
-	}
-	drops = appendDraws(drops, techPacks, bossItemDrawsExt(bossTechPacks)) // motor: an extension point (motor_ext.go)
-	drops = appendDraws(drops, parts, bossItemDrawsExt(bossGearParts))     // motor: an extension point (motor_ext.go)
+	drops = bossAwardDrops(template, score, drops)                          // motor: every pool of the list, by what it holds (bossloot.go)
 	return append(drops, scenarioShipDrop(template, expedition, score)...) // motor: (chapterships.go)
 }
 
