@@ -174,6 +174,9 @@ func (gateway *Gateway) handleServerState(client *connection.Client, req *protob
 // id is derived from it so it stays the same across logins and restarts. An
 // inner login (login_type 2) must name an account registered with CS_10001.
 func (gateway *Gateway) handleLogin(client *connection.Client, req *protobuf.CS_10020) error {
+	if refused := loginRefusalExt(); refused != 0 { // motor: an extension point (motor_ext.go)
+		return client.Send(&protobuf.SC_10021{Result: proto.Uint32(refused)}) // motor: the refusal the point gives
+	}
 	account := accountID(req.GetArg2())
 	if req.GetLoginType() == innerLoginType {
 		var refused uint32
