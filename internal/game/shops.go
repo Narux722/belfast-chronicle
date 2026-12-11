@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
+	"sync" // motor: streetPool
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -133,13 +134,69 @@ func (game *Game) handleMedalShop(client *connection.Client, req *protobuf.CS_16
 	return client.Send(reply)
 }
 
-// shopStreetGoods is the general shop's stock (shop_template ids of genre
-// shopping_street and their discount): navalacademy_shoppingstreet_template
-// level 1 sells 10 goods. The server's draw isn't in the client, so this is
-// the captured stock.
-var shopStreetGoods = [][2]uint32{
-	{31132, 90}, {31022, 100}, {31112, 100}, {31111, 80}, {31142, 100},
-	{31122, 100}, {24002, 90}, {31011, 100}, {21029, 100}, {31012, 100},
+// motor: the general shop's stock is drawn. navalacademy_shoppingstreet_template
+// level 1 sells goods_num (10) goods, special_goods_num (3) of them on sale.
+// The JP wiki (購買部): ten goods drawn from the list (gear boxes, parts,
+// food, skill books, cubes, Quick Finishers, in coins or gems), a random
+// discount of up to 90 %, the gear skin box always first when one is sold,
+// three refreshes a day and up to ten by hand. The captured stock (ten goods,
+// three at 90, 80 and 90) matches; the client has no weights, so every good
+// is as likely and the discounts lean to the small ones (deduced).
+const (
+	streetGoodsNum     = 10 // goods_num
+	streetSpecialGoods = 3  // special_goods_num: the goods on sale
+)
+
+// streetDiscounts are the prices a good on sale can have (percent of the
+// price, 10 being 90 % off) and their weights: smaller discounts more often.
+var streetDiscounts = [][2]uint32{{90, 9}, {80, 8}, {70, 7}, {60, 6}, {50, 5}, {40, 4}, {30, 3}, {20, 2}, {10, 1}}
+
+// streetPool are the shop_template rows of genre shopping_street the draw
+// takes from, sorted: all but the gear skin boxes (item type 11), which only
+// the street activities sell.
+var streetPool = sync.OnceValue(func() []uint32 {
+	var pool []uint32
+	for id, goods := range shopTemplate {
+		if goods.Genre == genreShoppingStreet && goods.target != 0 && itemTypes()[goods.target] != itemTypeGearSkinBox {
+			pool = append(pool, id)
+		}
+	}
+	slices.Sort(pool)
+	return pool
+})
+
+// itemTypeGearSkinBox is item_data_statistics type 11, a gear skin box.
+const itemTypeGearSkinBox = 11
+
+// streetDraw is the drawn part of a commander's general shop stock for the
+// refresh ending at next after flashes manual refreshes: the same until one
+// of them changes, without being stored.
+func streetDraw(commanderID, flashes uint32, next time.Time) [][2]uint32 {
+	random := rand.New(rand.NewPCG(uint64(commanderID)<<32|uint64(flashes), uint64(next.Unix())))
+	pool := slices.Clone(streetPool())
+	random.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	pool = pool[:min(streetGoodsNum, len(pool))]
+	total := uint32(0)
+	for _, discount := range streetDiscounts {
+		total += discount[1]
+	}
+	stock := make([][2]uint32, 0, len(pool))
+	for i, id := range pool {
+		price := uint32(100)
+		if i < streetSpecialGoods {
+			roll := random.Uint32N(total)
+			for _, discount := range streetDiscounts {
+				if roll < discount[1] {
+					price = discount[0]
+					break
+				}
+				roll -= discount[1]
+			}
+		}
+		stock = append(stock, [2]uint32{id, price})
+	}
+	random.Shuffle(len(stock), func(i, j int) { stock[i], stock[j] = stock[j], stock[i] })
+	return stock
 }
 
 // motor: activityTypeStreetGoods is the activity type that adds goods to the
@@ -167,11 +224,12 @@ func streetActivityGoods(now time.Time) [][2]uint32 {
 	return goods
 }
 
-// motor: streetGoodsAt is the general shop's stock at now: its goods and the
-// running street activities' (activityTypeStreetGoods).
-func streetGoodsAt(now time.Time) [][2]uint32 {
-	stock := slices.Clone(shopStreetGoods)
-	for _, goods := range streetActivityGoods(now) {
+// motor: streetGoodsAt is a commander's general shop stock at now after
+// flashes manual refreshes: the running street activities' goods first (a
+// gear skin box always comes first), then the drawn goods.
+func streetGoodsAt(commanderID, flashes uint32, now time.Time) [][2]uint32 {
+	stock := streetActivityGoods(now)
+	for _, goods := range streetDraw(commanderID, flashes, streetRefreshAt(now)) {
 		if !slices.ContainsFunc(stock, func(have [2]uint32) bool { return have[0] == goods[0] }) {
 			stock = append(stock, goods)
 		}
@@ -182,7 +240,7 @@ func streetGoodsAt(now time.Time) [][2]uint32 {
 // handleShopStreet answers GetShopStreetCommand, the general shop: level 1,
 // every item in stock once (buy_count is what's left, 0 once bought since
 // the refresh). It refreshes at the same hours as the exercise attempts (the
-// captured refresh was the 12:00 one).
+// captured refresh was the 12:00 one; the JP wiki: 0:00, 12:00 and 18:00).
 func (game *Game) handleShopStreet(client *connection.Client, req *protobuf.CS_22101) error {
 	street, err := shopStreet(context.Background(), game.DB.Queries, client.CommanderID, time.Now()) // motor: shopStreet, also pushed after a manual refresh
 	if err != nil {
@@ -205,7 +263,7 @@ func shopStreet(ctx context.Context, queries *db.Queries, commanderID uint32, no
 		LvUpTime:      proto.Uint32(0),
 		FlashCount:    proto.Uint32(streetRefreshes(purchases)), // motor: the shop's refresh time (shoprefresh.go), the layer can shorten it
 	}
-	for _, goods := range streetStockExt(now) { // motor: an extension point (motor_ext.go), the larger stock
+	for _, goods := range streetStockExt(commanderID, streetRefreshes(purchases), now) { // motor: an extension point (motor_ext.go), the larger stock
 		limit := streetPurchaseLimitExt() // motor: an extension point (motor_ext.go)
 		left := limit - min(purchases[goods[0]], limit)
 		street.GoodsList = append(street.GoodsList, &protobuf.STREETGOODS{

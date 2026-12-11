@@ -115,7 +115,7 @@ func (game *Game) AdminShopBoard(ctx context.Context, commanderID uint32) (ShopB
 			}
 			continue
 		case AdminShopStreet:
-			row.Goods = streetBoard(shop, purchases, now)
+			row.Goods = streetBoard(commanderID, shop, purchases, now) // motor: the commander's drawn stock
 		case AdminShopArena:
 			state, err := loadExercise(ctx, q, commanderID, now)
 			if err != nil {
@@ -204,10 +204,10 @@ func templateGoods(id, count uint32) AdminGoods {
 // streetBoard is the general shop's stock (handleShopStreet): one of each
 // goods, at its discount; then what was bought since the refresh that isn't
 // in it.
-func streetBoard(shop AdminShop, purchases map[uint32]uint32, now time.Time) []BoardGoods {
+func streetBoard(commanderID uint32, shop AdminShop, purchases map[uint32]uint32, now time.Time) []BoardGoods { // motor: the commander's drawn stock
 	list := []BoardGoods{}
-	limit := streetPurchaseLimitExt()           // motor: an extension point (motor_ext.go)
-	for _, entry := range streetStockExt(now) { // motor: an extension point (motor_ext.go)
+	limit := streetPurchaseLimitExt()                                                    // motor: an extension point (motor_ext.go)
+	for _, entry := range streetStockExt(commanderID, streetRefreshes(purchases), now) { // motor: an extension point (motor_ext.go)
 		goods := templateGoods(entry[0], purchases[entry[0]])
 		if price, ok := shopTemplate[entry[0]].price(1, entry[1], now); ok {
 			goods.Price = price

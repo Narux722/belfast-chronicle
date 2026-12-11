@@ -505,10 +505,11 @@ var monopolyDropsExt = func(drop uint32) []*protobuf.DROPINFO {
 	return nil
 }
 
-// streetStockExt is the general shop's stock at now, [shop_template id,
-// discount] (default: the official stock and the running street activities').
-var streetStockExt = func(now time.Time) [][2]uint32 {
-	return streetGoodsAt(now)
+// streetStockExt is a commander's general shop stock at now after flashes
+// manual refreshes, [shop_template id, discount] (default: the running street
+// activities' goods and the official draw).
+var streetStockExt = func(commanderID, flashes uint32, now time.Time) [][2]uint32 {
+	return streetGoodsAt(commanderID, flashes, now)
 }
 
 // streetPurchaseLimitExt is how many times each general shop good can be

@@ -81,6 +81,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Shops
 
+- The general shop draws its stock: ten goods of its list (gear boxes, parts, food, skill books, cubes, Quick Finishers), three of them on sale, new at each refresh and after each manual refresh, with an event's gear skin box first. It used to sell the same ten goods every time.
 - Shops refresh on their official periods.
 - Event items appear in the general shop and can be bought.
 - The monthly card delivers its daily items.

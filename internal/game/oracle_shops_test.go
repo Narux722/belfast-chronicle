@@ -37,8 +37,8 @@ func priceClient(resourceNum, amount float64, street bool, discountStreet float6
 	return price, price == math.Trunc(price)
 }
 
-// discountsOfStreet are the discounts the General shop uses in the data: the
-// base assortment and the type 27 activities, plus 100 (no discount).
+// discountsOfStreet are the discounts the General shop uses: the drawn
+// ones and the type 27 activities', plus 100 (no discount).
 func discountsOfStreet() []uint32 {
 	ds := []uint32{100}
 	add := func(d uint32) {
@@ -46,8 +46,8 @@ func discountsOfStreet() []uint32 {
 			ds = append(ds, d)
 		}
 	}
-	for _, g := range shopStreetGoods {
-		add(g[1])
+	for _, d := range streetDiscounts {
+		add(d[0])
 	}
 	for _, config := range activityConfigs {
 		if config.Type != activityTypeStreetGoods {

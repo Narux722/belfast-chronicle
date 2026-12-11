@@ -342,8 +342,8 @@ func streetRefreshes(purchases map[uint32]uint32) uint32 {
 // when it isn't in stock. Local: the running street activities' goods are
 // in stock too (shops.go streetActivityGoods: 51408's 31916 was shown in
 // SC_22102 but its purchase refused).
-func streetDiscount(id uint32, now time.Time) (uint32, bool) {
-	for _, goods := range streetStockExt(now) { // motor: an extension point (motor_ext.go)
+func streetDiscount(commanderID, flashes, id uint32, now time.Time) (uint32, bool) {
+	for _, goods := range streetStockExt(commanderID, flashes, now) { // motor: an extension point (motor_ext.go)
 		if goods[0] == id {
 			return goods[1], true
 		}
@@ -430,7 +430,7 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// one of each in stock (SC_22102)
 		// motor: an extension point (motor_ext.go): how many of each good
 		// times per refresh
-		if discount, ok = streetDiscount(id, now); !ok || purchases[id]+count > streetPurchaseLimitExt() {
+		if discount, ok = streetDiscount(tx.commanderID, streetRefreshes(purchases), id, now); !ok || purchases[id]+count > streetPurchaseLimitExt() { // motor: the commander's drawn stock
 			return nil, errRefused
 		}
 		// motor: (clienttaskprogress.go) "Buy 20 Gear Skin Boxes from the
@@ -508,13 +508,13 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 			return nil, errRefused // motor: (cruiseshop.go)
 		} // motor: (cruiseshop.go)
 		drops = []*protobuf.DROPINFO{dropInfo(goods.Type, goods.target, amount)} // motor: (cruiseshop.go)
-		err = tx.grantDrops(drops)                                              // motor: (cruiseshop.go)
+		err = tx.grantDrops(drops)                                               // motor: (cruiseshop.go)
 	case shopTypeSkin:
 		// motor: a ship skin of the cruise shop is bought through
 		// ShoppingCommand, which adds what drop_list brings (cruiseshop.go)
 		if goods.Genre == genreCruiseSkin {
 			drops = []*protobuf.DROPINFO{dropInfo(dropTypeSkin, goods.target, 1)} // motor: (cruiseshop.go)
-			if err := tx.grantDrops(drops); err != nil {                         // motor: (cruiseshop.go)
+			if err := tx.grantDrops(drops); err != nil {                          // motor: (cruiseshop.go)
 				return nil, err // motor: (cruiseshop.go)
 			} // motor: (cruiseshop.go)
 			break // motor: (cruiseshop.go)
@@ -581,9 +581,14 @@ func (tx *Tx) extend(goods shopGoods, commander db.Commander, amount uint32, now
 		}
 		return tx.AddSkillClassNum(tx.ctx, commander.ID)
 	case effectShopStreetFlash:
-		// motor: the general shop restocked (the manual refresh): the same goods
-		// (shopStreetGoods), none bought yet; handleShopping pushes it
-		stock := streetStockExt(now) // motor: an extension point (motor_ext.go), the stock on sale
+		// motor: the general shop restocked (the manual refresh): what was on
+		// sale until now counts as unbought, and the next draw (one more manual
+		// refresh) is what handleShopping pushes
+		purchases, err := shopPurchases(tx.ctx, tx.Queries, tx.commanderID, now)
+		if err != nil {
+			return err
+		}
+		stock := streetStockExt(tx.commanderID, streetRefreshes(purchases), now) // motor: an extension point (motor_ext.go), the stock on sale
 		ids := make([]uint32, len(stock))
 		for i, goods := range stock {
 			ids[i] = goods[0]
