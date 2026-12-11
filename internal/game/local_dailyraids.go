@@ -62,29 +62,6 @@ type dailyRaidsPlusConfig struct {
 		Base    uint32 `json:"base"`
 		PerTier uint32 `json:"per_tier"`
 	} `json:"gems_per_battle"`
-	// CommanderExp: a won Daily Raid battle gives the commander the exp of a
-	// campaign battle of the stage with the rank obtained (no source
-	// for a daily battle; 2026-12-01)
-	CommanderExp bool `json:"commander_exp"`
-}
-
-// localDailyRaidCommanderExp gives a won Daily Raid battle's commander exp
-// with commander_exp on (finishDaily's hook): playerBattleExp, the campaign
-// formula with exp_rates.json; off, nothing (the engine gives none).
-func localDailyRaidCommanderExp(tx *Tx, reply *protobuf.SC_40004, expedition expeditionTemplate, score, ships uint32) error {
-	if !dailyRaidsPlus.Enabled || !dailyRaidsPlus.CommanderExp {
-		return nil
-	}
-	commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
-	if err != nil {
-		return err
-	}
-	exp := playerBattleExp(expedition, score, ships, commander.Level)
-	if exp == 0 {
-		return nil
-	}
-	reply.PlayerExp = proto.Uint32(exp)
-	return addCommanderExp(tx, exp)
 }
 
 // dailyRaidGems are the gems a battle on stage gives (gems_per_battle).
@@ -308,7 +285,6 @@ func init() {
 	dailyRaidsAllDaysExt = dailyRaidAllDaysOpen
 	dailyRaidCountsExt = localDailyCounts
 	dailyRaidLimitExt = dailyRaidLimit
-	dailyRaidCommanderExpExt = localDailyRaidCommanderExp
 	dailyRaidReplyExt = (*Game).localSendDailyReply
 	dailyQuickSystemExt = localDailyQuickSystem
 	dailyQuickRewardsExt = localMergeQuickRewards

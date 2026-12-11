@@ -7,8 +7,6 @@
   "vanilla_loot_multiplier": 2,
   "_gems_per_battle": "Gems for each Daily Raids battle (a daily source of gems for a single player, 2026-11-30): base on each raid's lowest stage and per_tier more for each stage level (6 levels: 10 to 60). Each stage's sheet shows them (with the server's tables in the game).",
   "gems_per_battle": {"base": 10, "per_tier": 10},
-  "_commander_exp": "Captain EXP on each won battle: that of a campaign battle of that stage with the rank obtained (with exp_rates.json). No source says how much the official game gives: it is a choice of the layer. false = no captain EXP, as the engine.",
-  "commander_exp": true,
   "raids": {
     "201": {
       "_name": "Escort Mission (T4 Plates + Gear Lab + T4 Boxes + Blueprints 2x)",
