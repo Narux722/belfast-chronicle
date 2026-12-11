@@ -76,6 +76,26 @@ func (tx *Tx) localNpcLoanShipDrop(templateID, count uint32) (uint32, error) {
 	return count - 1, nil
 }
 
+// npcLoanOfShip is the activity and ship lending the commander a ship of
+// that template now, 0s when none.
+func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return 0, 0, err
+	}
+	for activity, keyed := range lists {
+		if activityConfigs[activity].ConfigID != templateID {
+			continue
+		}
+		for _, entry := range keyed[npcLoanList] {
+			if entry.GetValue() == 1 {
+				return activity, entry.GetKey(), nil
+			}
+		}
+	}
+	return 0, 0, nil
+}
+
 // The layer comes in through the engine's extension points.
 func init() {
 	lentShipDropExt = (*Tx).localNpcLoanShipDrop

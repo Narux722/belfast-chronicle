@@ -327,11 +327,6 @@ func payDrop(drop [3]uint32) *protobuf.DROPINFO {
 	return &protobuf.DROPINFO{Type: proto.Uint32(drop[0]), Id: proto.Uint32(drop[1]), Number: proto.Uint32(drop[2])}
 }
 
-func freePackMail(id uint32) (Mail, payPack, bool) {
-	purchase, ok := openFreePack(id)
-	return purchase.mail, purchase.pack, ok && len(purchase.mail.Attachments) > 0
-}
-
 func openFreePack(id uint32) (freePack, bool) {
 	pack, known := payPacks[id]
 	if !freePacksOn || !known {

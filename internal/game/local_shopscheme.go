@@ -423,15 +423,6 @@ func activeRotation() (gamedata.RotationEntry, bool) {
 	return config.Find(config.Active)
 }
 
-func compactRaw(raw json.RawMessage) []byte {
-	var value any
-	if json.Unmarshal(raw, &value) != nil {
-		return raw
-	}
-	out, _ := json.Marshal(value)
-	return out
-}
-
 // tableAlways is whether a table "time" is "always".
 func tableAlways(raw json.RawMessage) bool {
 	var text string
