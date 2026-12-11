@@ -67,6 +67,7 @@ func (game *Game) handleEducateEnding(client *connection.Client, req *protobuf.C
 			}
 		}
 		state.Ending = true
+		tx.event(TaskEvent{SubType: taskSubEducateEnded, Count: 1}) // motor: TB's growth finished (educateendtasks.go)
 		if !slices.Contains(state.Completed, id) {
 			state.Completed = append(state.Completed, id)
 		}

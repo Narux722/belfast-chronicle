@@ -553,6 +553,7 @@ func (game *Game) handleNewEducateSelEnding(client *connection.Client, req *prot
 			return errRefused
 		}
 		ne.End.Select = ending
+		tx.event(TaskEvent{SubType: taskSubNewEducateEnded, Target: ne.ID, Count: 1}) // motor: the character's growth finished (educateendtasks.go)
 		if !slices.Contains(ne.perm.Finished, ending) {
 			ne.perm.Finished = append(ne.perm.Finished, ending)
 		}

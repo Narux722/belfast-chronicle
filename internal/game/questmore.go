@@ -124,6 +124,9 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 	if len(ids) > 0 {
 		target = ids[0]
 	}
+	if value, ok, err := s.educateEndProgress(config, target); ok || err != nil { // motor: the nurture games ended (educateendtasks.go)
+		return value, ok, err
+	}
 	switch config.SubType {
 	case taskSubLimitBreak:
 		return s.bestStar(target)
