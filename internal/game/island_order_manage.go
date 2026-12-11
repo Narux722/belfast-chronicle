@@ -238,7 +238,8 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 		}
 		// motor: the assistants' and the island's sell price buffs (island_manage_buffs.go)
 		var assistants []*protobuf.PB_ISLAND_SHIP
-		for _, ship := range staff {
+		for _, post := range slices.Sorted(maps.Keys(staff)) { // motor: in post order: the buffs are summed as floats
+			ship := staff[post]
 			if ships[ship] != nil {
 				assistants = append(assistants, ships[ship])
 			}

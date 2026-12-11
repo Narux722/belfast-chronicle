@@ -26,7 +26,9 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"time"
 
@@ -64,9 +66,12 @@ var puzzleClueRows = sync.OnceValue(func() map[uint32]puzzleClueRow {
 })
 
 // placePuzzleClues puts the open puzzles' clue boxes of the session's
-// chapter on the map, those of clues the commander doesn't hold.
+// chapter on the map, those of clues the commander doesn't hold: the puzzles
+// in id order, each box on the next free cell.
 func placePuzzleClues(ctx context.Context, q *db.Queries, commanderID uint32, session *chapterSession, now time.Time) error {
-	for activity, row := range puzzleClueRows() {
+	rows := puzzleClueRows()
+	for _, activity := range slices.Sorted(maps.Keys(rows)) {
+		row := rows[activity]
 		if config, open := openActivity(activity, now); !open || config.Type != activityTypePuzzle {
 			continue
 		}
@@ -112,11 +117,13 @@ func (session *chapterSession) freePlainCells() []*protobuf.CHAPTERCELLINFO_P13 
 // puzzleClueDrops is what a clue box gives: its clue, a virtual item; nil
 // for any other box. A box two runs share (2023's One-Punch! Bulin! has no
 // box of its own in the 9.3.397 client and uses 2024's) gives the clue of the
-// puzzle open now; with none open, any run's.
+// puzzle open now; with none open, the first run's.
 func puzzleClueDrops(box uint32) []*protobuf.DROPINFO {
 	now := time.Now()
 	var fallback []*protobuf.DROPINFO
-	for activity, row := range puzzleClueRows() {
+	rows := puzzleClueRows()
+	for _, activity := range slices.Sorted(maps.Keys(rows)) {
+		row := rows[activity]
 		for _, clue := range row.Clues {
 			if clue.Box != box {
 				continue

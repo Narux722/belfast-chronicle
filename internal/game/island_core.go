@@ -218,7 +218,8 @@ func loadIslandCoreData() error {
 	if err := gamedata.Load("island_main_btns", &buttons)(); err != nil {
 		return err
 	}
-	for _, button := range buttons {
+	for _, id := range slices.Sorted(maps.Keys(buttons)) { // motor: the buttons in id order: the island's ability list is sent as built
+		button := buttons[id]
 		if _, ok := islandAbilities[button.Ability]; ok && !slices.Contains(islandStart.abilities, button.Ability) {
 			islandStart.abilities = append(islandStart.abilities, button.Ability)
 		}

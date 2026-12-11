@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"maps" // motor: the technologies in group order
 	"math"
+	"slices" // motor: the technologies in group order
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -180,7 +182,8 @@ func (game *Game) fillGuildTechnologies(ctx context.Context, queries *db.Queries
 	if err != nil {
 		return err
 	}
-	for _, row := range groups {
+	for _, group := range slices.Sorted(maps.Keys(groups)) { // motor: the technologies in group order, not the map's
+		row := groups[group]
 		state := uint32(guildTechStopped)
 		if row.Active {
 			state = guildTechStarted

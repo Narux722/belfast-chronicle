@@ -16,7 +16,9 @@ package game
 
 import (
 	"encoding/json"
+	"maps"
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"time"
 
@@ -69,9 +71,12 @@ func isRandomSkinBox(kind, id uint32) bool {
 	return len(randomSkinBoxes()[id]) > 0
 }
 
-// skinShopPrice is a skin's gem price in the skin shop, 0 for none.
+// skinShopPrice is a skin's gem price in the skin shop, 0 for none: its
+// first goods by id (a skin sold again for a coupon has a later row, the
+// time-limited skin shop's, at another price).
 func skinShopPrice(skin uint32) uint32 {
-	for _, goods := range shopTemplate {
+	for _, id := range slices.Sorted(maps.Keys(shopTemplate)) {
+		goods := shopTemplate[id]
 		if (goods.Genre == genreSkinShop || goods.Genre == genreSkinShopTimeLimit) && goods.target == skin && goods.ResourceNum > 0 {
 			return uint32(goods.ResourceNum)
 		}

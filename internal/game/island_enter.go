@@ -182,7 +182,9 @@ func (game *Game) leaveIsland(ctx context.Context, client *connection.Client) {
 	delete(room.players, id)
 	delete(world.where, id)
 	var freed []*protobuf.PB_OBJECT
-	for _, object := range room.objects {
+	// motor: the freed objects in key order (SC_21207 lists them as given)
+	for _, key := range slices.SortedFunc(maps.Keys(room.objects), islandObjectKeyOrder) {
+		object := room.objects[key]
 		kept := object.Slots[:0]
 		for _, slot := range object.Slots {
 			if slot.GetOwnerId() != id {
@@ -205,6 +207,15 @@ func (game *Game) leaveIsland(ctx context.Context, client *connection.Client) {
 		Id: proto.Uint32(id), State: proto.Uint32(islandPlayerExit), MapId: proto.Uint32(mapID),
 	}}})
 	_ = ctx
+}
+
+// islandObjectKeyOrder orders an island's objects by their key, type then
+// id, as the objects of SC_21214.
+func islandObjectKeyOrder(a, b [2]uint32) int { // motor: one order for the objects a push lists
+	if a[0] != b[0] {
+		return int(a[0]) - int(b[0])
+	}
+	return int(a[1]) - int(b[1])
 }
 
 // tellIsland pushes msg to the other players on an island.
