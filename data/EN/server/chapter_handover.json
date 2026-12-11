@@ -1,5 +1,5 @@
 {
   "_comment": "Operational Handover (internal/game/local_handover.go). at_most_client_count: on finishing the handover (CS_13014) it pays the lower of the finished sorties with a permit the game counts (num) and the ones the server counts; the extra ones are returned as not finished. With false it sends the server's count, as before. Read the first time a handover finishes: changing it needs a server restart.",
-  "enabled": true,
+  "enabled": false,
   "at_most_client_count": true
 }

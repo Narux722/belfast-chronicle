@@ -1,0 +1,6 @@
+{
+  "_comment": "Single-player layer (internal/game/local_redpackets.go): the 'random amount of gold and oil' of an ordinary Lunar New Year red envelope (activity type 64: 4665, 5188, 5779, 50416). The EN wiki does not say how much; the engine (redpackets.go) gives what is fixed: gems and gold of the 15 special ones, the ordinary envelope's item and the skins for 15 and 25 opened. enabled=false: the ordinary ones give only their item. Read the first time it is used: changing it needs a restart.",
+  "enabled": true,
+  "coins": [200, 1000],
+  "oil": [50, 200]
+}

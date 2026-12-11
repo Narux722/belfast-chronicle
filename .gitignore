@@ -41,6 +41,8 @@ data/*/server/.*
 
 # The local CDN file of an installation: the bundles built for its client
 data/*/server/local_cdn.json
+# the profile an installation plays: its own (without it, the server folder: vanilla)
+data/*/server/profile.json
 # The client pack unpacked into the folder (INSTALL-CLIENT.md)
 /client-pack/
 # The binary and the log files of an installation (INSTALL-CLIENT.md)

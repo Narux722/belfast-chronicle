@@ -18,7 +18,7 @@ import (
 // timesOf reads a times JSON (id -> seconds, without "_comment").
 func timesOf(t *testing.T, name string) map[uint32]uint32 {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", name))
+	raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func timesWiki(t *testing.T) map[uint32]uint32 {
 // replace the official file's time).
 func timesWikiCorrects(t *testing.T) (map[uint32]uint32, map[uint32]bool) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", "build_times.wiki.json"))
+	raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", "build_times.wiki.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

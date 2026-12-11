@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "seconds": 5,
   "factor": 0,
   "shorten_running": true,

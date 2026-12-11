@@ -1,6 +1,6 @@
 {
   "_comment": "Single-player redesign of the Handbook: Rookie Missions (100101..100901), Mechanic Tutorials (200101..203401) and Dev. Missions (51101..51240) (internal/game/local_handbook.go). Setting 'enabled' to false restores the vanilla rewards. Reloaded on server restart.",
-  "enabled": true,
+  "enabled": false,
   "keep_vanilla_drops": true,
   "rookie_phases": {
     "100101": { "task_gold": 3000,  "task_oil": 600,  "task_gems": 30,  "task_cubes": 2, "task_finishers": 2, "page_gold": 15000, "page_oil": 3000, "page_gems": 200, "page_cubes": 10, "page_bonus": [[30014, 2], [17004, 3]] },

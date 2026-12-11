@@ -1,0 +1,7 @@
+{
+  "_comment": "Map stars (internal/game/chapterstars.go). all_stars_on_win: winning a map stores the 3 stars, whatever they ask for (defeat the boss, N escorts, every enemy, N ships or fewer, no ship of some type, combo). With false the ones of types 3 to 6 are really evaluated. Read the first time a map finishes: changing it needs a server restart.",
+  "_comment_deployed": "deployed_ships_count_submarines (local_deployedships.go, a choice of the layer): the 'Deployed ships <= N' star also counts the submarine fleet's ships, always: they sortie with the main fleet, whether they fight or not (counted on sortie); the support fleet does not, because it does not enter the map. With false it counts only the surface fleets (the engine). Read the first time a sortie starts.",
+  "enabled": true,
+  "all_stars_on_win": true,
+  "deployed_ships_count_submarines": true
+}

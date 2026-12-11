@@ -11,11 +11,12 @@ import (
 	"testing"
 )
 
-// shippedProfiles lists the profiles under server/profiles in the test copy of
-// the data, each with the names of its files.
+// shippedProfiles lists the profiles under server/profiles in the repo's
+// data (the test copy moved the test profile's files to its server folder),
+// each with the names of its files.
 func shippedProfiles(t *testing.T) map[string][]string {
 	t.Helper()
-	root := filepath.Join(dataTest, "EN", "server", "profiles")
+	root := filepath.Join(realData, "EN", "server", "profiles")
 	dirs, err := os.ReadDir(root)
 	if err != nil {
 		t.Fatal(err)
@@ -64,7 +65,7 @@ func TestLocal_Profiles_Shipped(t *testing.T) {
 				if feature.load == nil {
 					continue
 				}
-				raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", "profiles", profile, name))
+				raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", "profiles", profile, name))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -80,9 +81,9 @@ func TestLocal_Profiles_Shipped(t *testing.T) {
 // own, else the server folder's.
 func profileConfig(t *testing.T, profile, name string, into any) {
 	t.Helper()
-	path := filepath.Join(dataTest, "EN", "server", "profiles", profile, name)
+	path := filepath.Join(realData, "EN", "server", "profiles", profile, name)
 	if _, err := os.Stat(path); err != nil {
-		path = filepath.Join(dataTest, "EN", "server", name)
+		path = filepath.Join(realData, "EN", "server", name)
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {

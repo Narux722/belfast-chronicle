@@ -23,7 +23,7 @@ import (
 // withFields is the real JSON of server\<name> with these fields changed.
 func withFields(t *testing.T, name string, changes map[string]any) *string {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", name))
+	raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", name))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Shop by rotation (internal/game/local_shopscheme.go). It builds itself from the active rotation; read at startup (restart after changing this or the rotation) and reaches the game through `client-tables` and the rebuilt client. money_free: the rotation's real-money packs come out free (the payment request is still refused with 5002 and the pack is delivered anyway: mail + effects, and SC_11503). paid_to_akashi: those packs go to Akashi Recommends. gems_to_packs: the rotation's gem packs go to Packs. rotation_only: the packs of other events (the ones with a date) the game would show are hidden; permanent: the permanent packs ('always': new commander, the shipyard's PR series, level packs…) stay, with the same rules (paid ones free in Akashi, gem ones in Packs, no repeats); keep / keep_pay: shop_template / pay_data_display ids left as they are; hide: gem packs hidden anyway (2026-12-06: the Lv. 10/20/30/50 Pack (Old), 60001-60004). dedupe: one pack per contents (a rotation's events repeat the same boxes). no_countdown: date 'always' (no days counter). month_card_free: the Trade License for free. oil_per_gem: the gems of the Gems tab are bought with oil at this price per gem (0: original price). The purchase limits are the pack's.",
+  "enabled": true,
+  "money_free": true,
+  "paid_to_akashi": true,
+  "gems_to_packs": true,
+  "rotation_only": true,
+  "permanent": true,
+  "dedupe": true,
+  "no_countdown": true,
+  "month_card_free": true,
+  "oil_per_gem": 1,
+  "keep": [],
+  "keep_pay": [],
+  "hide": [60001, 60002, 60003, 60004]
+}

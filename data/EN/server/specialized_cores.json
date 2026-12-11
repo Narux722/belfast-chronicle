@@ -1,4 +1,4 @@
 {
   "_comment": "Specialized Core without a monthly cap (internal/game/local_corecap.go). The official game gives at most 5000 per month (gameset urpt_chapter_max) and the engine counts it as the client does. enabled=true: no cap; the game still counts its own during the session and they start from 0 on the next login. enabled=false: the official cap. Read at startup.",
-  "enabled": true
+  "enabled": false
 }

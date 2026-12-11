@@ -1,0 +1,10 @@
+{
+  "_comment": "Event PT and currency on their maps (internal/game/eventpt.go). (1) Formula: each win in a chapter of an open event gives base x tier x multiplier of that event's PT (the resource the client ties to the map: config_client PT_ACT/PTID/ptId; if it does not say, the one of the PT page of the same event). tier is the chapter's position among those with the same PT (A1 = 1 ... EX the last). The boss gives boss_multiplier times that. multiplier 3 until 2026-11-29 17:20, 6 from then and 3 again since 2026-11-30 (at most x3). (2) The official per-enemy rewards (expedition_activity_template pt_drop_display, a client table) x table_multiplier: for example the boss of Sea of Stars' SP gives 15 Bunbun UR Vouchers, 800 Data Fragments and 18 PT of its story page. If both give the same resource, the larger one is given. table_multiplier 2 since 2026-11-29 (a little more, without overdoing it); 0 turns it off. What comes in of a PT resource adds up on its page (data1). Read the first time it is used: changing it needs a restart.",
+  "enabled": true,
+  "base": 20,
+  "boss_multiplier": 3,
+  "multiplier": 3,
+  "table_multiplier": 2,
+  "_avatar_frames_reached": "Avatar frames by points (PT_OTHER pages, type 87): true gives them as reached (easy mode); false, as the official game: the points of the frame's tasks are needed, which the engine counts (avatarframetasks.go).",
+  "avatar_frames_reached": true
+}

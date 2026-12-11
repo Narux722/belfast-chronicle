@@ -1,6 +1,6 @@
 {
   "_comment": "Guild operations (internal/game/local_guildboss.go). daily_attempts: fights per day against the boss (the official game allows 1). The game reads its own cap, so the server reports 0 used while attempts are left; after each battle it tells the game to ask for the operation again (leaving and entering Operations again updates the counter). monthly_joins: operations per month that can be joined (official 2, guildset efficiency_param_times; 15 since 2026-11-30); with client_limit the game knows it through `client-tables` (\"Monthly Attempts Available: 15/15\"). unlimited_monthly_joins: no cap at all (wins over monthly_joins; the server reports 0 used). Starting operations never had a cap (operation_monthly_time is only a notice). Read the first time it is used: changing it needs a restart and regenerating `client-tables`.",
-  "enabled": true,
+  "enabled": false,
   "daily_attempts": 10,
   "monthly_joins": 15,
   "unlimited_monthly_joins": false,

@@ -1,5 +1,5 @@
 {
   "_comment": "Single-player layer (internal/game/local_randomdaily.go): how many of the events' random daily missions (activity type 110) it gives each day. The engine gives one (the EN wiki says 'One of the following random tasks are given daily', weak); per_day 3 is the layer's choice, as before. enabled=false: one per day. They are drawn from the 'Daily Random Missions' list of the same event's UR exchange page (r04: 24943-24957). Read the first time it is used: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "per_day": 3
 }

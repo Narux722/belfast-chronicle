@@ -1,6 +1,6 @@
 {
   "_comment": "Out-of-season packs that can be bought by typing \"$ pack <id>\" in the world chat (internal/game/local_extrapacks.go). The game does not show them in the shop: it builds its lists with its own tables and dates, and the server cannot change that. Only packs no longer sold whose contents do not depend on an event go in (no PT, tokens or items tied to an activity, no passes). pay_data_display: real-money packs, sent free by mail as in local_freepacks.go (free_packs.json must be on). gift_package: gem packs (shop_template), they charge their gems and the box arrives by mail. Purchase limits are not counted. List generated on 2026-11-29; read once, on the first command: restart the server after changing it.",
-  "enabled": true,
+  "enabled": false,
   "_rotation_mail": "With an active rotation, on login all its packs are sent by mail, once per activation: the box of each gem pack for free and the contents of the real-money packs of the same day (internal/game/local_rotationpacks.go). false to turn it off. 2026-11-30: off, the rotation's packs are now bought for free in the shop (shop_scheme.json).",
   "rotation_mail": false,
   "pay_data_display": [

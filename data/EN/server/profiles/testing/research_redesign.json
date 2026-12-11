@@ -1,0 +1,22 @@
+{
+  "_comment": "Single-player redesign of the Research Academy (internal/game/local_research.go). Keeps fast_timers.json's 5 seconds. Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
+  "enabled": true,
+  "cost_multiplier": 0.35,
+  "skip_item_costs": true,
+  "unlimited_refresh": true,
+  "auto_complete_conditions": true,
+  "focus_offers": 4,
+  "boost_high_rarity": true,
+  "blueprint_multiplier": 3,
+  "design_multiplier": 3,
+  "material_multiplier": 2,
+  "specialized_core_multiplier": 3,
+  "catchup_multiplier": 3,
+  "catchup_cap_multiplier": 3,
+  "bonus_by_rarity": {
+    "2": { "gold": 1200, "oil": 250, "gems": 0,  "cubes": 0, "cog_arrays": 5,  "sr_gear_plans": 0, "ur_gear_plans": 0 },
+    "3": { "gold": 2500, "oil": 450, "gems": 10, "cubes": 1, "cog_arrays": 10, "sr_gear_plans": 1, "ur_gear_plans": 0 },
+    "4": { "gold": 5000, "oil": 800, "gems": 20, "cubes": 2, "cog_arrays": 20, "sr_gear_plans": 2, "ur_gear_plans": 1 },
+    "5": { "gold": 9000, "oil": 1500,"gems": 35, "cubes": 4, "cog_arrays": 35, "sr_gear_plans": 3, "ur_gear_plans": 2 }
+  }
+}

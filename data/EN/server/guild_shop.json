@@ -1,6 +1,6 @@
 {
   "_comment": "Extended guild shop: all_goods puts the 21 guild_store items in every stock (the official game puts 10). purchase_multiplier multiplies each one's purchase limit (goods_purchase_limit) until the next refresh (the 'guild' period of shop_refresh.json). See internal/game/local_guildshop.go.",
-  "enabled": true,
+  "enabled": false,
   "all_goods": true,
   "purchase_multiplier": 10
 }

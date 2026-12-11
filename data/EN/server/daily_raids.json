@@ -1,6 +1,6 @@
 {
   "_comment": "Single-player balance of Daily Raids / daily and weekly missions with Quick Raid (internal/game/local_dailyraids.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
-  "enabled": true,
+  "enabled": false,
   "attempts_per_day": 10,
   "all_days_open": true,
   "all_daily_reset": true,

@@ -1,0 +1,35 @@
+{
+  "_comment": "Single-player balance of META Showdown, Dossier Analysis and META Lab (internal/game/local_worldboss.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
+  "enabled": true,
+  "infinite_summons": true,
+  "free_battle_oil": true,
+  "sync_pt_multiplier": 6.0,
+  "support_cooldown_seconds": 10,
+  "season_boss_override": 0,
+  "season_rotation_days": 14,
+  "bot_support": {
+    "enabled": true,
+    "min_bots": 2,
+    "max_bots": 4,
+    "damage_percent_min": 15,
+    "damage_percent_max": 30,
+    "leave_hp_percent": 0
+  },
+  "bot_bosses": {
+    "_comment": "Other commanders' bosses, from bots (local_worldbossbots.go): up to count at a time, a new one every refresh_minutes, 3 assists per day as in the official game.",
+    "enabled": true,
+    "count": 4,
+    "refresh_minutes": 30,
+    "level_min": 8,
+    "level_max": 15,
+    "hp_percent_min": 40,
+    "hp_percent_max": 100,
+    "hp_loss_percent_per_hour": 4
+  },
+  "meta_tactics": {
+    "battle_skill_exp": 1500,
+    "unlimited_daily_skill_exp": true,
+    "switches_per_day": 99,
+    "meta_book_exp_multiplier": 3.5
+  }
+}

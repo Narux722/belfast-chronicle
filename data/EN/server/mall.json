@@ -1,4 +1,4 @@
 {
   "_comment": "Luxury Bay Mall (activity type 140, 50602; internal/game/local_mall.go). The engine plays the Mall as the client does (mall.go), with each floor's profit from MallUtil and gameset activity_mall_profit_factor. The only thing without a source is how a Manjuu's attributes come out: each one evenly within its range of activity_mall_staff_template.attr. Read the first time the game asks for a Manjuu's attributes: changing it needs a restart. enabled=false turns it off (the Manjuu have no attributes and the Mall does not advance).",
-  "enabled": true
+  "enabled": false
 }

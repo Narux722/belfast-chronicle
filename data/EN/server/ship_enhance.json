@@ -1,6 +1,6 @@
 {
   "_comment": "Ship enhancement (Enhance, internal/game/local_shipenhance.go). multiplier: multiplies the experience each material ship gives (e.g. 20 = x20). full_in_ships: optional (0 = off); if > 0, it guarantees that any N ships fill every enhanceable stat. push_ship: sends SC_12010 after SC_12018 so the client updates the ship in memory (seen on leaving and entering the ship's page again). NOTE: SC_12010 with a ship the game already has adds its gear again (BayProxy:UpdateShipEquipAndSkinCount); since 2026-11-30 the game computes Enhance with attr_exp x multiplier (local_clientsync.go, `client-tables`), so push_ship is off. Read at startup.",
-  "enabled": true,
+  "enabled": false,
   "multiplier": 20,
   "full_in_ships": 0,
   "push_ship": false

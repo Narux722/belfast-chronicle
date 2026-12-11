@@ -1,0 +1,12 @@
+{
+  "_comment": "What the game does on its own and a profile changes: the battle speeds of the speed button (a modified game) and the cap of multiple sorties in a row. They reach the game with the server's tables; without this file the game does the official (speeds 1, 2 and 4, sorties 3 or 4).",
+  "enabled": true,
+  "battle_speeds": [
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "multiple_sorties": 99
+}

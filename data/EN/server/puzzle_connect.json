@@ -1,6 +1,6 @@
 {
   "_comment": "Energy Fragments of \"Help me, Miss Lala!\" (activity type 1001, 5691 in r06; internal/game/local_puzzleconnect.go). The page says they come from \"any campaign stage from chapter 3 on\" (the JP wiki: only in normal mode) and no source says how many. While the page is open, each boss defeated on a normal campaign map from from_chapter on gives fragments_per_stage of the order's resource (441): 40, the least the event's maps give, which r06 does not have; 200 fragments (one order) are 5 stages. Read the first time a campaign boss falls: changing it needs a restart. enabled=false turns it off.",
-  "enabled": true,
+  "enabled": false,
   "fragments_per_stage": 40,
   "from_chapter": 3
 }

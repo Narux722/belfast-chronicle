@@ -1,0 +1,40 @@
+{
+  "_comment": "Single-player redesign of the Handbook: Rookie Missions (100101..100901), Mechanic Tutorials (200101..203401) and Dev. Missions (51101..51240) (internal/game/local_handbook.go). Setting 'enabled' to false restores the vanilla rewards. Reloaded on server restart.",
+  "enabled": true,
+  "keep_vanilla_drops": true,
+  "rookie_phases": {
+    "100101": { "task_gold": 3000,  "task_oil": 600,  "task_gems": 30,  "task_cubes": 2, "task_finishers": 2, "page_gold": 15000, "page_oil": 3000, "page_gems": 200, "page_cubes": 10, "page_bonus": [[30014, 2], [17004, 3]] },
+    "100201": { "task_gold": 4000,  "task_oil": 800,  "task_gems": 40,  "task_cubes": 2, "task_finishers": 2, "page_gold": 20000, "page_oil": 3500, "page_gems": 250, "page_cubes": 12, "page_bonus": [[30024, 2], [16004, 2]] },
+    "100301": { "task_gold": 5000,  "task_oil": 1000, "task_gems": 50,  "task_cubes": 3, "task_finishers": 3, "page_gold": 25000, "page_oil": 4000, "page_gems": 300, "page_cubes": 14, "page_bonus": [[30035, 2], [17014, 4]] },
+    "100401": { "task_gold": 6000,  "task_oil": 1200, "task_gems": 60,  "task_cubes": 3, "task_finishers": 3, "page_gold": 30000, "page_oil": 4500, "page_gems": 350, "page_cubes": 16, "page_bonus": [[30045, 2], [16014, 2], [15008, 100]] },
+    "100501": { "task_gold": 7500,  "task_oil": 1400, "task_gems": 70,  "task_cubes": 4, "task_finishers": 4, "page_gold": 35000, "page_oil": 5000, "page_gems": 400, "page_cubes": 18, "page_bonus": [[30202, 2], [15012, 40], [42020, 5]] },
+    "100601": { "task_gold": 8500,  "task_oil": 1500, "task_gems": 75,  "task_cubes": 4, "task_finishers": 4, "page_gold": 40000, "page_oil": 5000, "page_gems": 450, "page_cubes": 20, "page_bonus": [[30202, 2], [30914, 3], [42036, 4]] },
+    "100701": { "task_gold": 10000, "task_oil": 1700, "task_gems": 85,  "task_cubes": 5, "task_finishers": 5, "page_gold": 45000, "page_oil": 5500, "page_gems": 500, "page_cubes": 22, "page_bonus": [[30915, 2], [15012, 60], [42056, 5]] },
+    "100801": { "task_gold": 11000, "task_oil": 1850, "task_gems": 90,  "task_cubes": 5, "task_finishers": 5, "page_gold": 48000, "page_oil": 6000, "page_gems": 550, "page_cubes": 24, "page_bonus": [[30915, 2], [30203, 2], [42066, 5]] },
+    "100901": { "task_gold": 12000, "task_oil": 2000, "task_gems": 100, "task_cubes": 6, "task_finishers": 6, "page_gold": 50000, "page_oil": 6000, "page_gems": 600, "page_cubes": 25, "page_bonus": [[30915, 3], [30202, 3], [42076, 6], [42086, 6]] }
+  },
+  "tutorial_base": {
+    "task_gold": 2500,
+    "task_oil": 500,
+    "task_gems": 25,
+    "task_cubes": 2,
+    "page_gold": 10000,
+    "page_oil": 2000,
+    "page_gems": 150,
+    "page_cubes": 5
+  },
+  "dev_missions": {
+    "task_gold": 4000,
+    "task_oil": 800,
+    "task_gems": 35,
+    "task_cubes": 2,
+    "pr_bp_count": 3,
+    "dr_bp_count": 2,
+    "final_gold": 25000,
+    "final_oil": 4000,
+    "final_gems": 300,
+    "final_cubes": 15,
+    "final_dr_bp_count": 10,
+    "final_ur_gear_plans": 2
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "_comment": "Single-player balance of Daily Raids / daily and weekly missions with Quick Raid (internal/game/local_dailyraids.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
+  "enabled": true,
+  "attempts_per_day": 10,
+  "all_days_open": true,
+  "all_daily_reset": true,
+  "vanilla_loot_multiplier": 2,
+  "_gems_per_battle": "Gems for each Daily Raids battle (a daily source of gems for a single player, 2026-11-30): base on each raid's lowest stage and per_tier more for each stage level (6 levels: 10 to 60). Each stage's sheet shows them (with the server's tables in the game).",
+  "gems_per_battle": {"base": 10, "per_tier": 10},
+  "_commander_exp": "Captain EXP on each won battle: that of a campaign battle of that stage with the rank obtained (with exp_rates.json). No source says how much the official game gives: it is a choice of the layer. false = no captain EXP, as the engine.",
+  "commander_exp": true,
+  "raids": {
+    "201": {
+      "_name": "Escort Mission (T4 Plates + Gear Lab + T4 Boxes + Blueprints 2x)",
+      "extra_drops": [
+        { "pick_from": [17004, 17014, 17024, 17034, 17044], "rolls": 3, "count": 1 },
+        { "item_id": 30913, "count": 2 },
+        { "pick_from": [30014, 30024, 30034, 30044], "rolls": 1, "count": 1 },
+        { "item_id": 61001, "count": 1 }
+      ]
+    },
+    "301": {
+      "_name": "Advance Mission (T4 Rainbow Books + T3 + T2 META Books)",
+      "extra_drops": [
+        { "pick_from": [16004, 16014, 16024], "rolls": 2, "count": 1 },
+        { "pick_from": [16003, 16013, 16023], "rolls": 3, "count": 1 },
+        { "item_id": 16032, "count": 3 }
+      ]
+    },
+    "401": {
+      "_name": "Fierce Assault (T5 Rainbow Boxes + T4 Boxes + SR Packs and Gear Lab)",
+      "extra_drops": [
+        { "pick_from": [30015, 30025, 30035, 30045], "rolls": 2, "count": 1 },
+        { "pick_from": [30014, 30024, 30034, 30044], "rolls": 3, "count": 1 },
+        { "item_id": 30202, "count": 1 },
+        { "item_id": 30203, "count": 1 }
+      ]
+    },
+    "501": {
+      "_name": "Supply Line Disruption (Submarines + UR/SR Gear Lab Blueprints - Daily)",
+      "extra_drops": [
+        { "pick_from": [11035, 11036, 11037], "rolls": 2, "count": 1 },
+        { "item_id": 30914, "count": 2 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30913, "count": 2 }
+      ]
+    },
+    "601": {
+      "_name": "Tactical Training (Cognitive Arrays + Shipyard DR/PR Premium Cards + Combat Data Packs - Daily)",
+      "extra_drops": [
+        { "item_id": 15012, "count": 25 },
+        { "pick_from": [42017, 42026, 42036, 42046, 42056, 42066, 42076, 42086], "rolls": 2, "count": 1 },
+        { "pick_from": [42000, 42010, 42020, 42030, 42040, 42050, 42060, 42070, 42080], "rolls": 4, "count": 1 },
+        { "pick_from": [20101, 20102, 20103, 20104, 20105, 20106, 20107, 20108, 20109], "rolls": 2, "count": 1 }
+      ]
+    },
+    "701": {
+      "_name": "Module Development (Augment Cores/Stones T3 + UR Blueprints + SR Pack + T5 Box - Daily)",
+      "extra_drops": [
+        { "item_id": 15014, "count": 2 },
+        { "item_id": 15017, "count": 6 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30202, "count": 1 },
+        { "pick_from": [30015, 30025, 30035, 30045], "rolls": 1, "count": 1 }
+      ]
+    },
+    "801": {
+      "_name": "Emergency Module Development (Bonus extra)",
+      "extra_drops": [
+        { "item_id": 15014, "count": 2 },
+        { "item_id": 15017, "count": 6 },
+        { "item_id": 30915, "count": 1 },
+        { "item_id": 30202, "count": 1 }
+      ]
+    }
+  }
+}

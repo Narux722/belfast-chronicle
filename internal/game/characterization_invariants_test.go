@@ -289,7 +289,7 @@ func TestCharacterization_Overrides_InMemory(t *testing.T) {
 		}
 	})
 	t.Run("off", func(t *testing.T) {
-		raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", "table_overrides.json"))
+		raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", "table_overrides.json"))
 		if err != nil {
 			t.Fatal(err)
 		}

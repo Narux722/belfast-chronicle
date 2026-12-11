@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "seconds": 5,
+  "factor": 0,
+  "shorten_running": true,
+  "systems": {}
+}

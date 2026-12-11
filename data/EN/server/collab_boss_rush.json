@@ -1,5 +1,5 @@
 {
   "_comment": "Boss rush collaboration for a single player (internal/game/local_collabbossrush.go; DATE A LANE). Official: each sector's boss loses 1 HP each time a commander of the server clears the sector, and has 300, 700 or 7000 HP: with a single player it would take hundreds or thousands of wins. clears_per_sector: in how many of your own wins each sector's boss falls. enabled false or 0: 1 HP per win, as the engine. Read the first time it is used.",
-  "enabled": true,
+  "enabled": false,
   "clears_per_sector": 3
 }

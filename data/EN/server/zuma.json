@@ -1,6 +1,6 @@
 {
   "_comment": "Single-player layer (internal/game/local_zuma.go): what each Zuma round of the Youkai Resort gives (activity 4990, type 105). The engine (zuma.go) runs the rounds as the client does; what each one gives are drop tables of the official server (9006xx) that are in no source. These values are ours: the mini-game's PT (resource 369) spread so that with the event's 40 tasks (2000 PT) it is enough for its whole shop (4500 PT): 7 story rounds at 150, 3 exclusive ones at 150, the 8 score steps of the endless round (100 the first three, 150 the other five) and the invitation (300 PT and 200 gems). enabled=false: the rounds count and give nothing. Read the first time it is used: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "drops": {
     "900599": [[1, 369, 150]],
     "900600": [[1, 369, 150]],

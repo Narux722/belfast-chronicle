@@ -1,6 +1,6 @@
 {
   "_comment": "Single-player redesign of the Research Academy (internal/game/local_research.go). Keeps fast_timers.json's 5 seconds. Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
-  "enabled": true,
+  "enabled": false,
   "cost_multiplier": 0.35,
   "skip_item_costs": true,
   "unlimited_refresh": true,

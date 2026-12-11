@@ -1,6 +1,6 @@
 {
   "_comment": "Operation Siren loot (internal/game/local_worldloot.go). multiplier: multiplies every amount of the Siren loot (battles, boss phases, nodes and boxes, meowfficer search, handover). chance_floor: what dropped with less than that chance (in %) drops with that one. containers_t3: the T1/T2 material containers become T3. lab_materials: also, gear lab materials straight to the inventory (T3 and T2 development materials in the proportion the lab's upgrades ask for, SR/UR design blueprints and T2/T3 Ordnance Testing Reports); lab_scale multiplies them. gear_parts: gear upgrade parts (T3/T4 and Prototype/Specialized Gear Upgrade Parts); parts_scale multiplies them. Materials and parts go up with the zone's corrosion (x1.5 at C1 to x4.5 at C7); blueprints and reports do not. Read the first time loot is handed out: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "multiplier": 3,
   "chance_floor": 50,
   "containers_t3": true,

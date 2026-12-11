@@ -1,4 +1,4 @@
 {
   "_comment": "Auto-lock (internal/game/local_autolock.go): one ship of each type is kept locked (the first one you get stays locked; on login the best one of each type that has none locked is locked). Copies are left alone. enabled=false turns it off.",
-  "enabled": true
+  "enabled": false
 }

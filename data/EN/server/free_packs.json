@@ -2,7 +2,7 @@
   "_comment": "Real-money packs for free (internal/game/local_freepacks.go): the purchase is still refused (the game shows maintenance and never charges), but the pack's contents arrive by mail. The packs come from server/pay_data_display.json, converted from the client's Lua.",
   "enabled": true,
   "_repeat_pass_pt": "Pass packs (Cruise, Black Friday): true adds their PT on every free purchase; false, as the official game, only on the first.",
-  "repeat_pass_pt": true,
+  "repeat_pass_pt": false,
   "_random_skin_lacking_first": "Random Skin (lucky bags): true draws among the missing skins while there is one; false, as the official game, among all (a repeated one gives gems).",
-  "random_skin_lacking_first": true
+  "random_skin_lacking_first": false
 }

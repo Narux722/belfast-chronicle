@@ -1,0 +1,5 @@
+{
+  "_comment": "Blueprints of the PR-Catchup activities (type 69, e.g. 51688 in r15) on claiming a Research Academy project (internal/game/local_catchupactivity.go). No source says how many: the layer's choice, one per hours_per_blueprint hours of the project, at least one, up to the activity's cap (30). enabled=false: the engine gives no activity blueprints. Read at startup.",
+  "enabled": true,
+  "hours_per_blueprint": 2
+}

@@ -1,6 +1,6 @@
 {
   "_comment": "Item drops on the maps (internal/game/local_droprates.go). item_multiplier multiplies the boss's item draws (tech packs, gear parts and other map items) and its Specialized Cores; ships do not change. enemy_item_draws: item draws for each common enemy fleet (before, they only gave 9 gold). Also applies to the Operational Handover. Read the first time loot is handed out: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "item_multiplier": 5,
   "enemy_item_draws": 2
 }

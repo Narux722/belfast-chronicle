@@ -1,4 +1,4 @@
 {
   "_comment": "Daily map quotas without a limit (internal/game/local_mapquotas.go). The official game allows 3 wins per day on hard maps and one per day on SP stages (chapter_template count); the engine counts and applies them as the official game. enabled=true: the server neither counts them nor refuses sorties; the game still counts its own during the session and they start from 0 on the next login. enabled=false: the official quotas. Read at startup.",
-  "enabled": true
+  "enabled": false
 }

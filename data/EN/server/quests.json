@@ -1,6 +1,6 @@
 {
   "_comment": "Missions that did not advance (internal/game/questprogress.go). live_counters: actions count when they happen (entering Private Quarters 502 and the island 350, tactical training 71, training meowfficer boxes 170, enhancing ships 34, dorm food 60, joining guild operations 400, Hard Mode 182). derived: what is a state is computed on login and on claiming (3 stars on a map 1021, N ships at level X 1017, a ship at level X 36, affinity 1010/1012, skill level 37). manual_autocomplete: the Commander's Manual steps (type 17) that nothing counts are counted as done. Read the first time it is used: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "live_counters": true,
   "derived": true,
   "manual_autocomplete": true,

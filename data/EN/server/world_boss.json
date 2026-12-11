@@ -1,6 +1,6 @@
 {
   "_comment": "Single-player balance of META Showdown, Dossier Analysis and META Lab (internal/game/local_worldboss.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
-  "enabled": true,
+  "enabled": false,
   "infinite_summons": true,
   "free_battle_oil": true,
   "sync_pt_multiplier": 6.0,

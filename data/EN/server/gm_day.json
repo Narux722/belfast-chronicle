@@ -1,4 +1,4 @@
 {
   "_comment": "The \"$ day\" command in the world chat (internal/game/local_gmday.go): starts the server's next day at once (daily missions, attempts, login days, the day's bonus...) by moving the clock whole days, so the day keeps starting at the same hour; it is stored in server_clock.json (day_shift_seconds) and the game disconnects to enter the new day. Nothing is handed out or lost by itself: it is used by hand. enabled=false turns it off.",
-  "enabled": true
+  "enabled": false
 }

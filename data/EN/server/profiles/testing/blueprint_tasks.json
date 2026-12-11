@@ -1,0 +1,10 @@
+{
+  "_comment": "Shipyard / Dev. Dock tasks (internal/game/local_blueprinttasks.go): the research ships' tasks ask for factor x the original (rounded up); on reaching it, the server marks them with the full original progress. complete_exp_tasks=true counts the experience ones (\"Sortie and accumulate N EXP\") as done as soon as they open. factor 0 = all done at once, 1 = as the game. remove_all=true removes every condition: the server delivers only the 8 tasks of each research (EXP, academy projects, blueprints/cubes and coins, without asking for or charging anything), the research is ready to build as soon as it starts (no waits and no 24 h between researches) and the opening of series 1 (ships in the Library) is done. Each part can be turned on or off in remove (exp, academy, items, coins, library, wait, cooldown); if not set, it follows remove_all. fleet_tech (Fleet Tech points for opening series 2+) is separate and off: the client computes them from the Archive, so to meet them the server shows some ships with their maximum stars (changes the Archive, its milestones and moves Fleet Tech levels ahead; does not change stat bonuses). enabled=false turns everything off.",
+  "enabled": true,
+  "factor": 0.1,
+  "complete_exp_tasks": true,
+  "remove_all": true,
+  "remove": {
+    "fleet_tech": false
+  }
+}

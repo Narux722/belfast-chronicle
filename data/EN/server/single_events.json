@@ -1,5 +1,5 @@
 {
   "_comment": "Single-player layer (internal/game/local_singleevents.go): how many daily requests ('Request - ...') the one-battle events map offers per day (activity type 112: From Zero to Hero, 5265). The client does not say; the engine (singleevents.go) offers them all. enabled=false: all of them every day. Read the first time it is used: changing it needs a restart.",
-  "enabled": true,
+  "enabled": false,
   "per_day": 3
 }

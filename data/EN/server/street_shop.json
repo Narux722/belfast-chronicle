@@ -1,6 +1,6 @@
 {
   "_comment": "Extended general (gold) shop: all_goods puts on sale the 131 different items of shop_template (genre shopping_street; each one's gold row), including the Gear Skin Boxes of past events. purchases: how many times each one can be bought between two refreshes (the 'street' period of shop_refresh.json). extra_goods: shop_template ids to add. See internal/game/local_streetplus.go.",
-  "enabled": true,
+  "enabled": false,
   "all_goods": true,
   "purchases": 20,
   "extra_goods": []

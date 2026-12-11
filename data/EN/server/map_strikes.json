@@ -1,6 +1,6 @@
 {
   "_comment": "Map strikes without a source (internal/game/local_mapstrikes.go). missile_percent: how much of its HP the missile (strategy 18) takes from the enemy fleet it hits (not the boss), without sinking it. enemy_airstrike_percent: how much of their maximum HP an enemy airstrike (box 3001 of an encounter) takes from each ship afloat in the fleet, without sinking any. Since 2026-12-07: 5, the client's reading: box_data_template has effect_id 5 on every box that deals damage (2001 torpedo, 3001 airstrike, 6001, 6002) and on the others that field is their value (5001's ammunition, 5002's strategy); before 10, without a basis. With enabled false they do nothing (the airstrike only shows the animation). Read the first time either one hits: changing it needs a server restart.",
-  "enabled": true,
+  "enabled": false,
   "missile_percent": 10,
   "enemy_airstrike_percent": 5
 }

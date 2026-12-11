@@ -1,0 +1,13 @@
+{
+  "_comment": "Fast shop refresh (internal/game/shoprefresh.go). The shops and the daily, weekly or monthly purchase limits refresh every 'minutes' minutes. 'shops' changes one shop: {\"minutes\": N} gives it another period, {\"enabled\": false} leaves it its original period. Shops: street (general shop and its manual refreshes), merit (merit shop), guild (guild shop), medal (medals of honor), minigame (the arcade's Prize Shop), siren (Operation Siren ports), month (Core Data and Prototype: monthly limits), oil (the day's oil purchases) and packs (packs with a daily/weekly/monthly limit). oil and packs: the client keeps its own count and sees the reset on logging in again. enabled=false turns it all off. 2026-11-30: packs with their original period (daily/weekly/monthly): the rotation shop's daily base packs regenerate once a day. 2026-11-30: oil with its original period (the game resets its count at midnight; with 10 min the server and the game did not agree).",
+  "enabled": true,
+  "minutes": 10,
+  "shops": {
+    "packs": {
+      "enabled": false
+    },
+    "oil": {
+      "enabled": false
+    }
+  }
+}

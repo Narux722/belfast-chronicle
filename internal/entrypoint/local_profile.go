@@ -31,15 +31,16 @@ import (
 // with.
 const profileStampKey = "local.profile"
 
-// baseProfile names the server folder alone, without a profile.
-const baseProfile = "base"
+// baseProfile names the server folder alone, without a profile: the
+// vanilla one.
+const baseProfile = "vanilla"
 
 func init() {
 	databaseOpenedExt = checkProfileStamp
 	commandsExt = append(commandsExt, profileCommand)
 }
 
-// activeProfile is the profile the server runs, "base" without one.
+// activeProfile is the profile the server runs, "vanilla" without one.
 func activeProfile() string {
 	if name := gamedata.ProfileName(); name != "" {
 		return name

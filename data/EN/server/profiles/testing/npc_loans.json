@@ -1,0 +1,5 @@
+{
+  "_comment": "An event's loaned ship (activity type 15: Musashi-chan in r08, Shizuku in r12; internal/game/local_npcloans.go). The engine loans it on login and takes it away when the event ends. If a mission or the PT page gives that same ship, the engine gives a second, ordinary copy; with ship_drop_converts_loan the loaned one becomes your own and there is no second copy. Read the first time it is used: changing it needs a restart. enabled=false turns it off.",
+  "enabled": true,
+  "ship_drop_converts_loan": true
+}

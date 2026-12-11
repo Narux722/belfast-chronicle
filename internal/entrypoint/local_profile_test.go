@@ -49,7 +49,7 @@ func TestLocal_Profile_Use(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	if err := stampCheck(ctx, store.Queries, "base"); err != nil {
+	if err := stampCheck(ctx, store.Queries, "vanilla"); err != nil {
 		t.Fatal(err)
 	}
 	store.Close()
@@ -79,10 +79,10 @@ func TestLocal_Profile_Use(t *testing.T) {
 		t.Fatalf("after use, the stamp: %v", err)
 	}
 	store.Close()
-	if _, err := useProfile(ctx, server, dbPath, "base", now.Add(time.Second)); err != nil {
+	if _, err := useProfile(ctx, server, dbPath, "vanilla", now.Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(server, "profile.json")); !os.IsNotExist(err) {
-		t.Fatal("use base left profile.json")
+		t.Fatal("use vanilla left profile.json")
 	}
 }

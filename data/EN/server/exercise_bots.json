@@ -6,7 +6,7 @@
     "Bot-level skill_level / affinity / enhanced / ship_level are the defaults of its ships.",
     "Tiers by season score: easy 0-150, medium 300-650, hard 1000-1600. rival_pool: how many standings around you rivals are drawn from."
   ],
-  "enabled": true,
+  "enabled": false,
   "rival_pool": 5,
   "bots": [
     {

@@ -1,6 +1,6 @@
 {
   "_comment": "The dorm for a single player (internal/game/local_dormplus.go; 2026-12-04). Each option has its enabled; off, the official value. enabled=false turns everything off. Read at startup: changing it needs a restart and the game receiving the server's tables (`client-tables`); what does not go through the tables needs a modified game (each option says so).",
-  "enabled": true,
+  "enabled": false,
   "_slots": "Ships per floor (training_ship_number and fix_ship_number; official 6). The last slot expansion (shop_template 26, 1200 gems) is sold up to per_floor. Needs a modified game for the cards to fit.",
   "slots": {"enabled": true, "per_floor": 10},
   "_rest_floor_trains": "The second floor's ships also train: EXP and food, and they count with the first floor's for ratio_by_ships (up to 20 with per_floor 10). Needs a modified game (it shows the EXP on their cards, counts the food with both floors and adds the EXP of each settlement to them).",

@@ -28,7 +28,7 @@ import (
 // numbers stay as they are: json.Number).
 func withEnabled(t *testing.T, name string, on bool) *string {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", name))
+	raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestCharacterization_Config_Loaders(t *testing.T) {
 			var real struct {
 				Enabled *bool `json:"enabled"`
 			}
-			raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", c.file))
+			raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", c.file))
 			if err != nil {
 				t.Fatal(err)
 			}

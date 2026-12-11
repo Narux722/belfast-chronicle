@@ -1,5 +1,5 @@
 {
   "_comment": "Affinity x3 for a single player (internal/game/local_affinity.go): multiplies what adds affinity (battles, secretary, dorm hearts and gifts; the gifts also in the game through `client-tables`). Losses and caps stay official. 'enabled': false goes back to the official game. Read at startup.",
-  "enabled": true,
+  "enabled": false,
   "multiplier": 3
 }

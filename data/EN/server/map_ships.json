@@ -1,6 +1,6 @@
 {
   "_comment": "Ships dropped by the campaign battles without a source (internal/game/local_mapships.go). The engine sets each fleet's rarity cap (what its award_display shows: the boss up to SR, the common ones up to Elite) and the boss's guaranteed ship with S. boss_ship_any_rank: the boss gives a ship with any rank. Otherwise, the boss without S gives it with boss_ship_percent and the other fleets with common_ship_percent. Which ship: a rarity by its weight among those the list has (2 common, 3 rare, 4 elite, 5 SR) and one of that rarity at random. With enabled false only the boss with S gives a ship. Read the first time a ship is drawn: changing it needs a server restart.",
-  "enabled": true,
+  "enabled": false,
   "boss_ship_any_rank": true,
   "common_ship_percent": 20,
   "boss_ship_percent": 50,
