@@ -178,26 +178,6 @@ func (tx *Tx) npcLoan(activity uint32) (uint32, error) {
 	return 0, nil
 }
 
-// npcLoanOfShip is the activity and ship lending the commander a ship of
-// that template now, 0s when none.
-func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
-	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
-	if err != nil {
-		return 0, 0, err
-	}
-	for activity, keyed := range lists {
-		if activityConfigs[activity].ConfigID != templateID {
-			continue
-		}
-		for _, entry := range keyed[npcLoanList] {
-			if entry.GetValue() == 1 {
-				return activity, entry.GetKey(), nil
-			}
-		}
-	}
-	return 0, 0, nil
-}
-
 // endNpcLoan makes a lent ship the commander's own (the client unlocks it
 // itself: DROP_TYPE_OPERATION, or the SC_12010 the caller pushes). Its group
 // enters the archives then, with what the ship reached while lent, as the

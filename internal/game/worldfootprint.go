@@ -222,23 +222,6 @@ func (m *worldMap) reserve(anchor [2]uint32, foot worldFoot) {
 	}
 }
 
-// footprintCells are the cells offsets take around cell (with cell
-// itself), false when one is off the template.
-func footprintCells(template *worldTemplate, cell [2]uint32, offsets [][2]int) ([][2]uint32, bool) {
-	cells := [][2]uint32{cell}
-	for _, offset := range offsets {
-		if offset == [2]int{} {
-			continue
-		}
-		r, c := int(cell[0])+offset[0], int(cell[1])+offset[1]
-		if r < 0 || c < 0 || !template.hasCell(uint32(r), uint32(c)) {
-			return nil, false
-		}
-		cells = append(cells, [2]uint32{uint32(r), uint32(c)})
-	}
-	return cells, true
-}
-
 // seaPieces counts the pieces of open sea: the walkable cells nothing walls
 // (no wall of an event, no reserved wall, none of walls), four-connected.
 // "Pawns" and nodes are cleared and then passed: they don't wall. A

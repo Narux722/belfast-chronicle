@@ -1,41 +1,21 @@
 package game
 
-// Event PT and currency from the event's maps (local, 2026-11-29).
+// Event PT and currency from the event's maps.
 //
 // An event's PT (the PT page's target, often also its shop's currency: r04's
 // Snowrealm shop costs resource 638, the PT of its page 50463) comes from
-// its maps' battles, a drop the official server adds: no table holds how
-// much (the expeditions' award_display never lists it). Two pieces:
+// its maps' battles. The official per-enemy drops
+// (expedition_activity_template, the client's table): the enemy's event PT
+// and second currencies (r04's SP boss gives Bunbun UR Vouchers).
 //
-//   - which PT a chapter gives, read as the client does
-//     (Activity:GetConfigClientPTDrop, LevelScene:IsActShopActive): the
-//     map's expedition_data_by_map on_activity, its config_client PT_ACT
-//     (a PT activity: its activity_event_pt pt), PTID or ptId (a resource).
-//     An event whose map activity names none (r04's Heart-Linking Harmony,
-//     5301) takes the PT of an open PT page (74/174, a resource PT) of the
-//     same event: the nearest activity id within eventPTNearby;
-//   - how much: data/EN/server/event_pt.json,
-//
-//	{"enabled": true, "base": 20, "boss_multiplier": 3, "multiplier": 3}
-//
-//     a won battle in a chapter of an open event gives base x its tier (its
-//     place among the chapters giving that PT, A1 first, EX last) x
-//     multiplier, the boss boss_multiplier times that.
-//
-// Also the official per-enemy drops (expedition_activity_template, the
-// client's table): the enemy's event PT and second currencies (r04's SP
-// boss gives Bunbun UR Vouchers), scaled by table_multiplier; the larger
-// amount wins when the formula gives the same resource.
-//
-// And the page's count (H4/E5): a resource PT's page shows data1, which
-// nothing raised. Now every grant of a resource that is an open PT page's
-// (battles, missions, mail) adds to that page's data1, and the page is
-// pushed (SC_11201) so the client shows it at once.
+// And the page's count: a resource PT's page shows data1, which nothing
+// raised. Now every grant of a resource that is an open PT page's (battles,
+// missions, mail) adds to that page's data1, and the page is pushed
+// (SC_11201) so the client shows it at once.
 
 import (
 	"encoding/json"
 	"slices"
-	"sort"
 	"sync"
 	"time"
 
@@ -44,10 +24,6 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
-
-// eventPTNearby is how far an event's PT page's id may be from its map
-// activity's to be taken as its (the ids of one event are consecutive)
-const eventPTNearby = 30
 
 // eventMapActivities are the maps' on_activity (expedition_data_by_map).
 var eventMapActivities = sync.OnceValue(func() map[uint32]uint32 {
@@ -81,119 +57,6 @@ var activityClients = sync.OnceValue(func() map[uint32]json.RawMessage {
 	}
 	return clients
 })
-
-// eventPTOfActivity is the PT resource a map activity's battles give (its
-// PT_ACT's PT, its PTID or its ptId), 0 for none. Read from the activity's
-// config_client as Activity:GetConfigClientPTDrop does.
-func eventPTOfActivity(activity uint32) (resource uint32) {
-	var client map[string]json.RawMessage
-	if json.Unmarshal(activityClients()[activity], &client) != nil {
-		return 0
-	}
-	read := func(key string) uint32 {
-		var v uint32
-		if raw, ok := client[key]; ok {
-			_ = json.Unmarshal(raw, &v)
-		}
-		return v
-	}
-	if act := read("PT_ACT"); act != 0 {
-		if pt, ok := activityConfigs[act]; ok {
-			if tables := eventPages(); tables != nil {
-				if row, ok := tables.pts[pt.ConfigID]; ok && !ptIsItem(row) {
-					return row.Pt
-				}
-			}
-		}
-		return 0
-	}
-	if id := read("PTID"); id != 0 {
-		return id
-	}
-	return read("ptId")
-}
-
-// eventPTNearbyPage is the resource PT of the open PT page linked to an
-// event's map activity (its linkActID), else the nearest one (the events
-// whose maps name no PT).
-func eventPTNearbyPage(activity uint32, now time.Time) uint32 {
-	tables := eventPages()
-	if tables == nil {
-		return 0
-	}
-	best, bestDistance := uint32(0), uint32(eventPTNearby+1)
-	for _, config := range openActivities(now) {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
-			continue
-		}
-		row, ok := tables.pts[config.ConfigID]
-		if !ok || row.Type != 1 || row.Pt == 0 {
-			continue
-		}
-		// a page naming the map activity (config_client linkActID) is its
-		var client struct {
-			LinkActID uint32 `json:"linkActID"`
-		}
-		if json.Unmarshal(activityClients()[config.ID], &client) == nil && client.LinkActID == activity {
-			return row.Pt
-		}
-		distance := max(config.ID, activity) - min(config.ID, activity)
-		if distance < bestDistance {
-			best, bestDistance = row.Pt, distance
-		}
-	}
-	return best
-}
-
-// chapterPT is the PT resource a chapter's battles give now and its tier,
-// 0 when none (not an event map, or its event closed).
-func chapterPT(template *chapterTemplate, now time.Time) (uint32, uint32) {
-	if template == nil {
-		return 0, 0
-	}
-	activity, ok := eventMapActivities()[template.mapID]
-	if !ok {
-		return 0, 0
-	}
-	if _, open := openActivity(activity, now); !open {
-		return 0, 0
-	}
-	resource := eventPTOfActivity(activity)
-	if resource == 0 {
-		resource = eventPTNearbyPage(activity, now)
-	}
-	if resource == 0 {
-		return 0, 0
-	}
-	return resource, chapterPTTier(template.id, resource, now)
-}
-
-// chapterPTTier is a chapter's place (1-based) among the chapters of open
-// events giving the same PT, by id.
-func chapterPTTier(chapterID, resource uint32, now time.Time) uint32 {
-	var ids []uint32
-	for id, template := range chapterTemplates {
-		activity, ok := eventMapActivities()[template.mapID]
-		if !ok {
-			continue
-		}
-		if _, open := openActivity(activity, now); !open {
-			continue
-		}
-		pt := eventPTOfActivity(activity)
-		if pt == 0 {
-			pt = eventPTNearbyPage(activity, now)
-		}
-		if pt == resource {
-			ids = append(ids, id)
-		}
-	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
-	if i := slices.Index(ids, chapterID); i >= 0 {
-		return uint32(i + 1)
-	}
-	return 1
-}
 
 // eventPTBattleDrops is a won battle's event PT: the official per-enemy
 // drops of the expedition beaten (eventPTTableDrops). The local layer adds
