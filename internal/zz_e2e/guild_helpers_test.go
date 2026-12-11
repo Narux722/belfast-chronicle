@@ -107,6 +107,10 @@ func gSendRaw(c *Client, id int, fields map[protowire.Number]uint64) error {
 		}
 	}
 	c.index++
-	_, err := c.conn.Write(protocol.AppendFrame(nil, id, c.index, payload))
+	frame, err := protocol.AppendFrame(nil, id, c.index, payload)
+	if err != nil {
+		return err
+	}
+	_, err = c.conn.Write(frame)
 	return err
 }
