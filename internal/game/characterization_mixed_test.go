@@ -9,7 +9,6 @@ package game
 import (
 	"context"
 	"encoding/json"
-	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -321,35 +320,28 @@ func TestCharacterization_Mixed_BossGuild(t *testing.T) {
 		if !s.unlimitedJoins && s.monthlyJoins > 0 && guildJoinsCap() != s.monthlyJoins {
 			t.Errorf("joins per month %d", guildJoinsCap())
 		}
-		if s.clientLimit && (guildClientJoinsCap() != s.monthlyJoins || guildBossReportedCount(2) != 2) {
-			t.Errorf("with client_limit: cap %d, count %d", guildClientJoinsCap(), guildBossReportedCount(2))
+		// since 2026-12-11 the game is always told the server's cap
+		if s.monthlyJoins > 0 && guildClientJoinsCap() != guildJoinsCap() {
+			t.Errorf("the game's cap %d, the server's %d", guildClientJoinsCap(), guildJoinsCap())
 		}
-		t.Logf("%d attempts, %d joins per month, client_limit %v", s.attempts, guildJoinsCap(), s.clientLimit)
+		t.Logf("%d attempts, %d joins per month", s.attempts, guildJoinsCap())
 	})
-	t.Run("without_client_limit", func(t *testing.T) {
+	t.Run("the_game_is_told", func(t *testing.T) {
 		withValue(t, &guildBossSettings, guildBossConfig{attempts: 10, monthlyJoins: 15})
-		if guildClientJoinsCap() != 0 {
-			t.Error("the game must not know the cap")
-		}
-		if guildBossReportedCount(2) != 0 || guildBossReportedCount(guildBossDailyLimit()) != guildBossDailyLimit() {
-			t.Errorf("count: %d with 2, %d at the limit", guildBossReportedCount(2), guildBossReportedCount(guildBossDailyLimit()))
+		if guildClientJoinsCap() != 15 || guildJoinsCap() != 15 {
+			t.Errorf("the game's cap %d, the server's %d", guildClientJoinsCap(), guildJoinsCap())
 		}
 	})
 	t.Run("unlimited_joins", func(t *testing.T) {
-		withValue(t, &guildBossSettings, guildBossConfig{attempts: 10, unlimitedJoins: true, clientLimit: true})
-		if guildJoinsCap() != math.MaxUint32 || guildReportedJoins(5) != 0 || guildClientJoinsCap() != 0 {
-			t.Errorf("cap %d, reported %d, the game's cap %d", guildJoinsCap(), guildReportedJoins(5), guildClientJoinsCap())
+		withValue(t, &guildBossSettings, guildBossConfig{attempts: 10, unlimitedJoins: true})
+		if guildJoinsCap() != guildUnlimitedJoins || guildClientJoinsCap() != guildUnlimitedJoins {
+			t.Errorf("cap %d, the game's cap %d", guildJoinsCap(), guildClientJoinsCap())
 		}
 	})
 	t.Run("off", func(t *testing.T) {
 		withValue(t, &guildBossSettings, guildBossConfig{})
 		if guildBossDailyLimit() != guildBossDailyCount || guildJoinsCap() != guildJoinsPerMonth || guildClientJoinsCap() != 0 {
 			t.Errorf("limit %d, joins %d, the game's cap %d", guildBossDailyLimit(), guildJoinsCap(), guildClientJoinsCap())
-		}
-		for _, n := range []uint32{0, 1, 5} {
-			if guildBossReportedCount(n) != n || guildReportedJoins(n) != n {
-				t.Errorf("counts changed with %d", n)
-			}
 		}
 	})
 }

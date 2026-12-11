@@ -19,6 +19,7 @@ package game
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sync"
 	"time"
@@ -53,16 +54,20 @@ var puzzleConnectLayer = sync.OnceValue(func() *puzzleConnectRules {
 	return &config
 })
 
-// localPuzzleConnectFragments are the fragments a boss beaten on a campaign
-// stage gives while a Puzzle Connect page runs.
-func localPuzzleConnectFragments(template *chapterTemplate, boss bool, now time.Time) []*protobuf.DROPINFO {
+// puzzleConnectPageFragments are, for a boss beaten on a campaign stage, the
+// fragments each running Puzzle Connect page gives (the resource its
+// requests ask for), by the page's activity: what the server pays
+// (localPuzzleConnectFragments) and the game lists before the battle
+// (clientEventPT).
+func puzzleConnectPageFragments(template *chapterTemplate, now time.Time) map[uint32][]*protobuf.DROPINFO {
 	config := puzzleConnectLayer()
-	if config == nil || !boss || template == nil {
+	if config == nil || template == nil {
 		return nil
 	}
 	if chapterQuotaRules()[template.id].mapType != mapTypeScenario || template.mapID < config.FromChapter {
 		return nil
 	}
+	pages := map[uint32][]*protobuf.DROPINFO{}
 	var resources []uint32
 	for _, page := range openActivities(now) {
 		if page.Type != activityTypePuzzleConnect {
@@ -71,12 +76,23 @@ func localPuzzleConnectFragments(template *chapterTemplate, boss bool, now time.
 		for _, id := range gamedata.IDs(page.ConfigData) {
 			if need := puzzleConnectRequests()[id].Need; len(need) >= 3 && !slices.Contains(resources, need[1]) {
 				resources = append(resources, need[1])
+				pages[page.ID] = append(pages[page.ID], dropInfo(dropTypeResource, need[1], config.FragmentsPerStage))
 			}
 		}
 	}
+	return pages
+}
+
+// localPuzzleConnectFragments are the fragments a boss beaten on a campaign
+// stage gives while a Puzzle Connect page runs.
+func localPuzzleConnectFragments(template *chapterTemplate, boss bool, now time.Time) []*protobuf.DROPINFO {
+	if !boss {
+		return nil
+	}
+	pages := puzzleConnectPageFragments(template, now)
 	var drops []*protobuf.DROPINFO
-	for _, resource := range resources {
-		drops = append(drops, dropInfo(dropTypeResource, resource, config.FragmentsPerStage))
+	for _, activity := range slices.Sorted(maps.Keys(pages)) {
+		drops = append(drops, pages[activity]...)
 	}
 	return drops
 }

@@ -11,13 +11,13 @@ package game
 // operation's daily_count the server sends (GuildBossMission, set when the
 // operation is fetched with CS_61005), raised by itself after each battle
 // (ReduceDailyCnt). With data/EN/server/guild_boss.json the server allows
-// daily_attempts fights, and reports daily_count 0 while some are left:
+// daily_attempts fights and the game is told the same number through the
+// server's tables (clientsync.go); daily_count is the fights done:
 //
 //	{"enabled": true, "daily_attempts": 10}
 
 import (
 	"fmt"
-	"math"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
@@ -31,14 +31,13 @@ type guildBossConfig struct {
 	unlimitedJoins bool   // unlimited_monthly_joins
 	// monthlyJoins: monthly_joins, operations joined a month before an extra
 	// one is needed (0: the official guildset efficiency_param_times, 2); the
-	// game is told with client_limit (clientsync.go)
+	// game is told the same cap (clientsync.go)
 	monthlyJoins uint32
-	// clientLimit: the game knows daily_attempts (guildset
-	// operation_daily_boss_count from clientsync.go, `client-tables`), so
-	// daily_count is the fights done ("7/10"); off, the official game's 1
-	// is kept working by reporting 0 while fights are left
-	clientLimit bool
 }
+
+// guildUnlimitedJoins is the monthly joins of unlimited_monthly_joins, for
+// the server and the game alike: more operations than a month holds.
+const guildUnlimitedJoins = 99
 
 var guildBossSettings = sync.OnceValue(func() guildBossConfig {
 	raw, err := gamedata.ServerFile("guild_boss.json")
@@ -59,7 +58,11 @@ var guildBossSettings = sync.OnceValue(func() guildBossConfig {
 	if !file.Enabled {
 		return guildBossConfig{}
 	}
-	config := guildBossConfig{attempts: min(file.DailyAttempts, 100), unlimitedJoins: file.UnlimitedJoins, monthlyJoins: min(file.MonthlyJoins, 99), clientLimit: file.ClientLimit}
+	config := guildBossConfig{attempts: min(file.DailyAttempts, 100), unlimitedJoins: file.UnlimitedJoins, monthlyJoins: min(file.MonthlyJoins, 99)}
+	if file.ClientLimit {
+		// the game is always told the server's numbers now
+		logger.WithFields("GuildBoss").Info("client_limit is ignored: the game is told the server's numbers")
+	}
 	logger.WithFields("GuildBoss").Info(fmt.Sprintf("on: %d guild boss fights a day (0: official), operations joined a month: %d (0: official), without a monthly limit: %v", config.attempts, config.monthlyJoins, config.unlimitedJoins))
 	return config
 })
@@ -72,14 +75,15 @@ func guildBossAttempts() uint32 { return guildBossSettings().attempts }
 // operations a month, then each needs an extra operation
 // (handleJoinGuildOperation); the client checks it with its own table
 // against the operation's join_times (GuildEvent:IsLimitedJoin, the join
-// button and the "n/2" counter). With unlimited_monthly_joins the server
-// doesn't count the cap (nor do the guild bots) and reports join_times 0.
+// button and the "n/2" counter). The server and the game share the cap
+// (guildClientJoinsCap through the server's tables) and the real join_times;
+// unlimited_monthly_joins is a cap of guildUnlimitedJoins.
 
 // guildJoinsCap is how many operations a month are joined before an extra
 // operation is needed.
 func guildJoinsCap() uint32 {
 	if guildBossSettings().unlimitedJoins {
-		return math.MaxUint32
+		return guildUnlimitedJoins
 	}
 	if joins := guildBossSettings().monthlyJoins; joins > 0 {
 		return joins
@@ -91,18 +95,10 @@ func guildJoinsCap() uint32 {
 // (guildset efficiency_param_times), 0 when it keeps its own.
 func guildClientJoinsCap() uint32 {
 	settings := guildBossSettings()
-	if settings.unlimitedJoins || !settings.clientLimit {
-		return 0
+	if settings.unlimitedJoins {
+		return guildUnlimitedJoins
 	}
 	return settings.monthlyJoins
-}
-
-// guildReportedJoins is the join_times the client is sent.
-func guildReportedJoins(joins uint32) uint32 {
-	if guildBossSettings().unlimitedJoins {
-		return 0
-	}
-	return joins
 }
 
 // guildBossDailyLimit is how many boss fights a commander has a day.
@@ -113,19 +109,8 @@ func guildBossDailyLimit() uint32 {
 	return guildBossDailyCount
 }
 
-// guildBossReportedCount is the daily_count the client is sent: 0 while
-// fights are left, the fights done once none are.
-func guildBossReportedCount(done uint32) uint32 {
-	if guildBossAttempts() > 0 && !guildBossSettings().clientLimit && done < guildBossDailyLimit() {
-		return 0
-	}
-	return done
-}
-
 // The layer comes in through the engine's extension points.
 func init() {
 	guildBossDailyLimitExt = guildBossDailyLimit
-	guildBossShownCountExt = guildBossReportedCount
-	guildShownJoinsExt = guildReportedJoins
 	guildJoinsCapExt = guildJoinsCap
 }

@@ -245,6 +245,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Daily raids every day with ten attempts.
 - Research costs less and gives more; shipyard tasks need no grinding.
 - The shipyard tasks a factor lowers (`blueprint_tasks.json`) show their lowered target in the game, which counts, shows and claims against the same number as the server; the tasks that ask for items or coins ask for the lowered amount too.
+- The guild operation's daily fights and monthly joins that `guild_boss.json` changes reach the game with the server's tables, and it gets the real counts: an unlimited month is 99 joins on both sides. `client_limit` is read and ignored.
+- A campaign boss lists before the battle the Puzzle Connect fragments it pays while the page runs (`puzzle_connect.json`).
 - The dorm holds more ships and trains on both floors.
 
 ### Client

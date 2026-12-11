@@ -15,7 +15,8 @@ package game
 // chapter info can't read and the fleet screen hangs on (oldptboss.go).
 //
 // For every expedition of the chapters of the open events, and the bosses
-// that give a companion page's trust, the client gets the entries of what the
+// that give a companion page's trust or a Puzzle Connect page's fragments,
+// the client gets the entries of what the
 // server pays, 4 values each, the map's activity as the one that runs. Only
 // the client's table changes (ClientDerived): the server's copy stays the
 // official one it scales.
@@ -33,7 +34,7 @@ import (
 // clientEventPT sets pt_drop_display of the expeditions that pay PT now.
 func clientEventPT(set func(table, key, field string, value any), now time.Time) {
 	id := func(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
-	if !eventPTSettings().on && len(npcTrustSettings().Pages) == 0 {
+	if !eventPTSettings().on && len(npcTrustSettings().Pages) == 0 && puzzleConnectLayer() == nil {
 		return
 	}
 	known := expeditionActivityRows()
@@ -71,6 +72,10 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 			}
 			for _, page := range npcTrustSettings().Pages {
 				add(boss, npcTrustPageDrops(page, template, boss, now), page.Activity)
+			}
+			// the Puzzle Connect fragments of a campaign boss (local_puzzleconnect.go)
+			for activity, drops := range puzzleConnectPageFragments(template, now) {
+				add(boss, drops, activity)
 			}
 		}
 		if !eventMap {

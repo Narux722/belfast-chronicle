@@ -210,7 +210,7 @@ func clientSyncRaidsAndMeta(set func(table, key, field string, value any), now t
 		}
 	}
 
-	if settings := guildBossSettings(); settings.attempts > 0 && settings.clientLimit {
+	if settings := guildBossSettings(); settings.attempts > 0 {
 		set("guildset", "operation_daily_boss_count", "key_value", guildBossDailyLimit())
 	}
 	// local: the zone the game shows its clock and day/night in (mod
