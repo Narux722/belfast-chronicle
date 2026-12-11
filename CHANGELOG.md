@@ -102,6 +102,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Campaign maps
 
+- A War Archives D map's boss in Clearing Mode gives a clear bonus, as chapters 9 to 16 do: 600–700 coins on the first D map, 900–1000 on the second and 1050–1150 on the third, with 3 to 7, 8 or 9 T2 and T3 upgrade parts.
 - Hard maps and SP stages have their daily quota.
 - Campaign battles cost oil.
 - The new commander's EXP bonus (+100 % of ships' and commander's EXP below level 80 or 100, while its activity runs) applies in normal, hard, event and War Archives stages and in daily raids: the game showed it in the battle result, but the EXP came without it.

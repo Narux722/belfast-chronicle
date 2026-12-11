@@ -2,7 +2,10 @@ package game
 
 import (
 	"math/rand/v2"
+	"sync"
 
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -30,16 +33,64 @@ var clearBonusCoins = map[uint32][2]uint32{
 	1601: {2310, 2310}, 1602: {2470, 2470}, 1603: {2270, 2270}, 1604: {2040, 2040},
 }
 
-// clearBonus is the coins beating expedition adds in session: the stage's
-// Clear Bonus for its boss in Clearing Mode, none otherwise.
+// The War Archives' D maps of E.X. events have one too, in Clearing Mode
+// [W EN: War Archives § Oil Caps and Farming Efficiency, "Coins (clear)"
+// 600–700, 900–1000 and 1050–1150 on the first, second and third D map,
+// "Upgrade Parts" 3–7, 3–8 and 3–9 "T2T3"; weak: one wiki only]. The wiki doesn't say which parts: each is a
+// T2 or a T3 part of any of the five kinds, as likely (deduced).
+var archiveClearBonus = map[string]struct{ coins, parts [2]uint32 }{
+	"D1": {[2]uint32{600, 700}, [2]uint32{3, 7}},
+	"D2": {[2]uint32{900, 1000}, [2]uint32{3, 8}},
+	"D3": {[2]uint32{1050, 1150}, [2]uint32{3, 9}},
+}
+
+// clearBonusParts are the T2 and T3 upgrade parts (general, main gun,
+// torpedo, anti-air gun, aircraft).
+var clearBonusParts = []uint32{17002, 17003, 17012, 17013, 17022, 17023, 17032, 17033, 17042, 17043}
+
+// archiveChapterNames is chapter_template chapter_name of the War Archives
+// stages.
+var archiveChapterNames = sync.OnceValue(func() map[uint32]string {
+	rows, err := gamedata.Table[struct {
+		Name string `json:"chapter_name"`
+	}]("chapter_template")
+	names := map[uint32]string{}
+	if err != nil {
+		logger.WithFields("ClearBonus").Warn("chapter_template: " + err.Error())
+		return names
+	}
+	for id, row := range rows {
+		if isRemasterChapter(id) {
+			names[id] = row.Name
+		}
+	}
+	return names
+})
+
+// drawBetween is a number drawn evenly in [low, high].
+func drawBetween(low, high uint32) uint32 {
+	if high > low {
+		return low + rand.Uint32N(high-low+1)
+	}
+	return low
+}
+
+// clearBonus is what beating expedition adds in session: the stage's Clear
+// Bonus for its boss in Clearing Mode, none otherwise.
 func clearBonus(session *chapterSession, expedition expeditionTemplate) []*protobuf.DROPINFO {
-	coins, ok := clearBonusCoins[session.template.id]
-	if !ok || !session.loopMode() || !expedition.isBoss() {
+	if !session.loopMode() || !expedition.isBoss() {
 		return nil
 	}
-	amount := coins[0]
-	if coins[1] > coins[0] {
-		amount += rand.Uint32N(coins[1] - coins[0] + 1)
+	if coins, ok := clearBonusCoins[session.template.id]; ok {
+		return []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, drawBetween(coins[0], coins[1]))}
 	}
-	return []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, amount)}
+	bonus, ok := archiveClearBonus[archiveChapterNames()[session.template.id]]
+	if !ok {
+		return nil
+	}
+	drops := []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, drawBetween(bonus.coins[0], bonus.coins[1]))}
+	for range drawBetween(bonus.parts[0], bonus.parts[1]) {
+		drops = mergeDrop(drops, dropTypeItem, clearBonusParts[rand.IntN(len(clearBonusParts))], 1)
+	}
+	return drops
 }
