@@ -251,8 +251,8 @@ func editExchangeCodes(edit func(map[string]json.RawMessage) error) error {
 // writeServerFile replaces <region>/server/<name> (where a link to it
 // points) with data, through a temporary file renamed over it.
 func writeServerFile(name string, data []byte) error {
-	dir := filepath.Join(gamedata.RegionDir(), "server")
-	path := filepath.Join(dir, name)
+	path := gamedata.ServerFilePath(name) // motor: where it is read from (the extension point's)
+	dir := filepath.Dir(path)              // motor: the folder of that file
 	if target, err := filepath.EvalSymlinks(path); err == nil {
 		path = target
 	} else if !errors.Is(err, os.ErrNotExist) {
