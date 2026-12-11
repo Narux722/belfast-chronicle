@@ -39,11 +39,13 @@ package game
 // [client: model/vo/task/task.lua getProgress, GetBossTimeStamp ~= 0]; the
 // server works it out the same way when it is claimed (clienttaskprogress.go).
 //
-// Not done here: the gametip dal_chapter_tip says the control bars fall with
-// the Battle Contributions the server's players earn, the seized sector's
-// reward goes by mail to who took part (extraenemy_template reward) and, to
-// who never cleared it, as a mission (replace_task). The bars still fall one
-// HP per clear, as handleCollabBossRushData counts them.
+// The gametip dal_chapter_tip says the control bars fall with the Battle
+// Contributions the server's players earn, the seized sector's reward goes
+// by mail to who took part (extraenemy_template reward) and, to who never
+// cleared it, as a mission (replace_task). Here the bars fall one HP per
+// clear, as handleCollabBossRushData counts them, so the commander always
+// took part: the clear that seizes a sector mails its reward
+// (collabsectormail.go).
 
 import (
 	"context"
@@ -251,8 +253,11 @@ func (game *Game) collabBossRushSettle(client *connection.Client, config activit
 		if err != nil {
 			return err
 		}
-		_, err = tx.reachBossMarks(config.ID, boss[0], rates[sector], []uint32{0}, now)
-		return err
+		reached, err := tx.reachBossMarks(config.ID, boss[0], rates[sector], []uint32{0}, now)
+		if err != nil {
+			return err
+		}
+		return tx.collabSectorMail(config, sector, boss[0], reached, now)
 	})
 	if err != nil {
 		return nil, err

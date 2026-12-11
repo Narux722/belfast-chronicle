@@ -63,6 +63,8 @@ type activityWorldBossConfig struct {
 // extraenemy_template row: a server-wide boss and its HP
 type extraEnemyConfig struct {
 	HP uint32 `json:"hp"`
+	// motor: what a seized collab sector mails (collabsectormail.go)
+	RewardDisplay [][]uint32 `json:"reward_display"`
 }
 
 // extraenemy_series_template row (CollabrateBossRushSeriesData): boss_id[1]
