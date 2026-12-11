@@ -198,6 +198,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 ### Event rotations
 
 - Past events can be played again in rotations, several at once, each rotation keeping its own progress.
+- A rotation's War Archives hold what they held in its time: the entries added after its period starts are closed (in r06, 24 of 55), so an event is never live and in the Archive at once.
 - `belfast events list|show|check|use|official` manages the rotations.
 - The gem packs of each time are back: the ones the shop sold with the events of 2018 to 2023 (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Promise Crate), which today's tables no longer bring, are sold again in the rotation of their period.
 - A rotation runs the cruise pass that came out in its own period: the rotations that start in September 2023 and in November 2024 ran the pass that was ending when they start, and run the next one now (October 2023, December 2024).

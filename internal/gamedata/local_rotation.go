@@ -423,6 +423,10 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	logOverride("Rotation", fmt.Sprintf("rotation %s (%s) since %s: %d activities open, %d official ones closed, %d skipped (unknown or not dated)",
 		rotation.ID, rotation.Name, activated.Format(time.DateOnly), len(openIDs), len(closed), len(skipped)), logger.LOG_LEVEL_INFO)
+	// the War Archives of the rotation's time (local_archiveepoch.go)
+	if archives := archiveEpochRules(config, rotation); len(archives) > 0 {
+		rules["re_map_template"] = append(rules["re_map_template"], archives...)
+	}
 	return rules, nil
 }
 
