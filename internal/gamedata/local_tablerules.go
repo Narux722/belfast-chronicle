@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -26,9 +27,24 @@ const overridesFile = "table_overrides.json"
 
 // namedRule is a rule of table_overrides.json with its optional name: a
 // profile's rule named like one of the server folder's takes its place.
+// A rule without "name" whose comment starts with "[<name>] " is named
+// that way, so the server folder can name its rules in a form any version
+// of the server reads.
 type namedRule struct {
 	Name string `json:"name,omitempty"`
 	Rule
+}
+
+// commentName is the "[<name>] " a comment starts with, "" when none.
+func commentName(comment string) string {
+	if !strings.HasPrefix(comment, "[") {
+		return ""
+	}
+	end := strings.Index(comment, "] ")
+	if end < 2 || strings.ContainsAny(comment[1:end], "[] ") {
+		return ""
+	}
+	return comment[1:end]
 }
 
 // readRulesFile reads one table_overrides.json, by table. A missing file is
@@ -62,6 +78,11 @@ func readRulesFile(path string, loud bool) map[string][]namedRule {
 		if err := DecodeStrict(value, &list); err != nil {
 			complain(fmt.Sprintf("%s: %s: %v (ignored)", path, table, err))
 			continue
+		}
+		for i := range list {
+			if list[i].Name == "" {
+				list[i].Name = commentName(list[i].Comment)
+			}
 		}
 		out[table] = list
 	}

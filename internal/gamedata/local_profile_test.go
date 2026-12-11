@@ -105,7 +105,8 @@ func TestLocal_ProfileRulesMerge(t *testing.T) {
 		"gameset": [
 			{"name": "oil cap", "keys": ["max_oil"], "set": {"key_value": 999999}},
 			{"keys": ["max_gold"], "set": {"key_value": 9999999}},
-			{"name": "test only", "keys": ["buy_oil_limit"], "set": {"key_value": 99}}
+			{"name": "test only", "keys": ["buy_oil_limit"], "set": {"key_value": 99}},
+			{"comment": "[tagged] a rule named in its comment", "keys": ["max_level"], "set": {"key_value": 1}}
 		],
 		"shop_template": [{"ids": [1], "set": {"price": 1}}]
 	}`)
@@ -114,7 +115,8 @@ func TestLocal_ProfileRulesMerge(t *testing.T) {
 		"gameset": [
 			{"keys": ["max_gold"], "set": {"key_value": 2000000}},
 			{"name": "oil cap", "keys": ["max_oil"], "set": {"key_value": 80000}},
-			{"name": "test only", "disabled": true}
+			{"name": "test only", "disabled": true},
+			{"name": "tagged", "disabled": true}
 		],
 		"user_level": [{"set": {"max_oil": 60000}}]
 	}`)
@@ -124,14 +126,17 @@ func TestLocal_ProfileRulesMerge(t *testing.T) {
 		return string(rule.Set["key_value"])
 	}
 	gameset := merged["gameset"]
-	if len(gameset) != 4 {
-		t.Fatalf("gameset: %d rules, 4 expected", len(gameset))
+	if len(gameset) != 5 {
+		t.Fatalf("gameset: %d rules, 5 expected", len(gameset))
+	}
+	if !gameset[3].Disabled || gameset[3].Name != "tagged" {
+		t.Fatalf("a rule named in its comment is replaced by name: %+v", gameset[3])
 	}
 	if gameset[0].Name != "oil cap" || value(gameset[0]) != "80000" {
 		t.Fatalf("the named rule is replaced in place: %+v", gameset[0])
 	}
-	if value(gameset[1]) != "9999999" || value(gameset[3]) != "2000000" {
-		t.Fatalf("an unnamed rule goes after the folder's: %s, %s", value(gameset[1]), value(gameset[3]))
+	if value(gameset[1]) != "9999999" || value(gameset[4]) != "2000000" {
+		t.Fatalf("an unnamed rule goes after the folder's: %s, %s", value(gameset[1]), value(gameset[4]))
 	}
 	if !gameset[2].Disabled || gameset[2].Name != "test only" {
 		t.Fatalf("a disabled named rule takes the place of the folder's: %+v", gameset[2])
@@ -156,5 +161,23 @@ func TestLocal_ProfileRulesStrict(t *testing.T) {
 	}
 	if len(rules["user_level"]) != 1 || rules["user_level"][0].Name != "caps" {
 		t.Fatalf("the other table: %+v", rules["user_level"])
+	}
+}
+
+// TestLocal_ProfileRuleCommentName: "[<name>] " at the head of a comment
+// names the rule; anything else does not.
+func TestLocal_ProfileRuleCommentName(t *testing.T) {
+	for comment, want := range map[string]string{
+		"[test-gold-cap] The game's gold cap": "test-gold-cap",
+		"[x] y":                               "x",
+		"no tag":                              "",
+		"[] empty":                            "",
+		"[two words] no":                      "",
+		"[unclosed tag":                       "",
+		"[tag]no space":                       "",
+	} {
+		if got := commentName(comment); got != want {
+			t.Errorf("%q: %q, %q expected", comment, got, want)
+		}
 	}
 }
