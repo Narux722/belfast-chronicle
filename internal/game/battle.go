@@ -42,7 +42,8 @@ const (
 	scenarioPlayerExp = 65
 	// scenarioGold / scenarioBossGold are the coins (Coins, 59001 in the
 	// award lists) a won normal / boss battle dropped in the capture; the
-	// amount isn't in the client data.
+	// amount isn't in the client data (the cargo and elite fleets':
+	// battlegold.go).
 	scenarioGold     = 9
 	scenarioBossGold = 44
 	// a boss battle's draws from the chapter's award pools (capture: one tech
@@ -550,7 +551,7 @@ func saveShipBattleState(ctx context.Context, queries *db.Queries, ship db.Ship)
 func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, score uint32) []*protobuf.DROPINFO {
 	if !expedition.isBoss() {
 		ship := scenarioShipDrop(template, expedition, score)                                                                 // motor: (chapterships.go)
-		return append(enemyItemDropsExt(template, []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, scenarioGold)}), ship...) // motor: an extension point (motor_ext.go)
+		return append(enemyItemDropsExt(template, []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, battleGold(expedition))}), ship...) // motor: an extension point (motor_ext.go); the fleet's coins (battlegold.go)
 	}
 	drops := []*protobuf.DROPINFO{
 		dropInfo(dropTypeVItem, vitemSpecializedCore, bossCoresExt()), // motor: an extension point (motor_ext.go)
