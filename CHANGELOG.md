@@ -145,6 +145,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Events
 
+- A War Archives entry outside its time window can't be played, as the game shows it locked.
 - Cruise passes work: PT, weekly missions and rewards.
 - Event pages work: PT rewards, collections, coupons, magazines, sign-ins.
 - Level rewards and the research catch-up can be claimed.

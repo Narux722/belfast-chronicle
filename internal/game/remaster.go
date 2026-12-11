@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"database/sql"
+	"encoding/json" // motor: the archives' windows
 	"errors"
 	"sync"
 	"time"
@@ -58,6 +59,11 @@ var (
 	// the chapters listed by the non-activity archives (config_data); the
 	// client marks their whole maps as archives (ChapterProxy:buildRemasterMaps)
 	remasterChapters map[uint32]bool
+	// remasterWindows are the time windows of the archives that have one
+	// (re_map_template.time, none in the client's data), by chapter: the
+	// client locks an archive outside its window (LevelRemasterView,
+	// inTime(time): "levelScene_remaster_do_not_open")
+	remasterWindows map[uint32]gamedata.Window // motor: the archives' windows
 )
 
 // remasterMaps is the chapter_template.map of the archive stages, built
@@ -74,10 +80,11 @@ var remasterMaps = sync.OnceValue(func() map[uint32]bool {
 
 func loadRemasterData() error {
 	var rows map[uint32]struct {
-		ActivityID   uint32     `json:"activity_id"`
-		ActivityType uint32     `json:"activity_type"`
-		ConfigData   []uint32   `json:"config_data"`
-		DropGain     [][]uint32 `json:"drop_gain"`
+		ActivityID   uint32          `json:"activity_id"`
+		ActivityType uint32          `json:"activity_type"`
+		ConfigData   []uint32        `json:"config_data"`
+		DropGain     [][]uint32      `json:"drop_gain"`
+		Time         json.RawMessage `json:"time"` // motor: the archives' windows
 	}
 	var gameset map[string]uint32
 	err := gamedata.LoadAll(
@@ -100,10 +107,16 @@ func loadRemasterData() error {
 	remasterAwards = map[remasterAwardKey]remasterAward{}
 	remasterAwardsByChapter = map[[2]uint32][]uint32{}
 	remasterChapters = map[uint32]bool{}
+	remasterWindows = map[uint32]gamedata.Window{} // motor: the archives' windows
 	for _, row := range rows {
+		var window gamedata.Window // motor: the archives' windows
+		timed := len(row.Time) > 0 && string(row.Time) != "null" && json.Unmarshal(row.Time, &window) == nil
 		if row.ActivityType != remasterTypeSEA && row.ActivityType != remasterTypeSIA {
 			for _, id := range row.ConfigData {
 				remasterChapters[id] = true
+				if timed { // motor: the archives' windows
+					remasterWindows[id] = window
+				}
 			}
 		}
 		for i, gain := range row.DropGain {
@@ -117,6 +130,13 @@ func loadRemasterData() error {
 		}
 	}
 	return nil
+}
+
+// motor: remasterChapterOpen is whether chapterID's archive is in its
+// window: one without a window always is.
+func remasterChapterOpen(chapterID uint32, now time.Time) bool {
+	window, ok := remasterWindows[chapterID]
+	return !ok || window.Open(now)
 }
 
 // isRemasterChapter is Map:isRemaster for the chapter's map.
@@ -175,6 +195,9 @@ func (tx *Tx) addRemasterTickets(count uint32) error {
 func (tx *Tx) spendRemasterTickets(chapterID, sorties uint32) error {
 	if sorties == 0 || !isRemasterChapter(chapterID) {
 		return nil
+	}
+	if !remasterChapterOpen(chapterID, time.Now()) { // motor: a closed archive
+		return errRefused
 	}
 	state, err := remasterState(tx.ctx, tx.Queries, tx.commanderID)
 	if err != nil {
