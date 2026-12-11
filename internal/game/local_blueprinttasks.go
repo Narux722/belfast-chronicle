@@ -10,25 +10,25 @@ package game
 //
 // The client has its own task_data_template: a task is finished when the
 // progress the server sent reaches ITS target_num (Task:isFinish,
-// model/vo/task/task.lua; ShipBluePrint:getTaskStateById for the Dev. Dock),
-// so lowering target_num on the server alone changes nothing. Instead, once
-// the real progress reaches the lowered target (target_num * factor, rounded
-// up), the progress is stored and sent as the whole target_num, which the
-// client takes as finished and the claim (taskClaim) accepts. The experience
-// tasks get it as soon as they are accepted. The rule is applied where a
-// task's progress is set: on accept (acceptTasks: the Dev. Dock's CS_20007,
-// the opening tasks of a level), when events count for it
+// model/vo/task/task.lua; ShipBluePrint:getTaskStateById for the Dev. Dock).
+// So the lowered target (target_num * factor, rounded up) goes into the
+// server's task configs and, through the server's tables (clientRows), into
+// the game's: both count, show and claim against the same number. The
+// "Gather" tasks (1000 items, 1002 coins), which the client checks against
+// its own bag and takes from it on claim (SubmitTaskCommand.CheckTaskSub),
+// ask for the lowered amount on both sides too. The opening tasks' Fleet
+// Technology points (1050, TechnologyNationProxy:getNationPoint, from the
+// collection) stay as they are.
+//
+// A task done at once (target 0: the experience ones with
+// complete_exp_tasks, the Library's with "library") keeps its target and is
+// stored and sent with the whole target_num as soon as it is accepted, which
+// the client takes as finished and the claim (taskClaim) accepts. That is
+// applied where a task's progress is set: on accept (acceptTasks: the Dev.
+// Dock's CS_20007, the opening tasks of a level), when events count for it
 // (applyTaskEvents), when combat data packs are used
 // (handleBlueprintSpeedup), and at login for the tasks already open
 // (syncBlueprintTasks), before SC_20001 lists them.
-//
-// Only the sub types whose progress the client takes from the server can be
-// lowered (blueprintEasySubTypes). Those it computes itself (Task.getProgress)
-// stay as they are: the opening tasks' Fleet Technology points (1050,
-// TechnologyNationProxy:getNationPoint, from the collection), and the
-// "Gather" tasks (1000 items, 1002 coins: its own bag against target_num,
-// which it also takes from the bag itself on claim, SubmitTaskCommand
-// .CheckTaskSub).
 //
 // remove_all (and the per type "remove" switches) goes past that: the
 // research's own tasks are handed in by the server itself, whatever their
@@ -92,14 +92,71 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// blueprintEasySubTypes are the research ship tasks' sub types the client
-// counts from the progress the server sends (Task.getProgress's default
-// case): the Tech Academy projects (110), the first series' ship groups in
-// the Library (1040, opening tasks) and the sortie exp (1041).
+// blueprintEasySubTypes are the research ship tasks' sub types the rule
+// lowers: the Tech Academy projects (110), the first series' ship groups in
+// the Library (1040, opening tasks), the sortie exp (1041) and the "Gather"
+// ones (1000 items, 1002 coins).
 var blueprintEasySubTypes = map[uint32]bool{
-	TaskSubResearch:   true,
-	TaskSubShipGroups: true,
-	TaskSubSortieExp:  true,
+	TaskSubResearch:     true,
+	TaskSubShipGroups:   true,
+	TaskSubSortieExp:    true,
+	TaskSubGiveItem:     true,
+	TaskSubGiveResource: true,
+}
+
+// blueprintLowered are the research ship tasks whose target_num the rule
+// lowered in taskConfigs: their official target, to put it back.
+var blueprintLowered = map[uint32]uint32{}
+
+// blueprintOfficialTarget is a task's target_num in the game's data, before
+// the rule lowered it.
+func blueprintOfficialTarget(id uint32) uint32 {
+	if official, ok := blueprintLowered[id]; ok {
+		return official
+	}
+	return taskConfigs[id].TargetNum
+}
+
+// restoreBlueprintTargets puts back the official target_num of the tasks the
+// rule lowered (a reload, or the rule off).
+func restoreBlueprintTargets() {
+	for id, official := range blueprintLowered {
+		if config, ok := taskConfigs[id]; ok {
+			config.TargetNum = official
+			taskConfigs[id] = config
+		}
+	}
+	clear(blueprintLowered)
+}
+
+// lowerBlueprintTargets writes the lowered target_num of every research ship
+// task the rule lowers into taskConfigs: the server counts and claims
+// against it, and the game gets it with the server's tables (clientRows).
+func lowerBlueprintTargets() {
+	lower := func(id uint32) {
+		target, ok := blueprintEasyTarget(id)
+		config, known := taskConfigs[id]
+		if !ok || !known || target == 0 || target >= config.TargetNum {
+			return
+		}
+		blueprintLowered[id] = config.TargetNum
+		config.TargetNum = target
+		taskConfigs[id] = config
+	}
+	for _, id := range slices.Sorted(maps.Keys(blueprintOfTask)) {
+		lower(id)
+	}
+	for _, id := range blueprintOpenTasks {
+		lower(id)
+	}
+}
+
+// blueprintTargetRows are the lowered target_num rows for the game's
+// task_data_template.
+func blueprintTargetRows(set func(table string, id uint32, field string, value any)) {
+	for _, id := range slices.Sorted(maps.Keys(blueprintLowered)) {
+		set("task_data_template", id, "target_num", taskConfigs[id].TargetNum)
+	}
 }
 
 // blueprintExpSubTypes are the experience ones, done at once with
@@ -147,6 +204,7 @@ var blueprintEasy struct {
 
 // loadBlueprintTasks reads server/blueprint_tasks.json (off without it).
 func loadBlueprintTasks() error {
+	restoreBlueprintTargets()
 	blueprintEasy.on = false
 	raw, err := gamedata.ServerFile("blueprint_tasks.json")
 	if err != nil || raw == nil {
@@ -214,7 +272,8 @@ func loadBlueprintTasks() error {
 	for _, id := range blueprintOpenTasks {
 		count(id)
 	}
-	logger.WithFields("BlueprintTasks").Info(fmt.Sprintf("on: research ship tasks x%g (%d lowered), %d done at once (exp tasks: %v)", factor, lowered, done, blueprintEasy.completeExp))
+	lowerBlueprintTargets()
+	logger.WithFields("BlueprintTasks").Info(fmt.Sprintf("on: research ship tasks x%g (%d lowered, for the game too), %d done at once (exp tasks: %v)", factor, lowered, done, blueprintEasy.completeExp))
 	if len(names) > 0 || blueprintEasy.library || blueprintEasy.wait || blueprintEasy.cooldown || blueprintEasy.fleetTech {
 		logger.WithFields("BlueprintTasks").Info(fmt.Sprintf("removed: %d research tasks handed in by the server (%s), library: %v, wait: %v, cooldown: %v, fleet tech stars: %v",
 			handed, strings.Join(names, ", "), blueprintEasy.library, blueprintEasy.wait, blueprintEasy.cooldown, blueprintEasy.fleetTech))
@@ -255,19 +314,26 @@ func blueprintEasyTarget(id uint32) (uint32, bool) {
 		return 0, true
 	}
 	// the epsilon keeps 1000000 x 0.1 at 100000 and not 100001
-	target := uint32(math.Ceil(float64(config.TargetNum)*blueprintEasy.factor - 1e-9))
-	return min(target, config.TargetNum), true
+	official := blueprintOfficialTarget(id)
+	target := uint32(math.Ceil(float64(official)*blueprintEasy.factor - 1e-9))
+	return min(target, official), true
 }
 
 // blueprintEasyProgress is the progress a research ship task is stored and
-// sent with: its whole target_num once progress reaches the lowered target,
-// progress otherwise (and for the tasks the rule leaves alone).
+// sent with: a task done at once, its whole target_num; a lowered one, at
+// most its target (an old progress past it, from before the target was in
+// the tables); the others, progress.
 func blueprintEasyProgress(id, progress uint32) uint32 {
 	target, ok := blueprintEasyTarget(id)
-	if !ok || progress < target {
+	switch {
+	case !ok:
 		return progress
+	case target == 0:
+		return max(progress, taskConfigs[id].TargetNum)
+	case progress > target && blueprintLowered[id] != 0:
+		return target
 	}
-	return max(progress, taskConfigs[id].TargetNum)
+	return progress
 }
 
 // easeBlueprintTasks brings the commander's open research ship tasks to

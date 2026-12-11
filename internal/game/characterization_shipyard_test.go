@@ -173,14 +173,22 @@ func TestCharacterization_Shipyard_EasyProgress(t *testing.T) {
 			if !ok {
 				continue
 			}
-			meta := taskConfigs[id].TargetNum
+			// since 2026-12-11 a lowered target is the task's target_num for
+			// the server and the game (clientRows): the progress stays at it;
+			// a task done at once still gets its whole target_num
+			meta := blueprintOfficialTarget(id)
+			want := target
 			if target == 0 {
 				zero++
+				want = meta
 			} else {
 				withFactor++
+				if target < meta && taskConfigs[id].TargetNum != target {
+					t.Errorf("%d: target_num %d in the configs, the lowered one is %d", id, taskConfigs[id].TargetNum, target)
+				}
 			}
-			if got := blueprintEasyProgress(id, target); got != max(target, meta) {
-				t.Errorf("%d: with %d progress it stays %d, expected %d", id, target, got, max(target, meta))
+			if got := blueprintEasyProgress(id, target); got != want {
+				t.Errorf("%d: with %d progress it stays %d, expected %d", id, target, got, want)
 			}
 			if target > 0 && blueprintEasyProgress(id, target-1) != target-1 {
 				t.Errorf("%d: before the easy target the progress changed", id)
@@ -203,7 +211,7 @@ func TestCharacterization_Shipyard_EasyProgress(t *testing.T) {
 				continue
 			}
 			withFactor++
-			meta := taskConfigs[id].TargetNum
+			meta := blueprintOfficialTarget(id)
 			if want := min(uint32(math.Ceil(float64(meta)*blueprintEasy.factor-1e-9)), meta); target != want {
 				t.Errorf("%d: easy target %d, expected %d (target %d, factor %g)", id, target, want, meta, blueprintEasy.factor)
 			}
@@ -216,6 +224,9 @@ func TestCharacterization_Shipyard_EasyProgress(t *testing.T) {
 	t.Run("off", func(t *testing.T) {
 		if err := withConfig(t, "blueprint_tasks.json", withEnabled(t, "blueprint_tasks.json", false), loadBlueprintTasks); err != nil {
 			t.Fatal(err)
+		}
+		if len(blueprintLowered) != 0 {
+			t.Fatalf("with the feature off %d targets stay lowered", len(blueprintLowered))
 		}
 		for _, id := range tasks {
 			if _, ok := blueprintEasyTarget(id); ok {

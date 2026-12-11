@@ -244,6 +244,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Daily raids every day with ten attempts.
 - Research costs less and gives more; shipyard tasks need no grinding.
+- The shipyard tasks a factor lowers (`blueprint_tasks.json`) show their lowered target in the game, which counts, shows and claims against the same number as the server; the tasks that ask for items or coins ask for the lowered amount too.
 - The dorm holds more ships and trains on both floors.
 
 ### Client
