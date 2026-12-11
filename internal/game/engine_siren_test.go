@@ -854,7 +854,7 @@ func TestEngine_Siren_ACopyByMention(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		effect, event uint32
-		copyCount         int
+		copyCount     int
 	}{{5133, 5101, 1}, {5140, 5104, 2}} {
 		m := &worldMap{RandomID: 22, TemplateID: tid}
 		op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(1)}
@@ -2099,7 +2099,6 @@ func TestEngine_Siren_TriggersOfObscured(t *testing.T) {
 		t.Error("no promoted wave after 3 waves")
 	}
 }
-
 
 // ice also carries the fleet when it enters it with a single-cell move (the
 // direction is the one it brings from its cell). Ice lets you arrive and

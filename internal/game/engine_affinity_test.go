@@ -16,11 +16,11 @@ import (
 // change. A sunk ship loses 10 morale, which goes in SHIP_EXP.energy.
 func TestEngine_Affinity_ByMoraleAndOath(t *testing.T) {
 	cases := []struct {
-		name          string
+		name             string
 		morale, affinity uint32
-		oath       uint32
-		hp              uint32
-		raises, lowers      bool
+		oath             uint32
+		hp               uint32
+		raises, lowers   bool
 		finalMorale      uint32
 	}{
 		{"high morale", 120, 5000, 0, 100, true, false, 120},

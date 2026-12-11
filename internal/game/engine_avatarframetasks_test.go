@@ -204,7 +204,7 @@ func TestOracle_Frames_Limit(t *testing.T) {
 	// 101171-101174: stars 2 to 5 of 5
 	cases := []struct {
 		template, limit uint32
-		cumple            bool
+		cumple          bool
 	}{
 		{101171, 0, true}, {101171, 1, false}, {101172, 1, true}, {101172, 2, false},
 		{101173, 2, true}, {101173, 3, false}, {101174, 3, true}, {101174, 1, true},

@@ -223,4 +223,3 @@ func TestOracle_Map_RepairOfEmergency(t *testing.T) {
 		t.Error("a fleet without strategy 4 used it")
 	}
 }
-

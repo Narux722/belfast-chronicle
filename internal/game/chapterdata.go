@@ -406,7 +406,7 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 	// motor: the encounters (chapterrecon.go)
 	template.investigationRatio, template.avoidRequire = row.InvestigationRatio, row.AvoidRequire
 	template.isAirAttack, template.airStrikes = row.IsAirAttack == 1, row.AmbushEventRatio
-	template.airDominance = row.AirDominance // motor: (chapterrecon.go)
+	template.airDominance = row.AirDominance                    // motor: (chapterrecon.go)
 	template.aiRefresh, template.champions = championRules(row) // motor: the Siren fleets (chapterchampions.go)
 	return template, nil
 }

@@ -270,7 +270,7 @@ func TestPerf_Tables_SavedAndItsForget(t *testing.T) {
 			t.Fatal(err)
 		}
 		for name, body := range map[string]string{
-			"thing.json":    `{"1":{"id":1,"value":` + row + `}}`,
+			"thing.json":   `{"1":{"id":1,"value":` + row + `}}`,
 			"gameset.json": `{"list":{"key_value":0,"description":` + list + `}}`,
 		} {
 			if err := os.WriteFile(filepath.Join(tables, name), []byte(body), 0o644); err != nil {
@@ -382,7 +382,7 @@ func TestPerf_Tables_LargeDrop(t *testing.T) {
 	write := func(value string) {
 		t.Helper()
 		for name, body := range map[string]string{
-			"small.json":  `{"1":{"id":1,"value":` + value + `}}`,
+			"small.json": `{"1":{"id":1,"value":` + value + `}}`,
 			"large.json": `{"1":{"id":1,"value":` + value + `,"padding":"` + placeholder + `"}}`,
 		} {
 			if err := os.WriteFile(filepath.Join(tables, name), []byte(body), 0o644); err != nil {

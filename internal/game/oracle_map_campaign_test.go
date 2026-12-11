@@ -367,7 +367,7 @@ func TestOracle_Map_ModeClear(t *testing.T) {
 			ambush = 1
 		}
 		for _, c := range []struct {
-			field string
+			field  string
 			engine any
 		}{
 			{"grids", cells},

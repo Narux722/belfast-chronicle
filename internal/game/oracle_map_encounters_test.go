@@ -188,7 +188,7 @@ func TestEngine_Map_EvasionWithTech(t *testing.T) {
 	tech := map[uint32]map[uint32]uint32{shipTypeDestroyer: {techAttrDodge: 7}}
 	for _, tc := range []struct {
 		theTemplate uint32
-		adds      float64
+		adds        float64
 	}{{highest, 7}, {other, 0}} {
 		ship := db.Ship{TemplateID: tc.theTemplate, Level: 80, Intimacy: 6000}
 		s := reconShip{ship: ship, slots: make([]uint32, shipEquipSlots)}

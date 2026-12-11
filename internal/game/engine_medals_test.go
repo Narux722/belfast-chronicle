@@ -16,8 +16,8 @@ import (
 // (medal_template).
 const (
 	medalVictories = 10011 // Naval Service Medal
-	dailyMedal   = 10021 // Naval Devotion Medal
-	medalShipsMap = 10031 // Seaborne Explorer Medal
+	dailyMedal     = 10021 // Naval Devotion Medal
+	medalShipsMap  = 10031 // Seaborne Explorer Medal
 	medalAffinity  = 10051 // Rose Vows Award
 )
 

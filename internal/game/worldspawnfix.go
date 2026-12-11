@@ -46,7 +46,7 @@ const (
 // addReplacedEvents marks in spawned the events effects of types 38, 39
 // and 51 bring onto a map.
 func addReplacedEvents(spawned map[uint32]bool) {
-	for _, effect:= range worldEffects {
+	for _, effect := range worldEffects {
 		var raw []json.RawMessage
 		if json.Unmarshal(effect.Params, &raw) != nil {
 			continue
@@ -58,7 +58,7 @@ func addReplacedEvents(spawned map[uint32]bool) {
 				ids = append(ids, rawUint(raw[1]))
 			}
 		case worldEffectReplaceMany:
-			for _, pair:= range raw {
+			for _, pair := range raw {
 				var ab []uint32
 				if json.Unmarshal(pair, &ab) == nil && len(ab) == 2 {
 					ids = append(ids, ab[1])
@@ -72,8 +72,8 @@ func addReplacedEvents(spawned map[uint32]bool) {
 				}
 			}
 		}
-		for _, id:= range ids {
-			if _, ok:= worldEvents[id]; ok && id != 0 {
+		for _, id := range ids {
+			if _, ok := worldEvents[id]; ok && id != 0 {
 				spawned[id] = true
 			}
 		}

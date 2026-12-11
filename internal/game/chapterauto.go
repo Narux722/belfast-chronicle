@@ -578,7 +578,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 			return nil, err
 		}
 		drops = append(drops, sortie...)
-		tx.event(stageShipEvents(sortie)...) // motor: the ships a stage drops, for a medal (trophycounts.go)
+		tx.event(stageShipEvents(sortie)...)   // motor: the ships a stage drops, for a medal (trophycounts.go)
 		if mainCampaignMap(battle.ChapterID) { // motor: up to one urgent commission a stage (urgentcommissions.go)
 			urgent++
 		}

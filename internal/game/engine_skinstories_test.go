@@ -19,7 +19,7 @@ import (
 // 29017 for 51605).
 func TestOracle_SkinStory_Pages(t *testing.T) {
 	for _, tc := range []struct {
-		page uint32
+		page    uint32
 		mission string
 	}{{50202, "24577"}, {51605, "29017"}} {
 		task, ok := tableClient(t, "task_data_template")[tc.mission].(map[string]any)

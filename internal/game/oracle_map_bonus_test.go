@@ -46,7 +46,7 @@ func bonusOfWiki(t *testing.T, chapter int) map[uint32][2]uint32 {
 		if len(cells) < 6 {
 			continue
 		}
-		value := cells[5] // Map | escort | boss | sub | per sortie | map | clear
+		value := cells[5]                           // Map | escort | boss | sub | per sortie | map | clear
 		if j := strings.Index(value, ","); j >= 0 { // 15-4: "~2852-3097, 2970": the range
 			value = value[:j]
 		}

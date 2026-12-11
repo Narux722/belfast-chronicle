@@ -37,10 +37,10 @@ import (
 const taskSubBuySupplyShop = 52
 
 const (
-	taskSubJoinGuild = 403 // TASK_SUB_TYPE_JOIN_GUILD: 1 while in a guild
+	taskSubJoinGuild = 403  // TASK_SUB_TYPE_JOIN_GUILD: 1 while in a guild
 	taskSubPT        = 1001 // TASK_SUB_TYPE_PT
-	taskSubStories = 1005 // TASK_SUB_STROY
-	taskSubPTPlus  = 1032 // TASK_SUB_TYPE_PT_PLUS
+	taskSubStories   = 1005 // TASK_SUB_STROY
+	taskSubPTPlus    = 1032 // TASK_SUB_TYPE_PT_PLUS
 )
 
 // clientTaskProgress is the progress the client counts for a task of

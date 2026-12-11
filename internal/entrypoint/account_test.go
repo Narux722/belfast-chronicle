@@ -90,7 +90,7 @@ func TestEngine_Account_BindAUserToACommander(t *testing.T) {
 	// nor is a commander that does not exist, an empty password or an empty user accepted
 	for _, tc := range []struct {
 		user, key string
-		commander     uint32
+		commander uint32
 	}{{"x", "y", 999}, {"x", "", two.ID}, {" ", "y", two.ID}} {
 		if _, err := runAccountLink(path, tc.user, tc.commander, tc.key, now); err == nil {
 			t.Errorf("%+v had to be refused", tc)

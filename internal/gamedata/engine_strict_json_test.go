@@ -26,7 +26,7 @@ func TestEngine_StrictJSON(t *testing.T) {
 		t.Fatalf("a well-written file: %v, %+v", err, ok)
 	}
 	for name, text := range map[string]string{
-		"top":     `{"enabled": true, "enabeld": true}`,
+		"top":       `{"enabled": true, "enabeld": true}`,
 		"in a map":  `{"options": {"a": {"cuont": 3}}}`,
 		"in a list": `{"list": [{"count": 1, "extra": 2}]}`,
 	} {

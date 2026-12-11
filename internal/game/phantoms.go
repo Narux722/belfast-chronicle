@@ -79,7 +79,7 @@ func (game *Game) handleGetPhantomQuestProgress(client *connection.Client, req *
 			continue
 		}
 		reply.ShipCountList = append(reply.ShipCountList, &protobuf.KVDATA{Key: proto.Uint32(id), Value: proto.Uint32(wins[id])}) // motor: phantomwins.go
-		delete(ships, id) // once per ship
+		delete(ships, id)                                                                                                         // once per ship
 	}
 	return client.Send(reply)
 }

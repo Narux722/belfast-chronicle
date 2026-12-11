@@ -173,9 +173,9 @@ func TestEngine_Map_SubmarineAttacks(t *testing.T) {
 // wiki, Combat § Attack Mode), in ten-thousandths of item_data.
 func TestEngine_Map_SubmarineDamage(t *testing.T) {
 	cases := []struct {
-		hunter subHunter
-		theLevel  uint32
-		want   uint32
+		hunter   subHunter
+		theLevel uint32
+		want     uint32
 	}{
 		{subHunter{power: 10000, level: 100}, 100, 1500},
 		{subHunter{power: 10000, level: 100}, 80, 2000},

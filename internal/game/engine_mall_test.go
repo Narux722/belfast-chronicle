@@ -38,8 +38,8 @@ func TestOracle_Mall_Floor(t *testing.T) {
 	}
 	floor := tables.floors[1]
 	for _, tc := range []struct {
-		attrs    [][]uint32
-		rank    uint32
+		attrs  [][]uint32
+		rank   uint32
 		income uint32
 	}{
 		{nil, mallRankClose, 0},
