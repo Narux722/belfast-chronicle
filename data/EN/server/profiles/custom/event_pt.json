@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. table_multiplier scales the event points the game's own tables give per enemy.",
+  "enabled": true,
+  "table_multiplier": 1
+}

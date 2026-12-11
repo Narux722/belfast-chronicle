@@ -372,6 +372,9 @@ func raidRewardPacks(set func(table, key, field string, value any), id func(uint
 	for _, sid := range slices.Sorted(maps.Keys(dailyStages)) {
 		stage := dailyStages[sid]
 		rule := dailyRaidsPlus.Raids[stage.level.id] // without extra_drops: the official ones x2
+		if mult == 1 && len(rule.ExtraDrops) == 0 && dailyRaidGems(stage) == 0 {
+			continue // nothing past the official: the game keeps its own list
+		}
 		var contents [][]uint32
 		for _, award := range stage.awards {
 			if isCoinsAward(award.kind, award.id) {
@@ -448,7 +451,7 @@ func multipliedEntry(raw []json.RawMessage, mult uint32) []any {
 // drop_client: the pack, then its official entries with the redesign's
 // amounts.
 func researchRewardPacks(set func(table, key, field string, value any), id func(uint32) string, packs *rewardPackSet, items map[uint32]map[string]json.RawMessage) {
-	if !researchRedesign.Enabled {
+	if !researchRedesign.Enabled || !researchRedesignChanges() {
 		return
 	}
 	// the T2 designs the server draws (researchDrops), and the official
@@ -473,6 +476,9 @@ func researchRewardPacks(set func(table, key, field string, value any), id func(
 		shown := configDrops(config.DropClient)
 		all := applyResearchRedesignDrops(config, configDrops(config.DropClient))
 		multiplied := applyResearchRedesignDrops(config, configDrops(config.DropClient))[:len(shown)]
+		if slices.EqualFunc(dropsContents(all), dropsContents(shown), slices.Equal[[]uint32]) {
+			continue // nothing past the project's own list: the game keeps it
+		}
 		var pack uint32
 		if len(config.DropClient) >= 4 {
 			pack = packs.pack(rewardPackResearch, "Research Rewards",
@@ -490,6 +496,22 @@ func researchRewardPacks(set func(table, key, field string, value any), id func(
 		// the card holds 4 (TechnologyScene: two rows of two): the rest is in the pack
 		set("technology_data_template", id(rid), "drop_client", list[:min(len(list), 4)])
 	}
+}
+
+// researchRedesignChanges tells whether the redesign gives any project more
+// than its own list: at its neutral values the game keeps the official lists.
+func researchRedesignChanges() bool {
+	for _, config := range researchProjects {
+		if len(config.DropClient) == 0 {
+			continue
+		}
+		shown := configDrops(config.DropClient)
+		all := applyResearchRedesignDrops(config, configDrops(config.DropClient))
+		if !slices.EqualFunc(dropsContents(all), dropsContents(shown), slices.Equal[[]uint32]) {
+			return true
+		}
+	}
+	return false
 }
 
 // handbookRewardPacks are the Handbook tasks' packs, with each one's

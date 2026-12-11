@@ -1,0 +1,9 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. food.extension_multiplier scales what a food storage expansion adds; food.meal_buff_multiplier the dorm EXP bonus of meals. The game gets both with the server's tables.",
+  "enabled": true,
+  "food": {
+    "enabled": true,
+    "extension_multiplier": 1,
+    "meal_buff_multiplier": 1
+  }
+}

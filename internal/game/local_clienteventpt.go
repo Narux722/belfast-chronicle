@@ -34,7 +34,7 @@ import (
 // clientEventPT sets pt_drop_display of the expeditions that pay PT now.
 func clientEventPT(set func(table, key, field string, value any), now time.Time) {
 	id := func(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
-	if !eventPTSettings().on && len(npcTrustSettings().Pages) == 0 && puzzleConnectLayer() == nil {
+	if !eventPTChangesPay() && len(npcTrustSettings().Pages) == 0 && puzzleConnectLayer() == nil {
 		return
 	}
 	known := expeditionActivityRows()
@@ -102,6 +102,14 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 		}
 		set("expedition_activity_template", key, "pt_drop_display", rows[expedition])
 	}
+}
+
+// eventPTChangesPay tells whether event_pt.json changes what a battle pays:
+// off, or with no PT of its own (base 0) and the official drops x1, the game
+// keeps its own lists.
+func eventPTChangesPay() bool {
+	settings := eventPTSettings()
+	return settings.on && (settings.base > 0 || settings.tableMultiplier != 1)
 }
 
 // clientTableScale is what the official per-enemy drops are paid times:

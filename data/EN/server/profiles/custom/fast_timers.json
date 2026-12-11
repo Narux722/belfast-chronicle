@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. factor scales every wait the server decides (builds, commissions, research, classes and the like): below 1 they are shorter, never longer than the official wait.",
+  "enabled": true,
+  "factor": 1
+}

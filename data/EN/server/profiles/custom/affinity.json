@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. multiplier scales the affinity ships gain (battles, secretary, dorm hearts, gifts).",
+  "enabled": true,
+  "multiplier": 1
+}

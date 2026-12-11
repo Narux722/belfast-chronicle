@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. multiplier scales the EXP a ship gets from the ships used to enhance it.",
+  "enabled": true,
+  "multiplier": 1
+}

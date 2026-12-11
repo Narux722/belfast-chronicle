@@ -1,0 +1,11 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. cost_multiplier scales what a Research Academy project costs; the other multipliers scale its rewards by kind, the catch-up blueprints and their cap.",
+  "enabled": true,
+  "cost_multiplier": 1,
+  "blueprint_multiplier": 1,
+  "design_multiplier": 1,
+  "material_multiplier": 1,
+  "specialized_core_multiplier": 1,
+  "catchup_multiplier": 1,
+  "catchup_cap_multiplier": 1
+}

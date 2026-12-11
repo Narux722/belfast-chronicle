@@ -1,0 +1,8 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. sync_pt_multiplier scales the Sync Points of META battles; meta_tactics.meta_book_exp_multiplier the EXP of META skill books.",
+  "enabled": true,
+  "sync_pt_multiplier": 1,
+  "meta_tactics": {
+    "meta_book_exp_multiplier": 1
+  }
+}

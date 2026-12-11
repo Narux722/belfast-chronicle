@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. item_multiplier scales the items a campaign boss drops (ships unchanged).",
+  "enabled": true,
+  "item_multiplier": 1
+}

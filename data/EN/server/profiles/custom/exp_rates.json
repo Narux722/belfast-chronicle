@@ -1,0 +1,6 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. commander_exp_multiplier scales the commander EXP of battles; skill_book_exp_multiplier the EXP of skill books in classes.",
+  "enabled": true,
+  "commander_exp_multiplier": 1,
+  "skill_book_exp_multiplier": 1
+}

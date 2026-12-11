@@ -1,0 +1,9 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. battle_speeds are the speeds a modified game's battle speed button cycles through (1, 2 and 4 without this profile); they reach the game with the server's tables.",
+  "enabled": true,
+  "battle_speeds": [
+    1,
+    2,
+    4
+  ]
+}

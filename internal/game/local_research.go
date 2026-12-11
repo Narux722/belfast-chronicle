@@ -214,7 +214,7 @@ func applyResearchRedesignDrops(config researchConfig, drops []*protobuf.DROPINF
 			it := researchItems[id]
 			switch it.Type {
 			case itemTypeBlueprint:
-				d.Number = proto.Uint32(max(3, num*researchRedesign.BlueprintMultiplier))
+				d.Number = proto.Uint32(num * researchRedesign.BlueprintMultiplier)
 			case itemTypeDesign:
 				d.Number = proto.Uint32(num * researchRedesign.DesignMultiplier)
 			case itemTypeMaterial:

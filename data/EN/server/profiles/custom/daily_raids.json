@@ -1,0 +1,5 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. vanilla_loot_multiplier scales the loot of a Daily Raid battle.",
+  "enabled": true,
+  "vanilla_loot_multiplier": 1
+}

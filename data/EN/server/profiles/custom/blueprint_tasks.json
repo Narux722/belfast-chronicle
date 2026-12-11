@@ -1,0 +1,6 @@
+{
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. factor scales the target of each research ship task, between 0 (done at once) and 1 (as the game); the game gets the lowered target too. The experience tasks count as the game counts them (complete_exp_tasks false).",
+  "enabled": true,
+  "factor": 1,
+  "complete_exp_tasks": false
+}

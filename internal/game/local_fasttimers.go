@@ -69,7 +69,7 @@ type fastTimersFile struct {
 }
 
 // fastTimerRule is a system's resolved setting: a cap (0 none) and a factor
-// (0 none).
+// (0 none, 1 the official wait).
 type fastTimerRule struct {
 	on      bool
 	seconds uint32
@@ -113,7 +113,7 @@ func loadFastTimers() error {
 				rule.factor = *entry.Factor
 			}
 		}
-		if rule.factor < 0 || rule.factor >= 1 {
+		if rule.factor < 0 || rule.factor > 1 {
 			if rule.factor != 0 {
 				logger.WithFields("FastTimers", logger.FieldValue("system", name), logger.FieldValue("factor", rule.factor)).Warn("factor must be between 0 and 1, ignored")
 			}
