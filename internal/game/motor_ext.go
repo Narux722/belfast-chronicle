@@ -447,12 +447,6 @@ var dailyRaidLimitExt = func(level *dailyLevel) uint32 {
 	return level.limit
 }
 
-// dailyRaidCommanderExpExt may give the commander EXP for a won raid
-// (default: nothing).
-var dailyRaidCommanderExpExt = func(tx *Tx, reply *protobuf.SC_40004, expedition expeditionTemplate, score, ships uint32) error {
-	return nil
-}
-
 // dailyRaidReplyExt sends a raid battle's or Quick Battle's reply (default:
 // the reply alone).
 var dailyRaidReplyExt = func(game *Game, client *connection.Client, reply proto.Message, now time.Time) error {

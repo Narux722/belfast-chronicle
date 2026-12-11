@@ -91,7 +91,6 @@ var extDefaults = map[string]func() func(){
 	"dailyRaidsAllDaysExt":        extDefault(&dailyRaidsAllDaysExt, dailyRaidsAllDaysExt),
 	"dailyRaidCountsExt":          extDefault(&dailyRaidCountsExt, dailyRaidCountsExt),
 	"dailyRaidLimitExt":           extDefault(&dailyRaidLimitExt, dailyRaidLimitExt),
-	"dailyRaidCommanderExpExt":    extDefault(&dailyRaidCommanderExpExt, dailyRaidCommanderExpExt),
 	"dailyRaidReplyExt":           extDefault(&dailyRaidReplyExt, dailyRaidReplyExt),
 	"dailyQuickSystemExt":         extDefault(&dailyQuickSystemExt, dailyQuickSystemExt),
 	"dailyQuickRewardsExt":        extDefault(&dailyQuickRewardsExt, dailyQuickRewardsExt),

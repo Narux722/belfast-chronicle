@@ -92,8 +92,8 @@ type expeditionAwardsConfig struct {
 // when they add up to 100%, as the tiers of a stage do, else each on its
 // own). Containers and "Mystery" placeholders are drawn like a pack's
 // content (resolveContent). Entries whose amount is only a word ("Few",
-// "Numerous": the coins of every stage) have no amount in the client data
-// and are left out. server/daily_awards.json (loadDailyAwards) adds what
+// "Numerous") have no amount in the client data: the coins take the wiki's
+// (dailyStageCoins), the rest are left out. server/daily_awards.json (loadDailyAwards) adds what
 // only the wiki gives: how many tier picks a clear makes, counts by rank.
 func loadDailyLevels() error {
 	var levels map[uint32]dailyLevelConfig
@@ -122,6 +122,9 @@ func loadDailyLevels() error {
 			stage := &dailyStage{id: entry[0], level: level, minLvl: entry[1], tierCount: 1}
 			for _, award := range expeditions[entry[0]].AwardDisplay {
 				parsed, ok := parseDailyAward(award)
+				if !ok {
+					parsed, ok = dailyStageCoins(id, entry[1], award) // motor: the coins the wiki gives (dailyraidawards.go)
+				}
 				if !ok {
 					vague++
 					continue
@@ -430,11 +433,9 @@ func battleEndOil(ships map[uint32]db.Ship) uint32 {
 // and gives the ships expedition exp x rank x morale (x MVP / flagship) and
 // affinity, as a campaign battle without its x2 (scenarioExpRate): the
 // wiki's S-rank EXP of every daily stage it lists is the stage's exp x 1.2.
-// A loss gives nothing (the wiki: no exp). Commander exp is not given (no
-// table, capture or wiki number for a daily battle, the client adds
-// player_exp: BattleGateRoutine.Exit, GeneralPlayerCosume): the local layer
-// may give one. Nor meowfficer exp (the client's Exit
-// never reads commander_exp).
+// A loss gives nothing (the wiki: no exp). A win gives commander exp
+// (dailyraidawards.go), not meowfficer exp (the client's Exit never reads
+// commander_exp).
 func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003) error {
 	ctx, now := context.Background(), time.Now()
 	stage := dailyStages[req.GetData()]
@@ -522,7 +523,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 				return err
 			}
 		}
-		if err := dailyRaidCommanderExpExt(tx, reply, expedition, score, uint32(len(ships.updated))); err != nil { // motor: an extension point (motor_ext.go)
+		if err := tx.dailyRaidCommanderExp(reply, expedition, score, uint32(len(ships.updated)), rookieBuff); err != nil { // motor: battle_cost_template[2] gives commander EXP (dailyraidawards.go)
 			return err
 		}
 		reply.DropInfo = stage.roll(score)
