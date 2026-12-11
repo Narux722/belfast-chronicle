@@ -141,6 +141,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Event pages work: PT rewards, collections, coupons, magazines, sign-ins.
 - Level rewards and the research catch-up can be claimed.
 - Event maps pay PT, with the first-wins-of-the-day bonus.
+- A coalition replayed from the War Archives (Frostfall, Welcome to Little Academy) costs its Data Keys on the server too (1, 2 or 3 by series): the game took them on its side only, and a series could start without them.
 - PT pages, rankings and avatar frames follow the PT earned.
 - Limited construction banners work, with their rate-ups, pity exchange and tickets.
 - Boss rush events are playable, auto-battle included.
