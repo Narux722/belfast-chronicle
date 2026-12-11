@@ -16,7 +16,7 @@ import (
 // time.
 func TestEngine_UrgentCommissions(t *testing.T) {
 	before := urgentCommissionRoll
-	urgentCommissionRoll = func() bool { return true }
+	urgentCommissionRoll = func(uint32) bool { return true }
 	t.Cleanup(func() { urgentCommissionRoll = before })
 
 	open := 0
@@ -33,7 +33,7 @@ func TestEngine_UrgentCommissions(t *testing.T) {
 	now := time.Now()
 	offer := func(chances int) []*protobuf.COLLECTIONINFO {
 		t.Helper()
-		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.offerUrgentCommissions(chances, 120, now) })
+		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.offerUrgentCommissions(make([]uint32, chances), 120, now) })
 		for _, push := range tx.pushes {
 			if msg, ok := push.(*protobuf.SC_13011); ok {
 				return msg.GetCollection()
@@ -87,5 +87,19 @@ func TestEngine_UrgentCommissions(t *testing.T) {
 	}
 	if !normal || !hard || other {
 		t.Errorf("campaign maps: normal %v, hard %v, others %v", normal, hard, other)
+	}
+}
+
+// TestEngine_UrgentCommissions_Chances: chapter 1 offers none, the others
+// do; a boss's chance is higher than a common fleet's.
+func TestEngine_UrgentCommissions_Chances(t *testing.T) {
+	if urgentCampaignChapter(101) || urgentCampaignChapter(104) {
+		t.Error("chapter 1 offers urgent commissions")
+	}
+	if !urgentCampaignChapter(201) || !urgentCampaignChapter(1304) {
+		t.Error("chapters 2 and 13 offer none")
+	}
+	if urgentChanceBoss <= urgentChanceCommon || urgentChanceEnter >= urgentChanceCommon {
+		t.Errorf("chances: enter %d, common %d, boss %d", urgentChanceEnter, urgentChanceCommon, urgentChanceBoss)
 	}
 }

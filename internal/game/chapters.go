@@ -385,6 +385,15 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		if err := tx.spendRemasterTickets(template.id, 1); err != nil {
 			return err
 		}
+		if urgentCampaignChapter(template.id) { // motor: entering a campaign map may offer an urgent commission (urgentcommissions.go)
+			commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
+			if err != nil {
+				return err
+			}
+			if err := tx.offerUrgentCommissions([]uint32{urgentChanceEnter}, commander.Level, time.Now()); err != nil {
+				return err
+			}
+		}
 		if elite != nil {
 			if err := saveEliteFleet(ctx, tx.Queries, client.CommanderID, elite); err != nil {
 				return err

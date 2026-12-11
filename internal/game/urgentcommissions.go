@@ -17,9 +17,12 @@ package game
 //     the ids SC_13011 brought between CS_13014 and SC_13015, so the push goes
 //     ahead of the reply.
 //
-// No source gives the chance, how many can wait at once or how one is picked:
-// urgentCommissionPercent and urgentCommissionMax are no source, and one is
-// picked evenly among those open at the commander's level not on the list.
+// The chances are the CN wiki's (委托机制及利用方法 § 紧急委托掉率, a players'
+// study; weak): 0.5 % on entering a Main Campaign map, 3 % a won battle
+// against a common fleet and 7.5 % against the boss, none in chapter 1. No
+// source gives how many can wait at once or how one is picked:
+// urgentCommissionMax is no source, and one is picked evenly among those
+// open at the commander's level not on the list.
 
 import (
 	"cmp"
@@ -35,17 +38,26 @@ const (
 	// commissionTypeUrgent is collection_template type 2, the commissions
 	// with a time limit offered after battles
 	commissionTypeUrgent = 2
-	// urgentCommissionPercent is the chance a won Main Campaign battle, or a
-	// Main Campaign stage handed over with a permit, offers one. no source
-	urgentCommissionPercent = 5
+	// the chances one is offered, in hundredths of a percent: entering a Main
+	// Campaign map, winning against a common fleet, against the boss (also a
+	// stage handed over with a permit)
+	urgentChanceEnter  = 50
+	urgentChanceCommon = 300
+	urgentChanceBoss   = 750
 	// urgentCommissionMax is how many urgent commissions can be on the list
 	// at once, offered or running. no source
 	urgentCommissionMax = 8
 )
 
-// urgentCommissionRoll tells whether one chance offers an urgent commission
-// (the tests make it certain).
-var urgentCommissionRoll = func() bool { return rand.IntN(100) < urgentCommissionPercent }
+// urgentCommissionRoll tells whether a chance (hundredths of a percent)
+// offers an urgent commission (the tests make it certain).
+var urgentCommissionRoll = func(chance uint32) bool { return rand.Uint32N(10000) < chance }
+
+// urgentCampaignChapter tells the Main Campaign's chapters that can offer
+// one: every one but chapter 1, normal or Hard.
+func urgentCampaignChapter(chapterID uint32) bool {
+	return mainCampaignMap(chapterID) && (chapterID%10000)/100 != 1
+}
 
 // mainCampaignMap tells the Main Campaign's chapters, normal (Map.SCENARIO)
 // and Hard (Map.ELITE), from the others (events, War Archives, the boss rush).
@@ -57,13 +69,13 @@ func mainCampaignMap(chapterID uint32) bool {
 	return false
 }
 
-// offerUrgentCommissions rolls chances urgent commissions, at most one each,
-// offers those that come up (each for its `time` from now) and pushes them
-// with SC_13011 ahead of the reply.
-func (tx *Tx) offerUrgentCommissions(chances int, level uint32, now time.Time) error {
+// offerUrgentCommissions rolls each of chances (hundredths of a percent),
+// one urgent commission at most each, offers those that come up (each for
+// its `time` from now) and pushes them with SC_13011 ahead of the reply.
+func (tx *Tx) offerUrgentCommissions(chances []uint32, level uint32, now time.Time) error {
 	hits := 0
-	for range chances {
-		if urgentCommissionRoll() {
+	for _, chance := range chances {
+		if urgentCommissionRoll(chance) {
 			hits++
 		}
 	}
