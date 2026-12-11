@@ -92,6 +92,9 @@ func serve(dbPath string, opts serveOptions) {
 	if err != nil {
 		fatal(fmt.Errorf("database %s: %w", dbPath, err))
 	}
+	if err := databaseOpenedExt(store.Queries); err != nil { // motor: an extension point (motor_ext.go)
+		fatal(err)
+	}
 	ticketKey, err := gateway.LoadTicketKey(context.Background(), store.Queries)
 	if err != nil {
 		fatal(err)

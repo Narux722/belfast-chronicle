@@ -46,6 +46,12 @@ func Missing(table, format string, args ...any) error {
 	return fmt.Errorf("config table %s in %s: no %s", table, RegionDir(), fmt.Sprintf(format, args...))
 }
 
+// ServerFilePath is where a piece of server content is read from and written
+// to: <region>/server/<name>, unless the extension point says another.
+func ServerFilePath(name string) string { // motor: the path ServerFile reads, for writers too
+	return serverFilePathExt(name)
+}
+
 // ServerFile reads server content (<region>/server/<name>), nil when the data
 // dir has none.
 func ServerFile(name string) ([]byte, error) {
