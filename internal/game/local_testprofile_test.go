@@ -11,31 +11,37 @@ import (
 	"strings"
 )
 
-// The layer's tests run with a profile laid into the data copy: testing,
-// the one they were written against, unless BELFAST_TEST_PROFILE names
-// another ("vanilla": the server folder alone).
+// The layer's tests run with a profile laid into the data copy: the test
+// profile in testdata/profile, the one they were written against (a fixed
+// copy: an installation's own profiles never change what the tests see),
+// unless BELFAST_TEST_PROFILE names one of the data's ("vanilla": the server
+// folder alone).
 func init() {
 	prepareTestData = func(dir string) error {
 		return writeTestProfile(dir, os.Getenv("BELFAST_TEST_PROFILE"))
 	}
 }
 
-// writeTestProfile lays profile name into the copy's server folder. The copy
-// then has no profile.json and reads like a server folder of its own, where
-// the tests write their files (withConfig): the profile's files replace the
-// folder's and its table rules join the folder's, as the server joins them.
+// testProfileDir is the test profile, a fixed copy kept with the tests.
+const testProfileDir = "testdata/profile"
+
+// writeTestProfile lays profile name (the test profile when empty) into the
+// copy's server folder. The copy then has no profile.json and reads like a
+// server folder of its own, where the tests write their files (withConfig):
+// the profile's files replace the folder's and its table rules join the
+// folder's, as the server joins them.
 func writeTestProfile(dir, name string) error {
 	server := filepath.Join(dir, "EN", "server")
 	if err := os.Remove(filepath.Join(server, "profile.json")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	if name == "" {
-		name = "testing"
-	}
 	if name == "vanilla" {
 		return nil
 	}
-	profile := filepath.Join(server, "profiles", name)
+	profile := testProfileDir
+	if name != "" {
+		profile = filepath.Join(server, "profiles", name)
+	}
 	entries, err := os.ReadDir(profile)
 	if err != nil {
 		return err

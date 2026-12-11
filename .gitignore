@@ -43,6 +43,8 @@ data/*/server/.*
 data/*/server/local_cdn.json
 # the profile an installation plays: its own (without it, the server folder: vanilla)
 data/*/server/profile.json
+# the test profile of an installation: its own, not part of the server
+data/*/server/profiles/testing/
 # The client pack unpacked into the folder (INSTALL-CLIENT.md)
 /client-pack/
 # The binary and the log files of an installation (INSTALL-CLIENT.md)
