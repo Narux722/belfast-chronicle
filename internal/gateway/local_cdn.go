@@ -402,7 +402,7 @@ func StartLocalCDN() {
 		return
 	}
 	if !cfg.Enabled {
-		logger.LogEvent("LocalCDN", "Load", "off: the client uses the official CDN", logger.LOG_LEVEL_INFO)
+		logger.LogEvent("LocalCDN", "Load", "off: the client uses the official CDN and gets none of the server's table changes, so what it shows may differ from what the server gives", logger.LOG_LEVEL_WARN)
 		return
 	}
 	if !strings.HasPrefix(cfg.Listen, "127.0.0.1:") || cfg.PublicURL == "" {
