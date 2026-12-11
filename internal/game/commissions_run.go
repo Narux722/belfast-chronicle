@@ -31,6 +31,7 @@ const TaskSubCommission = 80
 // first commissionDailyPerDay were.
 const (
 	commissionTypeExtra     = 1
+	commissionTypeMajor     = 3 // motor: the major ones, one always offered or running (a wiki-sourced rule)
 	commissionTypeDaily     = 4
 	commissionTypeAwakening = 6
 )
@@ -325,6 +326,20 @@ func refreshCommissions(ctx context.Context, queries *db.Queries, commanderID, l
 			return nil, err
 		}
 		offered, err := drawDailyCommissions(ctx, queries, commanderID, level, commissionDailyCount, 0)
+		if err != nil {
+			return nil, err
+		}
+		changed = append(changed, offered...)
+	}
+	// motor: "Exactly one of these commissions is available (or in
+	// progress) at any given time" (the EN wiki's Commissions page, the
+	// major ones of type 3): the new commander's draw may hold none, and a
+	// finished one is only replaced by another, so one is offered when
+	// there is none
+	if !slices.ContainsFunc(rows, func(row db.CommanderCommission) bool {
+		return commissionConfigs[row.CollectionID].Type == commissionTypeMajor && (row.FinishTime != 0 || row.OverTime == 0 || row.OverTime > unix)
+	}) {
+		offered, err := drawCommissions(ctx, queries, commanderID, level, []uint32{commissionTypeMajor}, 1, 0, 0)
 		if err != nil {
 			return nil, err
 		}

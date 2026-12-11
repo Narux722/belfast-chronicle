@@ -89,6 +89,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Commissions, guild and island
 
+- A major commission is always offered or running, as in the game: a new account's first draw could hold none, and then the player never saw one.
 - The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
 - The island reports market prices and visiting characters while the player is there.
 - A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
