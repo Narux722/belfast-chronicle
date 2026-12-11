@@ -124,4 +124,6 @@ func fail(err error) {
 	os.Exit(1)
 }
 
-func init() { commandsExt = append(commandsExt, func(*string) *cobra.Command { return versionCommand() }) }
+func init() {
+	commandsExt = append(commandsExt, func(*string) *cobra.Command { return versionCommand() })
+}

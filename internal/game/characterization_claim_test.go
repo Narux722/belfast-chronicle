@@ -75,7 +75,6 @@ func find[M any](list []sentOne, id int) (M, bool) {
 	return zero, false
 }
 
-
 func TestCharacterization_Claim_ShopFreePack(t *testing.T) {
 	st := shopIn(t, dayShop)
 	withShop(t, st)

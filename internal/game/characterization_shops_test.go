@@ -42,14 +42,14 @@ func TestCharacterization_ShopsRefresh_Periods(t *testing.T) {
 			t.Fatal("packs shortened in the real config")
 		}
 		checks := map[string][2]time.Time{
-			"street":          {streetRefreshAt(now), end10},
-			"merit":           {meritRefreshAt(now), end10},
+			"street":         {streetRefreshAt(now), end10},
+			"merit":          {meritRefreshAt(now), end10},
 			"merit_start":    {meritPeriodStart(now), start10},
-			"medal":           {medalShopRefreshAt(now), end10},
-			"minigame":        {miniGameShopRefreshAt(now), end10},
+			"medal":          {medalShopRefreshAt(now), end10},
+			"minigame":       {miniGameShopRefreshAt(now), end10},
 			"minigame_start": {miniGameShopPeriodStart(now), start10},
-			"guild":           {nextGuildShopRefresh(now), end10},
-			"oil":             {oilResetAt(now), nextDay(now)},
+			"guild":          {nextGuildShopRefresh(now), end10},
+			"oil":            {oilResetAt(now), nextDay(now)},
 		}
 		for name, c := range checks {
 			if !c[0].Equal(c[1]) {
@@ -97,13 +97,13 @@ func TestCharacterization_ShopsRefresh_Periods(t *testing.T) {
 			t.Fatal(err)
 		}
 		checks := map[string][2]time.Time{
-			"street":          {streetRefreshAt(now), nextExerciseReset(now)},
-			"merit":           {meritRefreshAt(now), nextDay(now)},
+			"street":         {streetRefreshAt(now), nextExerciseReset(now)},
+			"merit":          {meritRefreshAt(now), nextDay(now)},
 			"merit_start":    {meritPeriodStart(now), startOfDay(now)},
-			"medal":           {medalShopRefreshAt(now), nextMonth(now)},
-			"minigame":        {miniGameShopRefreshAt(now), nextMonth(now)},
+			"medal":          {medalShopRefreshAt(now), nextMonth(now)},
+			"minigame":       {miniGameShopRefreshAt(now), nextMonth(now)},
 			"minigame_start": {miniGameShopPeriodStart(now), startOfMonth(now)},
-			"oil":             {oilResetAt(now), nextDay(now)},
+			"oil":            {oilResetAt(now), nextDay(now)},
 		}
 		for name, c := range checks {
 			if !c[0].Equal(c[1]) {

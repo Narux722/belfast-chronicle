@@ -26,12 +26,12 @@ import (
 
 const (
 	dalActivity = 50256 // DALMainPage, type 132
-	dalPagePT  = 50253 // Nightmare Rhapsody: PT 587 (Trust)
-	dalSector1   = 1     // extraenemy_series_template 1: boss 13 (hp 300)
-	dalBoss1     = 13
-	dalNormal1   = 4001  // sector 1's Normal series
-	dalNormal2   = 4011  // sector 2's Normal series (pre_chapter [1])
-	dalMission1   = 24702 // "Seize full control of Anomalous Area - Sector 1" (sub_type 426)
+	dalPagePT   = 50253 // Nightmare Rhapsody: PT 587 (Trust)
+	dalSector1  = 1     // extraenemy_series_template 1: boss 13 (hp 300)
+	dalBoss1    = 13
+	dalNormal1  = 4001  // sector 1's Normal series
+	dalNormal2  = 4011  // sector 2's Normal series (pre_chapter [1])
+	dalMission1 = 24702 // "Seize full control of Anomalous Area - Sector 1" (sub_type 426)
 )
 
 // dalOperation sends a CS_11202 to the collaboration and returns its SC_11203

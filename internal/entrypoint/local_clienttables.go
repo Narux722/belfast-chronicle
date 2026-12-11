@@ -110,4 +110,6 @@ func clientTablesCommand() *cobra.Command {
 	return cmd
 }
 
-func init() { commandsExt = append(commandsExt, func(*string) *cobra.Command { return clientTablesCommand() }) }
+func init() {
+	commandsExt = append(commandsExt, func(*string) *cobra.Command { return clientTablesCommand() })
+}

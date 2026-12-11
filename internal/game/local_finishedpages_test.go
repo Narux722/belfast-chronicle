@@ -33,7 +33,7 @@ func TestLocal_PagesFinished_DropOfPanel(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		claimedDays uint32
-		expired  bool
+		expired     bool
 	}{{days - 1, false}, {days, true}} {
 		stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, login, db.CommanderActivity{Data1: tc.claimedDays}, end, now)
 		if err != nil {

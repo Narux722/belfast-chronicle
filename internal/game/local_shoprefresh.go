@@ -57,7 +57,6 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
-
 var refreshShops = []string{refreshStreet, refreshMerit, refreshGuild, refreshMedal, refreshMiniGame, refreshSiren, refreshMonth, refreshOil, refreshPacks}
 
 // defaultShopRefreshMinutes is the period when the file gives none.

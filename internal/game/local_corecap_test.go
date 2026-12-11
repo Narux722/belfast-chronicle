@@ -16,9 +16,9 @@ import (
 // off, the game keeps its own.
 func TestLocal_CoreCap_GameWithoutCap(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		config string
-		limitCap   bool
+		name     string
+		config   string
+		limitCap bool
 	}{
 		{"on", `{"enabled": true}`, true},
 		{"off", `{"enabled": false}`, false},

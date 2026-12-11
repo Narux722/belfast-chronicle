@@ -255,4 +255,6 @@ func contains(list []string, value string) bool {
 	return false
 }
 
-func init() { commandsExt = append(commandsExt, func(*string) *cobra.Command { return eventsCommand() }) }
+func init() {
+	commandsExt = append(commandsExt, func(*string) *cobra.Command { return eventsCommand() })
+}

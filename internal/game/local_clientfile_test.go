@@ -21,8 +21,8 @@ import (
 // The file and its patch are built once for all the tests: they read and
 // compare every table with rules, and no test changes them.
 var (
-	fileOfTest = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil, nil) })
-	patchOfTest  = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil, nil) })
+	fileOfTest  = sync.OnceValues(func() ([]byte, error) { return ClientTablesFile(time.Now(), nil, nil) })
+	patchOfTest = sync.OnceValues(func() (clientPatch, error) { return clientTablesPatch(time.Now(), nil, nil) })
 )
 
 // linesOfFile splits the tables file into its header and its lines (type,
@@ -393,8 +393,8 @@ find:
 	raw := func(text string) json.RawMessage { return json.RawMessage(text) }
 	rows := ClientRows{
 		"activity_banner": {
-			"9001":   {"id": raw(`9001`), "type": raw(`2`), "pic": raw(`"temp1"`), "time": raw(`"always"`), "param": raw(`["scene activity", {"id": 5401}]`)},
-			known: {"time": raw(`"stop"`), "pic": client[known]["pic"]},
+			"9001": {"id": raw(`9001`), "type": raw(`2`), "pic": raw(`"temp1"`), "time": raw(`"always"`), "param": raw(`["scene activity", {"id": 5401}]`)},
+			known:  {"time": raw(`"stop"`), "pic": client[known]["pic"]},
 		},
 		table: {row: {field: raw(`"from the rotation"`)}},
 	}

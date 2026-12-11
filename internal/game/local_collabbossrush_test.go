@@ -11,9 +11,9 @@ import "testing"
 // and not before; off, each win takes 1 HP from it, like the engine.
 func TestLocal_CollabDAL_FallsInThreeVictories(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		config string
-		three   uint32 // the HP left (bossHpRate) after 3 wins
+		three  uint32 // the HP left (bossHpRate) after 3 wins
 	}{
 		{"on", `{"enabled": true, "clears_per_sector": 3}`, 0},
 		{"off", `{"enabled": false, "clears_per_sector": 3}`, bossHpRate(7000, 3)},

@@ -80,8 +80,8 @@ func TestGuildLiveBoss(t *testing.T) {
 	}
 	gCall(t, c, &protobuf.CS_40003{System: proto.Uint32(5), Data: proto.Uint32(stage), Key: proto.Uint32(s.GetKey()), Score: proto.Uint32(4),
 		Statistics: stats, Otherstatistics: []*protobuf.STATISTICSINFO{}, KillIdList: []uint32{},
-		EnemyInfo:  []*protobuf.ENEMYINFO{{EnemyId: proto.Uint32(stage), DamageTaken: proto.Uint32(damage), TotalHp: proto.Uint32(boss.GetHp())}},
-		TotalTime:  proto.Uint32(90), BotPercentage: proto.Uint32(0), ExtraParam: proto.Uint32(30000), CommanderIdList: []uint32{}}, 500*time.Millisecond, 1500)
+		EnemyInfo: []*protobuf.ENEMYINFO{{EnemyId: proto.Uint32(stage), DamageTaken: proto.Uint32(damage), TotalHp: proto.Uint32(boss.GetHp())}},
+		TotalTime: proto.Uint32(90), BotPercentage: proto.Uint32(0), ExtraParam: proto.Uint32(30000), CommanderIdList: []uint32{}}, 500*time.Millisecond, 1500)
 	gCall(t, c, &protobuf.CS_61027{Type: proto.Uint32(0)}, 100*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_61029{Type: proto.Uint32(0)}, 100*time.Millisecond, 0)
 	gOperation(t, c)

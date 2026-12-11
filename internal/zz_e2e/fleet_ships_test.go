@@ -115,10 +115,10 @@ func TestFleetShipManagement(t *testing.T) {
 
 	// limit break with a copy of the same group
 	var breakout map[string]struct {
-		BreakoutID uint32 `json:"breakout_id"`
-		Level      uint32 `json:"level"`
-		UseCharNum uint32 `json:"use_char_num"`
-		UseGold    uint32 `json:"use_gold"`
+		BreakoutID uint32     `json:"breakout_id"`
+		Level      uint32     `json:"level"`
+		UseCharNum uint32     `json:"use_char_num"`
+		UseGold    uint32     `json:"use_gold"`
 		UseItem    [][]uint32 `json:"use_item"`
 	}
 	fleetLoadJSON(t, "sharecfgdata/ship_data_breakout.json", &breakout)

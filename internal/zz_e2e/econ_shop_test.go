@@ -44,14 +44,14 @@ func ecRich(t *testing.T, tag string) (*Client, []proto.Message) {
 	id := c.CommanderID
 	c.Close()
 	out := ecAdmin(t, fmt.Sprintf("/api/commanders/%d/grant", id), map[string]any{"drops": []map[string]uint32{
-		{"type": 1, "id": 14, "count": 100000}, // free gems
-		{"type": 1, "id": 4, "count": 10000},   // paid gems
-		{"type": 1, "id": 3, "count": 50000},   // merit
-		{"type": 1, "id": 6, "count": 50000},   // dorm coins
+		{"type": 1, "id": 14, "count": 100000},   // free gems
+		{"type": 1, "id": 4, "count": 10000},     // paid gems
+		{"type": 1, "id": 3, "count": 50000},     // merit
+		{"type": 1, "id": 6, "count": 50000},     // dorm coins
 		{"type": 2, "id": 15001, "count": 50000}, // honor medals
-		{"type": 2, "id": 20001, "count": 500},  // cubes
-		{"type": 2, "id": 59900, "count": 5000}, // Core Data
-		{"type": 1, "id": 9, "count": 5000},     // Prototype shop coins
+		{"type": 2, "id": 20001, "count": 500},   // cubes
+		{"type": 2, "id": 59900, "count": 5000},  // Core Data
+		{"type": 1, "id": 9, "count": 5000},      // Prototype shop coins
 	}})
 	t.Logf("grant: %s", out)
 	c2, burst, err := LoginCommander(econAddr(t), econDB(t), id)

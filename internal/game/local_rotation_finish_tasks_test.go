@@ -18,10 +18,10 @@ import (
 // claimed. Now it counts the ones claimed in any.
 func TestEngine_TasksClaimedOfOtherActivity(t *testing.T) {
 	const (
-		clues  = 5877
+		clues   = 5877
 		resumen = 5875
-		clue   = 21501 // "Clear any stage" twice
-		all   = 21656 // "Unlock all the clues"
+		clue    = 21501 // "Clear any stage" twice
+		all     = 21656 // "Unlock all the clues"
 	)
 	rot := rotationWith(t, clues)
 	if rot == "" {

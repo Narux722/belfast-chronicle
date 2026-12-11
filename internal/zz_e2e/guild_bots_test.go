@@ -61,7 +61,7 @@ func TestGuildBotsDuty(t *testing.T) {
 	gCall(t, c, &protobuf.CS_50001{Type: proto.Uint32(0), Keyword: proto.String("1100000004")}, 200*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_50001{Type: proto.Uint32(0), Keyword: proto.String("1100000099")}, 200*time.Millisecond, 0) // no such bot
 	gCall(t, c, &protobuf.CS_50001{Type: proto.Uint32(1), Keyword: proto.String("KagaMain")}, 200*time.Millisecond, 0)   // by name
-	gCall(t, c, &protobuf.CS_50018{UserIdList: []uint32{1100000004, 1}}, 200*time.Millisecond, 600)                    // batch get players with a bot id
+	gCall(t, c, &protobuf.CS_50018{UserIdList: []uint32{1100000004, 1}}, 200*time.Millisecond, 600)                      // batch get players with a bot id
 	steps := []struct{ id, duty uint32 }{
 		{1100000004, 3}, // ordinary -> picked
 		{1100000004, 2}, // picked -> deputy (2nd deputy)

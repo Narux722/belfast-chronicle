@@ -149,9 +149,9 @@ var (
 		{18115, 334},  // Lightweight Alloys
 	}
 	worldPoolPlanSR   = []worldPick{{18117, 320}, {18123, 236}, {18121, 125}, {18119, 96}} // Main Gun, Aircraft, Anti-Air, Torpedo
-	worldPoolPlanUR   = []worldPick{{18120, 45}, {18118, 29}, {18122, 18}, {18124, 9}}   // Torpedo, Main Gun, Anti-Air, Aircraft
-	worldPoolReportT2 = []worldPick{{18126, 1}}                                          // T2 Ordnance Testing Report
-	worldPoolReportT3 = []worldPick{{18127, 1}}                                          // T3 Ordnance Testing Report
+	worldPoolPlanUR   = []worldPick{{18120, 45}, {18118, 29}, {18122, 18}, {18124, 9}}     // Torpedo, Main Gun, Anti-Air, Aircraft
+	worldPoolReportT2 = []worldPick{{18126, 1}}                                            // T2 Ordnance Testing Report
+	worldPoolReportT3 = []worldPick{{18127, 1}}                                            // T3 Ordnance Testing Report
 	worldPoolPartsT4  = []worldPick{{17014, 30}, {17044, 30}, {17024, 15}, {17004, 13}, {17034, 12}}
 	worldPoolPartsT3  = []worldPick{{17013, 30}, {17043, 30}, {17023, 15}, {17003, 13}, {17033, 12}}
 	worldPoolProto    = []worldPick{{17990, 1}} // Prototype Gear Upgrade Part (SR or below, the last levels)

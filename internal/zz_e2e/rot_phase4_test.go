@@ -24,7 +24,7 @@ import (
 
 type p4Row struct {
 	step, sent, want, got string
-	status               string
+	status                string
 }
 
 type p4Report struct {

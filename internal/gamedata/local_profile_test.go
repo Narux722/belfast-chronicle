@@ -199,4 +199,3 @@ func TestLocal_ProfileReadersFollowIt(t *testing.T) {
 		t.Errorf("a file the profile lacks: %s, want the folder's %s", got, want)
 	}
 }
-

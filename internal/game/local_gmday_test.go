@@ -106,7 +106,7 @@ func TestLocal_DayGM_FileOfClock(t *testing.T) {
 // on the activation day.
 func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		config string
 		days   int
 	}{

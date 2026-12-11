@@ -82,7 +82,7 @@ func TestEngine_CluesOfMapOfOtherRuns(t *testing.T) {
 	cases := []struct {
 		activity uint32
 		clues    []struct{ chapter, box, piece uint32 }
-		skin      uint32
+		skin     uint32
 	}{
 		{5879, []struct{ chapter, box, piece uint32 }{{104, 10133, 65583}, {204, 10134, 65585}}, 100021},
 		{50493, []struct{ chapter, box, piece uint32 }{{104, 10145, 60602}, {204, 10146, 60604}}, 100002},

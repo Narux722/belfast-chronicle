@@ -12,11 +12,11 @@ import (
 )
 
 type fleetTaskCfg struct {
-	Desc      string          `json:"desc"`
-	Type      uint32          `json:"type"`
-	SubType   uint32          `json:"sub_type"`
-	TargetNum uint32          `json:"target_num"`
-	NextTask  any             `json:"next_task"`
+	Desc      string `json:"desc"`
+	Type      uint32 `json:"type"`
+	SubType   uint32 `json:"sub_type"`
+	TargetNum uint32 `json:"target_num"`
+	NextTask  any    `json:"next_task"`
 }
 
 func fleetTaskMap(burst []proto.Message) map[uint32]uint32 {

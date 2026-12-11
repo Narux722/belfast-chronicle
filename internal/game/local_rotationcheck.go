@@ -34,7 +34,7 @@ const (
 	checkPassive = "passive"
 	checkTry     = "to test"
 	checkMissing = "MISSING" // no handler: the client sends CS_11202 and the server refuses it
-	checkReview  = "review" // a type no list knows
+	checkReview  = "review"  // a type no list knows
 )
 
 // How the check sees an activity type:

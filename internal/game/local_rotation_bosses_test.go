@@ -146,12 +146,12 @@ func TestEngine_EventBossBattles(t *testing.T) {
 // the fix.
 func TestEngine_ValleyHospital_StagesAndClues(t *testing.T) {
 	const (
-		page  = 5871
-		theTasks  = 5877
-		pageP = 5873 // the PT page (activity_event_pt 5873: pt 481)
-		system = 17   // SYSTEM_BOSS_SINGLE_VARIABLE
-		badge   = 65561
-		pt      = 481
+		page     = 5871
+		theTasks = 5877
+		pageP    = 5873 // the PT page (activity_event_pt 5873: pt 481)
+		system   = 17   // SYSTEM_BOSS_SINGLE_VARIABLE
+		badge    = 65561
+		pt       = 481
 	)
 	rot := rotationWith(t, page)
 	if rot == "" {

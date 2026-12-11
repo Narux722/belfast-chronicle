@@ -21,7 +21,7 @@ import (
 // saved.
 func TestLocal_UnlockedEvents_ListSaved(t *testing.T) {
 	for _, tc := range []struct {
-		name  string
+		name    string
 		config  string
 		septimo bool
 	}{

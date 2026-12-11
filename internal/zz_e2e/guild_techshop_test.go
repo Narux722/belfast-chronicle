@@ -53,15 +53,15 @@ func TestGuildShop(t *testing.T) {
 		r, _ := gCall(t, c, &protobuf.CS_60035{Goodsid: proto.Uint32(id), Index: proto.Uint32(stock[id]), Selected: sel}, 300*time.Millisecond, 600)
 		return r
 	}
-	buy(2, [2]uint32{20011, 1})                      // rare cat box x1
+	buy(2, [2]uint32{20011, 1})                         // rare cat box x1
 	buy(101, [2]uint32{16002, 10}, [2]uint32{16012, 5}) // T2 books split
-	buy(101, [2]uint32{16022, 15})                   // up to 30
-	buy(101, [2]uint32{16022, 1})                    // 31st: refused
-	buy(113, [2]uint32{17004, 3}, [2]uint32{99999, 1}) // a choice not in the goods: refused
-	buy(5, [2]uint32{50005, 0})                      // count 0: refused
-	buy(203, [2]uint32{101161, 1})                   // limited ship
-	buy(201, [2]uint32{102051, 1})                   // elite ship
-	buy(301, [2]uint32{42001, 10})                   // blueprints series 1 x10
+	buy(101, [2]uint32{16022, 15})                      // up to 30
+	buy(101, [2]uint32{16022, 1})                       // 31st: refused
+	buy(113, [2]uint32{17004, 3}, [2]uint32{99999, 1})  // a choice not in the goods: refused
+	buy(5, [2]uint32{50005, 0})                         // count 0: refused
+	buy(203, [2]uint32{101161, 1})                      // limited ship
+	buy(201, [2]uint32{102051, 1})                      // elite ship
+	buy(301, [2]uint32{42001, 10})                      // blueprints series 1 x10
 	gCall(t, c, &protobuf.CS_60033{Type: proto.Uint32(0)}, 200*time.Millisecond, 0)
 	gCall(t, c, &protobuf.CS_60033{Type: proto.Uint32(2)}, 300*time.Millisecond, 400) // manual refresh
 	gCall(t, c, &protobuf.CS_60033{Type: proto.Uint32(2)}, 300*time.Millisecond, 400) // second: refused
