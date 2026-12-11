@@ -14,19 +14,38 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
+// localFeature is one of the layer's JSON files and who reads it.
+type localFeature struct {
+	name string
+	load func() error // nil: read elsewhere (see readBy)
+	// readBy is who reads it when this loader doesn't: a function the
+	// first time it is used (sync.OnceValue) or another package
+	readBy string
+}
+
 // loadLocalFeatures reads the layer's JSON files once the tables are loaded
 // (tables is that load's error: if it failed, nothing is read and it is returned).
 func loadLocalFeatures(tables error) error {
 	if tables != nil {
 		return tables
 	}
-	for _, feature := range []struct {
-		name string
-		load func() error // nil: read elsewhere (see readBy)
-		// readBy is who reads it when this loader doesn't: a function the
-		// first time it is used (sync.OnceValue) or another package
-		readBy string
-	}{
+	for _, feature := range localFeatures() {
+		if feature.load == nil {
+			continue
+		}
+		if err := feature.load(); err != nil {
+			logger.WithFields("LocalConfig", logger.FieldValue("file", feature.name)).Warn(fmt.Sprintf("%v: this feature stays off, the server starts without it", err))
+		}
+	}
+	logRotationPacks() // the active rotation's packs, for "$ pack" (local_rotationpacks.go)
+	shopScheme()       // the rotation's shop (local_shopscheme.go)
+	logMapEvents()     // the "$ maps" choices (local_mapevents.go)
+	return nil
+}
+
+// localFeatures lists the layer's JSON files, in the order they are read.
+func localFeatures() []localFeature {
+	return []localFeature{
 		{"fast_timers.json", loadFastTimers, ""},
 		{"infinite_resources.json", loadInfiniteResources, ""},
 		{"free_packs.json", loadFreePacks, ""}, // with pay_data_display.json
@@ -79,18 +98,16 @@ func loadLocalFeatures(tables error) error {
 		{"guild_missions.json", nil, "guildMissionsRepeat, the guild's first completed weekly mission (local_guildmissions.go)"},
 		{"affinity.json", nil, "affinityLayer, the first affinity earned (local_affinity.go)"},
 		{"finished_pages.json", nil, "finishedPagesLayer, the first activity list at login (local_finishedpages.go)"},
-	} {
-		if feature.load == nil {
-			continue
-		}
-		if err := feature.load(); err != nil {
-			logger.WithFields("LocalConfig", logger.FieldValue("file", feature.name)).Warn(fmt.Sprintf("%v: this feature stays off, the server starts without it", err))
-		}
+		{"chapter_stars.json", nil, "allStarsOnWin and deployedShipsCountSubmarines, the first map star evaluated (local_allstars.go, local_deployedships.go)"},
+		{"collab_boss_rush.json", nil, "collabBossRushSettings, the first collaboration boss rush battle (local_collabbossrush.go)"},
+		{"event_pt.json", nil, "eventPTSettings, the first event points of a map battle (local_eventpt.go)"},
+		{"event_unlock.json", nil, "gamedata, when the rotation's windows are made (local_eventunlock.go)"},
+		{"gm_day.json", nil, "gmDayEnabled, at each \"$ day\" (local_gmday.go)"},
+		{"guild_boss.json", nil, "guildBossSettings, the first guild operation boss request (local_guildboss.go)"},
+		{"map_waves.json", nil, "mapWavesLayer, the first wave of a map (local_mapwaves.go)"},
+		{"npc_trust.json", nil, "npcTrustSettings, the first trust points of a battle (local_npctrust.go)"},
+		{"quests.json", nil, "questSettings, the first mission progress counted (local_questautocomplete.go)"},
 	}
-	logRotationPacks() // the active rotation's packs, for "$ pack" (local_rotationpacks.go)
-	shopScheme()       // the rotation's shop (local_shopscheme.go)
-	logMapEvents()     // the "$ maps" choices (local_mapevents.go)
-	return nil
 }
 
 // The layer comes in through the engine's extension points.

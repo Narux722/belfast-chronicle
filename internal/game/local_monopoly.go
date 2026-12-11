@@ -65,14 +65,15 @@ var monopolyLayer = sync.OnceValue(func() *monopolyRules {
 		logger.WithFields("Monopoly").Warn(fmt.Sprintf("monopoly.json: %v (the board refuses to roll)", err))
 		return nil
 	}
+	if !config.Enabled {
+		logger.WithFields("Monopoly").Info("board rules: off (the board refuses to roll)")
+		return nil
+	}
 	if config.Roll[0] == 0 || config.Roll[1] < config.Roll[0] {
 		logger.WithFields("Monopoly").Warn("monopoly.json: no roll range (the board refuses to roll)")
 		return nil
 	}
-	logger.WithFields("Monopoly").Info(fmt.Sprintf("board rules: %v (roll %d-%d, %d boards, %d drops)", config.Enabled, config.Roll[0], config.Roll[1], len(config.Boards), len(config.Drops)))
-	if !config.Enabled {
-		return nil
-	}
+	logger.WithFields("Monopoly").Info(fmt.Sprintf("board rules: on (roll %d-%d, %d boards, %d drops)", config.Roll[0], config.Roll[1], len(config.Boards), len(config.Drops)))
 	return &config
 })
 

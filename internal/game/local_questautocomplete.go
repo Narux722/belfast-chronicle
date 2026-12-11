@@ -55,7 +55,7 @@ var questSettings = sync.OnceValue(func() questsConfig {
 		logger.WithFields("Quests").Warn(fmt.Sprintf("quests.json: %v (manual steps off)", err))
 		return questsConfig{liveCounters: true, derived: true}
 	}
-	if !file.Enabled || !file.LiveCounters || !file.Derived {
+	if file.Enabled && (!file.LiveCounters || !file.Derived) {
 		logger.WithFields("Quests").Warn("quests.json can't turn off the live counters and the derived progress any more (engine, plan F2 D3): ignored")
 	}
 	config := questsConfig{liveCounters: true, derived: true, manualAuto: file.Enabled && file.ManualAuto, laxCounts: file.Enabled && file.LaxCounts}

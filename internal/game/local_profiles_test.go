@@ -1,0 +1,76 @@
+//go:build !core
+
+package game
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// shippedProfiles lists the profiles under server/profiles in the test copy of
+// the data, each with the names of its files.
+func shippedProfiles(t *testing.T) map[string][]string {
+	t.Helper()
+	root := filepath.Join(dataTest, "EN", "server", "profiles")
+	dirs, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profiles := map[string][]string{}
+	for _, dir := range dirs {
+		if !dir.IsDir() {
+			continue
+		}
+		files, err := os.ReadDir(filepath.Join(root, dir.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range files {
+			if !file.IsDir() && strings.HasSuffix(file.Name(), ".json") {
+				profiles[dir.Name()] = append(profiles[dir.Name()], file.Name())
+			}
+		}
+	}
+	if len(profiles) == 0 {
+		t.Fatal("no profile under server/profiles")
+	}
+	return profiles
+}
+
+// TestLocal_Profiles_Shipped: every file of a shipped profile is one the
+// server reads (a misnamed file would be ignored without a word), and the
+// ones read at start load without an error with that profile's contents (a
+// key the feature doesn't know would leave it off). The files read the first
+// time they are used are checked by their features' own tests.
+func TestLocal_Profiles_Shipped(t *testing.T) {
+	known := map[string]localFeature{}
+	for _, feature := range localFeatures() {
+		known[feature.name] = feature
+	}
+	known["table_overrides.json"] = localFeature{name: "table_overrides.json"}
+	for profile, files := range shippedProfiles(t) {
+		sort.Strings(files)
+		t.Run(profile, func(t *testing.T) {
+			for _, name := range files {
+				feature, ok := known[name]
+				if !ok {
+					t.Errorf("%s: not a file the server reads", name)
+					continue
+				}
+				if feature.load == nil {
+					continue
+				}
+				raw, err := os.ReadFile(filepath.Join(dataTest, "EN", "server", "profiles", profile, name))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := withConfig(t, name, text(string(raw)), feature.load); err != nil {
+					t.Errorf("%s: %v", name, err)
+				}
+			}
+		})
+	}
+}

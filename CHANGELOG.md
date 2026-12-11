@@ -185,6 +185,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Every layer feature is switched on or off from its JSON file; a mistake in one leaves only that feature off.
 - Configuration profiles: `profile.json` in the server folder names one, and the files in `profiles/<name>/` replace the folder's files of the same name; its `table_overrides.json` adds its rules to the folder's, and a rule with the `name` of one of the folder's takes its place (or drops it, when disabled); a folder rule can also be named by starting its comment with `[<name>] `, which any version of the server reads. Without `profile.json` everything is read as before.
+- The `vanilla` profile comes with the server: the official balance with the event rotations, the shop by rotation and the game's own conveniences kept (the server's day, map stories skipped, events open from their first day, the Monopoly board's rules). `belfast profile use vanilla` switches a database to it.
 
 ### Event rotations
 

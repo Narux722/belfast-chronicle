@@ -1,0 +1,37 @@
+{
+  "_comment": "The rules of the server folder that only the test profile uses, off by name.",
+  "gameset": [
+    {
+      "name": "test-gold-cap",
+      "disabled": true
+    },
+    {
+      "name": "test-oil-cap",
+      "disabled": true
+    }
+  ],
+  "item_data_statistics": [
+    {
+      "name": "test-exp-data-pack-cap",
+      "disabled": true
+    },
+    {
+      "name": "test-base-pack-boxes",
+      "disabled": true
+    },
+    {
+      "name": "test-free-supplies-name",
+      "disabled": true
+    }
+  ],
+  "shop_template": [
+    {
+      "name": "test-base-packs",
+      "disabled": true
+    },
+    {
+      "name": "test-free-supplies-daily",
+      "disabled": true
+    }
+  ]
+}
