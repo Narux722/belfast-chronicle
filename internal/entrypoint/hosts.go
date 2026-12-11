@@ -2,6 +2,7 @@ package entrypoint
 
 import (
 	"fmt"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -92,6 +93,11 @@ func runHosts(action string, opts hostsOptions, adb adbRunner, now time.Time) ([
 	names := gatewayNames(region.Current())
 	if len(names) == 0 {
 		return nil, fmt.Errorf("the gateway of region %s is not known", region.Current())
+	}
+	// the target goes into a command of the device's shell, run as root:
+	// only an IP address gets there
+	if _, err := netip.ParseAddr(opts.target); err != nil {
+		return nil, fmt.Errorf("--target %q is not an IP address", opts.target)
 	}
 	if _, err := adb("shell", "echo", "ok"); err != nil {
 		return nil, fmt.Errorf("the device %s doesn't answer (is the emulator on?): %v", opts.device, err)

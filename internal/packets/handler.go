@@ -63,7 +63,7 @@ func register[Req any, PReq interface {
 			return fn(client, req)
 		}
 		if err := proto.Unmarshal(payload, req); err != nil {
-			return fmt.Errorf("decoding %x: %w", payload, err)
+			return fmt.Errorf("decoding CS_%d (%d bytes): %w", id, len(payload), err) // motor: its size, never its content (a login carries a password)
 		}
 		return fn(client, req)
 	})

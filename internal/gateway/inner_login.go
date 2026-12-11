@@ -110,21 +110,22 @@ func (gateway *Gateway) handleRegister(client *connection.Client, req *protobuf.
 	if err != nil {
 		return err
 	}
+	account := accountID("inner\x00" + username) // motor: the log names the account by its id, not by its username
 	created, err := gateway.DB.CreateInnerAccount(context.Background(), db.CreateInnerAccountParams{
 		Username:     username,
 		PasswordHash: hash, // motor: the salted hash made above
 		MailBox:      req.GetMailBox(),
-		AccountID:    accountID("inner\x00" + username),
+		AccountID:    account, // motor: the id made above
 		RegisteredAt: time.Now().Unix(),
 	})
 	if err != nil {
 		return err
 	}
 	if created == 0 {
-		logger.LogEvent("Gateway", "Register", fmt.Sprintf("username %q already taken (%s)", username, client.IP), logger.LOG_LEVEL_WARN)
+		logger.LogEvent("Gateway", "Register", fmt.Sprintf("a username already taken (%s)", client.IP), logger.LOG_LEVEL_WARN) // motor: no username in the log
 		return client.Send(&protobuf.SC_10002{Result: proto.Uint32(innerRegisterRefused)})
 	}
-	logger.LogEvent("Gateway", "Register", fmt.Sprintf("inner account %q from %s", username, client.IP), logger.LOG_LEVEL_INFO)
+	logger.LogEvent("Gateway", "Register", fmt.Sprintf("inner account %d from %s", account, client.IP), logger.LOG_LEVEL_INFO) // motor: no username in the log
 	return client.Send(&protobuf.SC_10002{Result: proto.Uint32(0)})
 }
 
@@ -148,7 +149,7 @@ func (gateway *Gateway) innerAccount(username, password string) (uint32, uint32,
 			err = gateway.DB.AdminSetInnerPassword(context.Background(), db.AdminSetInnerPasswordParams{PasswordHash: hash, AccountID: account.AccountID})
 		}
 		if err != nil {
-			logger.LogEvent("Gateway", "Login", fmt.Sprintf("inner account %q keeps its old password hash: %v", username, err), logger.LOG_LEVEL_WARN)
+			logger.LogEvent("Gateway", "Login", fmt.Sprintf("inner account %d keeps its old password hash: %v", account.AccountID, err), logger.LOG_LEVEL_WARN) // motor: no username in the log
 		}
 	}
 	return account.AccountID, 0, nil
