@@ -23,6 +23,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -30,7 +31,8 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// taskListsOf are the task list activities each task is in.
+// taskListsOf are the task list activities each task is in, in id order
+// (the order of their updates after a claim).
 var taskListsOf = sync.OnceValue(func() map[uint32][]uint32 {
 	lists := map[uint32][]uint32{}
 	for id, config := range activityConfigs {
@@ -42,6 +44,9 @@ var taskListsOf = sync.OnceValue(func() map[uint32][]uint32 {
 				lists[task] = append(lists[task], id)
 			}
 		}
+	}
+	for _, ids := range lists {
+		slices.Sort(ids)
 	}
 	return lists
 })

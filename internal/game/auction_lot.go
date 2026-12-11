@@ -2,6 +2,7 @@ package game
 
 import (
 	"cmp"
+	"maps" // motor: drawAuctionItems' fallback in a fixed order
 	"math/rand/v2"
 	"slices"
 
@@ -202,9 +203,10 @@ func drawAuctionItems(session auctionSessionConfig) []uint32 {
 		add(rarities[weighted(rarityWeights)], true)
 	}
 	if len(ids) == 0 {
-		for _, pool := range auction.byRarity {
-			ids = append(ids, pool[0])
-			break
+		// motor: the lowest rarity's first item, the same in every run (a
+		// map's order changes from one run to the next)
+		if rarities := slices.Sorted(maps.Keys(auction.byRarity)); len(rarities) > 0 {
+			ids = append(ids, auction.byRarity[rarities[0]][0])
 		}
 	}
 	return ids

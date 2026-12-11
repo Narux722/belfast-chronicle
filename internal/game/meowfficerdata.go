@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices" // motor: the cat box candidates in id order
 	"strconv"
 	"strings"
 
@@ -199,6 +200,9 @@ func loadMeowfficerData() error {
 		}
 		pool := template.Rarity - 2
 		meowfficerCandidates[pool] = append(meowfficerCandidates[pool], id)
+	}
+	for _, ids := range meowfficerCandidates {
+		slices.Sort(ids) // motor: drawn by index, the same list whatever the map order
 	}
 	loadMeowfficerDuplicates(restores)
 	return loadMeowfficerBoxRates()

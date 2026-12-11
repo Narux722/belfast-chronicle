@@ -21,6 +21,8 @@ package game
 
 import (
 	"encoding/json"
+	"maps"
+	"slices"
 	"sync"
 	"time"
 
@@ -82,14 +84,17 @@ var commissionMeritShops = sync.OnceValue(func() map[uint32][2]uint32 {
 })
 
 // commissionMerits are the merits a finished commission of collectTime
-// seconds yields at now: none without a running type 11 activity.
+// seconds yields at now: none without a running type 11 activity, one drop
+// per running activity in id order (the reply lists them as given).
 func commissionMerits(collectTime uint32, now time.Time) []*protobuf.DROPINFO {
 	count := collectTime / commissionMeritSeconds
 	if count == 0 {
 		return nil
 	}
 	var drops []*protobuf.DROPINFO
-	for id, merit := range commissionMeritShops() {
+	shops := commissionMeritShops()
+	for _, id := range slices.Sorted(maps.Keys(shops)) {
+		merit := shops[id]
 		if _, open := openActivity(id, now); !open {
 			continue
 		}

@@ -816,7 +816,7 @@ func (state *educateState) gain(kind, id uint32, value int64, ratio int64) int64
 	if value > 0 && ((kind == childDropAttr && slices.Contains(educateMoodAttrs, id)) || (kind == childDropRes && slices.Contains(educateMoodResources, id))) {
 		value = value * (10000 + ratio) / 10000
 	}
-	for buff := range state.Buffs {
+	for _, buff := range sortedKeys(state.Buffs) { // motor: in id order: a status that takes the gain to 0 stops the ones after it
 		for _, effect := range educateBuffs[buff].Effect {
 			if uint32(effect[0]) != kind || uint32(effect[1]) != id || effect[2] != 2 {
 				continue

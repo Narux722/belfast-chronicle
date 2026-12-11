@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"math/rand/v2"
+	"slices" // motor: grantCommissionsStarter draws from the ids' order
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -85,6 +86,7 @@ func grantCommissionsStarter(ctx context.Context, queries *db.Queries, commander
 			candidates = append(candidates, id)
 		}
 	}
+	slices.Sort(candidates) // motor: the draw starts from the ids' order, not a map's
 	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
 	for _, id := range candidates[:min(newCommander.Commissions, len(candidates))] {
 		if err := queries.AddCommission(ctx, db.AddCommissionParams{CommanderID: commander.ID, CollectionID: id}); err != nil {

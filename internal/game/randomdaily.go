@@ -28,6 +28,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"time"
 
@@ -84,6 +85,8 @@ var randomDailyPools = sync.OnceValue(func() map[uint32][]uint32 {
 			}
 		}
 	}
+	// in id order: of two pages as near, the one with the lower id
+	slices.SortStableFunc(exchanges, func(a, b exchange) int { return int(a.id) - int(b.id) })
 	for id, row := range rows {
 		if row.Type != activityTypeRandomDailyTask {
 			continue
