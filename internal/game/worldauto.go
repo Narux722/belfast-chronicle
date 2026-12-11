@@ -226,16 +226,28 @@ var worldAutoCoins = [...]uint32{0, 200, 350, 500, 950, 1400, 1750, 1750}
 
 // worldAutoLoot is what a delegated sector of corrosion hazard gives: its
 // Secured clear coins, a materials container of its corrosion and a chance
-// of an Emergency Repair Pack, as award_display shows.
+// of an Emergency Repair Pack, as award_display shows, and fewer T4 Random
+// Gear Parts and Coordinate Loggers than fighting there (the EN wiki,
+// Operation Siren § Handover: "fewer T4 Plates and Hidden and Abyssal
+// Logger Coordinates"): half a Promoted Pawn's chances (worldBattleLoot;
+// how many fewer no source says).
 func worldAutoLoot(tx *Tx, state *worldState, randomID uint32, finish int64) []*protobuf.DROPINFO {
 	h := worldHazard(worldRandomMaps[randomID].HazardLevel)
 	lo, hi := spread(worldAutoCoins[h])
 	rng := worldRand(worldSeed(tx.commanderID, state.Count.Activations, randomID) ^ uint64(finish))
-	return worldSectorDropsExt(rng, rollWorldLoot(rng, []worldLoot{ // motor: an extension point (motor_ext.go)
+	loot := []worldLoot{
 		{dropTypeWorldItem, worldItemCoins, lo, hi, 0},
 		{dropTypeItem, worldContainer(h), 1, 2, 0},
 		{dropTypeWorldItem, worldItemRepair, 1, 1, 30},
-	}), h) // motor: an extension point (motor_ext.go)
+	}
+	if h >= 4 { // motor: the handover's fewer T4 parts and loggers
+		loot = append(loot, worldLoot{dropTypeWorldItem, worldItemT4Part, 1, 1, 10},
+			worldLoot{dropTypeWorldItem, worldItemSirenLog + min(h, 6), 1, 1, 2})
+	}
+	if h >= 2 { // motor: the handover's fewer loggers
+		loot = append(loot, worldLoot{dropTypeWorldItem, worldItemLogger + min(h, 6), 1, 1, 7})
+	}
+	return worldSectorDropsExt(rng, rollWorldLoot(rng, loot), h) // motor: an extension point (motor_ext.go)
 }
 
 // endWorldChapterAuto is the claim of an Operation Siren handover
