@@ -49,7 +49,7 @@ func Missing(table, format string, args ...any) error {
 // ServerFile reads server content (<region>/server/<name>), nil when the data
 // dir has none.
 func ServerFile(name string) ([]byte, error) {
-	data, err := os.ReadFile(filepath.Join(RegionDir(), "server", name))
+	data, err := os.ReadFile(serverFilePathExt(name)) // motor: an extension point (motor_ext.go)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
