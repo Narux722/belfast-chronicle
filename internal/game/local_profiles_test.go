@@ -3,6 +3,7 @@
 package game
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"sort"
@@ -72,5 +73,43 @@ func TestLocal_Profiles_Shipped(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// profileConfig is a profile's file as the server reads it: the profile's
+// own, else the server folder's.
+func profileConfig(t *testing.T, profile, name string, into any) {
+	t.Helper()
+	path := filepath.Join(dataTest, "EN", "server", "profiles", profile, name)
+	if _, err := os.Stat(path); err != nil {
+		path = filepath.Join(dataTest, "EN", "server", name)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, into); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
+}
+
+// TestLocal_Profiles_PaidPacksDelivered: a profile whose shop sells
+// real-money packs keeps their delivery on (free_packs.json): without it the
+// game shows them free and the purchase gives nothing.
+func TestLocal_Profiles_PaidPacksDelivered(t *testing.T) {
+	for profile := range shippedProfiles(t) {
+		var shop struct {
+			Enabled  bool  `json:"enabled"`
+			PayPacks *bool `json:"pay_packs"`
+		}
+		var packs struct {
+			Enabled bool `json:"enabled"`
+		}
+		profileConfig(t, profile, "shop_scheme.json", &shop)
+		profileConfig(t, profile, "free_packs.json", &packs)
+		sells := shop.Enabled && (shop.PayPacks == nil || *shop.PayPacks)
+		if sells && !packs.Enabled {
+			t.Errorf("%s: the shop sells real-money packs and free_packs.json is off", profile)
+		}
 	}
 }

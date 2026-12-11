@@ -6,16 +6,17 @@ package game
 // layout the shop keeps for every rotation, from server/shop_scheme.json.
 //
 //   - The rotation's real-money packs (rotationPacks: pay_data_display rows
-//     starting with its events) are free and in Akashi Recommends
-//     (akashi_pick 1, discount 100: the client's isFree, which hides the
-//     price and the days left). The purchase is still CS_11501 refused with
+//     starting with its events) are free (money_free: discount 100, the
+//     client's isFree, which hides the price and the days left) and, with
+//     paid_to_akashi, in Akashi Recommends (akashi_pick 1); without it each
+//     stays in the menu its own row names. pay_packs false sells none. The purchase is still CS_11501 refused with
 //     5002, so nothing is ever charged, not even by a client without mods;
 //     the pack is delivered as FreePacks does (its mail and effects) and
 //     SC_11503 tells the client it was bought (ChargeSuccessCommand: its
 //     count, a monthly card, a skin). A modified client keeps the
 //     platform pay away and doesn't show the 5002 as an error.
-//   - The gem packs (shop_template gift_package rows) are in Packs
-//     (akashi_pick 0), with no end date: the base ones ("always"), the
+//   - The gem packs (shop_template gift_package rows) are on sale, in Packs
+//     with gems_to_packs (akashi_pick 0), with no end date: the base ones ("always"), the
 //     rotation's and every one that started in the rotation's period
 //     (gamedata.RotationPeriod). Only rows that copy each other count as
 //     duplicates. mod_rank orders them: the base packs that come back
@@ -26,8 +27,8 @@ package game
 //     2026-11-30). Every other pack the client would show (other events')
 //     is hidden ("time": "stop"). keep / keep_pay leave rows as they are.
 //   - The Gems tab: the monthly card (Trade License) free, the gem items
-//     priced in oil (oil_per_gem per gem; oil_price, a field of ours the
-//     client mod shows).
+//     free (gems_free) or priced in oil (oil_per_gem per gem; oil_price, a
+//     field of ours the client mod shows).
 //   - The purchase limits are the packs' own (limit_type 2 in all, 4 a day),
 //     counted here (commander_activity_key_values) and reported in SC_16105.
 //
@@ -55,21 +56,34 @@ import (
 )
 
 type shopSchemeConfig struct {
-	Enabled       bool     `json:"enabled"`
-	MoneyFree     bool     `json:"money_free"`
-	PaidToAkashi  bool     `json:"paid_to_akashi"`
-	GemsToPacks   bool     `json:"gems_to_packs"`
-	RotationOnly  bool     `json:"rotation_only"`
-	Permanent     bool     `json:"permanent"`
-	Dedupe        bool     `json:"dedupe"`
-	NoCountdown   bool     `json:"no_countdown"`
-	MonthCardFree bool     `json:"month_card_free"`
-	OilPerGem     uint32   `json:"oil_per_gem"`
-	Keep          []uint32 `json:"keep"`
+	Enabled       bool   `json:"enabled"`
+	MoneyFree     bool   `json:"money_free"`
+	PaidToAkashi  bool   `json:"paid_to_akashi"`
+	GemsToPacks   bool   `json:"gems_to_packs"`
+	RotationOnly  bool   `json:"rotation_only"`
+	Permanent     bool   `json:"permanent"`
+	Dedupe        bool   `json:"dedupe"`
+	NoCountdown   bool   `json:"no_countdown"`
+	MonthCardFree bool   `json:"month_card_free"`
+	OilPerGem     uint32 `json:"oil_per_gem"`
+	// GemsFree: the gems of the Gems tab are given free (the game shows them
+	// free); it goes before oil_per_gem
+	GemsFree bool     `json:"gems_free"`
+	Keep     []uint32 `json:"keep"`
 	// Hide: gem packs (shop_template ids) hidden whatever else would sell
 	// them (2026-12-06: the "Lv. N Pack (Old)")
-	Hide []uint32 `json:"hide"`
-	KeepPay       []uint32 `json:"keep_pay"`
+	Hide    []uint32 `json:"hide"`
+	KeepPay []uint32 `json:"keep_pay"`
+	// PayPacks: false sells no real-money pack at all, the pass's included
+	// (the server never delivers one; the game sees them all as ended).
+	// Absent, true: the real-money packs above are given free.
+	PayPacks *bool `json:"pay_packs"`
+}
+
+// payPacksSold is whether the scheme sells real-money packs (pay_packs,
+// true when absent).
+func (config shopSchemeConfig) payPacksSold() bool {
+	return config.PayPacks == nil || *config.PayPacks
 }
 
 // payRow is what the scheme reads of a pay_data_display row.
@@ -101,6 +115,7 @@ type shopSchemeState struct {
 	hideGift  []uint32          // other gem packs the client would show
 	hidePay   []uint32          // other real-money packs the client would show
 	gemOil    map[uint32]uint32 // gem items: their oil price
+	gemFree   []uint32          // gem items given free
 	monthCard []uint32          // monthly cards given free
 	rows      map[uint32]payRow
 	// rankGift / rankPay: each sold pack's place in the list (mod_rank)
@@ -170,8 +185,8 @@ var shopScheme = sync.OnceValue(func() *shopSchemeState {
 		// the period ends before its second bound: the last day is the eve
 		period = state.period[0].Format(time.DateOnly) + " to " + state.period[1].AddDate(0, 0, -1).Format(time.DateOnly)
 	}
-	logger.WithFields("ShopScheme").Info(fmt.Sprintf("on: rotation period %s; gem packs in Packs %d (base that come back %d, base %d, rotation %d, kept %d), real-money packs free in Akashi Recommends %d (base that come back %d, base %d, rotation %d, kept %d); %d gem packs and %d real-money packs hidden, %d gem items for oil (%d oil a gem), %d monthly cards free; %d kinds of repeated rotation gem packs sold one after another",
-		period, len(state.gift), g[1], g[2], g[3], g[4], len(state.pay), p[1], p[2], p[3], p[4], len(state.hideGift), len(state.hidePay), len(state.gemOil), config.OilPerGem, len(state.monthCard), len(state.queues)))
+	logger.WithFields("ShopScheme").Info(fmt.Sprintf("on: rotation period %s; gem packs sold %d (base that come back %d, base %d, rotation %d, kept %d), real-money packs sold %d (base that come back %d, base %d, rotation %d, kept %d; free %v, to Akashi Recommends %v); %d gem packs and %d real-money packs hidden, %d gem items for oil (%d oil a gem), %d gem items free, %d monthly cards free; %d kinds of repeated rotation gem packs sold one after another",
+		period, len(state.gift), g[1], g[2], g[3], g[4], len(state.pay), p[1], p[2], p[3], p[4], config.MoneyFree, config.PaidToAkashi, len(state.hideGift), len(state.hidePay), len(state.gemOil), config.OilPerGem, len(state.gemFree), len(state.monthCard), len(state.queues)))
 	return state
 })
 
@@ -296,6 +311,9 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 			state.rankPay[id] = 4
 		}
 	}
+	if !config.payPacksSold() {
+		clear(state.rankPay)
+	}
 	// duplicates are only a pack reached twice (base and rotation, the
 	// rotation's list and its period): the maps keep one per id. The packs
 	// of the rotation's events are each their own, even holding the same
@@ -333,7 +351,16 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 		}
 	}
 
-	// what else the client would show is hidden
+	// what else the client would show is hidden (with no real-money packs
+	// sold, every one of them)
+	if !config.payPacksSold() {
+		for id, row := range state.rows {
+			if (row.Service == payServiceItem || row.Service == payServicePass || row.Service == payServiceSkin) &&
+				tableWindowLive(row.Time, now) {
+				state.hidePay = append(state.hidePay, id)
+			}
+		}
+	}
 	if config.RotationOnly {
 		for id, row := range shop {
 			if (row.Genre == genreGiftPackage || row.Genre == "gift_package_act") && !slices.Contains(state.gift, id) &&
@@ -342,7 +369,7 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 			}
 		}
 		for id, row := range state.rows {
-			if (row.Service == payServiceItem || row.Service == payServicePass || row.Service == payServiceSkin) &&
+			if config.payPacksSold() && (row.Service == payServiceItem || row.Service == payServicePass || row.Service == payServiceSkin) &&
 				!slices.Contains(state.pay, id) && !slices.Contains(config.KeepPay, id) && tableWindowLive(row.Time, now) {
 				state.hidePay = append(state.hidePay, id)
 			}
@@ -356,6 +383,8 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 		switch {
 		case row.Service == payServiceMonthCard && config.MonthCardFree:
 			state.monthCard = append(state.monthCard, id)
+		case row.Service == payServiceGem && config.GemsFree && row.Gem > 0:
+			state.gemFree = append(state.gemFree, id)
 		case row.Service == payServiceGem && config.OilPerGem > 0 && row.Gem > 0:
 			state.gemOil[id] = row.Gem * config.OilPerGem
 		}
@@ -363,6 +392,7 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 	slices.Sort(state.hideGift)
 	slices.Sort(state.hidePay)
 	slices.Sort(state.monthCard)
+	slices.Sort(state.gemFree)
 	return state, nil
 }
 
@@ -494,6 +524,9 @@ func (state *shopSchemeState) clientRows(set func(table string, id uint32, field
 	for id, oil := range state.gemOil {
 		set("pay_data_display", id, "oil_price", oil)
 	}
+	for _, id := range state.gemFree {
+		set("pay_data_display", id, "discount", 100)
+	}
 }
 
 // day is the server day of t (days since 1970 in the server's zone).
@@ -622,7 +655,8 @@ func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, 
 	row, ok := state.rows[id]
 	free := slices.Contains(state.pay, id) || slices.Contains(state.monthCard, id)
 	oil := state.gemOil[id]
-	if !ok || (!free && oil == 0) {
+	gemsFree := slices.Contains(state.gemFree, id)
+	if !ok || (!free && oil == 0 && !gemsFree) {
 		return false, 0
 	}
 	now := time.Now()
@@ -674,6 +708,9 @@ func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, 
 			}
 			success.Gem = proto.Uint32(gems)
 			what = fmt.Sprintf("%d gems for %d oil", gems, oil)
+			if gemsFree {
+				what = fmt.Sprintf("%d gems free", gems)
+			}
 		}
 		// count it: all of them, and today's
 		day := schemeDay(now)

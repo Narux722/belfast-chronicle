@@ -185,7 +185,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Every layer feature is switched on or off from its JSON file; a mistake in one leaves only that feature off.
 - Configuration profiles: `profile.json` in the server folder names one, and the files in `profiles/<name>/` replace the folder's files of the same name; its `table_overrides.json` adds its rules to the folder's, and a rule with the `name` of one of the folder's takes its place (or drops it, when disabled); a folder rule can also be named by starting its comment with `[<name>] `, which any version of the server reads. Without `profile.json` everything is read as before.
-- The `vanilla` profile comes with the server: the official balance with the event rotations, the shop by rotation and the game's own conveniences kept (the server's day, map stories skipped, events open from their first day, the Monopoly board's rules). `belfast profile use vanilla` switches a database to it.
+- The `vanilla` profile comes with the server: the official balance with the event rotations, the shop by rotation with its real-money packs free and the game's own conveniences kept (the server's day, map stories skipped, events open from their first day, the Monopoly board's rules). `belfast profile use vanilla` switches a database to it.
 
 ### Event rotations
 
@@ -211,6 +211,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Gold and oil never run out.
 - Real-money packs are free: the purchase is still refused and the content arrives by mail.
+- `pay_packs: false` in `shop_scheme.json` sells no real-money pack at all, the cruise pass's included: the game sees them as ended and the server never delivers one.
+- `gems_free: true` in `shop_scheme.json` gives the Gems tab's gems for free, and the game shows them free. The `vanilla` profile sets it: its shop is the game's own, with every real-money pack, the Trade License and the gems free, each pack in its own menu, and the packs of the rotation on sale.
 - The shop sells the packs of the active rotation; the general and guild shops sell more.
 - A rotation's shop sells the packs that came out in its own stretch of the game's history: from the release of its first event to the eve of the next rotation's first one. A rotation whose events run on the rows of a later rerun no longer sells the packs of the years in between.
 
