@@ -119,6 +119,7 @@ func (server *Server) handleConnection(conn net.Conn) {
 	logger.WithFields("Server", logger.FieldValue("remote", conn.RemoteAddr().String()), logger.FieldValue("local", conn.LocalAddr().String())).Info("connection accepted")
 
 	server.addClient(client)
+	defer server.recoverReader(client) // motor: a panic reading this client's frames closes it, not the server (recover.go)
 	client.startDispatcher()
 
 	ring := ringbuffer.New(readBufferSize).SetBlocking(true)

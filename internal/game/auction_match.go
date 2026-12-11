@@ -202,12 +202,14 @@ func (out auctionOutbox) flush() {
 func (game *Game) withAuction(fn func(hall *auctionHall, out *auctionOutbox)) {
 	var out auctionOutbox
 	hall := &game.auctions
-	hall.mu.Lock()
-	if hall.seats == nil {
-		hall.seats, hall.queues, hall.hooked = map[uint32]*auctionSeat{}, map[uint32][]*auctionSeat{}, map[*connection.Client]bool{}
-	}
-	fn(hall, &out)
-	hall.mu.Unlock()
+	func() { // motor: the hall is unlocked even when fn panics
+		hall.mu.Lock()
+		defer hall.mu.Unlock()
+		if hall.seats == nil {
+			hall.seats, hall.queues, hall.hooked = map[uint32]*auctionSeat{}, map[uint32][]*auctionSeat{}, map[*connection.Client]bool{}
+		}
+		fn(hall, &out)
+	}()
 	out.flush()
 }
 
@@ -215,6 +217,7 @@ func (game *Game) withAuction(fn func(hall *auctionHall, out *auctionOutbox)) {
 func (match *auctionMatch) after(d time.Duration, fn func(out *auctionOutbox)) {
 	stamp := match.stamp
 	time.AfterFunc(d, func() {
+		defer recoverTick("Auction") // motor: a timer's panic is logged, not the server's end (tickrecover.go)
 		match.game.withAuction(func(hall *auctionHall, out *auctionOutbox) {
 			if match.stamp == stamp && match.phase != auctionOver {
 				fn(out)
@@ -309,6 +312,7 @@ func (game *Game) queueAuction(ctx context.Context, client *connection.Client, g
 			return
 		}
 		seat.timer = time.AfterFunc(seconds(randomBetween(auction.matchWait)), func() {
+			defer recoverTick("Auction") // motor: a timer's panic is logged, not the server's end (tickrecover.go)
 			game.withAuction(func(hall *auctionHall, out *auctionOutbox) {
 				if hall.seats[id] != seat || seat.match != nil {
 					return

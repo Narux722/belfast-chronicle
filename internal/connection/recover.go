@@ -7,6 +7,20 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
+// recoverReader ends a connection whose frame reader panicked: the panic is
+// logged with its stack and that client is closed and removed, while the
+// server keeps serving the others. A panic in a goroutine without recover
+// ends the whole program, and the frame reader is the one that takes what
+// comes from the network.
+func (server *Server) recoverReader(client *Client) {
+	recovered := recover()
+	if recovered == nil {
+		return
+	}
+	logger.LogEvent("Server", "Panic", fmt.Sprintf("reading the frames of %s:%d: %v\n%s", client.IP, client.Port, recovered, debug.Stack()), logger.LOG_LEVEL_ERROR)
+	server.removeClient(client)
+}
+
 // handle runs one item of the client's queue: a request through its handler,
 // or a function queued by Run. The server counts it as being handled, for an
 // orderly stop to wait for.

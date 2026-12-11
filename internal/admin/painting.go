@@ -382,6 +382,11 @@ func (assets *assets) paintingLayers(bundles map[string]string, prefab *unity.Pa
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer func() { // motor: a malformed bundle is that painting's error, not the server's end
+				if recovered := recover(); recovered != nil {
+					errs[i] = fmt.Errorf("bundle %v: %v", bundle, recovered)
+				}
+			}()
 			errs[i] = open(bundle)
 		}()
 	}
