@@ -233,9 +233,21 @@ func (state *worldState) pickTaskEntrance(config worldTaskConfig, rng *rand.Rand
 	return open[rng.IntN(len(open))]
 }
 
+// motor: worldTaskOnce is whether a task of world_task_data type kind is
+// given once: the story (0, a chain whose progress the monthly reset keeps),
+// the Siren research facilities (5, kept unfinished through the reset) and
+// the collection files (6, their logger bought once). The client takes a
+// submitted task back (WorldTaskProxy:addTask), so the server says no; the
+// dailies (1 to 4) and the Arbiter's (7) do come back (EN wiki, Operation
+// Siren § Daily Missions, § Reset; the client's tables).
+func worldTaskOnce(kind uint32) bool {
+	return kind == 0 || kind == 5 || kind == 6
+}
+
 // acceptWorldTask hands task id out (accept_time now), nil when there is no
-// such task or it is already under way. A task submitted before starts
-// over. Its task_event events are added to the map it leads to.
+// such task or it is already under way. A daily or Arbiter task submitted
+// before starts over; a story, research or collection one never comes back
+// (worldTaskOnce). Its task_event events are added to the map it leads to.
 func (tx *Tx) acceptWorldTask(state *worldState, id uint32, now time.Time, rng *rand.Rand) *worldTask {
 	config, ok := worldTasks[id]
 	if !ok {
@@ -243,6 +255,9 @@ func (tx *Tx) acceptWorldTask(state *worldState, id uint32, now time.Time, rng *
 	}
 	task := state.task(id)
 	if task != nil && task.alive() {
+		return nil
+	}
+	if task != nil && worldTaskOnce(config.Type) { // motor: a story, research or collection task is given once (worldTaskOnce)
 		return nil
 	}
 	if task == nil {
@@ -584,12 +599,15 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 // to the queue, which holds world_daily_task_limit (12) at most: once full
 // no more are added (the wiki's Operation Siren page: "Up to 12 daily
 // missions can be queued, after which new daily missions will not spawn").
-// They are drawn from world_daily_task_pool ({task, weight, lowest
-// progress, highest progress}) by weight, among those the progress is in
-// range of, neither queued nor under way; none before the daily tasks open
-// (SystemDailyTask). The days the world wasn't asked about add theirs too
-// (at most until the queue is full); the first ask adds the day's only.
-// How the official server draws them isn't known.
+// They come from a weekly deck: world_daily_task_pool ({task, weight,
+// lowest progress, highest progress}, 37 tasks) drawn by weight once a week
+// and dealt in order, five a day and six at the weekend, so each comes once
+// a week (the CN wiki, 大型作战/奖励 § 港口任务: "每周共37个任务，恰好遍历全部
+// 任务种类"; the EN wiki: "according to a weekly schedule"); a dealt task
+// whose progress range the world isn't in, queued or under way is skipped;
+// none before the daily tasks open (SystemDailyTask). The days the world
+// wasn't asked about add theirs too (at most until the queue is full); the
+// first ask adds the day's only.
 func (state *worldState) dailyOffer(commanderID uint32, now time.Time) {
 	daily := &state.Daily
 	if daily.Refresh > uint32(now.Unix()) {
@@ -604,24 +622,44 @@ func (state *worldState) dailyOffer(commanderID uint32, now time.Time) {
 	if !state.activated() || !worldSystemOpen(worldSystemDailyTask, progress) {
 		return
 	}
-	for ; !day.After(now) && uint32(len(daily.Tasks)) < worldTaskSettings.dailyLimit; day = day.AddDate(0, 0, 1) {
-		var pool []worldDailyPoolEntry
-		for _, entry := range worldTaskSettings.dailyPool {
+	for ; !day.After(now) && uint32(len(daily.Tasks)) < worldTaskSettings.dailyLimit; day = day.AddDate(0, 0, 1) { // motor: the weekly deck
+		for _, entry := range worldDailyDeal(commanderID, day) {
 			task := state.task(entry.task)
-			if entry.minStage <= progress && progress <= entry.maxStage && (task == nil || !task.alive()) && !slices.Contains(daily.Tasks, entry.task) {
-				pool = append(pool, entry)
-			}
-		}
-		rng := rand.New(rand.NewPCG(uint64(commanderID), uint64(day.Unix())))
-		for n := worldTaskSettings.dailyNum[serverWeekday(day)-1]; n > 0 && len(pool) > 0 && uint32(len(daily.Tasks)) < worldTaskSettings.dailyLimit; n-- {
-			i := weightedPick(func(n uint32) uint32 { return rng.Uint32N(n) }, pool, func(e worldDailyPoolEntry) uint32 { return e.weight })
-			if i < 0 {
+			if uint32(len(daily.Tasks)) >= worldTaskSettings.dailyLimit { // motor: the weekly deck, up to the queue's limit
 				break
 			}
-			daily.Tasks = append(daily.Tasks, pool[i].task)
-			pool = slices.Delete(pool, i, i+1)
+			if entry.minStage <= progress && progress <= entry.maxStage && (task == nil || !task.alive()) && !slices.Contains(daily.Tasks, entry.task) { // motor: a dealt task the world can take
+				daily.Tasks = append(daily.Tasks, entry.task)
+			}
 		}
 	}
+}
+
+// motor: worldDailyDeal is day's part of its week's deck: the pool drawn by
+// weight for the commander's week, then world_daily_task_num[week day] of
+// it after the days before.
+func worldDailyDeal(commanderID uint32, day time.Time) []worldDailyPoolEntry {
+	monday := periodStart(day, week)
+	rng := rand.New(rand.NewPCG(uint64(commanderID), uint64(monday.Unix())))
+	pool := slices.Clone(worldTaskSettings.dailyPool)
+	deck := make([]worldDailyPoolEntry, 0, len(pool))
+	for len(pool) > 0 {
+		i := weightedPick(func(n uint32) uint32 { return rng.Uint32N(n) }, pool, func(e worldDailyPoolEntry) uint32 { return e.weight })
+		if i < 0 {
+			break
+		}
+		deck = append(deck, pool[i])
+		pool = slices.Delete(pool, i, i+1)
+	}
+	weekday := int(serverWeekday(day))
+	start := 0
+	for d := 1; d < weekday && d <= len(worldTaskSettings.dailyNum); d++ {
+		start += int(worldTaskSettings.dailyNum[d-1])
+	}
+	if weekday < 1 || weekday > len(worldTaskSettings.dailyNum) || start >= len(deck) {
+		return nil
+	}
+	return deck[start:min(start+int(worldTaskSettings.dailyNum[weekday-1]), len(deck))]
 }
 
 // handleWorldDailyTasks answers WorldTaskProxy:checkDailyTask (CS_33413,
