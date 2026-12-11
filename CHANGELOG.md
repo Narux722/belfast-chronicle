@@ -65,6 +65,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Missions
 
+- The two random weekly missions no longer include "Complete 1 Research Project", which isn't among the nine the official game draws.
 - Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters.
 - Daily missions renew at every day change.
 - Random daily event missions are handed out.

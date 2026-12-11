@@ -306,6 +306,12 @@ func (game *Game) weeklyInfo(ctx context.Context, queries *db.Queries, commander
 	return info, nil
 }
 
+// motor: weeklyBonusLeftOut are the TYPE_NEW_WEEKLY tasks the random weekly
+// draw leaves out: 7308 "Complete 1 Research Project", which the EN wiki's
+// list of the nine possible random missions doesn't have (Missions §
+// Weekly Missions; weak, one source).
+var weeklyBonusLeftOut = []uint32{7308}
+
 // Task types (task_data_template type, model/vo/task/task.lua)
 const (
 	taskTypeScenario  = 1  // Task.TYPE_SCENARIO, the main story
@@ -341,7 +347,7 @@ func weeklyFixedTasksAt(level uint32) []uint32 {
 
 // weeklyBonusDraw draws the weeklyBonusTasks TYPE_NEW_WEEKLY tasks a
 // commander at level is offered for a week, after the weeklyFixedTasks
-// open at level.
+// open at level; never weeklyBonusLeftOut.
 func weeklyBonusDraw(level uint32) []uint32 {
 	var fixed, bonus []uint32
 	for id, config := range taskConfigs {
@@ -349,6 +355,7 @@ func weeklyBonusDraw(level uint32) []uint32 {
 		case config.Level > level || config.Type != taskTypeNewWeekly:
 		case slices.Contains(weeklyFixedTasks, id):
 			fixed = append(fixed, id)
+		case slices.Contains(weeklyBonusLeftOut, id): // motor: not among the random ones (weeklyBonusLeftOut)
 		default:
 			bonus = append(bonus, id)
 		}
