@@ -137,6 +137,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Operation Siren
 
+- A Siren sector handed over can give T4 Random Gear Parts and Coordinate Loggers, fewer than fighting there (half a Promoted Pawn's chances); it gave none.
 - The daily missions come from a weekly deck: each of the 37 once a week, five a day and six at the weekend. A story, research facility or collection mission already turned in is never given again; the dailies and the Arbiter's are.
 - The Operation Siren story advances chapter by chapter, tutorial included.
 - Story stages open in order and survive the monthly reset.
