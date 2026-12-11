@@ -614,6 +614,9 @@ func (session *chapterSession) move(groupID, row, column uint32, odds encounterO
 	}
 	session.info.MoveStepCount = proto.Uint32(session.info.GetMoveStepCount() + steps)
 	session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+	if session.fillSupportGauges() { // motor: the Kaiju gauge fills with the moves (chapterssss.go)
+		reply.BuffList = session.info.GetBuffList()
+	}
 	return reply
 }
 
@@ -816,6 +819,7 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 		}
 		reply.AiList = session.takeNewChampions() // motor: the wave's Siren fleets (chapterchampions.go)
 		fever := session.startFever()             // motor: the DOA maps' Fever Mode (chapterfever.go)
+		fever = session.fillSupportGauges() || fever // motor: the SSSS maps' Ally Support (chapterssss.go)
 		if fever {                    // motor: (chapterfever.go)
 			reply.BuffList = session.info.GetBuffList()
 		}
