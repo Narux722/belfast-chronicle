@@ -121,6 +121,7 @@ func serve(dbPath string, opts serveOptions) {
 			ListenAddr: opts.listen,
 			DBPath:     dbPath,
 		}
+		warnBeyondLoopback("Admin", "the back-office", opts.admin) // motor: a warning beyond the loopback (listenaddr.go)
 		go func() {
 			if err := backOffice.Run(); err != nil {
 				logger.LogEvent("Admin", "Run", err.Error(), logger.LOG_LEVEL_ERROR)
@@ -128,6 +129,7 @@ func serve(dbPath string, opts serveOptions) {
 		}()
 	}
 
+	warnBeyondLoopback("Server", "the game server", opts.listen) // motor: a warning beyond the loopback (listenaddr.go)
 	server := connection.NewServer(opts.listen, packets.Dispatch)
 	server.HTTPResponse = gateway.ProbeResponse
 
