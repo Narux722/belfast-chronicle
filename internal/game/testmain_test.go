@@ -88,6 +88,10 @@ func runTests(m *testing.M) int {
 			return 1
 		}
 	}
+	if err := prepareTestData(dir); err != nil {
+		fmt.Fprintln(os.Stderr, "TestMain: preparing the data copy:", err)
+		return 1
+	}
 	dataTest = dir
 	if raw := os.Getenv(envChild); raw != "" {
 		isChild = true
@@ -146,6 +150,10 @@ func copyData(src, dst, parent string) error {
 		return copyTestFile(path, destination)
 	})
 }
+
+// prepareTestData lays out the copy of the data before the tests read it
+// (default: as it was copied).
+var prepareTestData = func(dir string) error { return nil }
 
 // isTable says whether a data\ file (relative path) is a game table: those
 // of ShareCfg and sharecfgdata, which no test writes.
