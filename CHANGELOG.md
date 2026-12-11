@@ -24,6 +24,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Server
 
+- A message too large for a frame even compressed is refused with an error instead of being sent with a wrong size, which broke the connection.
 - Names follow the client's own rule (spaces allowed, minimum and maximum width).
 - Retrofitted ships are accepted in Hard-mode fleets.
 - The log says why a sortie or a reply was refused.

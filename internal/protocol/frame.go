@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/zlib"
 	"encoding/binary"
+	"errors" // motor: ErrFrameTooLarge
 	"fmt"
 	"io"
 	"math"
@@ -35,10 +36,14 @@ func ParseHeader(frame []byte) Header {
 	}
 }
 
+// ErrFrameTooLarge is a payload the size field can't hold even compressed.
+var ErrFrameTooLarge = errors.New("payload too large for a frame, even compressed") // motor: a frame never carries a wrong size
+
 // AppendFrame appends a framed packet to dst. A payload too large for the
 // size field is zlib compressed and flagged (the client inflates it, e.g. the
-// SC_12001 dock of a commander with hundreds of ships).
-func AppendFrame(dst []byte, id int, index int, payload []byte) []byte {
+// SC_12001 dock of a commander with hundreds of ships); one still too large
+// is refused (ErrFrameTooLarge) and dst left as it was.
+func AppendFrame(dst []byte, id int, index int, payload []byte) ([]byte, error) { // motor: an error instead of a wrong size
 	flag := byte(0x00)
 	if len(payload)+MinFrameSize > math.MaxUint16 {
 		var compressed bytes.Buffer
@@ -47,11 +52,14 @@ func AppendFrame(dst []byte, id int, index int, payload []byte) []byte {
 		w.Close()
 		payload, flag = compressed.Bytes(), 0x01
 	}
+	if len(payload)+MinFrameSize > math.MaxUint16 { // motor: still too large
+		return dst, ErrFrameTooLarge
+	}
 	dst = binary.BigEndian.AppendUint16(dst, uint16(len(payload)+MinFrameSize))
 	dst = append(dst, flag)
 	dst = binary.BigEndian.AppendUint16(dst, uint16(id))
 	dst = binary.BigEndian.AppendUint16(dst, uint16(index))
-	return append(dst, payload...)
+	return append(dst, payload...), nil // motor: (ErrFrameTooLarge)
 }
 
 // FrameSize returns the length of the whole frame starting with header (at
@@ -77,6 +85,9 @@ func ReadFrame(r io.Reader) ([]byte, error) {
 	frame := make([]byte, length)
 	copy(frame, size[:])
 	if _, err := io.ReadFull(r, frame[2:]); err != nil {
+		if err == io.EOF { // motor: a frame cut after its size field is not a clean end of the stream
+			err = io.ErrUnexpectedEOF
+		}
 		return nil, err
 	}
 	return frame, nil
