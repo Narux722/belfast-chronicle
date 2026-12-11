@@ -17,6 +17,12 @@ package game
 //   - skill_learncost_up: "Leveling skills in the Tactical Class takes N%
 //     less time" (benefit_effect N × 100: 300 is 3 %), applied when a
 //     lesson starts.
+//   - rookie_battle_exp: "Earn 100% bonus Commander EXP and Ship EXP from
+//     Normal stages, Hard stages, Event stages, War Archives stages and
+//     daily missions when you are lower than lv. 80" (ids 4 and 101, the
+//     new commanders' activities; benefit_condition ["lv", "<", 80 or 100]);
+//     the client only shows it in the battle result
+//     (NewBattleResultDataExtender.GetExpBuffs).
 // A buff is active as the client has it (BuffHelper.GetBenefitTypeBuffs):
 // the player's until their timestamp and those of the running activities
 // (activityBuffIDs) whose benefit_condition holds (benefitConditionHolds),
@@ -35,6 +41,7 @@ import (
 
 const (
 	benefitShipBattleExp       = "ship_battle_exp"
+	benefitRookieBattleExp     = "rookie_battle_exp"
 	benefitSkillLearnCostUp    = "skill_learncost_up"
 	benefitShipBattleIntimacy  = "ship_battle_intimacy"
 	benefitConditionChapterKey = "chapter"
