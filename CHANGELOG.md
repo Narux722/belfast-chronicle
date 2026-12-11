@@ -155,6 +155,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Events
 
+- From Zero to Hero's "Blessings Unlocked" counts the Manjuu temple's blessings, as the game's own rule opens them (10, 30, 70 and 120 prayers at a statue, its fifth with the other four).
 - A War Archives entry outside its time window can't be played, as the game shows it locked.
 - Cruise passes work: PT, weekly missions and rewards.
 - Event pages work: PT rewards, collections, coupons, magazines, sign-ins.

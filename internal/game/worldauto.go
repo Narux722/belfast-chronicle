@@ -235,7 +235,7 @@ func worldAutoLoot(tx *Tx, state *worldState, randomID uint32, finish int64) []*
 	h := worldHazard(worldRandomMaps[randomID].HazardLevel)
 	lo, hi := spread(worldAutoCoins[h])
 	rng := worldRand(worldSeed(tx.commanderID, state.Count.Activations, randomID) ^ uint64(finish))
-	loot := []worldLoot{
+	loot := []worldLoot{ // motor: the sector's loot, the handover's parts and loggers added below
 		{dropTypeWorldItem, worldItemCoins, lo, hi, 0},
 		{dropTypeItem, worldContainer(h), 1, 2, 0},
 		{dropTypeWorldItem, worldItemRepair, 1, 1, 30},
