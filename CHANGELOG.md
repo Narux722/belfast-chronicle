@@ -200,6 +200,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - The server's day can start at any hour, and `$ dia` in the world chat starts the next day.
 - The log is kept in daily files.
+- Switching rotations no longer deletes part of a table's saved rows as if they were all of them when the database read stops early; the file log and the first server tables file at start-up no longer stop the server on a failure.
 
 ### Economy
 

@@ -84,6 +84,12 @@ func (q *Queries) TakeRows(ctx context.Context, table, column string, ids []uint
 			out = append(out, row)
 			rowids = append(rowids, values[0])
 		}
+		// a read cut short must not delete the rows read so far as if they
+		// were all of them
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return nil, err
+		}
 		if err := rows.Close(); err != nil {
 			return nil, err
 		}

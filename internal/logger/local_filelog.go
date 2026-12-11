@@ -238,14 +238,26 @@ func (logger *fileLogger) flushLoop() {
 	for {
 		select {
 		case <-ticker.C:
-			logger.mu.Lock()
-			if logger.buffer != nil {
-				logger.buffer.Flush()
-			}
-			logger.mu.Unlock()
+			logger.flushOnce()
 		case <-logger.stop:
 			return
 		}
+	}
+}
+
+// flushOnce writes what is buffered. A panic in it (a broken file) is told
+// on the console and the next second tries again: the file log never takes
+// the server down.
+func (logger *fileLogger) flushOnce() {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			fmt.Fprintf(os.Stderr, "file log: %v\n", recovered)
+		}
+	}()
+	logger.mu.Lock()
+	defer logger.mu.Unlock()
+	if logger.buffer != nil {
+		logger.buffer.Flush()
 	}
 }
 

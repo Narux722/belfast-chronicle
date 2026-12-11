@@ -48,6 +48,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -411,7 +412,10 @@ func StartLocalCDN() {
 	checkBuiltFor(cfg)
 	// the server tables file takes seconds: made now, off the start's path;
 	// a client asking for the list meanwhile waits for it
-	go cdn.snapshot()
+	go func() {
+		defer recoverSnapshot()
+		cdn.snapshot()
+	}()
 	go func() {
 		cdn.running.Store(true)
 		logger.LogEvent("LocalCDN", "Run", fmt.Sprintf("on: http://%s (client: %s) -> %s", cfg.Listen, cfg.PublicURL, cfg.Upstream), logger.LOG_LEVEL_INFO)
@@ -419,6 +423,16 @@ func StartLocalCDN() {
 		cdn.running.Store(false)
 		logger.LogEvent("LocalCDN", "Run", err.Error()+": the client goes back to the official CDN", logger.LOG_LEVEL_ERROR)
 	}()
+}
+
+// recoverSnapshot keeps a panic while making the first snapshot at startup
+// (the server tables file) from taking the server down: it is logged, and
+// the next request for a list makes the snapshot again, inside an HTTP
+// handler, which recovers its own panics.
+func recoverSnapshot() {
+	if recovered := recover(); recovered != nil {
+		logger.LogEvent("LocalCDN", "Panic", fmt.Sprintf("making the first snapshot: %v\n%s", recovered, debug.Stack()), logger.LOG_LEVEL_ERROR)
+	}
 }
 
 // checkBuiltFor tells, at startup, when the patched client was built for
