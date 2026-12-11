@@ -735,6 +735,13 @@ func (game *Game) activityTaskLists(ctx context.Context, queries *db.Queries, co
 	if err := activityTaskProgress(ctx, queries, commanderID, activities); err != nil {
 		return nil, err
 	}
+	for i := range activities { // motor: the island's sign-in, one task a day (islandsign.go)
+		if islandSignWaits(activities[i].id) {
+			if activities[i].tasks, err = islandSignTasks(ctx, queries, commanderID, activities[i].tasks, now); err != nil {
+				return nil, err
+			}
+		}
+	}
 	return activities, nil
 }
 
@@ -1134,6 +1141,9 @@ func (game *Game) handleSubmitActivityTasks(client *connection.Client, req *prot
 	err = game.tx(ctx, client, func(tx *Tx) (err error) {
 		// motor: tasks that hand in an activity's items, and those that repeat (holidayvilla.go)
 		reply.AwardList, removed, bags, err = tx.finishActivityTasksHandingIn(req.GetActId(), claimed)
+		if err == nil && islandSignWaits(req.GetActId()) { // motor: the island's sign-in of the day (islandsign.go)
+			err = tx.islandSigned(time.Now())
+		}
 		return err
 	})
 	if errors.Is(err, ErrNotEnough) || refused(err) {
