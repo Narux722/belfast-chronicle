@@ -15,7 +15,9 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -111,9 +113,12 @@ func metaHelpText(now time.Time) string {
 				return fmt.Sprintf("%d/%d/%d", int(t.Month()), t.Day(), t.Year())
 			}
 			out = metaHelpDates.ReplaceAllString(out, fmt.Sprintf("From <color=#92fc63>%s to %s</color>", date(start), date(end.Add(-time.Second))))
-			// the official text names the official season's boss
-			if name := worldBossNames()[boss]; name != "" {
-				for id, official := range worldBossNames() {
+			// the official text names the official season's boss (the
+			// names in id order: one may be part of another)
+			names := worldBossNames()
+			if name := names[boss]; name != "" {
+				for _, id := range slices.Sorted(maps.Keys(names)) {
+					official := names[id]
 					if official != "" && official != name && strings.Contains(out, official) && worldBossTemplates[id].State.Start.Before(now) {
 						out = strings.ReplaceAll(out, official, name)
 					}

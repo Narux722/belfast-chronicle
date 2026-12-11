@@ -22,6 +22,7 @@ package game
 // official one it scales.
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"sync"
@@ -74,8 +75,10 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 				add(boss, npcTrustPageDrops(page, template, boss, now), page.Activity)
 			}
 			// the Puzzle Connect fragments of a campaign boss (local_puzzleconnect.go)
-			for activity, drops := range puzzleConnectPageFragments(template, now) {
-				add(boss, drops, activity)
+			// in activity order: the row lists its entries as added
+			fragments := puzzleConnectPageFragments(template, now)
+			for _, activity := range slices.Sorted(maps.Keys(fragments)) {
+				add(boss, fragments[activity], activity)
 			}
 		}
 		if !eventMap {

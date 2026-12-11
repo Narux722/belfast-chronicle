@@ -107,7 +107,7 @@ func allTasksClaimed(ctx context.Context, queries *db.Queries, commanderID uint3
 }
 
 // finishedPagesOf are the task lists (18) and task pools (86) each task is
-// in.
+// in, in id order (the order of their updates after a claim).
 var finishedPagesOf = sync.OnceValue(func() map[uint32][]uint32 {
 	pages := map[uint32][]uint32{}
 	for id, config := range activityConfigs {
@@ -123,6 +123,9 @@ var finishedPagesOf = sync.OnceValue(func() map[uint32][]uint32 {
 		for _, task := range tasks {
 			pages[task] = append(pages[task], id)
 		}
+	}
+	for _, ids := range pages {
+		slices.Sort(ids)
 	}
 	return pages
 })

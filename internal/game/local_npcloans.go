@@ -18,6 +18,8 @@ package game
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/db"
@@ -77,13 +79,14 @@ func (tx *Tx) localNpcLoanShipDrop(templateID, count uint32) (uint32, error) {
 }
 
 // npcLoanOfShip is the activity and ship lending the commander a ship of
-// that template now, 0s when none.
+// that template now, 0s when none; of two, the first activity's by id.
 func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
 	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
 	if err != nil {
 		return 0, 0, err
 	}
-	for activity, keyed := range lists {
+	for _, activity := range slices.Sorted(maps.Keys(lists)) {
+		keyed := lists[activity]
 		if activityConfigs[activity].ConfigID != templateID {
 			continue
 		}
