@@ -298,8 +298,13 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	// motor: the new commander's rookie_battle_exp, ships' and commander's EXP (benefitbuffs.go)
+	rookieBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitRookieBattleExp, session.info.GetId(), time.Now())
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-		return uint32(float64(shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)) * chapterUpRate(session) * (1 + expBuff/100)) // motor: chapter_up (chapteroperation.go), ship_battle_exp (benefitbuffs.go)
+		return uint32(float64(shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)) * chapterUpRate(session) * (1 + (expBuff+rookieBuff)/100)) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, win, flagship, mvp)
 	intimacyBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleIntimacy, session.info.GetId(), time.Now())
 	if err != nil {
@@ -319,7 +324,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		return err
 	}
 	session.settleSubmarineAid(req.GetStatistics(), aiding) // motor: the aiding submarines' hp and ammo (chapterfleets.go)
-	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session))) // motor: chapter_up (chapteroperation.go)
+	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session) * (1 + rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {

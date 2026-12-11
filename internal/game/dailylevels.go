@@ -469,13 +469,18 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	if req.GetSystem() == systemRoutine && len(stats) > 0 {
 		flagship = stats[0].GetShipId()
 	}
-	// motor: the ship_battle_exp buffs, "Campaign/Event/Raid XP" (benefitbuffs.go)
+	// motor: the ship_battle_exp buffs, "Campaign/Event/Raid XP", and the new
+	// commander's rookie_battle_exp, "daily missions" (benefitbuffs.go)
 	expBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleExp, 0, time.Now())
 	if err != nil {
 		return err
 	}
+	rookieBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitRookieBattleExp, 0, time.Now())
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(stats, byID, func(ship db.Ship) uint32 {
-		return uint32(float64(shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)) * (1 + expBuff/100)) // motor: ship_battle_exp (benefitbuffs.go)
+		return uint32(float64(shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)) * (1 + (expBuff+rookieBuff)/100)) // motor: ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, true, flagship, mvp)
 	reply.ShipExpList = ships.exps
 	err = game.tx(ctx, client, func(tx *Tx) error {
