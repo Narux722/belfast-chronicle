@@ -13,8 +13,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/game"
+	"github.com/ggmolly/belfast/internal/region"
 )
 
 // TestLocal_CDN_Added: the bundles rescued from older official lists
@@ -199,5 +201,55 @@ func TestLocal_CDN_TablesOfTheServer(t *testing.T) {
 	}
 	if got := get("/android/resource/" + contentMD5); got == string(content) {
 		t.Fatal("served without server_tables")
+	}
+}
+
+// TestLocal_CDN_TablesEachServerDay: what the server derives for the game is
+// the day's (the open activities, their rate_tip and PT), so the server
+// tables file is made again on a new server day (or after "$ day"), and only
+// then.
+func TestLocal_CDN_TablesEachServerDay(t *testing.T) {
+	dir := t.TempDir()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/hash/") {
+			fmt.Fprint(w, "ui/other,30,cccc\n")
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer upstream.Close()
+	made := 0
+	original := serverTablesFile
+	serverTablesFile = func(bundles []string, _ game.ClientRows) ([]byte, error) {
+		made++
+		return []byte(fmt.Sprintf("belfast-tablas\t2\tday%d\n", made)), nil
+	}
+	defer func() { serverTablesFile = original }()
+	cfg := filepath.Join(dir, "local_cdn.json")
+	body := fmt.Sprintf(`{"enabled": true, "upstream": %q, "server_tables": "servidor/tablas"}`, upstream.URL)
+	if err := os.WriteFile(cfg, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("BELFAST_LOCAL_CDN", cfg)
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, region.Zone())
+	c := &localCDN{client: http.DefaultClient, clock: func() time.Time { return now }}
+	c.mu.Lock()
+	if err := c.load(); err != nil {
+		t.Fatal(err)
+	}
+	c.mu.Unlock()
+	list := func() {
+		c.snapshot()
+	}
+	list()
+	now = now.Add(time.Hour)
+	list()
+	if made != 1 {
+		t.Fatalf("made %d times within one day", made)
+	}
+	now = now.Add(24 * time.Hour)
+	list()
+	if made != 2 {
+		t.Fatalf("made %d times after a new day, 2 expected", made)
 	}
 }

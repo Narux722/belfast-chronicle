@@ -67,7 +67,25 @@ func ownBannerFeatured(activity uint32, tipRates map[uint32]float64, lines []rat
 	}) {
 		return nil, false
 	}
+	bannerOwnFeatured.Lock()
+	bannerOwnFeatured.activities[activity] = true
+	bannerOwnFeatured.Unlock()
 	return json.RawMessage(fmt.Sprintf("[[%d, %d]]", ur, uint32(rate*100+0.5))), true
+}
+
+// bannerOwnFeatured are the banners featuring their own UR: the game is told
+// their rate_tip even with the construction rates as the game's (clientRows),
+// since the featured ship is the server's.
+var bannerOwnFeatured = struct {
+	sync.Mutex
+	activities map[uint32]bool
+}{activities: map[uint32]bool{}}
+
+// featuresOwnUR tells whether banner activity features its own UR.
+func featuresOwnUR(activity uint32) bool {
+	bannerOwnFeatured.Lock()
+	defer bannerOwnFeatured.Unlock()
+	return bannerOwnFeatured.activities[activity]
 }
 
 // The layer comes in through the engine's extension points.

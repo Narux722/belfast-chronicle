@@ -83,6 +83,17 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 				}
 			}
 		}
+	} else {
+		// the game's rates, but a banner featuring its own UR draws it: its
+		// rate_tip names it (local_bannerfeatured.go)
+		names := shipNames()
+		for _, banners := range buildBanners {
+			for _, banner := range banners {
+				if _, open := openActivity(banner.activity, now); open && featuresOwnUR(banner.activity) {
+					set("activity_template", banner.activity, "config_client.rate_tip", rateTipText(banner.pool, names))
+				}
+			}
+		}
 	}
 	if state := shopScheme(); state != nil {
 		state.clientRows(func(table string, id uint32, field string, value any) { set(table, id, field, value) })

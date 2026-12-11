@@ -247,6 +247,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The shipyard tasks a factor lowers (`blueprint_tasks.json`) show their lowered target in the game, which counts, shows and claims against the same number as the server; the tasks that ask for items or coins ask for the lowered amount too.
 - The guild operation's daily fights and monthly joins that `guild_boss.json` changes reach the game with the server's tables, and it gets the real counts: an unlimited month is 99 joins on both sides. `client_limit` is read and ignored.
 - A campaign boss lists before the battle the Puzzle Connect fragments it pays while the page runs (`puzzle_connect.json`).
+- The file of the server's table changes is made again on each new server day (and after `$ day`): what the server derives for the game from what is open, such as a banner's rates or the event points a stage shows, is that day's.
+- A banner the server features its own limited UR on gets its rates text in the game even with the game's own construction rates, so the help window names the ship the server draws.
 - The dorm holds more ships and trains on both floors.
 
 ### Client

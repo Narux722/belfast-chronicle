@@ -124,9 +124,13 @@ type localCDN struct {
 	tables    *cdnOverride    // the server tables file, made once
 	tablesKey string          // what it was made for
 	listed    bool            // the server tables file is in what load made
-	rotation  cdnRotation     // what the running rotation's folder gives
-	mirror    *cdnMirror      // what is kept of the official CDN, never nil once loaded
-	basic     cdnBasic        // the group file of the basic download, with the pack in it
+	// tablesDay is the server day the server tables file was made on: what
+	// the server derives for the game (the open activities, their rate_tip
+	// and PT) is that day's, so a new day (or "$ day") makes it again
+	tablesDay string
+	rotation  cdnRotation // what the running rotation's folder gives
+	mirror    *cdnMirror  // what is kept of the official CDN, never nil once loaded
+	basic     cdnBasic    // the group file of the basic download, with the pack in it
 	sig       string
 	cfgStamp  fileStamp        // the config file when the files were last compared
 	checked   time.Time        // when they were
@@ -349,8 +353,12 @@ func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[stri
 			}
 		}
 	}
+	if day := c.now().In(region.Zone()).Format(time.DateOnly); day != c.tablesDay {
+		c.tablesDay, c.listed = day, false
+	}
 	if !c.listed {
-		// once for what a load made: the file's key is the overrides' names
+		// once for what a load made and once a server day: the file's key is
+		// the overrides' names and the day
 		c.withServerTables()
 		c.listed = true
 	}
@@ -361,15 +369,16 @@ func (c *localCDN) snapshot() (localCDNConfig, map[string]*cdnOverride, map[stri
 }
 
 // withServerTables lists the server tables file with the overrides when the
-// config asks for it; c.mu is held. The file is made the first time and when
-// the overrides' names change: the rules are read when the server starts, so
-// the same bundles and the same rotation rows give the same file.
+// config asks for it; c.mu is held. The file is made the first time, when
+// the overrides' names change and on a new server day: the rules are read
+// when the server starts, so the same bundles, rotation rows and day give
+// the same file.
 func (c *localCDN) withServerTables() {
 	if !c.cfg.Enabled || c.cfg.ServerTables == "" {
 		return
 	}
 	bundles := fileOverrideNames(c.overrides)
-	key := c.cfg.ServerTables + "\n" + c.rotation.rowsKey + "\n" + strings.Join(bundles, "\n")
+	key := c.cfg.ServerTables + "\n" + c.tablesDay + "\n" + c.rotation.rowsKey + "\n" + strings.Join(bundles, "\n")
 	if c.tablesKey != key {
 		c.tables, c.tablesKey = nil, key
 		start := time.Now()
