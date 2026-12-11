@@ -104,6 +104,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Campaign battles cost oil.
 - The new commander's EXP bonus (+100 % of ships' and commander's EXP below level 80 or 100, while its activity runs) applies in normal, hard, event and War Archives stages and in daily raids: the game showed it in the battle result, but the EXP came without it.
 - Event maps close with their event.
+- A boss draws from every pool of its stage's award list, by what the pool holds, instead of one tech pack pool and one other: one tech pack and three gear parts as before; on Hard stages two retrofit blueprints on an S clear, the chapter's Core Data (4 in the first Hard chapter, 8 in the second and 2 more a chapter, 32 in the fourteenth) and its META material; gear designs one boss in four and one draw from any other pool, such as an event's gear skin boxes (no source gives these two rates).
 - Specialized Cores have their monthly cap.
 - Clearing Mode uses its own enemy layout and air control.
 - Submarine fleets enter the map, support battles within their hunting range and can be repositioned.
