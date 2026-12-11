@@ -416,8 +416,12 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 				return err
 			}
 		}
-		if win && mainCampaignMap(session.template.id) { // motor: a chance at an urgent commission (urgentcommissions.go)
-			if err := tx.offerUrgentCommissions(1, commander.Level, time.Now()); err != nil {
+		if win && urgentCampaignChapter(session.template.id) { // motor: a chance at an urgent commission (urgentcommissions.go)
+			chance := uint32(urgentChanceCommon) // motor: the boss's chance is higher
+			if expedition.isBoss() {
+				chance = urgentChanceBoss
+			}
+			if err := tx.offerUrgentCommissions([]uint32{chance}, commander.Level, time.Now()); err != nil {
 				return err
 			}
 		}

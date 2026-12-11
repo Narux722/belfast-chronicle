@@ -639,7 +639,11 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 		if err != nil {
 			return nil, err
 		}
-		if err := tx.offerUrgentCommissions(urgent, commander.Level, now); err != nil {
+		chances := make([]uint32, urgent) // motor: a stage's chance, its boss's (urgentcommissions.go)
+		for i := range chances {
+			chances[i] = urgentChanceBoss
+		}
+		if err := tx.offerUrgentCommissions(chances, commander.Level, now); err != nil {
 			return nil, err
 		}
 	}

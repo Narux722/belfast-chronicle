@@ -69,7 +69,7 @@ func TestMain(m *testing.M) {
 func runTests(m *testing.M) int {
 	// urgent commissions come out at random after a battle: off, so a battle's
 	// notices are always the same (the urgent commissions test turns them on)
-	urgentCommissionRoll = func() bool { return false }
+	urgentCommissionRoll = func(uint32) bool { return false }
 	dir, err := os.MkdirTemp("", "belfast-tests-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "TestMain:", err)

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt" // motor: commissionMinimumRange
 	"math/rand/v2"
 	"slices"
 	"strconv"
@@ -63,10 +64,11 @@ const (
 	commissionMaxShips = 6
 	// commissionGreatSuccessPercent is the chance a commission ends in a
 	// great success (SC_13006.is_cri, the "perfect" grade of
-	// ShipExpLayer), which also gives its special_drop. The rate is
-	// server-side, nothing captured shows it and the wiki's Commissions
-	// page doesn't say: this is no source.
-	commissionGreatSuccessPercent = 10
+	// ShipExpLayer), which also gives its special_drop: about a third for
+	// every kind but the night and event ones (CN wiki, 委托机制及利用方法 §
+	// 大成功: "所有项目大成功概率均接近1/3", a players' study; weak). The
+	// rate used to be 10, with no source.
+	commissionGreatSuccessPercent = 33 // motor: the CN wiki's rate
 	// itemShipExpDisplay is the "Ship EXP" placeholder of drop_display
 	// (item_virtual_data_statistics 59000): SC_13006.exp, not a drop.
 	itemShipExpDisplay = 59000
@@ -76,6 +78,33 @@ const (
 // night commissions are offered between (EventProxy:checkNightEvent; the
 // client's own window, 19 to 3 in 9.3.397, wins over the wikis' hours).
 var nightCommissionBegin, nightCommissionEnd uint32
+
+// motor: commissionMinimumRange is a drop_display amount as a range: "N+"
+// (the major commissions' coins, the launch ceremonies') is N up to a third
+// more, as likely (EN wiki, Commissions § Major commissions: "the top of the
+// possible range is about a third higher"; CN wiki, 委托机制及利用方法 §
+// 委托收益: the amounts are even in their range; weak); others as they are.
+func commissionMinimumRange(nums string) string {
+	low, err := strconv.ParseUint(strings.TrimSuffix(nums, "+"), 10, 32)
+	if !strings.HasSuffix(nums, "+") || err != nil {
+		return strings.TrimSuffix(nums, "+")
+	}
+	return fmt.Sprintf("%d~%d", low, (low*4+1)/3)
+}
+
+// motor: commissionSpecialCounts are the great success rewards that aren't
+// one (CN wiki, 委托机制及利用方法 and 军事委托 § 委托大成功; weak): Wisdom
+// Cubes of the fleet exercises and of Merchant Rescue and Enemy Attack,
+// Quick Finishers of Cargo Defense and of the enemy force ones, the skill
+// books of the urgent aid ones.
+var commissionSpecialCounts = map[uint32]uint32{
+	107: 1, 207: 1, 307: 2, // Fleet Exercise I to III
+	10104: 2, 10304: 2, 10504: 3, // Merchant Rescue I to III
+	10204: 2, 10404: 3, 10604: 4, // Enemy Attack I to III
+	10103: 2, 10303: 2, 10503: 3, // Cargo Defense I to III
+	10203: 2, 10403: 3, 10603: 4, // Destroy Enemy Scouts, Force, Elites
+	10101: 2, 10201: 2, 10301: 2, 10401: 2, 10501: 2, 10601: 2, // the aid ones' books
+}
 
 // player_resource row: the placeholder item the client shows the resource as
 type commissionResourceConfig struct {
@@ -94,7 +123,8 @@ type commissionAwards struct {
 var commissionRewards map[uint32]commissionAwards
 
 // readCommissionAwards reads the commissions' drop_display: a count, a
-// range ("100~170") or a minimum ("3000+", given as is). The Coins, Oil,
+// range ("100~170") or a minimum ("3000+": up to a third more, as likely,
+// commissionMinimumRange). The Coins, Oil,
 // Gems and Decor Tokens placeholders (59001...) are the player_resource
 // whose itemid they are; "Mystery" placeholders are drawn when given
 // (resolveContent); what can't be stored (event points of past
@@ -113,7 +143,7 @@ func readCommissionAwards(resources map[uint32]commissionResourceConfig) error {
 		return parseDailyAward([]json.RawMessage{
 			json.RawMessage(strconv.FormatUint(uint64(kind), 10)),
 			json.RawMessage(strconv.FormatUint(uint64(id), 10)),
-			json.RawMessage(strconv.Quote(strings.TrimSuffix(nums, "+"))),
+			json.RawMessage(strconv.Quote(commissionMinimumRange(nums))), // motor: "N+" is a range
 		})
 	}
 	commissionRewards = make(map[uint32]commissionAwards, len(commissionConfigs))
@@ -136,7 +166,7 @@ func readCommissionAwards(resources map[uint32]commissionResourceConfig) error {
 			if err := json.Unmarshal(config.SpecialDrop, &special); err != nil {
 				return err
 			}
-			if parsed, ok := award(special.Type, special.ID, "1"); ok {
+			if parsed, ok := award(special.Type, special.ID, strconv.FormatUint(uint64(max(commissionSpecialCounts[id], 1)), 10)); ok { // motor: the special reward's count
 				rewards.special = &parsed
 			}
 		}
@@ -225,6 +255,7 @@ func drawCommissions(ctx context.Context, queries *db.Queries, commanderID, leve
 			candidates = append(candidates, id)
 		}
 	}
+	slices.Sort(candidates) // motor: the draw starts from the ids' order, not a map's
 	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
 	var offered []*protobuf.COLLECTIONINFO
 	for _, id := range candidates[:min(n, len(candidates))] {
@@ -482,7 +513,7 @@ func (game *Game) handleFinishCommission(client *connection.Client, req *protobu
 		if err != nil {
 			return err
 		}
-		great := rand.Uint32N(100) < commissionGreatSuccessPercent
+		great := config.Type != commissionTypeNight && config.Type != commissionTypeActivity && rand.Uint32N(100) < commissionGreatSuccessPercent // motor: not the night and event ones
 		drops := commissionRewards[req.GetId()].roll(great)
 		drops = append(drops, commissionMerits(config.CollectTime, now)...) // motor: commissionmerits.go (activity type 11)
 		if err := tx.grantDrops(drops); err != nil {

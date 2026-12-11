@@ -92,6 +92,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Commissions, guild and island
 
+- Commissions end in a great success about a third of the time (it was a tenth), but the night and event ones; the great success rewards come in their counts (Enemy Attack III: 4 Wisdom Cubes); "3000+" coins and the like are drawn up to a third more instead of the minimum.
+- Urgent commissions come with the chances players measured: 0.5 % on entering a Main Campaign map, 3 % per won battle and 7.5 % per boss, none in chapter 1.
 - The island's "Get Ready for Island Planner" sign-in gives one of its seven tasks a day, as a seven-day sign-in does, instead of all seven at once.
 - The hidden tasks that start the island's TB, Navi and Lora chains ("Finish the character's growth process 1 time") count a finished nurture game, also one finished before.
 - Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
