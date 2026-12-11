@@ -109,6 +109,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Campaign maps
 
+- Cargo fleets drop the coins players measured, 35, 38 or 39 and 42 by size (they drop no ships), and elite fleets about 13; the other fleets keep their 9 and the boss its 44.
 - Daily Raids give their coins (the client only names them, "Few" to "Numerous"): about 800 to 1300 in Escort, Advance and Fierce Assault by level, 100 to 350 in Supply Line Disruption, 300 and 350 in Tactical Training, 170 and 350 in Module Development, Quick Battles included. A won raid gives commander EXP, as a campaign battle of the stage; the layer's option for it is gone.
 - A War Archives D map's boss in Clearing Mode gives a clear bonus, as chapters 9 to 16 do: 600–700 coins on the first D map, 900–1000 on the second and 1050–1150 on the third, with 3 to 7, 8 or 9 T2 and T3 upgrade parts.
 - Hard maps and SP stages have their daily quota.
