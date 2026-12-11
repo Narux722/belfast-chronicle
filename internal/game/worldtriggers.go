@@ -325,12 +325,3 @@ func (op *worldOp) commMove() {
 		}
 	}
 }
-
-func (m *worldMap) eventByID(id uint32) *worldAttachment {
-	for _, a := range m.Attachments {
-		if a.Type == worldAttachEvent && a.ID == id {
-			return a
-		}
-	}
-	return nil
-}
