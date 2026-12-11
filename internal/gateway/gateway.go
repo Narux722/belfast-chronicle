@@ -183,7 +183,7 @@ func (gateway *Gateway) handleLogin(client *connection.Client, req *protobuf.CS_
 			return err
 		}
 		if refused != 0 {
-			logger.LogEvent("Gateway", "Login", fmt.Sprintf("inner login %q refused (%d) from %s", req.GetArg1(), refused, client.IP), logger.LOG_LEVEL_WARN)
+			logger.LogEvent("Gateway", "Login", fmt.Sprintf("inner login refused (%d) from %s", refused, client.IP), logger.LOG_LEVEL_WARN) // motor: no username in the log
 			return client.Send(&protobuf.SC_10021{Result: proto.Uint32(refused)})
 		}
 	}

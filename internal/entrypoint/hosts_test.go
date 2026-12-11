@@ -134,3 +134,22 @@ func TestEngine_Hosts_StatusAndRoot(t *testing.T) {
 		t.Errorf("without root: edits %v, copies %d", device.edits, len(entries))
 	}
 }
+
+// TestEngine_Hosts_TargetIsAnAddress: the target goes into a command of the
+// device's shell, run as root, so anything but an IP address is refused
+// before the device is touched.
+func TestEngine_Hosts_TargetIsAnAddress(t *testing.T) {
+	if region.Current() != "EN" {
+		t.Skip("the EN gateways")
+	}
+	for _, target := range []string{"10.0.2.2'; reboot; echo '", "10.0.2.2 extra", "example.com", ""} {
+		device := &fakeDevice{root: true, hosts: "127.0.0.1       localhost\n"}
+		opts := hostsOptions{device: "emulator-5554", target: target, backups: t.TempDir()}
+		if _, err := runHosts("redirect", opts, device.run, time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)); err == nil {
+			t.Errorf("target %q was accepted", target)
+		}
+		if len(device.edits) != 0 || device.hosts != "127.0.0.1       localhost\n" {
+			t.Errorf("target %q: the device was changed: %v", target, device.edits)
+		}
+	}
+}
