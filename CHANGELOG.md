@@ -179,6 +179,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 ### Foundations
 
 - Every layer feature is switched on or off from its JSON file; a mistake in one leaves only that feature off.
+- Configuration profiles: `profile.json` in the server folder names one, and the files in `profiles/<name>/` replace the folder's files of the same name; its `table_overrides.json` adds its rules to the folder's, and a rule with the `name` of one of the folder's takes its place (or drops it, when disabled). Without `profile.json` everything is read as before.
 
 ### Event rotations
 

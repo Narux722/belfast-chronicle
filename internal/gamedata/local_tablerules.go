@@ -2,7 +2,8 @@
 
 package gamedata
 
-// The local layer's rules on the config tables: table_overrides.json,
+// The local layer's rules on the config tables: table_overrides.json (the
+// server folder's and, with a profile, the profile's: local_profile.go),
 // the rows of the deleted event runs (local_deletedevents.go) and the event
 // rotation's (local_rotation.go), applied after the overlay (overrides.go) to
 // what the server reads.
@@ -14,6 +15,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -22,44 +24,121 @@ import (
 // overridesFile is the rules file, in the region's server dir.
 const overridesFile = "table_overrides.json"
 
-// tableRules are the rules of every table: table_overrides.json's, then the
-// event rotation's. Read once; a broken file is logged and ignored, so a
+// namedRule is a rule of table_overrides.json with its optional name: a
+// profile's rule named like one of the server folder's takes its place.
+type namedRule struct {
+	Name string `json:"name,omitempty"`
+	Rule
+}
+
+// readRulesFile reads one table_overrides.json, by table. A missing file is
+// no rules; a broken file or table is left out (and logged when loud), so a
 // typo never keeps the server from starting with the official data.
-var tableRules = sync.OnceValue(func() map[string][]Rule {
-	rules := map[string][]Rule{}
-	raw, err := os.ReadFile(filepath.Join(RegionDir(), "server", overridesFile))
+func readRulesFile(path string, loud bool) map[string][]namedRule {
+	out := map[string][]namedRule{}
+	complain := func(message string) {
+		if loud {
+			logOverride("Load", message, logger.LOG_LEVEL_ERROR)
+		}
+	}
+	raw, err := os.ReadFile(path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
+		return out
 	case err != nil:
-		logOverride("Load", fmt.Sprintf("%s: %v (ignored)", overridesFile, err), logger.LOG_LEVEL_ERROR)
-	default:
-		var file map[string]json.RawMessage
-		if err := json.Unmarshal(raw, &file); err != nil {
-			logOverride("Load", fmt.Sprintf("%s: %v (ignored)", overridesFile, err), logger.LOG_LEVEL_ERROR)
-			break
+		complain(fmt.Sprintf("%s: %v (ignored)", path, err))
+		return out
+	}
+	var file map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &file); err != nil {
+		complain(fmt.Sprintf("%s: %v (ignored)", path, err))
+		return out
+	}
+	for table, value := range file {
+		if table == "" || table[0] == '_' { // "_comment" keys
+			continue
 		}
-		for table, value := range file {
-			if table == "" || table[0] == '_' { // "_comment" keys
-				continue
-			}
-			var list []Rule
-			if err := DecodeStrict(value, &list); err != nil {
-				logOverride("Load", fmt.Sprintf("%s: %s: %v (ignored)", overridesFile, table, err), logger.LOG_LEVEL_ERROR)
-				continue
-			}
-			on := list[:0]
-			for _, rule := range list {
-				if !rule.Disabled {
-					on = append(on, rule)
+		var list []namedRule
+		if err := DecodeStrict(value, &list); err != nil {
+			complain(fmt.Sprintf("%s: %s: %v (ignored)", path, table, err))
+			continue
+		}
+		out[table] = list
+	}
+	return out
+}
+
+// configRuleFiles are table_overrides.json's rules as written, by table: the
+// server folder's with the active profile's laid over them, and the name of
+// what was read.
+func configRuleFiles(loud bool) (map[string][]namedRule, string) {
+	files := readRulesFile(filepath.Join(RegionDir(), "server", overridesFile), loud)
+	if dir := ProfileDir(); dir != "" {
+		return mergeProfileRules(files, readRulesFile(filepath.Join(dir, overridesFile), loud)),
+			fmt.Sprintf("%s (profile %q)", overridesFile, ProfileName())
+	}
+	return files, overridesFile
+}
+
+// mergeProfileRules lays a profile's rules over the server folder's: per
+// table, a rule named like one of the folder's takes its place (in its
+// position), any other one goes after the folder's, in the profile's order.
+func mergeProfileRules(base, profile map[string][]namedRule) map[string][]namedRule {
+	for table, list := range profile {
+		for _, rule := range list {
+			if rule.Name != "" {
+				replaced := false
+				for i := range base[table] {
+					if base[table][i].Name == rule.Name {
+						base[table][i] = rule
+						replaced = true
+						break
+					}
+				}
+				if replaced {
+					continue
 				}
 			}
-			rules[table] = append(rules[table], on...)
-			message := fmt.Sprintf("%s: %d rules on %s", overridesFile, len(on), table)
-			if off := len(list) - len(on); off > 0 {
-				message += fmt.Sprintf(" (%d disabled)", off)
-			}
-			logOverride("Load", message, logger.LOG_LEVEL_INFO)
+			base[table] = append(base[table], rule)
 		}
+	}
+	return base
+}
+
+// configRules are table_overrides.json's enabled rules, by table: the server
+// folder's with the active profile's laid over them. Read once.
+var configRules = sync.OnceValue(func() map[string][]Rule {
+	files, source := configRuleFiles(true)
+	tables := make([]string, 0, len(files))
+	for table := range files {
+		tables = append(tables, table)
+	}
+	sort.Strings(tables)
+	rules := map[string][]Rule{}
+	for _, table := range tables {
+		list := files[table]
+		on := make([]Rule, 0, len(list))
+		for _, rule := range list {
+			if !rule.Disabled {
+				on = append(on, rule.Rule)
+			}
+		}
+		rules[table] = on
+		message := fmt.Sprintf("%s: %d rules on %s", source, len(on), table)
+		if off := len(list) - len(on); off > 0 {
+			message += fmt.Sprintf(" (%d disabled)", off)
+		}
+		logOverride("Load", message, logger.LOG_LEVEL_INFO)
+	}
+	return rules
+})
+
+// tableRules are the rules of every table: table_overrides.json's, then the
+// deleted event runs' and the event rotation's. Read once.
+var tableRules = sync.OnceValue(func() map[string][]Rule {
+	rules := map[string][]Rule{}
+	for table, list := range configRules() {
+		rules[table] = append(rules[table], list...)
 	}
 	// the rows of the event runs the client deleted (local_deletedevents.go),
 	// before the rotation, which may open them

@@ -754,21 +754,13 @@ func sharedPools(rotation RotationEntry, rowsByID map[uint32]map[string]json.Raw
 }
 
 // overriddenConfigClient is the config_client the last enabled rule of
-// table_overrides.json picking the activity by id sets, nil when none does
-// (read from the file: this runs while tableRules is being built).
+// table_overrides.json (with the profile's) picking the activity by id sets,
+// nil when none does (read from the files: this runs while tableRules is
+// being built).
 func overriddenConfigClient(id uint32) json.RawMessage {
-	raw, err := os.ReadFile(filepath.Join(RegionDir(), "server", overridesFile))
-	if err != nil {
-		return nil
-	}
-	var file struct {
-		Activities []Rule `json:"activity_template"`
-	}
-	if json.Unmarshal(raw, &file) != nil {
-		return nil
-	}
+	files, _ := configRuleFiles(false)
 	var out json.RawMessage
-	for _, rule := range file.Activities {
+	for _, rule := range files["activity_template"] {
 		if rule.Disabled || !slices.Contains(rule.IDs, id) {
 			continue
 		}
