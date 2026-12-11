@@ -265,6 +265,11 @@ func (game *Game) bossRushTrace(client *connection.Client, config activityConfig
 				return errBossRushSorties
 			}
 		}
+		// motor: a coalition replayed from the War Archives costs its
+		// tickets, as the client takes them (coalitiontickets.go)
+		if err := tx.chargeCoalition(config.ID, id); err != nil {
+			return err
+		}
 		return tx.spendOilUpTo(series.Oil)
 	})
 	if err != nil {
