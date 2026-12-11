@@ -2,9 +2,9 @@
 
 package game
 
-// The general (supply) shop's stock, larger (local). Upstream sold the 10
-// goods of a captured stock, each once per refresh (shopStreetGoods), while
-// shop_template has 131 different goods of genre shopping_street: skill
+// The general (supply) shop's stock, larger (local). The engine draws 10
+// goods each refresh (streetDraw), each sold once, while shop_template has
+// 131 different goods of genre shopping_street: skill
 // books, gear parts, tech packs, food, Wisdom Cubes and one Gear Skin Box
 // per past event (Neptune, Kizuna AI, Hololive, Atelier Ryza...). The client
 // shows whatever SC_22102 lists, with no date of its own to check
@@ -13,9 +13,9 @@ package game
 //
 // With all_goods every one of them is in stock, the gold-priced row of each
 // (the cheapest per unit when there are several), plus the running street
-// activities' goods (streetActivityGoods) and extra_goods; each can be
-// bought "purchases" times between two refreshes (shop_refresh.json's
-// street period).
+// activities' goods (streetActivityGoods) and extra_goods; without it, the
+// engine's draw and extra_goods. Each can be bought "purchases" times
+// between two refreshes (shop_refresh.json's street period).
 //
 // <data dir>/<region>/server/street_shop.json (off without it):
 //
@@ -34,14 +34,15 @@ import (
 var streetPlus struct {
 	on        bool
 	purchases uint32
-	stock     [][2]uint32 // shop_template id, discount
+	stock     [][2]uint32 // all_goods: shop_template id, discount
+	extra     []uint32    // extra_goods
 }
 
 // loadStreetShop reads server/street_shop.json (off without it, or with an
 // error in it: logged, the server starts anyway). It runs after the shop
 // tables are loaded.
 func loadStreetShop() error {
-	streetPlus.on, streetPlus.purchases, streetPlus.stock = false, 1, nil
+	streetPlus.on, streetPlus.purchases, streetPlus.stock, streetPlus.extra = false, 1, nil, nil
 	raw, err := gamedata.ServerFile("street_shop.json")
 	if err != nil || raw == nil {
 		return err
@@ -60,22 +61,21 @@ func loadStreetShop() error {
 		logger.WithFields("StreetShop").Info("off")
 		return nil
 	}
-	stock := slices.Clone(shopStreetGoods)
+	var stock [][2]uint32
 	if file.AllGoods {
 		stock = allStreetGoods()
 	}
+	var extra []uint32
 	for _, id := range file.ExtraGoods {
 		if _, ok := shopTemplate[id]; !ok {
 			logger.WithFields("StreetShop").Warn(fmt.Sprintf("street_shop.json: extra goods %d isn't a shop_template row, left out", id))
 			continue
 		}
-		if !slices.ContainsFunc(stock, func(goods [2]uint32) bool { return goods[0] == id }) {
-			stock = append(stock, [2]uint32{id, 100})
-		}
+		extra = append(extra, id)
 	}
-	streetPlus.on, streetPlus.stock = true, stock
+	streetPlus.on, streetPlus.stock, streetPlus.extra = true, stock, extra
 	streetPlus.purchases = max(file.Purchases, 1)
-	logger.WithFields("StreetShop").Info(fmt.Sprintf("on: %d goods in the general shop, each %d times per refresh", len(stock), streetPlus.purchases))
+	logger.WithFields("StreetShop").Info(fmt.Sprintf("on: %d goods in the general shop (0: the drawn ten), %d extra, each %d times per refresh", len(stock), len(extra), streetPlus.purchases))
 	return nil
 }
 
@@ -112,17 +112,27 @@ func allStreetGoods() [][2]uint32 {
 	return stock
 }
 
-// streetStock is the general shop's stock at now: the base stock (the
-// captured one, or street_shop.json's) and the running street activities'
-// goods.
-func streetStock(now time.Time) [][2]uint32 {
+// streetStock is the general shop's stock at now: street_shop.json's goods
+// (all_goods) or the engine's draw, with the running street activities' goods
+// and extra_goods.
+func streetStock(commanderID, flashes uint32, now time.Time) [][2]uint32 {
 	if !streetPlus.on {
-		return streetGoodsAt(now)
+		return streetGoodsAt(commanderID, flashes, now)
 	}
-	stock := slices.Clone(streetPlus.stock)
-	for _, goods := range streetActivityGoods(now) {
-		if !slices.ContainsFunc(stock, func(have [2]uint32) bool { return have[0] == goods[0] }) {
-			stock = append(stock, goods)
+	var stock [][2]uint32
+	if streetPlus.stock == nil {
+		stock = streetGoodsAt(commanderID, flashes, now)
+	} else {
+		stock = slices.Clone(streetPlus.stock)
+		for _, goods := range streetActivityGoods(now) {
+			if !slices.ContainsFunc(stock, func(have [2]uint32) bool { return have[0] == goods[0] }) {
+				stock = append(stock, goods)
+			}
+		}
+	}
+	for _, id := range streetPlus.extra {
+		if !slices.ContainsFunc(stock, func(have [2]uint32) bool { return have[0] == id }) {
+			stock = append(stock, [2]uint32{id, 100})
 		}
 	}
 	return stock
