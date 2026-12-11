@@ -35,7 +35,11 @@ func request(t *testing.T, direccion string) net.Conn {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	if _, err := conn.Write(protocol.AppendFrame(nil, 10022, 1, nil)); err != nil {
+	frame, err := protocol.AppendFrame(nil, 10022, 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Write(frame); err != nil {
 		t.Fatal(err)
 	}
 	return conn

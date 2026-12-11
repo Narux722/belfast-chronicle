@@ -141,8 +141,12 @@ func (client *Client) buffer(msg proto.Message, dst *[]byte) error {
 		client.writeBuffer = append(client.writeBuffer, client.pushBuffer...)
 		client.pushBuffer = client.pushBuffer[:0]
 	}
-	*dst = protocol.AppendFrame(*dst, id, client.packetIndex, payload)
+	framed, err := protocol.AppendFrame(*dst, id, client.packetIndex, payload) // motor: a payload too large is refused, not sent with a wrong size
+	*dst = framed
 	client.writeMu.Unlock()
+	if err != nil { // motor: (protocol.ErrFrameTooLarge)
+		return fmt.Errorf("SC_%d (%d bytes): %w", id, len(payload), err)
+	}
 	logger.LogEvent("Connection", "Send", fmt.Sprintf("SC_%d - %d bytes buffered", id, len(payload)), logger.LOG_LEVEL_DEBUG)
 	return nil
 }

@@ -165,7 +165,11 @@ func fetchVersion(address string, req *protobuf.CS_10800) (*protobuf.SC_10801, e
 	}
 	defer conn.Close()
 	conn.SetDeadline(time.Now().Add(upstreamTimeout))
-	if _, err := conn.Write(protocol.AppendFrame(nil, reqID, 0, payload)); err != nil {
+	request, err := protocol.AppendFrame(nil, reqID, 0, payload) // motor: (protocol.ErrFrameTooLarge)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := conn.Write(request); err != nil {
 		return nil, err
 	}
 	frame, err := protocol.ReadFrame(conn)
