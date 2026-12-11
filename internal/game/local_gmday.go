@@ -32,7 +32,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"time"
@@ -58,7 +57,7 @@ const (
 
 // gmDayEnabled reads gm_day.json ("enabled"), false when missing or broken.
 func gmDayEnabled() bool {
-	raw, err := os.ReadFile(filepath.Join(gamedata.RegionDir(), "server", gmDayFile))
+	raw, err := os.ReadFile(gamedata.ServerFilePath(gmDayFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return false
 	}
@@ -129,8 +128,7 @@ func (game *Game) gmDayCommand(client *connection.Client, req *protobuf.CS_11100
 	if !ok {
 		return refuse("the server runs the official clock (server_clock.json off)")
 	}
-	path := filepath.Join(gamedata.RegionDir(), "server", serverClockFileName)
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(gamedata.ServerFilePath(serverClockFileName))
 	if err != nil {
 		return refuse(err.Error())
 	}
@@ -142,7 +140,8 @@ func (game *Game) gmDayCommand(client *connection.Client, req *protobuf.CS_11100
 	if err != nil {
 		return refuse(err.Error())
 	}
-	if err := os.WriteFile(path, updated, 0o644); err != nil {
+	// replaced, not written over: the file is read while the server runs
+	if err := writeServerFile(serverClockFileName, updated); err != nil {
 		return refuse(err.Error())
 	}
 	zone := region.ShiftedZone(region.ClockName(base), base, total)

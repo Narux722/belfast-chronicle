@@ -27,7 +27,6 @@ import (
 	"io/fs"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"time"
 
@@ -122,7 +121,7 @@ type RotationEvent struct {
 
 // RotationPath is the rotation file's path for the current region.
 func RotationPath() string {
-	return filepath.Join(RegionDir(), "server", RotationFile)
+	return ServerFilePath(RotationFile)
 }
 
 // ReadRotation reads the rotation file; ok is false when there is none.

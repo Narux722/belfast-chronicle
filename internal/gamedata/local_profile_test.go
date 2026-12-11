@@ -181,3 +181,22 @@ func TestLocal_ProfileRuleCommentName(t *testing.T) {
 		}
 	}
 }
+
+// TestLocal_ProfileReadersFollowIt: what the layer reads and writes outside
+// ServerFile (the rotation, the unlocked events, the deleted events) takes
+// its path from ServerFilePath, so a profile's file wins there too, and a
+// file the profile lacks comes from the server folder.
+func TestLocal_ProfileReadersFollowIt(t *testing.T) {
+	server := profileRoot(t)
+	writeProfileFile(t, filepath.Join(server, RotationFile), "base")
+	writeProfileFile(t, filepath.Join(server, EventUnlockFile), "base")
+	writeProfileFile(t, filepath.Join(server, profilesDir, "custom", RotationFile), "profile")
+	writeProfileFile(t, filepath.Join(server, profileFile), `{"profile": "custom"}`)
+	if got, want := RotationPath(), filepath.Join(server, profilesDir, "custom", RotationFile); got != want {
+		t.Errorf("the rotation: %s, want the profile's %s", got, want)
+	}
+	if got, want := ServerFilePath(EventUnlockFile), filepath.Join(server, EventUnlockFile); got != want {
+		t.Errorf("a file the profile lacks: %s, want the folder's %s", got, want)
+	}
+}
+

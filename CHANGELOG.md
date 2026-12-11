@@ -203,6 +203,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The log is kept in daily files.
 - Switching rotations no longer deletes part of a table's saved rows as if they were all of them when the database read stops early; the file log and the first server tables file at start-up no longer stop the server on a failure.
 - The game logs in only with the server's tables file in hand: with the local CDN on, while the file is not set up or could not be made, a login is refused and the game shows the server as not ready (the log says why). A modified game that did not load the file shows a notice and closes instead of entering with its own tables. With the local CDN off, the start-up log warns that the game gets none of the server's table changes.
+- A database remembers the profile it is played with, and the server won't start it with another one: `belfast profile list|show|use <name>` shows and switches the profile, with the server stopped, backing the database up first. The server clock, `$ day`, the rotation and the unlocked and deleted events follow the profile too, and `$ day` replaces the clock file instead of writing over it.
 
 ### Economy
 

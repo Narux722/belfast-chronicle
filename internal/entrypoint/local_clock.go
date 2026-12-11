@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"strconv"
 	"time"
 
@@ -48,7 +47,7 @@ type serverClockConfig struct {
 func loadServerClock() {
 	region.SetZone(nil)
 	region.ClearBaseOffset()
-	path := filepath.Join(gamedata.RegionDir(), "server", serverClockFile)
+	path := gamedata.ServerFilePath(serverClockFile)
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return

@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"sort"
 	"sync"
 
@@ -32,7 +31,7 @@ const DeletedEventsFile = "deleted_events.json"
 // deletedEvents is the file's rule per table (rows added, never replaced: a
 // row the client has wins). Read once; a broken file is logged and ignored.
 var deletedEvents = sync.OnceValue(func() map[string]*Rule {
-	raw, err := os.ReadFile(filepath.Join(RegionDir(), "server", DeletedEventsFile))
+	raw, err := os.ReadFile(ServerFilePath(DeletedEventsFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}

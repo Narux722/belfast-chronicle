@@ -24,7 +24,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 
 	"github.com/ggmolly/belfast/internal/logger"
 )
@@ -39,7 +38,7 @@ func EventUnlockDays() int { return eventUnlockDays() }
 // eventUnlockDays is how many days the rotation's windows start before the
 // rotation (0: off).
 func eventUnlockDays() int {
-	raw, err := os.ReadFile(filepath.Join(RegionDir(), "server", EventUnlockFile))
+	raw, err := os.ReadFile(ServerFilePath(EventUnlockFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return 0
 	}
