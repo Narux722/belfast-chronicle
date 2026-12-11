@@ -276,7 +276,7 @@ func (stage *dailyStage) roll(score uint32) []*protobuf.DROPINFO {
 			}
 		}
 	}
-	drops = dailyStageBonus(stage.level.id, drops, time.Now()) // motor: the limited bonus of a running bonus activity (dailystagebonus.go)
+	drops = dailyStageBonus(stage.level.id, drops, time.Now())                                                                                           // motor: the limited bonus of a running bonus activity (dailystagebonus.go)
 	return dailyRaidDropsExt(stage, slices.DeleteFunc(drops, func(drop *protobuf.DROPINFO) bool { return !storableDrop(drop.GetType(), drop.GetId()) })) // motor: an extension point (motor_ext.go)
 }
 

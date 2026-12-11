@@ -20,7 +20,7 @@ import (
 // getConfigFromLevel1 gives the last row for a level that is not there.
 type curveClient struct {
 	exp, expUR map[uint32]uint32
-	last     uint32
+	last       uint32
 }
 
 func newCurveClient(t *testing.T) curveClient {

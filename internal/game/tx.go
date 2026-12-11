@@ -183,6 +183,7 @@ func (tx *Tx) afterEvents(fn func() error) {
 func (tx *Tx) push(msg proto.Message) {
 	tx.pushes = append(tx.pushes, msg)
 }
+
 // motor: pushAfterReply and the progress worked out after the events
 
 // pushAfterReply queues a message to send after the reply once tx commits

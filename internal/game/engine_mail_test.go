@@ -21,7 +21,7 @@ import (
 
 const (
 	freeGems = ResourceFreeGem
-	itemMail  = 20001 // a common inventory item (Wisdom Cube)
+	itemMail = 20001 // a common inventory item (Wisdom Cube)
 )
 
 // mailWith sends a mail with attachments to the commander and returns its id.

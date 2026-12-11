@@ -73,9 +73,9 @@ var worldTriggerAnchors = []struct {
 	// Tower's two options "either counts".
 	once bool
 }{
-	{worldTriggerPressing, []uint32{1101}, nil, nil, false},                         // Gain control of N sector(s).
-	{worldTriggerVictory, []uint32{1303}, nil, nil, false},                          // Obtain N victorie(s).
-	{worldTriggerSalvage, []uint32{1204}, nil, nil, false},                          // Conduct N Meowfficer retrieval operation(s).
+	{worldTriggerPressing, []uint32{1101}, nil, nil, false},                               // Gain control of N sector(s).
+	{worldTriggerVictory, []uint32{1303}, nil, nil, false},                                // Obtain N victorie(s).
+	{worldTriggerSalvage, []uint32{1204}, nil, nil, false},                                // Conduct N Meowfficer retrieval operation(s).
 	{worldTriggerEvent, []uint32{1403}, []uint32{1, 5104, 5901, 20252, 1501}, nil, false}, // motor: the hidden ones too (1501; CN wiki 隐藏资源也会计入). Collect N resource node(s).
 	// Encounter the Mysterious Merchant N time(s): Akashi's icon and the
 	// shop's dialog (EffectEventStoryOptionClient), not her story missions

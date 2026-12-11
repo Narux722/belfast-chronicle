@@ -27,7 +27,7 @@ import "testing"
 // generic error (namecheck.go).
 func TestOracle_Player_Name(t *testing.T) {
 	cases := []struct {
-		name string
+		name   string
 		valido bool
 	}{
 		{"Javelin", true},

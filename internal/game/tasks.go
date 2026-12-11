@@ -497,7 +497,7 @@ func acceptTasks(ctx context.Context, queries *db.Queries, commanderID uint32, i
 		}
 		progress := initialProgress(config, counters)
 		progress = quests.questListProgress(config, progress) // motor: questprogress.go
-		progress = researchTaskProgressExt(id, progress)        // motor: an extension point (motor_ext.go)
+		progress = researchTaskProgressExt(id, progress)      // motor: an extension point (motor_ext.go)
 		created, err := queries.CreateTask(ctx, db.CreateTaskParams{CommanderID: commanderID, TaskID: id, Progress: progress, AcceptTime: now})
 		if err != nil {
 			return nil, err
@@ -1021,7 +1021,7 @@ func (game *Game) claimTasks(ctx context.Context, client *connection.Client, cla
 					return err
 				}
 			}
-			drops := resolveMysteryDrops(configDrops(claim.drops))     // motor: mysterydrops.go
+			drops := resolveMysteryDrops(configDrops(claim.drops))   // motor: mysterydrops.go
 			drops = handbookTaskRewardsExt(claim.task.TaskID, drops) // motor: an extension point (motor_ext.go)
 			guildDrops, notices, err := game.guildTaskClaimed(tx, claim.task.TaskID, claim.config)
 			if err != nil {
@@ -1197,7 +1197,7 @@ func (tx *Tx) finishActivityTasks(actID uint32, tasks []activityTask) ([]*protob
 		// the drops first: a pass never stored starts from the pt of the
 		// tasks already claimed (passState), this one not among them yet
 		awards := resolveMysteryDrops(configDrops(taskConfigs[task.taskID].awards)) // motor: mysterydrops.go
-		awards = handbookTaskRewardsExt(task.taskID, awards)                      // motor: an extension point (motor_ext.go)
+		awards = handbookTaskRewardsExt(task.taskID, awards)                        // motor: an extension point (motor_ext.go)
 		if err := tx.grantDrops(awards); err != nil {
 			return nil, nil, err
 		}

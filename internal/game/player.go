@@ -177,18 +177,18 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 		characters[i] = &protobuf.KVDATA{Key: proto.Uint32(secretary.ShipID), Value: proto.Uint32(secretary.PhantomID)}
 	}
 	return &protobuf.SC_11003{
-		Id:                 proto.Uint32(commander.ID),
-		Name:               proto.String(commander.Name),
-		Level:              proto.Uint32(commander.Level),
-		Exp:                proto.Uint32(commander.Exp),
-		ResourceList:       resourceList(resources),
-		Adv:                proto.String(commander.Manifesto),
-		Character:          characters,
-		ActivityMedals:     stickers, // motor: (activitymedals.go)
-		CardList:           cards,    // motor: (monthcard.go)
-		ShipBagMax:         proto.Uint32(commander.ShipBagMax),
-		EquipBagMax:        proto.Uint32(commander.EquipBagMax),
-		Rank:               proto.Uint32(commander.Rank),
+		Id:             proto.Uint32(commander.ID),
+		Name:           proto.String(commander.Name),
+		Level:          proto.Uint32(commander.Level),
+		Exp:            proto.Uint32(commander.Exp),
+		ResourceList:   resourceList(resources),
+		Adv:            proto.String(commander.Manifesto),
+		Character:      characters,
+		ActivityMedals: stickers, // motor: (activitymedals.go)
+		CardList:       cards,    // motor: (monthcard.go)
+		ShipBagMax:     proto.Uint32(commander.ShipBagMax),
+		EquipBagMax:    proto.Uint32(commander.EquipBagMax),
+		Rank:           proto.Uint32(commander.Rank),
 		// motor: the battle record (battlerecord.go)
 		MaxRank:            proto.Uint32(record.bestRank),
 		AttackCount:        proto.Uint32(record.sorties),

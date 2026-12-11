@@ -252,7 +252,7 @@ func editExchangeCodes(edit func(map[string]json.RawMessage) error) error {
 // points) with data, through a temporary file renamed over it.
 func writeServerFile(name string, data []byte) error {
 	path := gamedata.ServerFilePath(name) // motor: where it is read from (the extension point's)
-	dir := filepath.Dir(path)              // motor: the folder of that file
+	dir := filepath.Dir(path)             // motor: the folder of that file
 	if target, err := filepath.EvalSymlinks(path); err == nil {
 		path = target
 	} else if !errors.Is(err, os.ErrNotExist) {

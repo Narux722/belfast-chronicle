@@ -47,10 +47,10 @@ func TestOracle_Activities_Closed(t *testing.T) {
 		t.Fatalf("no closed activities to test (%d, %d)", closed, construction)
 	}
 	for _, tc := range []struct {
-		id     uint32
+		id   uint32
 		wait uint32
 	}{
-		{closed, 3},      // common_activity_end
+		{closed, 3},       // common_activity_end
 		{construction, 1}, // activity_build_end_tip
 	} {
 		client := fakeClient(c.ID)

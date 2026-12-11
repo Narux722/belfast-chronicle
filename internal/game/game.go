@@ -587,7 +587,9 @@ func (game *Game) Register() {
 	packets.Handle(game.handleCompensations)
 	packets.Handle(game.handleClaimCompensation)
 	// friends, world chat and reports
-	packets.Handle(func(client *connection.Client, req *protobuf.CS_50001) error { return searchPlayerExt(game, client, req) }) // motor: an extension point (motor_ext.go)
+	packets.Handle(func(client *connection.Client, req *protobuf.CS_50001) error {
+		return searchPlayerExt(game, client, req)
+	}) // motor: an extension point (motor_ext.go)
 	packets.Handle(game.handleRecommendPlayers)
 	packets.Handle(game.handleBatchGetPlayers)
 	packets.Handle(game.handleSendFriendRequest)

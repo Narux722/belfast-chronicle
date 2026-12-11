@@ -49,7 +49,9 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 		return err
 	}
 	// motor: the ships' morale through the ticks gone by (shipmorale.go)
-	if err := game.DB.InTx(ctx, func(queries *db.Queries) error { return newTx(ctx, queries, commander.ID).recoverMorale(commander, now) }); err != nil {
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		return newTx(ctx, queries, commander.ID).recoverMorale(commander, now)
+	}); err != nil {
 		return err
 	}
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {

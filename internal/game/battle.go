@@ -324,7 +324,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err := game.useUnrestrictedSupport(ctx, client.CommanderID, session, group.GetPos(), aiding); err != nil {
 		return err
 	}
-	session.settleSubmarineAid(req.GetStatistics(), aiding) // motor: the aiding submarines' hp and ammo (chapterfleets.go)
+	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                       // motor: the aiding submarines' hp and ammo (chapterfleets.go)
 	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session) * (1 + rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
@@ -339,7 +339,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		group.KillCount = proto.Uint32(group.GetKillCount() + 1)
 		session.info.KillCount = proto.Uint32(session.info.GetKillCount() + 1)
 		session.info.ContinuousKillCount = proto.Uint32(session.info.GetContinuousKillCount() + 1)
-		reply.DropInfo = scenarioDrops(session.template, expedition, score) // motor: (chapterships.go)
+		reply.DropInfo = scenarioDrops(session.template, expedition, score)         // motor: (chapterships.go)
 		reply.DropInfo = append(reply.DropInfo, clearBonus(session, expedition)...) // motor: the Clear Bonus (chapterclearbonus.go)
 		// motor: the event's PT on its maps (eventpt.go),
 		// the day's first wins on the map x its bonus (eventdailybonus.go)
@@ -351,10 +351,10 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		reply.DropInfo = append(reply.DropInfo, ptDrops...)
 		// motor: an extension point (motor_ext.go), a companion page's trust on bosses
 		reply.DropInfo = append(reply.DropInfo, battleTrustDropsExt(session.template, req.GetData(), expedition.isBoss(), req.GetStatistics(), byID, time.Now())...) // motor: an extension point (motor_ext.go)
-		reply.DropInfo = append(reply.DropInfo, battleFragmentsExt(session.template, expedition.isBoss(), time.Now())...) // motor: an extension point (motor_ext.go), the page's fragments on campaign bosses
-		events = append(events, stageShipEvents(reply.DropInfo)...) // motor: the ships a stage drops, for a medal (trophycounts.go)
-		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                                       // motor: the operation item's extra drops (chapteroperation.go)
-		events = append(events, stageShipEvents(reply.ExtraDropInfo)...) // motor: (trophycounts.go)
+		reply.DropInfo = append(reply.DropInfo, battleFragmentsExt(session.template, expedition.isBoss(), time.Now())...)                                            // motor: an extension point (motor_ext.go), the page's fragments on campaign bosses
+		events = append(events, stageShipEvents(reply.DropInfo)...)                                                                                                  // motor: the ships a stage drops, for a medal (trophycounts.go)
+		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                                               // motor: the operation item's extra drops (chapteroperation.go)
+		events = append(events, stageShipEvents(reply.ExtraDropInfo)...)                                                                                             // motor: (trophycounts.go)
 	} else {
 		session.info.ContinuousKillCount = proto.Uint32(0)
 	}
@@ -550,14 +550,14 @@ func saveShipBattleState(ctx context.Context, queries *db.Queries, ship db.Ship)
 // motor: with the battle's score, the ship by the fleet and the score (chapterships.go)
 func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, score uint32) []*protobuf.DROPINFO {
 	if !expedition.isBoss() {
-		ship := scenarioShipDrop(template, expedition, score)                                                                 // motor: (chapterships.go)
+		ship := scenarioShipDrop(template, expedition, score)                                                                                       // motor: (chapterships.go)
 		return append(enemyItemDropsExt(template, []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, battleGold(expedition))}), ship...) // motor: an extension point (motor_ext.go); the fleet's coins (battlegold.go)
 	}
 	drops := []*protobuf.DROPINFO{
 		dropInfo(dropTypeVItem, vitemSpecializedCore, bossCoresExt()), // motor: an extension point (motor_ext.go)
 		dropInfo(dropTypeResource, ResourceGold, scenarioBossGold),
 	}
-	drops = bossAwardDrops(template, score, drops)                          // motor: every pool of the list, by what it holds (bossloot.go)
+	drops = bossAwardDrops(template, score, drops)                         // motor: every pool of the list, by what it holds (bossloot.go)
 	return append(drops, scenarioShipDrop(template, expedition, score)...) // motor: (chapterships.go)
 }
 

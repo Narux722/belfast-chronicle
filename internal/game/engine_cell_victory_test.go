@@ -28,7 +28,7 @@ func TestEngine_VictoryByCell(t *testing.T) {
 		}}}
 	}
 	for _, tc := range []struct {
-		name          string
+		name            string
 		row, column, hp uint32
 		wins            bool
 	}{

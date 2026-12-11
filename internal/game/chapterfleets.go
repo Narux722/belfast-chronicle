@@ -119,7 +119,7 @@ var skillBenefits = sync.OnceValue(func() map[uint32]skillBenefit {
 			}
 		}
 		_ = json.Unmarshal(row.Limit, &benefit.limit) // an empty table is {}
-		var world []float64 // motor: worldsubmarine.go
+		var world []float64                           // motor: worldsubmarine.go
 		if json.Unmarshal(row.World, &world) == nil && len(world) > 0 {
 			benefit.worldDiscount = uint32(world[0])
 		}
@@ -260,15 +260,15 @@ func (fleets sortieFleets) withShipAmmo(ctx context.Context, queries *db.Queries
 // newGroup is a fleet's GROUPINCHAPTER_P13 at pos with ammo.
 func newGroup(team *protobuf.TEAM_INFO, id uint32, pos *protobuf.CHAPTERCELLPOS_P13, ammo uint32) *protobuf.GROUPINCHAPTER_P13 {
 	group := &protobuf.GROUPINCHAPTER_P13{
-		Id:            proto.Uint32(id),
-		Pos:           pos,
-		StepCount:     proto.Uint32(0),
-		Bullet:        proto.Uint32(ammo),
+		Id:        proto.Uint32(id),
+		Pos:       pos,
+		StepCount: proto.Uint32(0),
+		Bullet:    proto.Uint32(ammo),
 		// where it entered: a submarine fleet's hunting range and its
 		// teleports start from it (chapterfleet.lua getHuntingRange,
 		// levelstageview.lua SwitchSubTeleportBottomStage); (0, 0) put the
 		// submarine's range in a corner
-		StartPos: cellPos(pos.GetRow(), pos.GetColumn()),
+		StartPos:      cellPos(pos.GetRow(), pos.GetColumn()),
 		MoveStepDown:  proto.Uint32(0),
 		KillCount:     proto.Uint32(0),
 		FleetId:       proto.Uint32(id),

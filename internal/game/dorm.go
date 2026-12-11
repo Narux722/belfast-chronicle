@@ -1066,7 +1066,7 @@ func (tx *Tx) addDormFood(food uint32) error {
 	if err != nil {
 		return err
 	}
-	tx.event(TaskEvent{SubType: TaskSubDormFood, Count: 1}) // motor: dailyreset.go, "Restock snacks"
+	tx.event(TaskEvent{SubType: TaskSubDormFood, Count: 1})                         // motor: dailyreset.go, "Restock snacks"
 	tx.event(questEvents(TaskEvent{SubType: taskSubDormFoodTotal, Count: food})...) // motor: questprogress.go
 	return tx.SetDormFood(tx.ctx, db.SetDormFoodParams{DormFood: uint32(min(uint64(commander.DormFood)+uint64(food), uint64(dormFoodMax(dorm)))), ID: tx.commanderID})
 }

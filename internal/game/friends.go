@@ -125,23 +125,23 @@ func (game *Game) detailInfo(ctx context.Context, commander db.Commander) (*prot
 	}
 	friend := game.friendInfo(commander)
 	return &protobuf.DETAIL_INFO{
-		MedalId:         medals,
-		Id:              friend.Id,
-		Name:            friend.Name,
-		Title:           proto.Uint32(commander.Rank),
-		Lv:              friend.Lv,
-		ShipCount:       proto.Uint32(uint32(ships)),
+		MedalId:   medals,
+		Id:        friend.Id,
+		Name:      friend.Name,
+		Title:     proto.Uint32(commander.Rank),
+		Lv:        friend.Lv,
+		ShipCount: proto.Uint32(uint32(ships)),
 		// motor: the battle record (battlerecord.go)
 		AttackCount:        proto.Uint32(record.sorties),
 		WinCount:           proto.Uint32(record.sortieWins),
 		PvpAttackCount:     proto.Uint32(record.exercises),
 		PvpWinCount:        proto.Uint32(record.exerciseWins),
 		CollectAttackCount: proto.Uint32(record.commissions),
-		CollectionCount: proto.Uint32(uint32(groups)),
-		Adv:             friend.Adv,
-		Online:          friend.Online,
-		PreOnlineTime:   friend.PreOnlineTime,
-		Display:         friend.Display,
+		CollectionCount:    proto.Uint32(uint32(groups)),
+		Adv:                friend.Adv,
+		Online:             friend.Online,
+		PreOnlineTime:      friend.PreOnlineTime,
+		Display:            friend.Display,
 	}, nil
 }
 

@@ -60,7 +60,7 @@ type subHunter struct {
 	power float64  // the combat power of its ships afloat
 	// motor: the cats' torpedo_power_up (fleetcatskills.go)
 	torpedo float64
-	level float64  // their average level
+	level   float64 // their average level
 }
 
 // readSubHunter reads the submarine fleet's range, power and level.
