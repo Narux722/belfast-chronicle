@@ -20,6 +20,11 @@ func extCheck[T any](value T, check func(*testing.T, T)) func(*testing.T) {
 // extDefaults has each extension point of the package with the check that
 // its default value keeps the official behavior.
 var extDefaults = map[string]func(*testing.T){
+	"assetExt": extCheck(assetExt, func(t *testing.T, ext func(string) ([]byte, bool)) {
+		if data, ok := ext("resource/0cda9a4373b3b5a8b836258b33d2271c"); ok || data != nil {
+			t.Errorf("a file comes from the extension point: %q, %v; want none, every one is the official CDN's", data, ok)
+		}
+	}),
 	"rivalRowExt": extCheck(rivalRowExt, func(t *testing.T, ext func(*Server, game.ExerciseRival) (exerciseRival, bool)) {
 		rival := game.ExerciseRival{ID: 2, Name: "Rival", Level: 70, Score: 1200, Standing: 3}
 		if row, ok := ext(&Server{}, rival); ok || row != (exerciseRival{}) {
