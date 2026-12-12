@@ -20,7 +20,7 @@ This branch is the engine of the `core` branch (the official behavior for the EN
 
 This is a **development build**. The rotations are the main feature and are meant to stay. The server folder, `data/EN/server`, is the **vanilla** profile: the official balance with the event rotations and a shop with nothing to pay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **off** in the server folder, are **not** a design for how the game should play, and come on only in a profile of your own (see [Profiles](#profiles)). The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop.
 
-Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens. This repository itself distributes no client files or game assets.
+Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens, and the game's icons for the admin panel. This repository itself distributes no client files or game assets.
 
 ## Profiles
 
@@ -258,7 +258,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 | | Rotations |
 |---|---|
 | **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with the previous client (9.3.397); August 2026 – December 2026 (`r13`) is being played now, with 9.4.82 |
-| **Tested by automated agents** | all of them, again with the EN client 9.4.82: an emulator walkthrough opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with the previous client, and in `r13` with 9.4.82 (rewards, stories, shops, banners, a boss battle and two challenge stages). |
+| **Tested by automated agents** | all of them, again with the EN client 9.4.82: an emulator walkthrough opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with the previous client, and in `r13` with 9.4.82 (rewards, stories, shops, banners, leaderboards, a boss battle, two challenge stages and an event map played to its boss). |
 | **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r06` – `r13`; the historical rotations were only opened, not played. |
 
 ## What is not included
@@ -272,7 +272,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 ## Getting started
 
-- **From a PC with nothing to the game**: [INSTALL-CLIENT.md](INSTALL-CLIENT.md) — what is needed, this branch and its binary, the client pack, the emulator, the game (with the command that downloads it), the gateway and the first download. It was followed step by step on a new Android instance.
+- **From a PC with nothing to the game**: [INSTALL-CLIENT.md](INSTALL-CLIENT.md) — what is needed, this branch and its binary, the client pack, the emulator, the game, the gateway and the first download. It was followed step by step on a new Android instance.
 - **The server's own options** (ports, backups, the version pin, `doctor`, the game's own login accounts): [INSTALL.md](INSTALL.md).
 
 Then:

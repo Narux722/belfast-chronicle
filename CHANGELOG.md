@@ -195,17 +195,19 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-12** — The client pack carries the game's icons (`icons/`), so a new installation's admin panel has its pictures with nothing to unpack, and an icon a later version of the game drops is not lost. For testing, Clearing Mode and its auto search can be played on a stage not cleared yet (`clearing_mode_anytime` in `client_options.json`, with the client pack's scripts).
-- **2026-12-12** (`v2026.12.3`, with the client pack of the same tag) — The engine of `core-v2026.12.3`, on the EN client 9.4.82: the game has to be 9.4.3 and the client pack the one of this tag. The last rotation (`r13`) reaches December 2026: Emergency Module Development, Call to Arms: Black Sun with Prelude of the Entombed, and the Admiral Nakhimov blueprint catch-up. With several events open, each shop tab has its event's name, a map stays with the event that lists its chapters, an older rate-up notice shows its pool's background, and a group of packs sells as the one pack the client shows. The admin panel's pictures come from the local CDN first (its mirror, or the files of a whole client in `client_files`): since 9.4 the official CDN doesn't have the bundles that come inside the game's OBB, which are most icons, so `client_files` also takes the OBB unpacked (`INSTALL-CLIENT.md`, step 2).
+- **2026-12-12** (`v2026.12.4`, with the client pack of the same tag) — The engine of `core-v2026.12.4`. With several events open, the leaderboard of an event opens its own ranking (it froze the game), and a mission whose claim was refused can be claimed again at once. The client pack carries the game's icons, so a new installation's admin panel has its pictures with nothing to unpack. For testing, Clearing Mode and its auto search on stages not cleared yet (`clearing_mode_anytime` in `client_options.json`).
+- **2026-12-12** (`v2026.12.3`, with the client pack of the same tag) — The engine of `core-v2026.12.3`, on the EN client 9.4.82: the game has to be 9.4.3 and the client pack the one of this tag. The last rotation (`r13`) reaches December 2026: Emergency Module Development, Call to Arms: Black Sun with Prelude of the Entombed, and the Admiral Nakhimov blueprint catch-up. With several events open, each shop tab has its event's name, a map stays with the event that lists its chapters, an older rate-up notice shows its pool's background, and a group of packs sells as the one pack the client shows. The admin panel's pictures come from the local CDN first (its mirror, or the files of a whole client in `client_files`): since 9.4 the official CDN doesn't have the bundles that come inside the game's OBB, which are most icons, so `client_files` also takes the OBB unpacked.
 - **2026-12-11** (`v2026.12.2`, with the client pack of the same tag) — The engine of `core-v2026.12.2`. Profiles: the server folder is the `vanilla` profile (the official balance with the rotations and a shop with nothing to pay, the development aids off), `custom` adds only multipliers, all at 1, and a database is played with one profile. A new installation gets the official clock: the server folder of `v2026.12.0` and `v2026.12.1` carried one installation's own. The game shows the values the server gives (raids, battle speeds, sorties) and, with the client pack of this tag, won't start without the server's tables file. The refilled ship morale shows at once; War Archives entries newer than a rotation stay closed.
 - **2026-12-10** (`v2026.12.1`, with the client pack of the same tag) — The engine of `core-v2026.12.1` (salted passwords for the client's own login, numbers checked before they are narrowed); the layer checks the numbers it reads the same way.
-- **2026-12-09** (`v2026.12.0`, with the client pack of the same tag) — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run. A client installed from nothing gets the client pack in its first download; `INSTALL-CLIENT.md` takes a new PC from nothing to the game, with the client pack in its own repository and the command that downloads the game.
+- **2026-12-09** (`v2026.12.0`, with the client pack of the same tag) — Rotation fixes: events moved to the rotation of their own period, pages that showed the wrong run. A client installed from nothing gets the client pack in its first download; `INSTALL-CLIENT.md` takes a new PC from nothing to the game, with the client pack in its own repository.
 - **2026-12-08** — Each rotation sells the packs and runs the cruise pass of its own period; the cruise passes of 2021 to 2023 work; one rate-up notice per permanent pool. The local CDN serves the table changes as a file, the art of the active rotation, a mirror of the official CDN and a client's own files.
 - **2026-12-05** — Log files.
-- **2026-12-04** — Chronological rotations: thirteen from July 2022 and four historical ones, each keeping its own progress, with the event runs the client removed rebuilt from the public data history. `$ dia`, events open from their first day, the dorm proof of concept.
+- **2026-12-04** — Chronological rotations: thirteen from July 2022 and four historical ones, each keeping its own progress, with the event runs the client removed rebuilt from the public data history. `$ day`, events open from their first day, the dorm proof of concept.
 - **2026-12-01** — The events of a rotation open together; pages that earn trust on bosses.
 - **2026-11-30** — The server's day at any hour, the local CDN for patched bundles, `client-tables`, the shop by rotation.
 - **2026-11-29** — The first single-player switches: resources, packs, construction rates, timers, shops, shipyard, bots for exercises and the guild, EXP and drop rates, daily raids, META Showdown, Handbook and Research Academy; the first event rotation.
+
+What follows says what each feature does when it is on. A new installation plays the `vanilla` profile, which keeps the rotations, the shop by rotation and a few conveniences and leaves the rest off (Foundations).
 
 ### Foundations
 
@@ -229,7 +231,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Server
 
-- The server's day can start at any hour, and `$ dia` in the world chat starts the next day.
+- The server's day can start at any hour, and `$ day` in the world chat starts the next day.
 - The log is kept in daily files.
 - Switching rotations no longer deletes part of a table's saved rows as if they were all of them when the database read stops early; the file log and the first server tables file at start-up no longer stop the server on a failure.
 - The game logs in only with the server's tables file in hand: with the local CDN on, while the file is not set up or could not be made, a login is refused and the game shows the server as not ready (the log says why). A modified game that did not load the file shows a notice and closes instead of entering with its own tables. With the local CDN off, the start-up log warns that the game gets none of the server's table changes.
@@ -239,8 +241,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 ### Economy
 
 - With the ship morale refill on, the game sees the ships at that morale from the first login, and the refill during a session tells the game which ships it raised; before, the morale shown stayed lower until the next login.
-- Gold and oil never run out.
-- Real-money packs are free: the purchase is still refused and the content arrives by mail.
+- Gold and oil can stay at a fixed amount, refilled every minute.
+- Real-money packs are free: the purchase is still refused and the server delivers the content, by mail or, with the shop by rotation, at once.
 - `pay_packs: false` in `shop_scheme.json` sells no real-money pack at all, the cruise pass's included: the game sees them as ended and the server never delivers one.
 - `gems_free: true` in `shop_scheme.json` gives the Gems tab's gems for free, and the game shows them free. The `vanilla` profile sets it: its shop is the game's own, with every real-money pack, the Trade License and the gems free, each pack in its own menu, and the packs of the rotation on sale.
 - The shop sells the packs of the active rotation; the general and guild shops sell more.
@@ -248,8 +250,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Rates and timers
 
-- Waits (construction, commissions, research, classes) take seconds.
-- Better construction rates, more EXP, more item drops and faster affinity.
+- Waits (construction, commissions, research, classes) can take seconds.
+- Construction rates, EXP, item drops and affinity can be raised.
 - The five μ ships of Heart-Linking Harmony leave the median build time: the engine has their real time now.
 - `drop_rates.json`'s draws for common enemy fleets come from every tech pack and gear part pool of the stage, as the boss's.
 
@@ -257,10 +259,13 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - Map boxes, chests, missile damage and enemy ship drops have values.
 - Three stars on every won map, no daily quotas, map cutscenes skipped.
+- Clearing Mode, its auto search and repeated sorties on a stage below 100 %, in every stage that has the mode (1,018 of 1,161: EX stages, escorts and some SP don't), whose progress goes up as usual. For testing.
 
 ### Events
 
 - Old events pay PT on their maps and their side pages give rewards where the game's data has no figure.
+- With several events open, the leaderboard button of an event opens that event's ranking; it asked for a tab that only exists with one ranking open, and the game froze.
+- A refused claim of event missions no longer leaves them marked as being sent: one claimed afterwards was paid and stayed on the screen as unclaimed, and made the next "Collect All" fail.
 
 ### Bots and guild
 
@@ -268,13 +273,13 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Operation Siren and META
 
-- Operation Siren gives more loot.
+- Operation Siren can give more loot.
 - META Showdown is playable alone: free summons, bot support and bot-owned bosses.
 
 ### Comforts
 
-- Daily raids every day with ten attempts.
-- Research costs less and gives more; shipyard tasks need no grinding.
+- Daily raids can be open every day, with more attempts.
+- Research can cost less and give more, and shipyard tasks need less grinding.
 - The shipyard tasks a factor lowers (`blueprint_tasks.json`) show their lowered target in the game, which counts, shows and claims against the same number as the server; the tasks that ask for items or coins ask for the lowered amount too.
 - The guild operation's daily fights and monthly joins that `guild_boss.json` changes reach the game with the server's tables, and it gets the real counts: an unlimited month is 99 joins on both sides. `client_limit` is read and ignored.
 - A campaign boss lists before the battle the Puzzle Connect fragments it pays while the page runs (`puzzle_connect.json`).
@@ -293,4 +298,5 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - A client installed from nothing that downloads only its basic assets gets the pack's bundles and the server's table changes in that download: the local CDN adds their names to the group file of the basic download (`splitpack/group_default_res`) and lists it with its new size and md5. Before, they came at the end of the game's background download, and the game started without the server's table changes.
 - `INSTALL-CLIENT.md` installs the server and the game client on a PC with nothing: what is needed, the client pack and its `local_cdn.json`, the emulator, the game without opening it, the gateway, the first download and moving a commander to a new installation.
 - The server finds the client pack cloned as `client-pack/` beside the data folder (`client-pack/local_cdn.json`) when the installation has no `data/EN/server/local_cdn.json` of its own; `events check` reads the same file.
+- The client pack carries the game's icons as it ships them (25,373 bundles, 390 MB), served through `client_files`: most come only inside the game's OBB, so the admin panel of an installation without it had no pictures, and one a later version of the game drops stays available.
 - With the client pack, the game's own login panel (username and password, turned on by `server_config.txt` in the game's data folder) and its button on the title screen are in English.
