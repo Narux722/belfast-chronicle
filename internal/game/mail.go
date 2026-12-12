@@ -176,6 +176,9 @@ func mailStorable(kind, id uint32) bool {
 		return ok && id != defaultAppearance
 	case dropTypeEmoji:
 		return earnableEmojis()[id]
+	case dropTypeGallery: // motor: a gallery picture won as a prize (gallerydrops.go)
+		_, ok := galleryEntries[id] // motor: idem
+		return ok                   // motor: idem
 	case dropTypeSpWeapon: // motor: an augment module (a seized collab sector's reward, collabsectormail.go)
 		_, ok := spweapons[id]
 		return ok

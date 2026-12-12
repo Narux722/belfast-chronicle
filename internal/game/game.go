@@ -125,6 +125,7 @@ func (game *Game) Register() {
 	// Operation Siren: ports and items
 	packets.Handle(game.handleWorldPortReq)
 	packets.Handle(game.handleWorldPortShopping)
+	packets.Handle(game.handleWorldPortBatch) // motor: worldportbatch.go, the batch purchase of clients from 9.3.400 on
 	packets.Handle(game.handleWorldShipRepair)
 	packets.Handle(game.handleWorldFleetRedeploy)
 	packets.Handle(game.handleWorldItemUse)

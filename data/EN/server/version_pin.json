@@ -7,16 +7,16 @@
       "gatewayPort": 80,
       "url": "https://play.google.com/store/apps/details?id=com.YoStarEN.AzurLane",
       "version": [
-        "$azhash$9$3$397$e0e51846fb770a61",
-        "$cvhash$856$d14095735c3eaead",
-        "$l2dhash$977$f20d39ee7096c6a4",
-        "$pichash$41$45514169a0d52eff",
-        "$bgmhash$35$0d91c3fc54424fd2",
-        "$paintinghash$674$ff41d014ef6b6bf8",
-        "$mangahash$151$85ec4f068ca9a8a6",
-        "$cipherhash$85$f9975409735a9f2d",
-        "$dormhash$309$f9a794c0b4dcd109",
-        "$maphash$106$7592ee0eab81ffad",
+        "$azhash$9$4$82$de5a73c5bf3ddf14",
+        "$cvhash$860$04b58bfb9c715f0e",
+        "$l2dhash$980$d6772fe90646c61d",
+        "$pichash$45$7b6022c5c4af478a",
+        "$bgmhash$37$6288cc41044c3e37",
+        "$paintinghash$678$c45a4338bc7c27cc",
+        "$mangahash$153$7091664be4f1375c",
+        "$cipherhash$87$57cf085f8af5ea67",
+        "$dormhash$311$ad15e6a990d9372f",
+        "$maphash$108$c700bf022c0f4165",
         "count-5",
         "dTag-1",
         "split-1"
@@ -24,11 +24,11 @@
       "proxyIp": "blhxusproxy.yo-star.com",
       "proxyPort": 20000,
       "isTs": 0,
-      "timestamp": 1795916350,
+      "timestamp": 1797046597,
       "monday0oclockTimestamp": 1606114800
     }
   },
   "captured_at": {
-    "72/0": 1795916350
+    "72/0": 1797046597
   }
 }

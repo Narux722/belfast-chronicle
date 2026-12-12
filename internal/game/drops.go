@@ -294,6 +294,10 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.addAttireFrame(kind, id); err != nil {
 				return err
 			}
+		case kind == dropTypeGallery: // motor: a gallery picture won as a prize (gallerydrops.go)
+			if err := tx.unlockGalleryDrop(id); err != nil { // motor: idem
+				return err // motor: idem
+			} // motor: idem
 		default:
 			logger.WithFields("Drops", logger.FieldValue("type", kind), logger.FieldValue("id", id)).Warn("drop not stored")
 		}

@@ -1158,8 +1158,9 @@ func TestEngine_Siren_ZonesOfFile(t *testing.T) {
 			double++
 		}
 	}
-	if len(worldMissionFiles()) != 90 || double == 0 {
-		t.Errorf("%d missions with a file (90), %d with two", len(worldMissionFiles()), double)
+	// 100 since 9.3.400: the tenth Classified Files Mission Logger adds ten
+	if len(worldMissionFiles()) != 100 || double == 0 {
+		t.Errorf("%d missions with a file (100), %d with two", len(worldMissionFiles()), double)
 	}
 	state := &worldState{}
 	if drops := state.grantMissionFiles(10000); len(drops) != 1 || drops[0].GetType() != dropTypeWorldCollection || !slices.Contains(state.Count.Collections, 14101) {
