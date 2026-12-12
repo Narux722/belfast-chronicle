@@ -52,8 +52,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 | Path | What it is |
 |---|---|
-| `bundles/` | the patched and added bundles: 1,163 files, 426 MB |
-| `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
+| `bundles/` | the patched and added bundles: 1,169 files, 427 MB |
+| `rotations/` | the bundles and table rows of each rotation: 17 folders, 36 MB |
 | `mirror/` | the hash lists of the pinned version and the group file of the basic download; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `local_cdn.json` | the local CDN's configuration |
 | `PACK.json`, `SHA256SUMS` | what was built, and each file's sum |
@@ -66,8 +66,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,163 bundles | the files served instead of the official ones (`bundles/…`) |
-| `added` | 1,160 names | bundles the official lists don't have, added to the game's main list |
+| `overrides` | 1,169 bundles | the files served instead of the official ones (`bundles/…`) |
+| `added` | 1,165 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
 | `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
@@ -110,11 +110,11 @@ pause
 - The first start creates `.cache/belfast.db`, reads every bundle of the pack once (a few seconds; the sums go to `client-pack/.local_cdn.sums`) and makes the table file. The log ends with lines like:
 
   ```
-  LocalCDN/Load | overrides: 1171 bundles (1160 added to the main list)
+  LocalCDN/Load | overrides: 1177 bundles (1165 added to the main list)
   LocalCDN/Rotation | rotation r06: 8 bundle(s) and 15 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
-  LocalCDN/Tables | server tables servidor/tablas: 1852671 bytes, md5 …
+  LocalCDN/Tables | server tables servidor/tablas: 1508328 bytes, md5 …
   ```
 
   The log also goes to `logs\belfast-<date>.log`.
@@ -197,11 +197,11 @@ bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.ex
 
 With the server running, open the game. It asks the server for its version and gets 9.4.82; its asset lists come from the pack.
 
-In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: 29.2 GB.
+In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: about 30 GB (29.2 GB with the previous version of the game).
 
 Download everything now. The game's own files come from the official CDN, through the local one, by the md5 the pinned version lists, so they are exactly the pinned version's. Whatever is not downloaded now has to come from there later, and the official CDN will not serve this version forever. The local CDN keeps a copy of everything it relays in `client-pack/mirror`, so after one full download that folder holds the whole version, and another installation fed from it needs nothing from the official CDN.
 
-**Download basic assets** (1.6 GB) also gives a working client, with the pack's bundles and the server's table changes in it; the rest then comes while playing.
+**Download basic assets** (1.6 GB with the previous version) also gives a working client, with the pack's bundles and the server's table changes in it; the rest then comes while playing.
 
 ## 8. The first screens
 
@@ -233,7 +233,7 @@ A commander with many ships and skins needs their files before the main screen: 
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
 - **The game stays on LOADING after a download.** Close it and open it again.
-- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr servidor` shows the number of rows it read (8653 with the shipped data), or that the file was missing.
+- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr servidor` shows the number of rows it read (several thousand), or that the file was missing.
 - **The local CDN doesn't start.** The log says which configuration it read (`LocalCDN/Load`); without `client-pack/local_cdn.json` and without a file of the installation's own it stays off, and the game downloads the official client.
 - **The login panel doesn't show.** `server_config.txt` must be in the game's own data folder, made after the game ran once.
 - **Port 80 is taken.** Free it; the game's gateway port can't change.
