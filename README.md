@@ -33,6 +33,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - `belfast hosts status|redirect|release` reads or changes, through adb, where the game's Android device sends the region's gateway and its fallback, keeping a copy of the file first.
 - `belfast lua-table <file.lua> <table>` converts a client configuration table from a client dump into the JSON the data uses.
 - A failure inside one request closes that client's connection instead of the server, and its transaction is rolled back.
+- Request contents and usernames stay out of the log; the server warns when it listens on an address other machines can reach.
 - The log says why a sortie or a reply was refused.
 - The admin panel refuses requests from other hosts and from other web pages.
 - Names follow the client's own rules.
@@ -59,14 +60,18 @@ Everything below is the official game's behavior, taken from the client's own sc
 - The profile keeps the battle record (sorties, victories, exercises, commissions, highest exercise rank).
 - The general medals advance (Naval Service, Naval Devotion, Seaborne Explorer, Rose Vows) and the faction medals count each ship once at its best.
 - A ship lent by an event stays out of the archives until it becomes the commander's own.
+- The two random weekly missions come from the nine the game draws; the island's chain tasks count a finished nurture game, and its sign-in gives one task a day.
 
 ### Shops, commissions, dorm, guild and island
 
 - Shops refresh on their official periods; event items appear in the general shop; the monthly card delivers its daily items.
 - The cruise shop sells the ship and gear skins of past passes.
-- Urgent commissions appear after Main Campaign battles and handed-over stages.
+- Commissions run as many teams as the cleared chapters allow (two to four), end in a great success about a third of the time with their special rewards in their counts, and pay their "N+" amounts up to a third more; one major commission is always offered.
+- Urgent commissions appear on entering Main Campaign maps, after battles (more after a boss) and after handed-over stages, at the rates players measured.
+- The general shop draws ten goods, three of them special, at each refresh.
+- Research Academy projects give the blueprints, series designs and chips players measured by kind of project; Daily Raids give their coins and commander EXP.
 - Dorm meals give their EXP buff and event dorm bonuses apply.
-- The guild boss shows up without restarting the game; guild supplies are counted as the game does.
+- The guild boss shows up without restarting the game; guild supplies are counted as the game does and give their independent extras.
 - The island reports market prices and visiting characters; caught fish can be unlocked in its illustrated book.
 
 ### Campaign maps
@@ -77,19 +82,19 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Map repairs, fleet strategies, the missile strike and air support work as in the game.
 - Ammo supplies and "?" boxes sit on their cells and can be opened.
 - Ambushes and enemy air raids use the game's formula (reconnaissance and air control lower them).
-- Map enemies can drop ships, and the boss drops one on an S rank.
-- Stars are judged as in the game; chapters 9 to 16 give their clear bonus; enemy waves arrive as battles are won.
+- Map enemies can drop ships, and the boss drops one on an S rank; a boss draws from every pool of its stage; cargo and elite fleets drop their own coins.
+- Stars are judged as in the game; chapters 9 to 16 and the War Archives D maps give their clear bonus; enemy waves arrive as battles are won.
 - Siren fleets appear on event maps; meowfficer map skills take effect.
 - The High-Efficiency Combat Logistics Plan doubles EXP and drops.
 
 ### Operation Siren
 
-- The story advances chapter by chapter, tutorial included, and survives the monthly reset.
+- The story advances chapter by chapter, tutorial included, and survives the monthly reset; a story, research or collection mission is given once, and the dailies come from a weekly deck, each kind once a week.
 - Zones never wall in enemies or rewards behind islands; weather and fog zones can be secured.
 - Archive, abyssal and Obscured zones are playable, with their Rally Points, devices and reinforcements.
 - Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them; the ice puzzles work.
 - Ports sell their goods; Strongholds have their layout, allied nodes and one retake.
-- Fleets heal, submarines follow their orders, loot matches what the game shows, zone records and achievements are kept.
+- Fleets heal, submarines follow their orders, loot matches what the game shows (a handover gives fewer T4 parts and loggers), zone records and achievements are kept.
 
 ### Events
 
@@ -97,9 +102,10 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Event maps pay PT, with the first-win-of-the-day bonus, and close with their event.
 - Limited construction banners work, with rate-ups, pity exchange and tickets.
 - Boss rush events (auto-battle included), event boss battles, boss stages and picture puzzles are playable.
-- The War Archives keep the progress of each boss rush archive.
+- The War Archives keep the progress of each boss rush archive, open each archive only in its time window and charge a coalition's tickets.
 - Event hubs and mini-games work: Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma, buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
 - Other event pages: Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
+- World-Spanning Arclight's support gauges, From Zero to Hero's blessings and DATE A LANE's sector rewards by mail work; Letters from Valley Hospital drops its coins, parts and designs.
 
 ## Engineering
 
@@ -119,7 +125,8 @@ How: every table is read once at load, with its overlay and its rules applied on
 
 ### Resilience
 
-- A panic in a handler is recovered where the client's queue runs it: logged with its stack, it closes that connection and rolls back its transaction.
+- A panic in a handler is recovered where the client's queue runs it: logged with its stack, it closes that connection and rolls back its transaction; a frame reader or a timer that panics doesn't stop the server either.
+- A reply too large for a frame, even compressed, is refused instead of sent with a wrong size; no map iteration order reaches the client.
 - Writers queue for the database instead of waiting on SQLite's sleeps; a turn that never comes is released after five seconds.
 - Hot backups and an orderly shutdown keep the database in one consistent file.
 - A configuration file with a syntax error or an unknown key leaves only its own feature off, with a line in the log.
