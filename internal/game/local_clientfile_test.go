@@ -360,10 +360,11 @@ func TestLocal_TablesFile_RowsOfTheRotation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// a client row the server does not touch, with its pic, to repeat a value
+	// a client row the server does not touch, with its pic, to repeat a value,
+	// still open in the client (a row already "stop" is left as it is)
 	var known string
 	for _, id := range slices.Sorted(maps.Keys(client)) {
-		if client[id]["pic"] != nil && base.Rows["activity_banner"][id] == nil {
+		if client[id]["pic"] != nil && base.Rows["activity_banner"][id] == nil && string(client[id]["time"]) != `"stop"` {
 			known = id
 			break
 		}

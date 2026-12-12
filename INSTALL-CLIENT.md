@@ -16,7 +16,7 @@ This guide takes a Windows PC with nothing installed to the game's main screen. 
 | `belfast.exe` | the same release | running the server | the release's files, or built from source (step 1) |
 | The client pack | the same tag as the server | the modified client | [belfast-client-pack](https://github.com/Narux722/belfast-client-pack) |
 | MuMu Player (Global) | tested 6.8.15, Android 15 instance | running the game | the emulator's site |
-| The game's APK and OBB | 9.3.23 | the game | the command at step 5 |
+| The game's APK and OBB | 9.4.3 | the game | the Play Store or the emulator's app store (step 5) |
 | Git | any | cloning the two repositories | git-scm.com |
 | Go | 1.27.2 or newer (`go.mod`) | only to build `belfast.exe` | go.dev |
 | Node.js and npm | tested with Node 26 | only to build the back-office page into the binary | nodejs.org |
@@ -76,7 +76,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). Edit a copy in `data/EN/server/local_cdn.json` (paths relative to that file) or point `BELFAST_LOCAL_CDN` at it, so the pack stays as cloned.
 
-The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.3.397: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
+The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.4.82: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
 
 ## 3. Starting the server
 
@@ -144,29 +144,24 @@ If an instance stays starting forever, switch its renderer to DirectX: `MuMuMana
 
 ## 5. The game, without opening it
 
-Download the game 9.3.23 (the APK and its OBB in one XAPK file, 1.88 GB) and take the two files out of it:
+Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.82, whose assets need this APK; an older APK (9.3.x) can't run them, and a newer one may not either.
 
-```
-curl.exe -L -A "Mozilla/5.0" -o AzurLane-9.3.23.xapk "https://d.apkpure.com/b/XAPK/com.YoStarEN.AzurLane?versionCode=93023"
-tar.exe -xf AzurLane-9.3.23.xapk com.YoStarEN.AzurLane.apk Android/obb
-```
-
-Check them: the OBB must be exactly this one, and the APK this one or the Play Store's (the two differ only in their signing block's metadata; their content and their signing certificate are the same):
+Check them: the OBB must be exactly this one (`/sdcard/Android/obb/com.YoStarEN.AzurLane/`), and the APK this one (`adb shell pm path com.YoStarEN.AzurLane` gives its path; `adb pull` copies it out):
 
 | File | Bytes | md5 |
 |---|---|---|
-| `Android/obb/com.YoStarEN.AzurLane/main.93023.com.YoStarEN.AzurLane.obb` | 1,810,147,633 | `c0789cf48daac69aa9f4a62adba90e19` |
-| `com.YoStarEN.AzurLane.apk` (version 9.3.23, code 93023) | 70,391,596 | `94960a5ae6c748215e23ae0efdc62ce1` (this download) or `35c1d5ac481a3886b713515df4b63b0c` (Play Store) |
+| `main.94003.com.YoStarEN.AzurLane.obb` | 1,895,523,709 | `b7c22fb47c81955c11ca92de48309cfb` |
+| `base.apk` (version 9.4.3, code 94003) | 73,676,447 | `fb70b8ee7b1d59377db9ca4532abc9ee` (MuMu Player's store) |
 
-`certutil -hashfile <file> MD5` gives a file's md5. A newer APK may not run the assets of the version the server is pinned to.
+`certutil -hashfile <file> MD5` gives a file's md5.
 
-Install them:
+If you have the APK and the OBB as files instead, install them:
 
 ```
 adb connect 127.0.0.1:16384
-adb -s 127.0.0.1:16384 install com.YoStarEN.AzurLane.apk
+adb -s 127.0.0.1:16384 install base.apk
 adb -s 127.0.0.1:16384 shell mkdir -p /sdcard/Android/obb/com.YoStarEN.AzurLane
-adb -s 127.0.0.1:16384 push Android\obb\com.YoStarEN.AzurLane\main.93023.com.YoStarEN.AzurLane.obb /sdcard/Android/obb/com.YoStarEN.AzurLane/
+adb -s 127.0.0.1:16384 push main.94003.com.YoStarEN.AzurLane.obb /sdcard/Android/obb/com.YoStarEN.AzurLane/
 ```
 
 Answer the game's notification permission now, so that Android doesn't ask for it in the middle of the first start (the game then stays on LOADING; see step 8). This denies it; `pm grant` instead allows it:
@@ -191,7 +186,7 @@ bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.ex
 
 ## 7. First start: download everything
 
-With the server running, open the game. It asks the server for its version and gets 9.3.397; its asset lists come from the pack.
+With the server running, open the game. It asks the server for its version and gets 9.4.82; its asset lists come from the pack.
 
 In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: 29.2 GB.
 
@@ -222,7 +217,7 @@ A commander with many ships and skins needs their files before the main screen: 
 | The server, its data, the version pin | this repository, `single-player` |
 | The patched and added bundles, each rotation's art | the client pack repository |
 | The server's changes to the game's tables | made by the server when it starts, served as `servidor/tablas` |
-| The game's own files of version 9.3.397 | the OBB, then the official CDN by md5, kept in `client-pack/mirror` |
+| The game's own files of version 9.4.82 | the OBB, then the official CDN by md5, kept in `client-pack/mirror` |
 | The game | the APK and the OBB |
 
 ## Troubleshooting
@@ -237,7 +232,7 @@ A commander with many ships and skins needs their files before the main screen: 
 
 ## How it was tested
 
-On 2026-12-09, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, a binary built from it, the client pack, and the APK and OBB above. Measured:
+With the client of that time (9.3.23, assets 9.3.397). The move to 9.4.82 was tested on an instance that already had the game: the store updated it to 9.4.3, and the first start downloaded 23.9 GB of 9.4.82 assets through the local CDN before the sign-in. On 2026-12-09, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, a binary built from it, the client pack, and the APK and OBB above. Measured:
 
 - The XAPK download took 2 min 52 s; its OBB is the one above byte for byte, and its APK has the same 1,454 entries and signing certificate as the Play Store's.
 - Installing the APK took 5 s and copying the OBB 44 s.

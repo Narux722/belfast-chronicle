@@ -2,7 +2,7 @@
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, set up for **one player**: past events playable again in chronological rotations, and a set of switches that make a private server comfortable to develop and test on.
 
-This branch is the engine of the `core` branch (the official behavior for the EN client 9.3.397, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
+This branch is the engine of the `core` branch (the official behavior for the EN client 9.4.82, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
 
 - [Status of this branch](#status-of-this-branch)
 - [Profiles](#profiles)
@@ -180,14 +180,14 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### August 2026 – November 2026 (`r13`)
+### August 2026 – December 2026 (`r13`)
 
 - **Main events**: Depths of the Astrarium (Aug 13), Tales of the Paranormal (Sep 8), Tempesta and the Corridor of Fog (Oct 22).
-- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; dorm, frame and research catch-up pages; the current cruise pass and research catch-up.
+- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development (Dec 3); Call to Arms: Black Sun, with Prelude of the Entombed (Dec 10); the Admiral Nakhimov blueprint catch-up; dorm, frame and research catch-up pages; the current cruise pass and research catch-up.
 
 <details><summary>Screens of this rotation</summary>
 
-![August 2026 – November 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-08_2026-11.jpg)
+![August 2026 – December 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-08_2026-12.jpg)
 
 </details>
 
@@ -262,7 +262,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 ## What is not included
 
-- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client 9.3.397 nor in the public history of the game's data. Their other pages work.
+- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client (9.3.397 or 9.4.82) nor in the public history of the game's data. Their other pages work.
 - **Reruns that only exist in the War Archives**: the 2023 – 2024 reruns of Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Virtual Tower, Abyssal Refrain, Rondo at Rainbow's End, Pledge of the Radiant Court, Aquilifer's Ballade and Violet Tempest, Blooming Lycoris have no chapters of their own in the client: they are played from the War Archives (and the last two in their original rotation).
 - **Pages without a screen anywhere**: two in September – December 2018, three in April 2019 – September 2020 and two in November 2022 – May 2023 (a Lunar New Year page and a Sweet Workshop page): no client version, regional asset list or archive found carries them.
 - **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.

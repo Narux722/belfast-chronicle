@@ -4,9 +4,9 @@
  "official_calendar": false,
  "system_days": 365,
  "duration_days": 365,
- "_duration_days": "Days the rotation's events last from activated_at (0 = until 2099-12-31, which the game showed as \"11/29 - 12/31\" and counted as tens of thousands of days in passes or buffs). `belfast events use rNN` sets activated_at to today.",
+ "_duration_days": "Dias que duran los eventos de la rotacion desde activated_at (0 = hasta 2099-12-31, que el juego mostraba como \"11/29 - 12/31\" y en pases o buffs contaba decenas de miles de dias). `belfast events use rNN` pone activated_at en hoy.",
  "all_map_events": true,
- "_all_map_events": "true (since 2026-11-30): the maps of every event of the rotation at once, each page enters its own and the Campaign entry goes to the main event (the one with a UR; if there are several, the newest; \"main_event\": \"<name>\" in the rotation picks another). Needs a game modified to open the maps of several events, which receives the server's tables. false: a single event, picked with \"$ maps <n>\" in the chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
+ "_all_map_events": "true (desde el 2026-11-30): los mapas de todos los eventos de la rotacion a la vez, cada pagina entra a los suyos y la entrada de Campaign al evento principal (el que tiene una UR; si hay varios, el mas nuevo; \"main_event\": \"<nombre>\" en la rotacion elige otro). Necesita un juego modificado para abrir los mapas de varios eventos, que reciba las tablas del servidor. false: un solo evento, elegido con \"$ mapas <n>\" en el chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
  "_comment": "Rotations in chronological order: each event at its EN release; h01-h04 historical (2018-2022), r01 on the stable line.",
  "system_types": [
   800,
@@ -3410,7 +3410,7 @@
   },
   {
    "id": "r13",
-   "name": "[complete] 2026-08 to 2026-11: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+9 without maps)",
+   "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+12 without maps)",
    "events": [
     {
      "name": "Depths of the Astrarium",
@@ -4024,6 +4024,44 @@
        90556,
        90557
       ]
+     }
+    },
+    {
+     "name": "Emergency Module Development",
+     "official_start": "2026-12-03",
+     "activities": [
+      51165,
+      51691
+     ],
+     "tables": {
+      "shop_template": [
+       90567,
+       90568,
+       90569
+      ]
+     }
+    },
+    {
+     "name": "Blueprint Completion Plan – Admiral Nakhimov",
+     "official_start": "2026-12-10",
+     "activities": [
+      51702
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Black Sun",
+     "official_start": "2026-12-10",
+     "activities": [
+      51695,
+      51696,
+      51698,
+      51699
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
