@@ -744,6 +744,10 @@ var deployedSubmarinesExt = func(fleets sortieFleets) uint32 {
 	return 0
 }
 
+// clearingModeOpenExt tells whether a stage not cleared yet can be played in
+// Clearing Mode (default: no, the official game wants it at 100 %).
+var clearingModeOpenExt = func() bool { return false }
+
 // oldEventBossLoopExt tells whether a stage is played in clearing mode for a
 // boss of an old run (default: no).
 var oldEventBossLoopExt = func(template *chapterTemplate, now time.Time) bool {
