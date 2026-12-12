@@ -4,7 +4,7 @@ This guide takes a clean folder to a server a game client can log into. It cover
 
 ## Quick start
 
-1. Get `data/` and a binary (a release package, or build it: see [Getting a binary](#getting-a-binary)).
+1. Get `data/` and a binary: clone this repository and take the binary of its release, or build it (see [Getting a binary](#getting-a-binary)).
 2. Start the server from the folder that holds `data`: `belfast --region EN --listen 127.0.0.1:80 --server-host 10.0.2.2 --admin 127.0.0.1:8081` (`10.0.2.2` is the host as most Android emulators see it).
 3. On the device, point `blhxusgate.yo-star.com` and `blhxusproxy.yo-star.com` at that address in its `hosts` file.
 4. Run `belfast doctor` (with `--adb` for an emulator) and fix what it reports.
@@ -14,13 +14,13 @@ The sections below explain each step.
 
 ## What you need
 
-- **The server**: a release package (binaries for Windows and Linux, the `data` folder and this guide), or the source and Go 1.27 to build it.
+- **The server**: this repository, for its `data` folder, and a binary of the same version: the release's (Windows and Linux), or one built with Go 1.27.
 - **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.82 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. `belfast version` (below) keeps the client from updating itself.
-- **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one where the client's own login panel can be turned on (see "Logging in without the publisher's SDK").
+- **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one on a network whose DNS you control.
 
 ## Getting a binary
 
-From a release package, use `belfast.exe` (Windows) or `belfast-linux-amd64` (Linux, `chmod +x belfast-linux-amd64` first). The commands below say `belfast`: use the name of your binary.
+Each release has `belfast.exe` (Windows) and `belfast-linux-amd64` (Linux, `chmod +x belfast-linux-amd64` first), with `SHA256SUMS.txt` to check them. Use the one whose tag matches your `data` folder. The commands below say `belfast`: use the name of your binary.
 
 From source:
 
@@ -91,7 +91,7 @@ belfast version unpin      relay the version check to the official gateway again
 belfast version official   show the official gateway's current version, storing nothing
 ```
 
-While pinned, the server answers the client's version check itself, so the client stops downloading updates and stays on the version the data matches. The package ships pinned to the data's version (`data/EN/server/version_pin.json`).
+While pinned, the server answers the client's version check itself, so the client stops downloading updates and stays on the version the data matches. The data comes pinned to its own version (`data/EN/server/version_pin.json`).
 
 ## Checking the setup
 
@@ -119,7 +119,7 @@ This copies the database as it is at one moment into a single file, checked befo
 
 ## Logging in without the publisher's SDK
 
-The client has a login panel of its own (a username and a password, checked by the server). It uses it instead of the publisher's SDK when the file `server_config.txt` exists in the game's data folder on the device (`/sdcard/Android/data/com.YoStarEN.AzurLane/files/`); an empty file is enough. The panel is not translated in the EN client.
+The client has a login panel of its own (a username and a password, checked by the server). It uses it instead of the publisher's SDK when the file `server_config.txt` exists in the game's data folder on the device (`/sdcard/Android/data/com.YoStarEN.AzurLane/files/`); an empty file is enough. The panel is in Chinese in the EN client (the client pack of the single-player branch translates it).
 
 ```
 belfast account list
@@ -139,7 +139,7 @@ The branch with the single-player layer adds conveniences for someone playing al
 
 That folder is the `vanilla` profile: the official balance with the event rotations and a shop with nothing to pay, the other conveniences off. A profile in `data/EN/server/profiles/<name>`, chosen in `data/EN/server/profile.json` (`{"profile": "<name>"}`), replaces the folder's files with its own: the branch ships `custom`, every gain, cost and wait multiplier at 1. `belfast profile list|show|use <name>` lists, shows and switches it, with the server stopped and the database backed up first; a database is played with one profile.
 
-Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values: the single-player branch provides one, a client pack its `INSTALL-CLIENT.md` installs. Without it, in a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
+Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values: the single-player branch provides one, a client pack its `INSTALL-CLIENT.md` installs. With the unmodified client, go back to the official calendar (`belfast events official`) and leave the shop by rotation off (`shop_scheme.json`).
 
 ## Troubleshooting
 
@@ -156,4 +156,4 @@ Some of them change values the game also reads from its own tables (dates of eve
 
 ## License
 
-GNU General Public License v3.0, as upstream ([catgirl-systems/belfast](https://github.com/catgirl-systems/belfast)). See [LICENSE](LICENSE) and the "About this fork" section of the [README](README.md).
+GNU General Public License v3.0, as upstream ([catgirl-systems/belfast](https://github.com/catgirl-systems/belfast)). See [LICENSE](LICENSE).
