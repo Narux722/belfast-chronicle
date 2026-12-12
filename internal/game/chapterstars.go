@@ -226,7 +226,7 @@ func sortieLoopMode(ctx context.Context, queries *db.Queries, commanderID uint32
 	if err != nil {
 		return false, err
 	}
-	return progress.Progress >= 100, nil
+	return progress.Progress >= 100 || clearingModeOpenExt(), nil // an extension point (motor_ext.go)
 }
 
 // setLoopMode marks a sortie in Clearing Mode as such, with the fleets'
