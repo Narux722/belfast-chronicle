@@ -545,6 +545,7 @@ var clientMessages = map[int]proto.Message{
 	33405: &protobuf.CS_33405{},
 	33407: &protobuf.CS_33407{},
 	33409: &protobuf.CS_33409{},
+	33411: &protobuf.CS_33411{}, // motor: the client's, a batch purchase in an Operation Siren port shop (p33_pb cs_33411)
 	33413: &protobuf.CS_33413{},
 	33415: &protobuf.CS_33415{},
 	33509: &protobuf.CS_33509{},
@@ -1319,6 +1320,7 @@ var serverMessages = map[int]proto.Message{
 	33406: &protobuf.SC_33406{},
 	33408: &protobuf.SC_33408{},
 	33410: &protobuf.SC_33410{},
+	33412: &protobuf.SC_33412{}, // motor: its answer (p33_pb sc_33412)
 	33414: &protobuf.SC_33414{},
 	33416: &protobuf.SC_33416{},
 	33508: &protobuf.SC_33508{},

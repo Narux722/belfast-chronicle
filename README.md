@@ -2,7 +2,7 @@
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients without jailbreak or root.
 
-This branch is the **engine**: the server behaving as the official one does for the EN client 9.3.397, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
+This branch is the **engine**: the server behaving as the official one does for the EN client 9.4.82, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
 > Looking for the single-player setup (past events in rotations, faster timers, bots, development aids)? That lives in the `single-player` branch, the repository's default, which is this engine plus an optional layer. Its README describes what the layer adds, and its `INSTALL-CLIENT.md` installs it with the game client from a PC with nothing.
 
@@ -19,7 +19,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 
 ### Data and protocol
 
-- The server knows the content of the EN client 9.3.397: its newer ships, items, events, shops and maps (data overlay on top of upstream's 9.3.395 tables).
+- The server knows the content of the EN client 9.4.82: its newer ships, items, events, shops and maps (data overlay on top of upstream's 9.3.395 tables).
 - Tables can be patched from `data/<region>/server/overlay` and changed by rules (`table_overrides.json`: set or add rows, by id, by key or by condition) without touching the shipped data.
 - More than 620 of the 654 requests the client can send are answered; the rest are never sent by this client.
 
