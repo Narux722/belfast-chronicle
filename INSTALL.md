@@ -137,6 +137,8 @@ The server refuses every real-money purchase. Do not change that: the client rea
 
 The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the guild and the exercises, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
 
+That folder is the `vanilla` profile: the official balance with the event rotations and a shop with nothing to pay, the other conveniences off. A profile in `data/EN/server/profiles/<name>`, chosen in `data/EN/server/profile.json` (`{"profile": "<name>"}`), replaces the folder's files with its own: the branch ships `custom`, every gain, cost and wait multiplier at 1. `belfast profile list|show|use <name>` lists, shows and switches it, with the server stopped and the database backed up first; a database is played with one profile.
+
 Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values: the single-player branch provides one, a client pack its `INSTALL-CLIENT.md` installs. Without it, in a release package those are shipped off; `PROFILE.md` in the package lists every feature, whether it is on, and why.
 
 ## Troubleshooting
