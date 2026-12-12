@@ -141,6 +141,7 @@ var extDefaults = map[string]func() func(){
 	"buildTimesExt":               extDefault(&buildTimesExt, buildTimesExt),
 	"handoverPastClientExt":       extDefault(&handoverPastClientExt, handoverPastClientExt),
 	"deployedSubmarinesExt":       extDefault(&deployedSubmarinesExt, deployedSubmarinesExt),
+	"clearingModeOpenExt":         extDefault(&clearingModeOpenExt, clearingModeOpenExt),
 	"oldEventBossLoopExt":         extDefault(&oldEventBossLoopExt, oldEventBossLoopExt),
 	"oldEventBossForceLoopExt":    extDefault(&oldEventBossForceLoopExt, oldEventBossForceLoopExt),
 	"refillWaveExt":               extDefault(&refillWaveExt, refillWaveExt),
