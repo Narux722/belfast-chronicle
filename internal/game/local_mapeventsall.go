@@ -28,6 +28,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -150,6 +151,10 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 // modified client makes them read this for the event of the page,
 // plaza or task the player is on (LOCAL_EVENT_HINT). An event's shop is the
 // type 14 shop paid with one of its PT pages' PT, else its only shop.
+//
+// That shop, when its tab has no title of its own (config_client.shop_title),
+// also gets its event's name, activity_template.local_shop_title: with several
+// events open the shop's tabs all read "Event".
 func clientEventLinks(set func(table, key, field string, value any), links map[string]uint32) {
 	config, _, ok, err := gamedata.ReadRotation()
 	if err != nil || !ok || config.Active == "" {
@@ -181,6 +186,9 @@ func clientEventLinks(set func(table, key, field string, value any), links map[s
 		if shop == 0 && len(shops) == 1 {
 			shop = shops[0]
 		}
+		if title := eventShopTitle(event.Name); title != "" && shop != 0 && !eventLinkPTs().titled[shop] {
+			set("activity_template", strconv.FormatUint(uint64(shop), 10), "local_shop_title", title)
+		}
 		value := map[string]uint32{"map": links[event.Name], "shop": shop}
 		for _, id := range event.Activities {
 			if _, known := activityConfigs[id]; known {
@@ -188,6 +196,17 @@ func clientEventLinks(set func(table, key, field string, value any), links map[s
 			}
 		}
 	}
+}
+
+// eventShopTitle is an event's name as a shop's tab title: empty for the
+// rotation's groups without a name of their own, which only say what they hold.
+func eventShopTitle(name string) string {
+	for _, prefix := range []string{"Activities: ", "Rows of ", "Skins/tasks: ", "Systems open today", "Unnamed activities"} {
+		if strings.HasPrefix(name, prefix) {
+			return ""
+		}
+	}
+	return name
 }
 
 // eventLinkPTs are the PT item of each PT page (activity_event_pt pt, by
@@ -199,8 +218,10 @@ func clientEventLinks(set func(table, key, field string, value any), links map[s
 var eventLinkPTs = sync.OnceValue(func() (out struct {
 	pages map[uint32]uint32
 	shops map[uint32][]uint32
+	// the shops whose tab has a title in the client's table
+	titled map[uint32]bool
 }) {
-	out.pages, out.shops = map[uint32]uint32{}, map[uint32][]uint32{}
+	out.pages, out.shops, out.titled = map[uint32]uint32{}, map[uint32][]uint32{}, map[uint32]bool{}
 	if rows, err := gamedata.Table[struct {
 		PT uint32 `json:"pt"`
 	}]("activity_event_pt"); err == nil {
@@ -214,10 +235,14 @@ var eventLinkPTs = sync.OnceValue(func() (out struct {
 	}]("activity_template"); err == nil {
 		for id, row := range rows {
 			var client struct {
-				PT uint32 `json:"pt_id"`
+				PT    uint32 `json:"pt_id"`
+				Title string `json:"shop_title"`
 			}
-			if row.Type == activityTypeEventShop && json.Unmarshal(row.ConfigClient, &client) == nil && client.PT != 0 {
-				out.shops[id] = append(out.shops[id], client.PT)
+			if row.Type == activityTypeEventShop && json.Unmarshal(row.ConfigClient, &client) == nil {
+				if client.PT != 0 {
+					out.shops[id] = append(out.shops[id], client.PT)
+				}
+				out.titled[id] = client.Title != ""
 			}
 		}
 	}

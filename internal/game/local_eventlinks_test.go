@@ -60,4 +60,11 @@ func TestLocal_LinksOfEvent_R05(t *testing.T) {
 			t.Errorf("%s: local_event %v, expected %v", activity, got, wants)
 		}
 	}
+	// the shop tabs without a title of their own take their event's name, not
+	// the label of a group without one
+	for shop, want := range map[string]any{"5317": "Heart-Linking Harmony", "50464": "Snowrealm Peregrination", "5245": nil} {
+		if got := rows[shop]["local_shop_title"]; got != want {
+			t.Errorf("shop %s: tab title %v, expected %v", shop, got, want)
+		}
+	}
 }

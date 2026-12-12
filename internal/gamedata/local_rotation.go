@@ -549,7 +549,10 @@ func layeredFile(name string) ([]byte, error) {
 // rotationMaps are the maps whose on_activity is closed while an open maps
 // activity owns chapters on them: map -> the lowest open maps activity of the
 // rotation event those chapters belong to (the first part's, the one the
-// client's rows of a running event name for every map of it).
+// client's rows of a running event name for every map of it). The activity has
+// to list the chapter (config_data): the client's chapters of Tempesta and
+// Islas de Libertad (2025) name the 2026 Tempesta's activity, which doesn't
+// list them, and its map selector showed the maps of both.
 func rotationMaps(events []RotationEvent, opened map[uint32]bool, official map[uint32]activityRow, bound map[uint32]uint32) (map[uint32]uint32, error) {
 	rawChapters, err := layeredFile("chapter_template")
 	if err != nil {
@@ -572,6 +575,7 @@ func rotationMaps(events []RotationEvent, opened map[uint32]bool, official map[u
 	if err != nil {
 		return nil, err
 	}
+	listed := map[[2]uint32]bool{} // activity, chapter
 	// each open maps activity's event: its lowest open maps activity
 	owner := map[uint32]uint32{}
 	for _, event := range events {
@@ -584,6 +588,9 @@ func rotationMaps(events []RotationEvent, opened map[uint32]bool, official map[u
 		for _, id := range event.Activities {
 			if opened[id] && official[id].Type == activityTypeEventMaps {
 				owner[id] = first
+				for _, chapter := range IDs(official[id].ConfigData) {
+					listed[[2]uint32{id, chapter}] = true
+				}
 			}
 		}
 	}
@@ -595,7 +602,7 @@ func rotationMaps(events []RotationEvent, opened map[uint32]bool, official map[u
 		}
 		activity, ok := owner[chapter.ActID]
 		row, known := maps[chapter.Map]
-		if !ok || !known || opened[row.OnActivity] {
+		if !ok || !known || opened[row.OnActivity] || !listed[[2]uint32{chapter.ActID, id}] {
 			continue
 		}
 		if prev, taken := out[chapter.Map]; !taken || activity < prev {

@@ -113,3 +113,41 @@ func TestLocal_Rotation_RateUpsOfSameDay(t *testing.T) {
 		t.Errorf("rate_tip %q and text %q", client.Tip, client.Text)
 	}
 }
+
+// TestLocal_Rotation_RateUpBackgrounds: a notice keeps a shared background
+// only if the client still has its own there; an older one gets its pool's.
+func TestLocal_Rotation_RateUpBackgrounds(t *testing.T) {
+	t.Setenv("BELFAST_DATA", t.TempDir())
+	official := map[uint32]activityRow{}
+	fields := map[uint32]map[string]json.RawMessage{}
+	put := func(id uint32, mark, client string) {
+		official[id], fields[id] = rateUp(t, "", client)
+		fields[id]["mark"] = json.RawMessage(mark)
+	}
+	put(30860, "20230316", `{"id": 1, "bg": "loadingbg/bg_build_1_act", "buildship_tip": "Rate UP for Ingraham!"}`)
+	put(5546, "20240829", `{"id": 1, "bg": "loadingbg/bg_build_1_act", "buildship_tip": "Rate UP for Zuihou!"}`)
+	put(4679, "20230118", `{"id": 2, "bg": "loadingbg/bg_build_rot_4679", "buildship_tip": "Rate UP for Theseus!"}`)
+	all := func(uint32) bool { return true }
+	background := func(id uint32) string {
+		_, rules := mergedRateUps(RotationEntry{ID: "r", Events: []RotationEvent{{Activities: []uint32{id}}}}, official, fields, all)
+		if len(rules) == 0 {
+			return ""
+		}
+		var client struct {
+			BG string `json:"bg"`
+		}
+		if err := json.Unmarshal(rules[0].Set["config_client"], &client); err != nil {
+			t.Fatal(err)
+		}
+		return client.BG
+	}
+	if got := background(30860); got != "loadingbg/bg_build_1" {
+		t.Errorf("an older notice: %q, wanted its pool's background", got)
+	}
+	if got := background(5546); got != "" {
+		t.Errorf("the notice the client has: changed to %q", got)
+	}
+	if got := background(4679); got != "" {
+		t.Errorf("a notice with its own background: changed to %q", got)
+	}
+}

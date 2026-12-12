@@ -20,9 +20,16 @@ package gamedata
 // start, with its own background, the ships of all of them in its rate_tip
 // and their texts in its notice. What the screen says is what the pool draws,
 // and no ship of the period loses its rate-up. The others stay closed.
+//
+// The notices share three backgrounds (loadingbg/bg_build_N_act) and the
+// client keeps in each the one of the last notice that used it. An older
+// notice shows its pool's own background instead of another event's, unless
+// the client can download one made for it.
 
 import (
 	"encoding/json"
+	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -32,6 +39,9 @@ import (
 // activityTypePoolRateUp is ActivityConst.ACTIVITY_TYPE_BUILD: a rate-up
 // notice of a permanent pool, config_client.id its pool.
 const activityTypePoolRateUp = 26
+
+// rateUpSlot is a background the notices take turns with.
+var rateUpSlot = regexp.MustCompile(`^loadingbg/bg_build_\d+_act$`)
 
 // rateUpLine is a rate_tip line that gives a rate: a rarity's
 // ("<color=#ffde38>Super Rare</color>: 7%", "Common：30%") or a ship's
@@ -112,9 +122,28 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 		pools = append(pools, pool)
 	}
 	slices.Sort(pools)
+	owners := rateUpSlotOwners(official, activities)
+	// background is the notice's client row with a background of its own
+	background := func(notice rateUpNotice, pool uint32) (map[string]json.RawMessage, bool) {
+		client := maps.Clone(notice.client)
+		var slot string
+		if json.Unmarshal(client["bg"], &slot) != nil || !rateUpSlot.MatchString(slot) || owners[slot] == notice.id {
+			return client, false
+		}
+		client["bg"], _ = json.Marshal(fmt.Sprintf("loadingbg/bg_build_%d", pool))
+		return client, true
+	}
 	for _, pool := range pools {
 		notices := byPool[pool]
 		if len(notices) < 2 {
+			if client, changed := background(notices[0], pool); changed {
+				value, _ := json.Marshal(client)
+				rules = append(rules, Rule{
+					Comment: "rotation " + rotation.ID + ": a rate-up notice with its pool's background, not another event's",
+					IDs:     []uint32{notices[0].id},
+					Set:     map[string]json.RawMessage{"config_client": value},
+				})
+			}
 			continue
 		}
 		// the latest first; of two that start together, the higher id
@@ -155,10 +184,7 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 				}
 			}
 		}
-		client := map[string]json.RawMessage{}
-		for field, value := range kept.client {
-			client[field] = value
-		}
+		client, _ := background(kept, pool)
 		client["rate_tip"], _ = json.Marshal(tip)
 		client["buildship_tip"], _ = json.Marshal(strings.Join(texts, " / "))
 		value, _ := json.Marshal(client)
@@ -169,4 +195,27 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 		})
 	}
 	return closed, rules
+}
+
+// rateUpSlotOwners are the notices whose background the client has in each
+// shared slot: the last one that used it, by its mark (the day it started).
+func rateUpSlotOwners(official map[uint32]activityRow, activities map[uint32]map[string]json.RawMessage) map[string]uint32 {
+	owners, marks := map[string]uint32{}, map[string]uint32{}
+	for id, row := range official {
+		if row.Type != activityTypePoolRateUp {
+			continue
+		}
+		var client struct {
+			BG string `json:"bg"`
+		}
+		var mark uint32
+		if json.Unmarshal(activities[id]["config_client"], &client) != nil || !rateUpSlot.MatchString(client.BG) {
+			continue
+		}
+		json.Unmarshal(activities[id]["mark"], &mark)
+		if owner, ok := owners[client.BG]; !ok || mark > marks[client.BG] || mark == marks[client.BG] && id > owner {
+			owners[client.BG], marks[client.BG] = id, mark
+		}
+	}
+	return owners
 }

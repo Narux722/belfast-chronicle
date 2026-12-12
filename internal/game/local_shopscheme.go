@@ -93,6 +93,7 @@ type payRow struct {
 	Service        uint32          `json:"extra_service"`
 	LimitType      uint32          `json:"limit_type"`
 	LimitArg       uint32          `json:"limit_arg"`
+	LimitGroup     uint32          `json:"limit_group"`
 	Gem            uint32          `json:"gem"`
 	ExtraGem       uint32          `json:"extra_gem"`
 	FirstPayDouble uint32          `json:"first_pay_double"`
@@ -555,6 +556,30 @@ func payCounts(ctx context.Context, queries *db.Queries, commanderID uint32, row
 	return counts, nil
 }
 
+// groupSold is whether pack id is sold out by its group's purchases, as the
+// client hides them (ShopsProxy:filterLimitTypeGoods): of a battle UI's packs
+// (limit_type 5) one is bought; of a ship's (limit_type 3, limit_arg 1 the
+// whole, 2 a half, 3 the other half) the whole or the two halves.
+func groupSold(rows map[uint32]payRow, counts map[uint32]uint32, id uint32) bool {
+	row := rows[id]
+	if row.LimitType != 3 && row.LimitType != 5 {
+		return false
+	}
+	if counts[id] > 0 {
+		return true
+	}
+	for other, count := range counts {
+		in := rows[other]
+		if count == 0 || in.LimitType != row.LimitType || in.LimitGroup != row.LimitGroup {
+			continue
+		}
+		if row.LimitType == 5 || in.LimitArg == 1 || row.LimitArg == 1 {
+			return true
+		}
+	}
+	return false
+}
+
 // schemeChargeList fills SC_16105's pay lists from the counted purchases.
 func schemeChargeList(ctx context.Context, queries *db.Queries, commanderID uint32, reply *protobuf.SC_16105, now time.Time) error {
 	state := shopScheme()
@@ -660,6 +685,10 @@ func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, 
 		}
 		if (row.LimitType == 2 || row.LimitType == 4) && row.LimitArg > 0 && counts[id] >= row.LimitArg {
 			res, what = chargeLimitReached, "limit reached"
+			return nil
+		}
+		if groupSold(state.rows, counts, id) {
+			res, what = chargeLimitReached, "limit reached: one of its group was bought"
 			return nil
 		}
 		// the Trade License: again only in its last week (monthcard.go)
