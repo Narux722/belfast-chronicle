@@ -184,6 +184,23 @@ func Find[T proto.Message](msgs []proto.Message) (T, bool) {
 	return zero, false
 }
 
+// ActivityOpen tells whether activity id is open in a login burst: listed in
+// SC_11200 with no stop time or one still ahead. The rotation's calendar
+// decides which events are; the local layer sends finished reward pages
+// already expired.
+func ActivityOpen(msgs []proto.Message, id uint32) bool {
+	list, ok := Find[*protobuf.SC_11200](msgs)
+	if !ok {
+		return false
+	}
+	for _, a := range list.GetActivityList() {
+		if a.GetId() == id {
+			return a.GetStopTime() == 0 || a.GetStopTime() > uint32(time.Now().Unix())
+		}
+	}
+	return false
+}
+
 // Name is a message's type name (SC_xxxxx).
 func Name(msg proto.Message) string {
 	if msg == nil {

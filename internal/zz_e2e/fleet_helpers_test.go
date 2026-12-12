@@ -5,9 +5,11 @@ package e2e
 // with the rest of the package when testing is done.
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -15,6 +17,23 @@ import (
 
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
+
+// fleetSkillMax is a skill's highest level (skill_data_template max_level;
+// 10 for one the table doesn't have).
+var fleetSkillMax = sync.OnceValue(func() func(uint32) uint32 {
+	levels := map[string]struct {
+		Max uint32 `json:"max_level"`
+	}{}
+	if raw, err := os.ReadFile("../../data/EN/ShareCfg/skill_data_template.json"); err == nil {
+		_ = json.Unmarshal(raw, &levels)
+	}
+	return func(id uint32) uint32 {
+		if row, ok := levels[fmt.Sprint(id)]; ok && row.Max > 0 {
+			return row.Max
+		}
+		return 10
+	}
+})
 
 type fleetEnv struct {
 	addr string

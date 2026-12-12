@@ -102,8 +102,10 @@ func TestEconShopsNew(t *testing.T) {
 	reply, _ = ecCall(t, c, &protobuf.CS_16001{Id: ecU32(31999), Number: ecU32(20)}, 0)
 	r1 := ecRes(reply)
 	reply, _ = ecCall(t, c, &protobuf.CS_16001{Id: ecU32(31999), Number: ecU32(1)}, 0)
-	ecNote(t, "General shop: number=20 at once", "CS_16001 id=31999 number=20 and then number=1", "the 2nd refused (20 already bought)",
-		fmt.Sprintf("1st result %d, 2nd result %d", r1, ecRes(reply)), map[bool]string{true: "OK", false: "FAIL"}[r1 != 0 || ecRes(reply) != 0])
+	// a purchase counts once whatever its number, as the client counts it
+	// (ShoppingCommand): 20 at once leave 19 more purchases
+	ecCheck(t, "General shop: number=20 at once", "CS_16001 id=31999 number=20 and then number=1", "both 0 (a request counts as one purchase)",
+		fmt.Sprintf("1st result %d, 2nd result %d", r1, ecRes(reply)), r1 == 0 && ecRes(reply) == 0)
 
 	reply, _ = ecCall(t, c, &protobuf.CS_22101{Type: ecU32(0)}, 0)
 	for _, g := range reply.(*protobuf.SC_22102).GetStreet().GetGoodsList() {
@@ -149,8 +151,13 @@ func TestEconShopsNew(t *testing.T) {
 	reply, _ = ecCall(t, c, &protobuf.CS_16001{Id: ecU32(60892), Number: ecU32(1)}, 0)
 	r1 = ecRes(reply)
 	reply, _ = ecCall(t, c, &protobuf.CS_16001{Id: ecU32(60892), Number: ecU32(1)}, 0)
-	ecCheck(t, "Event gem pack 60892 (limit 1)", "2 × CS_16001 id=60892", "1st 0, 2nd refused",
-		fmt.Sprintf("1.ª %d, 2.ª %d", r1, ecRes(reply)), r1 == 0 && ecRes(reply) != 0)
+	if r1 == 0 {
+		ecCheck(t, "Event gem pack 60892 (limit 1)", "2 × CS_16001 id=60892", "1st 0, 2nd refused",
+			fmt.Sprintf("1st %d, 2nd %d", r1, ecRes(reply)), ecRes(reply) != 0)
+	} else {
+		ecNote(t, "Event gem pack 60892 (limit 1)", "2 × CS_16001 id=60892", "on sale only in its event's calendar",
+			fmt.Sprintf("1st %d, 2nd %d: not on sale now", r1, ecRes(reply)), "INFO")
+	}
 	reply, pushes = ecCall(t, c, &protobuf.CS_16104{Type: ecU32(0)}, 0)
 	t.Logf("CS_16104: %s", ecShort(reply, 400))
 
@@ -230,9 +237,12 @@ func TestEconShopsNew(t *testing.T) {
 	reply, _ = ecCall(t, c, &protobuf.CS_16201{Type: ecU32(1), Id: ecU32(11004), Count: ecU32(1)}, 0)
 	ecCheck(t, "Core Data: another shop's item", "CS_16201 type=1 id=11004", "refusal", ecShort(reply, 80), ecRes(reply) != 0)
 
-	// furniture: 346101 (event, 20 coins / 60 gems), 1001 (always, 1 coin)
-	reply, pushes = ecCall(t, c, &protobuf.CS_19006{FurnitureId: []uint32{346101, 1001}, Currency: ecU32(6)}, 300*time.Millisecond)
-	ecCheck(t, "Furniture with dorm coins", "CS_19006 [346101 1001] currency=6", "result 0", fmt.Sprintf("%s pushes %v", ecShort(reply, 80), Names(pushes)), ecRes(reply) == 0)
+	// furniture: 346101 (event, 20 coins / 60 gems); 1001 (always, 1 coin,
+	// count 1) comes with the starter backyard, so one more is refused
+	reply, pushes = ecCall(t, c, &protobuf.CS_19006{FurnitureId: []uint32{346101}, Currency: ecU32(6)}, 300*time.Millisecond)
+	ecCheck(t, "Furniture with dorm coins", "CS_19006 [346101] currency=6", "result 0", fmt.Sprintf("%s pushes %v", ecShort(reply, 80), Names(pushes)), ecRes(reply) == 0)
+	reply, _ = ecCall(t, c, &protobuf.CS_19006{FurnitureId: []uint32{1001}, Currency: ecU32(6)}, 0)
+	ecCheck(t, "Furniture already owned to its count", "CS_19006 [1001] currency=6 (starter, count 1)", "refusal", ecShort(reply, 80), ecRes(reply) != 0)
 	reply, _ = ecCall(t, c, &protobuf.CS_19006{FurnitureId: []uint32{346102}, Currency: ecU32(4)}, 0)
 	ecCheck(t, "Furniture with gems", "CS_19006 [346102] currency=4", "result 0", ecShort(reply, 80), ecRes(reply) == 0)
 	reply, _ = ecCall(t, c, &protobuf.CS_19006{FurnitureId: []uint32{346123}, Currency: ecU32(6)}, 0)

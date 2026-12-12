@@ -117,6 +117,11 @@ func evDrops(drops []*protobuf.DROPINFO) string {
 }
 
 // evActivity is activity id in an SC_11200 of msgs.
+// evOpen is ActivityOpen.
+func evOpen(msgs []proto.Message, id uint32) bool {
+	return ActivityOpen(msgs, id)
+}
+
 func evActivity(msgs []proto.Message, id uint32) *protobuf.ACTIVITYINFO {
 	for _, m := range msgs {
 		if list, ok := m.(*protobuf.SC_11200); ok {

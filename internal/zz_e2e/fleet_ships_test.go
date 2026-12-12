@@ -89,8 +89,10 @@ func TestFleetShipManagement(t *testing.T) {
 	rep.check("Form fleet 2", fmt.Sprintf("CS_12102 id 2 %v", f2), "result 0", fmt.Sprintf("result %d", r12102.GetResult()), r12102.GetResult() == 0)
 	r12104, _ := fleetCall[*protobuf.SC_12105](t, c, &protobuf.CS_12104{Id: proto.Uint32(1), Name: proto.String("QA Fleet")}, 0)
 	rep.check("Rename fleet 1", "CS_12104 'QA Fleet'", "result 0", fmt.Sprintf("result %d", r12104.GetResult()), r12104.GetResult() == 0)
-	foreign, _ := fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: []uint32{2047}}, 0)
-	rep.check("Fleet with another's ship", "CS_12102 with another commander's ship", "refusal", fmt.Sprintf("result %d", foreign.GetResult()), foreign.GetResult() != 0)
+	// a ship id no commander of the copy has (ids are the base's, so a
+	// fixed one may be the commander's own in a newer copy)
+	foreign, _ := fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: []uint32{4000000000}}, 0)
+	rep.check("Fleet with a ship not the commander's", "CS_12102 with ship 4000000000", "refusal", fmt.Sprintf("result %d", foreign.GetResult()), foreign.GetResult() != 0)
 	// back
 	fleetCall[*protobuf.SC_12103](t, c, &protobuf.CS_12102{Id: proto.Uint32(2), ShipList: nil}, 0)
 
@@ -288,7 +290,7 @@ func TestFleetShipManagement(t *testing.T) {
 		}
 		var skill uint32
 		for _, sk := range s.GetSkillIdList() {
-			if sk.GetSkillLv() < 10 {
+			if sk.GetSkillLv() < fleetSkillMax()(sk.GetSkillId()) {
 				skill = sk.GetSkillId()
 				break
 			}

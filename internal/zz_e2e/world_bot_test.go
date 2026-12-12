@@ -708,6 +708,9 @@ type wsEntrance struct {
 
 type wsTemplate struct {
 	Grids [][]json.RawMessage `json:"grids"`
+	// the orders the map allows: submarine, detection, maintenance
+	// (SVOrderPanel locks the others)
+	Orders []uint32 `json:"instruction_available"`
 }
 
 var wsTemplateTable = sync.OnceValues(func() (map[string]wsTemplate, error) {
@@ -719,6 +722,18 @@ var wsTemplateTable = sync.OnceValues(func() (map[string]wsTemplate, error) {
 	err = json.Unmarshal(raw, &rows)
 	return rows, err
 })
+
+// wsOrderAvailable tells whether a map template allows order (0
+// submarine, 1 detection, 2 maintenance), as the engine reads
+// instruction_available.
+func wsOrderAvailable(templateID uint32, order int) bool {
+	rows, err := wsTemplateTable()
+	if err != nil {
+		return true
+	}
+	orders := rows[fmt.Sprint(templateID)].Orders
+	return order >= len(orders) || orders[order] != 0
+}
 
 // wsAngle is calcPositionAngle (support/helpers/calculation.lua): the signed
 // angle between (x, y) and up.

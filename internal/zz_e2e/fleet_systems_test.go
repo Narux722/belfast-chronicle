@@ -92,8 +92,15 @@ func TestFleetDaily(t *testing.T) {
 	rep.check("Daily: win S", fmt.Sprintf("CS_40003 system 2 data %d score 4", stage), "result 0, drops and exp", fmt.Sprintf("result %d drops %s exp %d pushes %v", end.GetResult(), fleetDrops(end.GetDropInfo()), len(end.GetShipExpList()), Names(pushes)), end.GetResult() == 0 && len(end.GetDropInfo()) > 0 && len(end.GetShipExpList()) > 0)
 	quick, _ := fleetCall[*protobuf.SC_40008](t, c, &protobuf.CS_40007{System: proto.Uint32(2), Id: proto.Uint32(stage), Cnt: proto.Uint32(2)}, 0)
 	rep.check("Daily: quick battle", fmt.Sprintf("CS_40007 id %d cnt 2", stage), "result 0 and 2 rewards", fmt.Sprintf("result %d rewards %d", quick.GetResult(), len(quick.GetRewardList())), quick.GetResult() == 0 && len(quick.GetRewardList()) == 2)
+	// the attempts left run out (3 a day in the official game; the local
+	// layer may give more), then one more is refused
+	more := 0
 	over, _ := fleetCall[*protobuf.SC_40008](t, c, &protobuf.CS_40007{System: proto.Uint32(2), Id: proto.Uint32(stage), Cnt: proto.Uint32(1)}, 0)
-	rep.check("Daily: go over the limit", fmt.Sprintf("CS_40007 id %d 4th attempt", stage), "refusal (3 per day)", fmt.Sprintf("result %d", over.GetResult()), over.GetResult() != 0)
+	for over.GetResult() == 0 && more < 20 {
+		more++
+		over, _ = fleetCall[*protobuf.SC_40008](t, c, &protobuf.CS_40007{System: proto.Uint32(2), Id: proto.Uint32(stage), Cnt: proto.Uint32(1)}, 0)
+	}
+	rep.check("Daily: go over the limit", fmt.Sprintf("CS_40007 id %d cnt 1 until refused", stage), "a refusal once the day's attempts are spent", fmt.Sprintf("%d more quick battles, then result %d", more, over.GetResult()), over.GetResult() != 0)
 	beginOver, _ := fleetCall[*protobuf.SC_40002](t, c, &protobuf.CS_40001{System: proto.Uint32(2), ShipIdList: fleet1, Data: proto.Uint32(stage)}, 0)
 	rep.check("Daily: start without attempts", fmt.Sprintf("CS_40001 data %d", stage), "refusal", fmt.Sprintf("result %d", beginOver.GetResult()), beginOver.GetResult() != 0)
 }

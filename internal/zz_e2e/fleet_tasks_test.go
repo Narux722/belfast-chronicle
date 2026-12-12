@@ -100,7 +100,7 @@ func TestFleetTaskCounters(t *testing.T) {
 	// tactical training (sub_type 71)
 	s := ships[fleet1[3]]
 	for _, sk := range s.GetSkillIdList() {
-		if sk.GetSkillLv() < 10 && items[16001] > 0 {
+		if sk.GetSkillLv() < fleetSkillMax()(sk.GetSkillId()) && items[16001] > 0 {
 			r, p := fleetCall[*protobuf.SC_22202](t, c, &protobuf.CS_22201{RoomId: proto.Uint32(2), ShipId: proto.Uint32(s.GetId()), SkillPos: proto.Uint32(sk.GetSkillId()), ItemId: proto.Uint32(16001)}, 300*time.Millisecond)
 			all = append(all, p...)
 			t.Logf("lesson -> %d pushes %v", r.GetResult(), Names(p))
@@ -121,12 +121,19 @@ func TestFleetTaskCounters(t *testing.T) {
 			continue
 		}
 		var desc []string
-		moved := false
+		moved, room := false, false
 		for _, tid := range ids {
 			desc = append(desc, fmt.Sprintf("%d %q %d->%d/%d", tid, cfg[fmt.Sprint(tid)].Desc, before[tid], after[tid], cfg[fmt.Sprint(tid)].TargetNum))
+			if before[tid] < cfg[fmt.Sprint(tid)].TargetNum {
+				room = true
+			}
 			if after[tid] > before[tid] {
 				moved = true
 			}
+		}
+		if !room {
+			rep.limit(fmt.Sprintf("Task counter sub_type %d", st), "fleet action", "rises", fmt.Sprintf("every open task of that type already at its target in the copy: %v", desc))
+			continue
 		}
 		name := map[uint32]string{34: "enhance ship (CS_12017)", 31: "retire (CS_12004)", 71: "tactical class (CS_22201/22203)"}[st]
 		rep.check(fmt.Sprintf("Task counter sub_type %d", st), name, "progress rises", fmt.Sprintf("%v", desc), moved)

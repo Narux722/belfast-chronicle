@@ -31,6 +31,22 @@ func TestFleetAcademyCondition(t *testing.T) {
 		return "52007 is not in SC_20001"
 	}
 	t.Logf("before: %s", progress(burst))
+	// project 517 has the condition; the copy's offers decide whether it's
+	// on the list
+	offered := false
+	if list, ok := Find[*protobuf.SC_63000](burst); ok {
+		for _, refresh := range list.GetRefreshList() {
+			for _, tech := range refresh.GetTechnologys() {
+				if tech.GetId() == 517 {
+					offered = true
+				}
+			}
+		}
+	}
+	if !offered {
+		rep.limit("Academy: condition 'Clear Chapter 9 or onward stages x4' (sub_type 181)", "SC_63000", "project 517 offered", "not among the copy's offers")
+		return
+	}
 	won := 0
 	for i := 0; i < 4; i++ {
 		m, reply := fleetSortie(t, c, 901, fleetMainFleet(1, fleet1), 0)

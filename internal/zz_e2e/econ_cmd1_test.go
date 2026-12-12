@@ -55,8 +55,13 @@ func TestEconCmd1Misc(t *testing.T) {
 			}
 		}
 	}
-	ecCheck(t, "Event item 31916 + mission 29211 (cmd 1)", "CS_16001 id=31916", "result 0 and SC_20202 with 29211 +1",
-		fmt.Sprintf("%s; %s; pushes %v", ecShort(reply, 100), prog, Names(pushes)), ecRes(reply) == 0 && prog != "")
+	if ActivityOpen(burst, 51405) {
+		ecCheck(t, "Event item 31916 + mission 29211 (cmd 1)", "CS_16001 id=31916", "result 0 and SC_20202 with 29211 +1",
+			fmt.Sprintf("%s; %s; pushes %v", ecShort(reply, 100), prog, Names(pushes)), ecRes(reply) == 0 && prog != "")
+	} else {
+		ecCheck(t, "Event item 31916 (mission 29211's activity 51405 closed in this calendar)", "CS_16001 id=31916", "result 0, no SC_20202",
+			fmt.Sprintf("%s; %s; pushes %v", ecShort(reply, 100), prog, Names(pushes)), ecRes(reply) == 0 && prog == "")
+	}
 
 	// --- retire 5 unlocked duplicates ---
 	var unlocked []uint32

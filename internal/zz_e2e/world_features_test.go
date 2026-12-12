@@ -48,11 +48,19 @@ func wsGroups(w *protobuf.WORLDINFO) string {
 
 func TestWorldSiren3Features(t *testing.T) {
 	addr, dbPath, out := wsEnv(t)
-	c, _, err := LoginCommander(addr, dbPath, 1)
+	c, burst, err := LoginCommander(addr, dbPath, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
+	vouchers := uint32(0)
+	if p, ok := Find[*protobuf.SC_11003](burst); ok {
+		for _, r := range p.GetResourceList() {
+			if r.GetType() == 3002 {
+				vouchers = r.GetNum()
+			}
+		}
+	}
 	b := newWSBot(t, c, out)
 	call := func(req proto.Message) (proto.Message, []proto.Message) {
 		reply, pushes, err := c.Call(req, 200*time.Millisecond)
@@ -106,18 +114,29 @@ func TestWorldSiren3Features(t *testing.T) {
 	wsCheck(b, "Oil exchange for action points (CS_33108)", "type 1 x6", "5 accepted (+100+100+200+200+400 = +1000 AP), the 6th refused", fmt.Sprintf("%d accepted, AP %d -> %d (power %d extra %d), fetch_count %d", okN, ap0, ap1, w.GetActionPower(), w.GetActionPowerExtra(), w.GetActionPowerFetchCount()), okN == 5 && ap1 >= ap0+1000-5)
 
 	// -- the voucher shop outside the ports (shop_template genre world)
-	for _, id := range []uint32{100000, 100001, 100003} {
-		reply, _ := call(&protobuf.CS_16001{Id: proto.Uint32(id), Number: proto.Uint32(1)})
+	// 100000 costs oil; 100001 and 100003 Supply Shop Vouchers (resource 3002)
+	for _, goods := range []struct{ id, vouchers uint32 }{{100000, 0}, {100001, 100}, {100003, 80}} {
+		reply, _ := call(&protobuf.CS_16001{Id: proto.Uint32(goods.id), Number: proto.Uint32(1)})
 		r, _ := Result(reply)
-		wsCheck(b, fmt.Sprintf("Siren shop (vouchers, shop_template %d, genre world)", id), "CS_16001 number 1", "result 0 (or missing vouchers)", wsResult(reply), r == 0)
+		want, ok := "result 0", r == 0
+		if vouchers < goods.vouchers {
+			want, ok = fmt.Sprintf("refusal (%d vouchers, it costs %d)", vouchers, goods.vouchers), r != 0
+		}
+		wsCheck(b, fmt.Sprintf("Siren shop (shop_template %d, genre world)", goods.id), "CS_16001 number 1", want, wsResult(reply), ok)
 	}
 
 	// -- the orders: vision, submarine (no submarine fleet), maintenance later
+	// (a map's instruction_available locks some: NY City has no detection)
+	visionOpen := wsOrderAvailable(b.templateID, 1)
 	reply, _ := call(&protobuf.CS_33103{Act: proto.Uint32(wsOpVision), GroupId: proto.Uint32(b.active)})
 	r, _ := Result(reply)
 	st = state()
 	ap2 := st.GetWorld().GetActionPower() + st.GetWorld().GetActionPowerExtra()
-	wsCheck(b, "Detection order (OpReqVision 21)", "act 21", "result 0, -10 AP, cd", fmt.Sprintf("%s AP %d -> %d cd %v", wsResult(reply), ap1, ap2, st.GetWorld().GetCdList()), r == 0 && ap2 == ap1-10)
+	if visionOpen {
+		wsCheck(b, "Detection order (OpReqVision 21)", "act 21", "result 0, -10 AP, cd", fmt.Sprintf("%s AP %d -> %d cd %v", wsResult(reply), ap1, ap2, st.GetWorld().GetCdList()), r == 0 && ap2 == ap1-10)
+	} else {
+		wsCheck(b, fmt.Sprintf("Detection order where the map locks it (template %d)", b.templateID), "act 21", "refusal, no AP", fmt.Sprintf("%s AP %d -> %d", wsResult(reply), ap1, ap2), r != 0 && ap2 == ap1)
+	}
 	reply, _ = call(&protobuf.CS_33103{Act: proto.Uint32(wsOpSub), GroupId: proto.Uint32(b.active)})
 	r, _ = Result(reply)
 	wsCheck(b, "Submarine support without a submarine fleet (OpReqSub 9)", "act 9", "result != 0", wsResult(reply), r != 0)
@@ -125,10 +144,20 @@ func TestWorldSiren3Features(t *testing.T) {
 		name string
 		act  uint32
 		arg  uint32
-	}{{"Skip battle (GM, 99)", wsOpSkipBattle, 0}, {"Leave map no reset (26)", wsOpJumpOut, 0}, {"Retreat without an enemy (14)", wsOpRetreat, 0}, {"Cat rescue without a search (28)", wsOpCatSalvage, 0}, {"Enter port on a map without a port (27)", wsOpEnterPort, 0}, {"Unknown op (77)", 77, 0}} {
+	}{{"Skip battle (GM, 99)", wsOpSkipBattle, 0}, {"Leave map no reset (26)", wsOpJumpOut, 0}, {"Retreat without an enemy (14)", wsOpRetreat, 0}, {"Cat rescue without a search (28)", wsOpCatSalvage, 0}, {"Unknown op (77)", 77, 0}} {
 		reply, _ := call(&protobuf.CS_33103{Act: proto.Uint32(tc.act), GroupId: proto.Uint32(b.active), ActArg_1: proto.Uint32(tc.arg)})
 		r, _ := Result(reply)
 		wsCheck(b, tc.name, fmt.Sprintf("act %d", tc.act), "result != 0", wsResult(reply), r != 0)
+	}
+	// entering a port: only on a map that has one (CS_33401 answers its port)
+	portReply, _ := call(&protobuf.CS_33401{MapId: proto.Uint32(b.mapID)})
+	hasPort := portReply.(*protobuf.SC_33402).GetPort().GetPortId() != 0
+	reply, _ = call(&protobuf.CS_33103{Act: proto.Uint32(wsOpEnterPort), GroupId: proto.Uint32(b.active)})
+	r, _ = Result(reply)
+	if hasPort {
+		wsCheck(b, fmt.Sprintf("Enter the port of map %d (27)", b.mapID), "act 27", "result 0", wsResult(reply), r == 0)
+	} else {
+		wsCheck(b, fmt.Sprintf("Enter port on map %d, without a port (27)", b.mapID), "act 27", "result != 0", wsResult(reply), r != 0)
 	}
 	// a battle against an enemy the fleet isn't on
 	reply, _ = call(&protobuf.CS_40001{System: proto.Uint32(wsSystemWorld), ShipIdList: b.fleetShips[b.active], Data: proto.Uint32(292000)})
@@ -142,7 +171,13 @@ func TestWorldSiren3Features(t *testing.T) {
 	st = state()
 	wsCheck(b, fmt.Sprintf("Secure zone %d (OpReqPressingMap 25)", b.mapID), "act 25 arg1 map", "result 0 if no infection is left; clean_chapter += map", fmt.Sprintf("%s drops %s clean %v", wsResult(reply), wsDrops(op.GetDropList()), st.GetCleanChapter()), r == 0)
 
-	// -- transport to a zone not visited (enter_cost)
+	// -- transport to zone 21 (enter_cost the first time only)
+	visited := false
+	for _, m := range st.GetWorld().GetChapterList() {
+		if m.GetRandomId() == 21 {
+			visited = true
+		}
+	}
 	before := st.GetWorld().GetActionPower() + st.GetWorld().GetActionPowerExtra()
 	cell, _ := wsTransportPos(wsFirstTemplate(21), b.entrance, 21)
 	r1, err := b.op(wsOpTransport, b.active, 21, 21, cell)
@@ -151,7 +186,12 @@ func TestWorldSiren3Features(t *testing.T) {
 	}
 	st = state()
 	after := st.GetWorld().GetActionPower() + st.GetWorld().GetActionPowerExtra()
-	wsCheck(b, "Transport to a new zone (NA Ocean SW A, enter_cost 20)", "act 13 arg1 21 arg2 21", "result 0, -20 AP, map 21", fmt.Sprintf("result %d AP %d -> %d reply AP %d+%d map %d", r1.GetResult(), before, after, r1.GetActionPower(), r1.GetActionPowerExtra(), st.GetWorld().GetMapId()), r1.GetResult() == 0 && after == before-20 && st.GetWorld().GetMapId() == 21)
+	cost := uint32(20)
+	label := "Transport to a new zone (NA Ocean SW A, enter_cost 20)"
+	if visited {
+		cost, label = 0, "Transport to a zone visited before (NA Ocean SW A, no enter_cost)"
+	}
+	wsCheck(b, label, "act 13 arg1 21 arg2 21", fmt.Sprintf("result 0, -%d AP, map 21", cost), fmt.Sprintf("result %d AP %d -> %d reply AP %d+%d map %d", r1.GetResult(), before, after, r1.GetActionPower(), r1.GetActionPowerExtra(), st.GetWorld().GetMapId()), r1.GetResult() == 0 && after == before-cost && st.GetWorld().GetMapId() == 21)
 	b.logf("map 21: %s", b.describeMap())
 
 	// -- a lost battle, the retreat, a sunk ship

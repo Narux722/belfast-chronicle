@@ -15,6 +15,9 @@ import (
 // evClaim claims one activity task and records it.
 func evClaim(t *testing.T, l *evLog, c *Client, who string, burst []proto.Message, act, task uint32, want0 bool, note string) {
 	prog := evTaskProgress(burst, act, task)
+	if want0 && !evOpen(burst, act) {
+		want0, note = false, note+" (its activity is closed in this calendar)"
+	}
 	reply, pushes := evClaimTasks(t, c, act, task)
 	want, ok := "result != 0", reply.GetResult() != 0
 	if want0 {
@@ -86,7 +89,7 @@ func TestEventTasksCommander1(t *testing.T) {
 		bought++
 		lastDrops = evDrops(r.GetDropList())
 	}
-	l.check("c1: purchases 31916", "CS_16001 31916 x1 repeated", "20 purchases with the box drop", fmt.Sprintf("%d purchases, last drop %s", bought, lastDrops), bought == 20)
+	l.check("c1: purchases 31916", "CS_16001 31916 x1 repeated", fmt.Sprintf("%d purchases (buy_count) with the box drop", left), fmt.Sprintf("%d purchases, last drop %s", bought, lastDrops), uint32(bought) == left)
 	c.Close()
 	c2, burst2, err := LoginCommander(env.addr, env.db, 1)
 	if err != nil {
@@ -97,7 +100,7 @@ func TestEventTasksCommander1(t *testing.T) {
 	evClaim(t, l, c2, "c1", burst2, 51405, 29211, true, "20 boxes from the Supply Shop (sub 52)")
 
 	// the puzzle with commander 1, then a login to read it back
-	evPuzzle(t, l, c2, "c1")
+	evPuzzle(t, l, c2, "c1", burst2)
 	c2.Close()
 	c3, burst3, err := LoginCommander(env.addr, env.db, 1)
 	if err != nil {
@@ -106,12 +109,20 @@ func TestEventTasksCommander1(t *testing.T) {
 	defer c3.Close()
 	evDump(t, env, "login_c1_final.json", burst3)
 	a := evActivity(burst3, 51413)
-	l.check("c1: relogin 51413", "CS_11001", "data1 2, data2_list 68771-68774, data3_list [68771]", evJSON(a), a.GetData1() == 2 && len(a.GetData2List()) == 4 && len(a.GetData3List()) == 1)
+	if evOpen(burst3, 51413) {
+		l.check("c1: relogin 51413", "CS_11001", "data1 2, data2_list 68771-68774, data3_list [68771]", evJSON(a), a.GetData1() == 2 && len(a.GetData2List()) == 4 && len(a.GetData3List()) == 1)
+	} else {
+		l.note("c1: relogin 51413", "CS_11001", "", "the puzzle is closed in this calendar", "INFO")
+	}
 	for _, id := range []uint32{7031, 7306, 50661, 50664, 50666, 51404, 51410, 51412, 30445, 4} {
 		l.note(fmt.Sprintf("c1: relogin %d", id), "CS_11001", "", evJSON(evActivity(burst3, id)), "INFO")
 	}
 	a = evActivity(burst3, 50661)
-	l.check("c1: relogin 50661 bought", "", "data1 1", fmt.Sprint(a.GetData1()), a.GetData1() == 1)
+	if evOpen(burst3, 50661) {
+		l.check("c1: relogin 50661 bought", "", "data1 1", fmt.Sprint(a.GetData1()), a.GetData1() == 1)
+	} else {
+		l.note("c1: relogin 50661 bought", "", "", "the skin pack is closed in this calendar", "INFO")
+	}
 }
 
 // TestEventTasksNewAccount: the same with the new account (E2E_NEWID).

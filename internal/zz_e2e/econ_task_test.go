@@ -257,14 +257,16 @@ func TestEconTasksCmd1(t *testing.T) {
 		}
 	}
 	slices.Sort(addedIDs)
-	ecCheck(t, "Dailies: renewal on claiming the 9", fmt.Sprintf("CS_20011 %v (the missing ones)", open), "SC_20012 and then SC_20004 + SC_20003 with 7201-7209",
+	// the dailies come back at the day's change, as the official game's
+	// (the local layer's renewal on claiming the 9 is off)
+	ecCheck(t, "Dailies: claiming the 9", fmt.Sprintf("CS_20011 %v (the missing ones)", open), "SC_20012 with them, no new dailies until the day changes",
 		fmt.Sprintf("claimed %v; pushes %v; SC_20004 %v; SC_20003 %v", got.GetIdList(), Names(pushes), removed.GetIdList(), addedIDs),
-		len(got.GetIdList()) == len(open) && len(addedIDs) == 9)
+		len(got.GetIdList()) == len(open) && len(addedIDs) == 0)
 	c.Close()
 	c, burst = econCmd1(t)
 	tasks = ecTaskList(burst)
-	ecCheck(t, "Dailies: state after renewing (relogin)", "login", "the 9 at progress 0 (7202 can start at 1)",
-		ecDailyState(tasks), tasks[7203] != nil && tasks[7203].GetSubmitTime() == 0)
+	ecCheck(t, "Dailies: state after claiming (relogin)", "login", "none open again before the day changes",
+		ecDailyState(tasks), tasks[7203] == nil || tasks[7203].GetSubmitTime() != 0)
 
 	// handbook (commander manual) task 23069 on cmd1 (already claimed live)
 	if task, ok := tasks[23069]; ok {
