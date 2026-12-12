@@ -10,3 +10,9 @@ import "github.com/ggmolly/belfast/internal/game"
 var rivalRowExt = func(server *Server, rival game.ExerciseRival) (exerciseRival, bool) {
 	return exerciseRival{}, false
 }
+
+// assetExt is a file of the game's resource server ("resource/<md5>",
+// "hash/<version>") at hand without asking the official one (default: none).
+// The official server doesn't have the bundles that come inside the game's
+// package, most icons since the client 9.4.
+var assetExt = func(file string) ([]byte, bool) { return nil, false }
