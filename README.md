@@ -54,7 +54,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 
 - Many missions that never advanced now do: stars, levels, affinity, skills, purchases, event counters.
 - Daily missions renew at every day change; random daily event missions are handed out.
-- Mystery reward items open when claimed; Handbook pages unlock as their tasks are done.
+- Mystery reward items open when claimed, and the other prizes an event pays as a virtual item (chat sticker packs, gear skin boxes, random toys) give what they hold; Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
 - Akashi's questline can be played, pawprints included.
 - The profile keeps the battle record (sorties, victories, exercises, commissions, highest exercise rank).
@@ -93,7 +93,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Zones never wall in enemies or rewards behind islands; weather and fog zones can be secured.
 - Archive, abyssal and Obscured zones are playable, with their Rally Points, devices and reinforcements.
 - Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them; the ice puzzles work.
-- Ports sell their goods; Strongholds have their layout, allied nodes and one retake.
+- Ports sell their goods, a whole basket in one request; Strongholds have their layout, allied nodes and one retake.
 - Fleets heal, submarines follow their orders, loot matches what the game shows (a handover gives fewer T4 parts and loggers), zone records and achievements are kept.
 
 ### Events
