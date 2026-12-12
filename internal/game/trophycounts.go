@@ -24,6 +24,10 @@ import (
 //	      Map", the ships of rarity target_id a stage dropped
 //	1019  Rose Vows Award: "Achieve 100+ Affinity with 10 ships", the ships
 //	      whose affinity reached target_id
+//	131   the event albums' medals: "Collect 8 stickers in Depths of the
+//	      Astrarium", the stickers held of the album target_id (its mission
+//	      pays the medal's item, which the client takes for had once this
+//	      medal can be claimed: Task.OwnSpAward)
 //
 // and the faction medals' sub-medals: 1042 ships at a level, 1043 total
 // affinity, 1041 EXP earned in battle.
@@ -62,6 +66,7 @@ const (
 	medalTargetStageShips = 141
 	medalTargetAffinity   = 1019
 	medalTargetSortieWins = 1022
+	medalTargetStickers   = taskSubStickers
 )
 
 // TaskSubStageShip is a ship a stage dropped, target its rarity.
@@ -73,7 +78,7 @@ type countedMedal struct {
 	id, targetType, target uint32
 }
 
-// countedMedals are the medals of the four target types above.
+// countedMedals are the medals of the target types above.
 var countedMedals = sync.OnceValue(func() []countedMedal {
 	var medals []countedMedal
 	for _, id := range slices.Sorted(maps.Keys(medalTemplates)) {
@@ -82,7 +87,7 @@ var countedMedals = sync.OnceValue(func() []countedMedal {
 			continue
 		}
 		switch medal.TargetType {
-		case medalTargetDailyTasks, medalTargetStageShips, medalTargetAffinity, medalTargetSortieWins:
+		case medalTargetDailyTasks, medalTargetStageShips, medalTargetAffinity, medalTargetSortieWins, medalTargetStickers:
 			counted := countedMedal{id: id, targetType: medal.TargetType}
 			if target := gamedata.IDs(medal.TargetID); len(target) > 0 {
 				counted.target = target[0]
@@ -225,6 +230,47 @@ func counterTrophies(ctx context.Context, queries *db.Queries, commanderID uint3
 	return values, nil
 }
 
+// stickerTrophies are the event albums' medals: the stickers held of each.
+func stickerTrophies(ctx context.Context, queries *db.Queries, commanderID uint32) (map[uint32]uint32, error) {
+	rows, err := queries.AdminListVirtualItems(ctx, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	held := map[uint32]uint32{}
+	for _, row := range rows {
+		if group := stickerGroups()[row.ItemID]; group != 0 && row.Amount > 0 {
+			held[group]++
+		}
+	}
+	values := map[uint32]uint32{}
+	for _, medal := range countedMedals() {
+		if medal.targetType == medalTargetStickers && held[medal.target] > 0 {
+			values[medal.id] = held[medal.target]
+		}
+	}
+	return values, nil
+}
+
+// countSticker counts a sticker just kept for its album's medal.
+func (tx *Tx) countSticker(item uint32) error {
+	if stickerGroups()[item] == 0 {
+		return nil
+	}
+	values, err := stickerTrophies(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	state, err := loadTrophyState(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	pushes, err := storeTrophies(tx.ctx, tx.Queries, tx.commanderID, state.progress, values)
+	for _, push := range pushes {
+		tx.push(push)
+	}
+	return err
+}
+
 // collectionTrophies are the medals read from the archives: the ships whose
 // best affinity reached a medal's and, by nationality, the ships at the
 // faction medal's level and their affinity added up.
@@ -277,6 +323,11 @@ func refreshTrophies(ctx context.Context, queries *db.Queries, commanderID uint3
 		return nil, err
 	}
 	maps.Copy(values, collection)
+	stickers, err := stickerTrophies(ctx, queries, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(values, stickers)
 	state, err := loadTrophyState(ctx, queries, commanderID)
 	if err != nil {
 		return nil, err

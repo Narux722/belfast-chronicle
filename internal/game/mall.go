@@ -46,6 +46,7 @@ import (
 	"encoding/json"
 	"maps"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"sync"
 	"time"
@@ -430,18 +431,48 @@ var mallItems = sync.OnceValue(func() map[uint32]uint32 {
 	return items
 })
 
+// vitemRandomManjuu is the Random Manjuu of Luxury Bay's points page (3 to a
+// milestone): a placeholder without a link, which the client can't add. The
+// server gives the Manjuu drawn.
+const vitemRandomManjuu = 65988
+
+// randomManjuu draws count Manjuu for the mall, no two alike, among those
+// nobody starts with (config_data[3]). How the official server weighs them
+// has no source: each is as likely. The number is left for addMallItem, as
+// it is the Manjuu's own id.
+func randomManjuu(count uint32) []*protobuf.DROPINFO {
+	var pool []uint32
+	for item, page := range mallItems() {
+		var data []json.RawMessage
+		_ = json.Unmarshal(activityConfigs[page].ConfigData, &data)
+		gold, _ := mallConfigData(activityConfigs[page])
+		if item != gold && len(data) >= 3 && !slices.Contains(gamedata.IDs(data[2]), item) {
+			pool = append(pool, item)
+		}
+	}
+	slices.Sort(pool)
+	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	var drops []*protobuf.DROPINFO
+	for _, item := range pool[:min(int(count), len(pool))] {
+		drops = append(drops, dropInfo(dropTypeVItem, item, 0))
+	}
+	return drops
+}
+
 // addMallItem keeps a mall item as the client adds it: the gold item to
 // the gold (up to its top), a Manjuu with count as its id (a new id when
-// that one is taken); with the mall closed, a virtual item as before.
-func (tx *Tx) addMallItem(item, count uint32, now time.Time) error {
+// that one is taken); with the mall closed, a virtual item as before. It
+// returns the count the client is to read: a Manjuu's is the id it got.
+func (tx *Tx) addMallItem(item, count uint32, now time.Time) (uint32, error) {
 	config, open := openActivity(mallItems()[item], now)
 	t, err := mallTables()
 	if !open || err != nil {
-		return tx.AddVirtualItem(item, count)
+		count = max(count, 1)
+		return count, tx.AddVirtualItem(item, count)
 	}
 	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
 	if err != nil {
-		return err
+		return count, err
 	}
 	s := mallStateOf(config, lists[config.ID], t)
 	if gold, _ := mallConfigData(config); item == gold {
@@ -453,8 +484,9 @@ func (tx *Tx) addMallItem(item, count uint32, now time.Time) error {
 		}
 		s.staff[id] = item
 		s.fields[mallFieldNextStaff] = max(s.fields[mallFieldNextStaff], id+1)
+		count = id
 	}
-	return tx.saveMall(config, s)
+	return count, tx.saveMall(config, s)
 }
 
 // mallLevelUp raises the level while every condition of upgrade_task holds.

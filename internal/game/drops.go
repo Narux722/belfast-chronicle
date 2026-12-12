@@ -181,9 +181,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			}
 		// motor: the mall's gold and Manjuu, virtual_type 103, to the mall (mall.go)
 		case kind == dropTypeVItem && mallItems()[id] != 0:
-			if err := tx.addMallItem(id, count, time.Now()); err != nil {
+			shown, err := tx.addMallItem(id, count, time.Now())
+			if err != nil {
 				return err
 			}
+			entry.Number = proto.Uint32(shown) // motor: a Manjuu's count is its own id, as the client reads it
 		// motor: the inn's coins and Sycee, virtual_type 103, to the inn (town2.go)
 		case kind == dropTypeVItem && townCoinItems()[id] != 0:
 			if err := tx.addTownCoins(id, count, time.Now()); err != nil {
@@ -255,6 +257,9 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.AddVirtualItem(id, count); err != nil {
 				return err
 			}
+			if err := tx.countSticker(id); err != nil { // motor: the event album's medal (trophycounts.go)
+				return err // motor: idem
+			} // motor: idem
 			showStickerAsMedal(entry) // motor: a sticker shows as its medal, for the album (activitymedals.go)
 		case kind == dropTypeIconFrame || kind == dropTypeChatFrame || kind == dropTypeCover || kind == dropTypeCombatUI:
 			if err := tx.addAttireFrame(kind, id); err != nil {
@@ -348,6 +353,16 @@ func configDrops(drops [][]uint32) []*protobuf.DROPINFO {
 		if len(entry) >= 3 {
 			// motor: a resource's placeholder item is its resource (eventpt.go)
 			kind, id := placeholderDrop(entry[0], entry[1])
+			// motor: the mall's Random Manjuu, each one drawn (mall.go)
+			if kind == dropTypeVItem && id == vitemRandomManjuu {
+				list = append(list, randomManjuu(entry[2])...)
+				continue
+			}
+			// motor: a mystery item paid as a virtual one is what it stands for (mysterydrops.go)
+			if kind == dropTypeVItem && mysteryPlaceholder(id) {
+				list = append(list, resolveContent(nil, dropTypeItem, id, entry[2])...)
+				continue
+			}
 			list = append(list, dropInfo(kind, id, entry[2]))
 		}
 	}
