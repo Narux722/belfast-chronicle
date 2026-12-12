@@ -17,7 +17,9 @@ import (
 //   - one ship of each kind locked (local_autolock.go): ships is the list
 //     the login burst sends, so it carries the new locks;
 //   - the guild bots catch up with the time the server was off
-//     (local_guildbotstick.go).
+//     (local_guildbotstick.go);
+//   - the ships' morale raised to ship_morale in ships too
+//     (local_infiniteresources.go).
 func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []db.Ship) error {
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
 		sent, err := newTx(ctx, queries, commanderID).mailRotationPacks()
@@ -34,7 +36,7 @@ func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []
 		logger.WithFields("AutoLock", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("locked %d ships, one per kind", n))
 	}
 	game.guildBotsAtLogin(commanderID)
-	return nil
+	return game.moraleAtLogin(ctx, commanderID, ships)
 }
 
 // The layer comes in through the engine's extension points.

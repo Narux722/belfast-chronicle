@@ -128,13 +128,6 @@ func topUpResources(ctx context.Context, queries *db.Queries, commanderID uint32
 		}
 		changed = true
 	}
-	// ships' morale: raised to ship_morale, never lowered (the client shows
-	// it at the next login; the server counts the battle EXP with it)
-	if infiniteResources.ShipMorale > 0 {
-		if _, err := queries.RaiseShipEnergy(ctx, commanderID, infiniteResources.ShipMorale); err != nil {
-			return changed, err
-		}
-	}
 	// guild tokens: raised to guild_coins, never lowered
 	if have := held[ResourceGuildCoin]; infiniteResources.GuildCoins > have {
 		if err := queries.AddResource(ctx, db.AddResourceParams{CommanderID: commanderID, ResourceID: ResourceGuildCoin, Amount: infiniteResources.GuildCoins - have}); err != nil {
@@ -143,6 +136,29 @@ func topUpResources(ctx context.Context, queries *db.Queries, commanderID uint32
 		changed = true
 	}
 	return changed, nil
+}
+
+// raiseMorale brings the commander's ships up to ship_morale (never down) and
+// returns the ids of those it raised.
+func raiseMorale(ctx context.Context, queries *db.Queries, commanderID uint32) ([]uint32, error) {
+	if !infiniteResources.Enabled || infiniteResources.ShipMorale == 0 {
+		return nil, nil
+	}
+	return queries.RaiseShipEnergy(ctx, commanderID, infiniteResources.ShipMorale)
+}
+
+// moraleAtLogin raises the ships' morale before the login burst lists them:
+// ships is that list, so the client sees ship_morale from the first login.
+func (game *Game) moraleAtLogin(ctx context.Context, commanderID uint32, ships []db.Ship) error {
+	if _, err := raiseMorale(ctx, game.DB.Queries, commanderID); err != nil {
+		return err
+	}
+	for i := range ships {
+		if infiniteResources.Enabled && ships[i].Energy < infiniteResources.ShipMorale {
+			ships[i].Energy = infiniteResources.ShipMorale
+		}
+	}
+	return nil
 }
 
 // topUpAtLogin refills before SC_11003 lists the resources.
@@ -158,7 +174,8 @@ func (game *Game) topUpAtLogin(ctx context.Context, commanderID uint32) error {
 
 // infiniteResourcesLoop refills the commanders playing every refill_seconds,
 // between two of their packets, pushing SC_11004 (every resource: the client
-// zeroes the ones it doesn't list) when something moved.
+// zeroes the ones it doesn't list) when something moved, and SC_12010 with
+// the ships whose morale it raised.
 func (game *Game) infiniteResourcesLoop() {
 	if !infiniteResources.Enabled {
 		return
@@ -175,7 +192,21 @@ func (game *Game) infiniteResourcesLoop() {
 			client.Run(func(client *connection.Client) error {
 				ctx := context.Background()
 				var rows []db.ListResourcesRow
+				var raised *protobuf.SC_12001
 				err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+					ids, err := raiseMorale(ctx, queries, commanderID)
+					if err != nil {
+						return err
+					}
+					if len(ids) > 0 {
+						ships, err := queries.ListShipsByID(ctx, db.ListShipsByIDParams{CommanderID: commanderID, Ids: ids})
+						if err != nil {
+							return err
+						}
+						if raised, err = shipList(ctx, queries, commanderID, ships); err != nil {
+							return err
+						}
+					}
 					changed, err := topUpResources(ctx, queries, commanderID)
 					if err != nil || !changed {
 						return err
@@ -186,6 +217,11 @@ func (game *Game) infiniteResourcesLoop() {
 				if err != nil {
 					logger.WithFields("InfiniteResources", logger.FieldValue("commander", commanderID)).Warn(err.Error())
 					return nil
+				}
+				if len(raised.GetShiplist()) > 0 {
+					if err := client.Push(&protobuf.SC_12010{ShipList: raised.GetShiplist()}); err != nil {
+						return err
+					}
 				}
 				if rows == nil {
 					return nil

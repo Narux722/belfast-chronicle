@@ -233,6 +233,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Economy
 
+- With the ship morale refill on, the game sees the ships at that morale from the first login, and the refill during a session tells the game which ships it raised; before, the morale shown stayed lower until the next login.
 - Gold and oil never run out.
 - Real-money packs are free: the purchase is still refused and the content arrives by mail.
 - `pay_packs: false` in `shop_scheme.json` sells no real-money pack at all, the cruise pass's included: the game sees them as ended and the server never delivers one.
