@@ -5,6 +5,7 @@ A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/A
 This branch is the engine of the `core` branch (the official behavior for the EN client 9.3.397, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
 
 - [Status of this branch](#status-of-this-branch)
+- [Profiles](#profiles)
 - [Event rotations](#event-rotations)
 - [Development and testing aids](#development-and-testing-aids)
 - [Proof-of-concept systems](#proof-of-concept-systems)
@@ -17,9 +18,21 @@ This branch is the engine of the `core` branch (the official behavior for the EN
 
 ## Status of this branch
 
-This is a **development build**. The rotations are the main feature and are meant to stay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **not** a design for how the game should play. The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop. Until then the values here are placeholders.
+This is a **development build**. The rotations are the main feature and are meant to stay. The server folder, `data/EN/server`, is the **vanilla** profile: the official balance with the event rotations and a shop with nothing to pay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **off** in the server folder, are **not** a design for how the game should play, and come on only in a profile of your own (see [Profiles](#profiles)). The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop.
 
 Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens. This repository itself distributes no client files or game assets.
+
+## Profiles
+
+A profile is a set of configuration files. The server folder `data/EN/server` is the **vanilla** one: what an installation plays without choosing any. `profile.json` in that folder (`{"profile": "<name>"}`) chooses `data/EN/server/profiles/<name>/`, whose files replace the folder's files of the same name; its `table_overrides.json` adds its rules to the folder's.
+
+| Profile | Where | What it is |
+|---|---|---|
+| `vanilla` | the server folder | The official balance with the event rotations: the rotations and the event runs the client removed, every event open from its first day, finished reward pages taken off the panel, the shop of each rotation's period with real-money packs, the Trade License and the gems free (the purchase itself is still refused), map cutscenes skipped, log files. Everything in [Development and testing aids](#development-and-testing-aids) is off, and so are the [proof-of-concept systems](#proof-of-concept-systems) but the shop by rotation and the Monopoly boards. |
+| `custom` | `profiles/custom` | The vanilla profile plus only the multipliers of what is gained, spent and waited (commander EXP, skill books, enhancing, affinity, a boss's items, event points, Operation Siren loot, Daily Raid loot, Research Academy, META, waits, research ship tasks, guild shop limits, dorm food), all at 1: change a number to tune it. |
+| your own | `profiles/<name>` | Any switch's file copied in, with `"enabled": true` and the values you want. |
+
+A database remembers the profile it is played with, and the server won't start it with another one: `belfast profile list|show|use <name>` lists, shows and switches the profile, with the server stopped, backing the database up first. The start-up log names the profile in use.
 
 ## Event rotations
 
@@ -195,21 +208,20 @@ Before 2022 the game's data keeps only the reruns of most events, the original r
 
 ## Development and testing aids
 
-These switches exist to make developing and testing fast. They are **not features of the game** and are expected to change or go once the progression stage is designed. Each one is on in this branch and can be turned off in its file.
+These switches exist to make developing and testing fast. They are **not features of the game** and are expected to change or go once the progression stage is designed. Each one is **off in the server folder**: turn it on in a profile of your own, with its file copied there and `"enabled": true`.
 
 | What | File |
 |---|---|
 | Gold and oil fixed below the caps and refilled every minute; guild coins and ship morale kept up | `infinite_resources.json` |
 | Waits of a few seconds (construction, commissions, research, classes, dorm) | `fast_timers.json` |
 | Shops refresh every 10 minutes | `shop_refresh.json` |
-| Real-money packs arrive free by mail (the purchase itself is still refused) | `free_packs.json` |
 | Any past pack by typing `$ pack <id>` in the world chat | `extra_packs.json` |
-| `$ dia` in the world chat starts the next server day at once | `gm_day.json` |
+| `$ day` in the world chat starts the next server day at once | `gm_day.json` |
 | Construction rates UR 6 % / SSR 26 % / Elite 12 % / Rare 28 % / Common 28 % | `build_rates.json` |
 | Commander EXP ×10 without the level-difference penalty; skill books ×3.5 | `exp_rates.json` |
 | Affinity ×3 (battles, secretary, dorm, gifts) | `affinity.json` |
 | More item drops on maps and in handovers; more ship drops from common enemies | `drop_rates.json`, `map_ships.json` |
-| Three stars on every won map, no daily map quotas, map cutscenes skipped | `chapter_stars.json`, `map_quotas.json`, `skip_chapter_stories.json` |
+| Three stars on every won map, no daily map quotas | `chapter_stars.json`, `map_quotas.json` |
 | Enhancement EXP ×20 per material ship | `ship_enhance.json` |
 | Shipyard research without its conditions; research tasks always paid | `blueprint_tasks.json` |
 | Research Academy at 35 % of the cost, unlimited refreshes, more loot | `research_redesign.json` |
@@ -219,7 +231,6 @@ These switches exist to make developing and testing fast. They are **not feature
 | META Showdown: free summons, no oil, Sync Points ×6 | `world_boss.json` |
 | Operation Siren loot ×3 and better containers | `world_loot.json` |
 | Event PT ×3 on maps | `event_pt.json` |
-| Every day of an event open from its first day | `event_unlock.json` |
 | Handbook pages and their rewards reworked | `handbook_redesign.json` |
 
 ## Proof-of-concept systems
@@ -267,7 +278,7 @@ Then:
 
 1. Read the start-up log: each layer feature prints whether it is on.
 2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05`**, the one played through to the end.
-3. Turn off what you don't want by setting `"enabled": false` in its file under `data/EN/server`; a restart applies it.
+3. The server folder plays as the vanilla profile. To play with other values, choose a profile in `data/EN/server/profile.json`: `custom` (every multiplier at 1, ready to tune) or one of your own with the switches you want on, then `belfast profile use <name>` with the server stopped and start it again. See [Profiles](#profiles).
 
 ## Branches and releases
 
