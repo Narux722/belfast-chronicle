@@ -118,7 +118,9 @@ func (m *cdnMirror) file(path string) string {
 	if m.dir == "" || cdnRequest(path) == nil {
 		return ""
 	}
-	return filepath.Join(m.dir, filepath.FromSlash(strings.TrimPrefix(path, "/")))
+	// cleaned from the root, the name can't leave the mirror's folder whatever
+	// the request's format lets through
+	return filepath.Join(m.dir, filepath.Clean("/"+strings.TrimPrefix(path, "/")))
 }
 
 // list is the mirror's copy of a hash list.
