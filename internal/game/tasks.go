@@ -180,10 +180,17 @@ type TaskEvent struct {
 // (UrExchangeTaskPage:OnDataSetting), and ask for the list again with
 // CS_11202 cmd 1 when they don't find it. Without the claimed tasks, a
 // claimed list made the page ask forever (hundreds of CS_11202 a second until
-// the client was killed).
+// the client was killed). So is the mission an open event's story ends with
+// (config_client.task_id, another activity's): its page takes it from
+// getTaskVO and, without it, reports a missing task and shows its prize as
+// not given (CoreScenarioTemplatePage:UpdateStoryTask).
 func taskListClaimable(now time.Time) map[uint32]bool {
 	ids := map[uint32]bool{}
+	pages := eventPages()
 	for _, config := range openActivities(now) {
+		if pages != nil && pages.finals[config.ID] != 0 {
+			ids[pages.finals[config.ID]] = true
+		}
 		if config.Type != activityTypeTaskList {
 			continue
 		}

@@ -152,6 +152,7 @@ type eventActivityTemplate struct {
 // had neither, data/EN/ShareCfg has them converted from the client Lua.
 type eventPageTables struct {
 	clients   map[uint32]json.RawMessage // config_client of this file's activities
+	finals    map[uint32]uint32          // config_client.task_id: the mission an event's story ends with
 	discounts map[uint32]skinDiscount
 	guides    map[uint32][]limitItemGuide // by activity
 	skinShops map[uint32]uint32           // ship_skin_template shop_id
@@ -184,7 +185,7 @@ type avatarFrame struct {
 }
 
 var eventPageData = sync.OnceValues(func() (*eventPageTables, error) {
-	tables := &eventPageTables{clients: map[uint32]json.RawMessage{}, guides: map[uint32][]limitItemGuide{}, goods: map[uint32]selectableGoods{}}
+	tables := &eventPageTables{clients: map[uint32]json.RawMessage{}, finals: map[uint32]uint32{}, guides: map[uint32][]limitItemGuide{}, goods: map[uint32]selectableGoods{}}
 	var templates map[uint32]eventActivityTemplate
 	var skins map[uint32]struct {
 		ShopID uint32 `json:"shop_id"`
@@ -201,6 +202,13 @@ var eventPageData = sync.OnceValues(func() (*eventPageTables, error) {
 	}
 	selectable := map[uint32]bool{}
 	for id, row := range templates {
+		// config_client is an object only where the page has options of its own
+		var page struct {
+			TaskID uint32 `json:"task_id"`
+		}
+		if json.Unmarshal(row.ConfigClient, &page) == nil && page.TaskID != 0 {
+			tables.finals[id] = page.TaskID
+		}
 		switch row.Type {
 		case activityTypeSkinFakePackage, activityTypeSkinCouponCounting:
 			tables.clients[id] = row.ConfigClient
