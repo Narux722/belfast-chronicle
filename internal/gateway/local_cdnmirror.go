@@ -13,7 +13,8 @@ package gateway
 //   - "client_files": a copy of a client's files directory (its AssetBundles
 //     and hashes*.csv). Its bundles are served by their md5 like the mirror's:
 //     what a client of that version downloaded once, another installation
-//     downloads from here.
+//     downloads from here. The assets folder of the game's OBB works the same
+//     (its bundles end in ".ys"): what comes in it, the official CDN doesn't have.
 //
 // The order is the overrides, then these, then the official CDN.
 
@@ -60,8 +61,11 @@ type cdnMirror struct {
 
 	filesDir string                // the client files the index was made of
 	files    map[string]clientFile // by md5
-	checked  *sync.Map             // md5 -> bool: the file has that md5
+	checked  *sync.Map             // md5 -> string: the file with that md5, "" without one
 }
+
+// obbExt is what the game's OBB adds to the names of the bundles it carries.
+const obbExt = ".ys"
 
 // newCDNMirror is the mirror of a config (paths relative to base). The
 // client files' lists are read again only when their directory changed:
@@ -156,23 +160,20 @@ func (m *cdnMirror) resource(path, sum string) string {
 	if !ok {
 		return ""
 	}
-	if good, seen := m.checked.Load(sum); seen {
-		if good.(bool) {
-			return entry.path
+	if path, seen := m.checked.Load(sum); seen {
+		return path.(string)
+	}
+	path = ""
+	for _, name := range []string{entry.path, entry.path + obbExt} {
+		if info, err := os.Stat(name); err == nil && info.Size() == entry.size {
+			if got, _, err := fileMD5(name); err == nil && got == sum {
+				path = name
+				break
+			}
 		}
-		return ""
 	}
-	good := false
-	if info, err := os.Stat(entry.path); err == nil && info.Size() == entry.size {
-		if got, _, err := fileMD5(entry.path); err == nil && got == sum {
-			good = true
-		}
-	}
-	m.checked.Store(sum, good)
-	if !good {
-		return ""
-	}
-	return entry.path
+	m.checked.Store(sum, path)
+	return path
 }
 
 // LocalAsset is a file of the game's resource server the local CDN has

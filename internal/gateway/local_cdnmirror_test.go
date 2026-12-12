@@ -242,7 +242,7 @@ func TestLocal_CDN_MirrorKeepsToItsDirectories(t *testing.T) {
 }
 
 // TestLocal_CDN_LocalAsset: the back-office gets a bundle of the client's
-// files and a list of the mirror without the official CDN, and is told when
+// files, also under the name the game's OBB gives it, and a list of the mirror without the official CDN, and is told when
 // neither is there or the local CDN is off.
 func TestLocal_CDN_LocalAsset(t *testing.T) {
 	dir := t.TempDir()
@@ -254,9 +254,12 @@ func TestLocal_CDN_LocalAsset(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	const icon, list = "an icon of the game's package", "props/1,29,x\n"
+	const icon, packed, list = "an icon of the game's package", "an icon as the OBB names it", "props/1,29,x\n"
 	put(filepath.Join(dir, "files", "AssetBundles", "props", "1"), icon)
-	put(filepath.Join(dir, "files", "hashes.csv"), fmt.Sprintf("props/1,%d,%s\n", len(icon), md5Of(icon)))
+	put(filepath.Join(dir, "files", "AssetBundles", "props", "2.ys"), packed)
+	put(filepath.Join(dir, "files", "AssetBundles", "props", "3.ys"), "not what the list says")
+	put(filepath.Join(dir, "files", "hashes.csv"), fmt.Sprintf("props/1,%d,%s\r\nprops/2,%d,%s\r\nprops/3,%d,%s\r\n",
+		len(icon), md5Of(icon), len(packed), md5Of(packed), len("not what the list says"), md5Of("another")))
 	put(filepath.Join(dir, "mirror", "android", "hash", "$azhash$9$4$82$x"), list)
 	for _, enabled := range []bool{true, false} {
 		cfg := filepath.Join(dir, fmt.Sprintf("local_cdn_%t.json", enabled))
@@ -266,6 +269,8 @@ func TestLocal_CDN_LocalAsset(t *testing.T) {
 		c := &localCDN{client: http.DefaultClient}
 		for file, want := range map[string]string{
 			"resource/" + md5Of(icon):      icon,
+			"resource/" + md5Of(packed):    packed,
+			"resource/" + md5Of("another"): "",
 			"hash/$azhash$9$4$82$x":        list,
 			"resource/" + md5Of("missing"): "",
 			"hash/..":                      "",

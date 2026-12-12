@@ -71,8 +71,17 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
 | `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
-| `client_files` | absent | optional: the `files` folder of a client that has everything downloaded, served by md5 instead of asking the official CDN |
+| `client_files` | `client-files/assets` | optional, empty until you fill it: the game's OBB unpacked (below), or the `files` folder of a client that has everything downloaded; served by md5 instead of asking the official CDN |
 | `built_for` | the rotation the pack was built with | informative |
+
+**The back-office's pictures** (optional, 1.9 GB). Most of the game's icons come only inside its OBB, which the official CDN doesn't serve, so the back-office shows no picture for them until the local CDN has them. With the OBB of step 5 at hand (`adb pull` copies it from the emulator), unpack it into the pack (`tar` comes with Windows; it takes less than a minute) and start the server again:
+
+```
+mkdir client-pack\client-files
+tar -xf main.94003.com.YoStarEN.AzurLane.obb -C client-pack\client-files assets/AssetBundles assets/hashes.csv
+```
+
+The game itself doesn't need this.
 
 To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). Edit a copy in `data/EN/server/local_cdn.json` (paths relative to that file) or point `BELFAST_LOCAL_CDN` at it, so the pack stays as cloned.
 

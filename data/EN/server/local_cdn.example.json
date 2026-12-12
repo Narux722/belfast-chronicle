@@ -18,5 +18,5 @@
   "mirror": "",
   "_mirror": "Folder where what the official CDN serves is stored, to return it without asking again.",
   "client_files": "",
-  "_client_files": "Folder with a copy of a client's files: its bundles are served by their md5."
+  "_client_files": "Folder with a copy of a client's files, or the assets folder of the game's OBB unpacked: its bundles are served by their md5."
 }
