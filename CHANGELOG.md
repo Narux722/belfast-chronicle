@@ -6,7 +6,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Timeline
 
-- **2026-12-12** — The missions that count an event's points with no points page (the Investigation Funds of A Slightly Paranormal State of Affairs, an event of late 2024) take them from its ranking, as the game does: they showed as done and their claim was refused.
+- **2026-12-12** (`core-v2026.12.4`) — The missions that ask for a total of an event's points work in the two events that keep that total in their ranking alone (the Investigation Funds of A Slightly Paranormal State of Affairs, the mini-game of Dangerous Inventions Incoming!): the game showed them done and their claim was refused. An extension point lets a build open Clearing Mode on stages not cleared yet.
 - **2026-12-12** (`core-v2026.12.3`) — The data of the EN client 9.4.82 (APK 9.4.3; the version pin moves to it), with what 9.3.400 brought on 2026-12-03: Le Terrible META and its skins, the new augments, skins and gear, the new mission and activity rows. Operation Siren's port shops buy a whole basket in one request, as the new client asks; a gallery picture can be a drop and unlocks in the gallery. Every prize an event pays as a virtual item is one the client can take: the Mystery items are drawn, and the chat sticker packs, gear skin boxes and Luxury Bay's Random Manjuu give what they hold. The medal of an event's sticker album counts its stickers.
 - **2026-12-11** (`core-v2026.12.2`) — Commissions: teams by the cleared chapters, a great success a third of the time with its rewards in their counts, urgent ones at the measured rates. The general shop draws its stock at each refresh. Research Academy, Daily Raids (coins and commander EXP), guild supplies, battle coins and Operation Siren's dailies (a weekly deck; story missions given once) follow what players measured. War Archives D maps give their clear bonus and each archive keeps its time window; coalition tickets are charged. The island's chain tasks and sign-in, From Zero to Hero's blessings, World-Spanning Arclight's support gauges, DATE A LANE's sector mail, Valley Hospital's drops. A boss draws from every pool of its stage; the new commander's EXP bonus; one major commission always offered. The server stays up when a frame reader or a timer panics, keeps request contents out of the log, refuses a frame too large and warns when it listens beyond the loopback; no map order reaches the client; protocol tests.
 - **2026-12-10** (`core-v2026.12.1`) — The client's own login keeps passwords as a salted, slow hash; numbers read from tables are checked to fit before they are narrowed; the admin panel no longer pulls an old `gh-pages` (and its `glob`) through one of its libraries.
@@ -70,7 +70,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 ### Missions
 
 - The two random weekly missions no longer include "Complete 1 Research Project", which isn't among the nine the official game draws.
-- Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters.
+- Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters, the points of an event that only its ranking counts.
 - Daily missions renew at every day change.
 - Random daily event missions are handed out.
 - Mystery reward items are opened when claimed.
@@ -100,7 +100,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 - The guild's daily supplies give, besides the 30 Guild Tokens and each on its own, 10 more tokens at 40 % and at 10 %, 10 Prototype Cores at 5 %, a few gems at 0.2 % and a Prototype Gear Upgrade Part at 0.1 % (it was only the cores, at 5 %).
 - Commissions end in a great success about a third of the time (it was a tenth), but the night and event ones; the great success rewards come in their counts (Enemy Attack III: 4 Wisdom Cubes); "3000+" coins and the like are drawn up to a third more instead of the minimum.
-- Urgent commissions come with the chances players measured: 0.5 % on entering a Main Campaign map, 3 % per won battle and 7.5 % per boss, none in chapter 1.
+- Urgent commissions appear, each for its time limit, with the chances players measured: 0.5 % on entering a Main Campaign map, 3 % per won battle and 7.5 % per boss, none in chapter 1; a stage handed over with a permit may offer one too.
 - The island's "Get Ready for Island Planner" sign-in gives one of its seven tasks a day, as a seven-day sign-in does, instead of all seven at once.
 - The hidden tasks that start the island's TB, Navi and Lora chains ("Finish the character's growth process 1 time") count a finished nurture game, also one finished before.
 - Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
@@ -109,12 +109,11 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The island reports market prices and visiting characters while the player is there.
 - A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
 - The Island's wild resources keep a visitor's mark when the island is loaded again, as the mark's push sent it.
-- Urgent commissions appear: a won Main Campaign battle, or a Main Campaign stage handed over with a permit, may offer one for its time limit (5 % each, up to 8 at once; no source gives those two values).
 
 ### Campaign maps
 
 - Cargo fleets drop the coins players measured, 35, 38 or 39 and 42 by size (they drop no ships), and elite fleets about 13; the other fleets keep their 9 and the boss its 44.
-- Daily Raids give their coins (the client only names them, "Few" to "Numerous"): about 800 to 1300 in Escort, Advance and Fierce Assault by level, 100 to 350 in Supply Line Disruption, 300 and 350 in Tactical Training, 170 and 350 in Module Development, Quick Battles included. A won raid gives commander EXP, as a campaign battle of the stage; the layer's option for it is gone.
+- Daily Raids give their coins (the client only names them, "Few" to "Numerous"): about 800 to 1300 in Escort, Advance and Fierce Assault by level, 100 to 350 in Supply Line Disruption, 300 and 350 in Tactical Training, 170 and 350 in Module Development, Quick Battles included. A won raid gives commander EXP, as a campaign battle of the stage.
 - A War Archives D map's boss in Clearing Mode gives a clear bonus, as chapters 9 to 16 do: 600–700 coins on the first D map, 900–1000 on the second and 1050–1150 on the third, with 3 to 7, 8 or 9 T2 and T3 upgrade parts.
 - Hard maps and SP stages have their daily quota.
 - Campaign battles cost oil.
