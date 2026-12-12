@@ -175,6 +175,29 @@ func (m *cdnMirror) resource(path, sum string) string {
 	return entry.path
 }
 
+// LocalAsset is a file of the game's resource server the local CDN has
+// without asking the official one: a bundle ("resource/<md5>") or a hash list
+// ("hash/<version>"), from the mirror or the client files.
+func LocalAsset(file string) ([]byte, bool) { return cdn.localAsset(file) }
+
+func (c *localCDN) localAsset(file string) ([]byte, bool) {
+	cfg, _, _, _, mirror := c.snapshot()
+	if !cfg.Enabled || mirror == nil {
+		return nil, false
+	}
+	path := "/android/" + file
+	sum, bundle := strings.CutPrefix(file, "resource/")
+	if !bundle {
+		return mirror.list(path)
+	}
+	local := mirror.resource(path, sum)
+	if local == "" {
+		return nil, false
+	}
+	data, err := os.ReadFile(local)
+	return data, err == nil
+}
+
 // relayResource sends a bundle the official CDN answered with to the client
 // and, when it is the whole bundle and its content has the md5 it was asked
 // by, keeps a copy.

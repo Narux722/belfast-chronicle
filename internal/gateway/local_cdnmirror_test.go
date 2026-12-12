@@ -240,3 +240,42 @@ func TestLocal_CDN_MirrorKeepsToItsDirectories(t *testing.T) {
 		t.Fatal("a list asked by \"..\" was written in the mirror")
 	}
 }
+
+// TestLocal_CDN_LocalAsset: the back-office gets a bundle of the client's
+// files and a list of the mirror without the official CDN, and is told when
+// neither is there or the local CDN is off.
+func TestLocal_CDN_LocalAsset(t *testing.T) {
+	dir := t.TempDir()
+	put := func(path, contents string) {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const icon, list = "an icon of the game's package", "props/1,29,x\n"
+	put(filepath.Join(dir, "files", "AssetBundles", "props", "1"), icon)
+	put(filepath.Join(dir, "files", "hashes.csv"), fmt.Sprintf("props/1,%d,%s\n", len(icon), md5Of(icon)))
+	put(filepath.Join(dir, "mirror", "android", "hash", "$azhash$9$4$82$x"), list)
+	for _, enabled := range []bool{true, false} {
+		cfg := filepath.Join(dir, fmt.Sprintf("local_cdn_%t.json", enabled))
+		put(cfg, fmt.Sprintf(`{"enabled": %t, "upstream": "http://127.0.0.1:1", "client_files": %q, "mirror": %q}`,
+			enabled, filepath.Join(dir, "files"), filepath.Join(dir, "mirror")))
+		t.Setenv("BELFAST_LOCAL_CDN", cfg)
+		c := &localCDN{client: http.DefaultClient}
+		for file, want := range map[string]string{
+			"resource/" + md5Of(icon):      icon,
+			"hash/$azhash$9$4$82$x":        list,
+			"resource/" + md5Of("missing"): "",
+			"hash/..":                      "",
+		} {
+			if !enabled {
+				want = ""
+			}
+			if data, ok := c.localAsset(file); ok != (want != "") || string(data) != want {
+				t.Errorf("enabled %t, %s: %q %t, want %q", enabled, file, data, ok, want)
+			}
+		}
+	}
+}
