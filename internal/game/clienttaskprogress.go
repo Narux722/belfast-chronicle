@@ -13,7 +13,8 @@ package game
 //     (ActivityPtData:GetTotalPtCount, what SC_11200 sends as its data1:
 //     ptTotal);
 //   - 1001 TASK_SUB_TYPE_PT: the same for the running PT activity whose PT is
-//     resource target_id (ActivityProxy:GetPTActivityByRes);
+//     resource target_id, or the total of its PT ranking when no PT page
+//     counts it (ActivityProxy:GetPTActivityByRes);
 //   - 1005 TASK_SUB_STROY: the stories of target_id read
 //     (NewStoryMgr:GetPlayedFlag, commander_stories).
 // The other client-side sub types (1000 items held, 1002 resources, 1003 /
@@ -75,6 +76,14 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 			if row, ok := tables.pts[activity.ConfigID]; ok && row.Pt == ids[0] {
 				total, err := activityPTTotal(ctx, queries, commanderID, activity.ID)
 				return total, true, err
+			}
+		}
+		for _, activity := range openActivities(now) {
+			// the Investigation Funds of A Slightly Paranormal State of Affairs
+			// (27610-27613): the ranking alone keeps them, in its data1
+			if activity.Type == activityTypePtRank && activity.ConfigID == ids[0] {
+				state, err := activityState(ctx, queries, commanderID, activity)
+				return state.Data1, true, err
 			}
 		}
 		return 0, true, nil

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -62,5 +63,42 @@ func TestEngine_EventPT_RankingAfterBattle(t *testing.T) {
 	}
 	if page != 480 || rank != page {
 		t.Errorf("resource %d: the page notifies %d, the ranking %d (it must be the page's total)", resource, page, rank)
+	}
+}
+
+// TestEngine_EventPT_MissionsOfRankingOnly: "Earn a total of 1,000
+// Investigation Funds" (27610, sub type 1001, resource 750) counts the total
+// of the resource's ranking (51157) when no PT page has it: the game shows
+// the mission done from there, and its claim was refused with progress 0.
+func TestEngine_EventPT_MissionsOfRankingOnly(t *testing.T) {
+	const ranking, mission, resource, earned = 51157, 27610, 750, 1200
+	now := time.Now()
+	old, ok := activityConfigs[ranking]
+	config, known := taskConfigs[mission]
+	if !ok || !known {
+		t.Fatal("no ranking 51157 or no mission 27610 in the tables")
+	}
+	open := old
+	open.Time = gamedata.Window{Start: now.Add(-time.Hour), End: now.Add(time.Hour)}
+	activityConfigs[ranking] = open
+	t.Cleanup(func() { activityConfigs[ranking] = old })
+
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	progress := func() uint32 {
+		got, computed, err := clientTaskProgress(t.Context(), game.DB.Queries, c.ID, config, now)
+		if err != nil || !computed {
+			t.Fatalf("progress %d, computed %t, %v", got, computed, err)
+		}
+		return got
+	}
+	if got := progress(); got != 0 {
+		t.Errorf("nothing earned: %d", got)
+	}
+	if _, _, err := game.commit(t.Context(), c.ID, func(tx *Tx) error { return tx.creditResourcePT(resource, earned) }); err != nil {
+		t.Fatal(err)
+	}
+	if got := progress(); got != earned {
+		t.Errorf("%d earned, the mission counts %d", earned, got)
 	}
 }
