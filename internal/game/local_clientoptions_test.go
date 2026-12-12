@@ -5,6 +5,11 @@ package game
 import (
 	"slices"
 	"testing"
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // TestLocal_ClientOptions_Rows: the speeds and the sorties cap of
@@ -32,6 +37,41 @@ func TestLocal_ClientOptions_Rows(t *testing.T) {
 	for _, key := range multipleSortiesKeys {
 		if got["gameset."+key+".key_value"] != uint32(99) {
 			t.Errorf("%s: %v", key, got["gameset."+key+".key_value"])
+		}
+	}
+}
+
+// TestLocal_ClientOptions_ClearingMode: with clearing_mode_anytime the game
+// is told and the server takes a Clearing Mode sortie on a stage never won;
+// off, it runs as a normal one.
+func TestLocal_ClientOptions_ClearingMode(t *testing.T) {
+	saved := clientOptions
+	t.Cleanup(func() { clientOptions = saved })
+	store := newBase(t)
+	commander := newTestCommander(t, store, time.Now())
+	loop := func() bool {
+		on, err := sortieLoopMode(t.Context(), store.Queries, commander.ID, &protobuf.CS_13101{Id: proto.Uint32(101), LoopFlag: proto.Uint32(1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return on
+	}
+	told := func() any {
+		var value any
+		clientOptionsRows(func(table, key, field string, v any) {
+			if table == clientConstantsTable && key == "MOD_CLEARING_MODE_ANYTIME" {
+				value = v
+			}
+		})
+		return value
+	}
+	for _, c := range []struct {
+		on, anytime bool
+	}{{false, true}, {true, false}, {true, true}} {
+		clientOptions.on, clientOptions.clearingAnytime = c.on, c.anytime
+		want := c.on && c.anytime
+		if loop() != want || (told() == true) != want {
+			t.Errorf("on %t, anytime %t: sortie in Clearing Mode %t, the game told %v", c.on, c.anytime, loop(), told())
 		}
 	}
 }

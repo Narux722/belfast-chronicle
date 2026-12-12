@@ -221,6 +221,7 @@ These switches exist to make developing and testing fast. They are **not feature
 | Commander EXP ×10 without the level-difference penalty; skill books ×3.5 | `exp_rates.json` |
 | Affinity ×3 (battles, secretary, dorm, gifts) | `affinity.json` |
 | More item drops on maps and in handovers; more ship drops from common enemies | `drop_rates.json`, `map_ships.json` |
+| Battle speeds up to ×8, up to 99 sorties in a row, and Clearing Mode with its auto search on stages not cleared yet | `client_options.json` |
 | Three stars on every won map, no daily map quotas | `chapter_stars.json`, `map_quotas.json` |
 | Enhancement EXP ×20 per material ship | `ship_enhance.json` |
 | Shipyard research without its conditions; research tasks always paid | `blueprint_tasks.json` |
