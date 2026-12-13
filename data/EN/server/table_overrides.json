@@ -1795,6 +1795,11 @@
       "comment": "Black Friday 2023 (5081, r04): client 9.3.397's row is that of a later run on another server (its page is the Chinese variant, BlackFridayWithManualSignPageInCH). The page of the EN run of 2023-11-16 comes back (the EN data of that day), which shows that Black Friday's English art.",
       "ids": [5081],
       "set": {"page_info": {"class_name": "BlackFridayWithManualSignPage", "ui_name": "BlackFridayWithManualSignPage"}}
+    },
+    {
+      "comment": "Goes with the island season that stays open (see island_season). The season's system activities: the pearl trade, its fish and its visitors.",
+      "ids": [990027, 990028, 990029, 990030, 990031],
+      "set": {"time": ["timer", [[2026, 11, 5], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
     }
   ],
   "gameset": [
@@ -3992,6 +3997,51 @@
         "cruise_title_2310": {"tip": "Cruise Missions - S13"},
         "cruise_title_2312": {"tip": "Cruise Missions - S14"}
       }
+    }
+  ],
+  "island_season": [
+    {
+      "comment": "The island's last season of this client (V, Winter Wanderlust) ends on 2027-02-01 and no later one exists: after that day the island would have no season, so its points, tasks and shops would stop. It stays open; when a client brings the next season, remove these rules.",
+      "ids": [5],
+      "set": {"time": [[[2026, 11, 5], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    }
+  ],
+  "island_shop_normal_template": [
+    {
+      "comment": "Goes with the island season that stays open (see island_season). The season's shops, each from its own day.",
+      "ids": [10015],
+      "set": {"exist_time": [[[2026, 11, 5], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    },
+    {
+      "comment": "Goes with the island season that stays open (see island_season).",
+      "ids": [10016],
+      "set": {"exist_time": [[[2026, 12, 3], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    },
+    {
+      "comment": "Goes with the island season that stays open (see island_season).",
+      "ids": [10017],
+      "set": {"exist_time": [[[2027, 1, 7], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    }
+  ],
+  "island_shop_goods": [
+    {
+      "comment": "Goes with the island season that stays open (see island_season). The season's goods in the other island shops.",
+      "ids": [411029, 411030, 5010005, 5020005, 5030005],
+      "set": {"time": [[[2026, 11, 5], [12, 0, 1]], [[2037, 12, 31], [23, 59, 59]]]}
+    }
+  ],
+  "island_task": [
+    {
+      "comment": "Goes with the island season that stays open (see island_season). The season's tasks.",
+      "ids": [50000005, 50001029, 50001030, 50001031, 50001032, 50001033, 50001034, 50001035, 50002029, 50002030, 50002031, 50002032, 50002033, 50002034, 50002035, 50003017, 50003018, 50003019, 50003020],
+      "set": {"unlock_time": [[[2026, 11, 5], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    }
+  ],
+  "island_speedup_ticket": [
+    {
+      "comment": "Goes with the island season that stays open (see island_season). The speed-up tickets the season gives.",
+      "ids": [10008, 20008, 30008],
+      "set": {"expiration_time": [[2037, 12, 31], [23, 59, 59]]}
     }
   ]
 }

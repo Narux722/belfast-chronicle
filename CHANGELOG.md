@@ -278,6 +278,7 @@ What follows says what each feature does when it is on. A new installation plays
 - Old events pay PT on their maps and their side pages give rewards where the game's data has no figure.
 - With several events open, the leaderboard button of an event opens that event's ranking; it asked for a tab that only exists with one ranking open, and the game froze.
 - A refused claim of event missions no longer leaves them marked as being sent: one claimed afterwards was paid and stayed on the screen as unclaimed, and made the next "Collect All" fail.
+- The island's last season of the client (V, Winter Wanderlust) stays open past 2027-02-01, with its shops, goods and tasks: the client has no later one, and the island would have been left without a season.
 
 ### Bots and guild
 
