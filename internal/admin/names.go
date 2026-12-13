@@ -16,6 +16,8 @@ const (
 	dropFurniture = 5
 	dropSkin      = 7
 	dropVItem     = 8
+	// motor: DROP_TYPE_DORM3D_GIFT, the Intimacy gifts of the Private Quarters
+	dropDorm3dGift = 27
 	// DROP_TYPE_ISLAND_ITEM and DROP_TYPE_ISLAND_DRESS: the island's
 	// warehouse items and outfits, stored in its blob
 	dropIslandItem  = 41
@@ -57,6 +59,7 @@ func (names *names) load() error {
 		dropFurniture:   "furniture_data_template",
 		dropSkin:        "ship_skin_template",
 		dropVItem:       "item_virtual_data_statistics",
+		dropDorm3dGift:  "dorm3d_gift", // motor: the Private Quarters gifts
 		dropIslandItem:  "island_item_data_template",
 		dropIslandDress: "island_dress_template",
 	}
@@ -88,6 +91,9 @@ func (names *names) load() error {
 			if kind == dropIslandDress {
 				row.Rarity = row.Quality
 			}
+			if kind == dropDorm3dGift { // motor: some of their names are broken in two lines
+				row.Name = strings.Join(strings.Fields(row.Name), " ")
+			}
 			row.Icon = iconBundle(kind, row, raw)
 			byID[id] = namedRow(row)
 		}
@@ -106,7 +112,7 @@ func namedRow(row tableRow) named {
 // furniture its furnitureicon, and a resource the icon of its virtual item.
 func iconBundle(kind uint32, row tableRow, raw map[uint32]map[uint32]tableRow) string {
 	switch kind {
-	case dropItem, dropVItem:
+	case dropItem, dropVItem, dropDorm3dGift: // motor: a gift's icon is a bundle path too ("dorm3dicon/...")
 		return strings.ToLower(row.Icon)
 	case dropEquip:
 		if row.Icon != "" {

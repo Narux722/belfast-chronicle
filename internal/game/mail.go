@@ -137,7 +137,8 @@ type Mail struct {
 // drops itself when it has its island
 // loaded (Drop: IslandDropHelper.AddItems), else at the next login.
 // motor: and the cosmetics grantDrops keeps too: avatar and chat frames,
-// wallpapers, combat UIs and the chat stickers that are earned
+// wallpapers, combat UIs and the chat stickers that are earned; and the
+// gifts of the Private Quarters
 func mailStorable(kind, id uint32) bool {
 	if isRandomSkinBox(kind, id) { // motor: randomskins.go, opened when claimed
 		return true
@@ -179,6 +180,9 @@ func mailStorable(kind, id uint32) bool {
 	case dropTypeGallery: // motor: a gallery picture won as a prize (gallerydrops.go)
 		_, ok := galleryEntries[id] // motor: idem
 		return ok                   // motor: idem
+	case dropTypeDorm3dGift: // motor: a Private Quarters gift (apartment.go), which the client counts on claiming (Drop.AddItemCase)
+		_, ok := dorm3dGifts[id]
+		return ok // motor: idem
 	case dropTypeSpWeapon: // motor: an augment module (a seized collab sector's reward, collabsectormail.go)
 		_, ok := spweapons[id]
 		return ok

@@ -35,6 +35,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - The admin panel refuses requests from other hosts and other web pages.
 - The client's own login keeps each password as a salted PBKDF2-SHA256 hash instead of a plain SHA-256; an account made before still logs in, and that login moves it to the new hash.
 - A mail can attach avatar frames, chat frames, wallpapers, combat UIs and chat stickers: one sent with any of them was refused.
+- The admin panel can grant the gifts of the Private Quarters and attach them to a mail: they were in none of its lists, and one sent by hand was refused.
 - The gateway can hold the client on a version instead of sending it to update.
 - Stopping the server (Ctrl-C, a closed console) lets the requests being handled finish, tells the clients and leaves the database in one file.
 - `belfast backup --to <dir>` copies the database while the server runs, into one file checked before the command ends, with the server's config files and its binary.
