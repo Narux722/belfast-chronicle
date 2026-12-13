@@ -26,7 +26,7 @@ func TestOracle_Maps_QuotasOfDay(t *testing.T) {
 func quotasOfDay(t *testing.T, after func(hardRefusal func() string, onEnter func() *protobuf.SC_13201)) {
 	t.Helper()
 	if eliteQuota() != 3 {
-		t.Fatalf("gameset elite_quota = %d, client 9.3.397 has 3", eliteQuota())
+		t.Fatalf("gameset elite_quota = %d, the client has 3", eliteQuota())
 	}
 	rules := chapterQuotaRules()
 	ids := make([]uint32, 0, len(rules))

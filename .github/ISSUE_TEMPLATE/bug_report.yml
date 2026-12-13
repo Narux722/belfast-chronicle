@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug and include packet/log evidence.
+description: Report a bug, with the server's log and, if it is in the game, the device's.
 title: "bug: "
 labels:
   - type/bug
@@ -10,14 +10,12 @@ body:
       value: |
         Thanks for reporting this.
 
-        Please include the affected region and attach evidence:
-        - packet capture (`.pcap`)
-        - ADB logcat dump captured with the ADB watcher (`-a` / `--adb`)
+        What helps the most, from the moment of the problem:
+        - the server's log (the console or, on the single-player branch, `logs/belfast-<date>.log`);
+        - if something broke in the game, the device's log: `adb logcat -d > game.log`;
+        - if it doesn't start or connect, what `belfast doctor` prints.
 
-        Helpful command when running Belfast locally:
-        `go run ./cmd/belfast -a`
-
-        Captures and logs can carry your account's tokens: remove them before attaching anything.
+        Logs and captures can carry your account's tokens: remove them before attaching anything.
   - type: dropdown
     id: region
     attributes:
@@ -36,7 +34,7 @@ body:
     attributes:
       label: Belfast build
       description: Commit hash, release tag, or branch.
-      placeholder: v2026.12.0, or single-player @ abc1234
+      placeholder: v2026.12.4, or single-player @ abc1234
     validations:
       required: true
   - type: textarea
@@ -63,21 +61,38 @@ body:
       label: Actual behavior
     validations:
       required: true
+  - type: input
+    id: client
+    attributes:
+      label: Game client
+      description: The game's version and, on the single-player branch, the client pack's tag and the active rotation.
+      placeholder: 9.4.3 (assets 9.4.82), client pack v2026.12.4, rotation r05
+    validations:
+      required: true
+  - type: textarea
+    id: server_log
+    attributes:
+      label: The server's log
+      description: The lines around the problem, `WARN` and `ERROR` ones included.
+      placeholder: Paste the lines here
+      render: shell
+    validations:
+      required: false
   - type: textarea
     id: adb_logcat
     attributes:
-      label: ADB logcat dump (`-a`)
+      label: The game's log
       description: |
-        Start Belfast with `-a` (`--adb`) and paste relevant logcat lines.
+        The lines of `adb logcat -d` around the problem (errors of the game say `LuaException`).
         Large logs can be attached as files instead.
-      placeholder: Paste logcat output here
+      placeholder: Paste the lines here
       render: shell
     validations:
       required: false
   - type: textarea
     id: pcap
     attributes:
-      label: Packet capture (`.pcap`)
+      label: Packet capture (`.pcap`), if you have one
       description: Attach a `.pcap` file by drag-and-drop.
       placeholder: Attached file name(s) and short note about capture context
     validations:

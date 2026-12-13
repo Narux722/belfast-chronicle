@@ -2,7 +2,7 @@ package game
 
 // The engine's data against the client's tables: each table the engine has
 // (ShareCfg and sharecfgdata, plus server's overlay, without the layer's
-// rules) is equal to client 9.3.397's, row by row. It is the same
+// rules) is equal to the pinned client's, row by row. It is the same
 // comparison as the data auditor, in Go, so it runs with the other tests.
 
 import (
