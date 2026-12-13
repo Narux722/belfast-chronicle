@@ -517,7 +517,7 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 	isList := strings.Contains(path, "/hash/")
 	if isList {
 		if body, ok := mirror.list(path); ok {
-			c.writeList(w, nil, path, body, c.withBasicGroup(path, body, cfg, overrides, mirror), added)
+			c.writeList(w, nil, path, body, c.withBasicGroup(path, body, cfg, overrides, added, mirror), added)
 			return
 		}
 	}
@@ -547,7 +547,7 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		mirror.storeList(path, body)
-		c.writeList(w, resp, path, body, c.withBasicGroup(path, body, cfg, overrides, mirror), added)
+		c.writeList(w, resp, path, body, c.withBasicGroup(path, body, cfg, overrides, added, mirror), added)
 		return
 	}
 

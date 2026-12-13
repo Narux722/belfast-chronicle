@@ -40,12 +40,15 @@ type cdnBasic struct {
 	file atomic.Pointer[cdnOverride]
 }
 
-// withBasicGroup returns the overrides with the group file that names them
-// all, when path is the main list and the list names that file. Without the
+// withBasicGroup returns the overrides with the group file that names the
+// main list's own (the ones it has and the added ones), when path is the main
+// list and the list names that file. An override of another list (a bundle of
+// the Private Quarters, of a map) stays out: the client looks for the group's
+// names in the main list, and that bundle comes with its own list. Without the
 // official file (not kept here and the official CDN doesn't give it) the
 // overrides stay as they are: the client then gets the pack's bundles after
 // its basic download, as before.
-func (c *localCDN) withBasicGroup(path string, list []byte, cfg localCDNConfig, overrides map[string]*cdnOverride, mirror *cdnMirror) map[string]*cdnOverride {
+func (c *localCDN) withBasicGroup(path string, list []byte, cfg localCDNConfig, overrides map[string]*cdnOverride, added map[string]bool, mirror *cdnMirror) map[string]*cdnOverride {
 	if len(overrides) == 0 || !strings.Contains(path, "$azhash$") {
 		return overrides
 	}
@@ -54,9 +57,10 @@ func (c *localCDN) withBasicGroup(path string, list []byte, cfg localCDNConfig, 
 	if match == nil || official == "" {
 		return overrides
 	}
+	listed := listedNames(list)
 	names := make([]string, 0, len(overrides))
 	for name := range overrides {
-		if name != basicGroup {
+		if name != basicGroup && (added[name] || listed[name]) {
 			names = append(names, name)
 		}
 	}
@@ -128,6 +132,17 @@ func (c *localCDN) officialResource(platform, sum string, cfg localCDNConfig, mi
 		})
 	}
 	return data, nil
+}
+
+// listedNames are the bundles a hash list names.
+func listedNames(list []byte) map[string]bool {
+	names := map[string]bool{}
+	for _, line := range bytes.Split(list, []byte("\n")) {
+		if name, _, ok := bytes.Cut(line, []byte(",")); ok {
+			names[string(name)] = true
+		}
+	}
+	return names
 }
 
 // listedMD5 is the md5 a hash list gives a bundle, "" when it doesn't name it.

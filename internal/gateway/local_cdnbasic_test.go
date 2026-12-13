@@ -14,7 +14,8 @@ import (
 // TestLocal_CDN_BasicGroup: the main list names the group file of the basic
 // download with the pack's bundles appended (once each, with the file's own
 // line endings), the new file is served by its md5 and the official one is
-// kept in the mirror; the other lists keep the official line.
+// kept in the mirror; the other lists keep the official line. A patched bundle
+// of another list changes its line there and is not in the basic download.
 func TestLocal_CDN_BasicGroup(t *testing.T) {
 	const group = "ui/a\r\nscreen/patched\r\n"
 	dir := t.TempDir()
@@ -26,6 +27,7 @@ func TestLocal_CDN_BasicGroup(t *testing.T) {
 		return path
 	}
 	patched, added := put("patched", "a patched bundle"), put("added", "a rescued screen")
+	room := put("room", "a patched piece of a room")
 	mirror := filepath.Join(dir, "mirror")
 	main := fmt.Sprintf("splitpack/group_default_res,%d,%s\r\nscreen/patched,3,aaa\r\n", len(group), md5Of(group))
 	request, officialOn, cut := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) {
@@ -34,12 +36,14 @@ func TestLocal_CDN_BasicGroup(t *testing.T) {
 			fmt.Fprint(w, main)
 		case strings.HasSuffix(r.URL.Path, "/hash/$cvhash$1$x"):
 			fmt.Fprint(w, main)
+		case strings.HasSuffix(r.URL.Path, "/hash/$dormhash$1$x"):
+			fmt.Fprint(w, "room/lamp,3,bbb\r\n")
 		case strings.HasSuffix(r.URL.Path, "/resource/"+md5Of(group)):
 			fmt.Fprint(w, group)
 		default:
 			http.NotFound(w, r)
 		}
-	}, fmt.Sprintf(`, "mirror": %q, "overrides": {"screen/patched": %q, "screen/rescued": %q}, "added": ["screen/rescued"]`, mirror, patched, added))
+	}, fmt.Sprintf(`, "mirror": %q, "overrides": {"screen/patched": %q, "screen/rescued": %q, "room/lamp": %q}, "added": ["screen/rescued"]`, mirror, patched, added, room))
 
 	want := group + "screen/rescued\r\n"
 	state, list := request("/android/hash/$azhash$9$3$397$x", "")
@@ -58,6 +62,12 @@ func TestLocal_CDN_BasicGroup(t *testing.T) {
 	}
 	if kept, err := os.ReadFile(filepath.Join(mirror, "android", "resource", md5Of(group))); err != nil || string(kept) != group {
 		t.Fatalf("the official group file was not kept in the mirror: %v %q", err, kept)
+	}
+	if strings.Contains(list, "room/lamp") {
+		t.Fatalf("a bundle of another list is in the main one: %q", list)
+	}
+	if _, dorm := request("/android/hash/$dormhash$1$x", ""); dorm != fmt.Sprintf("room/lamp,%d,%s\r\n", len("a patched piece of a room"), md5Of("a patched piece of a room")) {
+		t.Fatalf("the other list with its patched bundle: %q", dorm)
 	}
 	if _, cv := request("/android/hash/$cvhash$1$x", ""); !strings.Contains(cv, "splitpack/group_default_res,"+fmt.Sprint(len(group))+","+md5Of(group)) {
 		t.Fatalf("another list than the main one got the group file changed: %q", cv)
