@@ -117,6 +117,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	clientEventPT(setKey, now)   // local: local_clienteventpt.go, the PT shown before a battle
 	clientMapEvents(setKey, now) // local: local_mapeventsall.go, every event's maps at once
 	clientDormPlus(setKey)       // local: local_dormplus.go, the backyard for one player
+	clientJuus(setKey)           // local: local_juus.go, Juustagram's texts, pictures and dates
 	// local: local_npctrust.go, the open activities that lend a ship (the client
 	// claims their task on the main screen only for these)
 	if ids := npcActivityIDs(now); len(ids) > 0 && len(npcTrustSettings().Pages) > 0 {

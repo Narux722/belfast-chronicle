@@ -1,0 +1,8 @@
+{
+  "_comment": "Juustagram for one player (internal/game/local_juus.go; 2026-12-12). The official server pushes a post only to whoever plays while it is new. archive: the posts the game keeps in its own tables are the commander's too. follow_rotation: up to the end of the running rotation's period, the ones from before it already read; the posts and the dated group chats from after it wait for their rotation (with the official calendar, every post is there, read). texts: the translations and corrections of juus_texts.json. local_pictures: the pictures go through the local CDN, which keeps them. enabled false: as the official server. Restart after changing it.",
+  "enabled": true,
+  "archive": true,
+  "follow_rotation": true,
+  "texts": true,
+  "local_pictures": true
+}

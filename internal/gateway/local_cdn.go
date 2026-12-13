@@ -509,6 +509,11 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	picture := cdnPicture(r.URL.EscapedPath())
+	if file := mirror.picture(picture); file != "" {
+		http.ServeFile(w, r, file)
+		return
+	}
 	isList := strings.Contains(path, "/hash/")
 	if isList {
 		if body, ok := mirror.list(path); ok {
@@ -551,6 +556,10 @@ func (c *localCDN) serve(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", strconv.FormatInt(resp.ContentLength, 10))
 	}
 	w.WriteHeader(resp.StatusCode)
+	if picture != "" {
+		mirror.relayPicture(w, resp, picture)
+		return
+	}
 	if sum != "" {
 		mirror.relayResource(w, r, resp, path, sum)
 		return

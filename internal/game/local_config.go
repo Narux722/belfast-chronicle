@@ -98,6 +98,8 @@ func localFeatures() []localFeature {
 		{"guild_missions.json", nil, "guildMissionsRepeat, the guild's first completed weekly mission (local_guildmissions.go)"},
 		{"affinity.json", nil, "affinityLayer, the first affinity earned (local_affinity.go)"},
 		{"finished_pages.json", nil, "finishedPagesLayer, the first activity list at login (local_finishedpages.go)"},
+		{"juus.json", nil, "loadJuusLayer, when the data loads (local_juus.go)"},
+		{"juus_texts.json", nil, "loadJuusLayer, with juus.json"},
 		{"chapter_stars.json", nil, "allStarsOnWin and deployedShipsCountSubmarines, the first map star evaluated (local_allstars.go, local_deployedships.go)"},
 		{"collab_boss_rush.json", nil, "collabBossRushSettings, the first collaboration boss rush battle (local_collabbossrush.go)"},
 		{"event_pt.json", nil, "eventPTSettings, the first event points of a map battle (local_eventpt.go)"},

@@ -10,6 +10,8 @@ package gateway
 //     .../resource/<md5>) and served back from. A list is named after its
 //     content's version and a bundle after its md5, so a copy never goes
 //     stale.
+//     The pictures of Juustagram and of the notices (/pic/<name>) are kept
+//     too, in <mirror>/pic.
 //   - "client_files": a copy of a client's files directory (its AssetBundles
 //     and hashes*.csv). Its bundles are served by their md5 like the mirror's:
 //     what a client of that version downloaded once, another installation
@@ -47,6 +49,19 @@ func cdnRequest(path string) []string {
 		return nil
 	}
 	return match
+}
+
+// cdnPicturePath is a picture's request, its name as the address writes it.
+var cdnPicturePath = regexp.MustCompile(`^/pic/([A-Za-z0-9._%~$@!()+-]+\.(?:png|jpg|jpeg))$`)
+
+// cdnPicture is the name of the picture an escaped path asks for, "" for
+// another path. A name never leads out of its directory.
+func cdnPicture(path string) string {
+	match := cdnPicturePath.FindStringSubmatch(path)
+	if match == nil || strings.Contains(match[1], "..") || strings.Contains(strings.ToLower(match[1]), "%2f") || strings.Contains(strings.ToLower(match[1]), "%5c") {
+		return ""
+	}
+	return match[1]
 }
 
 // clientFile is a bundle of a client's files directory, by its md5.
@@ -245,4 +260,29 @@ func writeNew(file string, fill func(io.Writer) (bool, error)) {
 	if err := os.Rename(tmp.Name(), file); err != nil {
 		os.Remove(tmp.Name())
 	}
+}
+
+// picture is a kept picture's file, "" when there is none.
+func (m *cdnMirror) picture(name string) string {
+	if name == "" || m.dir == "" {
+		return ""
+	}
+	file := filepath.Join(m.dir, "pic", name)
+	if info, err := os.Stat(file); err != nil || info.IsDir() || info.Size() == 0 {
+		return ""
+	}
+	return file
+}
+
+// relayPicture sends a picture of the official CDN and keeps it when it came
+// whole.
+func (m *cdnMirror) relayPicture(w http.ResponseWriter, resp *http.Response, name string) {
+	if m.dir == "" || resp.StatusCode != http.StatusOK || resp.ContentLength <= 0 || resp.Header.Get("Content-Encoding") != "" {
+		_, _ = io.Copy(w, resp.Body)
+		return
+	}
+	writeNew(filepath.Join(m.dir, "pic", name), func(file io.Writer) (bool, error) {
+		n, err := io.Copy(io.MultiWriter(w, file), resp.Body)
+		return n == resp.ContentLength, err
+	})
 }

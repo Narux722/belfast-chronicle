@@ -43,6 +43,7 @@ Past events come back in **rotations**: each rotation opens the events of one st
 - Each limited banner draws from its own pool; rate-ups, pity exchange and tickets work.
 - The shop of a rotation sells the packs released in its period; each rotation runs the cruise pass of its period.
 - All the days of an event (logins, daily phases, weekly pass missions) are available from the first day, to be claimed by hand.
+- **Juustagram** follows the rotation: its feed holds every post up to the end of the period, with the comments to pick and the girls' answers, and the group chats and Port Updates of that time.
 
 The rotations follow the EN release order from July 2022 on, one after the other, without mixing two runs of the same event. The game keeps only the **latest run** of each event's screens, so a page may show the dates or the "Rerun" label of a later run (see [What is not included](#what-is-not-included)).
 
@@ -268,7 +269,6 @@ More solid than the aids above, and meant to grow into real features, but still 
 - **Pages without a screen anywhere**: two in September – December 2018, three in April 2019 – September 2020 and two in November 2022 – May 2023 (a Lunar New Year page and a Sweet Workshop page): no client version, regional asset list or archive found carries them.
 - **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.
 - **Art of a later run**: the client keeps only the last run of a screen, so some pages show the dates or the "Rerun" label of a later run. Where an English original existed (older client versions, asset archives, wiki files) it was put back; a few screens keep the official art of another region because no English version was found (the Manjuu race of 2022, Manjuu Tower, Special Invitation, the main page of Little Academy, the Manjuu Cake Tower title).
-- **Juustagram** posts the client never defined.
 
 ## Getting started
 

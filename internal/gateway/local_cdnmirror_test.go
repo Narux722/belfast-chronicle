@@ -284,3 +284,39 @@ func TestLocal_CDN_LocalAsset(t *testing.T) {
 		}
 	}
 }
+
+// TestLocal_CDN_Pictures: a picture (Juustagram's, the notices') is kept the
+// first time and served from the mirror after it, whatever its name has; one
+// the official CDN doesn't have isn't kept, and a name can't leave the
+// folder.
+func TestLocal_CDN_Pictures(t *testing.T) {
+	const picture = "a picture"
+	const name = "chicheng_1%24Ikb5FUtHpU%5EtPE5bY%5Emz%40xnNrO%40hzuA.png"
+	mirror := filepath.Join(t.TempDir(), "mirror")
+	request, officialOn, cut := cdnOfTest(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.EscapedPath() != "/pic/"+name {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, picture)
+	}, fmt.Sprintf(`, "mirror": %q`, mirror))
+	if state, body := request("/pic/"+name, ""); state != 200 || body != picture {
+		t.Fatalf("the first time: %d %q", state, body)
+	}
+	if state, _ := request("/pic/other.png", ""); state != 404 {
+		t.Fatalf("a picture nobody has: %d", state)
+	}
+	if _, err := os.Stat(filepath.Join(mirror, "pic", "other.png")); err == nil {
+		t.Fatal("kept a picture that doesn't exist")
+	}
+	before := officialOn.Load()
+	cut()
+	if state, body := request("/pic/"+name, ""); state != 200 || body != picture || officialOn.Load() != before {
+		t.Fatalf("from the mirror: %d %q", state, body)
+	}
+	for _, path := range []string{"/pic/..%2Fsecret.png", "/pic/a%5Cb.png", "/pic/...png", "/pic/a/b.png", "/pic/x.exe"} {
+		if got := cdnPicture(path); got != "" {
+			t.Errorf("%s names %q", path, got)
+		}
+	}
+}
