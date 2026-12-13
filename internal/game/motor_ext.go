@@ -1096,3 +1096,21 @@ var newShipLockExt = func(ctx context.Context, queries *db.Queries, ship *db.Shi
 var chargeListExt = func(ctx context.Context, queries *db.Queries, commanderID uint32, reply *protobuf.SC_16105, now time.Time) error {
 	return nil
 }
+
+// juusPostExt tells whether a commander has a Juustagram post, has telling
+// whether it was pushed to them, and whether one they have without it comes
+// read already (default: the ones pushed, as the official server: a new
+// commander starts with none).
+var juusPostExt = func(id uint32, has bool) (shown, read bool) { return has, false }
+
+// juusTopicExt tells whether an unlocked Juus chat topic is listed (default:
+// all).
+var juusTopicExt = func(topic uint32) bool { return true }
+
+// juusPictureExt is the address a Juustagram picture is sent with, small for
+// the one of the official accounts' list (default: its own).
+var juusPictureExt = func(url string, small bool) string { return url }
+
+// juusTextsExt changes the client's Juustagram texts, by key, when they load
+// (default: none).
+var juusTextsExt = func(texts map[string]string) {}

@@ -137,6 +137,22 @@ func Table[T any](name string) (map[uint32]T, error) {
 	return table, nil
 }
 
+// motor: NamedTable, for activity_ins_language
+
+// NamedTable decodes every row of a table keyed by name (the client's text
+// tables). Rows that don't fit T are an error.
+func NamedTable[T any](name string) (map[string]T, error) {
+	raw, err := file(name)
+	if err != nil {
+		return nil, err
+	}
+	var table map[string]T
+	if err := json.Unmarshal(raw, &table); err != nil {
+		return nil, fmt.Errorf("config table %s: %w", name, err)
+	}
+	return table, nil
+}
+
 // rows decodes a table row by row, skipping the rows that don't fit T (and,
 // in the object layout, the keys that aren't ids).
 func rows[T any](raw []byte) (map[uint32]T, error) {

@@ -139,6 +139,15 @@ func (window *Window) UnmarshalJSON(raw []byte) error {
 	return nil
 }
 
+// motor: ConfigTime, for the dates kept in other tables than activities
+
+// ConfigTime reads a [[y,m,d],[h,m,s]] time, ok false for anything else, an
+// empty list included.
+func ConfigTime(raw json.RawMessage) (time.Time, bool) {
+	at, ok := clock(raw)
+	return at, ok && at.Year() > 0
+}
+
 // clock reads a [[y,m,d],[h,m,s]] time.
 func clock(raw json.RawMessage) (time.Time, bool) {
 	var parts [2][3]int
