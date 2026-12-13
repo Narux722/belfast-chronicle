@@ -17,7 +17,7 @@ import (
 	"testing"
 )
 
-// sourceClient is a script of client 9.3.397's Lua (sourceLuaClient);
+// sourceClient is a script of the pinned client's Lua (sourceLuaClient);
 // without it, the test is skipped.
 func sourceClient(t *testing.T, path string) string {
 	t.Helper()

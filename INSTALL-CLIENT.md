@@ -9,7 +9,7 @@ This guide takes a Windows PC with nothing installed to the game's main screen. 
 | What | Version | Needed for | Where it comes from |
 |---|---|---|---|
 | Windows 10 or 11, 64-bit | | everything | |
-| Free disk space | about 70 GB | the game's files twice (some 32 GB in the emulator, 30 GB in the local CDN's mirror), and the pack (1 GB, 2 GB with its git history) | |
+| Free disk space | about 70 GB | the game's files twice (some 32 GB in the emulator, 30 GB in the local CDN's mirror), and the pack (1 GB, 2 GB once cloned) | |
 | Memory | 8 GB or more | the emulator instance takes 4 GB | |
 | Internet connection | | the game's sign-in screen (the publisher's SDK) and the game's own files (the official asset CDN) | |
 | This repository, `single-player` branch | a release tag (`vYYYY.MM.N`) or the branch | the server | GitHub |
@@ -51,7 +51,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | Path | What it is |
 |---|---|
 | `bundles/` | the patched and added bundles: 1,169 files, 427 MB |
-| `rotations/` | the bundles and table rows of each rotation: 17 folders, 36 MB |
+| `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
 | `mirror/` | the hash lists of the pinned version and the group file of the basic download; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,373 files, 390 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
@@ -105,7 +105,7 @@ pause
   LocalCDN/Rotation | rotation r06: 8 bundle(s) and 15 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
-  LocalCDN/Tables | server tables servidor/tablas: 1508328 bytes, md5 …
+  LocalCDN/Tables | server tables servidor/tablas: … bytes, md5 …
   ```
 
   The log also goes to `logs\belfast-<date>.log`.
@@ -144,7 +144,7 @@ If an instance stays starting forever, switch its renderer to DirectX: `MuMuMana
 
 ## 5. The game, without opening it
 
-Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.82, whose assets need this APK; an older APK (9.3.x) can't run them, and a newer one may not either.
+Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.82, whose assets need this APK; an older APK can't run them, and a newer one may not either.
 
 Check them: the OBB must be exactly this one (`/sdcard/Android/obb/com.YoStarEN.AzurLane/`), and the APK this one (`adb shell pm path com.YoStarEN.AzurLane` gives its path; `adb pull` copies it out):
 
@@ -234,7 +234,7 @@ A commander with many ships and skins needs their files before the main screen: 
 
 On 2026-12-12, with the game 9.4.3 and its assets 9.4.82, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, its binary, the client pack cloned, and the APK and OBB above, installed from files. Measured:
 
-- Cloning the client pack: 2 GB on disk with its git history. Installing the APK took 5 s and copying the OBB 54 s.
+- Cloning the client pack: 2 GB on disk, half of it git's own copy. Installing the APK took 5 s and copying the OBB 54 s.
 - `belfast doctor` found everything in place before the first start.
 - The first start got 9.4.82 from the server and its lists from the pack, without asking the official servers anything. MuMu Player shows an ad over the game the first time: close it with its ×.
 - The full download is 29.9 GB. The basic one is 1.6 GB and took a few minutes; after it the game went straight to its title screen (with the notification permission answered at step 5).

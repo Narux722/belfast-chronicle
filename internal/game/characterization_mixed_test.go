@@ -406,7 +406,7 @@ func TestCharacterization_Mixed_TrustNPC(t *testing.T) {
 	})
 }
 
-// --- gamedata\overrides.go: the 9.3.397 overlay (engine) with and without
+// --- gamedata\overrides.go: the pinned client's overlay (engine) with and without
 // the rules of table_overrides.json (layer)
 
 func overlayRows(t *testing.T, table string) map[string]json.RawMessage {
