@@ -50,7 +50,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 | Path | What it is |
 |---|---|
-| `bundles/` | the patched and added bundles: 1,169 files, 427 MB |
+| `bundles/` | the patched and added bundles: 1,190 files, 443 MB |
 | `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,373 files, 390 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
@@ -65,7 +65,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,169 bundles | the files served instead of the official ones (`bundles/…`) |
+| `overrides` | 1,190 bundles | the files served instead of the official ones (`bundles/…`) |
 | `added` | 1,165 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
@@ -101,7 +101,7 @@ pause
 
   ```
   LocalCDN/Mirror | client files client-pack\icons: 25373 bundles in 1 lists
-  LocalCDN/Load | overrides: 1177 bundles (1165 added to the main list)
+  LocalCDN/Load | overrides: 1198 bundles (1165 added to the main list)
   LocalCDN/Rotation | rotation r06: 8 bundle(s) and 15 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
@@ -242,7 +242,9 @@ On 2026-12-12, with the game 9.4.3 and its assets 9.4.82, on a new MuMu Player 6
 - The game's own login panel, in English, registered a username and made a new commander, whose first battle started.
 - The test ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 
-Of the 97,078 files the version's lists name, the OBB brings 38,199 and the client pack replaces 15; the other 58,864 come from the official CDN, which answered for each of the 712 asked of it that day.
+Of the 97,078 files the version's lists name, the OBB brings 38,199 and the client pack replaces 36 (15 before v2026.12.6); the other 58,843 come from the official CDN, which answered for each of the 712 asked of it that day.
+
+On 2026-12-13, on another new instance, the basic download again, with the pack of v2026.12.6: the game reached its title screen with the 1,165 added bundles, the repaired ones of its main list and the server's table changes. The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
 
 On 2026-12-09, with the previous version of the game (9.3.23, assets 9.3.397) and the same steps:
 
