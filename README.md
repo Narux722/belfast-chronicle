@@ -73,6 +73,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Dorm meals give their EXP buff and event dorm bonuses apply.
 - The guild boss shows up without restarting the game; guild supplies are counted as the game does and give their independent extras.
 - The island reports market prices and visiting characters; caught fish can be unlocked in its illustrated book.
+- Juustagram works whole: posts with their comments, answers and likes, the Port Updates, the private and group chats with their options and red envelopes, and the Private Quarters phone.
 
 ### Campaign maps
 

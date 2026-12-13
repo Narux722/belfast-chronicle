@@ -1,0 +1,387 @@
+# Juus posts no capture has: the official server's texts of another region, as the
+# community wiki (wiki.biligame.com/blhx, JUUs) copies them, translated. Their shape
+# (how many comments, how many answers to each, who writes each one) is the one
+# activity_ins_language's empty keys and activity_ins_npc_template's rows have. The
+# times follow the captured posts' pace. A captured post in juus_posts.txtpb goes first.
+
+ins_message_list: {
+  id: 681
+  time: 1795561200
+  text: "I bought a new \"nesting doll egg.\" It looks like there are still more layers to open..."
+  picture: "https://patchwiki.biligame.com/images/blhx/9/9d/grhkjpnapnldt1ekwqop23yzt55848x.png"
+  player_discuss: {
+    id: 681
+    time: 0
+    text_list: "What was inside the very last one?"
+    text_list: "What an interesting ornament."
+    text: ""
+  }
+  npc_discuss: {
+    id: 7648
+    time: 1795562460
+    text: "What an exquisite egg. It looks awfully expensive..."
+    npc_reply: 7649
+    npc_reply: 7650
+  }
+  npc_discuss: {
+    id: 7641
+    time: 1795561440
+    text: "What a pretty nesting doll egg!"
+    npc_reply: 7642
+    npc_reply: 7643
+    npc_reply: 7644
+    npc_reply: 7645
+    npc_reply: 7646
+    npc_reply: 7647
+  }
+  npc_reply: {
+    id: 7650
+    time: 1795562700
+    text: "I think I'd better keep my distance from it..."
+  }
+  npc_reply: {
+    id: 7649
+    time: 1795562580
+    text: "It cost about as much as a sports car. Nothing much."
+  }
+  npc_reply: {
+    id: 7647
+    time: 1795562160
+    text: "The Fletcher-class sisters' nesting relay is a great success~"
+  }
+  npc_reply: {
+    id: 7646
+    time: 1795562040
+    text: "! (You can't send just a punctuation mark)"
+  }
+  npc_reply: {
+    id: 7645
+    time: 1795561920
+    text: "Egg!"
+  }
+  npc_reply: {
+    id: 7644
+    time: 1795561800
+    text: "Doll egg!"
+  }
+  npc_reply: {
+    id: 7643
+    time: 1795561680
+    text: "Nesting doll egg!"
+  }
+  npc_reply: {
+    id: 7642
+    time: 1795561560
+    text: "A pretty nesting doll egg!"
+  }
+  good: 1000
+  is_good: 0
+  is_read: 0
+  oalist_pic: ""
+}
+
+ins_message_list: {
+  id: 682
+  time: 1795627200
+  text: "There's a bit too much work, so I think I'll take a nap first. I wonder how the Commander will punish me for slacking off~?"
+  picture: "https://patchwiki.biligame.com/images/blhx/7/7f/80a0j4kjbwwcrb07nuikm3hdf6qj6dx.png"
+  player_discuss: {
+    id: 682
+    time: 0
+    text_list: "Why do you look like you're looking forward to it?"
+    text_list: "Don't worry. We can finish the work together once I get there."
+    text: ""
+  }
+  npc_discuss: {
+    id: 7660
+    time: 1795628280
+    text: "All these documents... Just how long have you been slacking off, you shirker?!"
+    npc_reply: 7661
+    npc_reply: 7662
+    npc_reply: 7663
+  }
+  npc_discuss: {
+    id: 7658
+    time: 1795627860
+    text: "That whip on the desk looks rather nice~"
+    npc_reply: 7659
+  }
+  npc_discuss: {
+    id: 7656
+    time: 1795627440
+    text: "Slacking off at your desk really does feel nice~"
+    npc_reply: 7657
+  }
+  npc_reply: {
+    id: 7663
+    time: 1795628640
+    text: "I know you're in a hurry, but hold off on the hurrying..."
+  }
+  npc_reply: {
+    id: 7662
+    time: 1795628520
+    text: "What work were you in charge of again? I'll get it done for you!"
+  }
+  npc_reply: {
+    id: 7661
+    time: 1795628400
+    text: "Two days... or was it three?"
+  }
+  npc_reply: {
+    id: 7659
+    time: 1795627980
+    text: "You have a good eye. I got it ready especially for the Commander~"
+  }
+  npc_reply: {
+    id: 7657
+    time: 1795627560
+    text: "The more work there is, the sounder I sleep~"
+  }
+  good: 1000
+  is_good: 0
+  is_read: 0
+  oalist_pic: ""
+}
+
+ins_message_list: {
+  id: 683
+  time: 1795753800
+  text: "Keeping a record of the good drink I had today. (Only visible to me)"
+  picture: "https://patchwiki.biligame.com/images/blhx/3/31/asj2b8q8fvqaprah9hlzksig1ttu9xk.png"
+  player_discuss: {
+    id: 683
+    time: 0
+    text_list: "I see nothing, I see nothing."
+    text_list: "Be careful on your way back... No, I'll come and get you."
+    text: ""
+  }
+  npc_discuss: {
+    id: 7673
+    time: 1795754700
+    text: "What does the \"(Only visible to me)\" at the end mean?"
+    npc_reply: 7674
+    npc_reply: 7675
+    npc_reply: 7676
+    npc_reply: 7677
+    npc_reply: 7678
+  }
+  npc_discuss: {
+    id: 7669
+    time: 1795754040
+    text: "That's \"Absolute Snowrealm\" vodka! I love it, too~"
+    npc_reply: 7670
+    npc_reply: 7671
+    npc_reply: 7672
+  }
+  npc_reply: {
+    id: 7678
+    time: 1795755300
+    text: "..."
+  }
+  npc_reply: {
+    id: 7677
+    time: 1795755180
+    text: "It's okay. I'll pretend I didn't see anything."
+  }
+  npc_reply: {
+    id: 7676
+    time: 1795755060
+    text: "Have you sobered up yet?"
+  }
+  npc_reply: {
+    id: 7675
+    time: 1795754940
+    text: "Wait... Wait a second! Why can you see this? Huh? Don't tell me everybody can see it?!"
+  }
+  npc_reply: {
+    id: 7674
+    time: 1795754820
+    text: "It means I'm writing this as a diary, for nobody but myself."
+  }
+  npc_reply: {
+    id: 7672
+    time: 1795754400
+    text: "Mmm... Good suggestion. Now I want another glass~"
+  }
+  npc_reply: {
+    id: 7671
+    time: 1795754280
+    text: "It's even better with ice~"
+  }
+  npc_reply: {
+    id: 7670
+    time: 1795754160
+    text: "Right! The taste and the burn are both just perfect! And it's reasonably priced, too!"
+  }
+  good: 1000
+  is_good: 0
+  is_read: 0
+  oalist_pic: ""
+}
+
+ins_message_list: {
+  id: 20018
+  time: 1795554000
+  text: "Time: Late at night\nPlace: The witch's secret base\nStarring: Mecklenburg\n\nIn the secret base, late at night, candlelight gently flickers. Mecklenburg stands before the flying machine she built with her own hands, her smile more radiant than the stars.\nThe \"Crimson-Winged Meteor\" is finally complete. Tonight, she shall soar across the sky!\nMecklenburg slowly pours her witch's power into the core, and the engine answers with a low and mighty hum, like the beating of a brave heart. The instant the tail flame ignites, a streak of red light cuts across the heavens, and she rushes up above the clouds against the evening wind.\nThe lights of the port flow by beneath her feet. Mountains and sea stretch out quietly in the moonlight, as though the whole world were making way for her on the road to the stars.\nYet fate loves to add twists to a romantic journey. A sudden thunderstorm sweeps across the sky, and lightning comes down like a sharp blade, striking the \"Crimson-Winged Meteor\"!\nAmid the violent shaking, the signal is lost and the craft is damaged... Gritting her teeth, Mecklenburg barely manages to force a landing on a deserted island.\nShadows loom on every side, and eerie whispers and ghostly figures wander through the woods! But she does not back down. She matches wits and courage with the ghosts of the island while standing guard over the damaged \"Crimson-Winged Meteor.\"\nIn that long, dark night, she looks up at the starlight piercing through a gap in the clouds, and suddenly remembers something the Commander once told her: No matter how far you fly, as long as you look up at the stars, you will always find your way home.\nAnd so, she smiles in triumph.\nEven with her communications cut off, she confirms her course by the stars, hauls the heavy \"Crimson-Winged Meteor\" with her rigging, and crosses wind and waves, racing toward the port.\n—Because the most romantic thing in this world is that, no matter how many storms you have weathered, there is still someone worth racing back to.\nWhen dawn wakes the world, she appears before the Commander, battered from head to toe, and proudly lifts her chin."
+  picture: "https://patchwiki.biligame.com/images/blhx/e/e5/ps49dpxsutjsborhnoyk06h6a7cvm9z.png"
+  player_discuss: {
+    id: 20018
+    time: 0
+    text_list: "What a romantic experience."
+    text_list: "Safety first, please. Let me take you to the infirmary."
+    text: ""
+  }
+  npc_discuss: {
+    id: 100608
+    time: 1795557480
+    text: "Is the \"Crimson-Winged Meteor\" a black-and-red, streamlined aircraft that looks super high-tech?"
+    npc_reply: 100609
+    npc_reply: 100610
+    npc_reply: 100611
+    npc_reply: 100612
+    npc_reply: 100613
+    npc_reply: 100614
+    npc_reply: 100615
+  }
+  npc_discuss: {
+    id: 100605
+    time: 1795556940
+    text: "So the stars can show you the way, too..."
+    npc_reply: 100606
+    npc_reply: 100607
+  }
+  npc_discuss: {
+    id: 100599
+    time: 1795556040
+    text: "It seems the new aircraft's reliability in extreme environments still needs testing and improvement."
+    npc_reply: 100600
+    npc_reply: 100601
+    npc_reply: 100602
+    npc_reply: 100603
+    npc_reply: 100604
+  }
+  npc_discuss: {
+    id: 100596
+    time: 1795555500
+    text: "There's a deserted island like that near the port? Got the exact location? My wilderness survival spirit is burning~"
+    npc_reply: 100597
+    npc_reply: 100598
+  }
+  npc_discuss: {
+    id: 100592
+    time: 1795554840
+    text: "Let me make this clear: there really were ghosts on that island! They had eyes like light bulbs, and they let out creepy laughs like little children! It was terrifying!"
+    npc_reply: 100593
+    npc_reply: 100594
+    npc_reply: 100595
+  }
+  npc_discuss: {
+    id: 100591
+    time: 1795554540
+    text: "A rare development, even among works of this genre..."
+  }
+  npc_discuss: {
+    id: 100590
+    time: 1795554240
+    text: "Ah~ So you made it back with your rigging... That's the most respect anybody's ever shown their rigging~"
+  }
+  npc_reply: {
+    id: 100615
+    time: 1795558320
+    text: "Nobody was possessed! We were just camping~!!"
+  }
+  npc_reply: {
+    id: 100614
+    time: 1795558200
+    text: "So what I saw... was you girls, possessed by ghosts?! How did you escape in the end?!"
+  }
+  npc_reply: {
+    id: 100613
+    time: 1795558080
+    text: "By the time we got there with our flashlights, it was already gone."
+  }
+  npc_reply: {
+    id: 100612
+    time: 1795557960
+    text: "Then we saw something weird fall out of the sky..."
+  }
+  npc_reply: {
+    id: 100611
+    time: 1795557840
+    text: "We sat around the campfire, grilling skewers and singing songs."
+  }
+  npc_reply: {
+    id: 100610
+    time: 1795557720
+    text: "Because that day, a few of us promised to go camping on that deserted island again..."
+  }
+  npc_reply: {
+    id: 100609
+    time: 1795557600
+    text: "It is! Isn't it magnificent... Wait, how do you know that?!"
+  }
+  npc_reply: {
+    id: 100607
+    time: 1795557180
+    text: "That's true... And I quite like the feeling of being lost..."
+  }
+  npc_reply: {
+    id: 100606
+    time: 1795557060
+    text: "But being able to tell north from south doesn't seem to help all that much with finding your way..."
+  }
+  npc_reply: {
+    id: 100604
+    time: 1795556640
+    text: "Obviously, that vehicle-killing curse of yours is some kind of evil force!"
+  }
+  npc_reply: {
+    id: 100603
+    time: 1795556520
+    text: "Huh?! Why me?!"
+  }
+  npc_reply: {
+    id: 100602
+    time: 1795556400
+    text: "Good point. @Fahrzeugkiller15 Could you help us out?"
+  }
+  npc_reply: {
+    id: 100601
+    time: 1795556280
+    text: "Then we need to test the aircraft's reliability under conditions where evil forces are at work."
+  }
+  npc_reply: {
+    id: 100600
+    time: 1795556160
+    text: "Indeed it does! But those storm clouds came out of nowhere. I suspect evil forces were at work!"
+  }
+  npc_reply: {
+    id: 100598
+    time: 1795555740
+    text: "Thanks~"
+  }
+  npc_reply: {
+    id: 100597
+    time: 1795555620
+    text: "The flight path should be on record in the \"Crimson-Winged Meteor's\" black box. I can give it to you if you want it."
+  }
+  npc_reply: {
+    id: 100595
+    time: 1795555200
+    text: "That was you secretly playing with your phone in the middle of the night and getting caught by me on patrol with a flashlight!"
+  }
+  npc_reply: {
+    id: 100594
+    time: 1795555080
+    text: "No, Mecklenburg speaks the truth! I was once captured by such a ghost while researching the powers of darkness!"
+  }
+  npc_reply: {
+    id: 100593
+    time: 1795554960
+    text: "Theoretically, there is currently no conclusive evidence to prove the existence of such supernatural beings."
+  }
+  good: 400
+  is_good: 0
+  is_read: 0
+  oalist_pic: "https://patchwiki.biligame.com/images/blhx/e/e5/ps49dpxsutjsborhnoyk06h6a7cvm9z.png"
+}

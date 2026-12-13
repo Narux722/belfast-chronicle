@@ -26,27 +26,38 @@ import (
 // data dir. Without it there are no posts.
 var juusPosts map[uint32]*protobuf.INS_MESSAGE
 
+// motor: juus_posts.wiki.txtpb, the same for the posts nobody captured,
+// translated from the community wiki's copy of another region's server; a
+// captured post goes before it. The posts the client keeps itself come from
+// its tables (juusarchive.go).
 func loadJuusPosts() error {
 	juusPosts = map[uint32]*protobuf.INS_MESSAGE{}
-	text, err := gamedata.ServerFile("juus_posts.txtpb")
-	if text == nil || err != nil {
-		return err
-	}
-	var list protobuf.SC_11706
-	if err := prototext.Unmarshal(text, &list); err != nil {
-		return fmt.Errorf("juus posts: %w", err)
-	}
-	for _, post := range list.InsMessageList {
-		juusPosts[post.GetId()] = post
+	for _, file := range []string{"juus_posts.wiki.txtpb", "juus_posts.txtpb"} { // motor: the captured ones go over the translated ones
+		text, err := gamedata.ServerFile(file)
+		if err != nil {
+			return err
+		}
+		if text == nil {
+			continue
+		}
+		var list protobuf.SC_11706
+		if err := prototext.Unmarshal(text, &list); err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		for _, post := range list.InsMessageList {
+			juusPosts[post.GetId()] = post
+		}
 	}
 	return nil
 }
 
 // juusReply is an NPC answer to the commander's comment, posted delay
-// seconds after it.
+// seconds after it. Text is the answer's, for the posts the client doesn't
+// keep.
 type juusReply struct {
 	ID    uint32 `json:"id"`
 	Delay uint32 `json:"delay"`
+	Text  string `json:"text"` // motor: see loadJuusOptionReplies
 }
 
 // juusOptionReplies are the NPC answers to a comment option (post id ->
@@ -55,16 +66,45 @@ type juusReply struct {
 // answer nor when. They are server content, server/juus_option_replies.json
 // of the data dir ({"<post id>": {"<option>": [{"id": .., "delay": ..}]}});
 // options it doesn't list, or all of them without the file, get no answer.
+//
+// motor: juus_option_replies.wiki.json has the answers of every post the
+// client doesn't keep, with their texts: no capture holds one once written
+// (the official server sends it empty and the client asks again when its
+// time comes, InstagramComment:TimeOutAndTxtIsEmpty). The ids are the gaps
+// activity_ins_npc_template leaves after each post's comments, in order,
+// and their characters are the ones that answer in the community wiki's
+// copy; the texts are translated from it. The captured delays stay.
 var juusOptionReplies map[uint32]map[uint32][]juusReply
 
 func loadJuusOptionReplies() error {
-	juusOptionReplies = nil
-	text, err := gamedata.ServerFile("juus_option_replies.json")
-	if text == nil || err != nil {
-		return err
-	}
-	if err := json.Unmarshal(text, &juusOptionReplies); err != nil {
-		return fmt.Errorf("juus option replies: %w", err)
+	juusOptionReplies = map[uint32]map[uint32][]juusReply{} // motor: both files
+	captured := map[uint32]uint32{}                         // answer id -> delay
+	for _, file := range []string{"juus_option_replies.json", "juus_option_replies.wiki.json"} {
+		text, err := gamedata.ServerFile(file)
+		if err != nil {
+			return err
+		}
+		if text == nil {
+			continue
+		}
+		var posts map[uint32]map[uint32][]juusReply
+		if err := json.Unmarshal(text, &posts); err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		for id, options := range posts {
+			for option, replies := range options {
+				for i, reply := range replies {
+					if delay, ok := captured[reply.ID]; ok {
+						replies[i].Delay = delay
+					}
+					captured[reply.ID] = replies[i].Delay
+				}
+				if juusOptionReplies[id] == nil {
+					juusOptionReplies[id] = map[uint32][]juusReply{}
+				}
+				juusOptionReplies[id][option] = replies
+			}
+		}
 	}
 	return nil
 }
@@ -81,14 +121,16 @@ type juusTopicConfig struct {
 	ShipGroup uint32 `json:"ship_group"`
 }
 
-// activity_ins_chat_language row: a chat line; type 4 is a red packet whose
-// param is an activity_ins_redpackage id (a number or a string)
+// activity_ins_chat_language row: a chat line; type 3 is a red packet whose
+// param is an activity_ins_redpackage id (a number or a string), 4 a sticker
+// motor: 3, not 4 (InstagramTopic:GetLatestCharacterWord, the six lines of
+// the table): no red packet gave its gold
 type juusWordConfig struct {
 	Type  uint32          `json:"type"`
 	Param json.RawMessage `json:"param"`
 }
 
-const juusWordRedPacket = 4
+const juusWordRedPacket = 3 // motor: see juusWordConfig
 
 // activity_ins_redpackage row: content is the drop
 type juusRedPacketConfig struct {
@@ -111,10 +153,14 @@ func loadJuusData() error {
 		gamedata.Load("activity_ins_chat_language", &words),
 		gamedata.Load("activity_ins_redpackage", &packets),
 		gamedata.Load("activity_ins_ship_group_template", &juusChatConfigs),
+		gamedata.Load("activity_ins_template", &juusPostConfigs), // motor: juusarchive.go
 		loadJuusPosts,
 		loadJuusOptionReplies,
 	)
 	if err != nil {
+		return err
+	}
+	if err := loadJuusArchive(); err != nil { // motor: juusarchive.go, on top of the two above
 		return err
 	}
 	juusRedPackets = map[uint32][]uint32{}
@@ -139,12 +185,21 @@ func loadJuusData() error {
 
 // juusMessage is a post as the commander sees it: liked, read, and their
 // comment with the answers it got.
-func juusMessage(row db.CommanderJuusPost) *protobuf.INS_MESSAGE {
+// motor: an answer's text once its time has come at now (juusReply.Text),
+// and the pictures through juusPictureExt
+func juusMessage(row db.CommanderJuusPost, now time.Time) *protobuf.INS_MESSAGE {
 	base, ok := juusPosts[row.PostID]
 	if !ok {
 		return nil
 	}
 	post := proto.Clone(base).(*protobuf.INS_MESSAGE)
+	if post.GetPicture() != "" {
+		post.Picture = proto.String(juusPictureExt(post.GetPicture(), false)) // motor: an extension point (motor_ext.go)
+	}
+	if post.GetOalistPic() != "" {
+		post.OalistPic = proto.String(juusPictureExt(post.GetOalistPic(), true)) // motor: an extension point (motor_ext.go)
+	}
+	kept := juusKeptPost(row.PostID)
 	if row.IsGood {
 		post.IsGood = proto.Uint32(1)
 		post.Good = proto.Uint32(post.GetGood() + 1)
@@ -163,10 +218,17 @@ func juusMessage(row db.CommanderJuusPost) *protobuf.INS_MESSAGE {
 			discuss.Time = proto.Uint32(row.CommentTime)
 			for _, reply := range juusOptionReplies[row.PostID][row.CommentIndex] {
 				discuss.NpcReply = append(discuss.NpcReply, reply.ID)
+				if kept { // motor: the client has the answer, with its time
+					continue
+				}
+				text := "" // the capture sends none before its time
+				if at := row.CommentTime + reply.Delay; int64(at) <= now.Unix() {
+					text = reply.Text
+				}
 				post.NpcReply = append(post.NpcReply, &protobuf.INS_NPC{
 					Id:   proto.Uint32(reply.ID),
 					Time: proto.Uint32(row.CommentTime + reply.Delay),
-					Text: proto.String(""), // the capture sends none
+					Text: proto.String(text), // motor: written once its time comes
 				})
 			}
 		}
@@ -174,9 +236,42 @@ func juusMessage(row db.CommanderJuusPost) *protobuf.INS_MESSAGE {
 	return post
 }
 
+// juusKeptPost is whether the client keeps the post itself (juusarchive.go).
+func juusKeptPost(id uint32) bool {
+	config, ok := juusPostConfigs[id]
+	return ok && config.Active == 0
+}
+
+// juusRow is the commander's row of a post, made now for a post that is
+// theirs without one (juusPostExt); sql.ErrNoRows when it isn't theirs.
+// motor: the post operations below went straight to the row
+func (game *Game) juusRow(ctx context.Context, commanderID, id uint32) (db.CommanderJuusPost, error) {
+	key := db.GetJuusPostParams{CommanderID: commanderID, PostID: id}
+	row, err := game.DB.GetJuusPost(ctx, key)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return row, err
+	}
+	has := err == nil
+	shown, read := juusPostExt(id, has) // motor: an extension point (motor_ext.go)
+	if !shown || juusPosts[id] == nil {
+		return row, sql.ErrNoRows
+	}
+	if has {
+		return row, nil
+	}
+	if err := game.DB.CreateJuusPost(ctx, db.CreateJuusPostParams{CommanderID: commanderID, PostID: id}); err != nil {
+		return row, err
+	}
+	if read {
+		return game.DB.ReadJuusPost(ctx, db.ReadJuusPostParams{CommanderID: commanderID, PostID: id})
+	}
+	return game.DB.GetJuusPost(ctx, key)
+}
+
 // handleJuusPosts answers the client asking for posts by id
 // (RequestNew/OldInstagramDataCommand) with the ones pushed to the commander;
 // a new commander has none (every SC_11706 of the capture is empty).
+// motor: and with the ones juusPostExt gives without a row
 func (game *Game) handleJuusPosts(client *connection.Client, req *protobuf.CS_11705) error {
 	rows, err := game.DB.ListJuusPosts(context.Background(), client.CommanderID)
 	if err != nil {
@@ -187,11 +282,18 @@ func (game *Game) handleJuusPosts(client *connection.Client, req *protobuf.CS_11
 		byID[row.PostID] = row
 	}
 	reply := &protobuf.SC_11706{}
+	now := time.Now() // motor: for the answers' texts
 	for _, id := range req.GetIdList() {
-		if row, ok := byID[id]; ok {
-			if post := juusMessage(row); post != nil {
-				reply.InsMessageList = append(reply.InsMessageList, post)
-			}
+		row, ok := byID[id]
+		shown, read := juusPostExt(id, ok) // motor: an extension point (motor_ext.go)
+		if !shown {
+			continue
+		}
+		if !ok {
+			row = db.CommanderJuusPost{CommanderID: client.CommanderID, PostID: id, IsRead: read}
+		}
+		if post := juusMessage(row, now); post != nil {
+			reply.InsMessageList = append(reply.InsMessageList, post)
 		}
 	}
 	return client.Send(reply)
@@ -202,8 +304,10 @@ func (game *Game) handleJuusPosts(client *connection.Client, req *protobuf.CS_11
 // refreshes it, 3 likes, 4 shares, 5 marks it read. The reply is the post.
 func (game *Game) handleJuusPostOp(client *connection.Client, req *protobuf.CS_11701) error {
 	ctx := context.Background()
-	if req.GetCmd() == juusOpUpdate {
-		if juusPosts[req.GetId()] == nil {
+	// motor: a post the client keeps isn't activated: it is the commander's or
+	// it isn't
+	if req.GetCmd() == juusOpUpdate && !juusKeptPost(req.GetId()) {
+		if shown, _ := juusPostExt(req.GetId(), true); juusPosts[req.GetId()] == nil || !shown { // motor: an extension point (motor_ext.go)
 			logger.WithFields("Juus", logger.FieldValue("id", req.GetId()), logger.FieldValue("cmd", req.GetCmd())).Warn("post op refused: not a known post")
 			return client.Send(&protobuf.SC_11702{Result: result(errRefused)})
 		}
@@ -211,15 +315,14 @@ func (game *Game) handleJuusPostOp(client *connection.Client, req *protobuf.CS_1
 			return err
 		}
 	}
-	var row db.CommanderJuusPost
-	var err error
-	switch req.GetCmd() {
-	case juusOpLike:
-		row, err = game.DB.LikeJuusPost(ctx, db.LikeJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
-	case juusOpMarkRead:
-		row, err = game.DB.ReadJuusPost(ctx, db.ReadJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
-	default:
-		row, err = game.DB.GetJuusPost(ctx, db.GetJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
+	row, err := game.juusRow(ctx, client.CommanderID, req.GetId()) // motor: juusRow
+	if err == nil {
+		switch req.GetCmd() {
+		case juusOpLike:
+			row, err = game.DB.LikeJuusPost(ctx, db.LikeJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
+		case juusOpMarkRead:
+			row, err = game.DB.ReadJuusPost(ctx, db.ReadJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
+		}
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		// not a post the commander has
@@ -228,7 +331,7 @@ func (game *Game) handleJuusPostOp(client *connection.Client, req *protobuf.CS_1
 	} else if err != nil {
 		return err
 	}
-	return client.Send(&protobuf.SC_11702{Result: result(nil), Data: juusMessage(row)})
+	return client.Send(&protobuf.SC_11702{Result: result(nil), Data: juusMessage(row, time.Now())}) // motor: the answers due by now
 }
 
 // handleJuusComment posts the comment option the commander picked (discuss is
@@ -237,14 +340,14 @@ func (game *Game) handleJuusPostOp(client *connection.Client, req *protobuf.CS_1
 func (game *Game) handleJuusComment(client *connection.Client, req *protobuf.CS_11703) error {
 	ctx := context.Background()
 	key := db.GetJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()}
-	row, err := game.DB.GetJuusPost(ctx, key)
+	row, err := game.juusRow(ctx, client.CommanderID, req.GetId()) // motor: juusRow
 	if errors.Is(err, sql.ErrNoRows) {
 		return client.Send(&protobuf.SC_11704{Result: result(errRefused)})
 	} else if err != nil {
 		return err
 	}
 	valid := false
-	if post := juusMessage(row); post != nil && row.CommentDiscuss == 0 {
+	if post := juusMessage(row, time.Now()); post != nil && row.CommentDiscuss == 0 { // motor: as above
 		for _, discuss := range post.PlayerDiscuss {
 			if discuss.GetId() == req.GetDiscuss() && req.GetIndex() >= 1 && int(req.GetIndex()) <= len(discuss.TextList) {
 				valid = true
@@ -266,7 +369,7 @@ func (game *Game) handleJuusComment(client *connection.Client, req *protobuf.CS_
 	if row, err = game.DB.GetJuusPost(ctx, key); err != nil {
 		return err
 	}
-	return client.Send(&protobuf.SC_11704{Result: result(nil), Data: juusMessage(row)})
+	return client.Send(&protobuf.SC_11704{Result: result(nil), Data: juusMessage(row, time.Now())}) // motor: as above
 }
 
 // juusGroups is SC_11711, the Juus chats (InstagramChatProxy): the unlocked
@@ -297,6 +400,9 @@ func (game *Game) juusGroups(ctx context.Context, commanderID uint32) (*protobuf
 	msg := &protobuf.SC_11711{}
 	groups := map[uint32]*protobuf.JUUS_GROUP{}
 	for _, topic := range topics {
+		if !juusTopicExt(topic.TopicID) { // motor: an extension point (motor_ext.go)
+			continue
+		}
 		shipGroup := juusTopicConfigs[topic.TopicID].ShipGroup
 		group, ok := groups[shipGroup]
 		if !ok {
@@ -499,6 +605,18 @@ func (game *Game) handleJuusChatReply(client *connection.Client, req *protobuf.C
 			reply.Result = result(errRefused)
 			return nil
 		}
+		// motor: a red packet opens once (InstagramTopic:RedPacketGotFlag)
+		if _, ok := juusRedPackets[req.GetChatId()]; ok {
+			replies, err := tx.ListJuusReplies(ctx, client.CommanderID)
+			if err != nil {
+				return err
+			}
+			if slices.ContainsFunc(replies, func(reply db.ListJuusRepliesRow) bool {
+				return reply.TopicID == req.GetChatGroupId() && reply.ChatID == req.GetChatId()
+			}) {
+				return errRefused
+			}
+		}
 		if err := tx.AddJuusReply(ctx, db.AddJuusReplyParams{CommanderID: client.CommanderID, TopicID: req.GetChatGroupId(), ChatID: req.GetChatId(), Value: req.GetValue()}); err != nil {
 			return err
 		}
@@ -509,8 +627,11 @@ func (game *Game) handleJuusChatReply(client *connection.Client, req *protobuf.C
 		reply.DropList = configDrops([][]uint32{drop})
 		return tx.grantDrops(reply.DropList)
 	})
-	if err != nil {
+	if err != nil && !refused(err) { // motor: an open red packet is refused
 		return err
+	}
+	if err != nil { // motor: an open red packet
+		reply = &protobuf.SC_11713{Result: result(err), OpTime: proto.Uint32(now)}
 	}
 	return client.Send(reply)
 }

@@ -1,0 +1,304 @@
+{
+  "674": {
+    "1": [
+      {"id": 7541, "delay": 9, "text": "Thanks for worrying about me, Commander. I'm not hurt or anything... My phone just broke. I only got it fixed a moment ago."}
+    ],
+    "2": [
+      {"id": 7543, "delay": 9, "text": "That sounds lovely. In that case... could you help me with my sunscreen when we go, Commander?"}
+    ]
+  },
+  "675": {
+    "1": [
+      {"id": 7559, "delay": 9, "text": "Yep. Very big. Very white. A bit on the hard side, though. Come with me sometime, Commander?"}
+    ],
+    "2": [
+      {"id": 7561, "delay": 9, "text": "Never thought so before. Now that you've said it, maybe it does. So come with me next time, Commander."}
+    ]
+  },
+  "676": {
+    "1": [
+      {"id": 7577, "delay": 9, "text": "I just DMed you my address, so get over here right now, Commander! I shall explain your fate to you in person~"}
+    ],
+    "2": [
+      {"id": 7579, "delay": 9, "text": "...No! I do NOT need help! But if you'd like your fate told, Commander, I can DM you my address. Hurry up and come!"}
+    ]
+  },
+  "677": {
+    "1": [
+      {"id": 7590, "delay": 9, "text": "So it's my turn to feed my owner this time? Sounds good. Say aah, I'll feed you mouth to mouth—"}
+    ],
+    "2": [
+      {"id": 7592, "delay": 9, "text": "Welcome. Now I can do all the eating and none of the work!"}
+    ]
+  },
+  "678": {
+    "1": [
+      {"id": 7606, "delay": 9, "text": "My shield's durability ran out. A narrow defeat... If only you were there as my partner, Commander~"}
+    ],
+    "2": [
+      {"id": 7608, "delay": 9, "text": "With your aid, Commander, I am certain to clear it with ease!"}
+    ]
+  },
+  "679": {
+    "1": [
+      {"id": 7621, "delay": 9, "text": "They really are outfits that call for a certain figure! But I'm only going to wear some of them. The rest are for reference, so it's no problem at all~"}
+    ],
+    "2": [
+      {"id": 7623, "delay": 9, "text": "Huh? There are places like that? Please, you simply must tell me, Commander!"}
+    ]
+  },
+  "680": {
+    "1": [
+      {"id": 7637, "delay": 9, "text": "A special holiday edition?! I have to go buy one and study it!"}
+    ],
+    "2": [
+      {"id": 7639, "delay": 9, "text": "I can't tell you that yet, Commander. Please look forward to it!"}
+    ]
+  },
+  "681": {
+    "1": [
+      {"id": 7652, "delay": 9, "text": "It's a piece of paper... that says \"Thank you for playing\"?"}
+    ],
+    "2": [
+      {"id": 7654, "delay": 9, "text": "If it pleases Your Excellency, I shall display it in your office. It's already on your desk~"}
+    ]
+  },
+  "682": {
+    "1": [
+      {"id": 7665, "delay": 9, "text": "Yes, I am! Please, Commander, take up that whip and punish me without mercy~!"}
+    ],
+    "2": [
+      {"id": 7667, "delay": 9, "text": "All right... No, not all right! That's not how this is supposed to go! You have to punish me harshly, Commander!"}
+    ]
+  },
+  "683": {
+    "1": [
+      {"id": 7680, "delay": 9, "text": "Commander... You saw it, so you have to take responsibility!"}
+    ],
+    "2": [
+      {"id": 7682, "delay": 9, "text": "I couldn't possibly trouble you like that, Commander... Well, if you insist, then please do!"}
+    ]
+  },
+  "20003": {
+    "1": [
+      {"id": 100089, "delay": 56, "text": "There won't be a next time!!"},
+      {"id": 100090, "delay": 76, "text": "I'm sorry, Commander. Whenever you need me, I, Fu Shun, will be there on the double!"},
+      {"id": 100091, "delay": 96, "text": "Sorry for all the trouble, Commander!"}
+    ],
+    "2": [
+      {"id": 100093, "delay": 56, "text": "overtime... uh... is there any other option"},
+      {"id": 100094, "delay": 76, "text": "Do you need help, Commander? I'm on my way then~"},
+      {"id": 100095, "delay": 96, "text": "That's an invitation, right~? Then I'm coming too~"},
+      {"id": 100096, "delay": 116, "text": "Overtime? I'm number one when it comes to that! Let's do it together, Commander!"},
+      {"id": 100097, "delay": 136, "text": "HEY!! Are you girls seriously going there to work?!"}
+    ]
+  },
+  "20004": {
+    "1": [
+      {"id": 100119, "delay": 56, "text": "Wild? Truly expressing it might feel a little dangerous~"},
+      {"id": 100120, "delay": 76, "text": "A swimsuit with camouflage paint?"},
+      {"id": 100121, "delay": 96, "text": "A swimsuit made out of leaves and vines?"},
+      {"id": 100122, "delay": 116, "text": "I saw it... It was a leopard-print one-piece..."}
+    ],
+    "2": [
+      {"id": 100124, "delay": 56, "text": "Uh-oh. Somebody forgot to write the request."},
+      {"id": 100125, "delay": 76, "text": "Uh-oh. Somebody forgot to write the request."},
+      {"id": 100126, "delay": 96, "text": "Uh-oh. Somebody forgot to write the request."},
+      {"id": 100127, "delay": 116, "text": "Waaah, I'm sorry, Commander! I forgot to drop the request off at your office!!"}
+    ]
+  },
+  "20005": {
+    "1": [
+      {"id": 100157, "delay": 56, "text": "Relax. I can pack in the last ten minutes and still have plenty of time"},
+      {"id": 100158, "delay": 76, "text": "Isn't the last ten minutes cutting it a little too close...?"},
+      {"id": 100159, "delay": 96, "text": "The last twenty minutes then... Not a minute more or it'll eat into my nap"},
+      {"id": 100160, "delay": 116, "text": "But if you're that worried, Commander, you could come over and help me pack?"}
+    ],
+    "2": [
+      {"id": 100162, "delay": 56, "text": "Assemble!"},
+      {"id": 100163, "delay": 76, "text": "Assemble!"},
+      {"id": 100164, "delay": 96, "text": "Then... count me in, too!"},
+      {"id": 100165, "delay": 116, "text": "i can feel the call... i must answer it, like always!"}
+    ]
+  },
+  "20006": {
+    "1": [
+      {"id": 100186, "delay": 56, "text": "I've just been working on a new kind of portable ration! I'll go take some to Miss Fu Shun right away!"},
+      {"id": 100187, "delay": 76, "text": "Mullany... Bring those new rations over here and let me have a look at them first..."},
+      {"id": 100188, "delay": 96, "text": "...Mullany??"},
+      {"id": 100189, "delay": 116, "text": "This is bad! Fu Shun's collapsed in the cafeteria!"}
+    ],
+    "2": [
+      {"id": 100191, "delay": 56, "text": "Heh heh~ The crater development plan I drew up ages ago can finally be put to use!"},
+      {"id": 100192, "delay": 76, "text": "Miss Z13... That development plan of yours was already rejected because of problems with the data..."}
+    ]
+  },
+  "20007": {
+    "1": [
+      {"id": 100223, "delay": 56, "text": "I think I'll just live on the volcano."},
+      {"id": 100224, "delay": 76, "text": "Wait, no! This is bad! I think the volcano is really about to erupt!!"},
+      {"id": 100225, "delay": 96, "text": "...Good thing I asked Soobrazitelny to put a tracker on the gear she prepared for you. I'm on my way."},
+      {"id": 100226, "delay": 116, "text": "The rescue was a success~ Miss Fu Shun is safe and sound, so don't worry, everyone."}
+    ],
+    "2": [
+      {"id": 100228, "delay": 56, "text": "Pleasure doing business with you Commander~"},
+      {"id": 100229, "delay": 76, "text": "I read it, and it's super detailed! This is a huge help!"},
+      {"id": 100230, "delay": 96, "text": "If you're the one who put it together, Commander, I'll be fine as long as I just follow you around~"}
+    ]
+  },
+  "20008": {
+    "1": [
+      {"id": 100252, "delay": 56, "text": "I should have bought two extra tickets..."},
+      {"id": 100253, "delay": 76, "text": "I still have a ticket... I would like to go and see the show with you, Commander."},
+      {"id": 100254, "delay": 96, "text": "Come with me, Owner~ I only have one ticket, but we'll be just fine if we squeeze together! :3"},
+      {"id": 100255, "delay": 116, "text": "We have reserved a special seat for you, Commander. I've sent you a DM."}
+    ],
+    "2": [
+      {"id": 100257, "delay": 56, "text": "That reminds me, I have a tiny little question~ Whose performance did you like best, Commander?"},
+      {"id": 100258, "delay": 76, "text": "Is that even up for debate? My stage illusions, of course~"},
+      {"id": 100259, "delay": 96, "text": "My flying trapeze magic had the Commander's eyes glued to me, too!"},
+      {"id": 100260, "delay": 116, "text": "And I shot an arrow straight through the Commander's heart!"},
+      {"id": 100261, "delay": 136, "text": "The competition is fierce. Are you prepared to face this question, Commander?"}
+    ]
+  },
+  "20009": {
+    "1": [
+      {"id": 100286, "delay": 56, "text": "Teeth are more delicate than you think, you know? If you don't look after them day to day, you'll pay a heavy price!"},
+      {"id": 100287, "delay": 76, "text": "I would much rather evolve the power to grow new teeth for the rest of my life..."},
+      {"id": 100288, "delay": 96, "text": "a big shark can do that, no problem! guraaawr!"}
+    ],
+    "2": [
+      {"id": 100290, "delay": 56, "text": "Commander, Commander! Tell me in secret what really happened! I promise I won't tell anyone!"},
+      {"id": 100291, "delay": 76, "text": "Some things need no explanation..."}
+    ]
+  },
+  "20010": {
+    "1": [
+      {"id": 100314, "delay": 56, "text": "There are many mysterious powers in this world, each manifesting in its own way. Ghost stories are most likely one of them!"},
+      {"id": 100315, "delay": 76, "text": "I'd love to see one with my own eyes~"},
+      {"id": 100316, "delay": 96, "text": "I wonder how they would fare against \"magic\"~"}
+    ],
+    "2": [
+      {"id": 100318, "delay": 56, "text": "The head nurse knows nothing about that~"},
+      {"id": 100319, "delay": 76, "text": "Don't be scared, Commander! I'll go patrol outside your office and protect you!"},
+      {"id": 100320, "delay": 96, "text": "I'll reinforce the door!"},
+      {"id": 100321, "delay": 116, "text": "I'll set up barricades!"},
+      {"id": 100322, "delay": 136, "text": "Then Taihou shall be inside the office, guarding you up close~♡"}
+    ]
+  },
+  "20011": {
+    "1": [
+      {"id": 100358, "delay": 56, "text": "Could it be... you got complimentary tickets, Commander?!"},
+      {"id": 100359, "delay": 76, "text": "Shouldn't you be giving a speech at the opening ceremony as the guest of honor, Commander?"},
+      {"id": 100360, "delay": 96, "text": "Whoaaa! I'm so jealous!!"}
+    ],
+    "2": [
+      {"id": 100362, "delay": 56, "text": "You said it, Commander, nya~ A race this good is best watched with snacks, nya~"},
+      {"id": 100363, "delay": 76, "text": "Preorders are now open for the race-day cola and fries combo. Supplies are limited. First come, first served."},
+      {"id": 100364, "delay": 96, "text": "So the part-time job you were talking about, Akashi, was delivering cola and fries at the racetrack...?"},
+      {"id": 100365, "delay": 116, "text": "Ehehe~ You caught me, nya~"}
+    ]
+  },
+  "20012": {
+    "1": [
+      {"id": 100391, "delay": 56, "text": "If you like it, hurry up and come over. I'll tailor one just for you."},
+      {"id": 100392, "delay": 76, "text": "So decisive! I like it! Put the whole thing on my tab!"},
+      {"id": 100393, "delay": 96, "text": "I can provide the Commander's measurements, you know? I took them just the other day~"},
+      {"id": 100394, "delay": 116, "text": "why do you have the commander's measurements, chang feng?"},
+      {"id": 100395, "delay": 136, "text": "...It's grown-up stuff. Little kids shouldn't ask."}
+    ],
+    "2": [
+      {"id": 100397, "delay": 56, "text": "Commander... Hehe♡ Looks like you don't understand at all...♡"},
+      {"id": 100398, "delay": 76, "text": "If you'd like to understand, we have some nice things in our room~"},
+      {"id": 100399, "delay": 96, "text": "Let us open the door to a whole new world for you tonight~"}
+    ]
+  },
+  "20013": {
+    "1": [
+      {"id": 100424, "delay": 56, "text": "Everyone?"},
+      {"id": 100425, "delay": 76, "text": "Happy?"},
+      {"id": 100426, "delay": 96, "text": "Plymouth will come and grant your wish right this moment, Commander~"},
+      {"id": 100427, "delay": 116, "text": "From now on, let's all stay by the Commander's side and be happy together!"},
+      {"id": 100428, "delay": 136, "text": "It seems I'll have to prepare an even nicer collar~"}
+    ],
+    "2": [
+      {"id": 100430, "delay": 56, "text": "Whoa...! Under \"the moment you felt the happiest,\" the Commander actually wrote—"},
+      {"id": 100431, "delay": 76, "text": "...What?"},
+      {"id": 100432, "delay": 96, "text": "Don't keep us in suspense. Out with it."},
+      {"id": 100433, "delay": 116, "text": "I want to know! Tell me, tell me, tell me!"},
+      {"id": 100434, "delay": 136, "text": "Nope~! Survey answers are private, so I can't just go around sharing them!"}
+    ]
+  },
+  "20014": {
+    "1": [
+      {"id": 100462, "delay": 56, "text": "Commander... art thou fond of white foxes?"},
+      {"id": 100463, "delay": 76, "text": "There is no need to fixate on color, little one. Black foxes have a charm all their own, you know?"},
+      {"id": 100464, "delay": 96, "text": "Is it the fluffy feeling you like?"},
+      {"id": 100465, "delay": 116, "text": "Good. The advantage is ours."}
+    ],
+    "2": [
+      {"id": 100467, "delay": 56, "text": "Ugh... Do not tease us any further..."},
+      {"id": 100468, "delay": 76, "text": "The truth came out before I even got to investigate. Should I be happy or sad about that?"},
+      {"id": 100469, "delay": 96, "text": "And there goes my new series, straight down the drain—"}
+    ]
+  },
+  "20015": {
+    "1": [
+      {"id": 100504, "delay": 56, "text": "Everyone lives their own way, so it is only natural that they would each understand romance differently."},
+      {"id": 100505, "delay": 76, "text": "Haha, it's way more fun when everybody has something different to say!"},
+      {"id": 100506, "delay": 96, "text": "What about you, Commander? How about we talk it over with a drink?"},
+      {"id": 100507, "delay": 116, "text": "And here I thought there'd be a fight... I'll go start a new thread. How about \"On the Relationship Between Romance and Stockings\"~?"}
+    ],
+    "2": [
+      {"id": 100509, "delay": 56, "text": "Is it... slowly telling the words you want to say to someone important? >w<"},
+      {"id": 100510, "delay": 76, "text": "Is it remembering every little habit of your best friend?"},
+      {"id": 100511, "delay": 96, "text": "Is it sharing the joy of victory with someone important?"},
+      {"id": 100512, "delay": 116, "text": "Is it having breakfast, lunch, dinner, and milk together?"},
+      {"id": 100513, "delay": 136, "text": "Is it finishing work on time, clocking out on time, and going on vacation on time?"},
+      {"id": 100514, "delay": 156, "text": "Is it still having energy left after clearing an event?"},
+      {"id": 100515, "delay": 176, "text": "What's that supposed to mean? @DEN"},
+      {"id": 100516, "delay": 196, "text": "It's... how happy I am to have met you all."}
+    ]
+  },
+  "20016": {
+    "1": [
+      {"id": 100544, "delay": 56, "text": "We're all perfectly normal! Nothing weird here! Let's have a happy Halloween!"},
+      {"id": 100545, "delay": 76, "text": "Commander, are you not celebrating with us?"},
+      {"id": 100546, "delay": 96, "text": "We have been looking for you. Please join us, Commander."},
+      {"id": 100547, "delay": 116, "text": "Found you~"}
+    ],
+    "2": [
+      {"id": 100549, "delay": 56, "text": "It's okay. I will make them one of us."},
+      {"id": 100550, "delay": 76, "text": "Should, we, increase, the intensity?"},
+      {"id": 100551, "delay": 96, "text": "The celebration is so joyful. Everyone will adapt, in time."},
+      {"id": 100552, "delay": 116, "text": "Happy Halloween! Happy Halloween! Happy Halloween!"}
+    ]
+  },
+  "20017": {
+    "1": [
+      {"id": 100582, "delay": 56, "text": "Don't be too sad, Commander. Akashi will be okay!"},
+      {"id": 100583, "delay": 76, "text": "Do not be too sad, Commander. I will be taking over Akashi's shop."},
+      {"id": 100584, "delay": 96, "text": "I'm back... So tired, nya. It was just a misunderstanding, nya. It's all cleared up now, nya."}
+    ],
+    "2": [
+      {"id": 100586, "delay": 56, "text": "The new clothes... look really nice. My fortune-telling said you would like them too, Commander... ///"},
+      {"id": 100587, "delay": 76, "text": "I bought some too, and they're very comfortable. I was so happy that... I got lost on the way back."},
+      {"id": 100588, "delay": 96, "text": "Every one of these reviews is one hundred percent genuine, nya! Come visit Akashi's shop more often, Commander, nya!"}
+    ]
+  },
+  "20018": {
+    "1": [
+      {"id": 100617, "delay": 56, "text": "Mm-hmm~ Hehe~ But of course! This is my very own adventure, as told by me in person!"},
+      {"id": 100618, "delay": 76, "text": "Since space was limited, I even cut my thousand-word explanation of the flight plan..."},
+      {"id": 100619, "delay": 96, "text": "One can tell that the editor who wrote it down has quite the command of a story's rhythm."},
+      {"id": 100620, "delay": 116, "text": "A flight plan... That sounds fun. Shall we all talk about it together next time?"},
+      {"id": 100621, "delay": 136, "text": "It would be my pleasure!"}
+    ],
+    "2": [
+      {"id": 100623, "delay": 56, "text": "I'm fine! The \"Crimson-Winged Meteor\" has an emergency teleportation device that releases its rider in an instant!"},
+      {"id": 100624, "delay": 76, "text": "Teleportation? You mean a parachute, right?"},
+      {"id": 100625, "delay": 96, "text": "Physical teleportation is still teleportation."},
+      {"id": 100626, "delay": 116, "text": "Haha, still, shouldn't we find a way to keep it from happening in the first place...?"}
+    ]
+  }
+}
