@@ -314,6 +314,13 @@ func TestLocal_CDN_Pictures(t *testing.T) {
 	if state, body := request("/pic/"+name, ""); state != 200 || body != picture || officialOn.Load() != before {
 		t.Fatalf("from the mirror: %d %q", state, body)
 	}
+	// and were a name to get past cdnPicture, the folder is as far as it goes
+	kept := &cdnMirror{dir: mirror}
+	for _, name := range []string{"../secret.png", "../../secret.png", "/secret.png", "a/../../../secret.png"} {
+		if rel, err := filepath.Rel(filepath.Join(mirror, "pic"), kept.pictureFile(name)); err != nil || strings.HasPrefix(rel, "..") {
+			t.Errorf("%s is kept at %s", name, kept.pictureFile(name))
+		}
+	}
 	for _, path := range []string{"/pic/..%2Fsecret.png", "/pic/a%5Cb.png", "/pic/...png", "/pic/a/b.png", "/pic/x.exe"} {
 		if got := cdnPicture(path); got != "" {
 			t.Errorf("%s names %q", path, got)

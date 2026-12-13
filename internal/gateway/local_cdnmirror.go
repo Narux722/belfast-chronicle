@@ -262,12 +262,18 @@ func writeNew(file string, fill func(io.Writer) (bool, error)) {
 	}
 }
 
+// pictureFile is where a picture is kept. cdnPicture already refuses a name
+// that leads elsewhere; cleaned from the root, it can't whatever it is.
+func (m *cdnMirror) pictureFile(name string) string {
+	return filepath.Join(m.dir, "pic", filepath.Clean("/"+name))
+}
+
 // picture is a kept picture's file, "" when there is none.
 func (m *cdnMirror) picture(name string) string {
 	if name == "" || m.dir == "" {
 		return ""
 	}
-	file := filepath.Join(m.dir, "pic", name)
+	file := m.pictureFile(name)
 	if info, err := os.Stat(file); err != nil || info.IsDir() || info.Size() == 0 {
 		return ""
 	}
@@ -281,7 +287,7 @@ func (m *cdnMirror) relayPicture(w http.ResponseWriter, resp *http.Response, nam
 		_, _ = io.Copy(w, resp.Body)
 		return
 	}
-	writeNew(filepath.Join(m.dir, "pic", name), func(file io.Writer) (bool, error) {
+	writeNew(m.pictureFile(name), func(file io.Writer) (bool, error) {
 		n, err := io.Copy(io.MultiWriter(w, file), resp.Body)
 		return n == resp.ContentLength, err
 	})
