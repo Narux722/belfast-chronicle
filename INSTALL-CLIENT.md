@@ -52,7 +52,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 |---|---|
 | `bundles/` | the patched and added bundles: 1,169 files, 427 MB |
 | `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
-| `mirror/` | the hash lists of the pinned version and the group file of the basic download; it also keeps every file the official CDN serves through the local one (git ignores those) |
+| `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,373 files, 390 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
 | `PACK.json`, `SHA256SUMS` | what was built, and each file's sum |
@@ -224,7 +224,7 @@ A commander with many ships and skins needs their files before the main screen: 
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
 - **The game stays on LOADING after a download.** Close it and open it again.
-- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr server-tables` shows how many rows it read (`[server-tables] 5788 rows…` with the shipped data), or that they were not loaded.
+- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr server-tables` shows how many rows it read (`[server-tables] 6869 rows…` with the shipped data), or that they were not loaded.
 - **The local CDN doesn't start.** The log says which configuration it read (`LocalCDN/Load`); without `client-pack/local_cdn.json` and without a file of the installation's own it stays off, and the game downloads the official client.
 - **The login panel doesn't show.** `server_config.txt` must be in the game's own data folder, made after the game ran once.
 - **Port 80 is taken.** Free it; the game's gateway port can't change.
