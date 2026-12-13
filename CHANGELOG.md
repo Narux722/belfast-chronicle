@@ -1,6 +1,6 @@
 # Changelog
 
-What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine section is the official behavior the EN client 9.4.82 expects; the layer section is optional single-player conveniences, each with its own switch in `data/<region>/server`.
+What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine part is the official behavior the EN client 9.4.82 expects. On the single-player branches a second part lists the layer: optional conveniences, each with its own switch in `data/<region>/server`.
 
 ## Engine
 

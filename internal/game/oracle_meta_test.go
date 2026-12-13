@@ -18,7 +18,7 @@ import (
 // and target_id's enemy level.
 func TestOracle_Meta_MissionsTactical(t *testing.T) {
 	if l := metaSkillExpLimits(); l != [2]uint32{30000, 9000} {
-		t.Fatalf("gameset meta_skill_exp_max/double %v, client 9.3.397 has 30000 and 9000", l)
+		t.Fatalf("gameset meta_skill_exp_max/double %v, the client has 30000 and 9000", l)
 	}
 	// a META ship whose level 1 skill has a mission 180 with its group
 	var template, skill uint32

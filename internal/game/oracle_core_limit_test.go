@@ -24,7 +24,7 @@ func TestOracle_Ships_CapSpecializedCore(t *testing.T) {
 func capOfCores(t *testing.T, after func(give func(uint32) uint32, limit func(time.Time) uint32)) {
 	t.Helper()
 	if specializedCoreCap != [2]uint32{59010, 5000} || itemSpecializedCore != 59010 {
-		t.Fatalf("urpt_chapter_max %v, item %d; client 9.3.397 has [59010, 5000]", specializedCoreCap, itemSpecializedCore)
+		t.Fatalf("urpt_chapter_max %v, item %d; the client has [59010, 5000]", specializedCoreCap, itemSpecializedCore)
 	}
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, dayShop)

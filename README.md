@@ -1,6 +1,6 @@
 # Belfast (engine)
 
-A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients without jailbreak or root.
+A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients: what the device needs is to find this server where it looks for the official one (see [INSTALL.md](INSTALL.md)).
 
 This branch is the **engine**: the server behaving as the official one does for the EN client 9.4.82, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
@@ -52,7 +52,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 
 ### Missions, profile and medals
 
-- Many missions that never advanced now do: stars, levels, affinity, skills, purchases, event counters.
+- Many missions that never advanced now do: stars, levels, affinity, skills, purchases, event counters and points.
 - Daily missions renew at every day change; random daily event missions are handed out.
 - Mystery reward items open when claimed, and the other prizes an event pays as a virtual item (chat sticker packs, gear skin boxes, random toys) give what they hold; Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
@@ -121,7 +121,7 @@ Measured release against release on the same machine (start-up and requests meas
 | granting a reward | 12.5 ms | 2.67 ms |
 | moving on a campaign map | 6.43 ms | 0.29 ms |
 
-How: every table is read once at load, with its overlay and its rules applied only to the rows they change; SQL statements are prepared once; the tasks after a request are worked out from one read; transactions take their turn instead of sleeping on the database lock. Benchmarks live next to the code (`go test ./internal/game/ -run '^$' -bench Rend`).
+How: every table is read once at load, with its overlay and its rules applied only to the rows they change; SQL statements are prepared once; the tasks after a request are worked out from one read; transactions take their turn instead of sleeping on the database lock. Benchmarks live next to the code (`go test ./internal/game/ -run '^$' -bench Perf`).
 
 ### Resilience
 

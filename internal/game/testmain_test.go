@@ -453,7 +453,7 @@ func sourceLuaClient() string {
 	return filepath.Join("..", "..", ".client", "lua")
 }
 
-// tableClient reads a table of client 9.3.397 for the oracles: datos\
+// tableClient reads a table of the pinned client for the oracles: datos\
 // (sharecfgdata) wins over arm64\ (scripts64, what the game loads). Returns
 // id -> normalized row (see normalizeTest). Without the tables, the test is
 // skipped.
