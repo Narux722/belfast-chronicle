@@ -171,7 +171,7 @@ func (tx *Tx) castVotes(config activityConfig, stage, candidate, count uint32, n
 			drops = append(drops, dropInfo(shown[0], shown[1], shown[2]))
 		}
 	}
-	return drops, nil
+	return resolveMysteryDrops(drops), nil // motor: mysterydrops.go
 }
 
 // voteRanking is a stage's ranking with the commander's votes (value1 the

@@ -76,7 +76,8 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters, the points of an event that only its ranking counts.
 - Daily missions renew at every day change.
 - Random daily event missions are handed out.
-- Mystery reward items are opened when claimed.
+- Mystery reward items are opened when claimed. So are, since 2026-12-14, the ones that come from outside the missions (the 7-day sign-ins, the points' milestones, the cruise and Black Friday passes, the sign-in calendars, the votes, the Ninjutsu Dojo, the commander's level and META rewards, the minigames, the guild boss and the boss rushes): they stayed in the bag without a use until the next entry.
+- The daily mission list of a mini-event replayed from the gallery (Yamashiro's) moves on to its next day as soon as the day's mission is claimed; the page stayed on the claimed one until the next entry.
 - Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
 - Akashi's questline can be played: thirty taps on her in the shop start it, its twenty tasks follow one another (the daily mission claimed fourteen times, the tech packs opened, the gear crafted) and the eleven pawprints hidden in the screens can be found.
@@ -116,6 +117,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 
 ### Campaign maps
 
+- An event's EX stage gives no loot and no EXP, as in the official game, where it is a challenge with its own score: it gave a boss's Specialized Core, coins and commander EXP. The mission for clearing it (500 Cognitive Chips) is as it was.
 - Cargo fleets drop the coins players measured, 35, 38 or 39 and 42 by size (they drop no ships), and elite fleets about 13; the other fleets keep their 9 and the boss its 44.
 - Daily Raids give their coins (the client only names them, "Few" to "Numerous"): about 800 to 1300 in Escort, Advance and Fierce Assault by level, 100 to 350 in Supply Line Disruption, 300 and 350 in Tactical Training, 170 and 350 in Module Development, Quick Battles included. A won raid gives commander EXP, as a campaign battle of the stage.
 - A War Archives D map's boss in Clearing Mode gives a clear bonus, as chapters 9 to 16 do: 600–700 coins on the first D map, 900–1000 on the second and 1050–1150 on the third, with 3 to 7, 8 or 9 T2 and T3 upgrade parts.

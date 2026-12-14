@@ -1032,6 +1032,7 @@ func (tx *Tx) ptOperation(config activityConfig, cmd, arg1, arg2 uint32, now tim
 	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 		return nil, nil, err
 	}
+	drops = resolveMysteryDrops(drops) // motor: mysterydrops.go
 	return drops, nil, tx.grantDrops(drops)
 }
 

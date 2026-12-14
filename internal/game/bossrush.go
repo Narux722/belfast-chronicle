@@ -748,7 +748,8 @@ func (game *Game) bossRushSettle(client *connection.Client, config activityConfi
 }
 
 // bossRushAwards adds an awards display's entries to drops, but the ones of
-// count 0 (shown as "may drop": what the battles drop).
+// count 0 (shown as "may drop": what the battles drop). motor: a mystery item
+// among them is drawn (mysterydrops.go).
 func bossRushAwards(raw json.RawMessage, drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	var entries [][]uint32
 	if json.Unmarshal(raw, &entries) != nil {
@@ -756,7 +757,7 @@ func bossRushAwards(raw json.RawMessage, drops []*protobuf.DROPINFO) []*protobuf
 	}
 	for _, entry := range entries {
 		if len(entry) >= 3 && entry[2] > 0 {
-			drops = mergeDrop(drops, entry[0], entry[1], entry[2])
+			drops = resolveContent(drops, entry[0], entry[1], entry[2])
 		}
 	}
 	return drops

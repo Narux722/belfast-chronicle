@@ -173,3 +173,75 @@ func TestEngine_Record_BattleOfMap(t *testing.T) {
 		t.Errorf("Eagle Union EXP in its medal: %d; the ships earned %d", got, won)
 	}
 }
+
+// TestEngine_ExtraStage_GivesNothing: an event's EX stage is a challenge, won
+// without rewards or EXP [wiki EN: Crimson Echoes, "does not give any rewards
+// or experience"]. In the tables no EX chapter has awards and no boss of
+// theirs a drop list, though one has EXP (1715001, Remnants of Dust's): it is
+// the one fought here along the real path. The last stage before the EX does
+// pay.
+func TestEngine_ExtraStage_GivesNothing(t *testing.T) {
+	official(t)
+	const last, extra = 1710026, 1710051 // Revelations of Dust, D3 and EX
+	if expeditionTemplates[1715001].Exp == 0 {
+		t.Error("1715001 has no EXP any more")
+	}
+	openTestActivity(t, chapterActIDs()[extra], 12)
+	boss := func(stage uint32) expeditionTemplate {
+		for _, id := range chapterTemplates[stage].bosses {
+			if expedition, ok := expeditionTemplates[id]; ok && expedition.isBoss() {
+				return expedition
+			}
+		}
+		t.Fatalf("stage %d without a boss", stage)
+		return expeditionTemplate{}
+	}
+	if drops := scenarioDrops(chapterTemplates[last], boss(last), scoreS); len(drops) == 0 {
+		t.Error("the last stage's boss gives nothing")
+	}
+	if drops := scenarioDrops(chapterTemplates[extra], boss(extra), scoreS); len(drops) != 0 {
+		t.Errorf("the EX stage's boss gives %v", drops)
+	}
+
+	ctx := context.Background()
+	game, cid, fleet := sortieOfTest(t, extra, []uint32{101171, 102051}, 0)
+	session, _ := loadChapter(ctx, game.DB.Queries, cid)
+	var target *protobuf.CHAPTERCELLINFO_P13
+	for _, cell := range session.info.CellList {
+		if isEnemyCell(cell) {
+			target = cell
+			break
+		}
+	}
+	if target == nil {
+		t.Fatal("the EX stage has no one to fight")
+	}
+	session.info.MainGroupList[0].Pos = cellPos(target.GetPos().GetRow(), target.GetPos().GetColumn())
+	if err := session.save(ctx, game.DB.Queries, cid); err != nil {
+		t.Fatal(err)
+	}
+	client := fakeClient(cid)
+	if err := game.handleBeginStage(client, &protobuf.CS_40001{System: proto.Uint32(systemScenario), Data: target.ItemId, ShipIdList: fleet}); err != nil {
+		t.Fatal(err)
+	}
+	var stats []*protobuf.STATISTICSINFO
+	for _, id := range fleet {
+		stats = append(stats, &protobuf.STATISTICSINFO{ShipId: proto.Uint32(id), HpRest: proto.Uint32(fullHP)})
+	}
+	client = fakeClient(cid)
+	if err := game.handleFinishStage(client, &protobuf.CS_40003{System: proto.Uint32(systemScenario), Data: target.ItemId, Score: proto.Uint32(scoreS), Statistics: stats}); err != nil {
+		t.Fatal(err)
+	}
+	reply := firstOne[*protobuf.SC_40004](t, client, 40004)
+	if reply.GetResult() != 0 {
+		t.Fatalf("CS_40003: result %d", reply.GetResult())
+	}
+	if len(reply.GetDropInfo()) != 0 || len(reply.GetExtraDropInfo()) != 0 || reply.GetPlayerExp() != 0 {
+		t.Errorf("the EX stage gave %v and %v, and %d commander EXP", reply.GetDropInfo(), reply.GetExtraDropInfo(), reply.GetPlayerExp())
+	}
+	for _, ship := range reply.GetShipExpList() {
+		if ship.GetExp() != 0 {
+			t.Errorf("ship %d got %d EXP", ship.GetShipId(), ship.GetExp())
+		}
+	}
+}

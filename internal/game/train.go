@@ -258,5 +258,5 @@ func (tx *Tx) operateTrain(config activityConfig, req *protobuf.CS_11202) ([]*pr
 			return nil, err
 		}
 	}
-	return drops, nil
+	return resolveMysteryDrops(drops), nil // motor: mysterydrops.go
 }

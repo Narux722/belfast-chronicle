@@ -103,6 +103,7 @@ func (game *Game) manualSignOperation(client *connection.Client, config activity
 					return err
 				}
 			}
+			drops = resolveMysteryDrops(drops) // motor: mysterydrops.go
 			if err := tx.grantDrops(drops); err != nil {
 				return err
 			}

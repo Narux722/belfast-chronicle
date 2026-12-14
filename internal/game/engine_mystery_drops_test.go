@@ -75,6 +75,97 @@ func TestEngine_MysteryDrops_TurnsTheCountedOnes(t *testing.T) {
 	}
 }
 
+// Every prize of an event page that pays a "Mystery" item (the 7-day
+// sign-ins, the points' milestones, the sign-in calendars, the passes) gives
+// and shows what it stands for: left as it is, it sits in the bag without a
+// use. The sign-in 3 pays three T3 Mystery Tech Packs on its fifth day; the
+// points page 920, two T3 Mystery Retrofit Blueprints on its thirtieth
+// milestone.
+func TestEngine_MysteryDrops_OpenedOnClaim(t *testing.T) {
+	opened := func(t *testing.T, game *Game, commanderID uint32, drops []*protobuf.DROPINFO, want uint32) {
+		t.Helper()
+		total := uint32(0)
+		for _, drop := range drops {
+			if mysteryPlaceholder(drop.GetId()) {
+				t.Errorf("the claim shows %v unopened", drop)
+			}
+			total += drop.GetNumber()
+		}
+		if total != want {
+			t.Errorf("the claim shows %d things, want %d: %v", total, want, drops)
+		}
+		rows, err := game.DB.ListItems(context.Background(), commanderID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range rows {
+			if row.Count > 0 && mysteryPlaceholder(row.ItemID) {
+				t.Errorf("%d of %d unopened in the bag", row.Count, row.ItemID)
+			}
+		}
+	}
+	t.Run("7-day sign-in", func(t *testing.T) {
+		config := openTestActivity(t, 3, activityType7DaysLogin)
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, dayShop)
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+			if err != nil {
+				return err
+			}
+			state.Data1 = 4
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		})
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(3), Cmd: proto.Uint32(1)})
+		if reply.GetResult() != 0 {
+			t.Fatalf("result %d", reply.GetResult())
+		}
+		opened(t, game, c.ID, reply.GetAwardList(), 3)
+	})
+	t.Run("points milestone", func(t *testing.T) {
+		config := openTestActivity(t, 920, 74)
+		row := eventPages().pts[config.ConfigID]
+		if drop := row.DropClient[29]; drop[0] != dropTypeItem || drop[1] != 54051 || drop[2] != 2 {
+			t.Fatalf("milestone 30 pays %v", drop)
+		}
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, dayShop)
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+			if err != nil {
+				return err
+			}
+			state.Data1 = row.Target[29]
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		})
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(920), Cmd: proto.Uint32(1), Arg1: proto.Uint32(row.Target[29])})
+		if reply.GetResult() != 0 {
+			t.Fatalf("result %d", reply.GetResult())
+		}
+		opened(t, game, c.ID, reply.GetAwardList(), 2)
+	})
+	t.Run("the other lists", func(t *testing.T) {
+		const part = 54016 // T3 Mystery Gear Part
+		for _, drops := range [][]*protobuf.DROPINFO{
+			configDrops([][]uint32{{dropTypeItem, part, 3}}),
+			resolveMysteryDrops([]*protobuf.DROPINFO{dropInfo(dropTypeItem, part, 3)}),
+			resolveMysteryDrops([]*protobuf.DROPINFO{dropInfo(dropTypeVItem, part, 3)}),
+			bossRushAwards(json.RawMessage("[[2, 54016, 3], [2, 54017, 0]]"), nil),
+		} {
+			total := uint32(0)
+			for _, drop := range drops {
+				if drop.GetType() != dropTypeItem || mysteryPlaceholder(drop.GetId()) {
+					t.Errorf("%v unopened", drop)
+				}
+				total += drop.GetNumber()
+			}
+			if total != 3 {
+				t.Errorf("drew %d parts, want 3", total)
+			}
+		}
+	})
+}
+
 // The mission a story event ends with belongs to another activity
 // (config_client.task_id): claimed, it stays in SC_20001 while the event
 // runs, where its page looks for it.
