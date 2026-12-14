@@ -378,6 +378,7 @@ func (op *worldOp) move(row, column uint32) error {
 	op.mark(from)
 	fleet.Row, fleet.Column = end[0], end[1]
 	op.mark(end)
+	op.reconnoitre(end) // motor: worldrecon.go, a Weather Anomaly Node
 	for _, cell := range path {
 		op.reply.MovePath = append(op.reply.MovePath, worldCellPos(cell[0], cell[1]))
 		discoverAround(op.m, cell[0], cell[1])
@@ -431,8 +432,8 @@ func (op *worldOp) round() error {
 	op.state.Round++
 	op.spendRound()        // motor: worldtraps.go, the buffs counted in rounds
 	op.reinforceRound()    // motor: worldreinforce.go, the Obscured Zones' waves
+	op.puzzleRound()       // motor: worldpuzzle.go, what runs again after each action
 	op.alliedRetakeRound() // motor: worldstrongholdallied.go, a retake's turns
-	template := worldTemplates[op.m.TemplateID]
 	for _, fleet := range op.state.Fleets {
 		if fleet.Submarine {
 			continue
@@ -442,19 +443,11 @@ func (op *worldOp) round() error {
 		if !ok || land.Type != worldTerrainWind {
 			continue
 		}
-		var path [][2]uint32
-		cell := from
-		for range max(land.Distance, 1) {
-			next := [2]uint32{uint32(int32(cell[0]) + land.DirRow), uint32(int32(cell[1]) + land.DirColumn)}
-			if !template.isWalkable(next[0], next[1]) || !op.m.stayPoint(next, op.state.Fleets, fleet) {
-				break
-			}
-			path = append(path, next)
-			cell = next
-		}
+		path := op.windPath(fleet, land) // motor: worldwind.go
 		if len(path) == 0 {
 			continue
 		}
+		cell := path[len(path)-1] // motor: where it leaves the fleet
 		fleet.Row, fleet.Column = cell[0], cell[1]
 		act := &protobuf.AI_ACT_P33{AiPos: worldCellPos(from[0], from[1]), Type: proto.Uint32(worldAttachFleet)}
 		for _, step := range path {
@@ -842,6 +835,7 @@ func (op *worldOp) switchMap(randomID, entrance uint32, cell *[2]uint32, pay boo
 			}
 		}
 	}
+	op.facilityDoors(dest) // motor: worldfacility.go, the way back to a facility that isn't done
 	state.enterMap(dest)
 	state.MapID = randomID
 	state.EnterMapID = entrance
@@ -851,6 +845,7 @@ func (op *worldOp) switchMap(randomID, entrance uint32, cell *[2]uint32, pay boo
 	op.m = dest
 	op.cells, op.lands = nil, nil
 	op.placeFleets(cell)
+	op.storyRootsHere() // motor: worldstorytravel.go, the story's next event goes with the fleets
 	for _, fleet := range state.Fleets {
 		if !fleet.Submarine {
 			op.mark(fleetCell(fleet))
@@ -899,8 +894,11 @@ func (op *worldOp) placeFleets(cell *[2]uint32) {
 		}
 	}
 	template := worldTemplates[op.m.TemplateID]
-	var cells [][2]uint32
-	if cell != nil && template.isWalkable(cell[0], cell[1]) && op.m.stayPoint(*cell, nil, nil) {
+	// motor: worldstorylanding.go, on a story map where the story goes on from
+	cells := storyLanding(op.m, cell, len(normal))
+	if cells != nil {
+		// they are set
+	} else if cell != nil && template.isWalkable(cell[0], cell[1]) && op.m.stayPoint(*cell, nil, nil) {
 		cells = append(cells, *cell)
 		for _, free := range op.m.nearestFree(*cell, len(normal)-1) {
 			cells = append(cells, free)

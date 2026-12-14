@@ -326,11 +326,35 @@ func spawnAnchor(ev *worldAttachment, relative bool) *[2]uint32 {
 	return &[2]uint32{ev.Row, ev.Column}
 }
 
+// offPort is cells without those around the map's port, which are the port's
+// own: the client puts an attachment on each (WorldMap:SetupPort), and an event
+// that appears out of sight on top of one never gets to its screen (the cell's
+// notices overwrite each other, BaseDispatcher:DispatchEvent), so that a camera
+// sent to it stops the game. When there is no other, the nearest free one: in a
+// recording of the official game, the second event of "Chapter 5-4 Teatime",
+// (6, 3) in its table and next to the port on (7, 3), is on (5, 3).
+func offPort(m *worldMap, template *worldTemplate, cells [][2]uint32) [][2]uint32 {
+	if template.port == 0 || len(cells) == 0 {
+		return cells
+	}
+	onPort := func(c [2]uint32) bool { return template.isPortCell(c[0], c[1]) }
+	if rest := slices.DeleteFunc(slices.Clone(cells), onPort); len(rest) > 0 {
+		return rest
+	}
+	for _, near := range m.nearestFree(cells[0], 9) {
+		if !onPort(near) {
+			return [][2]uint32{near}
+		}
+	}
+	return cells
+}
+
 // placeCell is where event id spawns among cells: a structure by its
 // footprint (its cells then reserved), anything else by spawnCell, the cells
 // kept for a structure only for that structure's own pieces (anchor: the
 // cell of the event spawning id relative to itself, nil for none).
 func placeCell(m *worldMap, template *worldTemplate, id uint32, cells [][2]uint32, fleets []*worldFleet, rng *rand.Rand, anchor *[2]uint32) [2]uint32 {
+	cells = offPort(m, template, cells)
 	if foot := worldFootprint(id); len(foot.Taken) > 0 && anchor == nil {
 		if cell, ok := footprintCell(m, template, cells, foot, fleets, rng); ok {
 			m.reserve(cell, foot)

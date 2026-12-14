@@ -58,6 +58,13 @@ func (game *Game) handleWorldState(client *connection.Client, req *protobuf.CS_3
 		// motor: worldstory.go — a world whose story stopped before (its
 		// maps are asked for afterwards: nothing to push)
 		tx.placeStoryRoots(state, now, false)
+		// motor: worldstorytravel.go — the same for the way to the next sector
+		if err := tx.placeStoryTravel(state, now, false); err != nil {
+			return err
+		}
+		if err := tx.placeStoryEvents(state, now); err != nil {
+			return err
+		}
 		if changed {
 			if err := tx.saveWorldState(state); err != nil {
 				return err

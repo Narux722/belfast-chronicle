@@ -295,7 +295,8 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 	if err != nil {
 		return nil, err
 	}
-	if m != nil && !m.outdated(state) {
+	if m != nil && !m.outdated(state) && !facilityOutdated(m) { // motor: worldfacility.go, a floor made empty
+		m.dropGuardedExits()                         // motor: worldfacility.go
 		covered := dropCoveredSigns(m)               // motor: worldsigns.go, a stored map's signs under their supplies
 		covered = repairWeatherSources(m) || covered // motor: worldweather.go, a used device's weather source
 		if repairArrivalEvents(m, state.Count.Progress, state.Fleets, worldRand(worldSeed(tx.commanderID, state.Count.Activations, m.RandomID))) || covered {

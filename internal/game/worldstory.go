@@ -372,6 +372,28 @@ func holdStoryStage(m *worldMap, id uint32) bool {
 	return true
 }
 
+// leadsBack tells whether an event of a story map hands out a story task from
+// before the map's own: 26720, on (5, 5) of "Chapter 5-6-2 Deep Circulation"
+// (267, task 2607), tells again the end of 5-6-0, accepts 5-6-1's task (2606)
+// and takes the fleets back to its map. It isn't there in a recording of the
+// official game: a leftover of the table.
+func leadsBack(randomID, id uint32) bool {
+	first := uint32(0)
+	for task, config := range worldTasks {
+		if config.Type == worldStoryTaskType && slices.Contains(config.FollowingRandom, randomID) && (first == 0 || task < first) {
+			first = task
+		}
+	}
+	return slices.ContainsFunc(eventEffects(id, worldEffectAcceptTask), func(effect worldEffect) bool {
+		params := effectParams(effect)
+		if len(params) == 0 {
+			return false
+		}
+		config, ok := worldTasks[rawUint(params[0])]
+		return ok && config.Type == worldStoryTaskType && rawUint(params[0]) < first
+	})
+}
+
 // storyAutomatic tells whether all of an event's effects run by themselves.
 func storyAutomatic(id uint32) bool {
 	effects := worldEvents[id].Effect

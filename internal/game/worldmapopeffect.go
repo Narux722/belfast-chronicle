@@ -230,6 +230,7 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		}
 	case worldEffectSpawnEvents, worldEffectSpawnRelative:
 		op.spawnEvents(ev, paramUints(params), effect.EffectType == worldEffectSpawnRelative)
+		op.m.dropGuardedExits() // motor: worldfacility.go
 	case worldEffectRemoveEvents:
 		ids := paramUints(params)
 		for _, a := range slices.Clone(op.m.Attachments) {
@@ -520,6 +521,9 @@ func (op *worldOp) condition(raw json.RawMessage, ev *worldAttachment) bool {
 // controller's effects list the same "Pawn" or placeholder again and
 // again); one already on the cell picked isn't added twice.
 func (op *worldOp) spawnEvents(ev *worldAttachment, ids []uint32, relative bool) {
+	if !relative && op.spawnFacility(ids) || op.spawnPuzzle(ev, ids, relative) { // motor: worldfacility.go, worldpuzzle.go
+		return
+	}
 	template := worldTemplates[op.m.TemplateID]
 	for _, id := range ids {
 		config, ok := worldEvents[id]

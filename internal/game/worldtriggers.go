@@ -126,6 +126,8 @@ func (m *worldMap) disarm(t uint32) {
 
 // triggerEffect is a type 25, 26 or 31 effect of ev.
 func (op *worldOp) triggerEffect(kind uint32, ev *worldAttachment, ids []uint32) {
+	op.facilityReset(ids)
+	op.puzzleClock(kind, ids) // motor: worldpuzzle.go
 	if !op.triggersHere(ids) {
 		return
 	}
@@ -150,6 +152,8 @@ func (op *worldOp) triggerEffect(kind uint32, ev *worldAttachment, ids []uint32)
 // fireTriggers is a type 21 effect of ev: the armed triggers bring their
 // events.
 func (op *worldOp) fireTriggers(ev *worldAttachment, ids []uint32) {
+	op.facilityTriggers(ids)
+	op.travelTriggers(ev) // motor: worldstorytravel.go
 	if !op.triggersHere(ids) {
 		return
 	}

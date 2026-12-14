@@ -91,6 +91,9 @@ func generateWorldMap(randomID, templateID uint32, seed uint64) *worldMap {
 	m.Lands = templateLands(template)
 	m.AllDiscovered = template.MapSight == 1
 	rng := worldRand(seed ^ 0x5bd1e995)
+	if placeFacility(m, template) { // motor: worldfacility.go, the two-floor Research Facilities
+		return m
+	}
 	if family := worldEventFamily(randomID); len(family) > 0 {
 		placeFamilyEvents(m, template, family, rng)
 		return m
@@ -218,6 +221,9 @@ func worldEventFamily(randomID uint32) []uint32 {
 	if randomID < 200 || randomID >= 1000 {
 		return nil
 	}
+	if _, ok := worldFacilityFamilies[randomID]; ok { // motor: worldfacility.go, the floors whose events have another number
+		return worldFacilityEvents()[randomID].events
+	}
 	var ids []uint32
 	for id := randomID * 100; id < randomID*100+100; id++ {
 		if _, ok := worldEvents[id]; ok {
@@ -317,9 +323,21 @@ func spawnCell(m *worldMap, template *worldTemplate, cells [][2]uint32, fleets [
 }
 
 func placeFamilyEvents(m *worldMap, template *worldTemplate, family []uint32, rng *rand.Rand) {
-	for _, id := range family {
-		// motor: worldstory.go — a later stage waits for its triggers
-		if !worldSpawnedEvents[id] && !holdStoryStage(m, id) {
+	// motor: worldfacility.go — nor is what only comes in the place of another
+	if isPuzzle(m.RandomID) {
+		puzzleStart(m, template, family) // motor: worldpuzzle.go
+		return
+	}
+	if isFacility(m.RandomID) {
+		for _, id := range startingEvents(family) {
+			spawnWorldEvent(m, template, id, nil, rng)
+		}
+		return
+	}
+	for _, id := range withoutReplacements(slices.DeleteFunc(slices.Clone(family), func(id uint32) bool { return worldSpawnedEvents[id] })) {
+		// motor: worldstory.go — a later stage waits for its triggers, and
+		// what would take the fleets back isn't there
+		if !holdStoryStage(m, id) && !leadsBack(m.RandomID, id) {
 			spawnWorldEvent(m, template, id, nil, rng)
 		}
 	}
@@ -491,6 +509,16 @@ func worldStartCells(m *worldMap, n int) [][2]uint32 {
 		entry := [2]uint32{bottom, middle / 2}
 		slices.SortStableFunc(cells, func(a, b [2]uint32) int { return chebyshev(a, entry) - chebyshev(b, entry) })
 		return cells[:min(n, len(cells))]
+	}
+	// motor: where the server chooses (a teleport without a cell: the way back
+	// from a chapter), the fleets of an ordinary zone come in by its first
+	// corner: the first one on (1, 0) and the second on (0, 1), the controller
+	// being on (0, 0), in recordings of the official game (zones 33 after
+	// "Chapter 1-4" and 31 after 1-5)
+	if zone := worldZones[m.RandomID]; zone == worldZoneExplorable || zone == worldZoneSafe {
+		if corner := m.cornerCells(template, n); len(corner) == n {
+			return corner
+		}
 	}
 	first, best := cells[0], -1
 	for _, cell := range cells {

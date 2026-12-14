@@ -149,6 +149,12 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - A Siren sector handed over can give T4 Random Gear Parts and Coordinate Loggers, fewer than fighting there (half a Promoted Pawn's chances); it gave none.
 - The daily missions come from a weekly deck: each of the 37 once a week, five a day and six at the weekend. A story, research facility or collection mission already turned in is never given again; the dailies and the Arbiter's are.
 - The Operation Siren story advances chapter by chapter, tutorial included.
+- The Operation Siren story goes on past each chapter: its end takes the fleets to the next sector (Liverpool after Chapter 1, and the same after 2 and 3), Dakar has the events of Chapter 4-3, and the fleets come in on a story map where its story begins, by the official game's own cells on the maps where they are known. It can be played from the prologue to the Arbiters. Worlds that had stopped on the way go on.
+- The fleets come in on an Abyssal Zone before its gate and on a Siren Stronghold beside its two allied nodes, two and two, not on the edge of the map, where its walls closed them in. Each Blockade Device of a Stronghold goes off when the Siren control falls under what it says (80 %, 60 % or 50 %): one of the layouts could not be finished.
+- All twelve "Investigate Siren Research Facility" missions can be finished, and their zones secured after them: switches, currents, towers, corrosion, pillars, ice that comes back, portals and tiles, with the other fleets waiting out of the way; in the first ones the defense fleet takes the place of the device that led out. A mission's device doesn't stay under an island, and comes back while the mission isn't done.
+- A whirlwind throws a fleet over what is on the way.
+- A Weather Anomaly Node is reconnoitred by moving a fleet onto it, and goes away: with two in a zone, Auto Search never ended.
+- The Sirens the game shows in their own window keep the health the last battle left them.
 - Story stages open in order and survive the monthly reset.
 - Operation Siren zones no longer wall in enemies or rewards behind islands.
 - Weather and fog zones can be secured.
