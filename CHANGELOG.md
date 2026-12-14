@@ -242,6 +242,7 @@ What follows says what each feature does when it is on. A new installation plays
 - Juustagram holds every post up to the end of the rotation's period: the ones from before it already read, the period's own new. A later post or dated group chat waits for its rotation (`juus.json`). The New Year posts of 2020, which the EN client has as "Future Content", are translated, and the texts it shows with stray bars or in the wrong place are put right (`juus_texts.json`).
 - The Black Friday page of 2023 is the one of its English run: the client's table keeps that activity with the page a later run on another server gave it, in Chinese.
 - The fireworks stall of the Lunar New Year plaza of 2023 opens that year's fireworks page: the client's constant names the page of 2024.
+- Rotation fixes: the outfit shop opens in the rotation of 2022-07 (the coupon event of that September worked with a kind of coupon the client no longer has, and is out of the rotation); Springtide Inn Online no longer carries the story and missions of the 2024 western town; Little Taihou joins with her mission; the Yorktown II rerun has its B1/D1 mission back.
 
 ### Server
 
