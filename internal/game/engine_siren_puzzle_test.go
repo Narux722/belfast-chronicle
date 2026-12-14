@@ -103,8 +103,7 @@ func TestEngine_Siren_TheWindJumps(t *testing.T) {
 				continue
 			}
 			fleet := &worldFleet{Row: land.Row, Column: land.Column}
-			op := &worldOp{m: m, state: &worldState{Fleets: []*worldFleet{fleet}}}
-			if n := len(op.windPath(fleet, land)); n != int(land.Distance) {
+			if n := len(m.windPath(land, []*worldFleet{fleet}, fleet)); n != int(land.Distance) {
 				t.Errorf("template %d: the wind of (%d, %d) takes a fleet %d cells, expected %d", id, land.Row, land.Column, n, land.Distance)
 			}
 		}

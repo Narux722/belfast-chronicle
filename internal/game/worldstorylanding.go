@@ -90,7 +90,8 @@ func storyAims(m *worldMap, template *worldTemplate) [][2]uint32 {
 }
 
 // getsTo are the cells a fleet gets to from one, as it is now: walking, and
-// carried by currents and ice.
+// carried by currents, ice and whirlwinds, which no path goes through
+// (WorldMapCell.TerrainObstacleConfig). What it can stop on, it can leave.
 func (m *worldMap) getsTo(from [2]uint32) map[[2]uint32]bool {
 	seen, queue := map[[2]uint32]bool{from: true}, [][2]uint32{from}
 	for len(queue) > 0 {
@@ -103,6 +104,9 @@ func (m *worldMap) getsTo(from [2]uint32) map[[2]uint32]bool {
 			}
 			if !m.cellAllows(next, worldObstaclePass) {
 				path := m.slide(cell, [][2]uint32{next}, nil, nil)
+				if land, ok := m.land(next); ok && land.Type == worldTerrainWind {
+					path = append(path, m.windPath(land, nil, nil)...)
+				}
 				if len(path) > 1 {
 					seen[next] = true // what is on it is touched on the way
 					next = path[len(path)-1]

@@ -443,7 +443,7 @@ func (op *worldOp) round() error {
 		if !ok || land.Type != worldTerrainWind {
 			continue
 		}
-		path := op.windPath(fleet, land) // motor: worldwind.go
+		path := op.m.windPath(land, op.state.Fleets, fleet) // motor: worldwind.go
 		if len(path) == 0 {
 			continue
 		}

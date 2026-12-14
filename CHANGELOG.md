@@ -156,7 +156,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - A Weather Anomaly Node is reconnoitred by moving a fleet onto it, and goes away: with two in a zone, Auto Search never ended.
 - The Sirens the game shows in their own window keep the health the last battle left them.
 - Story stages open in order and survive the monthly reset.
-- Operation Siren zones no longer wall in enemies or rewards behind islands.
+- Operation Siren zones no longer wall in enemies or rewards behind islands, nor behind the currents that a Weather Anomaly Node brings.
 - Weather and fog zones can be secured.
 - Archive zones and abyssal zones are playable.
 - Obscured Zones have their Rally Points, devices and reinforcements.
