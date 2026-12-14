@@ -299,6 +299,7 @@ func (tx *Tx) worldMap(state *worldState, randomID uint32) (*worldMap, error) {
 		m.dropGuardedExits()                         // motor: worldfacility.go
 		covered := dropCoveredSigns(m)               // motor: worldsigns.go, a stored map's signs under their supplies
 		covered = repairWeatherSources(m) || covered // motor: worldweather.go, a used device's weather source
+		covered = len(m.calmWinds()) > 0 || covered  // motor: worldwind.go, a wind over something to reach
 		if repairArrivalEvents(m, state.Count.Progress, state.Fleets, worldRand(worldSeed(tx.commanderID, state.Count.Activations, m.RandomID))) || covered {
 			return m, tx.saveWorldMap(m)
 		}

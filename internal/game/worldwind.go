@@ -1,6 +1,6 @@
 package game
 
-// What a whirlwind does to a fleet that stops on it.
+// What a whirlwind does to a fleet that stops on it, and where there can be one.
 
 import "slices"
 
@@ -26,4 +26,57 @@ func (op *worldOp) windPath(fleet *worldFleet, land worldLand) [][2]uint32 {
 		}
 	}
 	return reached
+}
+
+// calmWinds takes away the winds over what a fleet has to stand on, and says
+// which cells they were on. The client gives the map its turn as soon as a move
+// ends, before anything on the cell runs (WSCommand:OpInteractive asks for the
+// round first), so the wind takes the fleet away from what it came for, every
+// time: a Promoted "Pawn" under the weather that another one left was never
+// fought, and the client's automatic search went back to it for good. Only the
+// events of the Explorable, Safe and Obscured Zones put winds at random; the
+// ones of the other maps are the tables' own.
+func (m *worldMap) calmWinds() [][2]uint32 {
+	switch worldZones[m.RandomID] {
+	case worldZoneExplorable, worldZoneSafe, worldZoneObscured:
+	default:
+		return nil
+	}
+	var calm [][2]uint32
+	m.Lands = slices.DeleteFunc(m.Lands, func(land worldLand) bool {
+		cell := [2]uint32{land.Row, land.Column}
+		if land.Type != worldTerrainWind || !m.hasErrand(cell) {
+			return false
+		}
+		calm = append(calm, cell)
+		return true
+	})
+	return calm
+}
+
+// calmWinds is the map's, telling the client of the cells it changed.
+func (op *worldOp) calmWinds() {
+	for _, cell := range op.m.calmWinds() {
+		if !slices.Contains(op.lands, cell) {
+			op.lands = append(op.lands, cell)
+		}
+	}
+}
+
+// hasErrand tells whether there is something on a cell for a fleet that stops
+// there: an enemy, a box, or an event that one fleet runs by standing on it.
+func (m *worldMap) hasErrand(cell [2]uint32) bool {
+	return slices.ContainsFunc(m.cellAttachments(cell[0], cell[1]), func(a *worldAttachment) bool {
+		switch a.Type {
+		case worldAttachEnemy, worldAttachBoss, worldAttachEnemyAI, worldAttachBox:
+			return a.alive()
+		case worldAttachEvent:
+			if !a.alive() || len(a.Effects) == 0 || !a.allows(worldObstacleArrive) {
+				return false
+			}
+			next := worldEffects[a.Effects[0]]
+			return next.AutoActivate == 0 && next.EffectiveNum <= 1
+		}
+		return false
+	})
 }
