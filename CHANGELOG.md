@@ -249,7 +249,7 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Server
 
-- The server's day can start at any hour, and `$ day` in the world chat starts the next day.
+- The server's day can start at any hour, and `$ day` in the world chat starts the next day: everything counted by day, week or month starts over as it would at midnight (the login prizes, the raids, the donations), and what was under way is a day further on.
 - The log is kept in daily files.
 - Switching rotations no longer deletes part of a table's saved rows as if they were all of them when the database read stops early; the file log and the first server tables file at start-up no longer stop the server on a failure.
 - The game logs in only with the server's tables file in hand: with the local CDN on, while the file is not set up or could not be made, a login is refused and the game shows the server as not ready (the log says why). A modified game that did not load the file shows a notice and closes instead of entering with its own tables. With the local CDN off, the start-up log warns that the game gets none of the server's table changes.

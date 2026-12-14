@@ -18,8 +18,18 @@ package game
 // minigame plays, login days, the day's PT bonus and the rest start over, as
 // at midnight. It is kept in server_clock.json
 // (day_shift_seconds, read at start: entrypoint/local_clock.go), and the
-// player is logged out a moment later, to log in again on the new day (the
+// players are logged out a moment later, to log in again on the new day (the
 // client only reads the anchor at login).
+//
+// A clock moved whole days changes the date, but the day still starts at the
+// same moment: everything saved with the start of its day, or with the time
+// it happened at, would still be today's (the login prizes claimed, the raids
+// done, the donations). So what the server keeps goes back by as much as the
+// clock goes forward (db/local_moments.go), and to both sides a day has gone
+// by: what happened "on the 14th" is still dated the 14th, and today is the
+// 15th. What was under way is a day further on too, as it would be (a
+// commission that had hours left is done). Both changes are one: if either
+// fails, neither happens.
 //
 // Shifting the clock moves what the tables date (windows) as the client reads
 // them; the server parsed its windows at start and follows at its next
@@ -27,6 +37,7 @@ package game
 // before and end a year after, so a few days apart don't show.
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,7 +50,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
-	"github.com/ggmolly/belfast/internal/consts"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -140,23 +150,40 @@ func (game *Game) gmDayCommand(client *connection.Client, req *protobuf.CS_11100
 	if err != nil {
 		return refuse(err.Error())
 	}
-	// replaced, not written over: the file is read while the server runs
-	if err := writeServerFile(serverClockFileName, updated); err != nil {
+	if err := game.moveDay(context.Background(), now, shift, raw, updated); err != nil {
 		return refuse(err.Error())
 	}
 	zone := region.ShiftedZone(region.ClockName(base), base, total)
 	region.SetZone(zone)
 	day := now.In(zone).Format(time.DateOnly)
-	fields.Info(fmt.Sprintf("clock moved %s forward (%s in all): the server day %s has started; logging the player out to log in on it", shift, time.Duration(total)*time.Second, day))
+	fields.Info(fmt.Sprintf("clock moved %s forward (%s in all): the server day %s has started, and what was saved is %[1]s older; logging everyone out to log in on it", shift, time.Duration(total)*time.Second, day))
 	if err := client.Send(&protobuf.SC_11101{Result: result(nil), Msg: proto.String(fmt.Sprintf("CMD:%s Result:ok day %s, log in again", gmDayCmd, day))}); err != nil {
 		return true, err
 	}
 	// the client reads the new clock at login: out a moment later, after the
 	// chat reply
 	time.AfterFunc(3*time.Second, func() {
-		if err := client.Kick(consts.DR_LOGIN_DATA_EXPIRED); err != nil {
-			fields.Warn("logout after the new day: " + err.Error())
+		for _, online := range game.Online() {
+			if _, err := game.Kick(online.ID); err != nil {
+				fields.Warn("logout after the new day: " + err.Error())
+			}
 		}
 	})
 	return true, nil
+}
+
+// moveDay takes everything the server keeps back by shift and writes the
+// clock's file with it moved as much forward, both or neither.
+func (game *Game) moveDay(ctx context.Context, now time.Time, shift time.Duration, before, after []byte) error {
+	written := false
+	err := game.DB.RewindMoments(ctx, now, shift, func() error {
+		// replaced, not written over: the file is read while the server runs
+		err := writeServerFile(serverClockFileName, after)
+		written = err == nil
+		return err
+	})
+	if err != nil && written { // the last step, saving the base, failed
+		err = errors.Join(err, writeServerFile(serverClockFileName, before))
+	}
+	return err
 }

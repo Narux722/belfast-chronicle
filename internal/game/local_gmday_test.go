@@ -6,13 +6,19 @@ package game
 // (layer, gamedata/local_eventunlock.go), 2026-12-04.
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/protobuf"
 	"github.com/ggmolly/belfast/internal/region"
 )
 
@@ -97,6 +103,83 @@ func TestLocal_DayGM_FileOfClock(t *testing.T) {
 	}
 	if strings.Count(string(two), "day_shift_seconds") != 1 {
 		t.Errorf("day_shift_seconds repeated:\n%s", two)
+	}
+}
+
+// TestLocal_DayGM_WhatWasSavedIsOfTheDayBefore: after "$ day", what the server
+// saved today is of the day before, so what counts by day starts over, and so
+// does what counts by week and by month when those change. With the clock's
+// file unreadable nothing moves.
+func TestLocal_DayGM_WhatWasSavedIsOfTheDayBefore(t *testing.T) {
+	ctx := context.Background()
+	zone, base := gamedata.Zone(), -60
+	previousBase, hadBase := region.BaseOffset()
+	t.Cleanup(func() {
+		region.SetZone(zone)
+		if hadBase {
+			region.SetBaseOffset(previousBase)
+		} else {
+			region.ClearBaseOffset()
+		}
+	})
+	region.SetBaseOffset(base)
+	region.SetZone(region.ShiftedZone(region.ClockName(base), base, 0))
+	on, broken := `{"enabled": true}`, `{"enabled": true}`
+	clock := `{"enabled": true, "utc_offset_minutes": -60, "display_utc_offset_minutes": -180}`
+	withConfig(t, gmDayFile, &on, nil)
+
+	game := newGame(t)
+	now := time.Now()
+	cid := newTestCommander(t, game.DB, now.AddDate(0, 0, -10)).ID
+	today, thisWeek := startOfDay(now).Unix(), periodStart(now, week).Unix()
+	if err := game.DB.SaveDailyLevelCount(ctx, db.SaveDailyLevelCountParams{CommanderID: cid, DailyID: 501, Count: 3, Period: today}); err != nil {
+		t.Fatal(err)
+	}
+	if err := game.DB.SetLocalSetting(ctx, "test", fmt.Appendf(nil, `{"week": %d}`, thisWeek)); err != nil {
+		t.Fatal(err)
+	}
+	period := func() int64 {
+		counts, err := game.DB.ListDailyLevelCounts(ctx, cid)
+		if err != nil || len(counts) != 1 || counts[0].Count != 3 {
+			t.Fatalf("the raid's count is lost: %v (%v)", counts, err)
+		}
+		return counts[0].Period
+	}
+	ask := func() uint32 {
+		client := fakeClient(cid)
+		if handled, err := game.gmDayCommand(client, &protobuf.CS_11100{Cmd: proto.String(gmDayCmd)}); !handled || err != nil {
+			t.Fatalf("$ day: handled %v, %v", handled, err)
+		}
+		return firstOne[*protobuf.SC_11101](t, client, 11101).GetResult()
+	}
+
+	withConfig(t, serverClockFileName, &broken, nil)
+	if ask() == 0 || period() != today {
+		t.Errorf("without a clock to move, the count went from %d to %d", today, period())
+	}
+	withConfig(t, serverClockFileName, &clock, nil)
+	if result := ask(); result != 0 {
+		t.Fatalf("$ day answered %d", result)
+	}
+	if got, start := period(), startOfDay(now); got != start.AddDate(0, 0, -1).Unix() {
+		t.Errorf("the count is of %d, not of the day before %d", got, start.Unix())
+	}
+	var kept struct{ Week int64 }
+	raw, err := game.DB.GetLocalSetting(ctx, "test")
+	if err == nil {
+		err = json.Unmarshal(raw, &kept)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the same week, unless the new day is a Monday
+	sameWeek := kept.Week == periodStart(now, week).Unix()
+	if monday := now.In(gamedata.Zone()).Weekday() == time.Monday; sameWeek == monday {
+		t.Errorf("the week saved is %d and this one %d", kept.Week, periodStart(now, week).Unix())
+	}
+	file, err := os.ReadFile(gamedata.ServerFilePath(serverClockFileName))
+	if err != nil || currentDayShift(file) != 86400 {
+		t.Errorf("the clock's file says %s (%v)", file, err)
 	}
 }
 
