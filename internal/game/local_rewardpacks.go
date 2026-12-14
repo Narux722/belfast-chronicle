@@ -473,9 +473,9 @@ func researchRewardPacks(set func(table, key, field string, value any), id func(
 		if len(config.DropClient) == 0 {
 			continue
 		}
-		shown := configDrops(config.DropClient)
-		all := applyResearchRedesignDrops(config, configDrops(config.DropClient))
-		multiplied := applyResearchRedesignDrops(config, configDrops(config.DropClient))[:len(shown)]
+		shown := listedDrops(config.DropClient)
+		all := applyResearchRedesignDrops(config, listedDrops(config.DropClient))
+		multiplied := applyResearchRedesignDrops(config, listedDrops(config.DropClient))[:len(shown)]
 		if slices.EqualFunc(dropsContents(all), dropsContents(shown), slices.Equal[[]uint32]) {
 			continue // nothing past the project's own list: the game keeps it
 		}
@@ -498,6 +498,19 @@ func researchRewardPacks(set func(table, key, field string, value any), id func(
 	}
 }
 
+// listedDrops is a table's reward list as the game shows it, with its mystery
+// items undrawn (configDrops draws them, for a reward about to be given).
+func listedDrops(rows [][]uint32) []*protobuf.DROPINFO {
+	var list []*protobuf.DROPINFO
+	for _, entry := range rows {
+		if len(entry) >= 3 {
+			kind, id := placeholderDrop(entry[0], entry[1])
+			list = append(list, dropInfo(kind, id, entry[2]))
+		}
+	}
+	return list
+}
+
 // researchRedesignChanges tells whether the redesign gives any project more
 // than its own list: at its neutral values the game keeps the official lists.
 func researchRedesignChanges() bool {
@@ -505,8 +518,8 @@ func researchRedesignChanges() bool {
 		if len(config.DropClient) == 0 {
 			continue
 		}
-		shown := configDrops(config.DropClient)
-		all := applyResearchRedesignDrops(config, configDrops(config.DropClient))
+		shown := listedDrops(config.DropClient)
+		all := applyResearchRedesignDrops(config, listedDrops(config.DropClient))
 		if !slices.EqualFunc(dropsContents(all), dropsContents(shown), slices.Equal[[]uint32]) {
 			return true
 		}
@@ -526,8 +539,8 @@ func handbookRewardPacks(set func(table, key, field string, value any), id func(
 			continue
 		}
 		config := taskConfigs[tid]
-		vanilla := configDrops(config.awards)
-		all := applyHandbookTaskRewards(tid, configDrops(config.awards))
+		vanilla := listedDrops(config.awards)
+		all := applyHandbookTaskRewards(tid, listedDrops(config.awards))
 		if len(all) <= len(vanilla) {
 			continue
 		}
@@ -544,7 +557,7 @@ func handbookRewardPacks(set func(table, key, field string, value any), id func(
 		lists := make([]any, len(page.DropClient))
 		changed := false
 		for award, vanillaList := range page.DropClient {
-			vanilla := configDrops(vanillaList)
+			vanilla := listedDrops(vanillaList)
 			all := applyHandbookPageRewards(pageID, uint32(award), vanilla)
 			if len(all) <= len(vanilla) {
 				lists[award] = vanillaList

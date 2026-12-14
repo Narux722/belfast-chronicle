@@ -84,7 +84,7 @@ func TestEngine_BeachEnvelopes(t *testing.T) {
 	won := map[uint32]bool{}
 	for _, place := range []uint32{4, 9, 1} {
 		reply := open(place)
-		if reply.GetResult() != 0 || len(reply.GetNumber()) != 1 || len(reply.GetAwardList()) != 1 {
+		if reply.GetResult() != 0 || len(reply.GetNumber()) != 1 {
 			t.Fatalf("place %d: result %d number %v rewards %v", place, reply.GetResult(), reply.GetNumber(), reply.GetAwardList())
 		}
 		reward := reply.GetNumber()[0]
@@ -92,8 +92,8 @@ func TestEngine_BeachEnvelopes(t *testing.T) {
 			t.Errorf("reward %d came out twice", reward)
 		}
 		won[reward] = true
-		if d := rewards.drops[reward]; reply.GetAwardList()[0].GetId() != d[1] {
-			t.Errorf("reward %d: it brought %v, config_client says %v", reward, reply.GetAwardList()[0], d)
+		if d := rewards.drops[reward]; !paysEntries(reply.GetAwardList(), d) {
+			t.Errorf("reward %d: it brought %v, config_client says %v", reward, reply.GetAwardList(), d)
 		}
 	}
 	if r := open(4).GetResult(); r == 0 {
