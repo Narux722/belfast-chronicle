@@ -17,7 +17,10 @@ package game
 // handed out and not all claimed: it is worked out at login (SC_11200) and
 // after each claim, which also tells the client (SC_11201). A day whose tasks
 // are not handed out yet is left to the client's cmd 1 (the page can't show
-// a task it doesn't have: SkinTemplatePage:UpdateTask asserts it).
+// a task it doesn't have: SkinTemplatePage:UpdateTask asserts it). The lists
+// the commander runs at their own time (the Mini-Event Gallery's, such as
+// Yamashiro's) move the same way, though their activity_template time is
+// "stop".
 
 import (
 	"context"
@@ -91,10 +94,23 @@ func taskListShownDay(ctx context.Context, queries *db.Queries, commanderID uint
 // taskListTaskClaimed moves the task lists of a claimed task to the day
 // they show now and tells the client.
 func (tx *Tx) taskListTaskClaimed(taskID uint32, now time.Time) error {
+	var own map[uint32]uint32
 	for _, id := range taskListsOf()[taskID] {
 		config, open := openActivity(id, now)
+		stop := uint32(0)
+		if open && !config.Time.End.IsZero() {
+			stop = uint32(config.Time.End.Unix())
+		}
 		if !open {
-			continue
+			if own == nil {
+				var err error
+				if own, err = commanderActivities(tx.ctx, tx.Queries, tx.commanderID, now); err != nil {
+					return err
+				}
+			}
+			if stop, open = own[id]; !open {
+				continue
+			}
 		}
 		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
 		if err != nil {
@@ -110,10 +126,6 @@ func (tx *Tx) taskListTaskClaimed(taskID uint32, now time.Time) error {
 		state.Data3 = day
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
-		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
 		}
 		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, stop, nil)})
 	}

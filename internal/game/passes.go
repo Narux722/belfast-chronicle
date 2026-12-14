@@ -413,6 +413,7 @@ func (tx *Tx) claimPass(config activityConfig, cmd, target uint32) ([]*protobuf.
 			return nil, err
 		}
 	}
+	drops = resolveMysteryDrops(drops) // motor: mysterydrops.go
 	if err := tx.grantDrops(drops); err != nil {
 		return nil, err
 	}

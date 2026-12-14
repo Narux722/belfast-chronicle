@@ -4,6 +4,7 @@ package game
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -124,4 +125,27 @@ func sortieOfTest(t *testing.T, stage uint32, templates []uint32, gems uint32) (
 		t.Fatalf("sortie to %d refused: %d", stage, r.GetResult())
 	}
 	return game, c.ID, fleet
+}
+
+// paysEntries tells whether drops are what some [type, id, count] of a table
+// give: each thing in its count or, for a mystery item, as many of those it
+// stands for.
+func paysEntries(drops []*protobuf.DROPINFO, entries ...[]uint32) bool {
+	want, got := uint32(0), uint32(0)
+	for _, entry := range entries {
+		want += entry[2]
+	}
+	for _, drop := range drops {
+		got += drop.GetNumber()
+		if mysteryPlaceholder(drop.GetId()) || !slices.ContainsFunc(entries, func(entry []uint32) bool {
+			if mysteryPlaceholder(entry[1]) {
+				pool := dropPools[entry[1]]
+				return len(pool) == 0 || slices.Contains(pool, dropRef{kind: drop.GetType(), id: drop.GetId()})
+			}
+			return drop.GetType() == entry[0] && drop.GetId() == entry[1]
+		}) {
+			return false
+		}
+	}
+	return got == want
 }

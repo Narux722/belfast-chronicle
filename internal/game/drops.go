@@ -346,7 +346,9 @@ func dropInfo(kind, id, number uint32) *protobuf.DROPINFO {
 	return &protobuf.DROPINFO{Type: proto.Uint32(kind), Id: proto.Uint32(id), Number: proto.Uint32(number)}
 }
 
-// configDrops turns a config table's [[type, id, count], ...] into DROPINFOs.
+// configDrops turns a config table's [[type, id, count], ...] into the
+// DROPINFOs of a reward about to be given.
+// motor: its mystery items are drawn here, so it is not for showing a list.
 func configDrops(drops [][]uint32) []*protobuf.DROPINFO {
 	var list []*protobuf.DROPINFO
 	for _, entry := range drops {
@@ -358,8 +360,8 @@ func configDrops(drops [][]uint32) []*protobuf.DROPINFO {
 				list = append(list, randomManjuu(entry[2])...)
 				continue
 			}
-			// motor: a mystery item paid as a virtual one is what it stands for (mysterydrops.go)
-			if kind == dropTypeVItem && mysteryPlaceholder(id) {
+			// motor: a mystery item, real or virtual, is what it stands for (mysterydrops.go)
+			if (kind == dropTypeItem || kind == dropTypeVItem) && mysteryPlaceholder(id) {
 				list = append(list, resolveContent(nil, dropTypeItem, id, entry[2])...)
 				continue
 			}

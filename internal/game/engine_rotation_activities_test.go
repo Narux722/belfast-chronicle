@@ -331,9 +331,9 @@ func TestEngine_Cruise(t *testing.T) {
 	if r := op(1, plan.steps[0].room(), 0).GetResult(); r == 0 {
 		t.Error("went on after the last step")
 	}
-	for place := range plan.timeGroups {
+	for place, group := range plan.timeGroups {
 		reward := op(2, uint32(place+1), 0)
-		if reward.GetResult() != 0 || len(reward.GetAwardList()) != 1 {
+		if reward.GetResult() != 0 || !paysEntries(reward.GetAwardList(), linerTimeGroups()[group].DropDisplay) {
 			t.Errorf("reward of day %d: result %d, %v", place+1, reward.GetResult(), reward.GetAwardList())
 		}
 		if r := op(2, uint32(place+1), 0).GetResult(); r == 0 {
@@ -714,7 +714,7 @@ func TestEngine_SignatureWithManual(t *testing.T) {
 		t.Error("signed the same day twice")
 	}
 	reward := op(2)
-	if reward.GetResult() != 0 || len(reward.GetAwardList()) != 1 || reward.GetAwardList()[0].GetId() != days[0][1] || reward.GetAwardList()[0].GetNumber() != days[0][2] {
+	if reward.GetResult() != 0 || !paysEntries(reward.GetAwardList(), days[0]) {
 		t.Fatalf("reward of the first day: result %d, %v", reward.GetResult(), reward.GetAwardList())
 	}
 	if r := op(2).GetResult(); r == 0 {
@@ -730,7 +730,7 @@ func TestEngine_SignatureWithManual(t *testing.T) {
 		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
 	})
 	reward = op(2)
-	if reward.GetResult() != 0 || len(reward.GetAwardList()) != 2 {
+	if reward.GetResult() != 0 || !paysEntries(reward.GetAwardList(), days[1], days[2]) {
 		t.Fatalf("rewards of days 2 and 3: result %d, %v", reward.GetResult(), reward.GetAwardList())
 	}
 	lists, err := activityKeyValues(context.Background(), game.DB.Queries, c.ID)

@@ -110,6 +110,72 @@ func TestEngine_TaskList_ShowsNextDay(t *testing.T) {
 	}
 }
 
+// TestEngine_TaskList_OwnTimeShowsNextDay: the task lists replayed from the
+// Mini-Event Gallery (6000, Yamashiro's), which run at the commander's own
+// time, move to the next day the same way, without an end; one that the
+// commander isn't running stays as it was.
+func TestEngine_TaskList_OwnTimeShowsNextDay(t *testing.T) {
+	const gallery = 6000
+	config, ok := activityConfigs[gallery]
+	if !ok || config.Type != activityTypeTaskList {
+		t.Fatalf("%d: %+v", gallery, config)
+	}
+	now := time.Now()
+	if _, open := openActivity(gallery, now); open {
+		t.Skipf("%d is open by itself", gallery)
+	}
+	days := taskListDays(config)
+	game := newGame(t)
+	ctx := context.Background()
+	claimFirstDay := func(commanderID uint32) (uint32, *protobuf.ACTIVITYINFO) {
+		client := fakeClient(commanderID)
+		for _, id := range days[0] {
+			task, err := game.DB.GetTask(ctx, db.GetTaskParams{CommanderID: commanderID, TaskID: id})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := game.claimTasks(ctx, client, []taskClaimed{{task: task, config: taskConfigs[id]}}, nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var told *protobuf.ACTIVITYINFO
+		for _, e := range sentPackets(t, client) {
+			if notice, ok := e.Msg.(*protobuf.SC_11201); ok && notice.GetActivityInfo().GetId() == gallery {
+				told = notice.GetActivityInfo()
+			}
+		}
+		return stateOf(t, game, commanderID, config).Data3, told
+	}
+	prepare := func(running bool) uint32 {
+		com := newTestCommander(t, game.DB, now)
+		inTx(t, game, com.ID, func(tx *Tx) error {
+			if running {
+				if err := tx.StartPermanentActivity(ctx, db.StartPermanentActivityParams{CommanderID: com.ID, ActivityID: gallery}); err != nil {
+					return err
+				}
+			}
+			// started three days ago, its first days' tasks handed out
+			state := newActivityStateAt(config, now.AddDate(0, 0, -3))
+			state.CommanderID, state.Data3 = com.ID, 1
+			if _, err := acceptTasks(ctx, tx.Queries, com.ID, slices.Concat(days[0], days[1]), uint32(now.Unix())); err != nil {
+				return err
+			}
+			return tx.SaveActivity(ctx, db.SaveActivityParams(state))
+		})
+		return com.ID
+	}
+	day, told := claimFirstDay(prepare(true))
+	if day != 2 {
+		t.Errorf("the first day claimed, the page keeps day %d", day)
+	}
+	if told == nil || told.GetData3() != 2 || told.GetStopTime() != 0 {
+		t.Errorf("the client was told %v, want day 2 without an end", told)
+	}
+	if day, told := claimFirstDay(prepare(false)); day != 1 || told != nil {
+		t.Errorf("not running, it moved to day %d and told the client %v", day, told)
+	}
+}
+
 // TestEngine_ActivityTasks_OnlyKnownOnes: an activity's list can name tasks
 // its table doesn't have (5751 has 211006 for 21106, 50603 four that were
 // never released). The client answers each one with "Unable to find mission

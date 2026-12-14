@@ -304,7 +304,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	extraStage := chapterOilRules()[session.template.id].extra // motor: an event's EX stage, which gives no EXP [wiki EN: Crimson Echoes, Iris of Light and Dark (strong)]
 	ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
+		if extraStage {
+			return 0 // motor: (above)
+		}
 		return uint32(float64(shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)) * chapterUpRate(session) * (1 + (expBuff+rookieBuff)/100)) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, win, flagship, mvp)
 	intimacyBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleIntimacy, session.info.GetId(), time.Now())
@@ -326,6 +330,10 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	}
 	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                       // motor: the aiding submarines' hp and ammo (chapterfleets.go)
 	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session) * (1 + rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
+
+	if extraStage { // motor: nor for the commander
+		reply.PlayerExp = proto.Uint32(0)
+	}
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {
@@ -548,7 +556,11 @@ func saveShipBattleState(ctx context.Context, queries *db.Queries, ship db.Ship)
 // Core plus draws from the chapter's award pools (tech pack, gear parts, a
 // ship), in the capture's order.
 // motor: with the battle's score, the ship by the fleet and the score (chapterships.go)
+// motor: an event's EX stage gives nothing [wiki EN: Crimson Echoes, Iris of Light and Dark (strong); cliente 9.4.82: no EX chapter has awards and no boss of theirs an award_display]
 func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, score uint32) []*protobuf.DROPINFO {
+	if chapterOilRules()[template.id].extra {
+		return nil
+	}
 	if !expedition.isBoss() {
 		ship := scenarioShipDrop(template, expedition, score)                                                                                       // motor: (chapterships.go)
 		return append(enemyItemDropsExt(template, []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, battleGold(expedition))}), ship...) // motor: an extension point (motor_ext.go); the fleet's coins (battlegold.go)
