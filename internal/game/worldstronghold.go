@@ -89,6 +89,11 @@ const (
 	structureRetake   = 420
 )
 
+// motor: worldBlockades are the Siren Blockade Devices, with the Siren control, in
+// percent, under which each one is disabled (the text it shows when scanned):
+// the final node's, and the four that close the passages of one of the layouts.
+var worldBlockades = map[uint32]uint32{strongholdBlockade: 50, 6104100: 80, 6104101: 80, 6104102: 60, 6104103: 60}
+
 var worldSirenSettings struct {
 	openStage uint32   // world_sairen_openstage
 	visible   uint32   // world_sairen_max2
@@ -435,7 +440,7 @@ func (m *worldMap) openGate(ev *worldAttachment) {
 		worldObstacleMasks[worldEvents[ev.ID].Obstacle]&worldObstacleArrive == 0 {
 		return
 	}
-	if slices.ContainsFunc(m.cellAttachments(ev.Row, ev.Column), func(a *worldAttachment) bool { return a.ID == strongholdBlockade }) {
+	if slices.ContainsFunc(m.cellAttachments(ev.Row, ev.Column), func(a *worldAttachment) bool { return worldBlockades[a.ID] > 0 }) { // motor: worldBlockades
 		return
 	}
 	for _, a := range m.cellAttachments(ev.Row, ev.Column) {
@@ -483,8 +488,8 @@ func flagships(root uint32) []uint32 {
 // strongholdStep is what the server does on a Stronghold after an
 // operation (finish): the nodes captured, the retake of the second and
 // third capture begun, a retake beaten forgotten, the Blockade Devices
-// gone once the Siren control is under half, the zone's end (6000303)
-// once nothing is left of the Sirens.
+// gone once the Siren control is under theirs (worldBlockades), the zone's
+// end (6000303) once nothing is left of the Sirens.
 func (op *worldOp) strongholdStep() {
 	m := op.m
 	sh, template := m.Stronghold, worldTemplates[m.TemplateID]
@@ -510,14 +515,13 @@ func (op *worldOp) strongholdStep() {
 	if !op.alliedRetakeDue(captured) && sh.Retake == nil && sh.Retakes < 2 && captured >= sh.Retakes+2 && int(sh.Retakes) < len(strongholdAllied) { // motor: worldstrongholdallied.go, a Stronghold made with its allied nodes
 		op.beginRetake()
 	}
-	if 2*m.infection() < template.IsSairen {
-		for _, a := range slices.Clone(m.Attachments) {
-			if a.Type == worldAttachEvent && a.ID == strongholdBlockade {
-				for _, b := range m.cellAttachments(a.Row, a.Column) {
-					m.removeAttachment(b)
-				}
-				op.mark([2]uint32{a.Row, a.Column})
+	// motor: each Blockade Device under its own control (worldBlockades)
+	for _, a := range slices.Clone(m.Attachments) {
+		if a.Type == worldAttachEvent && 100*m.infection() < worldBlockades[a.ID]*template.IsSairen {
+			for _, b := range m.cellAttachments(a.Row, a.Column) {
+				m.removeAttachment(b)
 			}
+			op.mark([2]uint32{a.Row, a.Column}) // motor: the cell it was on
 		}
 	}
 	if !sh.Done && m.infection() == 0 && !m.eventOn(flagships(strongholdFinal)...) {

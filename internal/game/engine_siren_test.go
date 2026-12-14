@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -1812,6 +1813,84 @@ func TestEngine_Siren_StrongholdsOfTables(t *testing.T) {
 	}
 }
 
+// TestEngine_Siren_EveryStrongholdCanBeTaken: on every layout, taking the nodes
+// the fleets get to opens the way to the next ones, until the final one falls.
+// One of the layouts has Blockade Devices of its own, which shut its passages
+// until the Siren control is under 80 % or 60 %; another, currents around its
+// centre that its weather devices take away.
+func TestEngine_Siren_EveryStrongholdCanBeTaken(t *testing.T) {
+	layouts, shut := map[uint32]bool{}, 0
+	for _, zone := range slices.Sorted(maps.Keys(worldZones)) {
+		if worldZones[zone] != worldZoneStronghold {
+			continue
+		}
+		for _, entry := range worldRandomMaps[zone].Templates {
+			template := worldTemplates[entry[0]]
+			family, _ := strongholdLayout(entry[0], template)
+			if layouts[family] {
+				continue
+			}
+			layouts[family] = true
+			m := generateWorldMap(zone, entry[0], 5)
+			op := &worldOp{state: &worldState{}, m: m, reply: &protobuf.SC_33104{}, rng: worldRand(4)}
+			start := storyLanding(m, nil, 4)
+			for _, a := range m.Attachments {
+				if worldEvents[a.ID].Name == "Siren Blockade Device" {
+					shut++
+				}
+			}
+			// what the fleets get to, fighting what is in the way
+			reached := func() map[[2]uint32]bool {
+				seen, queue := map[[2]uint32]bool{}, slices.Clone(start)
+				for len(queue) > 0 {
+					cell := queue[0]
+					queue = queue[1:]
+					if seen[cell] || !template.isWalkable(cell[0], cell[1]) || slices.ContainsFunc(m.cellAttachments(cell[0], cell[1]), func(a *worldAttachment) bool {
+						return a.Type == worldAttachEvent && (worldWall(a.ID) || worldEvents[a.ID].Name == "Siren Blockade Device")
+					}) {
+						continue
+					}
+					seen[cell] = true
+					for _, step := range worldSteps {
+						if next, ok := worldNeighbour(cell, step); ok {
+							queue = append(queue, next)
+						}
+					}
+				}
+				return seen
+			}
+			for m.infection() > 0 {
+				seen, taken := reached(), false
+				for _, a := range slices.Clone(m.Attachments) {
+					cell := [2]uint32{a.Row, a.Column}
+					if a.Type != worldAttachEvent || !seen[cell] || !slices.Contains(m.Attachments, a) {
+						continue
+					}
+					if worldEvents[a.ID].InfectionValue > 0 {
+						m.removeAttachment(a)
+						taken = true
+					} else if a.ID/1000 == family { // one of the layout's devices: the fleet uses it whole
+						for slices.Contains(m.Attachments, a) && m.cellEvent(cell) == a && worldEffects[a.Effects[0]].EffectiveNum <= 1 {
+							if err := op.event(cell, 0); err != nil {
+								t.Fatal(err)
+							}
+							taken = true
+						}
+					}
+				}
+				if !taken {
+					t.Errorf("layout %d (map %d): nothing else can be taken, with the Siren control at %d of %d", family, zone, m.infection(), template.IsSairen)
+					break
+				}
+				op.strongholdStep()
+			}
+		}
+	}
+	if len(layouts) < 2 || shut == 0 {
+		t.Fatalf("%d layouts, %d devices", len(layouts), shut)
+	}
+}
+
 // the achievements "Retrieve sources from enhanced fleets" and "Repel
 // Promoted 'Pawn' fleet ambushes" have a class (before neither advanced);
 // the ambush counts with its last effect (the reward after the battle), the
@@ -1844,6 +1923,43 @@ func TestEngine_Siren_AchievementsWithClass(t *testing.T) {
 	}
 	if withoutClass > 0 {
 		t.Logf("%d conditions without a class (the ones that are not exploration)", withoutClass)
+	}
+}
+
+// TestEngine_Siren_AmbushesAndSourcesCount: an ambush beaten and an alarm
+// raised where an achievement asks for them move it, and nowhere else. They come
+// up at random after a Promoted "Pawn", so a play may go for months without one.
+func TestEngine_Siren_AmbushesAndSourcesCount(t *testing.T) {
+	for _, c := range []struct{ event, zone, target uint32 }{
+		{6102, 43, 4305}, // an Ambush Node in zone 43
+		{5601, 131, 13105},
+		{6103, 81, 8105}, // a Siren Alarm in zone 81
+		{6103, 132, 13205},
+	} {
+		m := generateWorldMap(c.zone, worldRandomMaps[c.zone].Templates[0][0], 1)
+		state := &worldState{MapID: c.zone, EnterMapID: c.zone, Fleets: []*worldFleet{{ID: 1}}}
+		op := &worldOp{m: m, state: state, fleet: state.Fleets[0], rng: rand.New(rand.NewPCG(1, 1)), reply: &protobuf.SC_33104{}}
+		cell := m.nearestFree([2]uint32{5, 5}, 1)[0]
+		m.addAttachment(newWorldEvent(c.event, cell[0], cell[1]))
+		op.fleet.Row, op.fleet.Column = cell[0], cell[1]
+		for range 40 {
+			ev := m.cellEvent(cell)
+			if ev == nil {
+				break
+			}
+			if err := op.event(cell, 0); err != nil {
+				t.Fatalf("event %d: %v", c.event, err)
+			}
+			// the fight it picks, won
+			m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool {
+				return a.Type != worldAttachEvent && a.Row == cell[0] && a.Column == cell[1]
+			})
+		}
+		(&Tx{}).worldTargetsUpdated(state, &op.happened)
+		target := state.target(c.target)
+		if target == nil || len(target.Process) == 0 || target.Process[0].Count != 1 {
+			t.Errorf("event %d in zone %d: achievement %d is at %+v, expected 1", c.event, c.zone, c.target, target)
+		}
 	}
 }
 
@@ -2432,7 +2548,7 @@ func TestEngine_Siren_StrongholdNodesAllies(t *testing.T) {
 					t.Errorf("%d: allied node %d at %v (X02%d at %v), marker %v", tid, i, node.Root, i, cell, m.hasEvent(node.Structure+structureFlagship-10))
 				}
 			}
-			cells := strongholdStartCells(m, 4)
+			cells := storyLanding(m, &[2]uint32{0, 0}, 4) // whatever cell of the edge the client picks
 			if len(cells) != 4 || chebyshev(cells[0], sh.Allied[0].Root) > chebyshev(cells[0], sh.Allied[1].Root) || chebyshev(cells[1], sh.Allied[1].Root) > chebyshev(cells[1], sh.Allied[0].Root) {
 				t.Errorf("%d: entry %v with allies at %v and %v", tid, cells, sh.Allied[0].Root, sh.Allied[1].Root)
 			}

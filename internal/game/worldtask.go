@@ -68,6 +68,7 @@ type worldTaskConfig struct {
 	FollowingRandom      []uint32   `json:"following_random"`
 	TaskRandomEnter      []uint32   `json:"task_random_enter"` // the entrances one is drawn from (event_map_id)
 	TaskEvent            []uint32   `json:"task_event"`        // events added to its map once accepted
+	TaskTargetMap        []uint32   `json:"task_target_map"`   // motor: the templates its events are for, [0] for any
 	Show                 [][]uint32 `json:"show"`              // {type, id, count}: its reward
 	Exp                  uint32     `json:"exp"`
 	Intimacy             uint32     `json:"intimacy"`
@@ -289,10 +290,20 @@ func (tx *Tx) spawnTaskEvents(state *worldState, config worldTaskConfig, entranc
 		}
 		randomID = worldColormasks[entrance].Chapter
 	}
+	randomID = taskEventMap(config, randomID) // motor: worldstorytravel.go, the map its events are for
 	if _, ok := worldRandomMaps[randomID]; !ok || !state.activated() {
 		return
 	}
 	events := slices.Clone(config.TaskEvent)
+	// motor: the one that takes the fleets to that map waits for them where
+	// they are (worldstorytravel.go)
+	if way, ok := worldTravelRoot(config); ok {
+		events = slices.DeleteFunc(events, func(id uint32) bool { return id == way.event })
+		tx.placeStoryRoot(state, state.MapID, way, rng, push)
+	}
+	if len(events) == 0 {
+		return
+	}
 	tx.afterEvents(func() error {
 		m, err := tx.worldMap(state, randomID)
 		if err != nil || m == nil {
@@ -314,6 +325,7 @@ func (tx *Tx) spawnTaskEvents(state *worldState, config worldTaskConfig, entranc
 				continue
 			}
 			added = append(added, spawnWorldEvent(m, template, id, fleets, rng)...)
+			m.uncover(template, id) // motor: worldfacility.go, a mission's device under an island
 		}
 		if len(added) == 0 {
 			return nil

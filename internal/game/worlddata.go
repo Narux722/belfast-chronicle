@@ -169,6 +169,9 @@ type worldExpedition struct {
 	// Hard ones, fought from full hp each time, whose phase rewards are
 	// given once a month too
 	PhaseLimit uint32 `json:"phase_limit"`
+	// motor: BattleType is not 0 for the enemies the client shows in their own
+	// window, with the hp they have left (WorldBossInformationLayer)
+	BattleType uint32 `json:"battle_type"`
 	// PhaseDropDisplay is {hp, [[type, id, count], ...]}: what each hp
 	// phase gives (WorldBossHPAwardPanel shows it)
 	PhaseDropDisplay []json.RawMessage `json:"phase_drop_display"`

@@ -18,15 +18,25 @@ package game
 const (
 	worldSourcesTarget = 5405 // Retrieve sources from enhanced fleets N
 	worldAmbushTarget  = 4305 // Repel Promoted "Pawn" fleet ambushes N
+	worldReconTarget   = 1102 // Perform Reconnaissance N time(s) in anomalous zones
 )
 
 // worldCountedEffect is the effect whose run counts an event for its
-// achievement: the first, or for an ambush the last (its reward).
+// achievement: the first, or for an ambush the last (its reward). An anomaly
+// node counts when a fleet stands on it, not for what it does by itself on
+// entering the zone: the hold it ends in (worldrecon.go), or nothing for the
+// events that only place it.
 func worldCountedEffect(id uint32, effects []uint32) uint32 {
 	if anchor, ok := worldEventTriggers[id]; ok && anchor < len(worldTriggerAnchors) {
 		for _, target := range worldTriggerAnchors[anchor].targets {
 			if target == worldAmbushTarget {
 				return effects[len(effects)-1]
+			}
+			if target == worldReconTarget && worldEffects[effects[0]].AutoActivate > 0 {
+				if last := effects[len(effects)-1]; worldHold(last) {
+					return last
+				}
+				return 0
 			}
 		}
 	}

@@ -293,10 +293,14 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 }
 
 // newWorldEnemy is the attachment of enemy id on a cell: a TypeBoss with
-// its hp (boss_hp, 1/10000) when the enemy is fought over several battles
-// (a phase_story: the Abyssal Sirens), else a TypeEnemy.
+// its hp (boss_hp, 1/10000) when what is left of the enemy lasts from a battle
+// to the next, else a TypeEnemy. The first are the ones with a battle_type:
+// the client shows them in a window with their hp, which only takes an enemy
+// that has it (WorldBossInformationLayer:UpdateHpbar, IsPeriodEnemy), and the
+// Japanese wiki tells the elite Sirens apart by their hp bar, and a Stronghold's
+// boss as keeping what the last battle left of it (セイレーン作戦/海域攻略).
 func newWorldEnemy(id, row, column uint32) *worldAttachment {
-	if len(worldExpeditions[id].phases()) > 0 {
+	if expedition := worldExpeditions[id]; expedition.BattleType != 0 || len(expedition.phases()) > 0 { // motor: battle_type, the ones with their own window
 		return &worldAttachment{Row: row, Column: column, Type: worldAttachBoss, ID: id, Data: 1, BossHP: fullHP}
 	}
 	return &worldAttachment{Row: row, Column: column, Type: worldAttachEnemy, ID: id, Data: 1}
