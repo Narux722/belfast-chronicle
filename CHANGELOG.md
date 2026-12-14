@@ -37,6 +37,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - A mail can attach avatar frames, chat frames, wallpapers, combat UIs and chat stickers: one sent with any of them was refused.
 - The admin panel can grant the gifts of the Private Quarters and attach them to a mail: they were in none of its lists, and one sent by hand was refused.
 - The gateway can hold the client on a version instead of sending it to update.
+- Up to 16 idle database connections stay open (2 before): with many clients at once nearly every query opened its own again. A hundred clients go from some 740 requests a second to 4,200.
 - Stopping the server (Ctrl-C, a closed console) lets the requests being handled finish, tells the clients and leaves the database in one file.
 - `belfast backup --to <dir>` copies the database while the server runs, into one file checked before the command ends, with the server's config files and its binary.
 - `belfast doctor` checks what has to be in place before the game is opened: the data and the database, the version pin, the port and, with adb, the game's device (its hosts file, the game installed and the version of its assets).
