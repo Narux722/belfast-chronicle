@@ -27,6 +27,7 @@ package game
 
 import (
 	"encoding/json"
+	"maps"
 	"math/rand/v2"
 	"slices"
 	"sync"
@@ -390,17 +391,6 @@ func (op *worldOp) unfoldRepair() {
 		}
 	}
 	m.Unfolding = false
-	wall := func(cell [2]uint32) bool {
-		if !template.isWalkable(cell[0], cell[1]) {
-			return true
-		}
-		if land, ok := m.land(cell); ok && land.Type == worldTerrainFog && land.Distance == 0 {
-			return true // a Siren fog
-		}
-		return slices.ContainsFunc(m.cellAttachments(cell[0], cell[1]), func(a *worldAttachment) bool {
-			return a.alive() && !a.allows(worldObstaclePass) && !a.allows(worldObstacleArrive)
-		})
-	}
 	var starts [][2]uint32
 	for _, fleet := range op.state.Fleets {
 		if !fleet.Submarine {
@@ -410,21 +400,11 @@ func (op *worldOp) unfoldRepair() {
 	if len(starts) == 0 {
 		starts = worldStartCells(m, 1)
 	}
+	// what is beaten or taken on the way opens it; a current doesn't: a "Pawn"
+	// between three islets and one couldn't be reached, nor its zone secured
 	reach := map[[2]uint32]bool{}
-	queue := slices.Clone(starts)
-	for _, cell := range starts {
-		reach[cell] = true
-	}
-	for len(queue) > 0 {
-		cell := queue[0]
-		queue = queue[1:]
-		for _, step := range worldSteps {
-			next, ok := worldNeighbour(cell, step)
-			if ok && !reach[next] && template.hasCell(next[0], next[1]) && !wall(next) {
-				reach[next] = true
-				queue = append(queue, next)
-			}
-		}
+	for _, start := range starts {
+		maps.Copy(reach, m.getsTo(start))
 	}
 	scenery := map[[2]uint32]bool{}
 	for _, a := range m.Attachments {
@@ -433,7 +413,7 @@ func (op *worldOp) unfoldRepair() {
 		}
 	}
 	free := func(cell [2]uint32) bool {
-		return reach[cell] && !scenery[cell] && !m.reservedFor(cell, nil) && !m.occupied(cell, op.state.Fleets) && !slices.Contains(starts, cell)
+		return reach[cell] && !m.carries(cell) && !scenery[cell] && !m.reservedFor(cell, nil) && !m.occupied(cell, op.state.Fleets) && !slices.Contains(starts, cell)
 	}
 	for _, a := range m.Attachments {
 		cell := [2]uint32{a.Row, a.Column}
@@ -458,4 +438,12 @@ func (op *worldOp) unfoldRepair() {
 		op.mark(cell)
 		op.mark(best)
 	}
+}
+
+// carries tells whether a cell's terrain takes a fleet somewhere else: no path
+// goes through one (WorldMapCell.TerrainObstacleConfig), the fleet goes as far
+// as it and then where it is taken.
+func (m *worldMap) carries(cell [2]uint32) bool {
+	land, ok := m.land(cell)
+	return ok && (land.Type == worldTerrainStream || land.Type == worldTerrainIce || land.Type == worldTerrainWind)
 }

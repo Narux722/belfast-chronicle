@@ -50,31 +50,11 @@ func TestEngine_Siren_StructuresNoEnclose(t *testing.T) {
 			}
 			op.unfoldRepair()
 			theMaps++
-			wall := func(c [2]uint32) bool {
-				if land, ok := m.land(c); ok && land.Type == worldTerrainFog && land.Distance == 0 {
-					return true
-				}
-				return slices.ContainsFunc(m.cellAttachments(c[0], c[1]), func(a *worldAttachment) bool {
-					return a.alive() && !a.allows(worldObstaclePass) && !a.allows(worldObstacleArrive)
-				})
-			}
 			starts := worldStartCells(m, 1)
 			if len(starts) == 0 {
 				continue
 			}
-			arrives := map[[2]uint32]bool{starts[0]: true}
-			queue := [][2]uint32{starts[0]}
-			for len(queue) > 0 {
-				c := queue[0]
-				queue = queue[1:]
-				for _, step := range worldSteps {
-					n, ok := worldNeighbour(c, step)
-					if ok && !arrives[n] && template.isWalkable(n[0], n[1]) && !wall(n) {
-						arrives[n] = true
-						queue = append(queue, n)
-					}
-				}
-			}
+			arrives := m.getsTo(starts[0]) // a current only leads where it goes
 			islands := map[[2]uint32]bool{}
 			for _, a := range m.Attachments {
 				if a.Type == worldAttachArtifact {

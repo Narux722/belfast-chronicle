@@ -11,17 +11,17 @@ import "slices"
 // 16 of them over rocks: 860's only one, from (12, 6) to (12, 2)). When it
 // can't stop there (another fleet, what was put there since), on the last cell
 // before it where it can.
-func (op *worldOp) windPath(fleet *worldFleet, land worldLand) [][2]uint32 {
-	template := worldTemplates[op.m.TemplateID]
+func (m *worldMap) windPath(land worldLand, fleets []*worldFleet, self *worldFleet) [][2]uint32 {
+	template := worldTemplates[m.TemplateID]
 	var path, reached [][2]uint32
-	cell := fleetCell(fleet)
+	cell := [2]uint32{land.Row, land.Column}
 	for range max(land.Distance, 1) {
 		next, ok := worldNeighbour(cell, [2]int{int(land.DirRow), int(land.DirColumn)})
 		if !ok || !template.hasCell(next[0], next[1]) {
 			break
 		}
 		path, cell = append(path, next), next
-		if template.isWalkable(next[0], next[1]) && op.m.stayPoint(next, op.state.Fleets, fleet) {
+		if template.isWalkable(next[0], next[1]) && m.stayPoint(next, fleets, self) {
 			reached = slices.Clone(path)
 		}
 	}
