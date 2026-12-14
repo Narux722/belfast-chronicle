@@ -45,8 +45,9 @@ type puzzleClue struct {
 }
 
 type puzzleClueRow struct {
-	Clues    []puzzleClue `json:"clues"`
-	Complete [][]uint32   `json:"complete"`
+	Clues    []puzzleClue          `json:"clues"`
+	Complete [][]uint32            `json:"complete"`
+	Pickup   map[uint32][][]uint32 `json:"pickup"` // what a piece found in a screen gives
 }
 
 // puzzleClueRows is puzzle_clues.json, by puzzle activity.
@@ -64,6 +65,12 @@ var puzzleClueRows = sync.OnceValue(func() map[uint32]puzzleClueRow {
 	}
 	return file.Activities
 })
+
+// puzzlePickupDrops is what a piece found in a screen gives when the puzzle's
+// own table says nothing (51413, the easter eggs of Veritas Academy).
+func puzzlePickupDrops(activityID, piece uint32) []*protobuf.DROPINFO {
+	return configDrops(puzzleClueRows()[activityID].Pickup[piece])
+}
 
 // placePuzzleClues puts the open puzzles' clue boxes of the session's
 // chapter on the map, those of clues the commander doesn't hold: the puzzles

@@ -186,6 +186,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Boss rush events are playable, auto-battle included.
 - The War Archives keep the progress of a boss rush archive when another one is started: switching between them waited for an answer the server never gave.
 - Picture puzzles and their map clues work.
+- The easter egg of the Depot in Veritas Academy gives the toy it finds; without a prize the screen stayed loading for good.
 - Event boss battles and boss stages are playable, with their rewards.
 - Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards.
 - Event hubs are playable: buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
