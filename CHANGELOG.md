@@ -80,6 +80,7 @@ What this fork adds to the server, in terms of the game, with a dated timeline a
 - Handbook pages unlock as their tasks are done.
 - META Tactical Research missions count.
 - Akashi's questline can be played: thirty taps on her in the shop start it, its twenty tasks follow one another (the daily mission claimed fourteen times, the tech packs opened, the gear crafted) and the eleven pawprints hidden in the screens can be found.
+- An event's list can name a mission the tables don't have: it is no longer handed out, and the game stops warning of it ("Unable to find mission config") on every entry.
 
 ### Profile and medals
 

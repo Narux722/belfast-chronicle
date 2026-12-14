@@ -194,6 +194,15 @@ func loadTaskData() error {
 			// ended
 			config.tasks = nil
 		}
+		if !isPassType(config.Type) {
+			// motor: a task its table doesn't have isn't handed out: the client
+			// answers each one with "Unable to find mission config" and can't show
+			// it [client: model/proxy/taskproxy.lua, task_notfound_error]
+			config.tasks = slices.DeleteFunc(config.tasks, func(task uint32) bool {
+				_, known := taskConfigs[task]
+				return !known
+			})
+		}
 		activityConfigs[id] = config
 		if taskActivityTypes[config.Type] {
 			taskActivities = append(taskActivities, config)
