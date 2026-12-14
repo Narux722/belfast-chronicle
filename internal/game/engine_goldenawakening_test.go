@@ -63,3 +63,29 @@ func TestEngine_CluesOfPuzzleInMap(t *testing.T) {
 		t.Errorf("completing: result %d, rewards %v", end.GetResult(), end.GetAwardList())
 	}
 }
+
+// TestEngine_DepotEggShowsItsPrize: Veritas Academy's easter eggs (51413). The
+// Depot's one answers with the item it found: the screen scrolls to the first
+// award, and without one it stays loading. The others show nothing.
+func TestEngine_DepotEggShowsItsPrize(t *testing.T) {
+	openTestActivity(t, 51413, activityTypePuzzle)
+	const depot, memories, toy = 68772, 68774, 81471
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	find := func(piece uint32) *protobuf.SC_11203 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(51413), Cmd: proto.Uint32(puzzleActivate), Arg1: proto.Uint32(piece)})
+	}
+	reply := find(depot)
+	if reply.GetResult() != 0 || len(reply.GetAwardList()) != 1 || reply.GetAwardList()[0].GetId() != toy {
+		t.Fatalf("the Depot's egg: result %d, %v", reply.GetResult(), reply.GetAwardList())
+	}
+	if n := amountItem(t, game, c.ID, toy); n != 1 {
+		t.Errorf("%d toys in the bag", n)
+	}
+	if reply := find(memories); reply.GetResult() != 0 || len(reply.GetAwardList()) != 0 {
+		t.Errorf("the Memories' egg: result %d, %v", reply.GetResult(), reply.GetAwardList())
+	}
+	if find(depot).GetResult() == 0 {
+		t.Error("gave the toy twice")
+	}
+}

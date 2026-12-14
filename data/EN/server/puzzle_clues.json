@@ -1,5 +1,5 @@
 {
-  "_comment": "Engine data (internal/game/puzzleclues.go): the clues found on a search node of a campaign map and the reward for completing the puzzle (activity type 21), by activity. clues: chapter (chapter_template), piece (the clue, a virtual item of virtual_type 1) and box (box_data_template, the '?' box that brings it). Golden Awakening (5267): G on 1-2, l on 2-2, e on 1-4 and A on 2-4 (gametip caibulin_tip1/3/5/7; EN wiki 'Golden Awakening'); boxes 10129-10132 ('线索', icon event8) are four, like their map clues: the box-clue order is inferred (medium). complete: what completing gives (cmd 1) when config_client has no reward: skin 100011 'Prototype Advanced Weaponry (Prop)' of Prototype Bulin MKII (EN wiki, Reward; medium). No 'enabled': it is the official game. Read the first time it is used.",
+  "_comment": "Engine data (internal/game/puzzleclues.go): the clues found on a search node of a campaign map and the reward for completing the puzzle (activity type 21), by activity. clues: chapter (chapter_template), piece (the clue, a virtual item of virtual_type 1) and box (box_data_template, the '?' box that brings it). Golden Awakening (5267): G on 1-2, l on 2-2, e on 1-4 and A on 2-4 (gametip caibulin_tip1/3/5/7; EN wiki 'Golden Awakening'); boxes 10129-10132 ('线索', icon event8) are four, like their map clues: the box-clue order is inferred (medium). complete: what completing gives (cmd 1) when config_client has no reward: skin 100011 'Prototype Advanced Weaponry (Prop)' of Prototype Bulin MKII (EN wiki, Reward; medium). pickup: what a piece found in a screen gives when the table's awards are empty. No 'enabled': it is the official game. Read the first time it is used.",
   "activities": {
     "5267": {
       "clues": [
@@ -34,6 +34,10 @@
         {"chapter": 204, "piece": 60604, "box": 10146}
       ],
       "complete": [[7, 100002, 1]]
+    },
+    "51413": {
+      "_comment": "Veritas Academy's easter eggs (2026, r13): the Depot's egg (68772) gives an item and the screen scrolls to it; the other three show nothing. Its story (caidan1) offers 'the kids' endless fun meal' with a toy, and the item 81471 'Kids' Meal Toy' ('a bonus toy that was included with the meal she prepared herself') is named nowhere else in the client (inferred, medium)",
+      "pickup": {"68772": [[2, 81471, 1]]}
     }
   }
 }

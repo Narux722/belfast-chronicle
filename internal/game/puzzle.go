@@ -25,8 +25,10 @@ package game
 // it as obtained, AprilFoolBulinSubView); completing gives the activity's
 // config_client drop when its first entry is one ([[type, id, count],
 // story]: the field's format, medium); 51413 has none (its
-// awards are empty and its pieces only unlock pictures,
-// activity_secret_template) and gives nothing.
+// awards are empty and its pieces unlock pictures, activity_secret_template).
+// The egg of its Depot does give something: the screen scrolls to the first
+// award and stays loading without one [client: view/equipment/
+// storehousescene.lua InitEasterEgg] (puzzle_clues.json "pickup").
 
 import (
 	"context"
@@ -171,6 +173,8 @@ func (game *Game) puzzleOperation(client *connection.Client, config activityConf
 			if index >= 0 && index < len(row.Awards) && len(row.Awards[index]) >= 3 {
 				award := row.Awards[index]
 				reply.AwardList = []*protobuf.DROPINFO{dropInfo(award[0], award[1], award[2])}
+			} else if index >= 0 {
+				reply.AwardList = puzzlePickupDrops(config.ID, piece) // motor: the Depot's egg shows the prize it found (puzzleclues.go)
 			}
 		case puzzleHint:
 			hints, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, puzzleHintsList)
