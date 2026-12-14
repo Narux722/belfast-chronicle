@@ -30,6 +30,14 @@ type Store struct {
 	turn  writeTurn   // motor: one transaction at a time asks for the write lock (writers.go)
 }
 
+// motor: keptConnections is how many idle connections stay open. The default of
+// database/sql is 2, so with more queries than that at once most of them
+// opened the file again, read the schema and prepared their statement, and
+// closed it all at the end. There is no limit to the connections in use: a
+// query made while another one's rows are open needs a second connection,
+// and with a limit it could wait for itself.
+const keptConnections = 16
+
 // Open opens (creating it if needed) the database at path and applies the
 // migrations it hasn't seen yet. Transactions take the write lock when they
 // begin (_txlock=immediate): two commanders' requests that read then write
@@ -40,6 +48,7 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
+	conn.SetMaxIdleConns(keptConnections) // motor: kept open for the next queries
 	if err := migrate(conn); err != nil {
 		conn.Close()
 		return nil, err
