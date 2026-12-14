@@ -231,6 +231,7 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 	case worldEffectSpawnEvents, worldEffectSpawnRelative:
 		op.spawnEvents(ev, paramUints(params), effect.EffectType == worldEffectSpawnRelative)
 		op.m.dropGuardedExits() // motor: worldfacility.go
+		op.calmWinds()          // motor: worldwind.go
 	case worldEffectRemoveEvents:
 		ids := paramUints(params)
 		for _, a := range slices.Clone(op.m.Attachments) {
@@ -379,6 +380,7 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		// Explorable zones' currents, weather and fog; the client only
 		// paints the land_list the server sends)
 		op.terrain(ev, params)
+		op.calmWinds() // motor: worldwind.go
 	case worldEffectReplace:
 		// motor: any event's, not only the strongholds' and the Arbiter's: the
 		// Weather Control Device 5101 ([5100, 5102]) is the only way out of
