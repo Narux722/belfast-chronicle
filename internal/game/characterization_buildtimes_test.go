@@ -8,8 +8,10 @@ package game
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -134,8 +136,11 @@ func TestCharacterization_BuildTimes_Local(t *testing.T) {
 	})
 	t.Run("does_not_replace", func(t *testing.T) {
 		var id, s uint32
-		for id, s = range official {
-			break
+		for _, id = range slices.Sorted(maps.Keys(official)) {
+			if _, corrected := wiki[id]; !corrected { // the wikis' do replace the official one
+				s = official[id]
+				break
+			}
 		}
 		contents := `{"_comment": "test", "enabled": true, "` + strconv.Itoa(int(id)) + `": ` + strconv.Itoa(int(s)+1) + `, "999999": 0, "999998": 60}`
 		if err := withConfig(t, "build_times.local.json", text(contents), loadBuildTimes); err != nil {
