@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -106,5 +107,34 @@ func TestEngine_TaskList_ShowsNextDay(t *testing.T) {
 	}
 	if d := stateOf(t, game, com.ID, config).Data3; d != 7 {
 		t.Errorf("with everything claimed, day %d", d)
+	}
+}
+
+// TestEngine_ActivityTasks_OnlyKnownOnes: an activity's list can name tasks
+// its table doesn't have (5751 has 211006 for 21106, 50603 four that were
+// never released). The client answers each one with "Unable to find mission
+// config", so none is handed out and the rest keep their order.
+func TestEngine_ActivityTasks_OnlyKnownOnes(t *testing.T) {
+	for _, config := range taskActivities {
+		if isPassType(config.Type) {
+			continue // its config_data are groups of tasks
+		}
+		for _, id := range activityTaskIDs(config, time.Now()) {
+			if _, known := taskConfigs[id]; !known {
+				t.Errorf("activity %d hands out task %d, which has no row", config.ID, id)
+			}
+		}
+	}
+	config, ok := activityConfigs[50603]
+	if !ok {
+		t.Fatal("no activity 50603")
+	}
+	listed := gamedata.IDs(config.ConfigData)
+	tasks := activityTaskIDs(config, time.Now())
+	if len(tasks) == 0 || len(tasks) >= len(listed) {
+		t.Fatalf("50603 lists %d tasks and hands out %d", len(listed), len(tasks))
+	}
+	if !slices.IsSortedFunc(tasks, func(a, b uint32) int { return slices.Index(listed, a) - slices.Index(listed, b) }) {
+		t.Errorf("the order of the list changed: %v", tasks)
 	}
 }
