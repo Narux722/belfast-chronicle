@@ -1,0 +1,14 @@
+# Single-player changelog, by version
+
+One file per release of the single-player build (`vYYYY.MM.N`), the newest first, and [`unreleased.md`](unreleased.md) for what is on `dev` and not released yet. Each file says what changed from the release before it: the engine it is built on (summed up, with a link to [its own changelog](../engine/README.md)), the single-player layer and the client pack of the same tag. [`CHANGELOG.md`](../../CHANGELOG.md) at the root says what everything does today, by subject, with a short timeline.
+
+| Version | Date | Engine | EN client | In short |
+|---|---|---|---|---|
+| [Unreleased](unreleased.md) | — | unreleased | 9.4.82 | Operation Siren from start to end; `$ day` renews everything again; the screens of past events that failed on 9.4.82 |
+| [v2026.12.6](v2026.12.6.md) | 2026-12-13 | core-v2026.12.5 | 9.4.82 | What the official client ships broken: Private Quarters and 21 bundles |
+| [v2026.12.5](v2026.12.5.md) | 2026-12-13 | core-v2026.12.5 | 9.4.82 | Juustagram, whole, following the rotation |
+| [v2026.12.4](v2026.12.4.md) | 2026-12-12 | core-v2026.12.4 | 9.4.82 | Event fixes; the client pack brings the game's icons |
+| [v2026.12.3](v2026.12.3.md) | 2026-12-12 | core-v2026.12.3 | 9.4.82 | The EN client 9.4.82; the last rotation reaches December 2026 |
+| [v2026.12.2](v2026.12.2.md) | 2026-12-11 | core-v2026.12.2 | 9.3.397 | Profiles, and the official balance by default |
+| [v2026.12.1](v2026.12.1.md) | 2026-12-10 | core-v2026.12.1 | 9.3.397 | Security fixes |
+| [v2026.12.0](v2026.12.0.md) | 2026-12-09 | core-v2026.12.0 | 9.3.397 | The first release |
