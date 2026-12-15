@@ -1,0 +1,34 @@
+# Unreleased — Operation Siren from the prologue to the Arbiters
+
+On `core-dev`, not released yet · EN client 9.4.82 (game 9.4.3) · previous: [core-v2026.12.5](core-v2026.12.5.md)
+
+This file becomes the next version's when it is released.
+
+## Operation Siren
+
+- The story goes on past chapters 1, 2 and 3: the event that takes the fleets to the next sector is where they are, not in Liverpool, which they couldn't reach. Chapter 4-3 is in Dakar, and chapter 5's fleets and events are where the official game puts them. Worlds that had stopped go on.
+- The fleets come in on a story map by its own cells where official recordings show them, and elsewhere by the nearest cell the story can go on from (on the prologue's Exercise Area, beside the event that opens its wall). On some maps they came in on a part closed off, as 3-6 from 3-5 and 1-2 from zone 44.
+- On an Abyssal Zone the fleets come in before its gate, not in a walled-off corner; on a Stronghold, beside its two allied nodes.
+- All twelve "Investigate Siren Research Facility" missions can be finished, with their switches, currents, towers, corrosion, pillars, ice, portals and tiles, and their zones secured after them.
+- A Stronghold's Blockade Devices go off at the Siren control each one names (80 %, 60 % or 50 %): one of the six layouts could not be finished.
+- A Weather Anomaly Node is reconnoitred by moving onto it and goes away: with two in a zone, Auto Search never ended. A whirlwind throws a fleet over what is on the way, and none stays over something a fleet has to reach.
+- The Sirens the game shows in their own window keep the health the last battle left them.
+- Nothing is left behind a current: a "Pawn" between three islets and a current could not be reached, and its zone was never secured.
+
+## Rewards and missions
+
+- Mystery reward items are opened from every claim, not only missions: the 7-day sign-ins, the points' milestones, the passes, the sign-in calendars, the votes, the Ninjutsu Dojo, the level and META rewards, the mini-games, the guild boss and the boss rushes. They stayed in the bag until the next login.
+- An event's EX stage gives no loot and no EXP, as in the official game, where it is a challenge with its own score. The mission for clearing it is as it was.
+- An event's list can name a mission the tables don't have: it is no longer handed out, and the game stops warning "Unable to find mission config" on every login.
+- The daily list of a mini-event replayed from the gallery (Yamashiro's) moves to its next day as soon as the day's mission is claimed.
+- The Depot's easter egg in Veritas Academy gives the toy it finds: without a prize the screen stayed loading for good.
+
+## Admin panel and server
+
+- The admin panel can grant the Private Quarters gifts and attach them to a mail.
+- Up to 16 idle database connections stay open (2 before): with a hundred clients at once the server goes from some 740 requests a second to 4,200.
+- A long test, run only when asked, generates every Operation Siren map with many seeds and looks for badly made ones.
+
+## Upgrading
+
+Replace the binary; the database needs no migration.
