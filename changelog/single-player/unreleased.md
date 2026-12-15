@@ -6,13 +6,14 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-The engine on `core-dev` ([its changelog](../engine/unreleased.md)): Operation Siren played from the prologue to the Arbiters (the story goes past each chapter, the twelve Research Facilities can be finished, Abyssal Zones and Strongholds are entered where the official game puts the fleets, one Stronghold layout could not be finished); every Mystery prize opened when claimed; an event's EX stage without loot or EXP, as in the official game; missions the tables don't have no longer handed out; the Depot's easter egg; the Private Quarters gifts in the admin panel; more database connections kept open; gold, oil and the vouchers stopping at their top as the game does; an operation starting with its 2,000 coins; no Abyssal loot for the tutorial's Siren fleet.
+The engine on `core-dev` ([its changelog](../engine/unreleased.md)): Operation Siren played from the prologue to the Arbiters (the story goes past each chapter, the twelve Research Facilities can be finished, Abyssal Zones and Strongholds are entered where the official game puts the fleets, one Stronghold layout could not be finished); every Mystery prize opened when claimed; an event's EX stage without loot or EXP, as in the official game; missions the tables don't have no longer handed out; the Depot's easter egg; the Private Quarters gifts in the admin panel; more database connections kept open; gold, oil and the vouchers stopping at their top as the game does; an operation starting with its 2,000 coins; no Abyssal loot for the tutorial's Siren fleet; Operation Siren's story missions paying nothing, as in the official game, and its corrosion 1 and 2 nodes and story crates paying what the official game's tutorial does.
 
 ## Single-player layer
 
 - `$ day` renews everything again: the clock moves a whole day, and what the database keeps with a time (the 7-day sign-ins, the raids, the donations, what was under way) moves a day back with it, in one transaction with the clock file. Since 2026-12-07 the date moved but those moments stayed, so the sign-ins couldn't be claimed.
 - The island's last season of the client (V, Winter Wanderlust) stays open past 2027-02-01, with its shops, goods and tasks: the client has no later one.
 - The reward packs the game shows list their rewards without drawing them.
+- The event PT of the maps (`event_pt.json`'s formula) is also paid on the events whose points are an item, as the Tempesta events' coins: their maps only gave the official boss rows times `table_multiplier`.
 - Four event rows of the rotations put right.
 
 ## Client pack (not released yet)

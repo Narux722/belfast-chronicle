@@ -81,13 +81,13 @@ func localEventPT(template *chapterTemplate, expedition uint32, boss bool, now t
 		return official
 	}
 	var drops []*protobuf.DROPINFO
-	if resource, tier := chapterPT(template, now); resource != 0 && settings.base > 0 {
+	if pt, tier := chapterPT(template, now); pt.id != 0 && settings.base > 0 {
 		amount := settings.base * float64(tier) * settings.multiplier
 		if boss {
 			amount *= settings.bossMultiplier
 		}
 		if amount >= 1 {
-			drops = append(drops, dropInfo(dropTypeResource, resource, uint32(amount)))
+			drops = append(drops, dropInfo(pt.kind, pt.id, uint32(amount)))
 		}
 	}
 	for _, extra := range eventPTTableDrops(expedition, settings.tableMultiplier, now) {
@@ -106,7 +106,8 @@ func localEventPT(template *chapterTemplate, expedition uint32, boss bool, now t
 // Which PT a chapter gives, read as the client does
 // (Activity:GetConfigClientPTDrop, LevelScene:IsActShopActive): the map's
 // expedition_data_by_map on_activity, its config_client PT_ACT (a PT
-// activity: its activity_event_pt pt), PTID or ptId (a resource). An event
+// activity: its activity_event_pt pt, a virtual item when the row is type
+// 8), PTID or ptId (a resource). An event
 // whose map activity names none (r04's Heart-Linking Harmony, 5301) takes
 // the PT of an open PT page (74/174, a resource PT) of the same event: the
 // nearest activity id within eventPTNearby. The formula's tier is the
@@ -116,13 +117,20 @@ func localEventPT(template *chapterTemplate, expedition uint32, boss bool, now t
 // activity's to be taken as its (the ids of one event are consecutive)
 const eventPTNearby = 30
 
-// eventPTOfActivity is the PT resource a map activity's battles give (its
-// PT_ACT's PT, its PTID or its ptId), 0 for none. Read from the activity's
+// eventPT is the PT a map's battles give: a resource, or a virtual item
+// when the event's PT page counts one (activity_event_pt type 8, as the
+// coins of the Tempesta events).
+type eventPT struct {
+	kind, id uint32
+}
+
+// eventPTOfActivity is the PT a map activity's battles give (its PT_ACT's
+// PT, its PTID or its ptId), id 0 for none. Read from the activity's
 // config_client as Activity:GetConfigClientPTDrop does.
-func eventPTOfActivity(activity uint32) (resource uint32) {
+func eventPTOfActivity(activity uint32) eventPT {
 	var client map[string]json.RawMessage
 	if json.Unmarshal(activityClients()[activity], &client) != nil {
-		return 0
+		return eventPT{}
 	}
 	read := func(key string) uint32 {
 		var v uint32
@@ -134,17 +142,23 @@ func eventPTOfActivity(activity uint32) (resource uint32) {
 	if act := read("PT_ACT"); act != 0 {
 		if pt, ok := activityConfigs[act]; ok {
 			if tables := eventPages(); tables != nil {
-				if row, ok := tables.pts[pt.ConfigID]; ok && !ptIsItem(row) {
-					return row.Pt
+				if row, ok := tables.pts[pt.ConfigID]; ok && row.Pt != 0 {
+					if ptIsItem(row) {
+						return eventPT{dropTypeVItem, row.Pt}
+					}
+					return eventPT{dropTypeResource, row.Pt}
 				}
 			}
 		}
-		return 0
+		return eventPT{}
 	}
 	if id := read("PTID"); id != 0 {
-		return id
+		return eventPT{dropTypeResource, id}
 	}
-	return read("ptId")
+	if id := read("ptId"); id != 0 {
+		return eventPT{dropTypeResource, id}
+	}
+	return eventPT{}
 }
 
 // eventPTNearbyPage is the resource PT of the open PT page linked to an
@@ -179,32 +193,40 @@ func eventPTNearbyPage(activity uint32, now time.Time) uint32 {
 	return best
 }
 
-// chapterPT is the PT resource a chapter's battles give now and its tier,
-// 0 when none (not an event map, or its event closed).
-func chapterPT(template *chapterTemplate, now time.Time) (uint32, uint32) {
+// chapterPT is the PT a chapter's battles give now and its tier, id 0 when
+// none (not an event map, or its event closed).
+func chapterPT(template *chapterTemplate, now time.Time) (eventPT, uint32) {
 	if template == nil {
-		return 0, 0
+		return eventPT{}, 0
 	}
 	activity, ok := eventMapActivities()[template.mapID]
 	if !ok {
-		return 0, 0
+		return eventPT{}, 0
 	}
 	if _, open := openActivity(activity, now); !open {
-		return 0, 0
+		return eventPT{}, 0
 	}
-	resource := eventPTOfActivity(activity)
-	if resource == 0 {
-		resource = eventPTNearbyPage(activity, now)
+	pt := activityPT(activity, now)
+	if pt.id == 0 {
+		return eventPT{}, 0
 	}
-	if resource == 0 {
-		return 0, 0
+	return pt, chapterPTTier(template.id, pt, now)
+}
+
+// activityPT is a map activity's PT, or the one of its event's PT page.
+func activityPT(activity uint32, now time.Time) eventPT {
+	pt := eventPTOfActivity(activity)
+	if pt.id == 0 {
+		if resource := eventPTNearbyPage(activity, now); resource != 0 {
+			pt = eventPT{dropTypeResource, resource}
+		}
 	}
-	return resource, chapterPTTier(template.id, resource, now)
+	return pt
 }
 
 // chapterPTTier is a chapter's place (1-based) among the chapters of open
 // events giving the same PT, by id.
-func chapterPTTier(chapterID, resource uint32, now time.Time) uint32 {
+func chapterPTTier(chapterID uint32, pt eventPT, now time.Time) uint32 {
 	var ids []uint32
 	for id, template := range chapterTemplates {
 		activity, ok := eventMapActivities()[template.mapID]
@@ -214,11 +236,7 @@ func chapterPTTier(chapterID, resource uint32, now time.Time) uint32 {
 		if _, open := openActivity(activity, now); !open {
 			continue
 		}
-		pt := eventPTOfActivity(activity)
-		if pt == 0 {
-			pt = eventPTNearbyPage(activity, now)
-		}
-		if pt == resource {
+		if activityPT(activity, now) == pt {
 			ids = append(ids, id)
 		}
 	}

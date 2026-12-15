@@ -223,7 +223,7 @@ What each single-player release changed, with the engine it is built on and its 
 
 ### Timeline
 
-- **2026-12-14** ([unreleased](changelog/single-player/unreleased.md)) — The engine on `core-dev`. `$ day` renews everything again, the island's last season stays open, and the client pack (not released yet) fixes the screens of past events that fail on 9.4.82 in all 17 rotations.
+- **2026-12-14** ([unreleased](changelog/single-player/unreleased.md)) — The engine on `core-dev`. `$ day` renews everything again, the island's last season stays open, the maps' event PT formula also pays the events whose points are an item (the Tempesta events), and the client pack (not released yet) fixes the screens of past events that fail on 9.4.82 in all 17 rotations.
 - **2026-12-13** ([`v2026.12.6`](changelog/single-player/v2026.12.6.md), with the client pack of the same tag) — The engine of `core-v2026.12.5`, unchanged. The client pack repairs 21 bundles the EN client 9.4.82 ships with their materials or pictures emptied (Private Quarters furniture that showed in pink, the Bulin pages of April Fools' Day, the page of Essex's frame, the relic lists of the card game) and fixes Private Quarters: the camera keeps its filters' icons, a shipgirl answers as soon as you enter the Beach, the Café or the Garage, and three of its mini-games move smoothly. The basic download no longer lists bundles that belong to another of the game's lists, and the local CDN keeps the pictures it serves inside their folder whatever name is asked for.
 - **2026-12-13** ([`v2026.12.5`](changelog/single-player/v2026.12.5.md), with the client pack of the same tag) — The engine of `core-v2026.12.5`. Juustagram's feed follows the rotation: every post up to the end of its period, with the 17 New Year posts of 2020 the EN client never translated; its pictures are kept by the local CDN.
 - **2026-12-12** ([`v2026.12.4`](changelog/single-player/v2026.12.4.md), with the client pack of the same tag) — The engine of `core-v2026.12.4`. With several events open, the leaderboard of an event opens its own ranking (it froze the game), and a mission whose claim was refused can be claimed again at once. The client pack carries the game's icons, so a new installation's admin panel has its pictures with nothing to unpack. For testing, Clearing Mode and its auto search on stages not cleared yet (`clearing_mode_anytime` in `client_options.json`).
@@ -296,7 +296,7 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Events
 
-- Old events pay PT on their maps and their side pages give rewards where the game's data has no figure.
+- Old events pay PT on their maps and their side pages give rewards where the game's data has no figure; the maps' formula pays an event's points also when they are an item, as the Tempesta events' coins.
 - With several events open, the leaderboard button of an event opens that event's ranking; it asked for a tab that only exists with one ranking open, and the game froze.
 - A refused claim of event missions no longer leaves them marked as being sent: one claimed afterwards was paid and stayed on the screen as unclaimed, and made the next "Collect All" fail.
 - The island's last season of the client (V, Winter Wanderlust) stays open past 2027-02-01, with its shops, goods and tasks: the client has no later one, and the island would have been left without a season.

@@ -229,21 +229,22 @@ func TestCharacterization_Mixed_PTByMap(t *testing.T) {
 	}
 	slices.Sort(ids)
 	var template *chapterTemplate
-	var resource, tier uint32
+	var pt eventPT
+	var tier uint32
 	for _, id := range ids {
-		if r, n := chapterPT(chapterTemplates[id], now); r != 0 {
-			template, resource, tier = chapterTemplates[id], r, n
+		if p, n := chapterPT(chapterTemplates[id], now); p.id != 0 {
+			template, pt, tier = chapterTemplates[id], p, n
 			break
 		}
 	}
 	if template == nil {
 		t.Fatal("no open event map with PT on " + now.Format("2006-01-02"))
 	}
-	t.Logf("chapter %d: PT %d, position %d", template.id, resource, tier)
+	t.Logf("chapter %d: PT %d (type %d), position %d", template.id, pt.id, pt.kind, tier)
 	real := eventPTSettings()
 	amount := func(drops []*protobuf.DROPINFO) uint32 {
 		for _, d := range drops {
-			if d.GetType() == dropTypeResource && d.GetId() == resource {
+			if d.GetType() == pt.kind && d.GetId() == pt.id {
 				return d.GetNumber()
 			}
 		}
