@@ -6,7 +6,7 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-The engine on `core-dev` ([its changelog](../engine/unreleased.md)): Operation Siren played from the prologue to the Arbiters (the story goes past each chapter, the twelve Research Facilities can be finished, Abyssal Zones and Strongholds are entered where the official game puts the fleets, one Stronghold layout could not be finished); every Mystery prize opened when claimed; an event's EX stage without loot or EXP, as in the official game; missions the tables don't have no longer handed out; the Depot's easter egg; the Private Quarters gifts in the admin panel; more database connections kept open.
+The engine on `core-dev` ([its changelog](../engine/unreleased.md)): Operation Siren played from the prologue to the Arbiters (the story goes past each chapter, the twelve Research Facilities can be finished, Abyssal Zones and Strongholds are entered where the official game puts the fleets, one Stronghold layout could not be finished); every Mystery prize opened when claimed; an event's EX stage without loot or EXP, as in the official game; missions the tables don't have no longer handed out; the Depot's easter egg; the Private Quarters gifts in the admin panel; more database connections kept open; gold, oil and the vouchers stopping at their top as the game does; an operation starting with its 2,000 coins; no Abyssal loot for the tutorial's Siren fleet.
 
 ## Single-player layer
 
