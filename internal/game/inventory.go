@@ -46,7 +46,29 @@ func spweaponCapacity(ctx context.Context, queries *db.Queries, commanderID uint
 
 // AddResource gives the commander amount of a player_resource.
 func (tx *Tx) AddResource(resourceID, amount uint32) error {
+	// motor: gold, oil and the Operation Siren vouchers stop at their top, as
+	// the client does with what it is given; otherwise the game shows the top
+	// and the server keeps more [client: model/vo/player.lua addResources]
+	if top := resourceTop(resourceID); top > 0 {
+		return tx.Queries.AddResourceCapped(tx.ctx, tx.commanderID, resourceID, amount, top)
+	}
 	return tx.Queries.AddResource(tx.ctx, db.AddResourceParams{CommanderID: tx.commanderID, ResourceID: resourceID, Amount: amount})
+}
+
+// motor: resourceTop is the most of a player_resource the client lets the
+// commander hold when it adds some (Player:addResources): gameset max_gold,
+// max_oil and world_resource_max; 0 when it has no top. A rule on the
+// tables that raises one raises it for the game too.
+func resourceTop(resourceID uint32) uint32 {
+	switch resourceID {
+	case ResourceGold:
+		return maxGold
+	case ResourceOil:
+		return maxOil
+	case worldResource:
+		return worldResourceMax
+	}
+	return 0
 }
 
 // SpendResource takes amount of a player_resource, ErrNotEnough if the

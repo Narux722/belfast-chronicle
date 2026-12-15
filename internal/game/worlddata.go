@@ -175,6 +175,9 @@ type worldExpedition struct {
 	// PhaseDropDisplay is {hp, [[type, id, count], ...]}: what each hp
 	// phase gives (WorldBossHPAwardPanel shows it)
 	PhaseDropDisplay []json.RawMessage `json:"phase_drop_display"`
+	// motor: PhaseDrop is {hp, drop}: the drop of each hp phase, an id the
+	// world's drop effects also name (worldDropSources says its branch)
+	PhaseDrop [][2]uint32 `json:"phase_drop"`
 }
 
 // phases are the hp thresholds (1/10000) of a boss's phase_story, highest
@@ -263,6 +266,12 @@ var (
 		// {type, id, count}
 		supplyValues [][]uint32
 		supplyPrices [][3]uint32
+
+		// motor: initialCoins is world_currency_initial_num, the Operation
+		// Supply Coins a first activation starts with (in a recording of the
+		// official game the counter shows 2000 on the first map, before any
+		// reward)
+		initialCoins uint32
 	}
 )
 
@@ -310,6 +319,7 @@ func loadWorldData() error {
 		"world_movepower_recovery_interval": &worldSettings.staminaInterval,
 		"world_resetting_stage":             &worldSettings.resetStage,
 		"world_move_initial_view":           &worldSettings.initialView,
+		"world_currency_initial_num":        &worldSettings.initialCoins, // motor: the starting coins
 	} {
 		if *value = gameset[key]; *value == 0 {
 			return gamedata.Missing("gameset", "%s", key)

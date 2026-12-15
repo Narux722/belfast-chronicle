@@ -14,6 +14,8 @@ This file becomes the next version's when it is released.
 - A Weather Anomaly Node is reconnoitred by moving onto it and goes away: with two in a zone, Auto Search never ended. A whirlwind throws a fleet over what is on the way, and none stays over something a fleet has to reach.
 - The Sirens the game shows in their own window keep the health the last battle left them.
 - Nothing is left behind a current: a "Pawn" between three islets and a current could not be reached, and its zone was never secured.
+- An operation starts with 2,000 Operation Supply Coins (`world_currency_initial_num`), as on the official game's first map; it started with none.
+- Only the Arbiters and the Abyssal Sirens give loot for each part of their health they lose. The tutorial's Siren fleet gave an Abyssal Siren's: some 5,000 coins, 90 tokens and plans in one battle; in the official game it gives nothing.
 
 ## Rewards and missions
 
@@ -22,6 +24,10 @@ This file becomes the next version's when it is released.
 - An event's list can name a mission the tables don't have: it is no longer handed out, and the game stops warning "Unable to find mission config" on every login.
 - The daily list of a mini-event replayed from the gallery (Yamashiro's) moves to its next day as soon as the day's mission is claimed.
 - The Depot's easter egg in Veritas Academy gives the toy it finds: without a prize the screen stayed loading for good.
+
+## Resources
+
+- Gold, oil and the Supply Shop Vouchers stop at their top (`max_gold`, `max_oil`, `world_resource_max`) when a reward adds some, as the game does: past the top, the game showed the top and the server kept more. Where a rule raises a top, it is raised on both sides.
 
 ## Admin panel and server
 
