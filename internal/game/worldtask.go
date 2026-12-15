@@ -70,6 +70,7 @@ type worldTaskConfig struct {
 	TaskEvent            []uint32   `json:"task_event"`        // events added to its map once accepted
 	TaskTargetMap        []uint32   `json:"task_target_map"`   // motor: the templates its events are for, [0] for any
 	Show                 [][]uint32 `json:"show"`              // {type, id, count}: its reward
+	Drop                 uint32     `json:"drop"`              // motor: its server-side drop table, 0 for none
 	Exp                  uint32     `json:"exp"`
 	Intimacy             uint32     `json:"intimacy"`
 	NeedTaskComplete     uint32     `json:"need_task_complete"`
@@ -562,7 +563,13 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 		if config.CompleteCondition == worldTaskSubmitItem && config.ItemRetrieve == 1 && len(config.CompleteParameter) > 0 {
 			state.addItem(config.CompleteParameter[0], -int64(config.CompleteParameterNum))
 		}
-		reply.Drops = configDrops(config.Show)
+		// motor: a task without a drop table (drop 0: the story chapters' and
+		// the research facilities') pays nothing, its show list is only shown;
+		// in a recording of the official game the rally point's task left
+		// the Operation Supply Coins as they were
+		if config.Drop != 0 {
+			reply.Drops = configDrops(config.Show)
+		}
 		reply.Exp = proto.Uint32(config.Exp)
 		reply.Intimacy = proto.Uint32(config.Intimacy)
 		if err := tx.grantWorldDrops(state, reply.Drops); err != nil {

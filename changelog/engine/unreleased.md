@@ -16,6 +16,8 @@ This file becomes the next version's when it is released.
 - Nothing is left behind a current: a "Pawn" between three islets and a current could not be reached, and its zone was never secured.
 - An operation starts with 2,000 Operation Supply Coins (`world_currency_initial_num`), as on the official game's first map; it started with none.
 - Only the Arbiters and the Abyssal Sirens give loot for each part of their health they lose. The tutorial's Siren fleet gave an Abyssal Siren's: some 5,000 coins, 90 tokens and plans in one battle; in the official game it gives nothing.
+- A mission without a drop table of its own (the story chapters' and the Research Facilities') pays nothing when it is delivered; the rewards it lists are only shown. In the official game the first story mission leaves the coins as they were.
+- A resource node gives 20 coins at corrosion 1 (60 before) and 45 at corrosion 2 (80), as the tutorial's hidden node does in the official game. The crates, flotsam and allied fleets of the story and the maps that name no loot table of their own give an Emergency Repair Pack and 1.4 times a node's coins, as the tutorial's crate does (28 coins); they gave a node's coins alone.
 
 ## Rewards and missions
 

@@ -57,9 +57,12 @@ const (
 
 // by corrosion (difficulty) 0-7: an enemy fleet's coins, a resource node's
 // coins and (in a Secured zone) META Coordinates
+// motor: a C1 node gave 20 coins in a recording of the official game (the
+// tutorial's hidden node, the plain node drop of its corrosion); C2 is
+// between that and C3
 var (
 	worldEnemyCoins = [...]uint32{50, 50, 70, 90, 120, 150, 180, 200}
-	worldNodeCoins  = [...]uint32{60, 60, 80, 105, 120, 135, 170, 180}
+	worldNodeCoins  = [...]uint32{20, 20, 45, 105, 120, 135, 170, 180} // motor: C1 and C2, see above
 	worldNodeMeta   = [...]uint32{5, 5, 10, 10, 10, 10, 15, 15}
 )
 
@@ -281,6 +284,15 @@ const (
 	worldBranchPawnLast     = 10033
 )
 
+// motor: the drop of effect 410121, which hundreds of story and map events
+// name without a branch (crates, flotsam, allied fleets): in a recording of
+// the official game the tutorial's crate (C1) gave an Emergency Repair Pack
+// and 28 coins, the 20 of the node there times 1.4
+const (
+	worldDropEventGeneric  = 1480001
+	worldEventCoinsPercent = 140
+)
+
 // loadWorldDropSources reads which branch each drop is the end of.
 func loadWorldDropSources() {
 	worldDropSources = map[uint32]worldDropSource{}
@@ -363,6 +375,14 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 	}
 	if source.branch >= worldBranchPawnFirst && source.branch <= worldBranchPawnLast {
 		return nil
+	}
+	// motor: worldDropEventGeneric
+	if drop == worldDropEventGeneric {
+		lo, hi := spread(worldNodeCoins[h] * worldEventCoinsPercent / 100)
+		return rollWorldLoot(rng, []worldLoot{
+			{dropTypeWorldItem, worldItemCoins, lo, hi, 0},
+			{dropTypeWorldItem, worldItemRepair, 1, 1, 0},
+		})
 	}
 	return rollWorldLoot(rng, []worldLoot{coins})
 }
