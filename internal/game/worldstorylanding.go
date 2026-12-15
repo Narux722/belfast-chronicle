@@ -63,7 +63,9 @@ func storyMoves(event uint32) bool {
 func storyAims(m *worldMap, template *worldTemplate) [][2]uint32 {
 	var aims [][2]uint32
 	add := func(event uint32, cells ...[2]uint32) {
-		if worldEvents[event].Obstacle < 2 && storyMoves(event) {
+		// motor: one a fleet can come onto (WorldConst.ObstacleConfig: 2 lets it
+		// come, go and pass, 3 is a wall), as the one by the prologue's wall
+		if worldObstacleMasks[worldEvents[event].Obstacle]&worldObstacleArrive != 0 && storyMoves(event) {
 			aims = append(aims, cells...)
 		}
 	}
@@ -181,15 +183,20 @@ func storyLanding(m *worldMap, picked *[2]uint32, n int) [][2]uint32 {
 	if len(landings) == 0 {
 		return nil
 	}
+	// the nearest cell from which something of the story is reached, not the
+	// one that reaches the most: a story map may begin behind a wall that its
+	// first event takes away (map 202, the prologue's Exercise Area: the fleets
+	// come in west of the wall, by the event that opens it)
 	slices.SortStableFunc(landings, func(a, b landing) int {
-		return cmp.Or(cmp.Compare(b.reach, a.reach), cmp.Compare(a.away, b.away))
+		return cmp.Or(cmp.Compare(min(b.reach, 1), min(a.reach, 1)), cmp.Compare(a.away, b.away), cmp.Compare(b.reach, a.reach))
 	})
 	if landings[0].reach == 0 {
 		return nil
 	}
 	// the other fleets next to the first, in the same part of the map
-	first, best := landings[0].cell, landings[0].reach
-	landings = slices.DeleteFunc(landings, func(l landing) bool { return l.reach < best })
+	first := landings[0].cell
+	region := m.getsTo(first)
+	landings = slices.DeleteFunc(landings, func(l landing) bool { return !region[l.cell] })
 	slices.SortStableFunc(landings, func(a, b landing) int {
 		return cmp.Compare(chebyshev(a.cell, first), chebyshev(b.cell, first))
 	})
