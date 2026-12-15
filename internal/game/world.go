@@ -131,8 +131,7 @@ func (tx *Tx) activateWorld(req *protobuf.CS_33101, now time.Time) (*worldState,
 		state.DefaultFleets = append(state.DefaultFleets, base)
 	}
 	if first {
-		state.Stamina.Power = worldSettings.maxStamina
-		state.Stamina.LastRecover = uint32(now.Unix())
+		state.startOperation(now) // motor: the starting coins too (startOperation)
 	}
 	m, err := tx.worldMap(state, state.MapID)
 	if err != nil {
@@ -157,6 +156,15 @@ func (tx *Tx) activateWorld(req *protobuf.CS_33101, now time.Time) (*worldState,
 		return nil, err
 	}
 	return state, nil
+}
+
+// motor: startOperation is what a first activation starts with: full action
+// points and the Operation Supply Coins of world_currency_initial_num
+// (worlddata.go initialCoins).
+func (state *worldState) startOperation(now time.Time) {
+	state.Stamina.Power = worldSettings.maxStamina
+	state.Stamina.LastRecover = uint32(now.Unix())
+	state.addItem(worldItemCoins, int64(worldSettings.initialCoins))
 }
 
 // handleWorldActivate answers WorldActivateCommand (CS_33101, sent by

@@ -196,16 +196,24 @@ var worldAbyssalLoot = map[uint32][2][]worldLoot{
 // from before to after (1/10000): the loot of each phase_story threshold
 // crossed, the last (0) its death's. A boss with a phase_drop_display (the
 // Arbiters) gives what it shows; the Abyssal Sirens' come from the wiki's
-// table by the map's corrosion (C4 below, C6 above); the other bosses with
-// phases (none on a generated map) give the C4 one.
+// table by the map's corrosion (C4 below, C6 above). The other bosses with
+// phases give nothing for them: the tutorial's Siren fleet (its phase drops
+// of branches no world event uses) and the story Sirens (the Safe Zone
+// Pawn's, which gives nothing); in a recording of the official game the
+// tutorial's leaves the Operation Supply Coins as they were.
 func worldBossPhaseLoot(rng *rand.Rand, enemy, difficulty, before, after uint32) []*protobuf.HPDROPINFO {
 	table, ok := worldAbyssalLoot[min(max(difficulty, 4), 6)]
 	if !ok {
 		return nil
 	}
-	shown := worldExpeditions[enemy].phaseDrops()
+	// motor: no loot for the phases of a boss that is neither an Arbiter nor an Abyssal Siren
+	expedition := worldExpeditions[enemy]
+	shown := expedition.phaseDrops()
+	if shown == nil && !expedition.abyssalPhases() {
+		return nil
+	}
 	var infos []*protobuf.HPDROPINFO
-	for _, hp := range worldExpeditions[enemy].phases() {
+	for _, hp := range expedition.phases() { // motor: the same phases, read once
 		if hp >= before || hp < after {
 			continue
 		}
@@ -219,6 +227,24 @@ func worldBossPhaseLoot(rng *rand.Rand, enemy, difficulty, before, after uint32)
 		infos = append(infos, &protobuf.HPDROPINFO{Hp: proto.Uint32(hp), DropInfo: rollWorldLoot(rng, loot)})
 	}
 	return infos
+}
+
+// motor: the branches of the Abyssal Sirens' phase drops: the hp phases
+// (10015-10017) and the death (10018), by the map's difficulty
+const (
+	worldBranchAbyssalFirst = 10015
+	worldBranchAbyssalLast  = 10018
+)
+
+// abyssalPhases says whether a boss's phase drops are the Abyssal Sirens'
+// (the branch of each, worldDropSources).
+func (expedition worldExpedition) abyssalPhases() bool {
+	for _, phase := range expedition.PhaseDrop {
+		if branch := worldDropSources[phase[1]].branch; branch >= worldBranchAbyssalFirst && branch <= worldBranchAbyssalLast {
+			return true
+		}
+	}
+	return false
 }
 
 // worldDropSource is the branch a world drop belongs to: the type 35
