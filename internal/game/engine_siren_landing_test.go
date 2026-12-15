@@ -40,6 +40,12 @@ func TestEngine_Siren_FleetsLandWhereTheStoryGoesOn(t *testing.T) {
 			}
 		}
 	}
+	// the prologue's Exercise Area: west of the wall, by the event that opens
+	// it, not past the wall where more of the story is (the guide waits for the
+	// first event)
+	if m, got := landing(202, nil); len(got) != 2 || got[0] != [2]uint32{6, 1} || !m.getsTo(got[0])[[2]uint32{4, 1}] {
+		t.Errorf("Exercise Area: the fleets land on %v, expected (6, 1), by the event on (4, 1)", got)
+	}
 	// wherever they come from, in all of the maps the story goes through
 	for id, config := range worldTasks {
 		if config.Type != worldStoryTaskType || len(config.FollowingRandom) == 0 || len(worldEventFamily(config.FollowingRandom[0])) == 0 {
