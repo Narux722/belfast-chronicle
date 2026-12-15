@@ -1,0 +1,13 @@
+# Engine changelog, by version
+
+One file per release of the engine (`core-vYYYY.MM.N`), the newest first, and [`unreleased.md`](unreleased.md) for what is on `core-dev` and not released yet. Each file says what changed from the release before it; [`CHANGELOG.md`](../../CHANGELOG.md) at the root says what the engine does today, by subject, with a short timeline.
+
+| Version | Date | EN client | In short |
+|---|---|---|---|
+| [Unreleased](unreleased.md) | — | 9.4.82 | Operation Siren from the prologue to the Arbiters; every Mystery prize opened on claim; EX stages without loot |
+| [core-v2026.12.5](core-v2026.12.5.md) | 2026-12-13 | 9.4.82 | Juustagram: the posts the client keeps, their answers and the red envelopes |
+| [core-v2026.12.4](core-v2026.12.4.md) | 2026-12-12 | 9.4.82 | Event point missions that couldn't be claimed |
+| [core-v2026.12.3](core-v2026.12.3.md) | 2026-12-12 | 9.4.82 | The EN client 9.4.82; every virtual event prize resolved |
+| [core-v2026.12.2](core-v2026.12.2.md) | 2026-12-11 | 9.3.397 | Commissions, shops and rewards as players measured them |
+| [core-v2026.12.1](core-v2026.12.1.md) | 2026-12-10 | 9.3.397 | Security fixes |
+| [core-v2026.12.0](core-v2026.12.0.md) | 2026-12-09 | 9.3.397 | The first engine release |
