@@ -499,6 +499,17 @@ var monopolyDropsExt = func(drop uint32) []*protobuf.DROPINFO {
 	return nil
 }
 
+// miniGameVoucherPageExt is the UR exchange page (activity type 115) whose
+// vouchers a minigame hub's rounds give, 0 for none; listed is the page that
+// names one of its games, 0 when none does (default: that page, while it's
+// open).
+var miniGameVoucherPageExt = func(hub miniGameHubConfig, listed uint32, now time.Time) uint32 {
+	if _, open := openActivity(listed, now); !open {
+		return 0
+	}
+	return listed
+}
+
 // streetStockExt is a commander's general shop stock at now after flashes
 // manual refreshes, [shop_template id, discount] (default: the running street
 // activities' goods and the official draw).

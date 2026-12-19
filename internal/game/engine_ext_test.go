@@ -100,6 +100,7 @@ var extDefaults = map[string]func() func(){
 	"monopolyCellEventExt":        extDefault(&monopolyCellEventExt, monopolyCellEventExt),
 	"monopolyRollExt":             extDefault(&monopolyRollExt, monopolyRollExt),
 	"monopolyDropsExt":            extDefault(&monopolyDropsExt, monopolyDropsExt),
+	"miniGameVoucherPageExt":      extDefault(&miniGameVoucherPageExt, miniGameVoucherPageExt),
 	"streetStockExt":              extDefault(&streetStockExt, streetStockExt),
 	"streetPurchaseLimitExt":      extDefault(&streetPurchaseLimitExt, streetPurchaseLimitExt),
 	"rivalExtraExt":               extDefault(&rivalExtraExt, rivalExtraExt),

@@ -333,6 +333,12 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			} else if drops, ok := miniGameServerStage(config, hub.row.UsedCnt); len(stages) == 0 && ok {
 				reply.AwardList = drops // motor: the Lantern Quiz's days (minigamestagedrops.go)
 			}
+			// motor: the event's UR vouchers (minigamevouchers.go)
+			if int(hub.row.UsedCnt) < max(len(stages), int(config.RewardNeed)) {
+				if reply.AwardList, err = miniGameRoundVouchers(config, reply.AwardList, now); err != nil {
+					return err
+				}
+			}
 			hub.row.UsedCnt++
 			tx.event(TaskEvent{SubType: TaskSubMiniGameStage, Target: hubID, Count: 1})
 		case miniGameUltimate:
