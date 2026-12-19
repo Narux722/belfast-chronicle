@@ -14,6 +14,11 @@ This file becomes the next version's when it is released.
 - The special formation of a fleet with Le Fantasque afloat ("Dash of Romance", strategy type 11) is accepted without spending anything: it lives in the client's own settings.
 - Construction times from the EN wiki for Normandie, Georges Leygues, Clemenceau META and Cassard.
 
+## Security updates
+
+- Built with Go 1.27.5, which fixes four vulnerabilities of the standard library the server could reach (`encoding/json`, `net/http`); the releases are built with the version `go.mod` asks for.
+- The admin panel's build tools: `vite` 8.3.7 (its development server, when opened to the network, allowed running code on the machine) and `semver` 6.3.2. Neither is part of the panel the binary carries, nor runs with the server.
+
 ## Upgrading
 
 Replace the binary; the database needs no migration.
