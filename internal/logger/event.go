@@ -58,7 +58,7 @@ func Log(scope, message string, level int, fields ...Field) {
 	}
 	remember(scope, message, level, fields)
 	line := formatLine(scope, message, level, fields...)
-	fmt.Fprintln(os.Stdout, line)
+	terminal().write(line) // motor: a console stopped by a selection doesn't stop the server (console.go)
 	lineExt(scope, message, level, fields) // motor: an extension point (motor_ext.go)
 }
 
