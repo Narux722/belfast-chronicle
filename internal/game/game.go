@@ -401,6 +401,7 @@ func (game *Game) Register() {
 	packets.Handle(game.handleAuctionGameGetRelief)
 	// minigames, shops, exercises, TB
 	packets.Handle(game.handleAppreciationVersion)
+	packets.Handle(game.handleChangeCgPainting) // motor: cgillustrations.go, the CG shown on the main screen (clients from 9.4.85 on)
 	packets.Handle(game.handleGalleryUnlock)
 	packets.Handle(game.handleMusicUnlock)
 	packets.Handle(game.handleGalleryLike)

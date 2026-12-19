@@ -96,7 +96,10 @@ func (game *Game) chapterRepair(ctx context.Context, client *connection.Client, 
 // useStrategy is OpStrategy (5) with act_arg_1 the strategy (doStrategy): a
 // StgTypeConsume one is the fleet's (id), a StgTypeBindSupportConsume one
 // the support fleet's (getChapterSupportFleet), the attack ones in
-// chapterstrikes.go.
+// chapterstrikes.go. A formation (StgTypeForm) and a special formation
+// (StgTypeSpecialForm, 11, clients from 9.4.85 on: one a fleet picks while a
+// ship of its arg groups is afloat, ChapterFleet:canActivateSpecialForm) live
+// in the client's preferences and only need the 0.
 func (game *Game) useStrategy(ctx context.Context, client *connection.Client, session *chapterSession, req *protobuf.CS_13103) (*protobuf.SC_13104, error) {
 	strategy := req.GetActArg_1()
 	var group *protobuf.GROUPINCHAPTER_P13

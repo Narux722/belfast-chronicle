@@ -41,6 +41,7 @@ var clientMessages = map[int]proto.Message{
 	11030: &protobuf.CS_11030{},
 	11032: &protobuf.CS_11032{},
 	11034: &protobuf.CS_11034{},
+	11036: &protobuf.CS_11036{}, // motor: the client's, the CG shown on the main screen (p11_pb cs_11036)
 	11100: &protobuf.CS_11100{},
 	11202: &protobuf.CS_11202{},
 	11204: &protobuf.CS_11204{},
@@ -704,6 +705,7 @@ var serverMessages = map[int]proto.Message{
 	11031: &protobuf.SC_11031{},
 	11033: &protobuf.SC_11033{},
 	11035: &protobuf.SC_11035{},
+	11037: &protobuf.SC_11037{}, // motor: its answer (p11_pb sc_11037)
 	11101: &protobuf.SC_11101{},
 	11200: &protobuf.SC_11200{},
 	11201: &protobuf.SC_11201{},

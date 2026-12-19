@@ -160,6 +160,10 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 	if err != nil {
 		return nil, err
 	}
+	illus, err := cgLogin(ctx, game.DB.Queries, commander.ID) // motor: the CG illustrations (cgillustrations.go)
+	if err != nil {
+		return nil, err
+	}
 	payExp, err := chargeExp(ctx, game.DB.Queries, commander.ID)
 	if err != nil {
 		return nil, err
@@ -226,5 +230,6 @@ func (game *Game) playerInfo(ctx context.Context, commander db.Commander, ships 
 		CartoonCollectMark: mangaLiked,
 		AccPayLv:           proto.Uint32(payExp),
 		ChildDisplay:       proto.Uint32(commander.ChildDisplay),
+		Illus:              illus, // motor: (cgillustrations.go)
 	}, nil
 }

@@ -73,6 +73,8 @@ func loadGameData() error {
 		loadColoringData,
 		loadNewServerShopData,
 		loadAppreciationData,
+		loadCgIllustrationData, // motor: the CG illustrations of clients from 9.4.85 on (cgillustrations.go)
+		loadStartIntimacies,    // motor: the ships obtained above 50.00 affinity (shipintimacy.go)
 		loadAttireData,
 		loadVoteData,
 		gamedata.Load("survey_data_template", &surveys),

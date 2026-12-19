@@ -592,7 +592,8 @@ const (
 
 // goodsUnlocked checks an activity_shop_template row's limit_args
 // (ActivityCommodity:CheckArgLimit): owning the META ship of a group,
-// the sale start, not owning a ship of the group ("uniqueship").
+// the sale start, not owning a ship of the group ("uniqueship"), an
+// activity's lent ship in the dock or not ("npc").
 func (tx *Tx) goodsUnlocked(raw json.RawMessage, now time.Time) (bool, error) {
 	var limits [][]json.RawMessage
 	if json.Unmarshal(raw, &limits) != nil || len(limits) == 0 {
@@ -637,6 +638,21 @@ func (tx *Tx) goodsUnlocked(raw json.RawMessage, now time.Time) (bool, error) {
 			}
 			owns, err := ownsGroup(group)
 			if err != nil || owns {
+				return false, err
+			}
+		case name == "npc":
+			// motor: ["npc", activity, 1|0]: the ship the activity lends is
+			// (1) or is not (0) in the dock (ActivityCommodity:ShouldShow,
+			// ShopArgs.LIMIT_ARGS_NPC, clients from 9.4.85 on)
+			var activity, required uint32
+			if json.Unmarshal(limit[1], &activity) != nil {
+				continue
+			}
+			if len(limit) > 2 {
+				_ = json.Unmarshal(limit[2], &required)
+			}
+			lent, err := tx.npcLoan(activity)
+			if err != nil || (lent != 0) != (required == 1) {
 				return false, err
 			}
 		case json.Unmarshal(limit[0], &kind) == nil && kind == goodsLimitMetaShip:
