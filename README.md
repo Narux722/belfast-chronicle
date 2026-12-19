@@ -2,7 +2,7 @@
 
 A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, set up for **one player**: past events playable again in chronological rotations, and a set of switches that make a private server comfortable to develop and test on.
 
-This branch is the engine of the `core` branch (the official behavior for the EN client 9.4.82, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
+This branch is the engine of the `core` branch (the official behavior for the EN client 9.4.85, see that branch's README for its full feature list) plus an **optional single-player layer**. Every layer feature is a file in `data/EN/server` with an `"enabled"` switch; `go build -tags core` leaves the whole layer out.
 
 - [Status of this branch](#status-of-this-branch)
 - [Profiles](#profiles)
@@ -20,7 +20,7 @@ This branch is the engine of the `core` branch (the official behavior for the EN
 
 This is a **development build**. The rotations are the main feature and are meant to stay. The server folder, `data/EN/server`, is the **vanilla** profile: the official balance with the event rotations and a shop with nothing to pay. Most of the other switches exist to make developing and testing fast (resources that never run out, timers of a few seconds, generous rates): they are **off** in the server folder, are **not** a design for how the game should play, and come on only in a profile of your own (see [Profiles](#profiles)). The progression stage (how fast a player levels, earns and spends) is still to be done, and so is the final shape of the shop.
 
-Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens (patched scripts, recovered event screens, and repairs of what the official 9.4.82 ships broken), and the game's icons for the admin panel. This repository itself distributes no client files or game assets.
+Some layer features change values the game also reads from its own copy of the tables (event dates, prices, limits, event screens): they only show as intended with a client that reads the server's values. That client is the official one plus the **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game the first time it opens (patched scripts, recovered event screens, and repairs of what the official 9.4.85 ships broken), and the game's icons for the admin panel. This repository itself distributes no client files or game assets.
 
 ## Profiles
 
@@ -184,11 +184,22 @@ The rotations follow the EN release order from July 2022 on, one after the other
 ### August 2026 – December 2026 (`r13`)
 
 - **Main events**: Depths of the Astrarium (Aug 13), Tales of the Paranormal (Sep 8), Tempesta and the Corridor of Fog (Oct 22).
-- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development (Dec 3); Call to Arms: Black Sun, with Prelude of the Entombed (Dec 10); the Admiral Nakhimov blueprint catch-up; dorm, frame and research catch-up pages; the current cruise pass and research catch-up.
+- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development (Dec 3); dorm, frame and research catch-up pages; the cruise pass and research catch-up of the period.
 
 <details><summary>Screens of this rotation</summary>
 
 ![August 2026 – December 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-08_2026-12.jpg)
+
+</details>
+
+### December 2026 (`r14`)
+
+- **Main events**: To You, My Hero (Dec 16), with its race mini-game, skin magazine and Le Fantasque's Romantic Journey.
+- **Other events**: Call to Arms: Black Sun, with Prelude of the Entombed (Dec 10); the Admiral Nakhimov blueprint catch-up; the current cruise pass. The rotation stays open: what the game adds next goes here until its period closes.
+
+<details><summary>Screens of this rotation</summary>
+
+![December 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-12_2026-12.jpg)
 
 </details>
 
@@ -258,15 +269,16 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 | | Rotations |
 |---|---|
-| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with the previous client (9.3.397); August 2026 – December 2026 (`r13`) is being played now, with 9.4.82 |
-| **Tested by automated agents** | all of them, again with the EN client 9.4.82: an emulator walkthrough opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with the previous client, and in `r13` with 9.4.82 (rewards, stories, shops, banners, leaderboards, a boss battle, two challenge stages, an event map played to its boss, and Juustagram's posts, answers and chats, also in `r05`). |
-| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r06` – `r13`; the historical rotations were only opened, not played. |
+| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with an earlier client (9.3.397); August 2026 – December 2026 (`r13`), tested, with 9.4.82; December 2026 (`r14`) is being played now, with 9.4.85 |
+| **Tested by automated agents** | all of them, again with the EN client 9.4.85: an emulator walkthrough guided by the game itself opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with 9.3.397, in `r13` with 9.4.82, and in `h02`, `r01`, `r03` and `r08` with 9.4.85 (their coloring books and pages) (rewards, stories, shops, banners, leaderboards, a boss battle, two challenge stages, an event map played to its boss, and Juustagram's posts, answers and chats, also in `r05`). |
+| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r06` – `r12`; the historical rotations were only opened, not played. |
 
 ## What is not included
 
-- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client (9.3.397 or 9.4.82) nor in the public history of the game's data. Their other pages work.
+- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client (9.3.397, 9.4.82 or 9.4.85) nor in the public history of the game's data. Their other pages work.
 - **Reruns that only exist in the War Archives**: the 2023 – 2024 reruns of Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Virtual Tower, Abyssal Refrain, Rondo at Rainbow's End, Pledge of the Radiant Court, Aquilifer's Ballade and Violet Tempest, Blooming Lycoris have no chapters of their own in the client: they are played from the War Archives (and the last two in their original rotation).
 - **Pages without a screen anywhere**: two in September – December 2018, three in April 2019 – September 2020 and two in November 2022 – May 2023 (a Lunar New Year page and a Sweet Workshop page): no client version, regional asset list or archive found carries them.
+- **The newest Juustagram posts**: six of December 2026, which no capture or wiki has yet; they come in when one does.
 - **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.
 - **Art of a later run**: the client keeps only the last run of a screen, so some pages show the dates or the "Rerun" label of a later run. Where an English original existed (older client versions, asset archives, wiki files) it was put back; a few screens keep the official art of another region because no English version was found (the Manjuu race of 2022, Manjuu Tower, Special Invitation, the main page of Little Academy, the Manjuu Cake Tower title).
 
@@ -278,7 +290,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 Then:
 
 1. Read the start-up log: each layer feature prints whether it is on.
-2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05`**, the one played through to the end.
+2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05` or `r13`**, the ones played and tested by the maintainer.
 3. The server folder plays as the vanilla profile. To play with other values, choose a profile in `data/EN/server/profile.json`: `custom` (every multiplier at 1, ready to tune) or one of your own with the switches you want on, then `belfast profile use <name>` with the server stopped and start it again. See [Profiles](#profiles).
 
 ## Branches and releases

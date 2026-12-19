@@ -18,7 +18,7 @@ This guide takes a Windows PC with nothing installed to the game's main screen. 
 | MuMu Player (Global) | tested 6.8.15, Android 15 instance | running the game | the emulator's site |
 | The game (its APK and OBB) | 9.4.3 | the game | the Play Store or the emulator's app store (step 5) |
 | Git | any | cloning the two repositories | git-scm.com |
-| Go | 1.27.2 or newer (`go.mod`) | only to build `belfast.exe` | go.dev |
+| Go | 1.27.5 or newer (`go.mod`) | only to build `belfast.exe` | go.dev |
 | Node.js and npm | tested with Node 26 | only to build the back-office page into the binary | nodejs.org |
 
 **SQLite is not installed separately**: the server embeds it (`modernc.org/sqlite`, pure Go) and creates its database by itself. A C compiler is not needed either. To look into the database, any SQLite viewer opens `.cache/belfast.db` with the server stopped.
@@ -50,10 +50,10 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 | Path | What it is |
 |---|---|
-| `bundles/` | the patched and added bundles: 1,191 files, 467 MB |
-| `rotations/` | the bundles and table rows of each rotation: 17 folders, 35 MB |
+| `bundles/` | the patched and added bundles: 1,192 files, 468 MB |
+| `rotations/` | the bundles and table rows of each rotation: 18 folders, 36 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
-| `icons/` | the game's icons as it ships them: 25,373 files, 390 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
+| `icons/` | the game's icons as it ships them: 25,558 files, 392 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
 | `PACK.json`, `SHA256SUMS` | what was built, and each file's sum |
 
@@ -65,8 +65,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,191 bundles | the files served instead of the official ones (`bundles/…`) |
-| `added` | 1,168 names | bundles the official lists don't have, added to the game's main list |
+| `overrides` | 1,192 bundles | the files served instead of the official ones (`bundles/…`) |
+| `added` | 1,169 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
 | `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
@@ -75,7 +75,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). Edit a copy in `data/EN/server/local_cdn.json` (paths relative to that file) or point `BELFAST_LOCAL_CDN` at it, so the pack stays as cloned.
 
-The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.4.82: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
+The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.4.85: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
 
 ## 3. Starting the server
 
@@ -100,9 +100,9 @@ pause
 - The first start creates `.cache/belfast.db`, reads every bundle of the pack once (a few seconds; the sums go to `client-pack/.local_cdn.sums`) and makes the table file. The log ends with lines like:
 
   ```
-  LocalCDN/Mirror | client files client-pack\icons: 25373 bundles in 1 lists
-  LocalCDN/Load | overrides: 1199 bundles (1168 added to the main list)
-  LocalCDN/Rotation | rotation r06: 8 bundle(s) and 15 table row(s) of its own
+  LocalCDN/Mirror | client files client-pack\icons: 25558 bundles in 1 lists
+  LocalCDN/Load | overrides: 1201 bundles (1169 added to the main list)
+  LocalCDN/Rotation | rotation r13: 9 bundle(s) and 16 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
   LocalCDN/Tables | server tables servidor/tablas: … bytes, md5 …
@@ -113,9 +113,9 @@ pause
 
 ### Choosing the rotation
 
-The server opens past events in rotations: 17 of them, each a period of the EN calendar (`h01` to `h04` from 2018 to 2022, `r01` to `r13` from July 2022), with that period's events, banners, shops, packs and cruise pass. The data comes with `r06` running.
+The server opens past events in rotations: 18 of them, each a period of the EN calendar (`h01` to `h04` from 2018 to 2022, `r01` to `r14` from July 2022), with that period's events, banners, shops, packs and cruise pass. The data comes with `r13` running.
 
-**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony). It is the rotation played through from start to end in the game; the others pass the server's checks and their screens were walked through, but nobody played them to the end yet.
+**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony) or **`r13`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog). They are the rotations played and tested in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
 
 With the server stopped:
 
@@ -140,11 +140,19 @@ MuMuManager.exe info -v 0
 
 `create -v <n>` makes another instance. `info` shows the instance's adb port (`adb_port`): 16384 for instance 0, 32 more for each next one. The commands below use `adb` for `C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe` and the device `127.0.0.1:16384`.
 
-If an instance stays starting forever, switch its renderer to DirectX: `MuMuManager.exe setting -v 0 -k renderer_mode -val dx`.
+An instance usually starts in less than a minute. If it stays starting (`info` ends with `VERR_ROM_START_TIMEOUT`), switch its renderer to DirectX and launch it again:
+
+```
+MuMuManager.exe control -v 0 shutdown
+MuMuManager.exe setting -v 0 -k renderer_mode -val dx
+MuMuManager.exe control -v 0 launch
+```
+
+If it also stays stopping, end its `MuMuNxDevice.exe` in the Task Manager before launching it.
 
 ## 5. The game, without opening it
 
-Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.82, whose assets need this APK; an older APK can't run them, and a newer one may not either.
+Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.85, whose assets need this APK; an older APK can't run them, and a newer one may not either.
 
 Check them: the OBB must be exactly this one (`/sdcard/Android/obb/com.YoStarEN.AzurLane/`), and the APK this one (`adb shell pm path com.YoStarEN.AzurLane` gives its path; `adb pull` copies it out):
 
@@ -171,7 +179,7 @@ adb -s 127.0.0.1:16384 shell pm revoke com.YoStarEN.AzurLane android.permission.
 adb -s 127.0.0.1:16384 shell pm set-permission-flags com.YoStarEN.AzurLane android.permission.POST_NOTIFICATIONS user-set user-fixed
 ```
 
-**Do not open the game yet.** Until the next step it reaches the official servers and updates itself to their current version, which the server's data doesn't match. If it happened, do the next step and then clear the game's data: `adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`. The APK and the OBB stay, and the game starts over from them.
+**Do not open the game yet.** Until the next step it reaches the official servers and updates itself to their current version, which the server's data doesn't match. If it happened, do the next step and then clear the game's data: `adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`. The APK and the OBB stay, and the game starts over from them. Clearing the data also forgets the answer about notifications: give the two `pm` commands above again.
 
 ## 6. The gateway
 
@@ -186,13 +194,13 @@ bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.ex
 
 ## 7. First start: download everything
 
-With the server running, open the game. It asks the server for its version and gets 9.4.82; its asset lists come from the pack.
+With the server running, open the game. It asks the server for its version and gets 9.4.85; its asset lists come from the pack.
 
-In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: 29.9 GB in all, 17.5 GB of them without the extras.
+In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: 30.3 GB in all, 17.8 GB of them without the extras.
 
 Download everything now. The game's own files come from the official CDN, through the local one, by the md5 the pinned version lists, so they are exactly the pinned version's. Whatever is not downloaded now has to come from there later, and the official CDN will not serve this version forever. The local CDN keeps a copy of everything it relays in `client-pack/mirror`, so after one full download that folder holds the whole version, and another installation fed from it needs nothing from the official CDN.
 
-**Download basic assets** (1.6 GB) also gives a working client, with the pack's bundles and the server's table changes in it; the rest then comes while playing. The game remembers the choice: to change it, clear the game's data (the command at the end of step 5).
+**Download basic assets** (1.7 GB) also gives a working client, with the pack's bundles and the server's table changes in it; the rest then comes while playing. The game remembers the choice: to change it, clear the game's data (the command at the end of step 5, and the notification answer after it).
 
 ## 8. The first screens
 
@@ -217,14 +225,14 @@ A commander with many ships and skins needs their files before the main screen: 
 | The server, its data, the version pin | this repository, `single-player` |
 | The patched and added bundles, each rotation's art, the game's icons | the client pack repository |
 | The server's changes to the game's tables | made by the server when it starts, served as `servidor/tablas` |
-| The game, and 38,199 of its version's 97,078 files | the store: the APK and the OBB |
+| The game, and 38,178 of its version's 97,732 files | the store: the APK and the OBB |
 | The rest of the game's own files | the official CDN by md5, through the local one, which keeps them in `client-pack/mirror` |
 
 ## Troubleshooting
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
 - **The game stays on LOADING after a download.** Close it and open it again.
-- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr server-tables` shows how many rows it read (`[server-tables] 6869 rows…` with the shipped data), or that they were not loaded.
+- **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr server-tables` shows how many rows it read (`[server-tables] 6945 rows…` with the shipped data), or that they were not loaded.
 - **The local CDN doesn't start.** The log says which configuration it read (`LocalCDN/Load`); without `client-pack/local_cdn.json` and without a file of the installation's own it stays off, and the game downloads the official client.
 - **The login panel doesn't show.** `server_config.txt` must be in the game's own data folder, made after the game ran once.
 - **Port 80 is taken.** Free it; the game's gateway port can't change.
@@ -232,21 +240,21 @@ A commander with many ships and skins needs their files before the main screen: 
 
 ## How it was tested
 
-On 2026-12-12, with the game 9.4.3 and its assets 9.4.82, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, its binary, the client pack cloned, and the APK and OBB above, installed from files. Measured:
+On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, its binary, the client pack, and the APK and OBB above, installed from files. Measured:
 
-- Cloning the client pack: 2 GB on disk, half of it git's own copy. Installing the APK took 5 s and copying the OBB 54 s.
-- `belfast doctor` found everything in place before the first start.
-- The first start got 9.4.82 from the server and its lists from the pack, without asking the official servers anything. MuMu Player shows an ad over the game the first time: close it with its ×.
-- The full download is 29.9 GB. The basic one is 1.6 GB and took a few minutes; after it the game went straight to its title screen (with the notification permission answered at step 5).
-- The game then had the 1,165 bundles the pack adds and the server's table changes (`[server-tables] 5788 rows`), and the back-office showed its pictures.
-- The game's own login panel, in English, registered a username and made a new commander, whose first battle started.
-- The test ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
+- The instance didn't start with its own renderer: after the change to DirectX (step 4) it was up in 22 seconds.
+- Installing the APK took 3 s and copying the OBB 49 s. `belfast doctor` found everything in place before the first start.
+- The first start got 9.4.85 from the server and its lists from the pack, without asking the official servers for them. MuMu Player shows an ad over the game the first time: close it with its ×.
+- The full download is 30.3 GB, 17.8 GB without the extras. The basic one is 1.7 GB and took a minute and a half; after it the game went straight to its title screen, with the notification permission answered at step 5.
+- The game then had the 1,169 bundles the pack adds, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with `r05`). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
+- The test stopped at the publisher's User Agreement.
+- It ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 
-Of the 97,078 files the version's lists name, the OBB brings 38,199 and the client pack replaces 36 (15 before v2026.12.6); the other 58,843 come from the official CDN, which answered for each of the 712 asked of it that day.
+Of the 97,732 files the version's lists name, the OBB brings 38,178 and the client pack replaces 35; the other 59,519 come from the official CDN, which answered for each of the 712 asked of it that day.
 
-On 2026-12-13, on another new instance, the basic download again, with the pack of v2026.12.6: the game reached its title screen with the 1,165 added bundles, the repaired ones of its main list and the server's table changes. The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
+On 2026-12-12, with the same game and the previous version of its assets (9.4.82), the same steps went further: the game's own login panel, in English, registered a username and made a new commander, whose first battle started.
 
-On 2026-12-09, with the previous version of the game (9.3.23, assets 9.3.397) and the same steps:
+On 2026-12-09, with an earlier version of the game (9.3.23, assets 9.3.397):
 
 - The full download left 59,758 files, 28.8 GB, in the local CDN's mirror.
 - Without the notification permission answered, the first start after a download stayed on LOADING twice out of twice, and went on after the game was reopened.
