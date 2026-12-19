@@ -133,14 +133,15 @@ func serve(dbPath string, opts serveOptions) {
 	server := connection.NewServer(opts.listen, packets.Dispatch)
 	server.HTTPResponse = gateway.ProbeResponse
 
+	restoreConsole := logger.NoConsoleSelection() // motor: a click in the console's window doesn't stop the server (logger/console.go)
 	// wait for SIGINT
 	sigChannel := make(chan os.Signal, 1)
 	signal.Notify(sigChannel, stopSignals...) // motor: a closed console or a service stop too (shutdown.go)
 	go func() {
 		<-sigChannel
-		fmt.Printf("\r")
 		stop(server, store, sigChannel, consts.DR_CONNECTION_TO_SERVER_LOST) // motor: an orderly stop instead of only disconnecting (shutdown.go)
 		exitExt()                                                            // motor: an extension point (motor_ext.go)
+		restoreConsole()                                                     // motor: the window is left as it was (logger/console.go)
 		os.Exit(0)
 	}()
 	if err := server.Run(); err != nil {
