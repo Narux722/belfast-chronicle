@@ -36,8 +36,9 @@
       "complete": [[7, 100002, 1]]
     },
     "51413": {
-      "_comment": "Veritas Academy's easter eggs (2026, r13): the Depot's egg (68772) gives an item and the screen scrolls to it; the other three show nothing. Its story (caidan1) offers 'the kids' endless fun meal' with a toy, and the item 81471 'Kids' Meal Toy' ('a bonus toy that was included with the meal she prepared herself') is named nowhere else in the client (inferred, medium)",
-      "pickup": {"68772": [[2, 81471, 1]]}
+      "_comment": "Le Fantasque's four hidden paws (2026-11-24 to 2027-01-06: Veritas Academy and To You, My Hero). Reward: the auxiliary Guardian's Heart, equipment 91420 (EN wiki 'To You, My Hero', Le Fantasque's Romantic Journey: claiming all four Secret Notes; and the page draws that equipment's picture over its button). The Depot's egg (68772) gives an item and the screen scrolls to it; the other three show nothing. Its story (caidan1) offers 'the kids' endless fun meal' with a toy, and the item 81471 'Kids' Meal Toy' ('a bonus toy that was included with the meal she prepared herself') is named nowhere else in the client (inferred, medium)",
+      "pickup": {"68772": [[2, 81471, 1]]},
+      "complete": [[3, 91420, 1]]
     }
   }
 }
