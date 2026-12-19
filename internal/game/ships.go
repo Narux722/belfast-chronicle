@@ -36,7 +36,7 @@ func NewShip(commanderID uint32, templateID uint32) db.CreateShipParams {
 		TemplateID:  templateID,
 		Level:       1,
 		Energy:      150,
-		Intimacy:    newShipIntimacy,
+		Intimacy:    startIntimacy(templateID), // motor: a few start higher (shipintimacy.go)
 		MaxLevel:    70,
 		CreatedAt:   time.Now().Unix(),
 	}

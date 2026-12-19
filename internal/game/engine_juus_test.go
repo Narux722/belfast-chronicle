@@ -49,8 +49,8 @@ func TestOracle_Juus_ArchiveOfTheClient(t *testing.T) {
 			t.Errorf("post %d has no date", id)
 		}
 	}
-	if kept != 663 {
-		t.Errorf("%d kept posts, client 9.4.82 has 663", kept)
+	if kept != 673 {
+		t.Errorf("%d kept posts, client 9.4.85 has 673", kept)
 	}
 
 	for _, tc := range []struct {
@@ -74,8 +74,15 @@ func TestOracle_Juus_ArchiveOfTheClient(t *testing.T) {
 	}
 }
 
+// juusPostsWithoutSource are posts of client 9.4.85 the server leaves out:
+// nobody captured them and no wiki has them yet (the CN one has the first,
+// its picture out of reach). They are sent once there is a source or the
+// client keeps them.
+var juusPostsWithoutSource = map[uint32]bool{684: true, 685: true, 686: true, 687: true, 688: true, 20019: true}
+
 // TestOracle_Juus_PostsOfTheServer: every post the client leaves to the
-// server has its content, every comment and answer is a row of the client's
+// server has its content (but the ones without a source, never half made),
+// every comment and answer is a row of the client's
 // activity_ins_npc_template (the client reads the character there), and
 // every option has answers, with a text.
 func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
@@ -92,6 +99,12 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 		}
 		active++
 		post := juusPosts[id]
+		if juusPostsWithoutSource[id] {
+			if post != nil {
+				t.Errorf("post %d has content now: take it out of juusPostsWithoutSource", id)
+			}
+			continue
+		}
 		if post == nil || post.GetText() == "" || post.GetPicture() == "" || len(post.PlayerDiscuss) != 1 || len(post.NpcDiscuss) == 0 {
 			t.Errorf("post %d incomplete: %v", id, post)
 			continue
@@ -126,8 +139,8 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 			}
 		}
 	}
-	if active != 28 {
-		t.Errorf("%d posts left to the server, client 9.4.82 has 28", active)
+	if active != 24 {
+		t.Errorf("%d posts left to the server, client 9.4.85 has 24", active)
 	}
 }
 

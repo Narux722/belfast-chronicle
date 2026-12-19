@@ -137,6 +137,26 @@
    "_name": "Fubuki (Senran Kagura)",
    "_source": "wiki EN, ship table (ConstructTime 02:38:20, listed as 'Fubuki (Senran Kagura)')",
    "corrects": true
+  },
+  "805041": {
+   "seconds": 22340,
+   "_name": "Normandie",
+   "_source": "wiki EN, ship table (ConstructTime 06:12:20, listed as 'Normandie')"
+  },
+  "802051": {
+   "seconds": 5160,
+   "_name": "Georges Leygues",
+   "_source": "wiki EN, ship table (ConstructTime 01:26:00, listed as 'Georges Leygues')"
+  },
+  "9705111": {
+   "seconds": 21000,
+   "_name": "Clemenceau META",
+   "_source": "wiki EN, ship table (ConstructTime 05:50:00, listed as 'Clemenceau META')"
+  },
+  "901151": {
+   "seconds": 1560,
+   "_name": "Cassard",
+   "_source": "wiki EN, ship table (ConstructTime 00:26:00, listed as 'Cassard')"
   }
  }
 }

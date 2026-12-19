@@ -4,7 +4,7 @@ One file per release of the engine (`core-vYYYY.MM.N`), the newest first, and [`
 
 | Version | Date | EN client | In short |
 |---|---|---|---|
-| [Unreleased](unreleased.md) | — | 9.4.82 | — |
+| [Unreleased](unreleased.md) | — | 9.4.85 | The EN client 9.4.85: To You, My Hero, CG illustrations |
 | [core-v2026.12.7](core-v2026.12.7.md) | 2026-12-15 | 9.4.82 | Operation Siren from the prologue to the Arbiters, resources at their top, every Mystery prize opened |
 | [core-v2026.12.5](core-v2026.12.5.md) | 2026-12-13 | 9.4.82 | Juustagram: the posts the client keeps, their answers and the red envelopes |
 | [core-v2026.12.4](core-v2026.12.4.md) | 2026-12-12 | 9.4.82 | Event point missions that couldn't be claimed |

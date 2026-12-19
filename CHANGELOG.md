@@ -8,6 +8,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Timeline
 
+- **2026-12-18** (unreleased) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships.
 - **2026-12-15** ([`core-v2026.12.7`](changelog/engine/core-v2026.12.7.md)) — Operation Siren from the prologue to the Arbiters: the story goes past each chapter, the twelve Research Facilities can be finished, the fleets come in where the story goes on, Abyssal Zones by their gate and Strongholds by their allied nodes. Every Mystery prize is opened when claimed, an event's EX stage gives nothing, as in the official game, and a mission the tables don't have is no longer handed out. Gold, oil and the vouchers stop at their top as the game does, an operation starts with its 2,000 coins, and the tutorial's Siren fleet no longer gives an Abyssal Siren's loot. Operation Siren's story missions pay nothing and its corrosion 1 and 2 nodes and story crates pay what the official game's tutorial does.
 - **2026-12-13** ([`core-v2026.12.5`](changelog/engine/core-v2026.12.5.md)) — Juustagram: the 663 posts the client keeps have the comments the commander can pick and the girls' answers, the answers to the newer posts are written when their time comes, the four posts nobody captured are there, and the chats' red envelopes give their coins.
 - **2026-12-12** ([`core-v2026.12.4`](changelog/engine/core-v2026.12.4.md)) — The missions that ask for a total of an event's points work in the two events that keep that total in their ranking alone (the Investigation Funds of A Slightly Paranormal State of Affairs, the mini-game of Dangerous Inventions Incoming!): the game showed them done and their claim was refused. An extension point lets a build open Clearing Mode on stages not cleared yet.
@@ -25,9 +26,9 @@ This file says what the server does today, by subject. What each release changed
 
 ### Data
 
-- The server knows the content of the EN client 9.4.82: its newer ships, items, events, shops and maps (9.3.397 until 2026-12-12).
+- The server knows the content of the EN client 9.4.85: its newer ships, items, events, shops and maps (9.4.82 until 2026-12-18, 9.3.397 until 2026-12-12).
 - Tables can be patched from `server/overlay` without touching the shipped data.
-- Construction times from the EN wiki for the μ ships of Heart-Linking Harmony (Boise, Formidable, Noshiro, Kongou, Prinz Eugen), and the right times for Kasumi (Venus Vacation) and Fubuki (Senran Kagura), which had their namesake destroyers'.
+- Construction times from the EN wiki for the μ ships of Heart-Linking Harmony (Boise, Formidable, Noshiro, Kongou, Prinz Eugen) and for the ships of To You, My Hero (Normandie, Georges Leygues, Clemenceau META, Cassard), and the right times for Kasumi (Venus Vacation) and Fubuki (Senran Kagura), which had their namesake destroyers'.
 
 ### Server
 
@@ -55,6 +56,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Ships and equipment
 
+- A ship listed in the game settings' `favorability_special_character` is obtained with its own affinity instead of 50.00: Le Fantasque, the ship To You, My Hero lends from its first day, at 81.00.
 - Research Academy projects give what players measured over 56,000 projects instead of amounts guessed from their time: the cube projects give more blueprints (an H-0.5 about 6) and 6 to 13 Cognitive Chips per cube, the targeted ones up to 9 of their ship, the others far fewer; the series' research designs are a chance (2 % to 34 %) instead of one every time; a random blueprint is three times as likely a priority ship's as a decisive one's; catch-up adds 1 to 3 blueprints; a purple project's random T2 design can be Super Rare.
 - Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time.
 - Morale recovers while the player is away.
@@ -93,11 +95,13 @@ This file says what the server does today, by subject. What each release changed
 - The Naval Service Medal (victories), the Naval Devotion Medal (daily missions), the Seaborne Explorer Medal (Super Rare ships dropped by a stage) and the Rose Vows Award (ships at 100 affinity) advance.
 - The faction medals count each ship once, at the best level and affinity it ever had, retired ships included, and their 2 million EXP is earned in battle for each tier.
 - A ship an event lends stays out of the archives, and out of the medals and the Fleet Technology points counted from them, until it becomes the commander's own.
+- CG illustrations (a prize type of clients from 9.4.85 on, `ship_skin_illustration`): the ones the commander has and the one shown on the main screen instead of the secretary come back at login, and choosing one (or none) from the collection is kept. The game's mail and drop windows can't show this prize, so it is stored directly.
 
 ### Shops
 
 - The general shop draws its stock: ten goods of its list (gear boxes, parts, food, skill books, cubes, Quick Finishers), three of them on sale, new at each refresh and after each manual refresh, with an event's gear skin box first. It used to sell the same ten goods every time.
 - Shops refresh on their official periods.
+- An event shop goods can ask for the ship its event lends to be in the dock (`["npc", activity, 1]`) or not (`0`), as the client shows it: in To You, My Hero, the gift that makes Le Fantasque one's own sells while she is lent, and Le Fantasque herself once she isn't.
 - Event items appear in the general shop and can be bought.
 - The monthly card delivers its daily items.
 - The cruise shop of the pass screen sells: the ship skins and the gear skins of past passes, for gems, up to what the commander may own of each and four gear skins a month.
