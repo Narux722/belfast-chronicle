@@ -104,7 +104,7 @@ func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
 				}
 			}
 		}
-		if shown != 663 || (news == 0) != start.IsZero() {
+		if shown != 673 || (news == 0) != start.IsZero() {
 			t.Errorf("%s: %d posts, %d new", name, shown, news)
 		}
 	}
@@ -125,14 +125,16 @@ func TestLocal_Juus_ClientRows(t *testing.T) {
 		rows[table][key][field] = value
 	})
 	posts := rows["activity_ins_template"]
-	if posts["20018"]["time"] == nil || posts["674"]["time"] == nil || posts["673"]["time"] != nil {
-		t.Errorf("dates: %v %v %v", posts["20018"], posts["674"], posts["673"])
+	// the posts the server sends (20018, 684) wait for their rotation; one
+	// the client keeps (683) isn't sent before its time
+	if posts["20018"]["time"] == nil || posts["684"]["time"] == nil || posts["683"]["time"] != nil {
+		t.Errorf("dates: %v %v %v", posts["20018"], posts["684"], posts["683"])
 	}
 	if got, _ := posts["1"]["picture_persist"].(string); !strings.HasPrefix(got, "http://10.0.2.2:8090/pic/chicheng_1%24") {
 		t.Errorf("picture of post 1: %q", got)
 	}
-	if len(rows["activity_ins_chat_group"]) != 25 {
-		t.Errorf("%d dated chats moved, expected the 25 (all from October 2024 on)", len(rows["activity_ins_chat_group"]))
+	if len(rows["activity_ins_chat_group"]) != 26 {
+		t.Errorf("%d dated chats moved, expected the 26 (all from October 2024 on)", len(rows["activity_ins_chat_group"]))
 	}
 	for key, text := range juusLayer.texts {
 		if rows["activity_ins_language"][key]["value"] != text {

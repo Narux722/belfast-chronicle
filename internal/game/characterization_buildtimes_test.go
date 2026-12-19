@@ -173,8 +173,13 @@ func TestCharacterization_BuildTimes_Local(t *testing.T) {
 // the median, and on only completes those without any source.
 func TestEngine_Construction_Times(t *testing.T) {
 	wiki := timesWiki(t)
-	if len(wiki) != 27 {
-		t.Fatalf("%d ships in build_times.wiki.json, the collection found 27", len(wiki))
+	// 27 from the collection, 4 more with client 9.4.85 (Normandie, Georges
+	// Leygues, Clemenceau META and Cassard, the EN wiki's ship table)
+	if len(wiki) != 31 {
+		t.Fatalf("%d ships in build_times.wiki.json, expected 31", len(wiki))
+	}
+	if wiki[805041] != 22340 || buildTimes[805041] != 22340 {
+		t.Errorf("Normandie: wiki %d, engine %d; the EN wiki says 06:12:20", wiki[805041], buildTimes[805041])
 	}
 	// Nagato (305051): 04:20:00 on the JP wiki (イベント31 and 71)
 	if wiki[305051] != 15600 || buildTimes[305051] != 15600 {

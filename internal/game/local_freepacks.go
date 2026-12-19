@@ -294,6 +294,10 @@ func loadFreePacks() error {
 						}
 					case item[0] == dropTypeCombatUI && ok:
 						pack.Direct = append(pack.Direct, [3]uint32{item[0], item[1], 1})
+					case item[0] == dropTypeCG:
+						// a CG illustration: stored directly (the client adds it
+						// itself on the purchase notice, ChargeSuccessCommand)
+						pack.Direct = append(pack.Direct, [3]uint32{item[0], item[1], 1})
 					case len(randomBoxes()[item[1]]) > 0 && (item[0] == dropTypeItem || item[0] == dropTypeVItem):
 						for n := uint32(0); n < item[2]*days; n++ {
 							pack.Picks = append(pack.Picks, randomBoxes()[item[1]])
@@ -360,7 +364,7 @@ func openFreePack(id uint32) (freePack, bool) {
 	}
 	content := "Free purchase on the local server: the game shows the store as under maintenance so nothing is charged, and the pack's contents come in this mail."
 	if len(direct) > 0 {
-		content += " Battle UI themes are added to your account directly: log in again to see them."
+		content += " Battle UI themes and CG illustrations are added to your account directly: log in again to see them."
 	}
 	if opened > 0 {
 		content += fmt.Sprintf(" %d random boxes were opened.", opened)

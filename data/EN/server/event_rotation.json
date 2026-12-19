@@ -1,6 +1,6 @@
 {
- "active": "r06",
- "activated_at": "2026-12-10",
+ "active": "r13",
+ "activated_at": "2026-12-16",
  "official_calendar": false,
  "system_days": 365,
  "duration_days": 365,
@@ -3406,7 +3406,7 @@
   },
   {
    "id": "r13",
-   "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+12 without maps)",
+   "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+10 without maps)",
    "events": [
     {
      "name": "Depths of the Astrarium",
@@ -4007,7 +4007,6 @@
       51409,
       51410,
       51412,
-      51413,
       51689
      ],
      "tables": {
@@ -4038,6 +4037,24 @@
      }
     },
     {
+     "name": "Systems open today: cruise pass (7031) and Bayard research catch-up (51688)",
+     "official_start": "2026-10-01",
+     "activities": [
+      7031,
+      51688
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    }
+   ],
+   "pendientes": []
+  },
+  {
+   "id": "r14",
+   "name": "[complete] 2026-12 to 2026-12: To You, My Hero (+2 without maps)",
+   "events": [
+    {
      "name": "Blueprint Completion Plan – Admiral Nakhimov",
      "official_start": "2026-12-10",
      "activities": [
@@ -4054,18 +4071,58 @@
       51695,
       51696,
       51698,
-      51699
+      51699,
+      51413
      ],
      "tables": {
       "shop_template": []
      }
     },
     {
-     "name": "Systems open today: cruise pass (7031) and Bayard research catch-up (51688)",
-     "official_start": "2026-10-01",
+     "name": "To You, My Hero",
+     "official_start": "2026-12-16",
      "activities": [
-      7031,
-      51688
+      51211,
+      51212,
+      51213,
+      51214,
+      51215,
+      51216,
+      51217,
+      51218,
+      51219,
+      51220,
+      51221,
+      51222,
+      51223,
+      51224,
+      51225,
+      51226,
+      51227,
+      51228,
+      51701,
+      51703
+     ],
+     "tables": {
+      "shop_template": [
+       71431,
+       71432,
+       71433,
+       71434,
+       71435,
+       71436,
+       71437,
+       90573,
+       90574,
+       90575
+      ]
+     }
+    },
+    {
+     "name": "Systems open today: cruise pass (7032)",
+     "official_start": "2026-12-01",
+     "activities": [
+      7032
      ],
      "tables": {
       "shop_template": []
@@ -4075,9 +4132,10 @@
    "pendientes": []
   }
  ],
- "resumed_at": "2026-12-12",
+ "resumed_at": "2026-12-16",
  "started": {
   "r05": "2026-12-04",
-  "r06": "2026-12-10"
+  "r06": "2026-12-10",
+  "r13": "2026-12-16"
  }
 }

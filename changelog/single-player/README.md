@@ -4,7 +4,7 @@ One file per release of the single-player build (`vYYYY.MM.N`), the newest first
 
 | Version | Date | Engine | EN client | In short |
 |---|---|---|---|---|
-| [Unreleased](unreleased.md) | — | unreleased | 9.4.82 | — |
+| [Unreleased](unreleased.md) | — | unreleased | 9.4.85 | The EN client 9.4.85 and the rotation r14 |
 | [v2026.12.7](v2026.12.7.md) | 2026-12-15 | core-v2026.12.7 | 9.4.82 | Operation Siren from the prologue to the Arbiters, past events' screens fixed in all 17 rotations, `$ day` renews everything again |
 | [v2026.12.6](v2026.12.6.md) | 2026-12-13 | core-v2026.12.5 | 9.4.82 | What the official client ships broken: Private Quarters and 21 bundles |
 | [v2026.12.5](v2026.12.5.md) | 2026-12-13 | core-v2026.12.5 | 9.4.82 | Juustagram, whole, following the rotation |
