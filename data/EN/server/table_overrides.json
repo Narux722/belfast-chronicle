@@ -1801,6 +1801,8 @@
       "ids": [990027, 990028, 990029, 990030, 990031],
       "set": {"time": ["timer", [[2026, 11, 5], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
     },
+    {"comment": "The coloring book of 2022-09 (4499, r01: Dreams of Love and Peace, the rerun): its row, from before the client chose the screen by it, names none, and the game opened the screen of 2026 with its pictures. Its pictures (79 to 81) are those of 2020-05 (30415: 55 to 57), whose screen carries this run's own dates (09/01 to 09/14).", "ids": [4499], "set": {"config_client": {"ui": "ColoringIllustriousUI"}}},
+    {"comment": "The coloring book of 2022-11 (4574, h02: Akashi's Fanbook, the rerun): as 4499. Its pictures (82 to 84) are those of 2019-05 (30133: 27 to 29), whose screen carries this run's own dates (11/17 to 11/30).", "ids": [4574], "set": {"config_client": {"ui": "ColoringMingUI"}}},
     {"comment": "Its mission list names 211006 where 21106 belongs (21105 leads to 21106, and 21106 to 21107): the mission couldn't be shown or done, and the game warned of it on every entry. Every region's data has the same slip.", "ids": [5751], "set": {"config_data": [21090, 21091, 21092, 21093, 21094, 21095, 21096, 21097, 21098, 21099, 21100, 21101, 21102, 21103, 21104, 21105, 21106, 21107, 21108, 21109]}}
   ],
   "gameset": [

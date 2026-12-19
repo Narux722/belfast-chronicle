@@ -39,8 +39,18 @@ func TestLocal_ShopRotation_RepeatedOneAtATime(t *testing.T) {
 			queue = q
 		}
 	}
-	if len(queue) < 3 {
-		t.Fatalf("no queue of at least 3 repeated packs: %v", state.queues)
+	if len(queue) < 2 {
+		t.Fatalf("no queue of repeated packs: %v", state.queues)
+	}
+	// a short rotation (r14) repeats its packs twice at most: the third in line,
+	// which has to wait for two, is then a pack of another queue
+	if len(queue) == 2 {
+		i := slices.IndexFunc(state.queues, func(q []uint32) bool { return !slices.Contains(q, queue[0]) })
+		if i < 0 {
+			t.Fatalf("no third pack to wait: %v", state.queues)
+		}
+		queue = append(slices.Clone(queue), state.queues[i][0])
+		state.queues = [][]uint32{queue}
 	}
 	reported := func(reply *protobuf.SC_16105) map[uint32]uint32 {
 		m := map[uint32]uint32{}

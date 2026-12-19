@@ -18,7 +18,9 @@ The [unreleased](../engine/unreleased.md) engine: the EN client 9.4.85 with To Y
 ## Client pack
 
 - The mods rebased on the EN client 9.4.85.
-- The colouring books of past Lunar New Years (`r02`, `r05`, `r08`, `r11`) open their own screen again: the client sent every one of them to the 2026 screen, which broke with another year's pages. The one of June 2023 (`r03`) opens its screen too, but its board still stays empty.
+- The coloring books of past events open their own screen again: the client sent every one of them to the one of 2026, with another event's pictures or broken. Dreams of Love and Peace (`r01`), Akashi's Fanbook (`h02`), Fanclub Sleepover (`r03`) and An Shan's Drawing Book (`r02`, `r05`, `r08`, `r11`).
+- Commission Exchange Plan in `r08` says Plan IV and its dates of 2025 instead of the Plan V of 2026.
+- The second part of an event whose maps are still locked says which stage to clear, instead of "this event has already ended" (Ink-Stained Steel Sakura, `h02`).
 - Every card of the Events bar has its event's art: 11 of 145 were plain text and two showed a construction banner.
 - The new CG illustration shop shows FREE instead of a real-money price, like the other packs.
 
