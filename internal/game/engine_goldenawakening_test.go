@@ -89,3 +89,31 @@ func TestEngine_DepotEggShowsItsPrize(t *testing.T) {
 		t.Error("gave the toy twice")
 	}
 }
+
+// TestEngine_TheFourPawsGiveTheirReward: finding the four and claiming gives the
+// Guardian's Heart (91420), once, and not before.
+func TestEngine_TheFourPawsGiveTheirReward(t *testing.T) {
+	openTestActivity(t, 51413, activityTypePuzzle)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	do := func(cmd, piece uint32) *protobuf.SC_11203 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(51413), Cmd: proto.Uint32(cmd), Arg1: proto.Uint32(piece)})
+	}
+	for _, paw := range []uint32{68771, 68772, 68773} {
+		do(puzzleActivate, paw)
+	}
+	if do(puzzleComplete, 0).GetResult() == 0 {
+		t.Error("claimed with three")
+	}
+	do(puzzleActivate, 68774)
+	reply := do(puzzleComplete, 0)
+	if reply.GetResult() != 0 || len(reply.GetAwardList()) != 1 {
+		t.Fatalf("claiming: result %d, %v", reply.GetResult(), reply.GetAwardList())
+	}
+	if got := reply.GetAwardList()[0]; got.GetType() != dropTypeEquip || got.GetId() != 91420 || got.GetNumber() != 1 {
+		t.Errorf("gave %v", got)
+	}
+	if do(puzzleComplete, 0).GetResult() == 0 {
+		t.Error("claimed twice")
+	}
+}
