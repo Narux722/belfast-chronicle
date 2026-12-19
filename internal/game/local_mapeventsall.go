@@ -143,14 +143,17 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 
 // clientEventLinks gives every activity of the active rotation's events
 // activity_template.local_event = {map: its event's map activity (0 without
-// maps), shop: its event's shop (0 without one)}:
+// maps), shop: its event's shop (0 without one), build: its event's limited
+// construction (0 without one)}:
 // with several events open at once, the client's buttons
 // that go "to the event's maps" or "to the event shop" without naming one
 // (BATTLE_OPERA, the plazas, a task's ACTIVITY_MAP, an "Exchange" opening the
 // first event shop tab) took the main event's maps and the first shop. The
 // modified client makes them read this for the event of the page,
 // plaza or task the player is on (LOCAL_EVENT_HINT). An event's shop is the
-// type 14 shop paid with one of its PT pages' PT, else its only shop.
+// type 14 shop paid with one of its PT pages' PT, else its only shop. Its
+// construction is the one of the lowest pool, the client's own pick among
+// several (BuildShipPoolsPage).
 //
 // That shop, when its tab has no title of its own (config_client.shop_title),
 // also gets its event's name, activity_template.local_shop_title: with several
@@ -189,13 +192,26 @@ func clientEventLinks(set func(table, key, field string, value any), links map[s
 		if title := eventShopTitle(event.Name); title != "" && shop != 0 && !eventLinkPTs().titled[shop] {
 			set("activity_template", strconv.FormatUint(uint64(shop), 10), "local_shop_title", title)
 		}
-		value := map[string]uint32{"map": links[event.Name], "shop": shop}
+		value := map[string]uint32{"map": links[event.Name], "shop": shop, "build": eventConstruction(event.Activities)}
 		for _, id := range event.Activities {
 			if _, known := activityConfigs[id]; known {
 				set("activity_template", strconv.FormatUint(uint64(id), 10), "local_event", value)
 			}
 		}
 	}
+}
+
+// eventConstruction is the limited construction among an event's activities, 0
+// without one.
+func eventConstruction(activities []uint32) uint32 {
+	build := uint32(0)
+	for _, id := range activities {
+		config, known := activityConfigs[id]
+		if known && config.Type == activityTypeBuildShip && (build == 0 || config.ConfigID < activityConfigs[build].ConfigID) {
+			build = id
+		}
+	}
+	return build
 }
 
 // eventShopTitle is an event's name as a shop's tab title: empty for the

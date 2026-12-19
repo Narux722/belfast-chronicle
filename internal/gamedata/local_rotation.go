@@ -306,6 +306,16 @@ func rotationRules() (map[string][]Rule, error) {
 			Set:     map[string]json.RawMessage{"time": timerJSON(start, rotationEndFor(endFrom, config.DurationDays))},
 		})
 	}
+	// the date an open page keeps in its own settings, and the skin it looks at to
+	// know whether its shop is open (local_rotationdates.go)
+	if skins := pageSkins(openIDs, fields); len(skins) > 0 {
+		rules["shop_template"] = append(rules["shop_template"], Rule{
+			Comment: "rotation " + rotation.ID + ": the skins of its event pages",
+			IDs:     skins,
+			Set:     map[string]json.RawMessage{"time": voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays))},
+		})
+	}
+	rules["activity_template"] = append(rules["activity_template"], pageDates(rotation.ID, openIDs, fields, rotationEndFor(endFrom, config.DurationDays))...)
 	// the open vote activities' stages vote and show in the rotation's window:
 	// their activity_vote rows keep their own official dates (VoteGroup:GetStage
 	// reads time_vote and time_show)
