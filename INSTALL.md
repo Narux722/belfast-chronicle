@@ -15,7 +15,7 @@ The sections below explain each step.
 ## What you need
 
 - **The server**: this repository, for its `data` folder, and a binary of the same version: the release's (Windows and Linux), or one built with Go 1.27.
-- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.82 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. `belfast version` (below) keeps the client from updating itself.
+- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.85 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. `belfast version` (below) keeps the client from updating itself.
 - **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one on a network whose DNS you control.
 
 ## Getting a binary

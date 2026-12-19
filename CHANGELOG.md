@@ -1,6 +1,6 @@
 # Changelog
 
-What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine part is the official behavior the EN client 9.4.82 expects. On the single-player branches a second part lists the layer: optional conveniences, each with its own switch in `data/<region>/server`.
+What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine part is the official behavior the EN client 9.4.85 expects. On the single-player branches a second part lists the layer: optional conveniences, each with its own switch in `data/<region>/server`.
 
 This file says what the server does today, by subject. What each release changed, one file per version, is in [`changelog/engine/`](changelog/engine/README.md).
 
@@ -8,7 +8,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Timeline
 
-- **2026-12-18** (unreleased) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships. Security updates: Go 1.27.5 and the admin panel's build tools.
+- **2026-12-19** ([`core-v2026.12.8`](changelog/engine/core-v2026.12.8.md)) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships. Security updates: Go 1.27.5 and the admin panel's build tools.
 - **2026-12-15** ([`core-v2026.12.7`](changelog/engine/core-v2026.12.7.md)) — Operation Siren from the prologue to the Arbiters: the story goes past each chapter, the twelve Research Facilities can be finished, the fleets come in where the story goes on, Abyssal Zones by their gate and Strongholds by their allied nodes. Every Mystery prize is opened when claimed, an event's EX stage gives nothing, as in the official game, and a mission the tables don't have is no longer handed out. Gold, oil and the vouchers stop at their top as the game does, an operation starts with its 2,000 coins, and the tutorial's Siren fleet no longer gives an Abyssal Siren's loot. Operation Siren's story missions pay nothing and its corrosion 1 and 2 nodes and story crates pay what the official game's tutorial does.
 - **2026-12-13** ([`core-v2026.12.5`](changelog/engine/core-v2026.12.5.md)) — Juustagram: the 663 posts the client keeps have the comments the commander can pick and the girls' answers, the answers to the newer posts are written when their time comes, the four posts nobody captured are there, and the chats' red envelopes give their coins.
 - **2026-12-12** ([`core-v2026.12.4`](changelog/engine/core-v2026.12.4.md)) — The missions that ask for a total of an event's points work in the two events that keep that total in their ranking alone (the Investigation Funds of A Slightly Paranormal State of Affairs, the mini-game of Dangerous Inventions Incoming!): the game showed them done and their claim was refused. An extension point lets a build open Clearing Mode on stages not cleared yet.
@@ -26,7 +26,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Data
 
-- The server knows the content of the EN client 9.4.85: its newer ships, items, events, shops and maps (9.4.82 until 2026-12-18, 9.3.397 until 2026-12-12).
+- The server knows the content of the EN client 9.4.85: its newer ships, items, events, shops and maps (9.4.82 until 2026-12-19, 9.3.397 until 2026-12-12).
 - Tables can be patched from `server/overlay` without touching the shipped data.
 - Construction times from the EN wiki for the μ ships of Heart-Linking Harmony (Boise, Formidable, Noshiro, Kongou, Prinz Eugen) and for the ships of To You, My Hero (Normandie, Georges Leygues, Clemenceau META, Cassard), and the right times for Kasumi (Venus Vacation) and Fubuki (Senran Kagura), which had their namesake destroyers'.
 
