@@ -240,19 +240,17 @@ A commander with many ships and skins needs their files before the main screen: 
 
 ## How it was tested
 
-On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only: this branch cloned, its binary, the client pack, and the APK and OBB above, installed from files. Measured:
+On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6.8.15 instance (Android 15) of a PC that also runs another installation, with only what is published: this repository and the client pack cloned at `v2026.12.8`, the release's `belfast.exe`, and the APK and OBB above, installed from files. Measured:
 
 - The instance didn't start with its own renderer: after the change to DirectX (step 4) it was up in 22 seconds.
 - Installing the APK took 3 s and copying the OBB 49 s. `belfast doctor` found everything in place before the first start.
 - The first start got 9.4.85 from the server and its lists from the pack, without asking the official servers for them. MuMu Player shows an ad over the game the first time: close it with its ×.
 - The full download is 30.3 GB, 17.8 GB without the extras. The basic one is 1.7 GB and took a minute and a half; after it the game went straight to its title screen, with the notification permission answered at step 5.
 - The game then had the 1,169 bundles the pack adds, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with `r05`). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
-- The test stopped at the publisher's User Agreement.
+- With the publisher's User Agreement accepted, the game's own login panel, in English, registered a username and entered the server. A new commander played the prologue's battle, built a first ship, cleared 1-1 and claimed its first rewards, with the running rotation's art on the main screen and its events open in the Events panel. Neither the server nor the game logged an error.
 - It ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 
 Of the 97,732 files the version's lists name, the OBB brings 38,178 and the client pack replaces 35; the other 59,519 come from the official CDN, which answered for each of the 712 asked of it that day.
-
-On 2026-12-12, with the same game and the previous version of its assets (9.4.82), the same steps went further: the game's own login panel, in English, registered a username and made a new commander, whose first battle started.
 
 On 2026-12-09, with an earlier version of the game (9.3.23, assets 9.3.397):
 
