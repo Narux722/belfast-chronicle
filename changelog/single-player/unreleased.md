@@ -6,7 +6,7 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward of Le Fantasque's four hidden paws, the Operation Siren devices shown on top of an island, a console window that could freeze the whole server, the UR vouchers of the event minigames, the guild's funds log in order, and one read of the dock instead of three after a request with task events.
+The fixes of [the engine's unreleased list](../engine/unreleased.md): the ships a stage has dropped, which went back to unknown when another was cleared, the reward of Le Fantasque's four hidden paws, the Operation Siren devices shown on top of an island, a console window that could freeze the whole server, the UR vouchers of the event minigames, the guild's funds log in order, and one read of the dock instead of three after a request with task events.
 
 ## Single-player layer
 
@@ -38,6 +38,7 @@ A server for one player now has company: 450 made-up commanders in `bot_census.j
 - The depot counts again the gear it gets when it already has some of the same kind: since the previous change to it, the count only went up after logging in again, and scrapping it said there wasn't enough. It was never in a release.
 - The EVENT button of the campaign map always leads to the maps of the main event. After a visit to the page of an event without maps it left the player where they were.
 - The ship in a Tactical Class comes back by itself when her card doesn't load or stays transparent; the game drew it once and never looked at it again.
+- A stage the server sends again keeps the ships the game already knew it drops, so they stay known with `all_stars_on_win` too, when the won stage is sent to show its stars.
 - The boss of a guild operation can be fought as soon as the last mission before it ends. The page only asked the server again every half hour, so the boss stayed closed until the game was restarted.
 - The answers of the Island's stories show their icon instead of stopping the story, a fault of the mod that speeds the stories up.
 

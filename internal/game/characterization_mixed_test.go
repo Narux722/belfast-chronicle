@@ -57,8 +57,12 @@ func TestCharacterization_Mixed_Stars(t *testing.T) {
 		// no enemies on the map, one ship, no fleet (type 5 met)
 		session := &chapterSession{template: chapterTemplates[id], info: &protobuf.CURRENTCHAPTERINFO{InitShipCount: proto.Uint32(1)}}
 		progress := &db.ChapterProgress{CommanderID: c.ID, ChapterID: id}
-		if _, err := recordChapterStars(context.Background(), game.DB.Queries, c.ID, session, progress); err != nil {
+		tell, err := recordChapterStars(context.Background(), game.DB.Queries, c.ID, session, progress)
+		if err != nil {
 			t.Fatal(err)
+		}
+		if tell != allStarsOnWin() {
+			t.Errorf("the client is told of the stars: %v, with all_stars_on_win %v", tell, allStarsOnWin())
 		}
 		return [3]uint32{progress.KillBossCount, progress.KillEnemyCount, progress.TakeBoxCount}
 	}
