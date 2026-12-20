@@ -15,6 +15,11 @@ package game
 // rivals drawn, the battles and the leaderboard take them as they take
 // commanders. A bot's score is the file's and never changes: a battle against
 // it only moves the attacker's.
+//
+// With "census": true the bots of the census (bot_census.json,
+// local_botcensus.go) are rivals too: hundreds of them, each with a set of
+// fleets it shows one of at a time, and a season score that grows as it wins
+// its own exercises against the others (local_exerciseladder.go).
 
 import (
 	"bytes"
@@ -22,6 +27,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -72,8 +78,20 @@ type exerciseBotsConfig struct {
 	// how many standings around the commander the rivals are drawn from
 	// (pickRivals), 0 for exerciseRivalPoolDefault: a small pool keeps a
 	// commander's rivals near its score, the bots' tiers apart
-	RivalPool int                 `json:"rival_pool"`
-	Bots      []exerciseBotConfig `json:"bots"`
+	RivalPool int `json:"rival_pool"`
+	// true makes the census's bots rivals too (bot_census.json), with the
+	// season scores of the ladder (local_exerciseladder.go)
+	Census bool                 `json:"census"`
+	Ladder exerciseLadderConfig `json:"ladder"`
+	// what a commander's win adds to its season score, times this (0 for 1:
+	// what the formula gives)
+	PlayerGain float64 `json:"player_gain"`
+	// a commander's win is also worth up to this many of the attempts that
+	// ran out unused this season (the refills that found its attempts full),
+	// each as much as the win itself: with 2, five exercises a day score as
+	// the fifteen a day gives. 0 for none
+	UnusedAttempts uint32              `json:"unused_attempts"`
+	Bots           []exerciseBotConfig `json:"bots"`
 }
 
 type exerciseBotConfig struct {
@@ -117,6 +135,12 @@ type exerciseBotShipConfig struct {
 	SkillLevel uint32   `json:"skill_level"`
 	Affinity   *uint32  `json:"affinity"`
 	Enhanced   *bool    `json:"enhanced"`
+	// a spweapon_data_statistics id, the augment it wears at its best rolls
+	// (0 none)
+	Augment uint32 `json:"augment"`
+	// its retrofit done, when it has one that keeps its template (a ship
+	// given as the template its retrofit turns it into always has it)
+	Retrofit *bool `json:"retrofit"`
 }
 
 // exerciseBot is a bot as a rival: its card's fields and its fleet's
@@ -140,6 +164,10 @@ var (
 	exerciseBots      map[uint32]*exerciseBot
 	exerciseBotList   []*exerciseBot
 	exerciseRivalPool = exerciseRivalPoolDefault
+	// exercisePlayerGain is player_gain (1 without the file),
+	// exerciseUnusedAttempts unused_attempts
+	exercisePlayerGain     = 1.0
+	exerciseUnusedAttempts uint32
 )
 
 // exerciseBotOf is the bot of a rival id, nil for a commander.
@@ -175,22 +203,29 @@ func (bot *exerciseBot) targetInfo(standings exerciseStandings) *protobuf.TARGET
 // withExerciseBots ranks the bots among the commanders' standings: by score,
 // then by id (a bot after the commanders it ties with).
 func withExerciseBots(standings exerciseStandings) exerciseStandings {
-	if len(exerciseBotList) == 0 {
+	ladder := exerciseLadderRows(serverNow())
+	if len(exerciseBotList) == 0 && len(ladder) == 0 {
 		return standings
 	}
+	// among equals: the ladder's bots as it orders them (the strongest
+	// first), then the file's own, then the commanders, who start a season
+	// below everyone
+	merged := make(exerciseStandings, 0, len(ladder)+len(exerciseBotList)+len(standings))
+	merged = append(merged, ladder...)
 	for _, bot := range exerciseBotList {
-		standings = append(standings, db.ListExerciseStandingsRow{ID: bot.id, Name: bot.name, Level: bot.level, Score: int64(bot.score)})
+		merged = append(merged, db.ListExerciseStandingsRow{ID: bot.id, Name: bot.name, Level: bot.level, Score: int64(bot.score)})
 	}
-	slices.SortStableFunc(standings, func(a, b db.ListExerciseStandingsRow) int {
-		if a.Score != b.Score {
-			if a.Score > b.Score {
-				return -1
-			}
-			return 1
-		}
-		return int(int64(a.ID) - int64(b.ID))
-	})
-	return standings
+	if len(ladder) == 0 {
+		// the file's bots alone, as before the census: after the commanders they tie with
+		merged = append(standings, merged...)
+		slices.SortStableFunc(merged, func(a, b db.ListExerciseStandingsRow) int {
+			return cmp.Or(cmp.Compare(b.Score, a.Score), cmp.Compare(a.ID, b.ID))
+		})
+		return merged
+	}
+	merged = append(merged, standings...)
+	slices.SortStableFunc(merged, func(a, b db.ListExerciseStandingsRow) int { return cmp.Compare(b.Score, a.Score) })
+	return merged
 }
 
 // exerciseBotWarning logs a problem of the file: what was left out and why.
@@ -204,7 +239,8 @@ func exerciseBotWarning(format string, args ...any) {
 // off (its error returned); a bot or a ship the tables refuse is left out
 // with a warning, the rest loads.
 func loadExerciseBots() error {
-	exerciseBots, exerciseBotList, exerciseRivalPool = nil, nil, exerciseRivalPoolDefault
+	exerciseBots, exerciseBotList, exerciseRivalPool, exercisePlayerGain, exerciseUnusedAttempts = nil, nil, exerciseRivalPoolDefault, 1, 0
+	setExerciseLadder(nil, exerciseLadderConfig{})
 	raw, err := gamedata.ServerFile(exerciseBotsFile)
 	if err != nil {
 		return fmt.Errorf("server content %s: %w", exerciseBotsFile, err)
@@ -229,9 +265,23 @@ func loadExerciseBots() error {
 	default:
 		exerciseRivalPool = config.RivalPool
 	}
+	if config.PlayerGain < 0 {
+		exerciseBotWarning("player_gain %v is below 0, using 1", config.PlayerGain)
+	} else if config.PlayerGain > 0 {
+		exercisePlayerGain = config.PlayerGain
+	}
+	exerciseUnusedAttempts = config.UnusedAttempts
 	names, err := exerciseBotShipNames()
 	if err != nil {
 		return err
+	}
+	if config.Census {
+		census := botCensus()
+		if census == nil {
+			exerciseBotWarning("census: true, but there is no usable %s: only the bots of this file", botCensusFile)
+		} else {
+			setExerciseLadder(census, config.Ladder)
+		}
 	}
 	exerciseBots = map[uint32]*exerciseBot{}
 	tiers, tierOrder := map[string]int{}, []string{}
@@ -262,6 +312,15 @@ func loadExerciseBots() error {
 		summary += fmt.Sprintf(", %d left out (see the warnings above)", skipped)
 	}
 	summary += fmt.Sprintf(", rivals drawn from the %d nearest standings", exerciseRivalPool)
+	if ladder := exerciseLadder.Load(); ladder != nil {
+		summary += fmt.Sprintf("; the census: %d bots with %d fleets, a season ladder", len(ladder.bots), len(ladder.census.fleets))
+	}
+	if exercisePlayerGain != 1 {
+		summary += fmt.Sprintf("; a commander's win adds x%g", exercisePlayerGain)
+	}
+	if exerciseUnusedAttempts > 0 {
+		summary += fmt.Sprintf("; a win is worth up to %d attempts that ran out unused too", exerciseUnusedAttempts)
+	}
 	level := logger.LOG_LEVEL_INFO
 	if skipped > 0 {
 		level = logger.LOG_LEVEL_WARN
@@ -344,6 +403,9 @@ func exerciseBotFleetSummary(bot *exerciseBot, names map[uint32]exerciseBotShipN
 type exerciseBotDefaults struct {
 	level, skillLevel, affinity uint32
 	enhanced                    bool
+	// a retrofit that keeps the ship's template is done unless the ship says
+	// otherwise (the census's ships; the file's own bots say when)
+	retrofit bool
 }
 
 // buildExerciseBot checks a bot of the file and builds it, false (with a
@@ -542,28 +604,137 @@ func buildExerciseBotShip(at, team string, entry exerciseBotShipConfig, defaults
 		equips = append(equips, db.ShipEquipment{ShipID: shipID, Pos: pos, EquipID: equipID})
 	}
 
-	skillLevel := cmp.Or(entry.SkillLevel, defaults.skillLevel)
-	shipSkills := make([]db.ShipSkill, len(template.Skills))
-	for i, skill := range template.Skills {
-		shipSkills[i] = db.ShipSkill{ShipID: shipID, SkillID: skill, Level: max(1, min(skillLevel, skillMaxLevel(skill)))}
-	}
-
 	enhanced := defaults.enhanced
 	if entry.Enhanced != nil {
 		enhanced = *entry.Enhanced
 	}
+	learnt := slices.Clone(template.Skills)
 	var strengths []db.ShipStrength
-	if strengthen, ok := strengthens[template.StrengthenID]; enhanced && ok && !specialShip(templateID) {
+	if blueprint, ok := blueprintConfigs[template.GroupType]; ok && template.blueprint {
+		// a research ship developed to the end: its last level (the fate
+		// simulation's phases counted after it), and the skills its levels
+		// teach or turn into others
+		if enhanced {
+			strengths = append(strengths, db.ShipStrength{ShipID: shipID, AttrID: blueprint.maxLevel() + uint32(blueprint.maxFate())})
+			for _, step := range slices.Concat(blueprint.levels, blueprint.fates) {
+				if step.Special != 1 {
+					continue
+				}
+				learnt = append(learnt, step.skills...)
+				if len(step.changeSkill) == 2 {
+					if at := slices.Index(learnt, step.changeSkill[0]); at >= 0 {
+						learnt[at] = step.changeSkill[1]
+					}
+				}
+			}
+		}
+	} else if strengthen, ok := strengthens[template.StrengthenID]; enhanced && ok && !specialShip(templateID) {
 		for i, attr := range shipModAttrs {
 			if limit := shipModTopLimit(ship, strengthen, i); limit > 0 {
 				strengths = append(strengths, db.ShipStrength{ShipID: shipID, AttrID: attr.id, Exp: limit * shipModExpRatio(ship, strengthen, i)})
 			}
 		}
 	}
+	asked := defaults.retrofit
+	if entry.Retrofit != nil {
+		asked = *entry.Retrofit
+	}
+	retrofit, taught, retrofitSkin := wholeRetrofit(shipID, templateID, asked)
+	learnt = append(learnt, taught...)
+	if ship.SkinID == 0 && retrofitSkin != 0 {
+		ship.SkinID = retrofitSkin
+	}
+
+	skillLevel := cmp.Or(entry.SkillLevel, defaults.skillLevel)
+	var shipSkills []db.ShipSkill
+	for _, skill := range learnt {
+		if slices.ContainsFunc(shipSkills, func(row db.ShipSkill) bool { return row.SkillID == skill }) {
+			continue
+		}
+		shipSkills = append(shipSkills, db.ShipSkill{ShipID: shipID, SkillID: skill, Level: max(1, min(skillLevel, skillMaxLevel(skill)))})
+	}
 
 	info := fullShipInfo(ship, equips, shipSkills)
 	info.StrengthList = strengthInfo(strengths)
+	info.TransformList = transformInfo(retrofit)
+	if entry.Augment != 0 {
+		if augment, known := spweapons[entry.Augment]; !known {
+			exerciseBotWarning("%s: no augment: no spweapon_data_statistics %d", at, entry.Augment)
+		} else if !augment.fits(ship) {
+			exerciseBotWarning("%s: no augment: %d is not one the ship can wear", at, entry.Augment)
+		} else {
+			// at its best: the most its two attributes can roll
+			info.Spweapon = &protobuf.SPWEAPONINFO{
+				Id: proto.Uint32(shipID), TemplateId: proto.Uint32(entry.Augment),
+				Attr_1: proto.Uint32(augment.Random1), Attr_2: proto.Uint32(augment.Random2),
+				AttrTemp_1: proto.Uint32(0), AttrTemp_2: proto.Uint32(0), Pt: proto.Uint32(0),
+			}
+		}
+	}
 	return info, true
+}
+
+// wholeRetrofit is the whole retrofit of a ship at templateID: its nodes at
+// their last level (the ones a later node replaces left out, as doing them in
+// order leaves them), the skills they teach and the skin they put on. A
+// retrofit that moves the ship to another template is done when templateID is
+// that template; one that keeps the template, when asked. Nothing otherwise.
+func wholeRetrofit(shipID, templateID uint32, asked bool) ([]db.ShipTransform, []uint32, uint32) {
+	nodes := transformGroups[shipGroup(templateID)]
+	if len(nodes) == 0 {
+		return nil, nil, 0
+	}
+	turned := uint32(0)
+	for _, id := range nodes {
+		for _, pair := range transforms[id].ShipID {
+			if len(pair) >= 2 {
+				turned = pair[1]
+			}
+		}
+	}
+	if templateID != turned && (turned != 0 || !asked) {
+		return nil, nil, 0
+	}
+	levels, removed := map[uint32]uint32{}, map[uint32]bool{}
+	var skills []uint32
+	skin := uint32(0)
+	for progress := true; progress; {
+		progress = false
+		for _, id := range nodes {
+			config := transforms[id]
+			if removed[id] || levels[id] != 0 || config.MaxLevel == 0 {
+				continue
+			}
+			ready := true
+			for _, condition := range config.ConditionID {
+				if levels[condition] == 0 && !removed[condition] {
+					ready = false
+				}
+			}
+			if !ready {
+				continue
+			}
+			levels[id] = config.MaxLevel
+			for _, gone := range config.EditTrans {
+				delete(levels, gone)
+				removed[gone] = true
+			}
+			if config.SkillID != 0 {
+				skills = append(skills, config.SkillID)
+			}
+			if config.SkinID != 0 {
+				skin = config.SkinID
+			}
+			progress = true
+		}
+	}
+	rows := make([]db.ShipTransform, 0, len(levels))
+	for _, id := range nodes {
+		if level := levels[id]; level != 0 {
+			rows = append(rows, db.ShipTransform{ShipID: shipID, TransformID: id, Level: level})
+		}
+	}
+	return rows, skills, skin
 }
 
 // localWithExerciseBots is listExerciseStandings' hook (exercise.go): the
@@ -578,6 +749,9 @@ func localWithExerciseBots(rows []db.ListExerciseStandingsRow, err error) (exerc
 // localBotTarget is targetInfo's hook: an exercise bot as a rival, from its
 // file, false for a commander.
 func localBotTarget(standings exerciseStandings, id uint32) (*protobuf.TARGETINFO, uint32, bool) {
+	if info, levels, ok := ladderTarget(standings, id, serverNow()); ok {
+		return info, levels, true
+	}
 	bot := exerciseBotOf(id)
 	if bot == nil {
 		return nil, 0, false
@@ -596,6 +770,12 @@ func localRivalPool() int {
 // leaderboard, with its portrait (it has no commander row), false for a
 // commander.
 func localBotArenaRank(row db.ListExerciseStandingsRow) (*protobuf.ARENARANK, bool) {
+	if display, ok := ladderDisplay(row.ID, serverNow()); ok {
+		return &protobuf.ARENARANK{
+			Id: proto.Uint32(row.ID), Level: proto.Uint32(row.Level), Name: proto.String(row.Name),
+			Score: proto.Uint32(uint32(row.Score)), Display: display,
+		}, true
+	}
 	bot := exerciseBotOf(row.ID)
 	if bot == nil {
 		return nil, false
@@ -616,6 +796,9 @@ type localRival = rivalExtra
 
 // localRivalOf is a rival's localRival, empty for a commander.
 func localRivalOf(id uint32) rivalExtra {
+	if display, ok := ladderDisplay(id, serverNow()); ok {
+		return localRival{Bot: true, Tier: "census", IconShip: display.GetIcon(), IconSkin: display.GetSkin()}
+	}
 	bot := exerciseBotOf(id)
 	if bot == nil {
 		return localRival{}
@@ -630,5 +813,73 @@ func init() {
 	exerciseRivalPoolExt = localRivalPool
 	exerciseArenaRankExt = localBotArenaRank
 	rivalExtraExt = localRivalOf
-	standingNotCommanderExt = func(id uint32) bool { return exerciseBotOf(id) != nil }
+	standingNotCommanderExt = func(id uint32) bool { return exerciseBotOf(id) != nil || isLadderBot(id) }
+	exerciseDuelExt = localExerciseDuel
+}
+
+// exerciseUnusedKey is the settings value with the attempts each commander
+// let run out this season.
+const exerciseUnusedKey = "local_exercise_unused"
+
+// exerciseUnused is a commander's attempts that ran out unused: the season
+// they are of, when it last fought an exercise and the attempts it had left
+// then, and how many ran out since the season began that no win took yet.
+type exerciseUnused struct {
+	Season int64  `json:"season"`
+	At     int64  `json:"at"`
+	Stock  uint32 `json:"stock"`
+	Pool   uint32 `json:"pool"`
+}
+
+// localExerciseDuel is what an exercise the commander just fought adds to
+// its season score (finishDuel's hook): what the formula gives a win, times
+// player_gain, and once more for each attempt that ran out unused it takes
+// (unused_attempts at most a win). The attempts run out when a refill finds
+// them full: counted from the last exercise fought, or from the season's
+// start for the first one.
+func localExerciseDuel(tx *Tx, state db.CommanderExercise, win bool, gain uint32, now time.Time) (uint32, error) {
+	if exerciseUnusedAttempts == 0 {
+		return localPlayerGain(gain), nil
+	}
+	all := map[uint32]exerciseUnused{}
+	raw, err := tx.GetLocalSetting(tx.ctx, exerciseUnusedKey)
+	if err != nil {
+		return 0, err
+	}
+	if len(raw) > 0 && json.Unmarshal(raw, &all) != nil {
+		all = map[uint32]exerciseUnused{} // unreadable: the count starts over
+	}
+	entry := all[state.CommanderID]
+	if entry.Season != state.Season {
+		// a new season gives exerciseRefillCount attempts (loadExercise)
+		entry = exerciseUnused{Season: state.Season, At: state.Season, Stock: exerciseRefillCount}
+	}
+	stock := entry.Stock
+	for next := nextExerciseReset(time.Unix(entry.At, 0).In(now.Location())); !next.After(now); next = nextExerciseReset(next) {
+		filled := min(stock+exerciseRefillCount, exerciseFightCount)
+		entry.Pool += stock + exerciseRefillCount - filled
+		stock = filled
+	}
+	entry.At, entry.Stock = now.Unix(), state.FightCount
+	gain = localPlayerGain(gain)
+	if win && gain > 0 {
+		taken := min(entry.Pool, exerciseUnusedAttempts)
+		entry.Pool -= taken
+		gain *= 1 + taken
+	}
+	all[state.CommanderID] = entry
+	if raw, err = json.Marshal(all); err != nil {
+		return 0, err
+	}
+	return gain, tx.SetLocalSetting(tx.ctx, exerciseUnusedKey, raw)
+}
+
+// localPlayerGain is what a commander's win adds to its season score:
+// exercise_bots.json player_gain times what the formula gives (1 at least for
+// a win that gave something).
+func localPlayerGain(gain uint32) uint32 {
+	if exercisePlayerGain == 1 || gain == 0 {
+		return gain
+	}
+	return max(uint32(math.Round(float64(gain)*exercisePlayerGain)), 1)
 }

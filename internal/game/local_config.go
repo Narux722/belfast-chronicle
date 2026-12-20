@@ -55,6 +55,7 @@ func localFeatures() []localFeature {
 		{"daily_tasks.json", loadDailyTasks, ""},
 		{"street_shop.json", loadStreetShop, ""},
 		{"guild_shop.json", loadGuildShopPlus, ""},
+		{"bot_census.json", resetBotCensus, "botCensus, the first feature that asks for the census (local_botcensus.go)"},
 		{"guild_bots.json", loadGuildBots, ""},
 		{"exercise_bots.json", loadExerciseBots, ""},
 		{"ship_enhance.json", loadShipEnhance, ""},

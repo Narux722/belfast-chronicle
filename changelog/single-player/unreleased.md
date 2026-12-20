@@ -15,6 +15,13 @@ The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward
 - Light-Chasing Sea of Stars (`r05`) gets back its five challenge missions and its random daily mission, 50 vouchers and five more a day, which sat in `r11`.
 - The game no longer says "Invalid Input" at login with the last rotation: it asked for the Juustagram posts of the newest event, whose text only the official server has. They wait until the server knows them.
 
+### Static bots
+
+A server for one player now has company: 450 made-up commanders in `bot_census.json`, each with a name, a level and a set of fleets taken from 284 whose strength was measured in the game's own combat. They are fixed: nothing in them grows or learns. They are off in the base folder.
+
+- Exercises (`exercise_bots.json`, `census`): the 450 are rivals in a season of their own. They win and lose exercises against each other, move in the ranking, show another of their fleets at every refill of the attempts, and end the season as high as their fleets allow: the strongest are always at the top, and all 14 ranks have somebody. Nothing of it is stored; the server works the season out from the clock, the same every time. They replace the nine bots of before; rivals written in the file still work.
+- Exercises left unplayed count (`unused_attempts`): a win is also worth up to two of the attempts that ran out since the season began, so a few exercises a day keep the place a fleet deserves. `0` is the official count.
+
 ## Client pack
 
 - The dock, the depot and every other list of icons keep their speed during a long session: for each new icon the game measured again all the ones it already had, so an icon of the dock took over half a second after a while. Now 33 to 50 ms, with the same memory limit.
