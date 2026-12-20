@@ -119,6 +119,7 @@ type questState struct {
 	commanderID uint32
 
 	ships     []db.Ship
+	shared    *commanderShips // the ships another pass of the same request read, if any
 	skills    []db.ShipSkill
 	chapters  map[uint32]db.ChapterProgress
 	commander db.Commander
@@ -168,7 +169,7 @@ func (s *questState) loadCommander() (db.Commander, error) {
 
 func (s *questState) loadShips() ([]db.Ship, error) {
 	if !s.read["ships"] {
-		ships, err := s.queries.ListShipsByCommander(s.ctx, s.commanderID)
+		ships, err := dockShips(s.ctx, s.queries, s.commanderID, s.shared)
 		if err != nil {
 			return nil, err
 		}

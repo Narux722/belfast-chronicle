@@ -78,7 +78,7 @@ func TestOracle_Meta_MissionsTactical(t *testing.T) {
 	countSQL := func(events ...TaskEvent) uint32 {
 		var add uint32
 		_, _, err := game.commit(ctx, c.ID, func(tx *Tx) error {
-			updates, err := countMetaTasks(ctx, tx.Queries, c.ID, events, now)
+			updates, err := countMetaTasks(ctx, tx.Queries, c.ID, events, now, nil)
 			for _, u := range updates {
 				add += u.GetAddExp()
 			}

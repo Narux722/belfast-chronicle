@@ -25,11 +25,12 @@ import (
 )
 
 // derivedQuestsAfterEvents is the pushes of the derived tasks that went up.
-func derivedQuestsAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent) ([]proto.Message, error) {
+func derivedQuestsAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, ships *commanderShips) ([]proto.Message, error) {
 	if len(events) == 0 {
 		return nil, nil
 	}
 	quests := newQuestState(ctx, queries, commanderID)
+	quests.shared = ships
 	var pushes []proto.Message
 
 	held, err := queries.ListTasks(ctx, commanderID)

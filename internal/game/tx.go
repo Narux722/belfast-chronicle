@@ -101,20 +101,22 @@ func (game *Game) commit(ctx context.Context, commanderID uint32, fn func(tx *Tx
 		// motor: pushAfterReply and the progress worked out after the events
 		// motor: the research catch-up tasks worked out from the
 		// commander's state (teccatchup.go)
-		catchup, err := tecCatchupAfterEvents(ctx, queries, commanderID, tx.events)
+		// motor: the dock read once for the three of them (commanderships.go)
+		ships := newCommanderShips(ctx, queries, commanderID)
+		catchup, err := tecCatchupAfterEvents(ctx, queries, commanderID, tx.events, ships)
 		if err != nil {
 			return err
 		}
 		progress = append(progress, catchup...)
 		// motor: the tasks whose progress is a state, worked out again
 		// (derivedquests.go)
-		derived, err := derivedQuestsAfterEvents(ctx, queries, commanderID, tx.events)
+		derived, err := derivedQuestsAfterEvents(ctx, queries, commanderID, tx.events, ships)
 		if err != nil {
 			return err
 		}
 		progress = append(progress, derived...)
 		// motor: the META ships' Tactical Research missions (metatasks.go)
-		meta, err := metaTasksAfterEvents(ctx, queries, commanderID, tx.events)
+		meta, err := metaTasksAfterEvents(ctx, queries, commanderID, tx.events, ships)
 		if err != nil {
 			return err
 		}

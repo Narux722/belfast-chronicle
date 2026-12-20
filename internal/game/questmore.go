@@ -335,7 +335,7 @@ func (s *questState) monopolyLaps() (uint32, bool, error) {
 // of its own (a camp building raised, an island node done, a lap...).
 func (tx *Tx) questStateChanged() {
 	tx.afterEvents(func() error {
-		pushes, err := derivedQuestsAfterEvents(tx.ctx, tx.Queries, tx.commanderID, []TaskEvent{{}})
+		pushes, err := derivedQuestsAfterEvents(tx.ctx, tx.Queries, tx.commanderID, []TaskEvent{{}}, nil)
 		for _, push := range pushes {
 			tx.push(push)
 		}

@@ -197,6 +197,30 @@ func BenchmarkPerf_Login_First(b *testing.B) {
 	}
 }
 
+// BenchmarkPerf_Commit_EventsTail: what a request with task events pays after
+// its own work, on a real database (PERF_DB): the progress worked out from
+// the commander's state again. The event's sub type is one no task counts, so
+// nothing is written and every iteration finds the same state.
+func BenchmarkPerf_Commit_EventsTail(b *testing.B) {
+	game, commanderID := perfLogin(b)
+	inTx(b, game, commanderID, func(tx *Tx) error { return nil })
+	for b.Loop() {
+		inTx(b, game, commanderID, func(tx *Tx) error {
+			tx.event(TaskEvent{SubType: 4000000, Count: 1})
+			return nil
+		})
+	}
+}
+
+// BenchmarkPerf_Commit_NoEvents: the same transaction without events, the
+// floor to read the other one against.
+func BenchmarkPerf_Commit_NoEvents(b *testing.B) {
+	game, commanderID := perfLogin(b)
+	for b.Loop() {
+		inTx(b, game, commanderID, func(tx *Tx) error { return nil })
+	}
+}
+
 // rendEntrada opens a copy of the database of PERF_DB and gives the commander
 // to log in.
 func perfLogin(b *testing.B) (*Game, uint32) {

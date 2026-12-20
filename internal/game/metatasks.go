@@ -164,7 +164,7 @@ func metaTaskFinishes(config metaTaskConfig, event TaskEvent, ship db.Ship) uint
 // countMetaTasks counts events for the Tactical Research missions of the
 // commander's META ships and gives the EXP: the SC_63316 entries of the
 // skills that gained some.
-func countMetaTasks(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, now time.Time) ([]*protobuf.SKILL_INFO, error) {
+func countMetaTasks(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, now time.Time, shared *commanderShips) ([]*protobuf.SKILL_INFO, error) {
 	var relevant []TaskEvent
 	for _, event := range events {
 		if event.Count > 0 && slices.ContainsFunc(metaEventSubTypes(event.SubType), func(s uint32) bool { return metaTaskSubTypes()[s] }) {
@@ -174,7 +174,7 @@ func countMetaTasks(ctx context.Context, queries *db.Queries, commanderID uint32
 	if len(relevant) == 0 || len(metaTacticsSkills) == 0 {
 		return nil, nil
 	}
-	ships, err := queries.ListShipsByCommander(ctx, commanderID)
+	ships, err := dockShips(ctx, queries, commanderID, shared)
 	if err != nil {
 		return nil, err
 	}
@@ -313,8 +313,8 @@ func metaTaskList(ctx context.Context, queries *db.Queries, commanderID uint32, 
 // metaTasksAfterEvents counts a request's task events for the META ships'
 // missions: SC_63316 when a skill gained EXP (the client adds it,
 // MetaCharacterProxy 63316).
-func metaTasksAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent) ([]proto.Message, error) {
-	updates, err := countMetaTasks(ctx, queries, commanderID, events, time.Now())
+func metaTasksAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, ships *commanderShips) ([]proto.Message, error) {
+	updates, err := countMetaTasks(ctx, queries, commanderID, events, time.Now(), ships)
 	if err != nil || len(updates) == 0 {
 		return nil, err
 	}
