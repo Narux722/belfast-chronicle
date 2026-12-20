@@ -858,6 +858,10 @@ func (game *Game) handleSearchGuild(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	others := guildSearchExt(params.ID, keyword) // motor: an extension point (motor_ext.go)
+	if len(rows) == 0 && len(others) == 0 {      // motor: nor any that isn't stored
+		return client.Send(&protobuf.SC_60029{Result: result(errRefused)})
+	}
 	reply := &protobuf.SC_60029{Result: result(nil)}
 	for _, row := range rows {
 		info, err := guildSimpleInfo(ctx, game, game.DB.Queries, row.Guild, uint32(row.MemberCount))
@@ -866,13 +870,8 @@ func (game *Game) handleSearchGuild(client *connection.Client, req *protobuf.CS_
 		}
 		reply.Guild = append(reply.Guild, info)
 	}
-	reply.Guild = append(reply.Guild, guildSearchExt(params.ID, keyword)...) // motor: an extension point (motor_ext.go)
-	if len(reply.Guild) == 0 {
-		return client.Send(&protobuf.SC_60029{Result: result(errRefused)})
-	}
-	if len(reply.Guild) > guildListCount {
-		reply.Guild = reply.Guild[:guildListCount]
-	}
+	reply.Guild = append(reply.Guild, others...)                      // motor: the ones that aren't stored
+	reply.Guild = reply.Guild[:min(len(reply.Guild), guildListCount)] // motor: the list's limit, with them
 	return client.Send(reply)
 }
 

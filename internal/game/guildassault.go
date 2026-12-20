@@ -277,8 +277,7 @@ func (game *Game) handleGuildRecommendAssaultShip(client *connection.Client, req
 		if cmd != guildRecommendShip && cmd != guildCancelRecommendShip {
 			return errRefused
 		}
-		recommend := cmd == guildRecommendShip
-		if handled, err := guildRecommendExt(tx, member.GuildID, req.GetRecommendUid(), req.GetRecommendShipid(), recommend); handled || err != nil { // motor: an extension point (motor_ext.go)
+		if handled, err := guildRecommendExt(tx, member.GuildID, req.GetRecommendUid(), req.GetRecommendShipid(), cmd == guildRecommendShip); handled || err != nil { // motor: an extension point (motor_ext.go)
 			return err
 		}
 		row, err := tx.GetGuildAssaultShip(ctx, db.GetGuildAssaultShipParams{
@@ -289,6 +288,7 @@ func (game *Game) handleGuildRecommendAssaultShip(client *connection.Client, req
 		} else if err != nil {
 			return err
 		}
+		recommend := cmd == guildRecommendShip
 		if row.GuildAssaultShip.Recommended == recommend {
 			return nil
 		}
