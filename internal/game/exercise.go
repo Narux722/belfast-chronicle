@@ -567,8 +567,15 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 		state.FightCount--
 		held := militaryRank(state.Score, standings.rank(client.CommanderID))
 		merit := held.BattleAward
+		gain := uint32(0)
 		if win {
-			state.Score += exerciseGain(held.KValue, state.Score, rival.GetScore())
+			gain = exerciseGain(held.KValue, state.Score, rival.GetScore())
+		}
+		if gain, err = exerciseDuelExt(tx, state, win, gain, now); err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
+		if win {
+			state.Score += gain
 			tx.event(TaskEvent{SubType: TaskSubExercise, Target: exerciseTaskWin, Count: 1})
 		} else {
 			merit /= 2
