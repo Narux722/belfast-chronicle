@@ -78,6 +78,44 @@ func TestLocal_PagesFinished_DropOfPanel(t *testing.T) {
 	}
 }
 
+// TestLocal_PagesFinished_GalleryMiniEventStays: a mini-event replayed from
+// the gallery stays in the panel with its tasks all claimed: its page is
+// where the player confirms it is over, the only way to start another one.
+// Summer offensive (6000) is a daily task list (type 18).
+func TestLocal_PagesFinished_GalleryMiniEventStays(t *testing.T) {
+	withConfig(t, "finished_pages.json", text(`{"enabled": true, "types": [3, 18, 86]}`), nil)
+	game := newGame(t)
+	com := newTestCommander(t, game.DB, time.Now())
+	ctx, now := context.Background(), time.Now()
+	const end = uint32(4102444799)
+	event, ok := activityConfigs[6000]
+	if !ok || event.Type != activityTypeTaskList || permanentType(6000) != permanentTypeNormal {
+		t.Fatalf("6000: %+v", event)
+	}
+	var tasks []uint32
+	for _, day := range taskListDays(event) {
+		tasks = append(tasks, day...)
+	}
+	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tasks, uint32(now.Unix())); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range tasks {
+		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, event, db.CommanderActivity{}, end, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stop != end {
+		t.Errorf("the finished mini-event of the gallery was sent ended (stop %d)", stop)
+	}
+	if stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, event, db.CommanderActivity{}, 0, now); err != nil || stop != 0 {
+		t.Errorf("on claiming its last task the page would be sent ended (stop %d, %v)", stop, err)
+	}
+}
+
 // TestLocal_PagesFinished_OnClaim: on claiming the last task of an open
 // daily list, the game receives the page as ended at once (SC_11201),
 // without waiting for the next login; before the last one, nothing.

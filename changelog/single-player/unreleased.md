@@ -14,6 +14,10 @@ This file becomes the next version's when it is released.
 - The exercise page follows the standings while you play. The game asks for them once, at login, so a session left open showed the place and the rivals' scores it began with until the next exercise. The server now sends them again, at most once a minute, when your place or one of your rivals changed. The rivals stay the same ones.
 - The season in course is worked out again with the new fleets, so the first start may move the bots' scores once.
 
+### Fixes
+
+- A mini-event replayed from the gallery is no longer taken off the Events panel when its tasks are all claimed (`finished_pages.json`). Its page is where you confirm it is over, so hidden it stayed the one in course, and the gallery answered "Finish the current active mini-event before replaying another one". One that got stuck comes back to the panel, ready to confirm.
+
 ## Engine
 
 Unchanged since [core-v2026.12.9](../engine/core-v2026.12.9.md), but for a new extension point: what runs after a commander is sent its exercise season.

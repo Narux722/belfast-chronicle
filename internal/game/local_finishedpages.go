@@ -16,6 +16,13 @@ package game
 // plazas are entered from the Events bar too). The server itself keeps the
 // activities open.
 //
+// A mini-event replayed from the gallery (activity_task_permanent) is never
+// hidden: once its tasks are done its page asks the player to confirm and go
+// back to the gallery (ActivityMainScene permanentFinshMask, CS_11208), and
+// only then does the game count it as over and take it off the panel. Hidden
+// before that, the gallery kept it as the one being played and refused to
+// start another ("activity_permanent_tips3").
+//
 // data/<region>/server/finished_pages.json:
 //
 //	{"enabled": true, "types": [3, 18, 86]}
@@ -61,7 +68,7 @@ var finishedPagesLayer = sync.OnceValue(func() []uint32 {
 // localFinishedPage is the stop time to send for an activity: a second ago
 // when it is a finished page of a hidden type, stopTime otherwise.
 func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, stopTime uint32, now time.Time) (uint32, error) {
-	if !slices.Contains(finishedPagesLayer(), config.Type) {
+	if !slices.Contains(finishedPagesLayer(), config.Type) || permanentType(config.ID) != 0 {
 		return stopTime, nil
 	}
 	var done bool
