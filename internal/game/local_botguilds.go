@@ -24,6 +24,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"google.golang.org/protobuf/proto"
@@ -165,8 +166,8 @@ func localGuildSearch(id uint32, keyword string) []*protobuf.GUILD_SIMPLE_INFO {
 // localGuildApply answers an application to one of the census's guilds
 // (handleGuildApply's hook; handled false for any other guild): it is taken,
 // as an application to any guild is, and nobody ever answers it. A commander
-// already in a guild, or with a message that is not text of the allowed
-// length, is refused as by any guild.
+// already in a guild, with a message that is not text of the allowed length or
+// within a day of leaving another guild is refused as by any guild.
 func localGuildApply(game *Game, client *connection.Client, req *protobuf.CS_60005) (bool, error) {
 	if !isBotGuild(req.GetId()) {
 		return false, nil
@@ -178,6 +179,13 @@ func localGuildApply(game *Game, client *connection.Client, req *protobuf.CS_600
 	}
 	if inGuild || !utf8.ValidString(content) || utf8.RuneCountInString(content) > guildTextLength {
 		return true, client.Send(&protobuf.SC_60006{Result: result(errRefused)})
+	}
+	wait, err := guildWaitTime(context.Background(), game.DB.Queries, client.CommanderID)
+	if err != nil {
+		return true, err
+	}
+	if uint32(time.Now().Unix()) < wait {
+		return true, client.Send(&protobuf.SC_60006{Result: result(errGuildJoinCooldown)})
 	}
 	logger.WithFields("BotGuilds", logger.FieldValue("guild", req.GetId()), logger.FieldValue("commander", client.CommanderID)).Info("application taken: a guild of bots answers none")
 	return true, client.Send(&protobuf.SC_60006{Result: result(nil)})

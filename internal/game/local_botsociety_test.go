@@ -250,6 +250,12 @@ func TestLocal_BotGuilds_OnTheJoinPage(t *testing.T) {
 	if handled, result := apply(first.id, strings.Repeat("x", guildTextLength+1)); !handled || result == 0 {
 		t.Errorf("an application with a message too long: handled %v, result %d", handled, result)
 	}
+	if err := game.DB.SetGuildWaitTime(context.Background(), db.SetGuildWaitTimeParams{CommanderID: commander.ID, Until: uint32(time.Now().Unix()) + 60}); err != nil {
+		t.Fatal(err)
+	}
+	if handled, result := apply(first.id, "hello"); !handled || result != errGuildJoinCooldown.(refusal).code {
+		t.Errorf("an application the day after leaving a guild: handled %v, result %d", handled, result)
+	}
 	if handled, _ := apply(100001, "hello"); handled {
 		t.Error("an application to a guild of the database was answered here")
 	}
