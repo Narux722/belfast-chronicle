@@ -45,7 +45,7 @@ belfast --region EN --listen 127.0.0.1:80 --server-host <address the device reac
 - `--admin` is the back-office. It has no password unless you give one (`--admin-password`, or `BELFAST_ADMIN_PASSWORD`): keep it on the loopback address, and set a password if anything else can reach it.
 - `--db` is the SQLite database, `.cache/belfast.db` by default. It is created on the first start and migrated on later ones.
 
-The log goes to the console. A line ending in `listening on …` means the server is up. Stop it with Ctrl-C: it stops taking connections, waits for the requests in progress, tells the clients and closes the database in a single file.
+The log goes to the console. A line ending in `listening on …` means the server is up. Stop it with Ctrl-C: it stops taking connections, waits for the requests in progress, tells the clients and closes the database in a single file. On Windows the console's mouse selection is off while the server runs: a click on the window would freeze the program until a key was pressed.
 
 ## Ports and addresses
 
@@ -135,7 +135,7 @@ The server refuses every real-money purchase. Do not change that: the client rea
 
 ## The single-player layer
 
-The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the guild and the exercises, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
+The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the exercises, the guild and META Showdown, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
 
 That folder is the `vanilla` profile: the official balance with the event rotations and a shop with nothing to pay, the other conveniences off. A profile in `data/EN/server/profiles/<name>`, chosen in `data/EN/server/profile.json` (`{"profile": "<name>"}`), replaces the folder's files with its own: the branch ships `custom`, every gain, cost and wait multiplier at 1. `belfast profile list|show|use <name>` lists, shows and switches it, with the server stopped and the database backed up first; a database is played with one profile.
 
