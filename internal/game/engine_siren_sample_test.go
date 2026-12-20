@@ -152,12 +152,7 @@ func TestEngine_Siren_MapSample(t *testing.T) {
 					note("the entry can't be stood on", e)
 				}
 				arrives := m.getsTo(starts[0])
-				islands, enemies := map[[2]uint32]bool{}, map[[2]uint32]int{}
-				for _, a := range m.Attachments {
-					if a.Type == worldAttachArtifact {
-						islands[[2]uint32{a.Row, a.Column}] = true
-					}
-				}
+				islands, enemies := drawnIslands(m), map[[2]uint32]int{}
 				for _, a := range m.Attachments {
 					c := [2]uint32{a.Row, a.Column}
 					// a sign only shows something (a Stronghold's node counter, the

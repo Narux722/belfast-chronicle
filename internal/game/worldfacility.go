@@ -364,18 +364,26 @@ func (op *worldOp) facilityDoors(zone *worldMap) {
 }
 
 // uncover moves an event that a structure of the zone (an island, a reef: what
-// a fleet can't stop on) came to cover to the nearest free cell from which
-// most of the zone can be reached. The device of zone 84 always goes to (4, 4),
-// and the islands of an Explorable zone, anywhere: covered, its mission
-// couldn't be done nor the zone secured.
+// a fleet can't stop on) covers, or is to cover once it unfolds, to the nearest
+// free cell from which most of the zone can be reached. The device of zone 84
+// always goes to (4, 4), that of 21 to (5, 6), and the islands of an Explorable
+// zone, anywhere: under one its mission couldn't be done nor the zone secured,
+// and on an edge of one it would be seen on top of the island.
 func (m *worldMap) uncover(template *worldTemplate, id uint32) {
 	at := slices.IndexFunc(m.Attachments, func(a *worldAttachment) bool { return a.Type == worldAttachEvent && a.ID == id })
-	if at < 0 || m.stayPoint([2]uint32{m.Attachments[at].Row, m.Attachments[at].Column}, nil, nil) {
+	if at < 0 {
 		return
 	}
 	ev := m.Attachments[at]
 	from := [2]uint32{ev.Row, ev.Column}
-	free := freeWorldCells(m, template)
+	islands := m.islandCells()
+	if _, covered := islands[from]; !covered && m.stayPoint(from, nil, nil) && !(m.Unfolding && m.reservedFor(from, nil)) {
+		return
+	}
+	free := slices.DeleteFunc(freeWorldCells(m, template), func(cell [2]uint32) bool {
+		_, covered := islands[cell]
+		return covered
+	})
 	slices.SortStableFunc(free, func(a, b [2]uint32) int { return chebyshev(a, from) - chebyshev(b, from) })
 	for _, cell := range free {
 		if len(m.getsTo(cell)) > len(template.Grids)/3 {
