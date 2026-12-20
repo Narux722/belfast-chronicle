@@ -8,6 +8,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Timeline
 
+- **2026-12-20** ([`core-v2026.12.9`](changelog/engine/core-v2026.12.9.md)) — Fixes players reported. The ships a stage has dropped stay known after another is cleared; the guild shop has its stock within a minute of joining a guild; a click on the server's window no longer freezes it. The rounds of an event's minigame give the UR vouchers its exchange page promises, Le Fantasque's four hidden paws give their reward, no Operation Siren device or node is left on top of an island, and the guild's funds log goes in order. A request with task events reads the dock once. New extension points for exercises and guilds.
 - **2026-12-19** ([`core-v2026.12.8`](changelog/engine/core-v2026.12.8.md)) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships. Security updates: Go 1.27.5 and the admin panel's build tools.
 - **2026-12-15** ([`core-v2026.12.7`](changelog/engine/core-v2026.12.7.md)) — Operation Siren from the prologue to the Arbiters: the story goes past each chapter, the twelve Research Facilities can be finished, the fleets come in where the story goes on, Abyssal Zones by their gate and Strongholds by their allied nodes. Every Mystery prize is opened when claimed, an event's EX stage gives nothing, as in the official game, and a mission the tables don't have is no longer handed out. Gold, oil and the vouchers stop at their top as the game does, an operation starts with its 2,000 coins, and the tutorial's Siren fleet no longer gives an Abyssal Siren's loot. Operation Siren's story missions pay nothing and its corrosion 1 and 2 nodes and story crates pay what the official game's tutorial does.
 - **2026-12-13** ([`core-v2026.12.5`](changelog/engine/core-v2026.12.5.md)) — Juustagram: the 663 posts the client keeps have the comments the commander can pick and the girls' answers, the answers to the newer posts are written when their time comes, the four posts nobody captured are there, and the chats' red envelopes give their coins.
@@ -46,6 +47,7 @@ This file says what the server does today, by subject. What each release changed
 - Stopping the server (Ctrl-C, a closed console) lets the requests being handled finish, tells the clients and leaves the database in one file.
 - `belfast backup --to <dir>` copies the database while the server runs, into one file checked before the command ends, with the server's config files and its binary.
 - `belfast doctor` checks what has to be in place before the game is opened: the data and the database, the version pin, the port and, with adb, the game's device (its hosts file, the game installed and the version of its assets).
+- A console that stops reading doesn't stop the server: the log gives up on a line after a second, goes on to the files and says how many lines the console missed. On Windows the window's mouse selection, which froze everything at a click, is off while the server runs.
 - A failure in the middle of one request (a panic in its handler) closes that client's connection, which can come back, instead of stopping the server, and its transaction is undone instead of staying open.
 - A failure while reading a client's frames closes that client instead of stopping the server, and so does one in the auction's or the play room's timers, or in the admin panel's opening of an asset bundle or its asset-hash fetch: it is logged, the lock it held is released and everything else goes on.
 - The log never carries what a request held: one that can't be read is logged by its id and size (a login carries a password), and the client's own login names an account by its id, never by its username. `belfast hosts` refuses a `--target` that is not an IP address before touching the device, since it goes into a command run as root there.
@@ -119,6 +121,7 @@ This file says what the server does today, by subject. What each release changed
 - Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
 - A major commission is always offered or running, as in the game: a new account's first draw could hold none, and then the player never saw one.
 - The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
+- The guild shop is empty outside a guild, as on the official server, and has its stock within a minute of creating or joining one. The guild's funds log lists its lines in the order things happened.
 - The island reports market prices and visiting characters while the player is there.
 - A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
 - The Island's wild resources keep a visitor's mark when the island is loaded again, as the mark's push sent it.
@@ -146,7 +149,7 @@ This file says what the server does today, by subject. What each release changed
 - Ambushes use the game's formula: reconnaissance and air control lower them.
 - Enemy air raids can happen instead of an ambush.
 - Map enemies can drop ships; the boss drops one on an S rank.
-- Map stars are judged and shown as in the game.
+- Map stars are judged and shown as in the game. The ships a stage has dropped stay known for the session, whatever other stages are cleared.
 - Chapters 9 to 16 give their clear bonus.
 - Enemy waves arrive as battles are won.
 - Siren fleets appear on event maps, chase the fleet and count for the boss.
@@ -166,7 +169,7 @@ This file says what the server does today, by subject. What each release changed
 - A Weather Anomaly Node is reconnoitred by moving a fleet onto it, and goes away: with two in a zone, Auto Search never ended.
 - The Sirens the game shows in their own window keep the health the last battle left them.
 - Story stages open in order and survive the monthly reset.
-- Operation Siren zones no longer wall in enemies or rewards behind islands, nor behind the currents that a Weather Anomaly Node brings.
+- Operation Siren zones no longer wall in enemies or rewards behind islands, nor behind the currents that a Weather Anomaly Node brings, and nothing that has to be reached is left on top of an island: the devices that lead to a facility, the resource nodes and the hidden rewards go to the nearest open sea.
 - Weather and fog zones can be secured.
 - Archive zones and abyssal zones are playable.
 - Obscured Zones have their Rally Points, devices and reinforcements.
@@ -204,7 +207,7 @@ This file says what the server does today, by subject. What each release changed
 - Picture puzzles and their map clues work.
 - The easter egg of the Depot in Veritas Academy gives the toy it finds; without a prize the screen stayed loading for good.
 - Event boss battles and boss stages are playable, with their rewards.
-- Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards.
+- Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards. The seven rounds of a minigame give 15 UR vouchers each when the event's UR exchange page lists it as one of their sources.
 - Event hubs are playable: buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
 - More event pages work: the Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
 
@@ -215,6 +218,7 @@ This file says what the server does today, by subject. What each release changed
 - A login no longer writes the archive entry of every ship owned, only the ones a ship raises: with a large dock it takes a fifth less.
 - Each database query runs through a statement prepared once for its text instead of being compiled at every run: a query takes less than half the time.
 - Working out the tasks after a request reads the open frontier town, the claimed tasks and the activities' lists once instead of once per task: a request that grants a reward takes less than a third of the time while such an event runs.
+- A request with task events reads the commander's ships once for the passes that work progress out from them, not once per pass.
 - The transactions of the server write one at a time, each starting the moment the one before ends: a request that arrives while something else is writing no longer waits in steps of the system clock (16 ms and more on Windows).
 
 ### Extension points

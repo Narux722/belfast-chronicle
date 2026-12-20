@@ -71,7 +71,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - The general shop draws ten goods, three of them special, at each refresh.
 - Research Academy projects give the blueprints, series designs and chips players measured by kind of project; Daily Raids give their coins and commander EXP.
 - Dorm meals give their EXP buff and event dorm bonuses apply.
-- The guild boss shows up without restarting the game; guild supplies are counted as the game does and give their independent extras.
+- The guild boss shows up without restarting the game; guild supplies are counted as the game does and give their independent extras; the guild shop has its stock within a minute of joining a guild.
 - The island reports market prices and visiting characters; caught fish can be unlocked in its illustrated book.
 - Juustagram works whole: posts with their comments, answers and likes, the Port Updates, the private and group chats with their options and red envelopes, and the Private Quarters phone.
 
@@ -91,7 +91,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 ### Operation Siren
 
 - The story advances chapter by chapter, tutorial included, and survives the monthly reset; a story, research or collection mission is given once, and the dailies come from a weekly deck, each kind once a week.
-- Zones never wall in enemies or rewards behind islands; weather and fog zones can be secured.
+- Zones never wall in enemies or rewards behind islands, nor leave a device or a node on top of one; weather and fog zones can be secured.
 - Archive, abyssal and Obscured zones are playable, with their Rally Points, devices and reinforcements.
 - Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them; the ice puzzles work.
 - Ports sell their goods, a whole basket in one request; Strongholds have their layout, allied nodes and one retake.
@@ -105,6 +105,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Boss rush events (auto-battle included), event boss battles, boss stages and picture puzzles are playable.
 - The War Archives keep the progress of each boss rush archive, open each archive only in its time window and charge a coalition's tickets.
 - Event hubs and mini-games work: Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma, buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
+- The rounds of an event's minigame give the UR vouchers its exchange page promises.
 - Other event pages: Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
 - World-Spanning Arclight's support gauges, From Zero to Hero's blessings and DATE A LANE's sector rewards by mail work; Letters from Valley Hospital drops its coins, parts and designs.
 
@@ -128,13 +129,14 @@ How: every table is read once at load, with its overlay and its rules applied on
 
 - A panic in a handler is recovered where the client's queue runs it: logged with its stack, it closes that connection and rolls back its transaction; a frame reader or a timer that panics doesn't stop the server either.
 - A reply too large for a frame, even compressed, is refused instead of sent with a wrong size; no map iteration order reaches the client.
+- A console that stops reading (a click on its window, on Windows) doesn't stop the server: the log gives up on a line after a second and goes on.
 - Writers queue for the database instead of waiting on SQLite's sleeps; a turn that never comes is released after five seconds.
 - Hot backups and an orderly shutdown keep the database in one consistent file.
 - A configuration file with a syntax error or an unknown key leaves only its own feature off, with a line in the log.
 
 ### Extending and modding
 
-- **Extension points**: about 190 function variables declared in each package's `motor_ext.go`, holding the official behavior by default. Other code replaces them from an `init()` without editing the engine. This is how the single-player branch plugs in.
+- **Extension points**: about 200 function variables declared in each package's `motor_ext.go`, holding the official behavior by default. Other code replaces them from an `init()` without editing the engine. This is how the single-player branch plugs in.
 - `go build -tags core ./...` builds and tests the engine alone; the test suite runs the same way.
 - `go run ./cmd/boundary [--core <ref>]` checks that code built on the extension points stays apart: the engine names no file or identifier of it (not even in a comment), extension points live only in `motor_ext.go` with a comment and a default, and, with `--core`, that a branch meant for the engine alone holds none of it.
 - Data overlay and table rules (above) change what the server reads without editing the shipped tables.
