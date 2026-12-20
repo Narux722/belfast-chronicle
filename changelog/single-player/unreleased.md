@@ -6,7 +6,7 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward of Le Fantasque's four hidden paws, the Operation Siren devices shown on top of an island, a console window that could freeze the whole server, the UR vouchers of the event minigames, and one read of the dock instead of three after a request with task events.
+The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward of Le Fantasque's four hidden paws, the Operation Siren devices shown on top of an island, a console window that could freeze the whole server, the UR vouchers of the event minigames, the guild's funds log in order, and one read of the dock instead of three after a request with task events.
 
 ## Single-player layer
 
