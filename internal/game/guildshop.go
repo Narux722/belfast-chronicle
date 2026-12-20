@@ -101,6 +101,10 @@ func loadGuildShop() error {
 	return nil
 }
 
+// guildlessShopRefresh is how soon a commander outside any guild asks for the
+// guild shop again. motor: the stock shows within this time of joining one
+const guildlessShopRefresh = time.Minute
+
 // nextGuildShopRefresh returns when the guild shop refreshes next: the
 // first midnight, server time, after now on one of guildShopRefreshDays.
 func nextGuildShopRefresh(now time.Time) time.Time {
@@ -205,8 +209,10 @@ func (tx *Tx) guildShopInfo(shop db.CommanderGuildShop) (*protobuf.SHOP_INFO, er
 // result 0 the client replaces its shop with the reply and, for a manual
 // refresh, takes the tokens itself; otherwise it shows
 // ERROR_MESSAGE[result]. Outside a guild the shop is empty, as the official
-// server answered (captured), but with the next refresh time rather than
-// the captured 0, which would run the shop page's refresh timer out at once.
+// server answered (captured), with a refresh time soon rather than the
+// captured 0, which would run the shop page's refresh timer out at once and
+// again at each answer. The client keeps the shop it got for the session:
+// the timer is what makes it ask again after joining a guild.
 // The stock itself is built from the Lua and guild_store alone.
 func (game *Game) handleGuildShop(client *connection.Client, req *protobuf.CS_60033) error {
 	ctx, now := context.Background(), time.Now()
@@ -220,7 +226,8 @@ func (game *Game) handleGuildShop(client *connection.Client, req *protobuf.CS_60
 			if req.GetType() == guildShopManualRefresh {
 				return errNotInGuild
 			}
-			info = &protobuf.SHOP_INFO{NextRefreshTime: proto.Uint32(uint32(nextGuildShopRefresh(now).Unix()))}
+			next := min(nextGuildShopRefresh(now).Unix(), now.Add(guildlessShopRefresh).Unix()) // motor: asked again soon
+			info = &protobuf.SHOP_INFO{NextRefreshTime: proto.Uint32(uint32(next))}
 			return nil
 		}
 		shop, err := tx.guildShop(now)
