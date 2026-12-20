@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp" // motor: the funds log in order
 	"context"
 	"database/sql"
 	"errors"
@@ -767,6 +768,8 @@ func (game *Game) handleGuildCapitalLog(client *connection.Client, req *protobuf
 	if err != nil {
 		return err
 	}
+	// motor: in the order things happened (the list shows them as they come)
+	slices.SortStableFunc(rows, func(a, b db.GuildCapitalLog) int { return cmp.Compare(a.Time, b.Time) })
 	reply := &protobuf.SC_62012{Result: result(nil)}
 	for _, row := range rows {
 		line := &protobuf.CAPITAL_LOG{
