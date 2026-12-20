@@ -657,6 +657,12 @@ func buildExerciseBotShip(at, team string, entry exerciseBotShipConfig, defaults
 	info := fullShipInfo(ship, equips, shipSkills)
 	info.StrengthList = strengthInfo(strengths)
 	info.TransformList = transformInfo(retrofit)
+	if config, ok := metaShips[template.GroupType]; ok && enhanced {
+		// a META ship with every repair made (MetaCharacter reads the list)
+		for _, repairs := range config.repairs() {
+			info.MetaRepairList = append(info.MetaRepairList, repairs...)
+		}
+	}
 	if entry.Augment != 0 {
 		if augment, known := spweapons[entry.Augment]; !known {
 			exerciseBotWarning("%s: no augment: no spweapon_data_statistics %d", at, entry.Augment)
@@ -815,6 +821,7 @@ func init() {
 	rivalExtraExt = localRivalOf
 	standingNotCommanderExt = func(id uint32) bool { return exerciseBotOf(id) != nil || isLadderBot(id) }
 	exerciseDuelExt = localExerciseDuel
+	exerciseInfoSentExt = localWatchExercise
 }
 
 // exerciseUnusedKey is the settings value with the attempts each commander

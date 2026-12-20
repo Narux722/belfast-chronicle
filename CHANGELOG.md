@@ -315,8 +315,8 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Bots and guild
 
-- A census of 450 made-up commanders (`bot_census.json`), each with a name, a level and up to three of 284 fleets measured in the game's own combat, plays the part of other players. They are fixed, and each system that uses them has its own file and switch.
-- Exercises (`exercise_bots.json`): the census plays a season among itself, worked out from the clock and never stored. Bots win and lose, change fleets at every refill and end as high as their fleets allow. A commander's win counts for up to two attempts that ran out unused (`unused_attempts`). Rivals can also be written in the file, with a fixed score.
+- A census of 450 made-up commanders (`bot_census.json`), each with a name, a level and two to four of 1,229 fleets measured in the game's own combat, plays the part of other players. No two bots have the same fleet, and the stronger ones play what players do: the fleets that led the exercises of each year, and the ones recommended by role and by faction. They are fixed, and each system that uses them has its own file and switch.
+- Exercises (`exercise_bots.json`): the census plays a season among itself, worked out from the clock and never stored. Bots win and lose, change fleets at every refill and end as high as their fleets allow. A commander's win counts for up to two attempts that ran out unused (`unused_attempts`). The page of a commander who is playing follows the standings as they move. Rivals can also be written in the file, with a fixed score.
 - The guild (`guild_bots.json`): virtual members that donate, chat, do missions and join operations, named by the census, each lending two ships for the guild's boss. They follow the commander to a new guild.
 - Guilds of bots (`bot_guilds.json`): twelve on the join page and in its search. They take applications and answer none, and refuse one within a day of leaving another guild.
 
