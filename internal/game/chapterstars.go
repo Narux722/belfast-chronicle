@@ -38,6 +38,7 @@ package game
 
 import (
 	"context"
+	"slices"
 	"sync"
 	"time"
 
@@ -107,8 +108,9 @@ func chapterStarsAchieved(id uint32, row db.ChapterProgress) uint32 {
 }
 
 // recordChapterStars sets, for a won chapter, the progress counter of each
-// type 3 to 6 star the sortie met to what achieves it. It tells whether a counter went up (a star the client may
-// not have counted itself: pushChapterStars).
+// type 3 to 6 star the sortie met to what achieves it. It tells whether the
+// client has to hear of them (pushChapterStars): the ones it judges by the
+// same rules on retreat it has already counted itself.
 func recordChapterStars(ctx context.Context, queries *db.Queries, commanderID uint32, session *chapterSession, progress *db.ChapterProgress) (bool, error) {
 	rules, ok := chapterStarRules()[session.template.id]
 	if !ok {
@@ -156,11 +158,11 @@ func recordChapterStars(ctx context.Context, queries *db.Queries, commanderID ui
 		}
 		*counters[i] = max(*counters[i], starNeed(kind, num))
 	}
-	return raised(), nil
+	return false, nil
 }
 
-// pushChapterStars sends the whole SC_13001 again, as the login does, after
-// a sortie that raised a star counter. The client keeps its own copy of the
+// pushChapterStars sends SC_13001 again after a sortie whose chapter got
+// stars the client didn't count. The client keeps its own copy of the
 // counters during a sortie: kill_boss_count and kill_enemy_count go up with
 // its own battles (ChapterLevelData, AchieveType1 / AchieveType2) and the
 // types 3 to 6 are judged by itself on retreat (UpdateProgressOnRetreat).
@@ -168,11 +170,13 @@ func recordChapterStars(ctx context.Context, queries *db.Queries, commanderID ui
 // escorts left, "Defeat all enemies" with enemies left) only showed after
 // the next login. SC_13001 is a push the client takes any time
 // (ChapterProxy, ChapterAutoProxy and StageProxy rebuild their data from
-// it), so it goes whole: a partial one would empty the elite fleets, the
-// handover records and tickets. Sent after the retreat's reply, which the
+// it), so the elite fleets, the handover records and tickets go whole. Of
+// the chapters only the won one goes: the client builds again each one it is
+// sent, without the ships it knew the chapter drops, and it doesn't ask for
+// them twice in a session. Sent after the retreat's reply, which the
 // client applies first; not on Auto-Repeat, whose next sortie starts at
 // once (and a repeated chapter has its stars already).
-func pushChapterStars(ctx context.Context, queries *db.Queries, client *connection.Client) error {
+func pushChapterStars(ctx context.Context, queries *db.Queries, client *connection.Client, chapterID uint32) error {
 	ships, err := queries.ListShipsByCommander(ctx, client.CommanderID)
 	if err != nil {
 		return err
@@ -181,6 +185,7 @@ func pushChapterStars(ctx context.Context, queries *db.Queries, client *connecti
 	if err != nil {
 		return err
 	}
+	msg.ChapterList = slices.DeleteFunc(msg.ChapterList, func(chapter *protobuf.CHAPTERINFO) bool { return chapter.GetId() != chapterID })
 	if err := fillChapterAuto(ctx, queries, client.CommanderID, time.Now(), msg); err != nil {
 		return err
 	}

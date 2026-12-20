@@ -520,7 +520,7 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 		return client.Send(opReply(nil))
 	}
 	reply := opReply(nil)
-	starsUp := false // motor: a star counter raised (chapterstars.go)
+	starsUp := false // motor: stars the client did not count (chapterstars.go)
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		queries := tx.Queries
 		if session.won() {
@@ -574,7 +574,7 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 	// motor: the stars the client didn't count itself, shown now
 	// (chapterstars.go)
 	if starsUp && !autoRepeat {
-		if err := pushChapterStars(ctx, game.DB.Queries, client); err != nil {
+		if err := pushChapterStars(ctx, game.DB.Queries, client, session.template.id); err != nil {
 			return err
 		}
 	}
