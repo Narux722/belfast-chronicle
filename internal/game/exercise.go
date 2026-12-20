@@ -575,7 +575,7 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 			return err
 		}
 		if win {
-			state.Score += gain
+			state.Score += gain // motor: what the extension point left of it
 			tx.event(TaskEvent{SubType: TaskSubExercise, Target: exerciseTaskWin, Count: 1})
 		} else {
 			merit /= 2
