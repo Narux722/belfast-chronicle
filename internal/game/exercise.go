@@ -384,6 +384,7 @@ func (game *Game) handleSeasonInfo(client *connection.Client, req *protobuf.CS_1
 	if err != nil {
 		return err
 	}
+	exerciseInfoSentExt(game, client, reply) // motor: an extension point (motor_ext.go)
 	return client.Send(reply)
 }
 

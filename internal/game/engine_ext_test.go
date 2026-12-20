@@ -117,6 +117,7 @@ var extDefaults = map[string]func() func(){
 	"exerciseRivalPoolExt":        extDefault(&exerciseRivalPoolExt, exerciseRivalPoolExt),
 	"exerciseArenaRankExt":        extDefault(&exerciseArenaRankExt, exerciseArenaRankExt),
 	"exerciseDuelExt":             extDefault(&exerciseDuelExt, exerciseDuelExt),
+	"exerciseInfoSentExt":             extDefault(&exerciseInfoSentExt, exerciseInfoSentExt),
 	"worldLootExt":                extDefault(&worldLootExt, worldLootExt),
 	"worldBattleDropsExt":         extDefault(&worldBattleDropsExt, worldBattleDropsExt),
 	"worldBossDropsExt":           extDefault(&worldBossDropsExt, worldBossDropsExt),

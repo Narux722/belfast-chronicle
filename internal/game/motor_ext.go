@@ -607,6 +607,10 @@ var exerciseDuelExt = func(tx *Tx, state db.CommanderExercise, win bool, gain ui
 	return gain, nil
 }
 
+// exerciseInfoSentExt runs after a commander was sent its exercise season
+// (default: nothing). The client asks for it once, at login.
+var exerciseInfoSentExt = func(game *Game, client *connection.Client, sent *protobuf.SC_18002) {}
+
 // exerciseArenaRankExt may give the ranking row of a standing that is not a
 // commander, telling whether it did (default: no).
 var exerciseArenaRankExt = func(row db.ListExerciseStandingsRow) (*protobuf.ARENARANK, bool) {
