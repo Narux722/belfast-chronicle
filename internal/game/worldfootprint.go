@@ -402,23 +402,25 @@ func (op *worldOp) unfoldRepair() {
 	}
 	// what is beaten or taken on the way opens it; a current doesn't: a "Pawn"
 	// between three islets and one couldn't be reached, nor its zone secured
-	reach := map[[2]uint32]bool{}
-	for _, start := range starts {
-		maps.Copy(reach, m.getsTo(start))
-	}
-	scenery := map[[2]uint32]bool{}
-	for _, a := range m.Attachments {
-		if a.Type == worldAttachArtifact {
-			scenery[[2]uint32{a.Row, a.Column}] = true
+	getsTo := func() map[[2]uint32]bool {
+		reach := map[[2]uint32]bool{}
+		for _, start := range starts {
+			maps.Copy(reach, m.getsTo(start))
 		}
+		return reach
 	}
+	reach := getsTo()
+	islands := m.islandCells()
+	var gaps [][2]uint32
 	free := func(cell [2]uint32) bool {
-		return reach[cell] && !m.carries(cell) && !scenery[cell] && !m.reservedFor(cell, nil) && !m.occupied(cell, op.state.Fleets) && !slices.Contains(starts, cell)
+		_, covered := islands[cell]
+		return reach[cell] && !m.carries(cell) && !covered && !m.reservedFor(cell, nil) && !m.occupied(cell, op.state.Fleets) && !slices.Contains(starts, cell)
 	}
 	for _, a := range m.Attachments {
 		cell := [2]uint32{a.Row, a.Column}
 		target := a.alive() && (a.Type != worldAttachEvent || a.allows(worldObstacleArrive))
-		if !target || a.Type == worldAttachArtifact || (reach[cell] && !scenery[cell]) {
+		rock, covered := islands[cell]
+		if !target || a.Type == worldAttachArtifact || (reach[cell] && !covered) {
 			continue
 		}
 		best, bestDistance := [2]uint32{}, -1
@@ -435,9 +437,60 @@ func (op *worldOp) unfoldRepair() {
 			continue
 		}
 		a.Row, a.Column = best[0], best[1]
+		if rock != 0 {
+			gaps = append(gaps, cell)
+		}
 		op.mark(cell)
 		op.mark(best)
 	}
+	// the rock each thing kept out of its island goes in, or the fleets would
+	// sail over the drawing: where it closes the way to nothing
+	for _, cell := range gaps {
+		if m.occupied(cell, op.state.Fleets) || slices.Contains(starts, cell) {
+			continue
+		}
+		before := len(getsTo())
+		rock := newWorldEvent(islands[cell], cell[0], cell[1])
+		if m.addAttachment(rock) && len(getsTo()) < before-1 {
+			m.Attachments = slices.DeleteFunc(m.Attachments, func(a *worldAttachment) bool { return a == rock })
+		}
+	}
+}
+
+// islandCells are the cells the map's islands are drawn over, with the rock
+// each island puts there (0: none, the island's own cell). An island's rock
+// doesn't go where something is already (spawnEvents), so that a cell of these
+// may be open sea: a fleet can stop on it, and what stands there is seen on
+// top of the island.
+func (m *worldMap) islandCells() map[[2]uint32]uint32 {
+	cells := map[[2]uint32]uint32{}
+	for _, a := range m.Attachments {
+		if a.Type != worldAttachArtifact {
+			continue
+		}
+		if own := [2]uint32{a.Row, a.Column}; cells[own] == 0 {
+			cells[own] = 0
+		}
+		for _, id := range worldEvents[a.ID].Effect {
+			if worldEffects[id].EffectType != worldEffectSpawnRelative {
+				continue
+			}
+			for _, rock := range paramUints(effectParams(worldEffects[id])) {
+				if worldObstacleMasks[worldEvents[rock].Obstacle]&worldObstacleArrive != 0 {
+					continue
+				}
+				for _, entry := range worldEvents[rock].Grid {
+					if len(entry) < 2 {
+						continue
+					}
+					if r, c := int(a.Row)+int(entry[0]), int(a.Column)+int(entry[1]); r >= 0 && c >= 0 {
+						cells[[2]uint32{uint32(r), uint32(c)}] = rock
+					}
+				}
+			}
+		}
+	}
+	return cells
 }
 
 // carries tells whether a cell's terrain takes a fleet somewhere else: no path
