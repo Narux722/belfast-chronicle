@@ -332,7 +332,7 @@ func (tx *Tx) giveTecCatchupStage(stage tecCatchupStage, now time.Time) ([]uint3
 	if err != nil {
 		return nil, err
 	}
-	updated, err := tecCatchupProgress(tx.ctx, tx.Queries, tx.commanderID, now)
+	updated, err := tecCatchupProgress(tx.ctx, tx.Queries, tx.commanderID, now, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -371,7 +371,7 @@ func tecCatchupProgressPush(progress map[uint32]uint32) *protobuf.SC_20002 {
 // Only the series being done is looked at: the others' tasks are claimed
 // (a series starts once the one before is finished, its final task after
 // its tasks).
-func tecCatchupProgress(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, error) {
+func tecCatchupProgress(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time, ships *commanderShips) (map[uint32]uint32, error) {
 	updated := map[uint32]uint32{}
 	var facts *tecCatchupFacts
 	for _, config := range tecCatchupActivities(now) {
@@ -400,7 +400,7 @@ func tecCatchupProgress(ctx context.Context, queries *db.Queries, commanderID ui
 				continue
 			}
 			if facts == nil {
-				if facts, err = loadTecCatchupFacts(ctx, queries, commanderID); err != nil {
+				if facts, err = loadTecCatchupFacts(ctx, queries, commanderID, ships); err != nil {
 					return nil, err
 				}
 			}
@@ -434,9 +434,9 @@ type tecCatchupFacts struct {
 	research uint32            // research ships built in the Dev. Dock
 }
 
-func loadTecCatchupFacts(ctx context.Context, queries *db.Queries, commanderID uint32) (*tecCatchupFacts, error) {
+func loadTecCatchupFacts(ctx context.Context, queries *db.Queries, commanderID uint32, shared *commanderShips) (*tecCatchupFacts, error) {
 	facts := &tecCatchupFacts{levels: map[uint32]uint32{}, proposed: map[uint32]bool{}, built: map[uint32]bool{}}
-	ships, err := queries.ListShipsByCommander(ctx, commanderID)
+	ships, err := dockShips(ctx, queries, commanderID, shared)
 	if err != nil {
 		return nil, err
 	}
@@ -522,11 +522,11 @@ func (facts *tecCatchupFacts) value(ctx context.Context, queries *db.Queries, co
 // tecCatchupAfterEvents is the SC_20002 of the catch-up tasks a request's
 // events may have moved (Game.commit, in its transaction): a ship levelled
 // in battle, a ring given, a research ship built. Nothing without events.
-func tecCatchupAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent) ([]proto.Message, error) {
+func tecCatchupAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, ships *commanderShips) ([]proto.Message, error) {
 	if len(events) == 0 {
 		return nil, nil
 	}
-	updated, err := tecCatchupProgress(ctx, queries, commanderID, time.Now())
+	updated, err := tecCatchupProgress(ctx, queries, commanderID, time.Now(), ships)
 	if err != nil {
 		return nil, err
 	}
@@ -540,7 +540,7 @@ func tecCatchupAfterEvents(ctx context.Context, queries *db.Queries, commanderID
 // login, before SC_20001 lists them (the login burst carries the progress).
 func (game *Game) syncTecCatchup(ctx context.Context, commanderID uint32, now time.Time) error {
 	return game.DB.InTx(ctx, func(queries *db.Queries) error {
-		_, err := tecCatchupProgress(ctx, queries, commanderID, now)
+		_, err := tecCatchupProgress(ctx, queries, commanderID, now, nil)
 		return err
 	})
 }

@@ -1,13 +1,17 @@
 package game
 
 import (
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"google.golang.org/protobuf/proto"
 )
 
 // templatesOfFile picks, always the same ones, two templates of the same
@@ -222,4 +226,150 @@ func TestPerf_Tasks_OneReadPerPass(t *testing.T) {
 		t.Fatalf("the comparison looked at nothing: %d tasks computed, %d with progress", computed, withValue)
 	}
 	t.Logf("%d tasks, %d computed from the state (%d with progress), %d different", len(ids), computed, withValue, different)
+}
+
+// TestPerf_Commit_OneShipRead: the three passes that work progress out after
+// a request's task events (the research catch-up tasks, the tasks whose
+// progress is a state, the META ships' missions) give the same with the dock
+// read once for the three as with each reading it on its own, which is what
+// they did. It runs on copies of a real database (PERF_DB), with one event of
+// every sub type the META missions count, so the three of them have work.
+func TestPerf_Commit_OneShipRead(t *testing.T) {
+	origin := os.Getenv("PERF_DB")
+	if origin == "" {
+		t.Skip("no PERF_DB: the comparison needs a database with state")
+	}
+	now := time.Now()
+	type outcome struct {
+		pushes   []string
+		progress map[uint32]uint32
+		shared   bool
+	}
+	run := func(share bool) outcome {
+		dup := filepath.Join(t.TempDir(), "belfast.db")
+		if err := copyFile(origin, dup); err != nil {
+			t.Fatal(err)
+		}
+		game := &Game{DB: openBase(t, dup)}
+		ctx := t.Context()
+		out := outcome{progress: map[uint32]uint32{}}
+		wire := func(msg proto.Message) string {
+			raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return fmt.Sprintf("%T %x", msg, raw)
+		}
+		err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+			dock, err := queries.ListShipsByCommander(ctx, 1)
+			if err != nil {
+				return err
+			}
+			var fleet []uint32
+			for _, ship := range dock[:min(6, len(dock))] {
+				fleet = append(fleet, ship.ID)
+			}
+			events := []TaskEvent{{SubType: 4000000, Count: 1}}
+			for _, subType := range slices.Sorted(maps.Keys(metaTaskSubTypes())) {
+				events = append(events, TaskEvent{SubType: subType, Target: 100, Count: 1, Fleet: fleet})
+			}
+			var ships *commanderShips
+			if share {
+				ships = newCommanderShips(ctx, queries, 1)
+			}
+			catchup, err := tecCatchupProgress(ctx, queries, 1, now, ships)
+			if err != nil {
+				return err
+			}
+			for _, id := range slices.Sorted(maps.Keys(catchup)) {
+				out.pushes = append(out.pushes, fmt.Sprintf("catch-up %d=%d", id, catchup[id]))
+			}
+			derived, err := derivedQuestsAfterEvents(ctx, queries, 1, events, ships)
+			if err != nil {
+				return err
+			}
+			for _, msg := range derived {
+				out.pushes = append(out.pushes, wire(msg))
+			}
+			meta, err := countMetaTasks(ctx, queries, 1, events, now, ships)
+			if err != nil {
+				return err
+			}
+			for _, msg := range meta {
+				out.pushes = append(out.pushes, wire(msg))
+			}
+			tasks, err := queries.ListTasks(ctx, 1)
+			if err != nil {
+				return err
+			}
+			for _, task := range tasks {
+				out.progress[task.TaskID] = task.Progress
+			}
+			out.shared = ships != nil && ships.read
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	apart, once := run(false), run(true)
+
+	// what each pass works out from the ships, value by value: the catch-up
+	// facts and the progress of every task of the data computed from the state
+	dup := filepath.Join(t.TempDir(), "belfast.db")
+	if err := copyFile(origin, dup); err != nil {
+		t.Fatal(err)
+	}
+	game := &Game{DB: openBase(t, dup)}
+	ctx := t.Context()
+	shared := newCommanderShips(ctx, game.DB.Queries, 1)
+	factsApart, err := loadTecCatchupFacts(ctx, game.DB.Queries, 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	factsOnce, err := loadTecCatchupFacts(ctx, game.DB.Queries, 1, shared)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(factsOnce.levels) == 0 || !reflect.DeepEqual(factsApart, factsOnce) {
+		t.Errorf("the catch-up facts differ or are empty: %d and %d ship groups", len(factsApart.levels), len(factsOnce.levels))
+	}
+	stateApart, stateOnce := newQuestState(ctx, game.DB.Queries, 1), newQuestState(ctx, game.DB.Queries, 1)
+	stateOnce.shared = shared
+	computed, withValue, different := 0, 0, 0
+	for _, id := range slices.Sorted(maps.Keys(taskConfigs)) {
+		config := taskConfigs[id]
+		value, ok, err := stateApart.progress(config)
+		onceValue, onceOk, onceErr := stateOnce.progress(config)
+		if (err == nil) != (onceErr == nil) || ok != onceOk || value != onceValue {
+			different++
+			if different <= 10 {
+				t.Errorf("task %d (sub type %d): %d %v %v each reading, %d %v %v with one read", id, config.SubType, value, ok, err, onceValue, onceOk, onceErr)
+			}
+		}
+		if ok {
+			computed++
+			if value > 0 {
+				withValue++
+			}
+		}
+	}
+	if computed == 0 || withValue == 0 {
+		t.Fatalf("the comparison looked at nothing: %d tasks computed, %d with progress", computed, withValue)
+	}
+	t.Logf("%d ship groups in the catch-up facts; %d tasks computed from the state (%d with progress), %d different", len(factsOnce.levels), computed, withValue, different)
+	if !once.shared {
+		t.Fatal("the comparison looked at nothing: no pass asked for the ships")
+	}
+	if len(once.progress) == 0 {
+		t.Fatal("the comparison looked at nothing: the commander has no tasks")
+	}
+	if !slices.Equal(apart.pushes, once.pushes) {
+		t.Errorf("the pushes differ:\n each reading: %d %v\n one read: %d %v", len(apart.pushes), apart.pushes, len(once.pushes), once.pushes)
+	}
+	if !maps.Equal(apart.progress, once.progress) {
+		t.Errorf("the tasks' progress differs (%d and %d tasks)", len(apart.progress), len(once.progress))
+	}
+	t.Logf("%d pushes and %d tasks, the same both ways", len(once.pushes), len(once.progress))
 }
