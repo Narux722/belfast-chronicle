@@ -17,10 +17,13 @@ The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward
 
 ### Static bots
 
-A server for one player now has company: 450 made-up commanders in `bot_census.json`, each with a name, a level and a set of fleets taken from 284 whose strength was measured in the game's own combat. They are fixed: nothing in them grows or learns. They are off in the base folder.
+A server for one player now has company: 450 made-up commanders in `bot_census.json`, each with a name, a level and a set of fleets taken from 284 whose strength was measured in the game's own combat. They are fixed: nothing in them grows or learns. Each of the four files below turns its part on; all of them are off in the base folder.
 
 - Exercises (`exercise_bots.json`, `census`): the 450 are rivals in a season of their own. They win and lose exercises against each other, move in the ranking, show another of their fleets at every refill of the attempts, and end the season as high as their fleets allow: the strongest are always at the top, and all 14 ranks have somebody. Nothing of it is stored; the server works the season out from the clock, the same every time. They replace the nine bots of before; rivals written in the file still work.
 - Exercises left unplayed count (`unused_attempts`): a win is also worth up to two of the attempts that ran out since the season began, so a few exercises a day keep the place a fleet deserves. `0` is the official count.
+- Guild (`guild_bots.json`, `census`): the bot members have names, levels and portraits of their own. Each lends two ships for the guild's boss, as any member does, and an administrator can recommend them.
+- Guilds of bots (`bot_guilds.json`, new): twelve guilds on the join page and in its search, with 17 to 45 members. An application to one is never answered.
+- META Showdown (`world_boss.json`, `census` and `guild_count`): the bosses of other commanders belong to those bots, and some to members of your own guild, under the guild's tab. Asking the guild for support brings members of the guild; asking the world brings the rest.
 
 ## Client pack
 
@@ -35,6 +38,7 @@ A server for one player now has company: 450 made-up commanders in `bot_census.j
 - The depot counts again the gear it gets when it already has some of the same kind: since the previous change to it, the count only went up after logging in again, and scrapping it said there wasn't enough. It was never in a release.
 - The EVENT button of the campaign map always leads to the maps of the main event. After a visit to the page of an event without maps it left the player where they were.
 - The ship in a Tactical Class comes back by itself when her card doesn't load or stays transparent; the game drew it once and never looked at it again.
+- The boss of a guild operation can be fought as soon as the last mission before it ends. The page only asked the server again every half hour, so the boss stayed closed until the game was restarted.
 - The answers of the Island's stories show their icon instead of stopping the story, a fault of the mod that speeds the stories up.
 
 ## Upgrading

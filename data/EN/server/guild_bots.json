@@ -30,5 +30,7 @@
   "replace_fired_hours": 24,
   "pick_weekly_mission": 0,
   "pick_after_hours": 12,
+  "_census": "true gives each slot the name, level and flagship of the bot bot_census.json seats there (where bots does not say): the guild's members are then the same bots met in exercises and META.",
+  "census": true,
   "bots": []
 }

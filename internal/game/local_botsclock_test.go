@@ -2,11 +2,14 @@
 
 package game
 
-// The bots through what moves the server's time: "$ day" and a new season.
+// The bots through what moves the server's time or its events: "$ day", a new
+// season, days with the server off, another rotation; and with everything off.
 
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -145,5 +148,113 @@ func TestLocal_ExerciseUnusedAttempts_NextDay(t *testing.T) {
 	}
 	if got := unused(); got.Season != state.Season {
 		t.Errorf("after $ day the attempts are of season %d, the commander of %d", got.Season, state.Season)
+	}
+}
+
+// TestLocal_BossesOfBots_AfterDaysOff: with the server off for days the list
+// is full again at the first look, of bosses still alive, and the day's
+// assists are back.
+func TestLocal_BossesOfBots_AfterDaysOff(t *testing.T) {
+	census := shippedCensus(t)
+	now := serverNow()
+	if currentWorldBoss(now) == 0 {
+		t.Skip("no META Showdown season")
+	}
+	withCensusBosses(t, 3, 2)
+	seatedGuildBots(t, census)
+	worldBossPlus.BotBosses.HPLossPercentPerHour = 4
+	state := &botBossState{}
+	state.refresh(now)
+	state.Assists = 3
+	later := now.Add(5 * 24 * time.Hour)
+	for range 5 { // one boss comes back every refresh_minutes
+		state.refresh(later)
+		later = later.Add(31 * time.Minute)
+	}
+	if len(state.Bosses) != 5 && currentWorldBoss(later) != 0 {
+		t.Errorf("after days off there are %d bosses, not 5", len(state.Bosses))
+	}
+	if state.Assists != 0 {
+		t.Errorf("%d of the day's assists are spent after days off", state.Assists)
+	}
+	for _, boss := range state.Bosses {
+		if boss.HP == 0 || boss.Last <= later.Add(-31*time.Minute).Unix() {
+			t.Errorf("boss %d is gone and still listed", boss.ID)
+		}
+	}
+}
+
+// TestLocal_Bots_AnotherRotation: what is kept of the bots is nobody's event:
+// another rotation leaves it as it was, and so does coming back.
+func TestLocal_Bots_AnotherRotation(t *testing.T) {
+	ctx, store := context.Background(), newBase(t)
+	kept := map[string]string{
+		exerciseUnusedKey:      `{"1":{"season":1797000000,"at":1797000000,"stock":5,"pool":4}}`,
+		guildBotsSettingKey:    `{"guild_id":100001}`,
+		guildBotRecommendedKey: `{"guild_id":100001,"ships":[{"member_id":1100000001,"ship_id":2000000011}]}`,
+		worldBossBotBossesKey:  `{"1":{"day":1797000000}}`,
+	}
+	for key, value := range kept {
+		if err := store.SetLocalSetting(ctx, key, []byte(value)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, active := range []string{"rA", "rB", "rA", ""} {
+		change(t, store, rotationOfTest(active))
+		for key, value := range kept {
+			if got, err := store.GetLocalSetting(ctx, key); err != nil || string(got) != value {
+				t.Errorf("in rotation %q, %s is %s (%v)", active, key, got, err)
+			}
+		}
+	}
+}
+
+// TestLocal_Bots_AllOff: with the files as the package brings them (off), the
+// bots add nothing anywhere.
+func TestLocal_Bots_AllOff(t *testing.T) {
+	census := shippedCensus(t)
+	seatedGuildBots(t, census) // members left from when they were on
+	exerciseLadder.Store(newLadder(census, exerciseLadderConfig{}))
+	for _, file := range []struct {
+		name string
+		load func() error
+	}{{"exercise_bots.json", loadExerciseBots}, {"guild_bots.json", loadGuildBots}, {"world_boss.json", loadWorldBossPlus}, {"bot_guilds.json", loadBotGuilds}} {
+		raw, err := os.ReadFile(filepath.Join(realData, "EN", "server", file.name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		contents := string(raw)
+		withConfig(t, file.name, &contents, file.load)
+		if err := file.load(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const guild = 100001
+	if rows, err := exerciseStandingsExt([]db.ListExerciseStandingsRow{{ID: 1, Score: 10}}, nil); err != nil || len(rows) != 1 {
+		t.Errorf("%d in the exercise standings (%v)", len(rows), err)
+	}
+	if err := newBase(t).InTx(context.Background(), func(queries *db.Queries) error {
+		gain, err := exerciseDuelExt(newTx(context.Background(), queries, 1), db.CommanderExercise{CommanderID: 1, Season: seasonStart().Unix()}, true, 10, seasonStart().Add(40*time.Hour))
+		if gain != 10 {
+			t.Errorf("a win worth 10 adds %d", gain)
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if n := guildExtraMembersExt(guild); n != 0 {
+		t.Errorf("%d bot members", n)
+	}
+	if lent := guildAssaultFleetsExt(guild); len(lent) != 0 {
+		t.Errorf("%d bots lend ships", len(lent))
+	}
+	if list := guildListExt(nil, 30); len(list) != 0 {
+		t.Errorf("%d bot guilds on the join page", len(list))
+	}
+	if found := guildSearchExt(0, "a"); len(found) != 0 {
+		t.Errorf("%d bot guilds found", len(found))
+	}
+	if botBossesOn() {
+		t.Error("the bosses of bots are on")
 	}
 }

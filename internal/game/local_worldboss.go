@@ -70,6 +70,11 @@ type worldBossPlusConfig struct {
 	SupportCooldownSeconds uint32                    `json:"support_cooldown_seconds"`
 	SeasonBossOverride     uint32                    `json:"season_boss_override"`
 	SeasonRotationDays     int64                     `json:"season_rotation_days"`
+	// true takes the bots that own and fight bosses from the census
+	// (bot_census.json): the ones seated in the commander's guild answer a
+	// request for the guild's support and share their bosses with the guild,
+	// the others are the world's
+	Census bool `json:"census"`
 	BotSupport             worldBossBotSupportConfig `json:"bot_support"`
 	MetaTactics            metaTacticsPlusConfig     `json:"meta_tactics"`
 	BotBosses              worldBossBotBossesConfig  `json:"bot_bosses"` // other commanders' bosses (local_worldbossbots.go)
@@ -315,32 +320,66 @@ func clearWorldBossBotRanks(ctx context.Context, queries *db.Queries, commanderI
 	return saveWorldBossBotRanks(ctx, queries, commanderID, nil)
 }
 
-// worldBossBotPool returns candidate bot names and fleet indices (preferring
-// exercise bots and guild bots if loaded).
-func worldBossBotPool() []struct {
-	name       string
+// worldBossBot is a bot that owns or fights a META boss.
+type worldBossBot struct {
+	id   uint32 // as a boss's ranking names it
+	name string
+	// the census's bot number with the census, else exerciseBotList's index
 	fleetIndex int
-} {
-	var pool []struct {
-		name       string
-		fleetIndex int
+	level      uint32
+}
+
+// worldBossCensus is the census when world_boss.json takes its bots from it.
+func worldBossCensus() *census {
+	if !worldBossPlus.Census {
+		return nil
+	}
+	return botCensus()
+}
+
+// worldBossBotPool are the bots of the world that can own or fight a boss:
+// the census's bots that are not the commander's guild's, else the exercise
+// bots, else made-up names.
+func worldBossBotPool() []worldBossBot {
+	var pool []worldBossBot
+	if census := worldBossCensus(); census != nil {
+		for _, bot := range census.bots {
+			if bot.seat == 0 || bot.guild != census.home {
+				pool = append(pool, worldBossBot{id: worldBossBotBase + bot.n, name: bot.name, fleetIndex: int(bot.n), level: bot.level})
+			}
+		}
+		return pool
 	}
 	for i, eb := range exerciseBotList {
 		if eb != nil && eb.name != "" {
-			pool = append(pool, struct {
-				name       string
-				fleetIndex int
-			}{name: eb.name, fleetIndex: i})
+			pool = append(pool, worldBossBot{id: uint32(worldBossBotBase + i + 1), name: eb.name, fleetIndex: i, level: eb.level})
 		}
 	}
 	if len(pool) > 0 {
 		return pool
 	}
 	for i, name := range worldBossFallbackBotNames {
-		pool = append(pool, struct {
-			name       string
-			fleetIndex int
-		}{name: name, fleetIndex: i})
+		pool = append(pool, worldBossBot{id: uint32(worldBossBotBase + i + 1), name: name, fleetIndex: i, level: 120})
+	}
+	return pool
+}
+
+// worldBossGuildBots are the bot members of the commander's guild that can
+// own or fight a boss, under their member ids (the game takes a boss whose
+// owner is a member of its guild as the guild's). None without the census.
+func worldBossGuildBots() []worldBossBot {
+	census := worldBossCensus()
+	if census == nil {
+		return nil
+	}
+	seats := census.homeBots()
+	var pool []worldBossBot
+	for _, member := range guildBotsNow() {
+		bot := worldBossBot{id: member.id(), name: member.Name, level: member.Level}
+		if seated := seats[member.Slot]; seated != nil && member.Gen == 0 {
+			bot.fleetIndex = int(seated.n)
+		}
+		pool = append(pool, bot)
 	}
 	return pool
 }
@@ -368,6 +407,18 @@ func applyWorldBossBotSupport(ctx context.Context, queries *db.Queries, boss *wo
 	maxHP := worldBossLevel(boss.BossTemplateID, boss.BossLv).HP
 	floorHP := uint32(uint64(maxHP) * uint64(cfg.LeaveHPPercent) / 100)
 	pool := worldBossBotPool()
+	if worldBossCensus() != nil {
+		// who was asked: the request just set that cooldown, the latest of
+		// the three. The guild's bots answer for the guild, the world's for
+		// the world; there are no friends to answer
+		switch max(boss.FriendSupport, boss.GuildSupport, boss.WorldSupport) {
+		case boss.GuildSupport:
+			pool = worldBossGuildBots()
+		case boss.WorldSupport:
+		default:
+			pool = nil
+		}
+	}
 	perm := rand.Perm(len(pool))
 
 	byID := make(map[uint32]int, len(ranks))
@@ -380,7 +431,7 @@ func applyWorldBossBotSupport(ctx context.Context, queries *db.Queries, boss *wo
 			break
 		}
 		pick := pool[perm[i]]
-		botID := uint32(worldBossBotBase + perm[i] + 1)
+		botID := pick.id
 		pct := cfg.DamagePercentMin
 		if cfg.DamagePercentMax > cfg.DamagePercentMin {
 			pct += rand.IntN(cfg.DamagePercentMax - cfg.DamagePercentMin + 1)
@@ -422,6 +473,12 @@ func applyWorldBossBotSupport(ctx context.Context, queries *db.Queries, boss *wo
 // worldBossBotFormation builds the SHIPINFO fleet shown if the player inspects
 // a support bot in the damage ranking (CS_34519).
 func worldBossBotFormation(bot worldBossBotRank) []*protobuf.SHIPINFO {
+	if census := worldBossCensus(); census != nil {
+		if owner := census.byNumber[uint32(max(bot.FleetIndex, 0))]; owner != nil {
+			vanguard, main := owner.fleets[0].shipsFor(censusRivalOffset + owner.n)
+			return slices.Concat(main, vanguard)
+		}
+	}
 	if bot.FleetIndex >= 0 && bot.FleetIndex < len(exerciseBotList) {
 		eb := exerciseBotList[bot.FleetIndex]
 		if eb != nil && (len(eb.main) > 0 || len(eb.vanguard) > 0) {

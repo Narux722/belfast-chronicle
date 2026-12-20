@@ -58,6 +58,7 @@ func localFeatures() []localFeature {
 		{"bot_census.json", resetBotCensus, "botCensus, the first feature that asks for the census (local_botcensus.go)"},
 		{"guild_bots.json", loadGuildBots, ""},
 		{"exercise_bots.json", loadExerciseBots, ""},
+		{"bot_guilds.json", loadBotGuilds, ""},
 		{"ship_enhance.json", loadShipEnhance, ""},
 		{"client_options.json", loadClientOptions, ""},
 		{"skip_chapter_stories.json", loadSkipChapterStories, ""},

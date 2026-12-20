@@ -127,6 +127,10 @@ type guildBotsConfig struct {
 	Manifestos []string `json:"manifestos"`
 	// per slot (from 1) overrides of the drawn identity
 	Bots []guildBotEntry `json:"bots"`
+	// true gives each slot the name, level and flagship of the bot the census
+	// seats there (bot_census.json, the home guild's seats), where bots
+	// doesn't say: the guild's members are then the same bots met elsewhere
+	Census bool `json:"census"`
 
 	// what loading worked out
 	ships     []uint32 // the flagships a ship can be, max limit break when it can
@@ -361,6 +365,30 @@ func (config *guildBotsConfig) check() {
 	if len(config.ships) == 0 {
 		config.ships = []uint32{101171} // Laffey, GuildMember's own fallback
 	}
+	if config.Census {
+		if census := botCensus(); census == nil {
+			guildBotsWarning("census: true, but there is no usable %s: the identities are drawn", botCensusFile)
+		} else {
+			for seat, bot := range census.homeBots() {
+				if seat == 0 || seat > guildBotMaxSlot {
+					continue
+				}
+				for uint32(len(config.Bots)) < seat {
+					config.Bots = append(config.Bots, guildBotEntry{})
+				}
+				entry := &config.Bots[seat-1]
+				if strings.TrimSpace(entry.Name) == "" {
+					entry.Name = bot.name
+				}
+				if entry.Level == 0 {
+					entry.Level = bot.level
+				}
+				if entry.Flagship == 0 {
+					entry.Flagship = bot.fleets[0].main[0].GetTemplateId()
+				}
+			}
+		}
+	}
 	for i, entry := range config.Bots {
 		if entry.Flagship != 0 {
 			if ship, ok := guildBotShip(entry.Flagship); ok {
@@ -518,6 +546,19 @@ func guildBotsIn(guildID uint32) []guildBotData {
 	}
 	view := guildBots.view.Load()
 	if view == nil || view.guildID != guildID || guildID == 0 {
+		return nil
+	}
+	return view.bots
+}
+
+// guildBotsNow are the bots in the commander's guild as last committed, none
+// when they are off.
+func guildBotsNow() []guildBotData {
+	if guildBotsConf == nil {
+		return nil
+	}
+	view := guildBots.view.Load()
+	if view == nil || view.guildID == 0 {
 		return nil
 	}
 	return view.bots

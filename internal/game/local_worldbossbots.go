@@ -33,6 +33,7 @@ package game
 //	 "hp_loss_percent_per_hour": 4}
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -61,12 +62,16 @@ type worldBossBotBossesConfig struct {
 	HPPercentMin         int     `json:"hp_percent_min"`
 	HPPercentMax         int     `json:"hp_percent_max"`
 	HPLossPercentPerHour float64 `json:"hp_loss_percent_per_hour"`
+	// how many of them are of bot members of the commander's guild, shared
+	// with the guild (with the census; 0 none): they come as the guild's
+	GuildCount int `json:"guild_count"`
 }
 
 const (
 	worldBossBotBossesKey  = "local_world_boss_bot_bosses"
 	worldBossBotBossBase   = worldBossBotBase + 700_000 // a bot boss's id, its owner's too
 	worldBossBotHelperBase = worldBossBotBase + 800_000 // the other bots in its ranking
+	worldBossTypeGuild     = 2                          // WorldBoss.BOSS_TYPE_GUILD
 	worldBossTypeWorld     = 3                          // WorldBoss.BOSS_TYPE_WORLD
 	worldBossNoAssists     = 6                          // world_max_challenge_cnt
 )
@@ -86,6 +91,10 @@ type botBoss struct {
 	Updated    int64              `json:"updated"` // the bots' last attack
 	Damage     uint32             `json:"damage"`  // the commander's
 	Ranks      []worldBossBotRank `json:"ranks"`   // the bots', the owner first
+	// its owner when it is a bot member of the commander's guild: its member
+	// id and commander level (0: a bot of the world, under the boss's own id)
+	OwnerID    uint32 `json:"owner_id,omitempty"`
+	OwnerLevel uint32 `json:"owner_level,omitempty"`
 }
 
 // botBossState is a commander's bot bosses and the day's assists.
@@ -180,9 +189,24 @@ func (state *botBossState) refresh(now time.Time) {
 	if season == 0 || len(worldBossBotPool()) == 0 {
 		return
 	}
-	for len(state.Bosses) < config.Count && unix >= state.Next {
+	// the guild's first, then the world's: each kind up to its count
+	guild := 0
+	for _, boss := range state.Bosses {
+		if boss.OwnerID != 0 {
+			guild++
+		}
+	}
+	wanted := 0
+	if len(worldBossGuildBots()) > 0 {
+		wanted = max(config.GuildCount, 0)
+	}
+	for (guild < wanted || len(state.Bosses)-guild < config.Count) && unix >= state.Next {
 		state.Seq++
-		state.Bosses = append(state.Bosses, newBotBoss(state.Seq, season, unix))
+		boss := newBotBoss(state.Seq, season, unix, guild < wanted)
+		if boss.OwnerID != 0 {
+			guild++
+		}
+		state.Bosses = append(state.Bosses, boss)
 		if state.Next != 0 {
 			state.Next = unix + max(config.RefreshMinutes, 1)*60
 		}
@@ -192,11 +216,18 @@ func (state *botBossState) refresh(now time.Time) {
 	}
 }
 
-// newBotBoss is a bot's boss of the season, some way into its life.
-func newBotBoss(seq, template uint32, now int64) botBoss {
+// newBotBoss is a bot's boss of the season, some way into its life: of a bot
+// member of the commander's guild (ofGuild, when there is one), else of a bot
+// of the world.
+func newBotBoss(seq, template uint32, now int64, ofGuild bool) botBoss {
 	config := worldBossPlus.BotBosses
 	_, life := worldBossGameset()
 	pool := worldBossBotPool()
+	if members := worldBossGuildBots(); ofGuild && len(members) > 0 {
+		pool = members
+	} else {
+		ofGuild = false
+	}
 	owner := pool[rand.IntN(len(pool))]
 	low, high := max(config.LevelMin, 1), max(config.LevelMax, config.LevelMin, 1)
 	level := min(low+rand.Uint32N(high-low+1), 15)
@@ -211,7 +242,11 @@ func newBotBoss(seq, template uint32, now int64) botBoss {
 		ID: id, Owner: owner.name, FleetIndex: owner.fleetIndex, Template: template, Level: level,
 		HP: maxHP, MaxHP: maxHP, Last: now + life*int64(50+rand.IntN(51))/100, Updated: now,
 	}
-	boss.Ranks = []worldBossBotRank{{ID: id, Name: owner.name, FleetIndex: owner.fleetIndex}} // its owner, first
+	rankID := id
+	if ofGuild {
+		boss.OwnerID, boss.OwnerLevel, rankID = owner.id, owner.level, owner.id
+	}
+	boss.Ranks = []worldBossBotRank{{ID: rankID, Name: owner.name, FleetIndex: owner.fleetIndex}} // its owner, first
 	if lost := maxHP - hp; lost > 0 {
 		boss.hit(lost)
 	}
@@ -235,7 +270,7 @@ func (boss *botBoss) hit(damage uint32) {
 	damage = min(damage, boss.HP)
 	boss.HP -= damage
 	if len(boss.Ranks) == 0 {
-		boss.Ranks = append(boss.Ranks, worldBossBotRank{ID: boss.ID, Name: boss.Owner, FleetIndex: boss.FleetIndex})
+		boss.Ranks = append(boss.Ranks, worldBossBotRank{ID: cmp.Or(boss.OwnerID, boss.ID), Name: boss.Owner, FleetIndex: boss.FleetIndex})
 	}
 	if len(boss.Ranks) < 4 && rand.IntN(2) == 0 {
 		pool := worldBossBotPool()
@@ -267,7 +302,7 @@ func (boss *botBoss) info() *protobuf.WORLDBOSS_INFO_P34 {
 	}
 	return &protobuf.WORLDBOSS_INFO_P34{
 		Id: proto.Uint32(boss.ID), TemplateId: proto.Uint32(boss.Template), Lv: proto.Uint32(boss.Level),
-		Hp: proto.Uint32(boss.HP), Owner: proto.Uint32(boss.ID), LastTime: proto.Uint32(uint32(boss.Last)),
+		Hp: proto.Uint32(boss.HP), Owner: proto.Uint32(cmp.Or(boss.OwnerID, boss.ID)), LastTime: proto.Uint32(uint32(boss.Last)),
 		KillTime: proto.Uint32(0), FightCount: proto.Uint32(ranks), RankCount: proto.Uint32(ranks),
 	}
 }
@@ -280,7 +315,16 @@ func (boss *botBoss) owner() *protobuf.USERSIMPLEINFO {
 	if fleet := worldBossBotFormation(worldBossBotRank{ID: boss.ID, FleetIndex: boss.FleetIndex}); len(fleet) > 0 {
 		display.Icon = proto.Uint32(fleet[0].GetTemplateId())
 	}
-	return &protobuf.USERSIMPLEINFO{Id: proto.Uint32(boss.ID), Name: proto.String(boss.Owner), Lv: proto.Uint32(120), Display: display}
+	return &protobuf.USERSIMPLEINFO{Id: proto.Uint32(cmp.Or(boss.OwnerID, boss.ID)), Name: proto.String(boss.Owner), Lv: proto.Uint32(cmp.Or(boss.OwnerLevel, 120)), Display: display}
+}
+
+// kind is the boss as the game files it: the guild's when a member of the
+// commander's guild owns it, else the world's.
+func (boss *botBoss) kind() uint32 {
+	if boss.OwnerID != 0 {
+		return worldBossTypeGuild
+	}
+	return worldBossTypeWorld
 }
 
 // assistSyncPt is what a battle against another's boss of this level pays,
@@ -328,7 +372,7 @@ func localPushBotBosses(ctx context.Context, queries *db.Queries, client *connec
 	if err := updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
 		for i := range state.Bosses {
 			boss := &state.Bosses[i]
-			pushes = append(pushes, &protobuf.SC_34507{BossInfo: boss.info(), UserInfo: boss.owner(), Type: proto.Uint32(worldBossTypeWorld)})
+			pushes = append(pushes, &protobuf.SC_34507{BossInfo: boss.info(), UserInfo: boss.owner(), Type: proto.Uint32(boss.kind())})
 		}
 		return nil
 	}); err != nil {
