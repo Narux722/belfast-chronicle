@@ -219,6 +219,9 @@ func (game *Game) handleGuildRequests(client *connection.Client, req *protobuf.C
 // (guild_join_cd), 6 a full list of applications, 4306 a full guild.
 // Built from the Lua alone.
 func (game *Game) handleGuildApply(client *connection.Client, req *protobuf.CS_60005) error {
+	if handled, err := guildApplyExt(game, client, req); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	ctx := context.Background()
 	content := req.GetContent()
 	var admins []uint32
@@ -830,6 +833,7 @@ func (game *Game) handleGuildList(client *connection.Client, req *protobuf.CS_60
 		}
 		reply.GuildList = append(reply.GuildList, info)
 	}
+	reply.GuildList = guildListExt(reply.GuildList, guildListCount-len(reply.GuildList)) // motor: an extension point (motor_ext.go)
 	return client.Send(reply)
 }
 
@@ -854,9 +858,6 @@ func (game *Game) handleSearchGuild(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
-	if len(rows) == 0 {
-		return client.Send(&protobuf.SC_60029{Result: result(errRefused)})
-	}
 	reply := &protobuf.SC_60029{Result: result(nil)}
 	for _, row := range rows {
 		info, err := guildSimpleInfo(ctx, game, game.DB.Queries, row.Guild, uint32(row.MemberCount))
@@ -864,6 +865,13 @@ func (game *Game) handleSearchGuild(client *connection.Client, req *protobuf.CS_
 			return err
 		}
 		reply.Guild = append(reply.Guild, info)
+	}
+	reply.Guild = append(reply.Guild, guildSearchExt(params.ID, keyword)...) // motor: an extension point (motor_ext.go)
+	if len(reply.Guild) == 0 {
+		return client.Send(&protobuf.SC_60029{Result: result(errRefused)})
+	}
+	if len(reply.Guild) > guildListCount {
+		reply.Guild = reply.Guild[:guildListCount]
 	}
 	return client.Send(reply)
 }

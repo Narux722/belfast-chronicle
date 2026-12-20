@@ -246,6 +246,49 @@ var guildFireExt = func(game *Game, client *connection.Client, req *protobuf.CS_
 	return false, nil
 }
 
+// guildListExt may add guilds to the join page's list, which holds up to
+// room more (default: none).
+var guildListExt = func(list []*protobuf.GUILD_SIMPLE_INFO, room int) []*protobuf.GUILD_SIMPLE_INFO {
+	return list
+}
+
+// guildSearchExt may add the guilds a search of the join page finds that are
+// not in the database: id is the id searched for (0 when the search is by
+// name), keyword the text (default: none).
+var guildSearchExt = func(id uint32, keyword string) []*protobuf.GUILD_SIMPLE_INFO {
+	return nil
+}
+
+// guildApplyExt may answer an application to a guild that is not in the
+// database, telling whether it did (default: no).
+var guildApplyExt = func(game *Game, client *connection.Client, req *protobuf.CS_60005) (bool, error) {
+	return false, nil
+}
+
+// guildAssaultFleetsExt may add to the guild's assault ships those of members
+// that are no commanders (default: none).
+var guildAssaultFleetsExt = func(guildID uint32) []*protobuf.TEAM_CHUNK {
+	return nil
+}
+
+// guildSupportShipExt is an assault ship of a member that is no commander, as
+// the boss battle borrows it, nil when it isn't one (default: none).
+var guildSupportShipExt = func(guildID, ownerID, shipID uint32) *protobuf.SHIPINFO {
+	return nil
+}
+
+// guildRecommendedExt are the recommended ones among the assault ships of
+// members that are no commanders (default: none).
+var guildRecommendedExt = func(ctx context.Context, queries *db.Queries, guildID uint32) ([]*protobuf.TEAM_CELL, error) {
+	return nil, nil
+}
+
+// guildRecommendExt may recommend such a ship, or stop recommending it,
+// telling whether it is one (default: no).
+var guildRecommendExt = func(tx *Tx, guildID, ownerID, shipID uint32, recommend bool) (bool, error) {
+	return false, nil
+}
+
 // searchPlayerExt answers a player search (default: the official handler).
 var searchPlayerExt = (*Game).handleSearchPlayer
 

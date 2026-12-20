@@ -60,6 +60,9 @@ func guildAssaultShipInfos(ctx context.Context, queries *db.Queries, ownerID uin
 // battle borrows it, ok false when the ship isn't in the owner's assault
 // fleet or the owner isn't in the guild.
 func (game *Game) guildSupportShip(ctx context.Context, queries *db.Queries, guildID, ownerID, shipID uint32) (*protobuf.SHIPINFO, bool, error) {
+	if info := guildSupportShipExt(guildID, ownerID, shipID); info != nil { // motor: an extension point (motor_ext.go)
+		return info, true, nil
+	}
 	_, err := queries.GetGuildAssaultShip(ctx, db.GetGuildAssaultShipParams{GuildID: guildID, CommanderID: ownerID, ShipID: shipID})
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
@@ -84,7 +87,8 @@ func guildRecommendedShips(ctx context.Context, queries *db.Queries, guildID uin
 	for i, row := range rows {
 		cells[i] = &protobuf.TEAM_CELL{UserId: proto.Uint32(row.CommanderID), ShipId: proto.Uint32(row.ShipID)}
 	}
-	return cells, nil
+	others, err := guildRecommendedExt(ctx, queries, guildID) // motor: an extension point (motor_ext.go)
+	return append(cells, others...), err
 }
 
 // handleGuildUpdateAssaultFleet answers GuildUpdateAssaultFleetCommand
@@ -249,6 +253,7 @@ func (game *Game) handleGuildAssaultFleets(client *connection.Client, req *proto
 		}
 		reply.Ships = append(reply.Ships, &protobuf.TEAM_CHUNK{UserId: proto.Uint32(ownerID), Ships: infos})
 	}
+	reply.Ships = append(reply.Ships, guildAssaultFleetsExt(member.GuildID)...) // motor: an extension point (motor_ext.go)
 	if reply.Recommends, err = guildRecommendedShips(ctx, queries, member.GuildID); err != nil {
 		return err
 	}
@@ -272,6 +277,10 @@ func (game *Game) handleGuildRecommendAssaultShip(client *connection.Client, req
 		if cmd != guildRecommendShip && cmd != guildCancelRecommendShip {
 			return errRefused
 		}
+		recommend := cmd == guildRecommendShip
+		if handled, err := guildRecommendExt(tx, member.GuildID, req.GetRecommendUid(), req.GetRecommendShipid(), recommend); handled || err != nil { // motor: an extension point (motor_ext.go)
+			return err
+		}
 		row, err := tx.GetGuildAssaultShip(ctx, db.GetGuildAssaultShipParams{
 			GuildID: member.GuildID, CommanderID: req.GetRecommendUid(), ShipID: req.GetRecommendShipid(),
 		})
@@ -280,7 +289,6 @@ func (game *Game) handleGuildRecommendAssaultShip(client *connection.Client, req
 		} else if err != nil {
 			return err
 		}
-		recommend := cmd == guildRecommendShip
 		if row.GuildAssaultShip.Recommended == recommend {
 			return nil
 		}
@@ -289,7 +297,11 @@ func (game *Game) handleGuildRecommendAssaultShip(client *connection.Client, req
 			if err != nil {
 				return err
 			}
-			if count >= guildRecommendMax {
+			others, err := guildRecommendedExt(ctx, tx.Queries, member.GuildID) // motor: an extension point (motor_ext.go)
+			if err != nil {
+				return err
+			}
+			if int(count)+len(others) >= guildRecommendMax {
 				return errRefused
 			}
 		}
