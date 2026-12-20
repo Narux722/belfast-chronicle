@@ -102,8 +102,8 @@ func loadGuildShop() error {
 }
 
 // guildlessShopRefresh is how soon a commander outside any guild asks for the
-// guild shop again. motor: the stock shows within this time of joining one
-const guildlessShopRefresh = time.Minute
+// guild shop again: the stock shows within this time of joining one.
+const guildlessShopRefresh = time.Minute // motor: instead of the stock's own refresh
 
 // nextGuildShopRefresh returns when the guild shop refreshes next: the
 // first midnight, server time, after now on one of guildShopRefreshDays.
