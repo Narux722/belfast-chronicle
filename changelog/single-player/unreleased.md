@@ -6,7 +6,7 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward of Le Fantasque's four hidden paws, a console window that could freeze the whole server, the UR vouchers of the event minigames, and one read of the dock instead of three after a request with task events.
+The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward of Le Fantasque's four hidden paws, the Operation Siren devices shown on top of an island, a console window that could freeze the whole server, the UR vouchers of the event minigames, and one read of the dock instead of three after a request with task events.
 
 ## Single-player layer
 
@@ -25,6 +25,10 @@ The fixes of [the engine's unreleased list](../engine/unreleased.md): the reward
 - Logging in freezes the game for less time. The Commander's Manual walked the whole task table, more than eleven thousand rows and each one loaded on the way, to find its few tasks of one kind: once per fleet at login, and again on every fleet change. It now uses the table's own index, which gives the same list. On the test device the game takes 0.99 s instead of 1.37 s to process the player's data, and holds 13 MB less.
 - Coming back from a menu stutters less. At every scene exit the game ran a whole cycle of the Lua collector over some 300 MB of tables; that cycle now waits until 24 MB of new memory piled up, and the collection that frees Unity's memory runs as before. The long frames after closing a menu add up to 167 to 217 ms instead of 283 to 333, and the process uses the same memory.
 - The server's tables are read in half the time at start: 195 ms instead of 387 on the test device.
+- The depot counts again the gear it gets when it already has some of the same kind: since the previous change to it, the count only went up after logging in again, and scrapping it said there wasn't enough. It was never in a release.
+- The EVENT button of the campaign map always leads to the maps of the main event. After a visit to the page of an event without maps it left the player where they were.
+- The ship in a Tactical Class comes back by itself when her card doesn't load or stays transparent; the game drew it once and never looked at it again.
+- The answers of the Island's stories show their icon instead of stopping the story, a fault of the mod that speeds the stories up.
 
 ## Upgrading
 
