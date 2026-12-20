@@ -3,6 +3,7 @@
 package game
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -106,6 +107,28 @@ func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
 		}
 		if shown != 673 || (news == 0) != start.IsZero() {
 			t.Errorf("%s: %d posts, %d new", name, shown, news)
+		}
+		// of the posts the game asks for when their time comes, only the ones
+		// the server has: it showed "Invalid Input" at every login for 684
+		waits := map[string]bool{}
+		clientJuus(func(table, key, field string, value any) {
+			waits[key] = waits[key] || table == "activity_ins_template" && field == "time"
+		})
+		asked := 0
+		for id, config := range juusPostConfigs {
+			if config.Active == 0 {
+				continue
+			}
+			known := juusPosts[id] != nil
+			if known {
+				asked++
+			}
+			if waits[strconv.FormatUint(uint64(id), 10)] == known {
+				t.Errorf("%s: post %d, known %v, waits %v", name, id, known, !known)
+			}
+		}
+		if asked == 0 {
+			t.Errorf("%s: the game asks for no post", name)
 		}
 	}
 }

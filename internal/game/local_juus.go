@@ -58,8 +58,8 @@ var juusLayer struct {
 	pictures   string            // the local CDN's picture address, "" without it
 }
 
-// juusFarFuture is the date of what waits for a later rotation, as the
-// client's tables write dates.
+// juusFarFuture is the date of what waits for a later rotation or for a
+// server that has it, as the client's tables write dates.
 var juusFarFuture = [][]int{{2037, 12, 31}, {0, 0, 0}}
 
 // loadJuusLayer reads juus.json and what it needs. Called when the engine
@@ -213,7 +213,9 @@ func clientJuus(set func(table, key, field string, value any)) {
 	}
 	for _, post := range slices.Sorted(maps.Keys(juusPostConfigs)) {
 		config := juusPostConfigs[post]
-		if config.Active != 0 && juusAfterPeriod(config.Time) {
+		// a post the server has no text of waits too: the game asks for it as
+		// soon as its time comes, and tells the player about the refusal
+		if config.Active != 0 && (juusPosts[post] == nil || juusAfterPeriod(config.Time)) {
 			set("activity_ins_template", id(post), "time", juusFarFuture)
 		}
 		if config.Active == 0 && juusLayer.pictures != "" {
