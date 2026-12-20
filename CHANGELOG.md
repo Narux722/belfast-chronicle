@@ -231,6 +231,7 @@ What each single-player release changed, with the engine it is built on and its 
 
 ### Timeline
 
+- **2026-12-20** ([`v2026.12.9`](changelog/single-player/v2026.12.9.md), with the client pack of the same tag) — The engine of `core-v2026.12.9`. Static bots: 450 made-up commanders who play an exercise season of their own, fill the guild with members who lend ships for its boss, own the META Showdown bosses of others and have twelve guilds on the join page; all of it off until a profile turns it on. Every button of an event's page in a rotation leads to that event, and `r05` gets back its challenge missions. In the client pack, the Guild tab of the shop says why it is closed, the boss of a guild operation shows up as soon as it can be fought, and the dock, the login and the way back from a menu take less.
 - **2026-12-19** ([`v2026.12.8`](changelog/single-player/v2026.12.8.md), with the client pack of the same tag) — The engine of `core-v2026.12.8`, on the EN client 9.4.85 (the same game, 9.4.3): the server, its data and the client pack go together. A new last rotation, `r14` (December 2026): To You, My Hero with the prelude of Black Sun, Le Fantasque's Romantic Journey and the Admiral Nakhimov blueprint catch-up (the three leave `r13`, whose events stay as they were), and the cruise pass of December and January. A real-money pack that gives a CG illustration stores it at once. Juustagram follows the new client: the posts it now keeps use its own texts, and its six new posts wait until a source has them. In the client pack, the coloring books of past events open their own screen, `r08`'s Commission Exchange shows its Plan IV, every card of the Events bar has its event's art, and an event's locked maps say which stage to clear.
 - **2026-12-15** ([`v2026.12.7`](changelog/single-player/v2026.12.7.md), with the client pack of the same tag) — The engine of `core-v2026.12.7`. `$ day` renews everything again, the island's last season stays open, the maps' event PT formula also pays the events whose points are an item (the Tempesta events), and the client pack fixes the screens of past events that fail on 9.4.82 in all 17 rotations.
 - **2026-12-13** ([`v2026.12.6`](changelog/single-player/v2026.12.6.md), with the client pack of the same tag) — The engine of `core-v2026.12.5`, unchanged. The client pack repairs 21 bundles the EN client 9.4.82 ships with their materials or pictures emptied (Private Quarters furniture that showed in pink, the Bulin pages of April Fools' Day, the page of Essex's frame, the relic lists of the card game) and fixes Private Quarters: the camera keeps its filters' icons, a shipgirl answers as soon as you enter the Beach, the Café or the Garage, and three of its mini-games move smoothly. The basic download no longer lists bundles that belong to another of the game's lists, and the local CDN keeps the pictures it serves inside their folder whatever name is asked for.
@@ -260,6 +261,7 @@ What follows says what each feature does when it is on. A new installation plays
 ### Event rotations
 
 - Past events can be played again in rotations, several at once, each rotation keeping its own progress.
+- The buttons of an event's page (maps, shop, construction, outfits) lead to that event, also when several run at once; the rounds of a minigame give the UR vouchers the rotation's open shop takes.
 - A rotation's War Archives hold what they held in its time: the entries added after its period starts are closed (in r06, 24 of 55), so an event is never live and in the Archive at once.
 - `belfast events list|show|check|use|official` manages the rotations.
 - The gem packs of each time are back: the ones the shop sold with the events of 2018 to 2023 (Limited Build Supplies, Limited Strategic Supplies, Decor Tokens Pack, Cognitive Chip Pack, Promise Crate), which today's tables no longer bring, are sold again in the rotation of their period.
@@ -313,12 +315,15 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Bots and guild
 
-- Exercises have rivals, and the guild has virtual members that keep it active.
+- A census of 450 made-up commanders (`bot_census.json`), each with a name, a level and up to three of 284 fleets measured in the game's own combat, plays the part of other players. They are fixed, and each system that uses them has its own file and switch.
+- Exercises (`exercise_bots.json`): the census plays a season among itself, worked out from the clock and never stored. Bots win and lose, change fleets at every refill and end as high as their fleets allow. A commander's win counts for up to two attempts that ran out unused (`unused_attempts`). Rivals can also be written in the file, with a fixed score.
+- The guild (`guild_bots.json`): virtual members that donate, chat, do missions and join operations, named by the census, each lending two ships for the guild's boss. They follow the commander to a new guild.
+- Guilds of bots (`bot_guilds.json`): twelve on the join page and in its search. They take applications and answer none, and refuse one within a day of leaving another guild.
 
 ### Operation Siren and META
 
 - Operation Siren can give more loot.
-- META Showdown is playable alone: free summons, bot support and bot-owned bosses.
+- META Showdown is playable alone: free summons, bot support and bosses owned by bots, `guild_count` of them by members of the commander's guild (under the guild's tab). Support comes from whoever is asked: the guild's bots or the world's.
 
 ### Comforts
 
@@ -345,4 +350,6 @@ What follows says what each feature does when it is on. A new installation plays
 - The client pack carries the game's icons as it ships them (25,558 bundles, 392 MB), served through `client_files`: most come only inside the game's OBB, so the admin panel of an installation without it had no pictures, and one a later version of the game drops stays available.
 - The client pack repairs what the EN client ships broken since 9.4.82: 19 bundles whose materials, animations or pictures came out empty, and the errors of Private Quarters' own scripts (the camera's filter icons, the gift window, the phone's missing backgrounds, the mini-games' timing, a shipgirl that didn't answer on entering three of the rooms).
 - The client pack repairs the screens of past events whose scripts fail since 9.4.82: the pirates' shipyard of Tempesta and the Fountain of Youth and the ghost stories of Tempesta and the Sleeping Sea froze the game, the card battles of 2023-08 never started (the client dropped the shells, barrages and torpedoes some cards fire), the story page of An Encounter Beneath Clear Skies didn't open, nor did leaving the Spring Festival banquet after cooking. The coloring books of past events open their own screen: the client sends every one of them to the one of 2026.
+- The client pack makes the game's own menus lighter: a list of icons keeps its speed in a long session, gear transformation opens without a freeze, the rewards of several sorties show at once, logging in and leaving a scene freeze the game for less time.
+- With the client pack, the Guild tab of the shop has the lock of the other closed shops while there is no guild and says so, and opens as soon as there is one; the boss of a guild operation shows up when its last mission ends, without leaving the page; a ship in a Tactical Class comes back if her card doesn't load.
 - With the client pack, the game's own login panel (username and password, turned on by `server_config.txt` in the game's data folder) and its button on the title screen are in English.

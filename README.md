@@ -252,9 +252,11 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 - **Dorm**: ten ships a floor, training on both floors, comfort that keeps raising EXP, rest EXP by level, bigger food storage (`dorm_plus.json`).
 - **Shop by rotation**: the packs of the rotation's period free or for gems, no duplicates, the rest hidden (`shop_scheme.json`). Its final shape belongs to the pending progression stage.
-- **Guild with virtual members**: 59 bots that donate, chat, do missions and join operations (`guild_bots.json`).
-- **Exercise rivals**: bot opponents for exercises (`exercise_bots.json`).
-- **META Showdown alone**: bot-owned bosses to assist on, bot support (`world_boss.json`).
+- **Static bots**: 450 made-up commanders (`bot_census.json`) with names, levels and fleets whose strength was measured in the game's own combat, so that a server for one player has company. They are fixed: nothing in them grows or learns. Each system below uses them when its file is on:
+  - **Exercises** (`exercise_bots.json`): the 450 are rivals in a season of their own. They fight each other, win and lose, change fleets at every refill of the attempts and fill all the ranks, the strongest at the top. A win also counts for up to two attempts that ran out unused, so a few exercises a day keep the place a fleet deserves.
+  - **Your guild** (`guild_bots.json`): up to 59 members with names of their own that donate, chat, do missions, join operations and lend two ships each for the guild's boss. They join the guild you create.
+  - **Guilds to see** (`bot_guilds.json`): twelve guilds of bots on the join page and in its search. They don't answer applications.
+  - **META Showdown alone** (`world_boss.json`): bosses of other commanders to assist on, some of them of your own guild's members, and support from the bots of whoever is asked.
 - **Values where the game's data has none**: what map boxes and chests give, missile and air raid damage, Monopoly boards, Puzzle Connect fragments, the inn and the Mall, event commissions (`map_boxes.json`, `map_strikes.json`, `monopoly.json`, `puzzle_connect.json`, `town.json`, `mall.json`…).
 
 ## Infrastructure
@@ -269,9 +271,9 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 | | Rotations |
 |---|---|
-| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with an earlier client (9.3.397); August 2026 – December 2026 (`r13`), tested, with 9.4.82; December 2026 (`r14`) is being played now, with 9.4.85 |
-| **Tested by automated agents** | all of them, again with the EN client 9.4.85: an emulator walkthrough guided by the game itself opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen and every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with 9.3.397, in `r13` with 9.4.82, and in `h02`, `r01`, `r03` and `r08` with 9.4.85 (their coloring books and pages) (rewards, stories, shops, banners, leaderboards, a boss battle, two challenge stages, an event map played to its boss, and Juustagram's posts, answers and chats, also in `r05`). |
-| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r06` – `r12`; the historical rotations were only opened, not played. |
+| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with an earlier client (9.3.397); August 2026 – December 2026 (`r13`), tested, with 9.4.82; December 2026 (`r14`), being played now, with 9.4.85 |
+| **Tested by automated agents** | all of them, again with the EN client 9.4.85: an emulator walkthrough guided by the game itself opened every page of the Events tab and every entry of the event bar of every rotation (screenshots, client script errors, refused requests), protocol tests run each rotation, and checks verify that every page has a screen, that every button of a page leads to its own event, and that every shop, pass and banner of a rotation belongs to it. Specific features were also checked in game in `r01`, `r02`, `r03`, `r08`, `r09` and `h04` with 9.3.397, in `r13` with 9.4.82, and in `h02`, `r01`, `r03` and `r08` with 9.4.85 (their coloring books and pages) (rewards, stories, shops, banners, leaderboards, a boss battle, two challenge stages, an event map played to its boss, and Juustagram's posts, answers and chats, also in `r05`). The bots of the exercises and of the guild, a guild operation to its boss and the shop with and without a guild were checked in game with 9.4.85. |
+| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) of `r01` – `r04` and `r06` – `r12`: nobody has played them to the end, and `r01` is the least steady of them; the historical rotations were only opened, not played. |
 
 ## What is not included
 
@@ -290,7 +292,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 Then:
 
 1. Read the start-up log: each layer feature prints whether it is on.
-2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05` or `r13`**, the ones played and tested by the maintainer.
+2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05`, `r06`, `r13` or `r14`**, the ones the maintainer has played; automated agents alone have gone through the others (see [Testing status](#testing-status)).
 3. The server folder plays as the vanilla profile. To play with other values, choose a profile in `data/EN/server/profile.json`: `custom` (every multiplier at 1, ready to tune) or one of your own with the switches you want on, then `belfast profile use <name>` with the server stopped and start it again. See [Profiles](#profiles).
 
 ## Branches and releases

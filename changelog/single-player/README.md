@@ -5,6 +5,7 @@ One file per release of the single-player build (`vYYYY.MM.N`), the newest first
 | Version | Date | Engine | EN client | In short |
 |---|---|---|---|---|
 | [Unreleased](unreleased.md) | — | unreleased | 9.4.85 | — |
+| [v2026.12.9](v2026.12.9.md) | 2026-12-20 | core-v2026.12.9 | 9.4.85 | 450 static bots for the exercises, the guild and META Showdown; the first two issues reported on GitHub; menus and logins that take less |
 | [v2026.12.8](v2026.12.8.md) | 2026-12-19 | core-v2026.12.8 | 9.4.85 | The EN client 9.4.85, the rotation of To You, My Hero, the coloring books of past events |
 | [v2026.12.7](v2026.12.7.md) | 2026-12-15 | core-v2026.12.7 | 9.4.82 | Operation Siren from the prologue to the Arbiters, past events' screens fixed in all 17 rotations, `$ day` renews everything again |
 | [v2026.12.6](v2026.12.6.md) | 2026-12-13 | core-v2026.12.5 | 9.4.82 | What the official client ships broken: Private Quarters and 21 bundles |

@@ -50,7 +50,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 | Path | What it is |
 |---|---|
-| `bundles/` | the patched and added bundles: 1,192 files, 468 MB |
+| `bundles/` | the patched and added bundles: 1,194 files, 468 MB |
 | `rotations/` | the bundles and table rows of each rotation: 18 folders, 36 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,558 files, 392 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
@@ -65,8 +65,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,192 bundles | the files served instead of the official ones (`bundles/…`) |
-| `added` | 1,169 names | bundles the official lists don't have, added to the game's main list |
+| `overrides` | 1,194 bundles | the files served instead of the official ones (`bundles/…`) |
+| `added` | 1,171 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
 | `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
@@ -101,7 +101,7 @@ pause
 
   ```
   LocalCDN/Mirror | client files client-pack\icons: 25558 bundles in 1 lists
-  LocalCDN/Load | overrides: 1201 bundles (1169 added to the main list)
+  LocalCDN/Load | overrides: 1203 bundles (1171 added to the main list)
   LocalCDN/Rotation | rotation r13: 9 bundle(s) and 16 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
@@ -115,7 +115,7 @@ pause
 
 The server opens past events in rotations: 18 of them, each a period of the EN calendar (`h01` to `h04` from 2018 to 2022, `r01` to `r14` from July 2022), with that period's events, banners, shops, packs and cruise pass. The data comes with `r13` running.
 
-**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony) or **`r13`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog). They are the rotations played and tested in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
+**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony), **`r13`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog) or **`r14`** (December 2026: To You, My Hero). With part of `r06`, they are the rotations played in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
 
 With the server stopped:
 
@@ -127,6 +127,10 @@ bin\belfast.exe events use r05
 `list` shows each rotation's period and events (`*` marks the running one); `use` switches and the next start serves that rotation's art and table rows. `events check r05` reports, piece by piece, what of a rotation the client can show. Progress in each rotation is kept apart: switching back returns to where it was. `events official` goes back to the official calendar of the client's version.
 
 Switching rotations later works the same way; the game then downloads a few megabytes the next time it is opened.
+
+### Company: the bots
+
+The server can fill the exercises, your guild and META Showdown with made-up commanders. They are off as the data comes. Each part is a file in `data/EN/server`: `exercise_bots.json` (rivals and their ranking), `guild_bots.json` (members for the guild you create), `bot_guilds.json` (guilds on the join page, only to look at) and `world_boss.json` (other commanders' bosses; this one also makes the summons free). To turn one on, copy the file to `data/EN/server/profiles/<name>/`, set `"enabled": true` in the copy, choose that profile (`bin\belfast.exe profile use <name>`, with the server stopped) and start the server. The commander has to be level 11 for the guild, which costs 300 gems to create.
 
 ## 4. The emulator
 
