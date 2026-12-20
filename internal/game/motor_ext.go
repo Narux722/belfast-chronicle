@@ -557,6 +557,13 @@ var exerciseRivalPoolExt = func() int {
 	return 2 * exerciseRivals
 }
 
+// exerciseDuelExt is the season score an exercise the commander just fought
+// adds: state is its exercise state with the attempt spent, gain what the
+// formula gives a win (0 for a defeat) (default: gain).
+var exerciseDuelExt = func(tx *Tx, state db.CommanderExercise, win bool, gain uint32, now time.Time) (uint32, error) {
+	return gain, nil
+}
+
 // exerciseArenaRankExt may give the ranking row of a standing that is not a
 // commander, telling whether it did (default: no).
 var exerciseArenaRankExt = func(row db.ListExerciseStandingsRow) (*protobuf.ARENARANK, bool) {
