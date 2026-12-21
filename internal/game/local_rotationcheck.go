@@ -611,11 +611,27 @@ func RotationCheck(id string, out io.Writer) error {
 	return nil
 }
 
+// miniGameScreens are the mini-game views whose getUIName doesn't follow their
+// own name. EatFoodGameView's own (ui/eatfoodgameui) is gone from the client,
+// which kept its board as a layer.
+var miniGameScreens = map[string]string{
+	"SnackView":            "ui/snack",
+	"ShrineView":           "ui/shrine",
+	"StackGameView":        "ui/pilegameui",
+	"DecodeMiniGameView":   "ui/decodegameui",
+	"NewYearSnackView":     "ui/newyearsnack",
+	"NewYearShrineView":    "ui/newyearshrine",
+	"PokeMoleView":         "ui/pokemolegameui",
+	"IdolMasterView":       "ui/idolmastergameui",
+	"ValentineQteGameView": "ui/valentineqtegamepage",
+	"EatFoodGameView":      "ui/eatfoodgamelayer",
+}
+
 // miniGameMissingUI lists the screens of a mini-game hub's games the client
-// doesn't have (local, 2026-11-29). A game's screen is its view's getUIName,
-// read from the client Lua as the view name without "View" plus "UI"
-// (MusicGameView: ui/musicgameui), or without "Game" too (TowerClimbingGameView:
-// ui/towerclimbingui). Nil without a bundle list.
+// doesn't have. A game's screen is its view's getUIName: miniGameScreens, or
+// the view name without "View" plus "UI" (MusicGameView: ui/musicgameui), or
+// without "Game" too (TowerClimbingGameView: ui/towerclimbingui). Nil without
+// a bundle list.
 func miniGameMissingUI(hub uint32, bundles map[string]bool) []string {
 	if bundles == nil {
 		return nil
@@ -635,6 +651,9 @@ func miniGameMissingUI(hub uint32, bundles map[string]bool) []string {
 		base := strings.ToLower(strings.TrimSuffix(game.ViewName, "View"))
 		// or the view's own name (Fushun3GameView: ui/fushun3gameview)
 		candidates := []string{"ui/" + base + "ui", "ui/" + strings.Replace(base, "game", "", 1) + "ui", "ui/" + strings.ToLower(game.ViewName)}
+		if screen := miniGameScreens[game.ViewName]; screen != "" {
+			candidates = []string{screen}
+		}
 		if !slices.ContainsFunc(candidates, func(name string) bool { return bundles[name] }) {
 			missing = append(missing, candidates[0])
 		}
