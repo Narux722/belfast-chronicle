@@ -34,7 +34,7 @@ body:
     attributes:
       label: Belfast build
       description: Commit hash, release tag, or branch.
-      placeholder: v2026.12.9, or single-player @ abc1234
+      placeholder: v2026.12.10, or single-player @ abc1234
     validations:
       required: true
   - type: textarea
@@ -66,7 +66,7 @@ body:
     attributes:
       label: Game client
       description: The game's version and, on the single-player branch, the client pack's tag and the active rotation.
-      placeholder: 9.4.3 (assets 9.4.85), client pack v2026.12.9, rotation r05
+      placeholder: 9.4.3 (assets 9.4.85), client pack v2026.12.10, rotation r05
     validations:
       required: true
   - type: textarea
