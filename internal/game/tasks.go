@@ -236,6 +236,16 @@ func taskList(ctx context.Context, queries *db.Queries, commanderID uint32) (*pr
 	maps.Copy(kept, tecCatchupTasks(time.Now())) // motor: the research catch-up's (teccatchup.go)
 	maps.Copy(kept, hiddenTaskIDs())             // motor: the secretaries' personal tasks (personaltasks.go)
 	maps.Copy(kept, turntableTasks(time.Now()))  // motor: the open turntables' missions (turntable.go)
+	for _, id := range dailyTasks.ids {
+		kept[id] = true // motor: today's claimed daily missions (dailyreset.go)
+	}
+	for _, config := range openActivities(time.Now()) {
+		if config.Type == activityTypeRandomDailyTask {
+			for _, id := range randomDailyPools()[config.ID] {
+				kept[id] = true // motor: and today's claimed random ones, the UR exchange page counts them (randomdaily.go)
+			}
+		}
+	}
 	msg := &protobuf.SC_20001{Info: make([]*protobuf.TASKINFO, len(tasks))}
 	quests := newQuestState(ctx, queries, commanderID) // motor: questprogress.go
 	for i, task := range tasks {
