@@ -4,6 +4,10 @@ On `dev`, not released yet · engine: [unreleased](../engine/unreleased.md) · E
 
 This file becomes the next version's when it is released.
 
+## Fixed
+
+- **Event bosses that could not be fought.** The boss battles of Reflections of the Oasis (March 2023) and Spring Auction Adventure (February 2026) said the event had already ended while it was open in its rotation: the client's own tables close their battle time once the official run is over, and the rotation only moved the ones that still had a date.
+
 ## Engine
 
 Unchanged since [core-v2026.12.10](../engine/core-v2026.12.10.md).

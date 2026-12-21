@@ -477,7 +477,8 @@ func bossStages(open []uint32, official map[uint32]activityRow) []uint32 {
 
 // worldBossConfigs are the activity_event_worldboss rows of the open boss
 // battle pages (ACTIVITY_TYPE_BOSS_BATTLE_MARK_2 52, config_id the row) whose
-// time is a date.
+// time is a date, or "stop", as the client's tables leave it once the official
+// run is over.
 func worldBossConfigs(open []uint32, official map[uint32]activityRow) []uint32 {
 	raw, err := layeredFile("activity_event_worldboss")
 	if err != nil {
@@ -497,7 +498,10 @@ func worldBossConfigs(open []uint32, official map[uint32]activityRow) []uint32 {
 		}
 		boss, ok := bosses[row.ConfigID]
 		var when [2][2][3]int
-		if ok && json.Unmarshal(boss.Time, &when) == nil && !slices.Contains(ids, row.ConfigID) {
+		if !ok || slices.Contains(ids, row.ConfigID) {
+			continue
+		}
+		if string(boss.Time) == `"stop"` || json.Unmarshal(boss.Time, &when) == nil {
 			ids = append(ids, row.ConfigID)
 		}
 	}
