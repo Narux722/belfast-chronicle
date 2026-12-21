@@ -11,7 +11,7 @@ This file becomes the next version's when it is released.
 
 ## Engine
 
-Unchanged since [core-v2026.12.10](../engine/core-v2026.12.10.md).
+The daily missions already claimed no longer come back after logging in again ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)): [unreleased](../engine/unreleased.md).
 
 ## Upgrading
 
