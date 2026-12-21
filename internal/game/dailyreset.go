@@ -15,6 +15,11 @@ package game
 // for an online commander (newDay). Always (daily_tasks.json's
 // daily_reset and event_dailies can't turn it off any more). The local layer
 // can also hand them out once every one is claimed.
+//
+// The ones claimed today go in SC_20001 with their submit_time (taskList): the
+// page adds at progress 0 every one TaskProxy has neither running nor finished,
+// so without them a commander who logged in again saw its claimed dailies as
+// new, and they could be neither done nor claimed.
 
 import (
 	"context"
