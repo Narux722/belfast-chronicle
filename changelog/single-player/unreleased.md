@@ -7,6 +7,7 @@ This file becomes the next version's when it is released.
 ## Fixed
 
 - **Event bosses that could not be fought.** The boss battles of Reflections of the Oasis (March 2023) and Spring Auction Adventure (February 2026) said the event had already ended while it was open in its rotation: the client's own tables close their battle time once the official run is over, and the rotation only moved the ones that still had a date.
+- **The rules of Fei Yuen's Great Adventure** (February 2026) explained how to split a watermelon: the client wrote the rules of a later minigame over them. They are the ones the EN client had while the event ran (`table_overrides.json`).
 
 ## Engine
 

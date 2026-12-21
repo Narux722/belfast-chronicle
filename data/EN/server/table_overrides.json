@@ -3991,6 +3991,19 @@
   ],
   "gametip": [
     {
+      "comment": "Fei Yuen's Great Adventure (r11): its own rules, as the EN client had them in February 2026. In April the client wrote over them those of the watermelon game (2026-04), which now has a text of its own (cut_fruit_minigame_help).",
+      "keys": [
+        "pac_minigame_help"
+      ],
+      "set": {
+        "tip": [
+          {
+            "info": "- Overview -\nTake control of Fei Yuen, run away from other characters, and collect Dragon Empery food to earn points.\nA new stage will be unlocked every day until February 26th. Complete the minigame over 7 days to receive various rewards, including the DD Fei Yuen.\n\nHow to Play:\n1. Control Fei Yuen and help her escape the clutches of incoming characters!\n2. Pick up items to gain different effects:\n· Gold Drops - Increases your score\n· Hawthorn Tanghulu - Increases your movement speed, and when you bump into other characters, banishes them to the starting point with the sourness of the tanghulu.\n3. The game ends either when you're caught by another character or when you quit the game."
+          }
+        ]
+      }
+    },
+    {
       "comment": "old cruise pass: the pass screen title (cruise_title_<season>) of passes 7001, 7006, 7008, 7011, 7013, 7014. Client 9.3.397 has it from season 17 on (today's screen is later than these passes) and without it writes the key's name. With the form of season 17's and each pass's season number (its id minus 7000).",
       "add": {
         "cruise_title_2110": {"tip": "Cruise Missions - S1"},
