@@ -335,6 +335,14 @@ func rotationRules() (map[string][]Rule, error) {
 		}
 		logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits of its events in its window", rotation.ID, len(limited)), logger.LOG_LEVEL_INFO)
 	}
+	// how long the Handover Permits of the open pages last (local_rotationpermits.go)
+	permits, err := permitRules(rotation.ID, openIDs)
+	if err != nil {
+		return nil, err
+	}
+	if len(permits) > 0 {
+		rules["item_virtual_data_statistics"] = append(rules["item_virtual_data_statistics"], permits...)
+	}
 	rules["activity_template"] = append(rules["activity_template"], pageDates(rotation.ID, openIDs, fields, rotationEndFor(endFrom, config.DurationDays))...)
 	// the open vote activities' stages vote and show in the rotation's window:
 	// their activity_vote rows keep their own official dates (VoteGroup:GetStage

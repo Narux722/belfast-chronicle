@@ -10,6 +10,7 @@ This file becomes the next version's when it is released.
 - **The rules of Fei Yuen's Great Adventure** (February 2026) explained how to split a watermelon: the client wrote the rules of a later minigame over them. They are the ones the EN client had while the event ran (`table_overrides.json`).
 - **`belfast events check`** said the screens of three minigames were missing (r01, r02 and r08) when the game has them under another name.
 - **The outfits of an event are in the shop's Limited page** while its rotation is on, and "Rental Outfits" of To You, My Hero is no longer empty and stays on the events bar after January. The rest stays on sale, in Popular.
+- **The Handover Permits of an event** last until the event closes in its rotation, not until the date of its official run.
 
 ## Engine
 
