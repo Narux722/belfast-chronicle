@@ -603,6 +603,7 @@ func (game *Game) handleEditActivityFleet(client *connection.Client, req *protob
 	if len(byID) != len(slices.Compact(slices.Sorted(slices.Values(ids)))) {
 		return reply(errRefused)
 	}
+	// motor: the activity's fleets aren't emptied first (they were all cleared here)
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		for _, group := range req.GetGroupList() {
 			// motor: the fleet of this id alone
