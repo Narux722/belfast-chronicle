@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -60,5 +62,69 @@ func TestEngine_Island_ChangesOfNPC(t *testing.T) {
 	}
 	if len(islandNpcChanges(before, before)) != 0 {
 		t.Errorf("without changes nothing is notified")
+	}
+}
+
+// TestEngine_Island_RestaurantsOfTheNewDay: with the island open at midnight,
+// the restaurants' openings and event of the new day reach the client then
+// (SC_21422 type 1, its daily refresh), not with a request that a client with
+// no openings left never makes.
+func TestEngine_Island_RestaurantsOfTheNewDay(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	now := serverNow()
+	c := newTestCommander(t, game.DB, now)
+	var restaurant uint32
+	for _, id := range sortedKeys(islandRestaurants) {
+		restaurant = id
+		break
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		state, err := tx.island()
+		if err != nil {
+			return err
+		}
+		state.public().AbilityList = append(state.public().AbilityList, islandRestaurants[restaurant].AbilityID)
+		if _, err := tx.ownIslandOrders(now); err != nil {
+			return err
+		}
+		state.public().TradeSys.TodayNum = []*protobuf.PB_TRADE_NUM{{TradeId: proto.Uint32(restaurant), Num: proto.Uint32(9)}}
+		return nil
+	})
+	midnight := nextDay(now)
+	if wait := islandWatchWait(midnight.Add(-10 * time.Second)); wait != 11*time.Second {
+		t.Fatalf("ten seconds before midnight the watch looks again in %v", wait)
+	}
+	if wait := islandWatchWait(midnight.Add(time.Hour)); wait != islandWatchEvery {
+		t.Fatalf("an hour into the day the watch looks again in %v", wait)
+	}
+	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix() + 86400*7}
+	same := fakeClient(c.ID)
+	if err := game.islandWatchTick(same, watch, now); err != nil {
+		t.Fatal(err)
+	}
+	if ids := idsSent(t, same); len(ids) != 0 {
+		t.Fatalf("%v sent on the same day", ids)
+	}
+	client := fakeClient(c.ID)
+	if err := game.islandWatchTick(client, watch, nextDay(now).Add(time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if told := firstOne[*protobuf.SC_21422](t, client, 21422); told.GetType() != 1 {
+		t.Fatalf("type %d, want the daily refresh", told.GetType())
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		state, err := tx.island()
+		if err == nil && state.openedToday(restaurant) != 0 {
+			t.Errorf("%d openings of the new day already spent", state.openedToday(restaurant))
+		}
+		return err
+	})
+	again := fakeClient(c.ID)
+	if err := game.islandWatchTick(again, watch, nextDay(now).Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if ids := idsSent(t, again); len(ids) != 0 {
+		t.Fatalf("%v sent twice for the same day", ids)
 	}
 }
