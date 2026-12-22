@@ -29,6 +29,8 @@ This file becomes the next version's when it is released.
 - **The medals counted from the Archive** (affinity 100, and each faction's ships at a level and total affinity) only moved after a battle or by logging in again. A new ship, a gift, EXP Data Packs, a limit break or the dorm move them at once.
 - **A ship lent by an event is yours once the event gives it**, as in the official game: the lent one stays, with everything put into it, in the Archive and free to use at once, and only the event's further prizes are copies. Before, the first prize was a second copy at level 1 and the lent ship left when the event ended. A commander who already has the two keeps both.
 - **Missions that waited for the next battle, or the next login**: the ones on skill levels after a lesson ends, the ones on ships owned after building a research ship or receiving one alone, and the ones on levels and affinity after the backyard. They move with what makes them move. The missions of the events a commander runs at its own time (the Capsule Reruns, the newcomer ones) too.
+- **Missions and medals that waited for the next battle, or the next login**: the missions on skill levels after a lesson ends, the ones on ships owned after building a research ship or receiving one alone, the ones on levels and affinity after the backyard, and the affinity and faction medals after an oath, a gift, the backyard or a new ship. They move with what makes them move. The missions of the events a commander runs at its own time (the Capsule Reruns, the newcomer ones) too.
+- **"Register N ships in your Library"**, the missions that open the first research ships, only counted at login. A new ship moves them at once.
 
 ## Upgrading
 

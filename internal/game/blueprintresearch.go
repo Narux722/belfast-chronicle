@@ -566,6 +566,23 @@ func (tx *Tx) triggerBlueprintTask(id uint32, now time.Time) (*protobuf.TASK_ADD
 	return blueprintTaskTriggeredExt(tx, added.Info[0], now) // motor: an extension point (motor_ext.go)
 }
 
+// motor: shipGroupsCounted is a TaskSubShipGroups task's progress: the ship groups
+// of the archives of its [nationality, type] pairs.
+func shipGroupsCounted(config taskConfig, groups []db.CommanderShipGroup) uint32 {
+	var pairs [][]uint32
+	_ = json.Unmarshal(config.TargetID, &pairs)
+	owned := uint32(0)
+	for _, group := range groups {
+		template := shipTemplates[group.GroupID*10+1]
+		if slices.ContainsFunc(pairs, func(pair []uint32) bool {
+			return len(pair) == 2 && pair[0] == template.Nationality && pair[1] == template.Type
+		}) {
+			owned++
+		}
+	}
+	return owned
+}
+
 // blueprintOpenTasksAt are the research ships' opening tasks
 // (unlock_task_open_condition) a commander at level gets: the Dev. Dock
 // opens at level 30 (open_systems_limited, the tasks' level) and reads them
@@ -604,17 +621,7 @@ func (game *Game) syncBlueprintTasks(ctx context.Context, commanderID, level uin
 					return err
 				}
 			}
-			var pairs [][]uint32
-			_ = json.Unmarshal(config.TargetID, &pairs)
-			var owned uint32
-			for _, group := range groups {
-				template := shipTemplates[group.GroupID*10+1]
-				if slices.ContainsFunc(pairs, func(pair []uint32) bool {
-					return len(pair) == 2 && pair[0] == template.Nationality && pair[1] == template.Type
-				}) {
-					owned++
-				}
-			}
+			owned := shipGroupsCounted(config, groups) // motor: shared with the state missions (questprogress.go)
 			if err := queries.SetTaskProgress(ctx, db.SetTaskProgressParams{Progress: min(owned, config.TargetNum), CommanderID: commanderID, TaskID: task.TaskID}); err != nil {
 				return err
 			}
