@@ -34,6 +34,7 @@ This file becomes the next version's when it is released.
 - **Meowfficers in the Comf-Fort kept the stats of their older level** until the next login: the login sent them as they were at the last settlement, and the game takes the new level without working the stats out again.
 - **The main secretary's affinity** (1 point every 300 minutes, up to 90) only came with the next login. It comes while playing too.
 - **The ships' morale only recovered at login for the server.** The game raises it every six minutes, so in a long session it showed rested ships while the server counted them at 0, and their battles gave less EXP and took affinity away. The server follows the same clock now.
+- **A new Exercise season kept the last one's dates and rivals** for whoever was playing when it started, until logging in again. The page takes the new season at once.
 
 ## Upgrading
 

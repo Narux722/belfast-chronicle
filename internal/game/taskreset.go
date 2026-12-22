@@ -218,6 +218,10 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 	if err := game.monthCardNewDay(ctx, client, day); err != nil {
 		return err
 	}
+	// motor: the Exercises' season that starts today (exerciseseason.go)
+	if err := game.pushExerciseSeason(ctx, client, day); err != nil {
+		return err
+	}
 	return client.Push(&protobuf.SC_20015{Time: proto.Uint32(uint32(day.Unix()))})
 }
 

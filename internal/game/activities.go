@@ -175,8 +175,7 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 		}
 		switch config.Type {
 		case activityTypeMilitaryExercise:
-			start := periodStart(now, exerciseSeasonLength)
-			stopTime, state.Data1 = uint32(start.Add(exerciseSeasonLength).Unix()-1), uint32(start.Unix())
+			state.Data1, stopTime = exerciseSeasonTimes(now) // motor: shared with the season's start (exerciseseason.go)
 		case activityTypeMonthSign:
 			state = monthSignState(state, now)
 		case activityTypeTaskList: // motor: the day a task list page shows (tasklistday.go)
