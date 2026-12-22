@@ -162,7 +162,16 @@ func (game *Game) handleRerunActivate(client *connection.Client, req *protobuf.C
 			if err := tx.SaveActivity(ctx, db.SaveActivityParams(state)); err != nil {
 				return err
 			}
-			tx.push(&protobuf.SC_11201{ActivityInfo: activityInfo(activity, state, uint32(stops[act].Unix()), fleets[act])})
+			// motor: all of it, as the login says it (wholeActivityInfo)
+			lists, err := activityKeyValues(ctx, tx.Queries, client.CommanderID) // motor: idem
+			if err != nil {                                                      // motor: idem
+				return err // motor: idem
+			} // motor: idem
+			info, err := wholeActivityInfo(ctx, tx.Queries, client.CommanderID, activity, state, uint32(stops[act].Unix()), fleets[act], lists, now) // motor: idem
+			if err != nil {                                                                                                                          // motor: idem
+				return err // motor: idem
+			} // motor: idem
+			tx.push(&protobuf.SC_11201{ActivityInfo: info}) // motor: idem
 		}
 		return nil
 	})

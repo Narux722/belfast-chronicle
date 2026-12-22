@@ -899,7 +899,6 @@ func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 	if tables == nil {
 		return nil
 	}
-	var keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
 	for _, config := range openActivities(now) {
 		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
 			continue
@@ -916,20 +915,9 @@ func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
 		}
-		if keyValues == nil {
-			if keyValues, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
-				return err
-			}
-		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
-		}
-		info := activityInfo(config, state, stop, nil)
-		if err := eventPageInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues); err != nil {
+		if err := tx.tellActivity(config, state, now); err != nil {
 			return err
 		}
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
 	}
 	for _, config := range openActivities(now) {
 		if data := gamedata.IDs(config.ConfigData); config.Type != activityTypePtRank || config.ConfigID != item || len(data) == 0 || data[0] != dropTypeVItem {
@@ -939,7 +927,7 @@ func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 		if err != nil {
 			return err
 		}
-		if err := tx.pushRanking(config, state, now); err != nil {
+		if err := tx.tellActivity(config, state, now); err != nil {
 			return err
 		}
 	}
@@ -1255,6 +1243,106 @@ func linkCollectCounts(ctx context.Context, q *db.Queries, commanderID uint32, g
 		}
 	}
 	return counts, nil
+}
+
+// wholeActivityInfo is an activity as the login says it: activityInfo and
+// what is kept elsewhere. SC_11201 replaces the client's activity, so it has to
+// say all of it too: what it leaves out is gone until the next login.
+func wholeActivityInfo(ctx context.Context, queries *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, stopTime uint32, fleets []*protobuf.GROUPINFO_P11, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11, now time.Time) (*protobuf.ACTIVITYINFO, error) {
+	var err error
+	switch config.Type {
+	case activityTypeMilitaryExercise:
+		state.Data1, stopTime = exerciseSeasonTimes(now) // (exerciseseason.go)
+	case activityTypeMonthSign:
+		state = monthSignState(state, now)
+	case activityTypeTaskList: // the day a task list page shows (tasklistday.go)
+		if state.Data3, err = taskListShownDay(ctx, queries, commanderID, config, state, now); err != nil {
+			return nil, err
+		}
+	}
+	// an extension point (motor_ext.go)
+	if stopTime, err = pageStopTimeExt(ctx, queries, commanderID, config, state, stopTime, now); err != nil {
+		return nil, err
+	}
+	info := activityInfo(config, state, stopTime, fleets)
+	if config.Type == activityTypeCityRebuild {
+		if info.Date1KeyValueList, err = cityRebuildBag(ctx, queries, commanderID, config.ID); err != nil {
+			return nil, err
+		}
+	}
+	for _, list := range info.Date1KeyValueList {
+		if values, ok := keyValues[config.ID][list.GetKey()]; ok {
+			list.ValueList = values
+		}
+	}
+	info.BuffList = activityBuffs(keyValues[config.ID]) // the buffs earned as drops (activitybuffs.go)
+	if config.Type == activityTypeIslandDrawAward {
+		info.Data2List = islandDrawClaims(keyValues[config.ID])
+	}
+	if isPassType(config.Type) { // the bonus levels claimed (passes.go)
+		info.Data2List = passPaidClaims(keyValues, config.ID)
+	}
+	// the event pages' data kept elsewhere: coupons, collection
+	// counts, META shop purchases, PT (eventpages.go)
+	if err := eventPageInfo(ctx, queries, commanderID, config, state, info, keyValues); err != nil {
+		return nil, err
+	}
+	bossSingleVariableInfo(config, info, keyValues[config.ID]) // Letters from Valley Hospital's stages won (bosssinglevariable.go)
+	// the boss rush's series passed, the PT ranking and the
+	// puzzles' pieces (bossrush.go, puzzle.go)
+	if err := localActivityInfo(ctx, queries, commanderID, config, state, info, keyValues, now); err != nil {
+		return nil, err
+	}
+	return info, nil
+}
+
+// tellActivity queues an activity whole for after the reply, kept as state.
+func (tx *Tx) tellActivity(config activityConfig, state db.CommanderActivity, now time.Time) error {
+	stop := uint32(0)
+	if !config.Time.End.IsZero() {
+		stop = uint32(config.Time.End.Unix())
+	}
+	return tx.tellActivityUntil(config, state, stop, now)
+}
+
+// pushActivity tells the client an activity whole outside of a request's
+// transaction, as kept in state.
+func (game *Game) pushActivity(ctx context.Context, client *connection.Client, config activityConfig, state db.CommanderActivity, now time.Time) error {
+	keyValues, err := activityKeyValues(ctx, game.DB.Queries, client.CommanderID)
+	if err != nil {
+		return err
+	}
+	fleets, err := activityFleets(ctx, game.DB.Queries, client.CommanderID)
+	if err != nil {
+		return err
+	}
+	stop := uint32(0)
+	if !config.Time.End.IsZero() {
+		stop = uint32(config.Time.End.Unix())
+	}
+	info, err := wholeActivityInfo(ctx, game.DB.Queries, client.CommanderID, config, state, stop, fleets[config.ID], keyValues, now)
+	if err != nil {
+		return err
+	}
+	return client.Push(&protobuf.SC_11201{ActivityInfo: info})
+}
+
+// tellActivityUntil is tellActivity for one that ends for the client at stop.
+func (tx *Tx) tellActivityUntil(config activityConfig, state db.CommanderActivity, stop uint32, now time.Time) error {
+	keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	fleets, err := activityFleets(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	info, err := wholeActivityInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, stop, fleets[config.ID], keyValues, now)
+	if err != nil {
+		return err
+	}
+	tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
+	return nil
 }
 
 // eventPageInfo fills in SC_11200's ACTIVITYINFO of this file's activity

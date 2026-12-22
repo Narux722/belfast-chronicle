@@ -38,7 +38,7 @@ func exerciseSeasonTimes(now time.Time) (start, stop uint32) {
 // pushExerciseSeason tells the client of the season that starts at day;
 // nothing when none does.
 func (game *Game) pushExerciseSeason(ctx context.Context, client *connection.Client, day time.Time) error {
-	start, stop := exerciseSeasonTimes(day)
+	start, _ := exerciseSeasonTimes(day)
 	if int64(start) != day.Unix() {
 		return nil
 	}
@@ -50,8 +50,7 @@ func (game *Game) pushExerciseSeason(ctx context.Context, client *connection.Cli
 		if err != nil {
 			return err
 		}
-		state.Data1 = start
-		if err := client.Push(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, stop, nil)}); err != nil {
+		if err := game.pushActivity(ctx, client, config, state, day); err != nil {
 			return err
 		}
 	}

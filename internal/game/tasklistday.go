@@ -31,7 +31,6 @@ import (
 	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
-	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // taskListsOf are the task list activities each task is in, in id order
@@ -127,7 +126,9 @@ func (tx *Tx) taskListTaskClaimed(taskID uint32, now time.Time) error {
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
 		}
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, stop, nil)})
+		if err := tx.tellActivityUntil(config, state, stop, now); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -376,13 +376,6 @@ func (game *Game) pushHandedIn(client *connection.Client, actID uint32, tasks []
 			return err
 		}
 	}
-	if len(bags) == 0 {
-		return nil
-	}
-	all, err := activityKeyValues(ctx, game.DB.Queries, client.CommanderID)
-	if err != nil {
-		return err
-	}
 	for _, id := range bags {
 		config, open := openActivity(id, now)
 		if !open {
@@ -392,18 +385,7 @@ func (game *Game) pushHandedIn(client *connection.Client, actID uint32, tasks []
 		if err != nil {
 			return err
 		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
-		}
-		info := activityInfo(config, state, stop, nil)
-		for _, list := range info.Date1KeyValueList {
-			list.ValueList = all[id][list.GetKey()]
-		}
-		if err := localActivityInfo(ctx, game.DB.Queries, client.CommanderID, config, state, info, all, now); err != nil {
-			return err
-		}
-		if err := client.Push(&protobuf.SC_11201{ActivityInfo: info}); err != nil {
+		if err := game.pushActivity(ctx, client, config, state, now); err != nil {
 			return err
 		}
 	}

@@ -112,12 +112,7 @@ func (tx *Tx) addCastleDice(id, count uint32, now time.Time) error {
 	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 		return err
 	}
-	stop := uint32(0)
-	if !config.Time.End.IsZero() {
-		stop = uint32(config.Time.End.Unix())
-	}
-	tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, stop, nil)})
-	return nil
+	return tx.tellActivity(config, state, now)
 }
 
 // castleStart is data1 from the start: the first story of chapter 1, whose

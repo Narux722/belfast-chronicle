@@ -120,18 +120,7 @@ func (tx *Tx) addTrainPoints(id, count uint32, now time.Time) error {
 	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 		return err
 	}
-	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
-	if err != nil {
-		return err
-	}
-	stop := uint32(0)
-	if !config.Time.End.IsZero() {
-		stop = uint32(config.Time.End.Unix())
-	}
-	info := activityInfo(config, state, stop, nil)
-	trainInfo(config, state, info, lists[config.ID])
-	tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
-	return nil
+	return tx.tellActivity(config, state, time.Now())
 }
 
 // convertTrainItems moves the Teachings kept elsewhere to where the dojo
