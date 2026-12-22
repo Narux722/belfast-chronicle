@@ -1047,6 +1047,7 @@ func init() {
 	guildExtraMembersExt = guildBotCount
 	guildExtraMemberInfoExt = guildBotMembers
 	guildClientSeenExt = guildBotsSeen
+	guildFoundedExt = (*Game).guildBotsFollow
 	guildChatExt = (*Game).localGuildBotChat
 	guildSetDutyExt = (*Game).guildBotSetDuty
 	guildFireExt = (*Game).guildBotFire

@@ -43,7 +43,7 @@ func TestLocal_GuildBots_Operation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := game.advanceGuildBots(ctx, start); err != nil { // the bots join the guild
+			if _, err := game.advanceGuildBots(ctx, start, nil); err != nil { // the bots join the guild
 				t.Fatal(err)
 			}
 			bots := len(guildBotsIn(guildID))
@@ -66,7 +66,7 @@ func TestLocal_GuildBots_Operation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			done, err := game.advanceGuildBots(ctx, night)
+			done, err := game.advanceGuildBots(ctx, night, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -12,6 +12,7 @@ This file becomes the next version's when it is released.
 - **The outfits of an event are in the shop's Limited page** while its rotation is on, and "Rental Outfits" of To You, My Hero is no longer empty and stays on the events bar after January. The rest stays on sale, in Popular.
 - **The Handover Permits of an event** last until the event closes in its rotation, not until the date of its official run.
 - **Every rotation rents the outfits of its own time**, paid with the voucher the game counts, which the log-in missions of its events give. The one of the end of 2020 has none.
+- **A guild founded with the game open is no longer empty.** The bots joined it in the server and the game kept showing one member, without their chat, donations or mission, until logging in again. They join in front of the commander, right after the guild is made, and what they do from then on shows.
 
 ## Engine
 

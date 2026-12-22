@@ -43,6 +43,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -54,11 +55,11 @@ func (game *Game) guildBotsLoop() {
 	if config == nil {
 		return
 	}
-	game.runGuildBots("start")
+	game.runGuildBots("start", nil)
 	ticker := time.NewTicker(time.Duration(config.TickMinutes) * time.Minute)
 	defer ticker.Stop()
 	for range ticker.C {
-		game.runGuildBots("tick")
+		game.runGuildBots("tick", nil)
 	}
 }
 
@@ -70,18 +71,27 @@ func (game *Game) guildBotsAtLogin(commanderID uint32) {
 		return
 	}
 	guildBots.seen.Store(nil)
-	game.runGuildBots("login")
+	game.runGuildBots("login", nil)
+}
+
+// guildBotsFollow has the bots join the guild their commander just founded
+// at once, in front of it, instead of at the next tick.
+func (game *Game) guildBotsFollow(client *connection.Client) {
+	if guildBotsConf != nil && client.CommanderID == guildBotsConf.CommanderID {
+		game.runGuildBots("founded", client)
+	}
 }
 
 // runGuildBots runs a tick, logging what the bots did; a failure (or a
-// panic) is logged and the next tick tries again.
-func (game *Game) runGuildBots(reason string) {
+// panic) is logged and the next tick tries again. from is the client whose
+// request runs it, nil outside one.
+func (game *Game) runGuildBots(reason string, from *connection.Client) {
 	defer func() {
 		if r := recover(); r != nil {
 			logger.WithFields("GuildBots", logger.FieldValue("reason", reason)).Warn(fmt.Sprintf("tick failed: %v (the next one tries again)", r))
 		}
 	}()
-	done, err := game.advanceGuildBots(context.Background(), serverNow())
+	done, err := game.advanceGuildBots(context.Background(), serverNow(), from)
 	if err != nil {
 		logger.WithFields("GuildBots", logger.FieldValue("reason", reason)).Warn("tick failed: " + err.Error() + " (the next one tries again)")
 		return
@@ -126,8 +136,9 @@ type guildBotsTick struct {
 }
 
 // advanceGuildBots brings the bots up to now in one transaction, then tells
-// the commander online. It returns what they did, for the log.
-func (game *Game) advanceGuildBots(ctx context.Context, now time.Time) (map[string]int, error) {
+// the commander online (from, when its own request runs this). It returns what
+// they did, for the log.
+func (game *Game) advanceGuildBots(ctx context.Context, now time.Time, from *connection.Client) (map[string]int, error) {
 	config := guildBotsConf
 	if config == nil {
 		return nil, nil
@@ -154,13 +165,13 @@ func (game *Game) advanceGuildBots(ctx context.Context, now time.Time) (map[stri
 		return nil, err
 	}
 	setGuildBotsView(tick.state)
-	game.tellGuildBots(tick.messages())
+	game.tellGuildBots(from, tick.messages())
 	return tick.done, nil
 }
 
 // tellGuildBots pushes a tick's messages to the commander, online with its
 // guild loaded in this connection.
-func (game *Game) tellGuildBots(msgs []proto.Message) {
+func (game *Game) tellGuildBots(from *connection.Client, msgs []proto.Message) {
 	if len(msgs) == 0 || guildBotsConf == nil {
 		return
 	}
@@ -169,7 +180,7 @@ func (game *Game) tellGuildBots(msgs []proto.Message) {
 	if client == nil || client != guildBots.seen.Load() {
 		return
 	}
-	game.deliver(nil, id, msgs...)
+	game.deliver(from, id, msgs...)
 }
 
 func (t *guildBotsTick) run() error {
