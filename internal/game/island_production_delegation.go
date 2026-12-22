@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"slices"
+	"time" // motor: the tip at a moment
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/db" // motor: the tip at login
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -282,8 +284,7 @@ func (game *Game) handleIslandStartDelegation(client *connection.Client, req *pr
 		if err := tx.islandAchievementEvent(islandAchievementShipDispatch, 0, 1); err != nil {
 			return err
 		}
-		tx.pushProductionTips(state)
-		return nil
+		return tx.pushProductionTips(state) // motor: with the restaurants
 	})
 	if err != nil {
 		return err
@@ -358,8 +359,7 @@ func (game *Game) handleIslandAddDelegation(client *connection.Client, req *prot
 		for _, extra := range extras {
 			reply.TimesExtra = append(reply.TimesExtra, proto.Clone(extra).(*protobuf.PB_ISLAND_PART_EFFECT))
 		}
-		tx.pushProductionTips(state)
-		return nil
+		return tx.pushProductionTips(state) // motor: with the restaurants
 	})
 	if err != nil {
 		return err
@@ -443,8 +443,7 @@ func (game *Game) handleIslandFinishDelegation(client *connection.Client, req *p
 			reply.RecoverTime = proto.Uint32(ship.GetRecoverTime())
 		}
 		build.ShipAppointList = slices.DeleteFunc(build.ShipAppointList, func(entry *protobuf.PB_ISLAND_SHIP_APPOINT) bool { return entry == appoint })
-		tx.pushProductionTips(state)
-		return nil
+		return tx.pushProductionTips(state) // motor: with the restaurants
 	})
 	if err != nil {
 		return err
@@ -572,7 +571,9 @@ func (game *Game) handleIslandDelegationAward(client *connection.Client, req *pr
 		if err := tx.productionMadeEvents(place, formulaID, made.cycles, drops); err != nil {
 			return err
 		}
-		tx.pushProductionTips(state)
+		if err := tx.pushProductionTips(state); err != nil { // motor: with the restaurants
+			return err
+		}
 		reply.Result = result(nil)
 		reply.DropList = drops
 		reply.GetTimes = proto.Uint32(made.cycles)
@@ -611,17 +612,21 @@ func productionSlotExclusion(slotID uint32) []uint32 {
 	return gamedata.IDs(productionSlots[slotID].ExclusionSlot)
 }
 
-// productionTipPlaces are island_set post_manage_produce: the sites the
-// main screen's tip counts.
-var productionTipPlaces []uint32
+// productionTipPlaces and productionTipRestaurants are island_set
+// post_manage_produce and post_manage_operate: the sites and the
+// restaurants the main screen's tip counts.
+var productionTipPlaces, productionTipRestaurants []uint32 // motor: the restaurants
 
-// pushProductionTips pushes the main screen's island tip (SC_21536,
+// productionTips is the main screen's island tip (SC_21536,
 // SystemTipProxy): the finished delegations waiting (get_num), the free
 // slots (empty_num) and when the running ones end (get_times) on the
 // post_manage_produce sites (IslandBuildingAgency.GetTipInfos), and whether
-// the island has the management ability (mange_flag). no source: pushed after
-// each change of a delegation.
-func (tx *Tx) pushProductionTips(state *islandState) {
+// the island has the management ability (mange_flag). It is in the login's
+// burst (islandLoginTips) and, no source, pushed after each change of a
+// delegation (pushProductionTips).
+// motor: with the restaurants, as the client counts them when it leaves the
+// island (Island:GetSystemTipInfos).
+func (state *islandState) productionTips(now time.Time) (*protobuf.SC_21536, error) {
 	tip := &protobuf.SC_21536{GetNum: proto.Uint32(0), EmptyNum: proto.Uint32(0), MangeFlag: proto.Uint32(0)}
 	for _, place := range productionTipPlaces {
 		build := state.building(place)
@@ -640,10 +645,33 @@ func (tx *Tx) pushProductionTips(state *islandState) {
 			}
 		}
 	}
+	if err := state.restaurantTips(tip, now); err != nil { // motor: the restaurants
+		return nil, err
+	}
 	if state.hasAbilityType(islandAbilityPostManage) {
 		tip.MangeFlag = proto.Uint32(1)
 	}
-	tx.push(tip)
+	return tip, nil
+}
+
+// pushProductionTips pushes the island tip as it is now.
+func (tx *Tx) pushProductionTips(state *islandState) error {
+	tip, err := state.productionTips(serverNow())
+	if err == nil {
+		tx.push(tip)
+	}
+	return err
+}
+
+// motor: the island tip at login: it came empty, and the main screen said
+// nothing of the delegations finished while away until one was changed on
+// the island. A commander without an island has none.
+func islandLoginTips(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (*protobuf.SC_21536, error) {
+	state, err := readIsland(ctx, queries, commanderID)
+	if err != nil || state == nil {
+		return &protobuf.SC_21536{}, err
+	}
+	return state.productionTips(now)
 }
 
 // hasAbilityType tells whether the island has an ability of a type.

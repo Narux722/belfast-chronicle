@@ -194,6 +194,7 @@ func loadIslandProductionData() error {
 		"mission_gather_point":   &points,
 		"mining_auto_parameters": &autoCosts,
 		"post_manage_produce":    &productionTipPlaces,
+		"post_manage_operate":    &productionTipRestaurants, // motor: the restaurants of the tip
 	} {
 		if json.Unmarshal(settings[key].KeyValueVarchar, value) != nil {
 			return gamedata.Missing("island_set", "%s key_value_varchar", key)
