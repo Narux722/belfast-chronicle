@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // heldResource is what the commander holds of a player_resource.
@@ -28,14 +29,14 @@ func heldResource(t *testing.T, game *Game, commanderID, resourceID uint32) uint
 // given some, as the client's Player:addResources does: an amount already
 // past the top comes down to it, and a resource without a top adds freely.
 func TestEngine_Resource_TopAsTheClient(t *testing.T) {
-	if maxGold == 0 || maxOil == 0 || worldResourceMax == 0 {
+	if maxGold == 0 || maxOil == 0 || worldResourceMax == 0 || gameRoomSettings.ticketMax == 0 {
 		t.Fatal("the tops are not loaded")
 	}
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	for _, top := range []struct {
 		id, max uint32
-	}{{ResourceGold, maxGold}, {ResourceOil, maxOil}, {worldResource, worldResourceMax}} {
+	}{{ResourceGold, maxGold}, {ResourceOil, maxOil}, {worldResource, worldResourceMax}, {resourceGameTicket, gameRoomSettings.ticketMax}} {
 		before := heldResource(t, game, c.ID, top.id)
 		inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddResource(top.id, top.max-before-100) })
 		inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddResource(top.id, 300) })
@@ -56,6 +57,42 @@ func TestEngine_Resource_TopAsTheClient(t *testing.T) {
 	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddResource(ResourceGuildCoin, 123) })
 	if got := heldResource(t, game, c.ID, ResourceGuildCoin); got != before+123 {
 		t.Errorf("guild coins: %d, expected %d", got, before+123)
+	}
+}
+
+// TestEngine_Item_ExpBookTopAsTheClient: the bag stops at the max_num of the EXP
+// Data Packs, as the client does with the ones it is given: what is held past
+// it already stays, and an item without a top adds freely.
+func TestEngine_Item_ExpBookTopAsTheClient(t *testing.T) {
+	if len(expBookTops()) == 0 {
+		t.Fatal("no EXP Data Pack has a top")
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	give := func(id, count uint32) uint32 {
+		t.Helper()
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops([]*protobuf.DROPINFO{dropInfo(dropTypeItem, id, count)}) })
+		return amountItem(t, game, c.ID, id)
+	}
+	for id, top := range expBookTops() {
+		if got := give(id, top-3); got != top-3 {
+			t.Fatalf("item %d: %d held after %d", id, got, top-3)
+		}
+		for range 2 {
+			if got := give(id, 100); got != top {
+				t.Errorf("item %d: %d held, expected the top %d", id, got, top)
+			}
+		}
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			return tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: c.ID, ItemID: id, Count: 50})
+		})
+		if got := give(id, 100); got != top+50 {
+			t.Errorf("item %d past its top: %d held, expected the %d it had", id, got, top+50)
+		}
+	}
+	before := amountItem(t, game, c.ID, ItemWisdomCube)
+	if got := give(ItemWisdomCube, 100000); got != before+100000 {
+		t.Errorf("Wisdom Cubes: %d, expected %d", got, before+100000)
 	}
 }
 

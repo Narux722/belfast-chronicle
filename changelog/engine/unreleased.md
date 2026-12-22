@@ -24,6 +24,7 @@ This file becomes the next version's when it is released.
 - **A Juustagram chat** keeps the topic it shows when another one unlocks, instead of moving to the new one at the next login.
 - **The island's daily supplies** can be taken right after signing in. They stayed hidden until the island was entered again.
 - **"Instant Commander Level 70"**, the item of the Commander Level Boost Pack, raises the commander's level when it is given, as the client does with it. It was kept as a counter and did nothing.
+- **EXP Data Packs and Game Tickets past their limit** (3,000 T1, 500 T2 and 50,000 tickets) were left out by the game, which says so before a claim, and kept by the server: they came back at the next login. The server stops where the game does.
 
 ## Upgrading
 
