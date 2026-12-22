@@ -815,18 +815,17 @@ func sharedPools(rotation RotationEntry, rowsByID map[uint32]map[string]json.Raw
 	return out
 }
 
-// overriddenConfigClient is the config_client the last enabled rule of
-// table_overrides.json (with the profile's) picking the activity by id sets,
-// nil when none does (read from the files: this runs while tableRules is
-// being built).
-func overriddenConfigClient(id uint32) json.RawMessage {
+// overriddenField is what the last enabled rule of table_overrides.json (with
+// the profile's) picking the activity by id sets the field to, nil when none
+// does (read from the files: this runs while tableRules is being built).
+func overriddenField(id uint32, field string) json.RawMessage {
 	files, _ := configRuleFiles(false)
 	var out json.RawMessage
 	for _, rule := range files["activity_template"] {
 		if rule.Disabled || !slices.Contains(rule.IDs, id) {
 			continue
 		}
-		if value, ok := rule.Set["config_client"]; ok {
+		if value, ok := rule.Set[field]; ok {
 			out = value
 		}
 	}
@@ -897,7 +896,7 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 		// may set it before this one (the "historical rate_tip" ones give
 		// {id: 4, ...} to 4918, 5401, 5692, 50012, 50350 and 6041), and its id
 		// must name the new pool too
-		if over := overriddenConfigClient(id); over != nil {
+		if over := overriddenField(id, "config_client"); over != nil {
 			rawClient = over
 		}
 		if json.Unmarshal(rawClient, &client) == nil && client != nil {
@@ -933,7 +932,11 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 			var kind uint32
 			var paid []uint32
 			json.Unmarshal(row["type"], &kind)
-			if kind != activityTypeBuildTickets || json.Unmarshal(row["config_data"], &paid) != nil {
+			rawPaid := row["config_data"]
+			if over := overriddenField(id, "config_data"); over != nil {
+				rawPaid = over
+			}
+			if kind != activityTypeBuildTickets || json.Unmarshal(rawPaid, &paid) != nil {
 				continue
 			}
 			changed := false

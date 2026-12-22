@@ -1476,6 +1476,7 @@
         }
       }
     },
+    {"comment": "the build tickets of The Fool's Scales (50164, r03) pay for its own banner, 50175: pool 4 while the event ran (AzurLaneData EN d1467eab of 2025-10-16); the client has it changed to 10 since, the pool of another event", "ids": [50164], "set": {"config_data": [4]}},
     {
       "comment": "historical rate_tip: banner 50175 (pool 4), AzurLaneData EN d1467eab of 2025-10-16 (pool 4)",
       "ids": [

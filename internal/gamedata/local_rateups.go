@@ -101,7 +101,7 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 				continue
 			}
 			seen[id] = true
-			raw := overriddenConfigClient(id)
+			raw := overriddenField(id, "config_client")
 			if raw == nil {
 				raw = activities[id]["config_client"]
 			}
