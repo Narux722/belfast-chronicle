@@ -537,9 +537,10 @@ func (game *Game) beginDuel(client *connection.Client, req *protobuf.CS_40001) e
 // is spent; a win (score above C) adds to the season score
 // (exerciseGain), a defeat nothing. The merit, battle_award of the rank held
 // (half on a defeat) and the award_list of each rank newly reached this
-// season, comes as drops. Ships get exerciseShipExp, no affinity nor morale
-// change. Then SC_18005 gives the new score, standing and rivals (the result
-// screen finds the fought rival among the previous ones).
+// season, comes as drops. Ships get exerciseShipExp (nothing kept past their
+// max level, as in the backyard), no affinity nor morale change. Then
+// SC_18005 gives the new score, standing and rivals (the result screen finds
+// the fought rival among the previous ones).
 func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) error {
 	ctx, now := context.Background(), time.Now()
 	win := min(req.GetScore(), scoreS) > scoreC
@@ -631,15 +632,19 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 				Exp:      proto.Uint32(gained),
 				Intimacy: proto.Uint32(maxIntimacy),
 			})
-			before := ship.Level
-			addShipExp(&ship, gained)
+			// motor: BattleGateDuel gives the exp without accumulating
+			// (addShipsExp false): a ship at its max level gains none, and one
+			// that reaches it drops the rest [wiki CN, 演习: a ship at her cap
+			// gets no EXP from exercises; wiki JP, 認識覚醒: exercises, the
+			// dorm and commissions give no surplus EXP]
+			reached120 := trainShip(&ship, gained)
 			if err := saveShipBattleState(tx, ship); err != nil { // motor: and the medals its archive entry moves (trophycounts.go)
 				return err
 			}
 			if _, err := raiseShipGroup(ctx, queries, ship); err != nil {
 				return err
 			}
-			if before < techShipLevel && ship.Level >= techShipLevel {
+			if reached120 { // motor: trainShip tells
 				tx.techPointsChanged()
 			}
 		}
