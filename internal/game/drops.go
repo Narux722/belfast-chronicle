@@ -19,6 +19,9 @@ const (
 	dropTypeFurniture = 5 // furniture_data_template
 	dropTypeSkin      = 7 // ship_skin_template, for good
 	dropTypeVItem     = 8 // item_virtual_data_statistics
+	// motor: what a prize does instead of what it adds, number what it does it
+	// to (id 3: the lent ship of that id is the commander's own, npcloans.go)
+	dropTypeOperation = 10 // DROP_TYPE_OPERATION
 	// ship_skin_template, number the seconds it lasts
 	dropTypeSkinTimeLimit = 23
 	dropTypeMeowfficer    = 25 // DROP_TYPE_COMMANDER_CAT, commander_data_template
@@ -81,7 +84,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 		case kind == dropTypeShip:
-			count, err := lentShipDropExt(tx, id, count) // motor: an extension point (motor_ext.go), the lent ship becomes the commander's own
+			count, err := lentShipDropExt(tx, entry) // motor: an extension point (motor_ext.go), the lent ship becomes the commander's own
 			if err != nil {
 				return err
 			}

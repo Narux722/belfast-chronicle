@@ -937,10 +937,11 @@ var enhanceReplyExt = func(ctx context.Context, queries *db.Queries, client *con
 	return nil
 }
 
-// lentShipDropExt is how many of a dropped ship are added, given the lent
-// ones (default: as dropped).
-var lentShipDropExt = func(tx *Tx, templateID, count uint32) (uint32, error) {
-	return count, nil
+// lentShipDropExt is how many ships a ship drop adds, given the lent ones
+// (default: as dropped). The entry is the reply's: one that adds none has to
+// say what it is instead.
+var lentShipDropExt = func(tx *Tx, entry *protobuf.DROPINFO) (uint32, error) {
+	return entry.GetNumber(), nil
 }
 
 // framePointsExt are an avatar frame's points as counted (default: as
