@@ -100,6 +100,7 @@ func (game *Game) puzzleConnectOperation(client *connection.Client, config activ
 		if err != nil {
 			return err
 		}
+		tx.questStateChanged() // the requests connected, 9005 (questmore.go)
 		reply.AwardList = drops
 		return tx.grantDrops(drops)
 	})

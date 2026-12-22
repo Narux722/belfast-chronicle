@@ -145,6 +145,7 @@ func (game *Game) turntableOperation(client *connection.Client, config activityC
 		default:
 			return errActivityUnhandled
 		}
+		tx.questStateChanged() // the letters done, 99 (questmore.go)
 		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
 	})
 	if refused(err) {
