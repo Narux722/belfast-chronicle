@@ -259,6 +259,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.grantNpcGift(npcGiftItems()[id]); err != nil {
 				return err
 			}
+		// motor: an instant commander level, virtual_type 23 (experience.go)
+		case kind == dropTypeVItem && packageLevels()[id] != 0:
+			if err := tx.raiseToLevel(packageLevels()[id]); err != nil {
+				return err
+			}
 		case kind == dropTypeVItem:
 			if err := tx.AddVirtualItem(id, count); err != nil {
 				return err
