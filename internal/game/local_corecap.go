@@ -7,9 +7,9 @@ package game
 // The official game gives at most 5000 Specialized Cores a month (gameset
 // urpt_chapter_max) and the engine counts them as the client does
 // (corelimit.go). With this feature on there is no cap, as before (easy
-// mode): the server gives them all and sends the game 0 in limit_list at
-// login. The game still counts its own during the session; they start from
-// 0 at the next login.
+// mode): the server gives them all. It still counts them, as the game does
+// during the session, so the month's count the game shows is the same after
+// logging in again.
 //
 // server/specialized_cores.json: {"enabled": true}
 

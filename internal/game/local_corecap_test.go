@@ -43,7 +43,8 @@ func TestLocal_CoreCap_GameWithoutCap(t *testing.T) {
 }
 
 // TestLocal_CoreCap_WithoutCap: off (specialized_cores.json), the engine's
-// monthly cap; on, no cap and with limit_list at 0.
+// monthly cap; on, no cap, and limit_list has what the month gave, which is
+// what the game counted; off again, the cap counts it.
 func TestLocal_CoreCap_WithoutCap(t *testing.T) {
 	if err := withConfig(t, specializedCoresFile, text(`{"enabled": false}`), loadSpecializedCores); err != nil {
 		t.Fatal(err)
@@ -55,8 +56,14 @@ func TestLocal_CoreCap_WithoutCap(t *testing.T) {
 		if got := give(7000); got != 7000 {
 			t.Errorf("layer on: %d of 7000 were given", got)
 		}
-		if got := limit(time.Now()); got != 0 {
-			t.Errorf("layer on: limit_list %d, 0 is sent", got)
+		if got := limit(time.Now()); got != 12000 {
+			t.Errorf("layer on: limit_list %d, the game counted 12000", got)
+		}
+		if err := withConfig(t, specializedCoresFile, text(`{"enabled": false}`), loadSpecializedCores); err != nil {
+			t.Fatal(err)
+		}
+		if got := give(10); got != 0 {
+			t.Errorf("off again, past the month's cap: %d were given", got)
 		}
 	})
 }
