@@ -59,3 +59,38 @@ func TestEngine_Apartment_FirstGiftReachesTheClient(t *testing.T) {
 		t.Fatalf("at the next login: %v", gifts)
 	}
 }
+
+// TestEngine_Apartment_EnergyBackAtMidnight: with the game open at midnight,
+// the energy spent the day before comes back in the client too.
+func TestEngine_Apartment_EnergyBackAtMidnight(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	now := time.Now()
+	c := newTestCommander(t, game.DB, now)
+	midnight := nextDay(now)
+
+	rested := fakeClient(c.ID)
+	if err := game.newDay(rested, midnight); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range idsSent(t, rested) {
+		if id == 28000 {
+			t.Fatal("SC_28000 to who spent no energy")
+		}
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return (&apartmentState{commanderID: c.ID, vigorUsed: 3, day: uint32(startOfDay(now).Unix())}).saveVigor(tx)
+	})
+	client := fakeClient(c.ID)
+	if err := game.newDay(client, midnight); err != nil {
+		t.Fatal(err)
+	}
+	told := firstOne[*protobuf.SC_28000](t, client, 28000)
+	state, err := loadApartment(context.Background(), game.DB.Queries, c.ID, midnight)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if told.DailyVigorMax == nil || told.GetDailyVigorMax() != state.vigorUsed || state.vigorUsed != 0 {
+		t.Fatalf("told %d spent, the server counts %d", told.GetDailyVigorMax(), state.vigorUsed)
+	}
+}

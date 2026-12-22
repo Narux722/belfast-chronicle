@@ -214,6 +214,10 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 			return err
 		}
 	}
+	// motor: the Private Quarters' energy of the new day (apartment.go)
+	if err := game.apartmentNewDay(ctx, client); err != nil {
+		return err
+	}
 	// motor: the Trade License's package of the new day (monthcard.go)
 	if err := game.monthCardNewDay(ctx, client, day); err != nil {
 		return err

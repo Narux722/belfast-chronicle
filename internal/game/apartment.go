@@ -21,7 +21,7 @@ import (
 // level 80). The wiki's Private Quarters page gives the energy rule: three
 // a day ("Each day gives you three energy points"), so it is spent per
 // server day (the client only refills its own count on Mondays,
-// ApartmentProxy.timeCall, until the next login).
+// ApartmentProxy.timeCall: apartmentNewDay tells it the other days).
 
 // DROP_TYPE_DORM3D_* (const.lua): what the client adds to ApartmentProxy
 // (Drop's DROP_TYPE_DORM3D_* cases, model/vo/drop.lua)
@@ -325,6 +325,20 @@ func (tx *Tx) pushApartmentGifts(state *apartmentState, drops []*protobuf.DROPIN
 		tx.push(msg)
 	}
 	return nil
+}
+
+// apartmentNewDay tells a client playing at midnight that its energy is back:
+// the server spends it per day, the client only refills it on Mondays by
+// itself. Nothing is sent to who spent none.
+func (game *Game) apartmentNewDay(ctx context.Context, client *connection.Client) error {
+	row, err := game.DB.GetApartmentState(ctx, client.CommanderID)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && row.VigorUsed == 0 {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return client.Push(&protobuf.SC_28000{DailyVigorMax: proto.Uint32(0)})
 }
 
 // addDorm3dDrop stores a DROP_TYPE_DORM3D_* reward: a furniture for its
