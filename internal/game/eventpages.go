@@ -484,14 +484,84 @@ func (tx *Tx) buyWithSkinCoupon(config activityConfig, cmd, shopID uint32, now t
 	if err := tx.AddSkin(goods.target); err != nil {
 		return "", err
 	}
-	// a skin shop purchase ("Purchase 3 skins from the Skin Shop")
-	tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: shopID, Count: 1})
+	// a skin shop purchase as any other
+	if err := tx.outfitBought(shopID, now); err != nil {
+		return "", err
+	}
 	state.Data2++
 	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 		return "", err
 	}
 	err = tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: couponBoughtList, ItemKey: shopID, Value: 1})
 	return fmt.Sprintf("skin %d for %d gems", goods.target, price), err
+}
+
+// ptCountOutfits is activity_event_pt's type of a page that counts outfits
+// bought: Akashi's Fire Sale, Black Friday's (30853 of 2022, 5081 of 2023), whose
+// config_data are the outfits that count (shop_template ids). "Each purchase of
+// Black Friday Limited Rerun Outfits will unlock one tier of rewards, up to six
+// tiers" (EN notice of 2023-11-16). The client adds nothing to it by itself.
+const ptCountOutfits = 5
+
+// outfitBags are the lucky bags that count as one of them, by page: "Buying
+// the Black Friday Lucky Bag 2023 will count as the purchase of one rerun
+// outfit", and the 2022 one says the same (pay_data_display ids).
+var outfitBags = map[uint32]uint32{30853: 139, 5081: 145}
+
+// outfitBought counts an outfit bought in the skin shop, with a coupon or not:
+// the missions ("Purchase a total of 3 skins from the Skin Shop", target_id the
+// shop ids), the pages that count them, and the coupons a full price one earns.
+func (tx *Tx) outfitBought(shop uint32, now time.Time) error {
+	tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: shop, Count: 1})
+	// the coupons come out of that counter (couponsEarned)
+	tx.afterEvents(func() error {
+		for _, config := range openActivities(now) {
+			if config.Type != activityTypeSkinCouponCounting {
+				continue
+			}
+			if lists := configDataLists(config.ConfigData); len(lists) > 1 && slices.Contains(lists[1], shop) {
+				if err := tx.tellKept(config, now); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	return tx.countOutfit(now, func(page activityConfig) bool { return slices.Contains(gamedata.IDs(page.ConfigData), shop) })
+}
+
+// countOutfit adds one to the open pages that count outfits bought and take it.
+func (tx *Tx) countOutfit(now time.Time, takes func(page activityConfig) bool) error {
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 || tables.pts[config.ConfigID].Type != ptCountOutfits || !takes(config) {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		state.Data1++
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		if err := tx.tellActivity(config, state, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// tellKept is tellActivity with the state as it is kept.
+func (tx *Tx) tellKept(config activityConfig, now time.Time) error {
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return err
+	}
+	return tx.tellActivity(config, state, now)
 }
 
 // couponsEarned are the coupons a SKIN_COUPON_COUNTING activity gave so far:
@@ -566,11 +636,14 @@ func (tx *Tx) claimSkinCoupons(config activityConfig, cmd uint32, now time.Time)
 // CountCouponPack counts a real-money pack purchase for the running
 // SKIN_COUPON_COUNTING activities that list it (config_data[1], Black
 // Friday's lucky bags 172 and 177): each purchase earns one coupon to claim.
-// It tells whether one counted it. To call from the purchase's transaction
-// (not wired yet).
+// It tells whether one counted it. A bag counts for Akashi's Fire Sale too
+// (outfitBags). To call from the purchase's transaction.
 func (tx *Tx) CountCouponPack(payID uint32) (bool, error) {
-	counted := false
-	for _, config := range openActivities(time.Now()) {
+	counted, now := false, time.Now()
+	if err := tx.countOutfit(now, func(page activityConfig) bool { return outfitBags[page.ID] == payID }); err != nil {
+		return false, err
+	}
+	for _, config := range openActivities(now) {
 		if config.Type != activityTypeSkinCouponCounting {
 			continue
 		}
@@ -579,6 +652,10 @@ func (tx *Tx) CountCouponPack(payID uint32) (bool, error) {
 			continue
 		}
 		if err := tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: couponPackList, ItemKey: payID, Value: 1}); err != nil {
+			return counted, err
+		}
+		// the client learns of the coupon only from the page
+		if err := tx.tellKept(config, now); err != nil {
 			return counted, err
 		}
 		counted = true
