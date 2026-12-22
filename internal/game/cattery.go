@@ -96,6 +96,15 @@ func addMeowfficerExp(cat db.Meowfficer, exp uint32) (level, rest uint32) {
 	return level, rest
 }
 
+// motor: catteryExp is the EXP the cat housed in slot earned since its last
+// settlement.
+func catteryExp(home catteryLevel, slot db.MeowfficerCattery, now int64) uint32 {
+	if now <= slot.ExpTime {
+		return 0
+	}
+	return uint32(int64(home.ExpNumber) * (now - slot.ExpTime) / 3600)
+}
+
 // settleCattery gives the cat housed in slot the EXP it earned since its
 // last settlement (exp_number an hour, CalcCatteryExpCommand), from now
 // on counting from now; it returns the cat as it is now and the EXP given.
@@ -104,10 +113,7 @@ func settleCattery(tx *Tx, home catteryLevel, slot *db.MeowfficerCattery, now in
 	if err != nil {
 		return cat, 0, err
 	}
-	gained := uint32(0)
-	if now > slot.ExpTime {
-		gained = uint32(int64(home.ExpNumber) * (now - slot.ExpTime) / 3600)
-	}
+	gained := catteryExp(home, *slot, now) // motor: shared with the login's list (meowfficers.go)
 	slot.ExpTime = now
 	if gained == 0 {
 		return cat, 0, nil

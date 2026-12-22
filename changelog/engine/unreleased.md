@@ -31,6 +31,7 @@ This file becomes the next version's when it is released.
 - **Missions that waited for the next battle, or the next login**: the ones on skill levels after a lesson ends, the ones on ships owned after building a research ship or receiving one alone, and the ones on levels and affinity after the backyard. They move with what makes them move. The missions of the events a commander runs at its own time (the Capsule Reruns, the newcomer ones) too.
 - **Missions and medals that waited for the next battle, or the next login**: the missions on skill levels after a lesson ends, the ones on ships owned after building a research ship or receiving one alone, the ones on levels and affinity after the backyard, and the affinity and faction medals after an oath, a gift, the backyard or a new ship. They move with what makes them move. The missions of the events a commander runs at its own time (the Capsule Reruns, the newcomer ones) too.
 - **"Register N ships in your Library"**, the missions that open the first research ships, only counted at login. A new ship moves them at once.
+- **Meowfficers in the Comf-Fort kept the stats of their older level** until the next login: the login sent them as they were at the last settlement, and the game takes the new level without working the stats out again.
 
 ## Upgrading
 

@@ -98,6 +98,23 @@ func meowfficerList(ctx context.Context, queries *db.Queries, commanderID uint32
 	if err != nil {
 		return nil, err
 	}
+	// motor: a housed cat at the level it has by now. The client asks for
+	// the cattery next (CS_25026, which settles its EXP) and takes level and
+	// EXP from the answer without working its stats out again
+	// (Commander:UpdateLevelAndExp): with the level of the last settlement
+	// here, it kept those stats until the next login
+	catteries, err := queries.ListMeowfficerCatteries(ctx, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	home := cattery(state.HomeLevel)
+	for i, cat := range cats {
+		for _, slot := range catteries {
+			if slot.MeowfficerID == cat.ID && slot.SlotID <= home.NestNumber {
+				cats[i].Level, cats[i].Exp = addMeowfficerExp(cat, catteryExp(home, slot, now.Unix()))
+			}
+		}
+	}
 	msg := &protobuf.SC_25001{UsageCount: proto.Uint32(boxesBoughtToday(state, now))}
 	for _, cat := range cats {
 		msg.Commanders = append(msg.Commanders, meowfficerInfo(cat))
