@@ -23,6 +23,7 @@ func TestLocal_PuzzleConnect_Fragments(t *testing.T) {
 		t.Fatal("stages 3-1, 2-2 or hard 3-1 (10301) are missing")
 	}
 	t.Run("on", func(t *testing.T) {
+		closeTestActivity(t, 5691) // the data's rotation may have it open (r08)
 		if d := localPuzzleConnectFragments(normal3, true, now); len(d) != 0 {
 			t.Errorf("page closed: %v", d)
 		}
@@ -61,6 +62,7 @@ func TestLocal_PuzzleConnect_GameSeesFragments(t *testing.T) {
 		t.Fatal("stage 3-1 without a boss")
 	}
 	page := openMissLala(t, 0)
+	closeTestActivity(t, 5679) // the event's own page pays the same resource, in r08
 	paid := localPuzzleConnectFragments(stage, true, now)
 	if len(paid) == 0 {
 		t.Fatal("3-1's boss pays no fragments")
