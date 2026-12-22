@@ -18,8 +18,9 @@ package game
 //     finished, the mission rank). What it does adds its liveness, and as
 //     much guild exp, as a member's does (addGuildLiveness);
 //   - the running operation, for the bots online: joining it (twice a
-//     month), a fleet dispatched per dispatch window, a boss fight a day
-//     that never takes the boss below boss_leave_hp_percent;
+//     month), a fleet to each mission per dispatch window
+//     (local_guildbotsdispatch.go), a boss fight a day that never takes the
+//     boss below boss_leave_hp_percent;
 //   - a line in the guild chat now and then.
 //
 // The commander online, once its client loaded the guild, gets what the
@@ -29,7 +30,6 @@ package game
 // (chat). Offline, it sees the new state at its next login.
 
 import (
-	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -634,11 +634,12 @@ func (t *guildBotsTick) operations() error {
 	if err := state.settle(t.ctx, t.tx.Queries, t.now); err != nil {
 		return err
 	}
+	out := state.guildBotsOut()
 	for _, bot := range t.state.members() {
 		if online, _ := config.presence(bot, t.now); !online && !config.OperationAnytime {
 			continue
 		}
-		if err := t.botOperation(bot, state); err != nil {
+		if err := t.botOperation(bot, state, out[bot.id()]); err != nil {
 			return err
 		}
 	}
@@ -646,9 +647,9 @@ func (t *guildBotsTick) operations() error {
 }
 
 // botOperation is a bot in the operation: joining it (guildset
-// efficiency_param_times a month, no extra operations), then a fleet and a
-// boss fight.
-func (t *guildBotsTick) botOperation(bot *guildBotData, state *guildOperationState) error {
+// efficiency_param_times a month, no extra operations), then its fleets and a
+// boss fight. out is what it already has out, nil for nothing.
+func (t *guildBotsTick) botOperation(bot *guildBotData, state *guildOperationState, out *guildBotOut) error {
 	ctx, queries := t.ctx, t.tx.Queries
 	member, err := queries.GetGuildOperationMember(ctx, db.GetGuildOperationMemberParams{OperationID: state.op.ID, CommanderID: bot.id()})
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -677,96 +678,13 @@ func (t *guildBotsTick) botOperation(bot *guildBotData, state *guildOperationSta
 		t.done["operation joins"]++
 	}
 	if t.config.OperationDispatch {
-		if err := t.dispatch(bot, state); err != nil {
+		if err := t.dispatch(bot, state, out); err != nil {
 			return err
 		}
 	}
 	if t.config.OperationBoss {
 		return t.fightBoss(bot, state, member)
 	}
-	return nil
-}
-
-// dispatch sends one of the bot's fleets not out on a running mission to
-// the first mission open to it (the lowest position, main before side), at
-// most one fleet per dispatch window and MISSION_MAX_FLEET_CNT per mission,
-// as handleGuildDispatch does a member's: the first fleet starts the
-// mission, each raises its efficiency. With operation_anytime a bot never
-// starts a mission: with fast timers it is done seconds later, and the
-// commander, who had not dispatched to it, would lose its report.
-func (t *guildBotsTick) dispatch(bot *guildBotData, state *guildOperationState) error {
-	if bot.LastDispatch >= guildDispatchWindow(t.now).Unix() {
-		return nil
-	}
-	busy := map[uint32]bool{}
-	pages := map[uint32]map[uint32]bool{}
-	for _, ship := range state.ships {
-		if ship.CommanderID != bot.id() {
-			continue
-		}
-		if pages[ship.EventID] == nil {
-			pages[ship.EventID] = map[uint32]bool{}
-		}
-		pages[ship.EventID][ship.Fleet] = true
-		if mission := state.mission(ship.EventID); mission != nil && mission.FinishedAt == 0 {
-			busy[guildBotFleetOf(bot, ship.ShipID)] = true
-		}
-	}
-	fleet := uint32(0)
-	for k := uint32(1); k <= guildMissionMaxFleets; k++ {
-		if !busy[k] {
-			fleet = k
-			break
-		}
-	}
-	if fleet == 0 {
-		return nil
-	}
-	var target *db.GuildOperationMission
-	for i := range state.missions {
-		mission := &state.missions[i]
-		if mission.FinishedAt != 0 || !state.unlocked(mission) || len(pages[mission.EventID]) >= guildMissionMaxFleets ||
-			t.config.OperationAnytime && mission.StartTime == 0 {
-			continue
-		}
-		if target == nil || cmp.Or(cmp.Compare(mission.Position, target.Position),
-			cmp.Compare(guildBaseEvents[mission.EventID].SubType, guildBaseEvents[target.EventID].SubType)) < 0 {
-			target = mission
-		}
-	}
-	if target == nil {
-		return nil
-	}
-	ships := bot.fleetShips(t.config, fleet)
-	if len(ships) == 0 {
-		return nil
-	}
-	at := uint32(t.now.Unix())
-	page := uint32(len(pages[target.EventID]) + 1)
-	for i := range ships {
-		ships[i].OperationID, ships[i].EventID, ships[i].CommanderID = state.op.ID, target.EventID, bot.id()
-		ships[i].Fleet, ships[i].Slot, ships[i].DispatchedAt = page, uint32(i+1), at
-	}
-	ships[0].Efficiency = guildFleetEfficiency(ships)
-	if target.StartTime == 0 {
-		target.StartTime, target.UpdatedAt = at, at
-	}
-	target.Efficiency += ships[0].Efficiency
-	if err := saveGuildMission(t.ctx, t.tx.Queries, *target); err != nil {
-		return err
-	}
-	for _, ship := range ships {
-		if err := t.tx.AddGuildMissionShip(t.ctx, db.AddGuildMissionShipParams{
-			OperationID: ship.OperationID, EventID: ship.EventID, CommanderID: ship.CommanderID, Fleet: ship.Fleet,
-			Slot: ship.Slot, ShipID: ship.ShipID, TemplateID: ship.TemplateID, SkinID: ship.SkinID,
-			Level: ship.Level, Efficiency: ship.Efficiency, DispatchedAt: ship.DispatchedAt,
-		}); err != nil {
-			return err
-		}
-	}
-	state.ships = append(state.ships, ships...)
-	bot.LastDispatch = t.now.Unix()
-	t.done["fleets dispatched"]++
 	return nil
 }
 

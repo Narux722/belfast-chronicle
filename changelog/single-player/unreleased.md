@@ -23,6 +23,7 @@ This file becomes the next version's when it is released.
 - **The three stars of a stage repeated before it was cleared** (`clearing_mode_anytime`) showed only after logging in again: after multiple sorties the game kept the ones it had counted itself.
 - **The bosses of the campaign say all the Energy Fragments they pay.** With the event of Dangerous Inventions Incoming! on, a boss pays them for its points page and for its puzzle page, and the game listed only the first before the battle: 60 of the 100 of 3-1.
 - **The guild's bots in the island's friend list** answer like any other player: their cards have their name and take a like a day and a rating a week, a friend request is sent (they never answer one) and their island doesn't permit visitors. All of it said "Invalid Input".
+- **The guild's bots take part in the missions of an operation**, not only in its boss. They looked for a mission under way every five minutes, and with fast timers one lasts seconds, so the commander always did them alone. They join the operation as it starts and send a fleet to a mission together with the commander's, one more in each dispatch window; they still start none. **The missions pay more for it**, as in the official game: with the guild's ships they end as a Flawless Operation, which has a reward of its own, and their nodes succeed. The commander alone got neither.
 
 ## Engine
 

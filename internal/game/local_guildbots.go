@@ -455,16 +455,15 @@ type guildBotData struct {
 	// online as the commander was last told
 	Online bool `json:"online,omitempty"`
 	// today's counts (Day the server midnight they are for), this week's
-	// weekly tasks, this month's operations joined, the last dispatch
-	Day          int64  `json:"day"`
-	Donations    uint32 `json:"donations"`
-	DailyTasks   uint32 `json:"daily_tasks"`
-	Missions     uint32 `json:"missions"`
-	Week         int64  `json:"week"`
-	WeeklyTasks  uint32 `json:"weekly_tasks"`
-	Month        int64  `json:"month"`
-	OpJoins      uint32 `json:"op_joins"`
-	LastDispatch int64  `json:"last_dispatch"`
+	// weekly tasks, this month's operations joined
+	Day         int64  `json:"day"`
+	Donations   uint32 `json:"donations"`
+	DailyTasks  uint32 `json:"daily_tasks"`
+	Missions    uint32 `json:"missions"`
+	Week        int64  `json:"week"`
+	WeeklyTasks uint32 `json:"weekly_tasks"`
+	Month       int64  `json:"month"`
+	OpJoins     uint32 `json:"op_joins"`
 }
 
 func (bot *guildBotData) key() uint32 { return bot.Gen*1000 + bot.Slot }
@@ -820,8 +819,8 @@ func (bot *guildBotData) fleetShips(config *guildBotsConfig, k uint32) []db.Guil
 }
 
 // guildBotFleetOf is the bot fleet a dispatched ship id belongs to.
-func guildBotFleetOf(bot *guildBotData, shipID uint32) uint32 {
-	return (shipID - guildBotShipBase - bot.key()*100) / 10
+func guildBotFleetOf(id, shipID uint32) uint32 {
+	return (shipID - guildBotShipBase - (id-guildBotBase)*100) / 10
 }
 
 // handleSearchPlayerOrGuildBot answers CS_50001 as handleSearchPlayer does,
