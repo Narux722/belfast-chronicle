@@ -358,7 +358,9 @@ func TestCharacterization_Login_Mystery(t *testing.T) {
 	}
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, dayShop)
-	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddItem(id, 3) })
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: tx.commanderID, ItemID: id, Count: 3})
+	})
 	items := func() map[uint32]uint32 {
 		rows, err := game.DB.ListItems(context.Background(), c.ID)
 		if err != nil {
