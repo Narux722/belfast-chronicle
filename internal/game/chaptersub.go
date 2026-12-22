@@ -40,12 +40,23 @@ import (
 //     SYSTEM_SCENARIO_SUB_STRIKE never counts the battle towards the boss
 //     (defeatEnemies): the server does the same when the battle was fought
 //     (the sortie has its support fleet).
+//
+//     The battle comes once: the client starts it each time the map comes back
+//     until the sortie has the flag StatusSupportSubmarineFinish (levelscene's
+//     switchToChapter, NeedSupportSubmarineStage), which only the server
+//     gives, in add_flag_list and extra_flag_list. Sinking its boss (S) takes
+//     one battle off the ones the stage's boss asks for [W EN: Chapter 16 §
+//     Allied Support Submarines, "reduced by one"; W CN: 5 battles with S, 6
+//     with A or B].
 
 const (
 	opSubTeleport       = 19 // ChapterConst.OpSubTeleport
 	opSubStrike         = 31 // ChapterConst.OPSubStrike
 	strategySubTeleport = 11 // ChapterConst.StrategySubTeleport
 	subTeleportArgPos   = 2  // strategy_data_template[11].arg[2], oil per ship and step
+
+	flagOpeningDone = 104           // ChapterConst.StatusSupportSubmarineFinish
+	markOpening     = markWaves + 5 // [markOpening, 1]: the opening battle's boss was sunk
 )
 
 // subStrikeBuffs reads misc_arg submarine_support_buff: score -> buff.
@@ -152,7 +163,15 @@ func (session *chapterSession) subStrike(score uint32) *protobuf.SC_13104 {
 		session.info.BuffList = append(session.info.BuffList, buff)
 	}
 	reply.BuffList = session.info.GetBuffList()
-	if len(session.info.GetSupportGroupList()) > 0 && len(session.info.GetMainGroupList()) > 0 {
+	fought := len(session.info.GetSupportGroupList()) > 0 && len(session.info.GetMainGroupList()) > 0
+	if !slices.Contains(session.info.GetExtraFlagList(), flagOpeningDone) {
+		session.info.ExtraFlagList = append(session.info.ExtraFlagList, flagOpeningDone)
+		reply.AddFlagList = []uint32{flagOpeningDone}
+		if fought && score >= scoreS {
+			session.setMarker(markOpening, 1)
+		}
+	}
+	if fought {
 		fleet := session.info.MainGroupList[0]
 		fleet.Bullet = proto.Uint32(max(fleet.GetBullet(), 1) - 1)
 		// writeBack's UpdateComboHistory: the battle's score and the combo

@@ -11,6 +11,7 @@ This file becomes the next version's when it is released.
 - **A commander could be played from two places at once.** Logging in again, as a guest or with the username tied to the same commander, left the first session connected: it kept playing on what it had read at its own login, and each one wrote over the other. The first is now told it was logged in on another device, as in the official game, and closed before the second goes in; a request it was on finishes first.
 - **14-4, 16-3 and 16-4 had no enemies** and could not be won, in either mode. They have their fleets and their boss, and 16-3 and 16-4 their fog of war: the boss comes with the visibility of the fleets, and the support carriers' airstrike destroys the land bases a fleet uncovers.
 - **The bosses of 15-3 and 15-4 never came.** They come one after another, and every stage of chapter 15 opens with the fleets of its own, which make the first clear harder: the Special Aviation Fleets, with enemy air support while one stands, and the ones that guard the way.
+- **The opening submarine battle of 16-1 and 16-2** came again and again with a support submarine fleet. It is fought once, and sinking its boss takes one battle off the ones the stage's boss asks for.
 
 ## Upgrading
 

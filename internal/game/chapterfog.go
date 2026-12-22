@@ -205,11 +205,13 @@ func (session *chapterSession) gainVisibility(group *protobuf.GROUPINCHAPTER_P13
 	}
 }
 
-// bossProgress is what boss_refresh is compared with: the battles won, or in
-// the fog the visibility of the surface fleets together.
+// bossProgress is what boss_refresh is compared with: the battles won, one
+// more with the opening battle's boss sunk (chaptersub.go), or in the fog the
+// visibility of the surface fleets together.
 func (session *chapterSession) bossProgress() uint32 {
 	if !session.template.fog {
-		return session.info.GetKillCount()
+		sunk, _ := session.marker(markOpening)
+		return session.info.GetKillCount() + sunk
 	}
 	total := uint32(0)
 	for _, group := range session.info.GetMainGroupList() {
