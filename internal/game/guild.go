@@ -251,6 +251,10 @@ func (game *Game) handleCreateGuild(client *connection.Client, req *protobuf.CS_
 	ctx := context.Background()
 	name, manifesto := req.GetName(), req.GetManifesto()
 	var guildID uint32
+	// motor: the client builds its guild from the answer and never asks for
+	// it (GetGuildInfoCommand only does without one): what its members get
+	// from the moment it exists reaches it too, behind the answer
+	guildClientSeenExt(client) // motor: an extension point (motor_ext.go)
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		if !validNameUpTo(name, guildNameLength) || !utf8.ValidString(manifesto) {
 			return errGuildNameTaken
@@ -294,7 +298,11 @@ func (game *Game) handleCreateGuild(client *connection.Client, req *protobuf.CS_
 	if err != nil && !refused(err) {
 		return err
 	}
-	return client.Send(&protobuf.SC_60002{Result: result(err), Id: proto.Uint32(guildID)})
+	if sendErr := client.Send(&protobuf.SC_60002{Result: result(err), Id: proto.Uint32(guildID)}); sendErr != nil || err != nil {
+		return sendErr
+	}
+	guildFoundedExt(game, client) // motor: an extension point (motor_ext.go)
+	return nil
 }
 
 // guildCreated sets up what a new guild starts with besides its row and its
