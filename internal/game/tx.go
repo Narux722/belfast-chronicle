@@ -38,6 +38,7 @@ type Tx struct {
 	mailSent bool // SendMail queued the SC_30001 push
 
 	techPoints bool // techPointsChanged: count the Fleet Technology points again
+	questState bool // motor: questStateChanged: work the derived tasks out again
 
 	archiveChanged bool // motor: an archive entry was added or raised: count its medals again (trophycounts.go)
 
@@ -105,14 +106,15 @@ func (game *Game) commit(ctx context.Context, commanderID uint32, fn func(tx *Tx
 		// commander's state (teccatchup.go)
 		// motor: the dock read once for the three of them (commanderships.go)
 		ships := newCommanderShips(ctx, queries, commanderID)
-		catchup, err := tecCatchupAfterEvents(ctx, queries, commanderID, tx.events, ships)
+		changed := len(tx.events) > 0 || tx.questState
+		catchup, err := tecCatchupAfterEvents(ctx, queries, commanderID, changed, ships)
 		if err != nil {
 			return err
 		}
 		progress = append(progress, catchup...)
 		// motor: the tasks whose progress is a state, worked out again
 		// (derivedquests.go)
-		derived, err := derivedQuestsAfterEvents(ctx, queries, commanderID, tx.events, ships)
+		derived, err := derivedQuestsAfterEvents(ctx, queries, commanderID, changed, ships)
 		if err != nil {
 			return err
 		}

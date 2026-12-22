@@ -95,6 +95,7 @@ func (tx *Tx) addShip(templateID, lentBy uint32) (*protobuf.SHIPINFO, error) {
 		npcLoans.Store([2]uint32{row.CommanderID, row.ID}, lentBy) // motor: (npcloans.go)
 		return fullShipInfo(row, equips, skills), nil              // motor: (npcloans.go)
 	} // motor: (npcloans.go)
+	tx.questStateChanged() // motor: the tasks that count the ships owned (questmore.go)
 	push, err := recordShipGroup(ctx, queries, row)
 	if err != nil {
 		return nil, err

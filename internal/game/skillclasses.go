@@ -157,6 +157,9 @@ func (tx *Tx) addSkillExp(shipID, skillID, exp uint32) error {
 			break
 		}
 	}
+	if level > skill.Level {
+		tx.questStateChanged() // motor: the tasks that count skill levels (questmore.go)
+	}
 	return tx.SetShipSkillExp(tx.ctx, db.SetShipSkillExpParams{Level: level, Exp: total, ShipID: shipID, SkillID: skillID})
 }
 

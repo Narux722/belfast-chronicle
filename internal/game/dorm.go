@@ -398,6 +398,7 @@ func (tx *Tx) saveDormShip(ship db.Ship) error {
 	}); err != nil {
 		return err
 	}
+	tx.questStateChanged()          // motor: the tasks that count levels and affinity (questmore.go)
 	_, err := tx.raiseArchive(ship) // motor: and the medals counted from it (trophycounts.go)
 	return err
 }

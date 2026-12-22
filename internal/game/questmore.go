@@ -331,16 +331,11 @@ func (s *questState) monopolyLaps() (uint32, bool, error) {
 
 // questStateChanged works the derived tasks out again once the request's
 // task events are applied, and pushes those that went up (SC_20002,
-// SC_20202): for a state this file reads that changed without a task event
-// of its own (a camp building raised, an island node done, a lap...).
+// SC_20202): for a state they read that changed without a task event of its
+// own (a camp building raised, an island node done, a lap, a skill a lesson
+// raised, a ship built or given...).
 func (tx *Tx) questStateChanged() {
-	tx.afterEvents(func() error {
-		pushes, err := derivedQuestsAfterEvents(tx.ctx, tx.Queries, tx.commanderID, []TaskEvent{{}}, nil)
-		for _, push := range pushes {
-			tx.push(push)
-		}
-		return err
-	})
+	tx.questState = true
 }
 
 // bestStar is the best star of a ship group: its archive's (the best a ship

@@ -522,8 +522,8 @@ func (facts *tecCatchupFacts) value(ctx context.Context, queries *db.Queries, co
 // tecCatchupAfterEvents is the SC_20002 of the catch-up tasks a request's
 // events may have moved (Game.commit, in its transaction): a ship levelled
 // in battle, a ring given, a research ship built. Nothing without events.
-func tecCatchupAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, ships *commanderShips) ([]proto.Message, error) {
-	if len(events) == 0 {
+func tecCatchupAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, changed bool, ships *commanderShips) ([]proto.Message, error) {
+	if !changed {
 		return nil, nil
 	}
 	updated, err := tecCatchupProgress(ctx, queries, commanderID, time.Now(), ships)

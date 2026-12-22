@@ -284,7 +284,7 @@ func TestPerf_Commit_OneShipRead(t *testing.T) {
 			for _, id := range slices.Sorted(maps.Keys(catchup)) {
 				out.pushes = append(out.pushes, fmt.Sprintf("catch-up %d=%d", id, catchup[id]))
 			}
-			derived, err := derivedQuestsAfterEvents(ctx, queries, 1, events, ships)
+			derived, err := derivedQuestsAfterEvents(ctx, queries, 1, len(events) > 0, ships)
 			if err != nil {
 				return err
 			}

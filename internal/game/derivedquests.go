@@ -6,8 +6,9 @@ package game
 // were worked out at login and on a claim only, so a mission reached in the
 // middle of a session stayed "Go" / x/N until the next login (the client
 // sends no claim before its own isFinish). After every transaction with task
-// events (a battle, a retreat, a lesson, an upgrade...), the accepted tasks
-// and the open activities' tasks of those sub types are worked out again;
+// events (a battle, a retreat, an upgrade...) or that says it changed what
+// they read (questStateChanged), the accepted tasks and the running
+// activities' tasks of those sub types are worked out again;
 // the ones that went up are stored and pushed (SC_20002, SC_20202).
 //
 // questState loads what a sub type needs only when a held task asks for it,
@@ -24,9 +25,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// derivedQuestsAfterEvents is the pushes of the derived tasks that went up.
-func derivedQuestsAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, ships *commanderShips) ([]proto.Message, error) {
-	if len(events) == 0 {
+// derivedQuestsAfterEvents is the pushes of the derived tasks that went up
+// after a request; changed tells whether it recorded a task event or changed
+// what they read without one (questStateChanged: a lesson's end, a ship built,
+// given or trained...).
+func derivedQuestsAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, changed bool, ships *commanderShips) ([]proto.Message, error) {
+	if !changed {
 		return nil, nil
 	}
 	quests := newQuestState(ctx, queries, commanderID)
@@ -68,8 +72,13 @@ func derivedQuestsAfterEvents(ctx context.Context, queries *db.Queries, commande
 	for _, row := range rows {
 		stored[[2]uint32{row.ActID, row.TaskID}] = row
 	}
+	// those the commander runs at its own time too, as SC_20201 lists them
+	activities, err := commanderTaskActivities(ctx, queries, commanderID, time.Now())
+	if err != nil {
+		return nil, err
+	}
 	activityProgress := &protobuf.SC_20202{}
-	for _, activity := range openTaskActivities(time.Now()) {
+	for _, activity := range activities {
 		info := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(activity.id)}
 		for _, task := range activity.tasks {
 			config, ok := taskConfigs[task.taskID]

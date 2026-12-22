@@ -287,6 +287,7 @@ func (tx *Tx) saveShipGrowth(ship db.Ship) error {
 	}); err != nil {
 		return err
 	}
+	tx.questStateChanged()               // motor: the tasks that count levels and limit breaks (questmore.go)
 	raised, err := tx.raiseArchive(ship) // motor: and the medals counted from it (trophycounts.go)
 	if raised {
 		tx.techPointsChanged()
