@@ -132,13 +132,14 @@ func (game *Game) handleClaimCompensation(client *connection.Client, req *protob
 		if err := tx.underResourceCaps(drops); err != nil {
 			return err
 		}
+		drops = limitedOneByOne(drops) // motor: the gear one may own only so many of (equiplimit.go)
 		if err := tx.grantDrops(drops); err != nil {
 			return err
 		}
 		if err := tx.SetCompensationClaimed(ctx, db.SetCompensationClaimedParams{ID: compensation.ID, CommanderID: client.CommanderID}); err != nil {
 			return err
 		}
-		reply.DropList = drops
+		reply.DropList = mergeDrops(drops) // motor: idem, added up again
 		list, err := tx.ListCompensations(ctx, db.ListCompensationsParams{CommanderID: client.CommanderID, Now: now.Unix()})
 		if err != nil {
 			return err
