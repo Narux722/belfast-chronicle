@@ -603,8 +603,8 @@ func (game *Game) handleEditActivityFleet(client *connection.Client, req *protob
 	if len(byID) != len(slices.Compact(slices.Sorted(slices.Values(ids)))) {
 		return reply(errRefused)
 	}
-	// motor: the activity's fleets aren't emptied first (they were all cleared here)
 	err = game.tx(ctx, client, func(tx *Tx) error {
+		// motor: the activity's fleets aren't all emptied first, each one sent is
 		for _, group := range req.GetGroupList() {
 			// motor: the fleet of this id alone
 			key := db.AdminDockClearActivityFleetShipsParams{CommanderID: client.CommanderID, ActivityID: req.GetActivityId(), FleetID: group.GetId()}
