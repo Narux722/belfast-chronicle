@@ -511,3 +511,25 @@ func TestEngine_Collection_NeverGoesBack(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_PrizeClaims_CurrencyFaces: the auction's missions (970001) pay its
+// points by their face, 8/970002, which the client can't count: the claim says
+// the resource, and the points' page (970003) goes up.
+func TestEngine_PrizeClaims_CurrencyFaces(t *testing.T) {
+	const page, points = 970003, 970002
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	openTestActivity(t, page, activityTypePTBuff)
+	given := configDrops([][]uint32{{dropTypeVItem, points, 500}})
+	if len(given) != 1 || given[0].GetType() != dropTypeResource || given[0].GetId() != points || given[0].GetNumber() != 500 {
+		t.Fatalf("the claim says %v", given)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(given) })
+	if got := stateOf(t, game, c.ID, activityConfigs[page]).Data1; got != 500 {
+		t.Errorf("the page counts %d of 500 points", got)
+	}
+	// a medal is not one, though a resource has its face too
+	if kind, _ := placeholderDrop(dropTypeVItem, 65510); kind != dropTypeVItem {
+		t.Error("the Spring Fashion Festa Medal is taken for a currency")
+	}
+}

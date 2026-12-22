@@ -334,6 +334,29 @@ var resourcePlaceholders = sync.OnceValue(func() map[uint32]uint32 {
 	return placeholders
 })
 
+// currencyFaces are the virtual items that only show a resource: with no
+// virtual_type nor activity of their own, and not an album's medal
+// (activitymedals.go).
+var currencyFaces = sync.OnceValue(func() map[uint32]bool {
+	faces := map[uint32]bool{}
+	virtual, err := gamedata.Table[struct {
+		VirtualType uint32          `json:"virtual_type"`
+		LinkID      uint32          `json:"link_id"`
+		Album       json.RawMessage `json:"album_config"`
+	}]("item_virtual_data_statistics")
+	if err != nil {
+		return faces
+	}
+	for id := range resourcePlaceholders() {
+		row, ok := virtual[id]
+		var album []uint32
+		if ok && row.VirtualType == 0 && row.LinkID == 0 && (json.Unmarshal(row.Album, &album) != nil || len(album) == 0) {
+			faces[id] = true
+		}
+	}
+	return faces
+})
+
 // virtualOnly are the items that exist only as virtual ones and stand for
 // nothing else (item_virtual_data_statistics type 0, with no row in
 // item_data_statistics).
@@ -370,7 +393,14 @@ var virtualOnly = sync.OnceValue(func() map[uint32]bool {
 //   - 9, a board's extra rolls (5460, 51111: [2, 65119, 2]);
 //   - 14, the META Coordinates of Operation Siren's missions ([2, 100000, 10]);
 //   - 34, a Handover Permit (the points of 51217: [2, 68714, 5]).
+//
+// And some pay a currency by its face, as a virtual item (type 8) that does
+// nothing when it is added: the auction's points (970001's missions: [8,
+// 970002, 500], which the points' page 970003 counts as a resource).
 func placeholderDrop(kind, id uint32) (uint32, uint32) {
+	if kind == dropTypeVItem && currencyFaces()[id] {
+		return dropTypeResource, resourcePlaceholders()[id]
+	}
 	if kind != dropTypeItem {
 		return kind, id
 	}
