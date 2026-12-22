@@ -359,6 +359,7 @@ func (game *Game) townOperation(client *connection.Client, config activityConfig
 		if err != nil {
 			return err
 		}
+		tx.questStateChanged() // the inn's level and its places' missions, 9008 and 9009 (questmore.go)
 		reply.Number, reply.AwardList = number, drops
 		return tx.grantDrops(drops)
 	})

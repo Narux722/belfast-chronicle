@@ -19,6 +19,7 @@ This file becomes the next version's when it is released.
 - **The Red Envelopes of the 2025 Manjuu Resort's log-in** were lost: it pays the ones of the year before, and the server kept them for that one. They go to the resort that is open, as in the game, and the ones lost are there at the next login.
 - **Buying in an event's shop took the points from the total earned**, until the next login, in the events whose points are an item (To You, My Hero among them): the map's "Total" and the "Collect a total of N" missions went back by the price.
 - **The "What to collect" pages of an event** forgot, after logging in again, what had been obtained and is not kept as such: frames, medals, meowfficers, materials already used.
+- **The missions of the Springtide Inn, of the ninja's letters and of Miss Lala's requests** moved only after the next battle, or on logging in again, and not when what they ask for was done.
 - **The limited daily raid bonus** (Mystery gear parts, skill books and tech packs) and the Mystery Tech Packs of the level rewards were left out without a word. They are given.
 - **The Cognitive Datapacks** of the campaign and the level missions ("Get 3 stars in stage 14-1", "Reach Lv.125 with 1 ship") gave a single Cognitive Array or Chip. They give all they show.
 - **Kicking a member of the guild** left it in the count: with the guild full, nobody else could be accepted until logging in again.
