@@ -9,6 +9,7 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -250,17 +251,14 @@ func TestEngine_Events_PTWithoutClient(t *testing.T) {
 }
 
 // TestEngine_Events_PTFollowsARotation: each drop of event_pt_drops.json is
-// paid by an activity of some rotation, and only while it runs: with the
-// test data's active rotation its own are open and the others' closed (on
-// changing rotation a coin stops dropping and the new one starts; with the
-// official calendar, expired, none drops).
+// paid by an activity of some rotation, and only while it runs. The rotations
+// are the layer's: which ones its active one opens, TestLocal_Events_PTOfTheActiveRotation.
 func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 	raw, err := gamedata.ServerFile("event_rotation.json")
 	if err != nil || raw == nil {
 		t.Skip("no event_rotation.json")
 	}
 	var rot struct {
-		Active    string `json:"active"`
 		Rotations []struct {
 			ID     string `json:"id"`
 			Events []struct {
@@ -279,24 +277,31 @@ func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 			}
 		}
 	}
-	now := time.Now()
 	views := map[uint32]bool{}
-	for _, logins := range eventPTDropsWithoutClient() {
+	for expedition, logins := range eventPTDropsWithoutClient() {
 		for _, e := range logins {
 			a := e[0]
 			if views[a] {
 				continue
 			}
 			views[a] = true
-			rs := ofRotation[a]
-			if len(rs) == 0 {
+			if len(ofRotation[a]) == 0 {
 				t.Errorf("activity %d of event_pt_drops.json is in no rotation", a)
 				continue
 			}
-			_, open := openActivity(a, now)
-			if active := slices.Contains(rs, rot.Active); open != active {
-				t.Errorf("activity %d (rotations %v, active %s): open %v", a, rs, rot.Active, open)
-			}
+			t.Run(strconv.FormatUint(uint64(a), 10), func(t *testing.T) {
+				pays := func() bool {
+					return slices.ContainsFunc(eventPTTableDrops(expedition, 1, time.Now()), func(drop *protobuf.DROPINFO) bool { return drop.GetId() == e[1] })
+				}
+				closeTestActivity(t, a)
+				if pays() {
+					t.Error("pays while closed")
+				}
+				openTestActivity(t, a, activityConfigs[a].Type)
+				if !pays() {
+					t.Error("doesn't pay while open")
+				}
+			})
 		}
 	}
 }
