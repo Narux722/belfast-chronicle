@@ -55,7 +55,8 @@ func TestEngine_Siren_TaskWithoutDropPaysNothing(t *testing.T) {
 		shown := 0
 		for _, drop := range reply.GetDrops() {
 			for _, show := range config.Show {
-				if drop.GetType() == show[0] && drop.GetId() == show[1] {
+				// META Coordinates are shown as an item and are a virtual one
+				if kind, id := placeholderDrop(show[0], show[1]); drop.GetType() == kind && drop.GetId() == id {
 					shown++
 				}
 			}

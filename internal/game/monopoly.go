@@ -501,6 +501,43 @@ func (tx *Tx) operateMonopoly(config activityConfig, cmd, arg uint32, now time.T
 	return number, append(drops, move.drops...), nil
 }
 
+// boardDice are the extra rolls given as a prize (virtual_type 9), by item: their
+// board's activity (link_id).
+var boardDice = sync.OnceValue(func() map[uint32]uint32 {
+	dice := map[uint32]uint32{}
+	virtual, err := gamedata.Table[struct {
+		VirtualType uint32 `json:"virtual_type"`
+		LinkID      uint32 `json:"link_id"`
+	}]("item_virtual_data_statistics")
+	if err != nil {
+		return dice
+	}
+	for id, row := range virtual {
+		if row.VirtualType == 9 {
+			dice[id] = row.LinkID
+		}
+	}
+	return dice
+})
+
+// addBoardRolls gives count extra rolls to the open board of item, as the client
+// adds them to its data1_list [client: model/vo/drop.lua, virtual_type 9].
+// Without its board open they are for nothing.
+func (tx *Tx) addBoardRolls(item, count uint32, now time.Time) error {
+	config, open := openActivity(boardDice()[item], now)
+	if !open || config.Type != activityTypeMonopoly {
+		return nil
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return err
+	}
+	board := monopolyStateOf(state, config, nil)
+	board.Data1List[monopolyExtraRolls] += count
+	board.CommanderID, board.ActivityID = tx.commanderID, config.ID
+	return tx.SaveActivity(tx.ctx, db.SaveActivityParams(board.CommanderActivity))
+}
+
 // saveMonopoly stores the board: the row and the lists aside.
 func (tx *Tx) saveMonopoly(config activityConfig, s monopolyState) error {
 	s.CommanderID, s.ActivityID = tx.commanderID, config.ID

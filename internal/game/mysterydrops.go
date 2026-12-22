@@ -12,7 +12,8 @@ package game
 // that add up several prizes of their own call resolveMysteryDrops (the
 // points' milestones, the passes, the sign-in calendars, the votes, the
 // Ninjutsu Dojo, the boss rushes). Those already in a commander's bag are
-// turned into what they stand for at login.
+// turned into what they stand for at login, and so are the ones that aren't
+// items of the bag at all (placeholderDrop, eventpt.go), once they are of use.
 //
 // Some prizes pay them as a virtual item (type 8: the Omen pages' [8, 54049,
 // 2], the points' milestones, a gear skin box). The client adds one of those
@@ -22,6 +23,7 @@ package game
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -49,7 +51,24 @@ func mysteryPlaceholder(id uint32) bool {
 	if _, ok := dropPacks[id]; ok {
 		return true
 	}
-	return len(dropPools[id]) > 0
+	return len(dropPools[id]) > 0 || len(dropSets[id]) > 0 || id == vitemResearchT2Design && len(researchT2Designs) > 0
+}
+
+// waitsForItsEvent tells whether a virtual item is of no use now and will be
+// when its event is on again: a permit that expired with it and the extra rolls
+// of a closed board.
+func waitsForItsEvent(kind, id uint32, now time.Time) bool {
+	if kind != dropTypeVItem {
+		return false
+	}
+	if permit := chapterTicketItems[id]; permit.kind != 0 {
+		return chapterTicketExpiry(permit.dropArg, now) < now.Unix()
+	}
+	if board := boardDice()[id]; board != 0 {
+		_, open := openActivity(board, now)
+		return !open
+	}
+	return false
 }
 
 // convertMysteryItems turns the placeholders in the commander's bag into what
@@ -61,10 +80,11 @@ func (tx *Tx) convertMysteryItems() (uint32, error) {
 	}
 	converted := uint32(0)
 	for _, row := range rows {
-		if row.Count == 0 || !mysteryPlaceholder(row.ItemID) {
+		kind, id := placeholderDrop(dropTypeItem, row.ItemID)
+		if row.Count == 0 || kind == dropTypeItem && !mysteryPlaceholder(id) || waitsForItsEvent(kind, id, time.Now()) {
 			continue
 		}
-		drops := resolveContent(nil, dropTypeItem, row.ItemID, row.Count)
+		drops := resolveContent(nil, kind, id, row.Count)
 		if err := tx.SpendItem(row.ItemID, row.Count); err != nil {
 			return converted, err
 		}

@@ -3,6 +3,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"slices" // motor: dropSets
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
@@ -200,6 +201,28 @@ type dropRef struct {
 // item_virtual_data_statistics, display_icon listing what they can turn into.
 var dropPools map[uint32][]dropRef
 
+// motor: dropSets are the ones whose display_icon gives amounts: it is all they
+// hold, not what they may turn into ("Open to receive the following items:
+// Cognitive Array x25, Cognitive Chip x250", 51001).
+var dropSets map[uint32][][]uint32
+
+// motor: displayIcons are the entries of a display_icon, without what isn't one
+// (the Spring Auspices gear skin box ends its list with a lone 1).
+func displayIcons(raw json.RawMessage) [][]uint32 {
+	var entries []json.RawMessage
+	if json.Unmarshal(raw, &entries) != nil {
+		return nil // "" when there is none
+	}
+	var icons [][]uint32
+	for _, entry := range entries {
+		var icon []uint32
+		if json.Unmarshal(entry, &icon) == nil && len(icon) >= 2 {
+			icons = append(icons, icon)
+		}
+	}
+	return icons
+}
+
 // item_virtual_data_statistics row: display_icon is a list of
 // [type, id, count], or "" when there is none
 type virtualItemConfig struct {
@@ -308,15 +331,16 @@ func loadChapterData() error {
 	}
 
 	dropPools = map[uint32][]dropRef{}
+	dropSets = map[uint32][][]uint32{} // motor: the lists with amounts
 	for id, row := range items {
-		var icons [][]uint32
-		if json.Unmarshal(row.DisplayIcon, &icons) != nil {
+		icons := displayIcons(row.DisplayIcon) // motor: what isn't an entry is left out
+		// motor: a list with amounts is all given
+		if slices.ContainsFunc(icons, func(icon []uint32) bool { return len(icon) > 2 && icon[2] > 1 }) {
+			dropSets[id] = icons
 			continue
 		}
 		for _, icon := range icons {
-			if len(icon) >= 2 {
-				dropPools[id] = append(dropPools[id], dropRef{icon[0], icon[1]})
-			}
+			dropPools[id] = append(dropPools[id], dropRef{icon[0], icon[1]}) // motor: displayIcons checked its length
 		}
 	}
 
