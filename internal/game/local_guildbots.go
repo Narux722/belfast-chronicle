@@ -997,7 +997,11 @@ func (game *Game) guildBotFire(client *connection.Client, req *protobuf.CS_60014
 	if err == nil {
 		logger.WithFields("GuildBots", logger.FieldValue("bot", req.GetPlayerId())).Info("fired by the commander")
 		game.tellGuild(client, members, client.CommanderID, update)
-		game.deliver(client, client.CommanderID, &protobuf.SC_60031{LogList: []*protobuf.LOG_INFO{line}})
+		// behind the answer, as handleFireGuildMember's: the client counts its
+		// members again on it
+		if err := client.PushAfterReply(&protobuf.SC_60031{LogList: []*protobuf.LOG_INFO{line}}); err != nil {
+			return true, err
+		}
 	}
 	return true, client.Send(&protobuf.SC_60015{Result: result(err)})
 }
