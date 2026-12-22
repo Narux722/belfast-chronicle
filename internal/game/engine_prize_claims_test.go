@@ -358,3 +358,37 @@ func TestOracle_PrizeClaims_Tables(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_EventShop_LeavesThePointsTotal: buying with an event's points that
+// are an item takes nothing from the total earned. The client takes the price
+// from the points' page and from their ranking, which the maps' "Total" and the
+// "Collect N PT" missions read: both come back after the reply.
+func TestEngine_EventShop_LeavesThePointsTotal(t *testing.T) {
+	const page, ranking, shop, goods, points = 51217, 51218, 51216, 4504, 66141
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	for _, id := range []uint32{page, ranking, shop} {
+		openTestActivity(t, id, activityConfigs[id].Type)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddVirtualItem(points, 5000) })
+	client := fakeClient(c.ID)
+	if err := game.handleActivityOperation(client, &protobuf.CS_11202{ActivityId: proto.Uint32(shop), Cmd: proto.Uint32(1), Arg1: proto.Uint32(goods), Arg2: proto.Uint32(2)}); err != nil {
+		t.Fatal(err)
+	}
+	told := map[uint32]uint32{}
+	replied := false
+	for _, sent := range sentPackets(t, client) {
+		switch message := sent.Msg.(type) {
+		case *protobuf.SC_11203:
+			replied = message.GetResult() == 0
+		case *protobuf.SC_11201:
+			if !replied {
+				t.Errorf("%d comes before the reply", message.GetActivityInfo().GetId())
+			}
+			told[message.GetActivityInfo().GetId()] = message.GetActivityInfo().GetData1()
+		}
+	}
+	if !replied || told[page] != 5000 || told[ranking] != 5000 {
+		t.Errorf("replied %v, the page's total %d, the ranking's %d, want 5000", replied, told[page], told[ranking])
+	}
+}
