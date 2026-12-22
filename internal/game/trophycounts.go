@@ -201,6 +201,14 @@ func storeTrophies(ctx context.Context, queries *db.Queries, commanderID uint32,
 	return []proto.Message{push}, nil
 }
 
+// raiseArchive is raiseShipGroup in a request: an entry that rises may move the
+// medals counted from the archives.
+func (tx *Tx) raiseArchive(ship db.Ship) (bool, error) {
+	raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship)
+	tx.archiveChanged = tx.archiveChanged || raised
+	return raised, err
+}
+
 // counterTrophies are the medals read from the commander's task counters:
 // the sorties won, the daily missions claimed and the ships the stages
 // dropped.
@@ -338,9 +346,11 @@ func refreshTrophies(ctx context.Context, queries *db.Queries, commanderID uint3
 // trophiesAfterEvents updates the medals the events of a request count for:
 // a sortie won, a daily mission claimed, a ship a stage dropped, and after a
 // battle the EXP its ships earned for their faction's medal and what the
-// archives hold now.
-func trophiesAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent) ([]proto.Message, error) {
-	var wins, claims, drops, battle bool
+// archives hold now. The archives change outside of a battle too (a new ship,
+// a gift, EXP Data Packs, the dorm), and the client only shows the progress
+// it is sent.
+func trophiesAfterEvents(ctx context.Context, queries *db.Queries, commanderID uint32, events []TaskEvent, archives bool) ([]proto.Message, error) {
+	var wins, claims, drops bool
 	exp := map[uint32]uint32{}
 	for _, event := range events {
 		switch event.SubType {
@@ -351,13 +361,13 @@ func trophiesAfterEvents(ctx context.Context, queries *db.Queries, commanderID u
 		case TaskSubStageShip:
 			drops = true
 		case TaskSubSortieExp:
-			battle = true
+			archives = true
 			if event.Nation != 0 {
 				exp[event.Nation] += event.Count
 			}
 		}
 	}
-	if !wins && !claims && !drops && !battle {
+	if !wins && !claims && !drops && !archives {
 		return nil, nil
 	}
 	values, err := counterTrophies(ctx, queries, commanderID, wins, claims, drops)
@@ -378,7 +388,7 @@ func trophiesAfterEvents(ctx context.Context, queries *db.Queries, commanderID u
 			}
 		}
 	}
-	if battle {
+	if archives {
 		collection, err := collectionTrophies(ctx, queries, commanderID)
 		if err != nil {
 			return nil, err

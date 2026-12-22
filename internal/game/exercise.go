@@ -633,7 +633,7 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 			})
 			before := ship.Level
 			addShipExp(&ship, gained)
-			if err := saveShipBattleState(ctx, queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil { // motor: and the medals its archive entry moves (trophycounts.go)
 				return err
 			}
 			if _, err := raiseShipGroup(ctx, queries, ship); err != nil {

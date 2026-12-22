@@ -26,6 +26,7 @@ This file becomes the next version's when it is released.
 - **"Instant Commander Level 70"**, the item of the Commander Level Boost Pack, raises the commander's level when it is given, as the client does with it. It was kept as a counter and did nothing.
 - **EXP Data Packs and Game Tickets past their limit** (3,000 T1, 500 T2 and 50,000 tickets) were left out by the game, which says so before a claim, and kept by the server: they came back at the next login. The server stops where the game does.
 - **Gear one may only own so many of** (J-class Crown and Angel's Feather, two each), claimed past that limit in several mails at once, turned into Core Data the game only showed after logging in again. The claim answers both.
+- **The medals counted from the Archive** (affinity 100, and each faction's ships at a level and total affinity) only moved after a battle or by logging in again. A new ship, a gift, EXP Data Packs, a limit break or the dorm move them at once.
 
 ## Upgrading
 

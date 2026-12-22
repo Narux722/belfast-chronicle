@@ -402,7 +402,7 @@ func (game *Game) handleUseShipExpBooks(client *connection.Client, req *protobuf
 		}); err != nil {
 			return err
 		}
-		_, err = raiseShipGroup(tx.ctx, tx.Queries, ship)
+		_, err = tx.raiseArchive(ship) // motor: and the medals counted from it (trophycounts.go)
 		return err
 	})
 	if err != nil && !refused(err) {

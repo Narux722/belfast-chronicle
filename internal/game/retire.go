@@ -85,7 +85,7 @@ func (tx *Tx) retireShips(ids []uint32) error {
 			return err
 		}
 		// the archive keeps its best values (and so its tech points) after it
-		if _, err := raiseShipGroup(ctx, queries, ship); err != nil {
+		if _, err := tx.raiseArchive(ship); err != nil { // motor: and the medals counted from it (trophycounts.go)
 			return err
 		}
 		if err := queries.DeleteShip(ctx, db.DeleteShipParams{ID: id, CommanderID: tx.commanderID}); err != nil {

@@ -202,9 +202,10 @@ func (tx *Tx) endNpcLoan(activity, shipID uint32) error {
 	if push != nil {
 		tx.push(push)
 		tx.techPointsChanged()
+		tx.archiveChanged = true
 		return nil
 	}
-	raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship)
+	raised, err := tx.raiseArchive(ship)
 	if raised {
 		tx.techPointsChanged()
 	}

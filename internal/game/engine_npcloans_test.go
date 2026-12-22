@@ -204,7 +204,7 @@ func TestEngine_NPC_OutsideTheArchive(t *testing.T) {
 	// it levels up and gains affinity while on loan, as a battle leaves it
 	ship := shipsOf(t, game, c.ID, 305171)[0]
 	ship.Level, ship.Intimacy = 30, 6000
-	inTx(t, game, c.ID, func(tx *Tx) error { return saveShipBattleState(ctx, tx.Queries, ship) })
+	inTx(t, game, c.ID, func(tx *Tx) error { return saveShipBattleState(tx, ship) })
 	if _, this := groupArchived(t, game, c.ID, group); this {
 		t.Fatal("a battle put the loaned ship in the Archive")
 	}

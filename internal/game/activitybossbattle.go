@@ -187,7 +187,7 @@ func (game *Game) beginActBoss(client *connection.Client, req *protobuf.CS_40001
 				continue
 			}
 			ship.Energy -= min(ship.Energy, battleMorale(nil))
-			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil {
 				return err
 			}
 		}
@@ -255,7 +255,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 			tx.techPointsChanged()
 		}
 		for _, ship := range ships.updated {
-			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil {
 				return err
 			}
 		}
