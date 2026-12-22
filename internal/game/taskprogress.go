@@ -54,7 +54,11 @@ func (game *Game) handleUpdateTaskProgress(client *connection.Client, req *proto
 			}
 			task, err := queries.GetTask(ctx, db.GetTaskParams{CommanderID: client.CommanderID, TaskID: info.GetId()})
 			if errors.Is(err, sql.ErrNoRows) {
-				return errRefused
+				// motor: or a running activity's: TaskProxy holds those by their id too
+				if err := game.updateNormalActivityTask(ctx, queries, client.CommanderID, info, config, time.Now()); err != nil {
+					return err
+				}
+				continue
 			}
 			if err != nil {
 				return err
@@ -76,6 +80,36 @@ func (game *Game) handleUpdateTaskProgress(client *connection.Client, req *proto
 		logger.WithFields("Task", logger.FieldValue("update", req.GetProgressinfo())).Warn("progress refused")
 	}
 	return client.Send(&protobuf.SC_20010{Result: result(err)})
+}
+
+// motor: updateNormalActivityTask gives the progress a CS_20009 has to a task of
+// a running activity. TaskProxy holds the tasks of normalTaskActivityTypes next to
+// the commander's own, and UpdateTaskProgressCommand looks a task up there by its
+// id and sends no activity: "Repel 10 youkai" of The Spiriting-Away Incident?
+// (4982, LaunchBallTaskMgr) [client: model/proxy/taskproxy.lua initActData,
+// controller/command/task/updatetaskprogresscommand.lua]. It stops at its target,
+// as the commander's own do.
+func (game *Game) updateNormalActivityTask(ctx context.Context, queries *db.Queries, commanderID uint32, info *protobuf.TASK_UPDATE, config taskConfig, now time.Time) error {
+	activities, err := game.activityTaskLists(ctx, queries, commanderID, now)
+	if err != nil {
+		return err
+	}
+	for _, activity := range activities {
+		if !normalTaskActivityTypes[activityConfigs[activity.id].Type] {
+			continue
+		}
+		for _, task := range activity.tasks {
+			if task.taskID != info.GetId() || task.finished {
+				continue
+			}
+			progress, ok := taskUpdate(info.GetMode(), info.GetProgress(), task.progress)
+			if !ok {
+				return errRefused
+			}
+			return queries.SetActivityTaskProgress(ctx, db.SetActivityTaskProgressParams{CommanderID: commanderID, ActID: activity.id, TaskID: task.taskID, Progress: min(progress, config.TargetNum)})
+		}
+	}
+	return errRefused
 }
 
 // handleUpdateActivityTaskProgress is handleUpdateTaskProgress for the
