@@ -2,12 +2,15 @@ package game
 
 import (
 	"context"
+	"sync" // motor: expBookTops
 	"time" // motor: the Specialized Core's month
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata" // motor: expBookTops
+	"github.com/ggmolly/belfast/internal/logger"   // motor: expBookTops
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -57,7 +60,7 @@ func (tx *Tx) AddResource(resourceID, amount uint32) error {
 
 // motor: resourceTop is the most of a player_resource the client lets the
 // commander hold when it adds some (Player:addResources): gameset max_gold,
-// max_oil and world_resource_max; 0 when it has no top. A rule on the
+// max_oil, world_resource_max and game_room_remax; 0 when it has no top. A rule on the
 // tables that raises one raises it for the game too.
 func resourceTop(resourceID uint32) uint32 {
 	switch resourceID {
@@ -67,9 +70,32 @@ func resourceTop(resourceID uint32) uint32 {
 		return maxOil
 	case worldResource:
 		return worldResourceMax
+	case resourceGameTicket:
+		return gameRoomSettings.ticketMax
 	}
 	return 0
 }
+
+// motor: expBookTops is the most of each EXP Data Pack (item type 22,
+// Item.EXP_BOOK_TYPE) the bag holds, its max_num.
+var expBookTops = sync.OnceValue(func() map[uint32]uint32 {
+	tops := map[uint32]uint32{}
+	rows, err := gamedata.Table[struct {
+		Type   uint32 `json:"type"`
+		MaxNum uint32 `json:"max_num"`
+	}]("item_data_statistics")
+	if err != nil {
+		logger.WithFields("Items").Warn("EXP Data Packs: " + err.Error())
+	}
+	for id, row := range rows {
+		if row.Type == itemTypeExpBook && row.MaxNum > 0 {
+			tops[id] = row.MaxNum
+		}
+	}
+	return tops
+})
+
+const itemTypeExpBook = 22
 
 // SpendResource takes amount of a player_resource, ErrNotEnough if the
 // commander has less. Oil spent counts for TaskSubSpendOil.
@@ -122,7 +148,14 @@ func (tx *Tx) AddItem(itemID, count uint32) error {
 	if ofNoUseInTheBag(itemID, time.Now()) {
 		strayPrize(itemID, count) // motor: idem
 	}
-	if err := tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: tx.commanderID, ItemID: itemID, Count: count}); err != nil {
+	// motor: the EXP Data Packs stop at what the bag holds of them, as the client does with the ones it is given [client: model/vo/drop.lua AddItemCase]
+	add := func() error {
+		return tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: tx.commanderID, ItemID: itemID, Count: count})
+	}
+	if top := expBookTops()[itemID]; top > 0 {
+		add = func() error { return tx.AddItemCapped(tx.ctx, tx.commanderID, itemID, count, top) }
+	}
+	if err := add(); err != nil {
 		return err
 	}
 	tx.event(TaskEvent{SubType: TaskSubObtainItem, Target: itemID, Count: count})
