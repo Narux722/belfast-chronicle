@@ -465,6 +465,14 @@ func (tx *Tx) operateTown(config activityConfig, req *protobuf.CS_11202, now tim
 			number = append(number, s.places[group], stamp)
 		}
 		if total == 0 {
+			if req.GetCmd() == 6 {
+				// "Collect Old Coins" is always lit and sends this whenever
+				// the inn isn't full: with nothing to collect the client
+				// takes an empty answer as such, and shows a refusal as
+				// "Invalid Input." That the official server answers it so is
+				// inferred.
+				return nil, nil, nil
+			}
 			return nil, nil, errTownFull
 		}
 		drops = coins(total)
