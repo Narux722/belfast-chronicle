@@ -776,6 +776,9 @@ func (game *Game) handleAcceptGuildRequest(client *connection.Client, req *proto
 				return err
 			}
 			game.deliver(client, applicant, &protobuf.SC_60000{Guild: info})
+			if joined := game.onlineClient(applicant); joined != nil {
+				guildClientSeenExt(joined) // motor: an extension point (motor_ext.go)
+			}
 		}
 	}
 	return client.Send(&protobuf.SC_60021{Result: result(err)})

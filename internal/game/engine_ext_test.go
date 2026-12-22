@@ -55,6 +55,7 @@ var extDefaults = map[string]func() func(){
 	"guildExtraMembersExt":        extDefault(&guildExtraMembersExt, guildExtraMembersExt),
 	"guildExtraMemberInfoExt":     extDefault(&guildExtraMemberInfoExt, guildExtraMemberInfoExt),
 	"guildClientSeenExt":          extDefault(&guildClientSeenExt, guildClientSeenExt),
+	"guildFoundedExt":             extDefault(&guildFoundedExt, guildFoundedExt),
 	"guildChatExt":                extDefault(&guildChatExt, guildChatExt),
 	"guildSetDutyExt":             extDefault(&guildSetDutyExt, guildSetDutyExt),
 	"guildFireExt":                extDefault(&guildFireExt, guildFireExt),

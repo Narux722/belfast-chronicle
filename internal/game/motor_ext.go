@@ -222,9 +222,15 @@ var guildExtraMemberInfoExt = func(guildID uint32, now time.Time) []*protobuf.ME
 	return nil
 }
 
-// guildClientSeenExt runs when a commander's client asks for its guild
-// (default: nothing).
+// guildClientSeenExt runs when a commander's client has its guild, sent by the
+// server, or is about to: it is founding it (default: nothing).
 var guildClientSeenExt = func(client *connection.Client) {
+
+}
+
+// guildFoundedExt runs after a commander's client got the answer to founding
+// its guild (default: nothing).
+var guildFoundedExt = func(game *Game, client *connection.Client) {
 
 }
 
