@@ -26,8 +26,11 @@ package game
 //     battles to clear [W CN: 16-4] on 13 known cells, the last fleet comes
 //     when no other is left, on one of them.
 //
-// 14-4 has one fleet more, on a cell of its own when the stage opens, that
-// Clearing Mode doesn't have [W EN, W CN: 14-4; map_spawns.json].
+// Chapters 14 and 15 have fleets on cells of their own when the stage opens,
+// out of the waves (map_spawns.json, with its sources): 14-3's and 14-4's
+// special spawn, which Clearing Mode doesn't have, and on every stage of 15
+// the Large Reconnaissance Fleets that guard the way and the Special Aviation
+// Fleets, which Clearing Mode changes for a Large Air Formation.
 
 import (
 	"encoding/json"
@@ -78,12 +81,14 @@ var chapterGroupWaves = sync.OnceValue(func() map[uint32][][]spawnGroup {
 const mapSpawnsFile = "map_spawns.json"
 
 // mapSpawn is a map_spawns.json stage: the cells its fleets stand on and how
-// many they are, and the ones on the map only outside Clearing Mode, [row,
-// column, expedition].
+// many they are; the ones there when it opens, [row, column, expedition,
+// expedition in Clearing Mode (0: none)]; and its bosses' cells
+// (chapterbosses.go).
 type mapSpawn struct {
 	Cells   [][2]uint32 `json:"cells"`
 	Fleets  int         `json:"fleets"`
-	Special [][3]uint32 `json:"special"`
+	Special [][4]uint32 `json:"special"`
+	Bosses  [][2]uint32 `json:"bosses"`
 }
 
 var mapSpawns = sync.OnceValue(func() map[uint32]mapSpawn {
@@ -109,6 +114,7 @@ func (template *chapterTemplate) readSpawns() {
 	template.groupWaves = chapterGroupWaves()[template.id]
 	spawn := mapSpawns()[template.id]
 	template.special = spawn.Special
+	template.stageBosses = multiStageBosses()[template.id]
 	if len(spawn.Cells) > 0 {
 		first := min(spawn.Fleets, len(spawn.Cells))
 		template.groupWaves = [][]spawnGroup{{{cells: spawn.Cells, count: first}}}
@@ -116,12 +122,44 @@ func (template *chapterTemplate) readSpawns() {
 	}
 }
 
-// waves are how many waves of enemies the stage has.
+// clearingSpecial are the fleets a stage opens with as Clearing Mode has
+// them.
+func clearingSpecial(special [][4]uint32) [][4]uint32 {
+	var list [][4]uint32
+	for _, fleet := range special {
+		if fleet[3] != 0 {
+			list = append(list, [4]uint32{fleet[0], fleet[1], fleet[3], fleet[3]})
+		}
+	}
+	return list
+}
+
+// waves are how many waves of enemies the stage has: enemy_refresh's, or up
+// to the last one that brings an elite or a Siren fleet when those come later
+// (the Dreamwaker's Butterfly stage of the event of that name: a fleet, an
+// elite and a Siren fleet, one wave each [W EN: its MobSpawnOrder 1,
+// EliteSpawnOrder 0, 1 and SirenSpawnOrder 0, 0, 1]).
 func (template *chapterTemplate) waves() int {
 	if len(template.groupWaves) > 0 {
 		return len(template.groupWaves)
 	}
-	return len(template.enemyRefresh)
+	waves := len(template.enemyRefresh)
+	for _, refresh := range [][]int{template.eliteRefresh, template.aiRefresh} {
+		for wave, count := range refresh {
+			if count > 0 {
+				waves = max(waves, wave+1)
+			}
+		}
+	}
+	return waves
+}
+
+// escortsOf are how many common fleets wave brings.
+func (template *chapterTemplate) escortsOf(wave int) int {
+	if wave >= len(template.enemyRefresh) {
+		return 0
+	}
+	return max(template.enemyRefresh[wave], 0)
 }
 
 // placeGroup puts group's fleets on its cells, as far as the free ones go:
@@ -169,6 +207,34 @@ func (session *chapterSession) placeSpecial() {
 			setCell(cell, attachEnemy, fleet[2], cellFlagActive)
 		}
 	}
+	session.updateAirSupport()
+}
+
+// statusEnemyAirSupport is the chapter_status_effect of the Enemy Air Support
+// (strategy 94).
+const statusEnemyAirSupport = 101
+
+// updateAirSupport keeps the enemy's air support status on the sortie while
+// one of its Special Aviation Fleets stands [W EN: Chapter 15 § Special
+// Aviation Fleet: extra planes in every battle, until all of them are down],
+// and tells what changed. They are the fleets Clearing Mode changes for
+// others.
+func (session *chapterSession) updateAirSupport() (added, removed []uint32) {
+	standing := slices.ContainsFunc(session.template.special, func(fleet [4]uint32) bool {
+		return fleet[3] != 0 && fleet[3] != fleet[2] && slices.ContainsFunc(session.info.GetCellList(), func(cell *protobuf.CHAPTERCELLINFO_P13) bool {
+			return cell.GetItemType() == attachEnemy && cell.GetItemId() == fleet[2] && cell.GetItemFlag() != cellFlagDisabled
+		})
+	})
+	at := slices.Index(session.info.GetExtraFlagList(), statusEnemyAirSupport)
+	switch {
+	case standing && at < 0:
+		session.info.ExtraFlagList = append(session.info.ExtraFlagList, statusEnemyAirSupport)
+		return []uint32{statusEnemyAirSupport}, nil
+	case !standing && at >= 0:
+		session.info.ExtraFlagList = slices.Delete(session.info.ExtraFlagList, at, at+1)
+		return nil, []uint32{statusEnemyAirSupport}
+	}
+	return nil, nil
 }
 
 // escortsLeft is whether an escort fleet still stands, on any cell.
