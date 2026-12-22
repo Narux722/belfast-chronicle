@@ -108,6 +108,8 @@ type Gateway struct {
 	// androidState is the CS_10800.state the latest Android client sent,
 	// see AssetHash
 	androidState uint32
+
+	sessions sessions // motor: the session each account is playing on (onesession.go)
 }
 
 type cachedVersion struct {
