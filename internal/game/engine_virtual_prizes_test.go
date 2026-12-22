@@ -224,7 +224,8 @@ func TestEngine_VirtualPrizes_InTheBag(t *testing.T) {
 	const pigment = 60327
 	closeTestActivity(t, 51217)
 	inTx(t, game, c.ID, func(tx *Tx) error {
-		if err := tx.AddItem(pigment, 7); err != nil {
+		// as they were left there before
+		if err := tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: tx.commanderID, ItemID: pigment, Count: 7}); err != nil {
 			return err
 		}
 		if err := tx.AddItem(68714, 30); err != nil {

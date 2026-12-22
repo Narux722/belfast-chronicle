@@ -15,6 +15,8 @@ This file becomes the next version's when it is released.
 - **The night of chapters 14 and 16** and the sea fog of 14-4 are on the map, as in the official game.
 - **The missions of The Spiriting-Away Incident?'s minigame** never moved: the game reports them by the mission alone and the server only looked among the commander's own.
 - **Prizes that were never usable**: the META Coordinates of Operation Siren's missions, the pigments of June 2023's coloring book, the extra rolls of the Monopoly boards, the Handover Permits of an event's points, the gear design of the daily "Complete 1 Research Project", the Spring Auspices gear skin box and seven sets of furniture, frames and gear. They are given as what they are, and the ones already in the depot are turned into it at login.
+- **Prizes the game only showed after logging in again**: the Handover Permits claimed with an event's points, and the coins and Mystery gear parts of the stars of Operation Siren's zones, were answered as items of the depot. What the server keeps and what it answers now come from the same list, whatever the claim.
+- **The limited daily raid bonus** (Mystery gear parts, skill books and tech packs) and the Mystery Tech Packs of the level rewards were left out without a word. They are given.
 - **The Cognitive Datapacks** of the campaign and the level missions ("Get 3 stars in stage 14-1", "Reach Lv.125 with 1 ship") gave a single Cognitive Array or Chip. They give all they show.
 
 ## Upgrading

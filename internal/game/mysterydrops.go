@@ -15,6 +15,13 @@ package game
 // turned into what they stand for at login, and so are the ones that aren't
 // items of the bag at all (placeholderDrop, eventpt.go), once they are of use.
 //
+// What is kept and what the answer says must be the same, since the client adds
+// what it is told. A prize that is one other thing (a permit, a coin, a color)
+// becomes it in grantDrops, on the DROPINFO the answer carries (holdPrize), so
+// no claim can forget it. One that is drawn may be several, which only the
+// claim's own list can say: the bag tells of any that gets there (strayPrize),
+// and the package's tests fail on it.
+//
 // Some prizes pay them as a virtual item (type 8: the Omen pages' [8, 54049,
 // 2], the points' milestones, a gear skin box). The client adds one of those
 // to the open event bag (ActivityProxy:addVitemById) and, without one, its
@@ -24,6 +31,8 @@ package game
 import (
 	"fmt"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -52,6 +61,31 @@ func mysteryPlaceholder(id uint32) bool {
 		return true
 	}
 	return len(dropPools[id]) > 0 || len(dropSets[id]) > 0 || id == vitemResearchT2Design && len(researchT2Designs) > 0
+}
+
+// holdPrize makes a prize paid as an item that isn't one of the bag what it is;
+// one that waits for its event stays as it came.
+func holdPrize(entry *protobuf.DROPINFO, now time.Time) {
+	kind, id := placeholderDrop(entry.GetType(), entry.GetId())
+	if kind == entry.GetType() || waitsForItsEvent(kind, id, now) {
+		return
+	}
+	entry.Type, entry.Id = proto.Uint32(kind), proto.Uint32(id)
+}
+
+// ofNoUseInTheBag tells whether an id isn't an item of the bag (the client has
+// no item_data_statistics row for it): it is another thing, or it is drawn. The
+// ones that wait for their event are meant to be there.
+func ofNoUseInTheBag(id uint32, now time.Time) bool {
+	kind, held := placeholderDrop(dropTypeItem, id)
+	return !itemExists(id) && !waitsForItsEvent(kind, held, now)
+}
+
+// strayPrize tells of an item that got to the bag where it does nothing: some
+// claim gave it without turning it into what it stands for. The next login does,
+// if it is one of the known ones.
+var strayPrize = func(itemID, count uint32) {
+	logger.WithFields("MysteryDrops", logger.FieldValue("item", itemID), logger.FieldValue("count", count)).Warn("kept in the bag, which can't show it: its claim didn't turn it into what it stands for")
 }
 
 // waitsForItsEvent tells whether a virtual item is of no use now and will be

@@ -756,8 +756,15 @@ func TestEngine_BonusOfDailyStage(t *testing.T) {
 		t.Fatalf("bonus with the page closed: %v", d)
 	}
 	openTestActivity(t, 50030, activityTypeDailyStageBonus)
-	d := dailyStageBonus(201, nil, now)
-	if len(d) != 1 || d[0].GetType() != dropTypeItem || d[0].GetId() != 54016 || d[0].GetNumber() != 5 {
+	// five Mystery Gear Parts, each drawn
+	d, parts := dailyStageBonus(201, nil, now), uint32(0)
+	for _, drop := range d {
+		if !slices.Contains(dropPools[54016], dropRef{drop.GetType(), drop.GetId()}) {
+			t.Errorf("bonus of stage 201: %d/%d isn't one of the parts", drop.GetType(), drop.GetId())
+		}
+		parts += drop.GetNumber()
+	}
+	if parts != 5 {
 		t.Fatalf("bonus of stage 201: %v", d)
 	}
 	if d := dailyStageBonus(501, nil, now); len(d) != 0 {
