@@ -144,6 +144,10 @@ func (tx *Tx) convertMysteryItems() (uint32, error) {
 		if envelope {
 			_, envelope = runningOfType(redPacketItems()[row.ItemID], activityTypeRedPackets, time.Now())
 		}
+		// and Sweet Memories, to the delegation that runs, which had nobody chosen
+		if delegation := loveLetterExpItems()[row.ItemID]; delegation != 0 {
+			_, envelope = openActivity(delegation, time.Now())
+		}
 		if row.Amount == 0 || !envelope && !mysteryPlaceholder(row.ItemID) {
 			continue
 		}
