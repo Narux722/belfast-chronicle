@@ -966,6 +966,9 @@ func (game *Game) handleBuyFurniture(client *connection.Client, req *protobuf.CS
 			if err := tx.AddFurniture(tx.ctx, db.AddFurnitureParams{CommanderID: tx.commanderID, FurnitureID: id, Count: 1}); err != nil {
 				return err
 			}
+			if err := tx.countCollected(dropTypeFurniture, id, 1, now); err != nil { // motor: an event's collection page (eventpages.go)
+				return err // motor: idem
+			} // motor: idem
 		}
 		if currency != ResourceDormMoney {
 			return nil

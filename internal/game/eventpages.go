@@ -36,8 +36,9 @@ package game
 //   - ACTIVITY_TYPE_LINK_COLLECT (103, 51302, 51410): CoreAwardTemplatePage
 //     shows each activity_limit_item_guide row's count from
 //     date1_key_value_list[1]; the client adds what drops itself
-//     (PlayerConst.UpdateLinkActivity). Belfast sends what the commander
-//     owns of each (linkCollectCounts).
+//     (PlayerConst.UpdateLinkActivity, on every drop and on the furniture
+//     bought). Belfast counts the same (countCollected) and sends that, or what
+//     the commander owns of it if it is more (linkCollectCounts).
 //   - ACTIVITY_TYPE_SHOP_SELECTABLE (119, the META shop 7104): MetaShop,
 //     the activity_shop_template rows of the activity, data1_list /
 //     data2_list the goods bought and how many. MetaShoppingCommand sends
@@ -154,9 +155,10 @@ type eventPageTables struct {
 	clients   map[uint32]json.RawMessage // config_client of this file's activities
 	finals    map[uint32]uint32          // config_client.task_id: the mission an event's story ends with
 	discounts map[uint32]skinDiscount
-	guides    map[uint32][]limitItemGuide // by activity
-	skinShops map[uint32]uint32           // ship_skin_template shop_id
-	goods     map[uint32]selectableGoods  // of the SHOP_SELECTABLE activities (and the event shops, 14)
+	guides    map[uint32][]limitItemGuide    // by activity
+	collected map[[2]uint32][]limitItemGuide // by what they ask for
+	skinShops map[uint32]uint32              // ship_skin_template shop_id
+	goods     map[uint32]selectableGoods     // of the SHOP_SELECTABLE activities (and the event shops, 14)
 	pts       map[uint32]eventPtRow
 	frames    map[uint32]avatarFrame // activity_event_avatarframe (PT_OTHER, 87)
 }
@@ -185,7 +187,7 @@ type avatarFrame struct {
 }
 
 var eventPageData = sync.OnceValues(func() (*eventPageTables, error) {
-	tables := &eventPageTables{clients: map[uint32]json.RawMessage{}, finals: map[uint32]uint32{}, guides: map[uint32][]limitItemGuide{}, goods: map[uint32]selectableGoods{}}
+	tables := &eventPageTables{clients: map[uint32]json.RawMessage{}, finals: map[uint32]uint32{}, guides: map[uint32][]limitItemGuide{}, collected: map[[2]uint32][]limitItemGuide{}, goods: map[uint32]selectableGoods{}}
 	var templates map[uint32]eventActivityTemplate
 	var skins map[uint32]struct {
 		ShopID uint32 `json:"shop_id"`
@@ -239,6 +241,7 @@ var eventPageData = sync.OnceValues(func() (*eventPageTables, error) {
 	}
 	for _, guide := range guides {
 		tables.guides[guide.Activity] = append(tables.guides[guide.Activity], guide)
+		tables.collected[[2]uint32{guide.Type, guide.DropID}] = append(tables.collected[[2]uint32{guide.Type, guide.DropID}], guide)
 	}
 	for id := range tables.guides {
 		slices.SortFunc(tables.guides[id], func(a, b limitItemGuide) int { return int(a.ID) - int(b.ID) })
@@ -1099,10 +1102,79 @@ func taskPoolTasks(ctx context.Context, q *db.Queries, commanderID uint32, now t
 	return kept, nil
 }
 
+// collectedList is the key-value list of a LINK_COLLECT activity with how many of
+// each activity_limit_item_guide row the commander got while it ran.
+const collectedList = 2
+
+// countCollected counts what a commander got for the collection pages that run,
+// as the client does (PlayerConst.UpdateLinkActivity): the drops and the
+// furniture bought. What isn't kept as something owned (a medal, a frame, a cat)
+// or is used up (the copies of a ship) showed as never got at the next login.
+func (tx *Tx) countCollected(kind, id, count uint32, now time.Time) error {
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	for _, guide := range tables.collected[[2]uint32{kind, id}] {
+		// a guide of another kind of page (Reverse Pac-Man's gift, 239) has no count
+		if config, open := openActivity(guide.Activity, now); !open || config.Type != activityTypeLinkCollect {
+			continue
+		}
+		if err := tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: guide.Activity, ListKey: collectedList, ItemKey: guide.ID, Value: count}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// rememberCollected keeps, at login, what the collection pages are about to say
+// as counted. The client adds what it receives to what the login told it, so a
+// count that only came from what is held would go back when some of it is spent.
+func (tx *Tx) rememberCollected(now time.Time) error {
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	var kept map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
+	for _, config := range openActivities(now) {
+		guides := tables.guides[config.ID]
+		if config.Type != activityTypeLinkCollect || len(guides) == 0 {
+			continue
+		}
+		if kept == nil {
+			var err error
+			if kept, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
+				return err
+			}
+		}
+		counted := map[uint32]uint32{}
+		for _, entry := range kept[config.ID][collectedList] {
+			counted[entry.GetKey()] = entry.GetValue()
+		}
+		counts, err := linkCollectCounts(tx.ctx, tx.Queries, tx.commanderID, guides, kept[config.ID][collectedList])
+		if err != nil {
+			return err
+		}
+		for _, count := range counts {
+			if count.GetValue() == counted[count.GetKey()] {
+				continue
+			}
+			if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, collectedList, count.GetKey(), count.GetValue()); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // linkCollectCounts are a LINK_COLLECT activity's date1_key_value_list[1]:
 // what the commander owns of each activity_limit_item_guide row (the client
 // counts what it gets during the session itself).
-func linkCollectCounts(ctx context.Context, q *db.Queries, commanderID uint32, guides []limitItemGuide) ([]*protobuf.KEYVALUE_P11, error) {
+func linkCollectCounts(ctx context.Context, q *db.Queries, commanderID uint32, guides []limitItemGuide, collected []*protobuf.KEYVALUE_P11) ([]*protobuf.KEYVALUE_P11, error) {
+	got := map[uint32]uint32{}
+	for _, entry := range collected {
+		got[entry.GetKey()] = entry.GetValue()
+	}
 	need := map[uint32]bool{}
 	for _, guide := range guides {
 		need[guide.Type] = true
@@ -1177,6 +1249,7 @@ func linkCollectCounts(ctx context.Context, q *db.Queries, commanderID uint32, g
 		default:
 			n = owned[[2]uint32{guide.Type, guide.DropID}]
 		}
+		n = max(n, got[guide.ID])
 		if n > 0 {
 			counts = append(counts, &protobuf.KEYVALUE_P11{Key: proto.Uint32(guide.ID), Value: proto.Uint32(n)})
 		}
@@ -1215,7 +1288,7 @@ func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, confi
 		}
 		info.Data1 = proto.Uint32(earned - min(earned, state.Data2))
 	case activityTypeLinkCollect:
-		counts, err := linkCollectCounts(ctx, q, commanderID, tables.guides[config.ID])
+		counts, err := linkCollectCounts(ctx, q, commanderID, tables.guides[config.ID], keyValues[config.ID][collectedList])
 		if err != nil {
 			return err
 		}

@@ -359,6 +359,66 @@ func TestOracle_PrizeClaims_Tables(t *testing.T) {
 	}
 }
 
+// TestEngine_Collection_CountsAsTheGame: what a collection page (type 103) asks
+// for counts as got when it is given, whatever it is, and still does after
+// logging in again and once it is used up.
+func TestEngine_Collection_CountsAsTheGame(t *testing.T) {
+	game := newGame(t)
+	ctx := context.Background()
+	pages, rows := 0, 0
+	for id, config := range activityConfigs {
+		guides := eventPages().guides[id]
+		if config.Type != activityTypeLinkCollect || len(guides) == 0 {
+			continue
+		}
+		pages++
+		openTestActivity(t, id, config.Type)
+		c := newTestCommander(t, game.DB, time.Now())
+		said := map[uint32]uint32{} // by row, what the answer says of two
+		for _, guide := range guides {
+			drops := []*protobuf.DROPINFO{dropInfo(guide.Type, guide.DropID, 2)}
+			inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(drops) })
+			if drops[0].GetType() == guide.Type && drops[0].GetId() == guide.DropID {
+				said[guide.ID] = drops[0].GetNumber()
+			}
+		}
+		// the ships are gone
+		if err := game.DB.AdminDeleteShips(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		commander, err := game.DB.GetCommander(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list, err := game.activityList(ctx, commander)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[uint32]uint32{}
+		for _, info := range list.GetActivityList() {
+			if info.GetId() != id {
+				continue
+			}
+			for _, values := range info.GetDate1KeyValueList() {
+				if values.GetKey() == 1 {
+					for _, entry := range values.GetValueList() {
+						got[entry.GetKey()] = entry.GetValue()
+					}
+				}
+			}
+		}
+		for _, guide := range guides {
+			rows++
+			if said[guide.ID] == 0 || got[guide.ID] != said[guide.ID] {
+				t.Errorf("page %d, row %d: %d of %d/%d answered and %d at login", id, guide.ID, said[guide.ID], guide.Type, guide.DropID, got[guide.ID])
+			}
+		}
+	}
+	if pages < 10 {
+		t.Errorf("%d pages, %d rows", pages, rows)
+	}
+}
+
 // TestEngine_EventShop_LeavesThePointsTotal: buying with an event's points that
 // are an item takes nothing from the total earned. The client takes the price
 // from the points' page and from their ranking, which the maps' "Total" and the
@@ -390,5 +450,64 @@ func TestEngine_EventShop_LeavesThePointsTotal(t *testing.T) {
 	}
 	if !replied || told[page] != 5000 || told[ranking] != 5000 {
 		t.Errorf("replied %v, the page's total %d, the ranking's %d, want 5000", replied, told[page], told[ranking])
+	}
+}
+
+// TestEngine_Collection_NeverGoesBack: the game adds what it receives to what the
+// login told it. With three of a ship from before, one that comes makes four, and
+// it is still four after retiring two and logging in again.
+func TestEngine_Collection_NeverGoesBack(t *testing.T) {
+	const page = 51117 // row 217: Santa Clara, up to 4
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	openTestActivity(t, page, activityTypeLinkCollect)
+	guide := eventPages().guides[page][slices.IndexFunc(eventPages().guides[page], func(guide limitItemGuide) bool { return guide.Type == dropTypeShip })]
+	var ships []uint32
+	for range 3 {
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			ship, err := tx.AddShip(guide.DropID)
+			ships = append(ships, ship.GetId())
+			return err
+		})
+	}
+	logIn := func() uint32 {
+		t.Helper()
+		commander, err := game.DB.GetCommander(t.Context(), c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := game.engineOnLogin(t.Context(), commander, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		list, err := game.activityList(t.Context(), commander)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, info := range list.GetActivityList() {
+			for _, values := range info.GetDate1KeyValueList() {
+				for _, entry := range values.GetValueList() {
+					if info.GetId() == page && values.GetKey() == 1 && entry.GetKey() == guide.ID {
+						return entry.GetValue()
+					}
+				}
+			}
+		}
+		return 0
+	}
+	if got := logIn(); got != 3 {
+		t.Fatalf("with three, the page says %d", got)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.grantDrops([]*protobuf.DROPINFO{dropInfo(dropTypeShip, guide.DropID, 1)})
+	})
+	for _, ship := range ships[:2] {
+		if err := game.DB.DeleteShip(t.Context(), db.DeleteShipParams{ID: ship, CommanderID: c.ID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for login := range 2 {
+		if got := logIn(); got != 4 {
+			t.Errorf("login %d after one more and two retired: the page says %d and the game said 4", login+1, got)
+		}
 	}
 }
