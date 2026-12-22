@@ -879,7 +879,10 @@ func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, 
 // type 8): the item goes down and what was spent goes to the stored data1 of
 // the open PT pages counting it, so their total (ptTotal: stored data1 plus
 // the item held) and their milestones don't go down; the pages go to the
-// client after the reply (data1 the total, data4 what is left). Static audit
+// client after the reply (data1 the total, data4 what is left), and so do the
+// rankings of that PT: the client takes the price from them too (playerconst.lua
+// reducePlayerOwn, UpdatePTRank), and the map's "Total" and the "Collect N PT"
+// missions went back until the next login. Static audit
 // of the rotations, A3: without it every purchase of those shops was refused.
 func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 	spent, err := tx.SpendVirtualItem(tx.ctx, db.SpendVirtualItemParams{CommanderID: tx.commanderID, ItemID: item, Count: price})
@@ -924,6 +927,18 @@ func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 			return err
 		}
 		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
+	}
+	for _, config := range openActivities(now) {
+		if data := gamedata.IDs(config.ConfigData); config.Type != activityTypePtRank || config.ConfigID != item || len(data) == 0 || data[0] != dropTypeVItem {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		if err := tx.pushRanking(config, state, now); err != nil {
+			return err
+		}
 	}
 	return nil
 }

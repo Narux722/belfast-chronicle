@@ -239,28 +239,35 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 				return err
 			}
 		}
-		if keyValues == nil {
-			if keyValues, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
-				return err
-			}
-		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
-		}
-		// data1 the page's total, as in the login's list (localActivityInfo,
-		// ptRankEarned): the maps show it as "Total" (LevelScene ptTotal,
-		// PTRankActivity:GetTotalPtCount); eventPageInfo doesn't fill this
-		// type and the push brought the ranking's own 0
-		info := activityInfo(config, state, stop, nil)
-		if err := localActivityInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues, now); err != nil {
-			return err
-		}
 		// after the reply too: PlayerResChangeCommand means to add the
 		// change to the rankings as well (it compares the Drop itself with
 		// DROP_TYPE_RESOURCE, so it never does); the server's total lands last
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
+		if err := tx.pushRanking(config, state, now); err != nil {
+			return err
+		}
 	}
+	return nil
+}
+
+// pushRanking tells the client a PT ranking after the reply: data1 the page's
+// total, as in the login's list (localActivityInfo, ptRankEarned). The maps show
+// it as "Total" (LevelScene ptTotal, PTRankActivity:GetTotalPtCount) and the
+// "Collect N PT" missions read it; eventPageInfo doesn't fill this type and the
+// push brought the ranking's own 0.
+func (tx *Tx) pushRanking(config activityConfig, state db.CommanderActivity, now time.Time) error {
+	keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	stop := uint32(0)
+	if !config.Time.End.IsZero() {
+		stop = uint32(config.Time.End.Unix())
+	}
+	info := activityInfo(config, state, stop, nil)
+	if err := localActivityInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues, now); err != nil {
+		return err
+	}
+	tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
 	return nil
 }
 
