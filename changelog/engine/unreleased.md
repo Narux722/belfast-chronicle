@@ -22,6 +22,7 @@ This file becomes the next version's when it is released.
 - **The guild's log** came upside down at each login, the oldest line on top, while the new ones are added on top.
 - **The Bunny Plushie of Sirius's room**, her first reward in the Private Quarters, was kept and not shown until logging in again, and the guide that follows asks to give it to her.
 - **A Juustagram chat** keeps the topic it shows when another one unlocks, instead of moving to the new one at the next login.
+- **The island's daily supplies** can be taken right after signing in. They stayed hidden until the island was entered again.
 
 ## Upgrading
 

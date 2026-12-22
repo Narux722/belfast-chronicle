@@ -87,7 +87,10 @@ func (game *Game) handleIslandSignIn(client *connection.Client, req *protobuf.CS
 			public.TreeGiftVisitor = make([]uint32, islandSocialConfig.giftCount)
 			public.TreeGiftTimestamp = proto.Uint32(uint32(nextDay(now).Unix()))
 			update = islandSupplies(own, 1)
-			tx.push(update)
+			// motor: behind the answer: on it the client empties the supplies
+			// it has (IslandSignInAgency:MarkSignIn) and none showed until the
+			// next entry
+			tx.pushAfterReply(update)
 			reply.Result = result(nil)
 			return tx.islandTaskEvent(islandTaskSignIn, 1)
 		}
