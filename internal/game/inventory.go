@@ -118,6 +118,10 @@ func (tx *Tx) SpendShopResource(resourceID, amount uint32) error {
 // AddItem puts count of an item in the commander's bag, which counts for
 // TaskSubObtainItem.
 func (tx *Tx) AddItem(itemID, count uint32) error {
+	// motor: every item of the bag comes through here (mysterydrops.go)
+	if ofNoUseInTheBag(itemID, time.Now()) {
+		strayPrize(itemID, count) // motor: idem
+	}
 	if err := tx.Queries.AddItem(tx.ctx, db.AddItemParams{CommanderID: tx.commanderID, ItemID: itemID, Count: count}); err != nil {
 		return err
 	}

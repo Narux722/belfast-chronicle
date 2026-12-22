@@ -1,0 +1,307 @@
+package game
+
+// Every claim gives its prizes as what they are, and says the same it keeps
+// (holdPrize, resolveMysteryDrops): the client adds what the answer lists.
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+// strayPrizes are the prizes the package's tests left in the bag as items that
+// do nothing there, with who gave them: runTests fails on any.
+var strayPrizes struct {
+	sync.Mutex
+	list []string
+}
+
+// recordStrayPrize is strayPrize while the tests run.
+func recordStrayPrize(itemID, count uint32) {
+	callers := make([]uintptr, 24)
+	frames := runtime.CallersFrames(callers[:runtime.Callers(2, callers)])
+	var path []string
+	for {
+		frame, more := frames.Next()
+		if name, ours := strings.CutPrefix(frame.Function, "github.com/ggmolly/belfast/internal/game."); ours {
+			path = append(path, fmt.Sprintf("%s (%s:%d)", name, filepath.Base(frame.File), frame.Line))
+		}
+		if !more {
+			break
+		}
+	}
+	strayPrizes.Lock()
+	defer strayPrizes.Unlock()
+	strayPrizes.list = append(strayPrizes.list, fmt.Sprintf("%d of item %d, given by %s", count, itemID, strings.Join(path, " < ")))
+}
+
+// checkGiven fails for a prize of an answer that isn't what it stands for, or
+// that the bag doesn't have as the answer says.
+func checkGiven(t *testing.T, game *Game, commanderID uint32, where string, given []*protobuf.DROPINFO) {
+	t.Helper()
+	items, err := game.DB.ListItems(context.Background(), commanderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	held := map[uint32]uint32{}
+	for _, item := range items {
+		held[item.ItemID] = item.Count
+		if item.Count > 0 && ofNoUseInTheBag(item.ItemID, time.Now()) {
+			t.Errorf("%s: %d of item %d in the bag", where, item.Count, item.ItemID)
+		}
+	}
+	for _, drop := range given {
+		kind, id := drop.GetType(), drop.GetId()
+		if kind != dropTypeItem {
+			continue
+		}
+		if ofNoUseInTheBag(id, time.Now()) {
+			t.Errorf("%s: the answer says item %d, which isn't one of the bag", where, id)
+		} else if held[id] < drop.GetNumber() {
+			t.Errorf("%s: the answer says %d of item %d and the bag has %d", where, drop.GetNumber(), id, held[id])
+		}
+	}
+}
+
+// TestEngine_PrizeClaims_EventPoints: claiming all the prizes of the points of
+// every event.
+func TestEngine_PrizeClaims_EventPoints(t *testing.T) {
+	game := newGame(t)
+	pages, permits := 0, uint32(0)
+	for id, config := range activityConfigs {
+		row, ok := eventPages().pts[config.ConfigID]
+		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 || !ok || len(row.Target) == 0 {
+			continue
+		}
+		pages++
+		openTestActivity(t, id, config.Type)
+		c := newTestCommander(t, game.DB, time.Now())
+		var given []*protobuf.DROPINFO
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+			if err != nil {
+				return err
+			}
+			state.Data1 = slices.Max(row.Target)
+			if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+				return err
+			}
+			given, _, err = tx.ptOperation(config, 4, state.Data1, 0, time.Now())
+			return err
+		})
+		checkGiven(t, game, c.ID, fmt.Sprint("the points of ", id), given)
+		for _, drop := range given {
+			if drop.GetType() == dropTypeVItem && chapterTicketItems[drop.GetId()].kind != 0 {
+				permits += drop.GetNumber()
+			}
+		}
+	}
+	if pages < 50 || permits == 0 {
+		t.Errorf("%d pages, %d Handover Permits", pages, permits)
+	}
+}
+
+// TestEngine_PrizeClaims_SirenStars: the prizes of the stars of every zone of
+// Operation Siren.
+func TestEngine_PrizeClaims_SirenStars(t *testing.T) {
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	var claims []*protobuf.WORLDTARGET_FETCH
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		state, err := tx.worldState(serverNow())
+		if err != nil {
+			return err
+		}
+		state.Targets = nil
+		for entrance, targets := range worldEntranceTargetIDs {
+			for _, id := range targets {
+				target := worldTarget{ID: id}
+				for _, condition := range worldTargets[id].Condition {
+					target.Process = append(target.Process, worldCount{ID: condition[0], Count: condition[1]})
+				}
+				state.Targets = append(state.Targets, target)
+			}
+			claim := &protobuf.WORLDTARGET_FETCH{Id: proto.Uint32(entrance)}
+			for star := range worldTargetEntrances[entrance].stars {
+				if star <= uint32(len(targets)) {
+					claim.StarList = append(claim.StarList, star)
+				}
+			}
+			if len(claim.StarList) > 0 {
+				claims = append(claims, claim)
+			}
+		}
+		return tx.saveWorldState(state)
+	})
+	client := fakeClient(c.ID)
+	if err := game.handleWorldAchieve(client, &protobuf.CS_33602{List: claims}); err != nil {
+		t.Fatal(err)
+	}
+	reply := firstOne[*protobuf.SC_33603](t, client, 33603)
+	if reply.GetResult() != 0 || len(claims) < 50 || len(reply.GetDrops()) == 0 {
+		t.Fatalf("result %d, %d zones, %d prizes", reply.GetResult(), len(claims), len(reply.GetDrops()))
+	}
+	checkGiven(t, game, c.ID, "the stars", reply.GetDrops())
+}
+
+// TestEngine_PrizeClaims_DailyBonus: the Mystery parts and books a limited daily
+// raid bonus adds (50030) are drawn: undrawn, they were left out as things that
+// can't be kept.
+func TestEngine_PrizeClaims_DailyBonus(t *testing.T) {
+	openTestActivity(t, 50030, activityTypeDailyStageBonus)
+	for level, want := range map[uint32]uint32{201: 5, 301: 2, 401: 2, 601: 50} {
+		got := uint32(0)
+		for _, drop := range dailyStageBonus(level, nil, time.Now()) {
+			if !storableDrop(drop.GetType(), drop.GetId()) {
+				t.Errorf("%d: %d/%d can't be kept", level, drop.GetType(), drop.GetId())
+			}
+			got += drop.GetNumber()
+		}
+		if got < want {
+			t.Errorf("%d: %d more, want %d", level, got, want)
+		}
+	}
+}
+
+// TestEngine_PrizeClaims_LevelRewards: a level's Mystery Tech Pack is given with
+// the rest of its rewards.
+func TestEngine_PrizeClaims_LevelRewards(t *testing.T) {
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	checked := 0
+	for id, config := range activityConfigs {
+		levels := levelAwards()[config.ConfigID]
+		if config.Type != activityTypeLevelAward || len(levels) == 0 || checked > 0 {
+			continue
+		}
+		openTestActivity(t, id, config.Type)
+		if err := game.DB.SetCommanderExp(context.Background(), db.SetCommanderExpParams{ID: c.ID, Level: 120}); err != nil {
+			t.Fatal(err)
+		}
+		for level, drops := range levels {
+			if !slices.ContainsFunc(drops, func(drop []uint32) bool { return drop[0] == dropTypeItem && mysteryPlaceholder(drop[1]) }) {
+				continue
+			}
+			checked++
+			reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(id), Cmd: proto.Uint32(1), Arg1: proto.Uint32(level)})
+			if reply.GetResult() != 0 || len(reply.GetAwardList()) < len(drops) {
+				t.Errorf("level %d: result %d, %d of its %d rewards", level, reply.GetResult(), len(reply.GetAwardList()), len(drops))
+			}
+			checkGiven(t, game, c.ID, fmt.Sprint("level ", level), reply.GetAwardList())
+		}
+	}
+	if checked == 0 {
+		t.Error("no level with a Mystery reward")
+	}
+}
+
+// TestEngine_PrizeClaims_HeldAsAnswered: whatever the claim, grantDrops makes a
+// prize that isn't an item of the bag what it is on the entry the answer
+// carries; one that waits for its event stays an item in both.
+func TestEngine_PrizeClaims_HeldAsAnswered(t *testing.T) {
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	closeTestActivity(t, 51217)
+	drops := []*protobuf.DROPINFO{dropInfo(dropTypeItem, 60327, 3), dropInfo(dropTypeItem, 59001, 9), dropInfo(dropTypeItem, 68714, 5), dropInfo(dropTypeItem, 20001, 2)}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(drops) })
+	want := [][3]uint32{{dropTypeVItem, 60327, 3}, {dropTypeResource, ResourceGold, 9}, {dropTypeItem, 68714, 5}, {dropTypeItem, 20001, 2}}
+	for i, drop := range drops {
+		if got := [3]uint32{drop.GetType(), drop.GetId(), drop.GetNumber()}; got != want[i] {
+			t.Errorf("answered %v, want %v", got, want[i])
+		}
+	}
+	checkGiven(t, game, c.ID, "the claim", drops)
+}
+
+// prizeTables are the tables that pay an item that isn't one of the bag, and
+// where its prizes become what they are. A table that isn't here is a claim
+// nobody looked at.
+var prizeTables = map[string]string{
+	"activity_7_day_sign":                 "configDrops (activities.go)",
+	"activity_event_pt":                   "resolveMysteryDrops (eventpages.go)",
+	"activity_event_pt_consume":           "resolveMysteryDrops (train.go)",
+	"activity_event_sign":                 "resolveMysteryDrops (manualsign.go)",
+	"activity_level_award":                "configDrops (levelaward.go)",
+	"activity_liner_time_group":           "configDrops (liner.go)",
+	"activity_series_enemy":               "resolveContent (bossrush.go)",
+	"activity_template":                   "configDrops (dailystagebonus.go); the rest only shows them",
+	"activity_vote":                       "resolveMysteryDrops (voting.go)",
+	"battlepass_event_award":              "resolveMysteryDrops (passes.go)",
+	"black_friday_battlepass_event_award": "resolveMysteryDrops (passes.go)",
+	"commander_home":                      "its own list (meowfficerdata.go)",
+	"expedition_data_template":            "only shows them: the server draws a battle's",
+	"gameset":                             "configDrops (weekly.go); the rest only shows them",
+	"guild_base_event":                    "configDrops (guildevents.go)",
+	"guild_boss_event":                    "configDrops (guildevents.go)",
+	"item_data_statistics":                "resolveContent (items.go)",
+	"item_virtual_data_statistics":        "resolveContent (items.go)",
+	"mini_game":                           "resolveMysteryDrops (minigamestagedrops.go)",
+	"return_pt_template":                  "configDrops (reflux.go)",
+	"return_sign_template":                "configDrops (reflux.go)",
+	"return_task_template":                "configDrops (reflux.go)",
+	"ship_strengthen_meta":                "configDrops (metapt.go)",
+	"task_data_template":                  "configDrops (tasks.go)",
+	"technology_data_template":            "only shows them: the server draws a project's (technology.go)",
+	"world_chapter_colormask":             "resolveMysteryDrops (worldachieve.go)",
+	"world_expedition_data":               "resolveContent (worldloot.go)",
+	"world_task_data":                     "configDrops (worldtask.go)",
+}
+
+// TestOracle_PrizeClaims_Tables: no other table of the client pays one.
+func TestOracle_PrizeClaims_Tables(t *testing.T) {
+	prize := regexp.MustCompile(`\[\s*2,\s*(\d+),\s*\d+\s*[,\]]`)
+	found := map[string]bool{}
+	for _, dir := range []string{"ShareCfg", "sharecfgdata", filepath.Join("server", "overlay")} {
+		err := filepath.WalkDir(filepath.Join(dataTest, "EN", dir), func(path string, entry fs.DirEntry, err error) error {
+			if err != nil || entry.IsDir() || filepath.Ext(path) != ".json" {
+				return err
+			}
+			table := strings.TrimSuffix(entry.Name(), ".json")
+			if found[table] {
+				return nil
+			}
+			raw, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			for _, match := range prize.FindAllSubmatch(raw, -1) {
+				id, err := strconv.ParseUint(string(bytes.TrimSpace(match[1])), 10, 32)
+				if err != nil {
+					continue
+				}
+				if _, virtual := virtualItemIDs[uint32(id)]; virtual && !itemExists(uint32(id)) {
+					found[table] = true
+					if prizeTables[table] == "" {
+						t.Errorf("%s pays item %d, which isn't one of the bag: see that its claim turns it into what it is (configDrops, resolveMysteryDrops) and add it to prizeTables", table, id)
+					}
+					break
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for table := range prizeTables {
+		if !found[table] {
+			t.Errorf("%s pays none", table)
+		}
+	}
+}

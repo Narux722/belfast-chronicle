@@ -496,6 +496,7 @@ func (game *Game) handleWorldAchieve(client *connection.Client, req *protobuf.CS
 		if len(drops) == 0 {
 			return errRefused
 		}
+		drops = resolveMysteryDrops(drops) // motor: mysterydrops.go
 		if err := tx.grantWorldDrops(state, drops); err != nil {
 			return err
 		}

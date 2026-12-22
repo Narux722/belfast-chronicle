@@ -88,11 +88,11 @@ func (game *Game) levelAwardOperation(client *connection.Client, config activity
 				reason = "already claimed"
 				return errRefused
 			}
-			// what belfast can store (a mystery tech pack it can't open is
-			// left out rather than failing the claim)
+			// what belfast can store (what it can't is left out rather than
+			// failing the claim); a mystery tech pack, which configDrops draws, too
 			var storable [][]uint32
 			for _, drop := range drops {
-				if storableDrop(drop[0], drop[1]) {
+				if storableDrop(drop[0], drop[1]) || drop[0] == dropTypeItem && mysteryPlaceholder(drop[1]) {
 					storable = append(storable, drop)
 				}
 			}

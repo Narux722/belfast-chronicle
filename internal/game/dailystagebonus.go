@@ -38,7 +38,11 @@ func dailyStageBonus(level uint32, drops []*protobuf.DROPINFO, now time.Time) []
 			if len(entry) < 2 || json.Unmarshal(entry[0], &id) != nil || id != level || json.Unmarshal(entry[1], &drop) != nil || len(drop) != 3 {
 				continue
 			}
-			drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+			// a Mystery part or book is drawn here (mysterydrops.go): what follows
+			// leaves out what can't be kept
+			for _, given := range configDrops([][]uint32{drop}) {
+				drops = mergeDrop(drops, given.GetType(), given.GetId(), given.GetNumber())
+			}
 		}
 	}
 	return drops

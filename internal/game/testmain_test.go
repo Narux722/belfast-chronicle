@@ -118,7 +118,13 @@ func runTests(m *testing.M) int {
 		return 1
 	}
 	loadData = time.Since(start)
-	return m.Run()
+	strayPrize = recordStrayPrize
+	code := m.Run()
+	for _, stray := range strayPrizes.list {
+		fmt.Fprintln(os.Stderr, "FAIL: a prize kept as an item that does nothing in the bag:", stray)
+		code = 1
+	}
+	return code
 }
 
 // copyData copies versions.json and the EN region of data\ to dst. The table

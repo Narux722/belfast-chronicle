@@ -48,6 +48,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 	var cats []*protobuf.COMMANDERINFO
 	var island []*protobuf.DROPINFO
 	for _, entry := range drops {
+		holdPrize(entry, time.Now()) // motor: an item that isn't one of the bag, as what it is (mysterydrops.go)
 		kind, id, count := entry.GetType(), entry.GetId(), entry.GetNumber()
 		switch {
 		case isIslandDrop(kind):
