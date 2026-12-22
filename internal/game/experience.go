@@ -10,6 +10,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"sync" // motor: packageLevels
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -301,6 +302,40 @@ func addCommanderExp(tx *Tx, gained uint32) error {
 		return err
 	}
 	return nil // motor: the commission teams follow the cleared chapters, not the level (commissionteams.go)
+}
+
+// motor: packageLevels is gameset package_lv: the commander level each
+// "Instant Commander Level" item (virtual_type 23) raises to.
+var packageLevels = sync.OnceValue(func() map[uint32]uint32 {
+	levels := map[uint32]uint32{}
+	var rows [][]uint32
+	if err := gamedata.GamesetDescription("package_lv", &rows); err != nil {
+		logger.WithFields("Drops").Warn("gameset package_lv: " + err.Error())
+	}
+	for _, row := range rows {
+		if len(row) >= 2 {
+			levels[row[0]] = row[1]
+		}
+	}
+	return levels
+})
+
+// motor: raiseToLevel gives the commander the exp left to the start of a level
+// (Player:addExpToLevel, what the client does with the item itself), nothing
+// past it.
+func (tx *Tx) raiseToLevel(target uint32) error {
+	commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	var needed uint32 // motor: idem, the levels in between
+	for level := commander.Level; level < min(target, commanderMaxLevel); level++ {
+		needed += commanderLevels[level].Exp
+	}
+	if needed <= commander.Exp {
+		return nil
+	}
+	return addCommanderExp(tx, needed-commander.Exp)
 }
 
 // shipExpBooks is the exp one ship exp book gives, by item: the
