@@ -54,6 +54,7 @@ This file becomes the next version's when it is released.
 - **The island's restaurants** get the new day's openings and event at midnight, with the island open.
 - **The island's reminders on the main screen**, the delegations and restaurants to collect or to start, are there after logging in. They came back only once the island had been visited.
 - **Operation Siren's compass** counts the enemies beaten in the zone after logging in, not the ones of every zone.
+- **The missions on the level and stars of a ship an event lends** started at 0 the day she came, and only counted her as she is from the next login on.
 
 ## Upgrading
 

@@ -344,3 +344,31 @@ func TestEngine_NPC_CopyFromBefore(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_NPC_LoanMovesItsMissions: the missions of the event on the lent
+// ship's level and stars ("Get Musashi-chan to Level 10") count the ship as
+// it comes, as the next login does: the game showed them at 0 until then.
+func TestEngine_NPC_LoanMovesItsMissions(t *testing.T) {
+	loanOfTest(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	want := map[uint32]int{25581: 1, 25589: int(shipTemplates[305171].Star)}
+	for task := range want {
+		startTask(t, game, c.ID, task)
+	}
+	client := fakeClient(c.ID)
+	if err := game.handleActivityOperation(client, &protobuf.CS_11202{ActivityId: proto.Uint32(50832), Cmd: proto.Uint32(1)}); err != nil {
+		t.Fatal(err)
+	}
+	var pushes []proto.Message
+	for _, packet := range sentPackets(t, client) {
+		if push, ok := packet.Msg.(*protobuf.SC_20002); ok {
+			pushes = append(pushes, push)
+		}
+	}
+	for task, progress := range want {
+		if got := taskPushed(pushes, task); got != progress {
+			t.Errorf("the ship lent, mission %d (%d) is told at %d, %d was expected", task, taskConfigs[task].SubType, got, progress)
+		}
+	}
+}
