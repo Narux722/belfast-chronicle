@@ -347,6 +347,11 @@ func (m *worldMap) outdated(state *worldState) bool {
 func (state *worldState) enterMap(m *worldMap) {
 	if state.mapTemplate(m.RandomID) == 0 {
 		state.Maps = append(state.Maps, worldMapID{RandomID: m.RandomID, TemplateID: m.TemplateID})
+		// motor: the enemies each fleet beat (kill_count) count from a new
+		// map, as in the client (WorldAtlas:UpdateCostMap)
+		for _, fleet := range state.Fleets {
+			fleet.KillCount = 0
+		}
 	}
 }
 
