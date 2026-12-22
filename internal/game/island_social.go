@@ -147,6 +147,9 @@ func (tx *Tx) saveIsland(state *islandState) error {
 	if state.commanderID == tx.commanderID {
 		return nil
 	}
+	if saved, err := saveOtherIslandExt(tx, state); saved || err != nil { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	return saveIsland(tx.ctx, tx.Queries, state)
 }
 

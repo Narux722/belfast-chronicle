@@ -295,6 +295,20 @@ var guildRecommendExt = func(tx *Tx, guildID, ownerID, shipID uint32, recommend 
 	return false, nil
 }
 
+// otherIslandExt is the island of a player who isn't a commander (default:
+// none).
+var otherIslandExt = func(tx *Tx, id uint32) (*islandState, error) { return nil, nil }
+
+// saveOtherIslandExt stores what the asking commander changed in such an
+// island, telling whether it did (default: no).
+var saveOtherIslandExt = func(tx *Tx, state *islandState) (bool, error) { return false, nil }
+
+// friendRequestExt may answer a friend request itself, telling whether it did
+// (default: no).
+var friendRequestExt = func(game *Game, client *connection.Client, req *protobuf.CS_50003) (bool, error) {
+	return false, nil
+}
+
 // searchPlayerExt answers a player search (default: the official handler).
 var searchPlayerExt = (*Game).handleSearchPlayer
 

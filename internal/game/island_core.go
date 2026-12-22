@@ -394,7 +394,11 @@ func (tx *Tx) otherIsland(commanderID uint32) (*islandState, error) {
 	if commanderID == tx.commanderID {
 		return tx.island()
 	}
-	return readIsland(tx.ctx, tx.Queries, commanderID)
+	state, err := readIsland(tx.ctx, tx.Queries, commanderID)
+	if err != nil || state != nil {
+		return state, err
+	}
+	return otherIslandExt(tx, commanderID) // motor: an extension point (motor_ext.go)
 }
 
 // saveOwnIsland stores the island Tx.island loaded, if any.

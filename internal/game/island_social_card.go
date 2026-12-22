@@ -75,12 +75,7 @@ func (game *Game) handleIslandCard(client *connection.Client, req *protobuf.CS_2
 		if name == "" {
 			commander, err := tx.GetCommander(tx.ctx, req.GetUserId())
 			if err == nil {
-				var suffix []string
-				_ = islandSetList("island_default_name", &suffix)
-				name = commander.Name
-				if len(suffix) > 0 {
-					name += suffix[0]
-				}
+				name = islandDefaultName(commander.Name) // motor: shared with an island that isn't a commander's
 			}
 		}
 		now := serverNow()
@@ -118,6 +113,17 @@ func (game *Game) handleIslandCard(client *connection.Client, req *protobuf.CS_2
 		return err
 	}
 	return client.Send(reply)
+}
+
+// motor: islandDefaultName is what an island nobody named is called, its
+// owner's name with island_default_name.
+func islandDefaultName(owner string) string {
+	var suffix []string
+	_ = islandSetList("island_default_name", &suffix)
+	if len(suffix) > 0 {
+		return owner + suffix[0]
+	}
+	return owner
 }
 
 // islandBestAchievements is the highest stage achievement the island
