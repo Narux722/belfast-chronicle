@@ -160,7 +160,6 @@ var readOnce = []struct {
 	{"map_strikes.json", func() bool { return mapStrikes().Enabled }},
 	{"map_ships.json", func() bool { return mapShips() != nil }},
 	{"chapter_handover.json", func() bool { return handoverAtMostClient() }},
-	{"npc_loans.json", func() bool { return npcLoansLayer() != nil }},
 	{"monopoly.json", func() bool { return monopolyLayer() != nil }},
 	{"puzzle_connect.json", func() bool { return puzzleConnectLayer() != nil }},
 	{"town.json", func() bool { return townLayer() != nil }},

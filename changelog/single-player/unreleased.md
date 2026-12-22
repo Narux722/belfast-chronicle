@@ -17,7 +17,6 @@ This file becomes the next version's when it is released.
 - **The outfits sold in a pack of their own** (To You, My Hero) showed as owned with the purchase and vanished at the next login until the mail they waited in was claimed. They are the commander's at once, without a mail. A mail from before still gives its outfit.
 - **The month's Specialized Cores** went back to 0 in the commission panel by logging in again, with the monthly cap lifted (`specialized_cores.json`). The cap is lifted, not the count.
 - **An SP stage closed after its first win, and Hard maps after the third, until logging in again**, with the daily quotas lifted (`map_quotas.json`): the server let the fleet sortie, but the game counted its own wins against its own tables, which also cut the multiple sorties there. The game now gets a quota of 999 for both, and the server tells it the day's wins, so that what is left is the same after logging in again. With the option off, the official quotas stay on both sides.
-- **A ship lent by an event that becomes yours** (the points or the missions of that event give the same ship) stayed marked as lent and out of the Archive until logging in again: it could not be retired nor sent to a commission, the backyard or Operation Siren, and did not count for Fleet Technology. The game now unlocks it at once, as it does with the official gift.
 
 ## Engine
 
