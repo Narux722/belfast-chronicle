@@ -1192,6 +1192,38 @@ func (tx *Tx) countCollected(kind, id, count uint32, now time.Time) error {
 	return nil
 }
 
+// npcTask is the task of the ship an activity hands over at the main screen
+// (config_client.npc: story, task), 0 without one. The client claims it with a
+// command of its own (FetchNpcShipCommand), which shows the ship and doesn't add
+// it to the collection pages as any other prize is: they have to be told.
+func npcTask(activity uint32) uint32 {
+	var client struct {
+		NPC []json.RawMessage `json:"npc"`
+	}
+	task := uint32(0)
+	if json.Unmarshal(activityClients()[activity], &client) != nil || len(client.NPC) < 2 || json.Unmarshal(client.NPC[1], &task) != nil {
+		return 0
+	}
+	return task
+}
+
+// collectedPages are the collection pages running at now that count some of drops.
+func collectedPages(drops []*protobuf.DROPINFO, now time.Time) []uint32 {
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	var pages []uint32
+	for _, drop := range drops {
+		for _, guide := range tables.collected[[2]uint32{drop.GetType(), drop.GetId()}] {
+			if config, open := openActivity(guide.Activity, now); open && config.Type == activityTypeLinkCollect && !slices.Contains(pages, guide.Activity) {
+				pages = append(pages, guide.Activity)
+			}
+		}
+	}
+	return pages
+}
+
 // rememberCollected keeps, at login, what the collection pages are about to say
 // as counted. The client adds what it receives to what the login told it, so a
 // count that only came from what is held would go back when some of it is spent.

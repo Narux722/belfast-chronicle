@@ -294,7 +294,8 @@ func vitemsTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 // finishActivityTasksHandingIn is finishActivityTasks for a claim that may
 // hold tasks that hand in an activity's items: the items leave the bag, a
 // pier fleet's award comes with the drops and a task that repeats is open
-// again. It returns as well what to tell the client after the reply.
+// again. It returns as well the activities to tell the client whole after the
+// reply: the bags taken from, and the collection pages of an npcTask's ship.
 func (tx *Tx) finishActivityTasksHandingIn(actID uint32, tasks []activityTask) ([]*protobuf.DROPINFO, *protobuf.ACT_TASK_LIST, []uint32, error) {
 	var extra []*protobuf.DROPINFO
 	var bags []uint32
@@ -354,6 +355,16 @@ func (tx *Tx) finishActivityTasksHandingIn(actID uint32, tasks []activityTask) (
 		}
 		if err := tx.AdminActivityDeleteTask(tx.ctx, db.AdminActivityDeleteTaskParams{CommanderID: tx.commanderID, ActID: actID, TaskID: task.taskID}); err != nil {
 			return nil, nil, nil, err
+		}
+	}
+	for _, task := range tasks {
+		if npcTask(actID) != task.taskID {
+			continue
+		}
+		for _, page := range collectedPages(drops, time.Now()) {
+			if !slices.Contains(bags, page) {
+				bags = append(bags, page)
+			}
 		}
 	}
 	return append(drops, extra...), removed, bags, nil
