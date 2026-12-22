@@ -29,9 +29,19 @@ package game
 //     becomes the commander's own;
 //   - when the activity ends with data2 still lent, the client forces a
 //     re-login: the server takes the ship away (strong hint).
-// A ship drop of the same ship ([4, config_id]: r12's mission 23853, r08's
-// PT page) is a second, ordinary copy here; turning the loan into the
-// commander's own instead is a choice left to a layer.
+//
+// A ship drop of the same ship ([4, config_id]: its event's PT page or last
+// mission) turns the loan into the commander's own too, not into a second
+// copy [wiki CN, the event pages of Little Cheshire and Little Prinz Eugen:
+// the reward "turns the temporary character into a permanent one", and one
+// not turned leaves with what was spent on it; wiki JP, Shizuku's event 521:
+// the 7th mission makes her join, the 8th, 9th and 10th give further copies;
+// wiki EN, A Cookie For Mew!: "would permanently join your fleet"]. The prize
+// is answered as the client has it for the virtual item, DROP_TYPE_OPERATION
+// 3 with the ship's id: Drop's TransCase takes that one id of the type, and
+// its AddItemCase unlocks the ship, takes it off the lent ones and enters its
+// group in the archives. A SC_12010 would only build the ship again: its
+// group out of the archives and the ship still marked until the next login.
 //
 // Kept: the activity's data1/data2 as the client sets them, and key-value
 // list npcLoanList (item the ship, value 1 while lent). npcLoans keeps the
@@ -43,8 +53,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"maps"
+	"slices"
 	"sync"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -54,6 +68,9 @@ import (
 )
 
 const (
+	// dropOperationUnlock is the dropTypeOperation that makes a lent ship, the
+	// one the drop's count names, the commander's own
+	dropOperationUnlock       = 3
 	activityTypeNpcCollection = 15         // ACTIVITY_TYPE_NPC_COLLECTION
 	npcLoanList               = 0xB0FF0015 // an activity's lent ship (key-value list, not sent)
 	vitemTypeNpcGift          = 17         // item_virtual_data_statistics: the lent ship given for good
@@ -89,6 +106,17 @@ var npcGiftItems = sync.OnceValue(func() map[uint32]uint32 {
 	}
 	return items
 })
+
+// npcLentTemplates are the ships the activities of the tables lend.
+func npcLentTemplates() map[uint32]bool {
+	templates := map[uint32]bool{}
+	for _, config := range activityConfigs {
+		if config.Type == activityTypeNpcCollection {
+			templates[config.ConfigID] = true
+		}
+	}
+	return templates
+}
 
 // npcCollectionOperation is FetchNpcShipActivityCommand's CS_11202: the
 // activity's ship, lent.
@@ -178,8 +206,69 @@ func (tx *Tx) npcLoan(activity uint32) (uint32, error) {
 	return 0, nil
 }
 
+// lentShipDrop is how many ships a ship drop adds: none when it is one of a
+// ship an activity lends the commander, which becomes the commander's own
+// instead, the entry then saying so. A prize of several copies (no table has
+// one) stays as it is, the loan with it: one entry can't say both.
+func (tx *Tx) lentShipDrop(entry *protobuf.DROPINFO) (uint32, error) {
+	count := entry.GetNumber()
+	if count != 1 {
+		return count, nil
+	}
+	activity, shipID, err := tx.npcLoanOfShip(entry.GetId())
+	if err != nil || shipID == 0 {
+		return count, err
+	}
+	if err := tx.endNpcLoan(activity, shipID); err != nil {
+		return count, err
+	}
+	entry.Type, entry.Id, entry.Number = proto.Uint32(dropTypeOperation), proto.Uint32(dropOperationUnlock), proto.Uint32(shipID)
+	return 0, nil
+}
+
+// npcLoanOfShip is the activity and ship lending the commander a ship of
+// that template now, 0s when none; of two, the first activity's by id.
+func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
+	if !npcLentTemplates()[templateID] {
+		return 0, 0, nil
+	}
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, activity := range slices.Sorted(maps.Keys(lists)) {
+		if activityConfigs[activity].ConfigID != templateID {
+			continue
+		}
+		for _, entry := range lists[activity][npcLoanList] {
+			if entry.GetValue() == 1 {
+				return activity, entry.GetKey(), nil
+			}
+		}
+	}
+	return 0, 0, nil
+}
+
+// npcCopyGiven tells whether the commander got a copy of its own of a lent
+// ship after the loan began: its event's prize, from before lentShipDrop, when
+// it was given apart.
+func (tx *Tx) npcCopyGiven(shipID uint32) (bool, error) {
+	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return false, err
+	}
+	i := slices.IndexFunc(ships, func(ship db.Ship) bool { return ship.ID == shipID })
+	if i < 0 {
+		return false, nil
+	}
+	group := shipGroup(ships[i].TemplateID)
+	return slices.ContainsFunc(ships, func(ship db.Ship) bool {
+		return ship.ID > shipID && shipGroup(ship.TemplateID) == group && npcLoanOf(tx.commanderID, ship.ID) == 0
+	}), nil
+}
+
 // endNpcLoan makes a lent ship the commander's own (the client unlocks it
-// itself: DROP_TYPE_OPERATION, or the SC_12010 the caller pushes). Its group
+// itself: DROP_TYPE_OPERATION). Its group
 // enters the archives then, with what the ship reached while lent, as the
 // client's flushCollection right after the unlock does: a new entry pushes
 // the archive count medal's SC_17002, as a new ship's does (AddShip).
@@ -235,10 +324,15 @@ func (tx *Tx) grantNpcGift(activity uint32) error {
 }
 
 // syncNpcLoans runs at login: the loans of running activities go to
-// npcLoans, the ships of ended ones are taken away (from the fleets too).
+// npcLoans, the ships of ended ones are taken away (from the fleets too). A
+// ship whose event gave a copy apart (npcCopyGiven) is the commander's own
+// already: it stays, with what was put into it, and the copy too.
 func (game *Game) syncNpcLoans(ctx context.Context, commanderID uint32, now time.Time) error {
 	return game.DB.InTx(ctx, func(queries *db.Queries) error {
 		tx := newTx(ctx, queries, commanderID)
+		if err := rememberNpcLoans(ctx, queries, commanderID); err != nil {
+			return err
+		}
 		lists, err := activityKeyValues(ctx, queries, commanderID)
 		if err != nil {
 			return err
@@ -250,6 +344,15 @@ func (game *Game) syncNpcLoans(ctx context.Context, commanderID uint32, now time
 					continue
 				}
 				shipID := entry.GetKey()
+				if given, err := tx.npcCopyGiven(shipID); err != nil {
+					return err
+				} else if given {
+					if err := tx.endNpcLoan(activity, shipID); err != nil {
+						return err
+					}
+					logger.WithFields("NpcLoan", logger.FieldValue("commander", commanderID), logger.FieldValue("ship", shipID)).Info("the event gave a copy of the lent ship: the lent one is the commander's own too")
+					continue
+				}
 				open := false
 				if _, open = openActivity(activity, now); !open {
 					if own == nil {

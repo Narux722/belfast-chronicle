@@ -84,7 +84,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 		case kind == dropTypeShip:
-			count, err := lentShipDropExt(tx, entry) // motor: an extension point (motor_ext.go), the lent ship becomes the commander's own
+			count, err := tx.lentShipDrop(entry) // motor: a ship lent by its event becomes the commander's own (npcloans.go)
 			if err != nil {
 				return err
 			}

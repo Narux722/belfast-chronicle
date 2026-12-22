@@ -4,6 +4,7 @@ package game
 
 import (
 	"maps"
+	"slices"
 	"testing"
 	"time"
 
@@ -258,5 +259,88 @@ func TestEngine_NPC_OutsideTheArchive(t *testing.T) {
 	}
 	if !notified {
 		t.Errorf("the new entry did not notify the Archive entries medal: %v", tx.pushes)
+	}
+}
+
+// TestEngine_NPC_PrizeKeepsTheLent: the ship drop of the lent ship makes the
+// lent one the commander's own and gives no other copy, and the prize is
+// answered as the client's unlock of that ship (DROP_TYPE_OPERATION), which
+// also enters it in its Archive. The next ones are copies [wiki JP, event
+// 521: Shizuku joins with the 7th mission, the 8th to 10th give more of her;
+// wiki CN: the reward turns the temporary character into a permanent one].
+func TestEngine_NPC_PrizeKeepsTheLent(t *testing.T) {
+	loanOfTest(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	_, ship := loan(t, game, c.ID)
+	mark := func() uint32 { return npcLoanOf(c.ID, ship.GetId()) }
+	grant := func(drops []*protobuf.DROPINFO) *Tx {
+		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(drops) })
+		return tx
+	}
+	// two in one prize, which no table has: two copies, and the loan goes on
+	drops := configDrops([][]uint32{{dropTypeShip, 305171, 2}})
+	grant(drops)
+	if n := len(shipsOf(t, game, c.ID, 305171)); n != 3 || mark() != 50832 || drops[0].GetType() != dropTypeShip || drops[0].GetNumber() != 2 {
+		t.Errorf("a prize of two copies: %d ships, mark %d, answered %v; the lent one and two copies were expected", n, mark(), drops[0])
+	}
+
+	other := newTestCommander(t, game.DB, dayShop)
+	c, ship = other, nil
+	_, ship = loan(t, game, c.ID)
+	drops = configDrops([][]uint32{{dropTypeShip, 305171, 1}})
+	tx := grant(drops)
+	if n := len(shipsOf(t, game, c.ID, 305171)); n != 1 || mark() != 0 || len(tx.pushesAfterReply) != 0 || len(tx.newShips) != 0 {
+		t.Errorf("the prize: %d ships, mark %d, %d notices, %d new ships; one, unmarked, and nothing besides the prize were expected", n, mark(), len(tx.pushesAfterReply), len(tx.newShips))
+	}
+	if got, want := [3]uint32{drops[0].GetType(), drops[0].GetId(), drops[0].GetNumber()}, [3]uint32{10, 3, ship.GetId()}; got != want {
+		t.Errorf("the prize is answered as %v, the client's unlock of the lent ship is %v", got, want)
+	}
+	if _, archived := groupArchived(t, game, c.ID, shipGroup(305171)); !archived {
+		t.Error("the ship is owned now and its group did not enter the Archive")
+	}
+	// the event's further ones
+	drops = configDrops([][]uint32{{dropTypeShip, 305171, 1}})
+	if tx := grant(drops); len(shipsOf(t, game, c.ID, 305171)) != 2 || len(tx.newShips) != 1 || drops[0].GetType() != dropTypeShip {
+		t.Errorf("the next one: %d ships, %d new, answered %v; a copy was expected", len(shipsOf(t, game, c.ID, 305171)), len(tx.newShips), drops[0])
+	}
+	// a mail's drops are merged once given: the ship an operation names isn't an amount
+	merged := mergeDrops([]*protobuf.DROPINFO{dropInfo(10, 3, 7), dropInfo(10, 3, 9)})
+	if len(merged) != 2 || merged[0].GetNumber() != 7 || merged[1].GetNumber() != 9 {
+		t.Errorf("two unlocked ships merged into %v", merged)
+	}
+}
+
+// TestEngine_NPC_CopyFromBefore: a commander whose event already gave the
+// copy apart, before the prize kept the lent ship, doesn't lose the lent one
+// at the event's end: the login makes it its own, and takes nothing. A copy
+// owned from before the loan says nothing of the event's prize.
+func TestEngine_NPC_CopyFromBefore(t *testing.T) {
+	for _, before := range []bool{false, true} {
+		config := loanOfTest(t)
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, dayShop)
+		addCopy := func() {
+			inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.AddShip(305171); return err })
+		}
+		if before {
+			addCopy()
+		}
+		_, ship := loan(t, game, c.ID)
+		if !before {
+			addCopy()
+		}
+		npcLoans.Clear()
+		activityConfigs[config.ID] = activityConfig{ID: config.ID, Type: config.Type, ConfigID: config.ConfigID, Time: gamedata.Window{Start: time.Unix(1, 0), End: time.Unix(2, 0)}}
+		for range 2 { // and the next login changes nothing more
+			if err := game.syncNpcLoans(t.Context(), c.ID, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		ships := shipsOf(t, game, c.ID, 305171)
+		kept := slices.ContainsFunc(ships, func(s db.Ship) bool { return s.ID == ship.GetId() })
+		if kept == before || npcLoanOf(c.ID, ship.GetId()) != 0 || len(ships) != map[bool]int{false: 2, true: 1}[before] {
+			t.Errorf("copy from before the loan %v: the lent ship stays %v, %d ships, mark %d", before, kept, len(ships), npcLoanOf(c.ID, ship.GetId()))
+		}
 	}
 }
