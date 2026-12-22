@@ -391,7 +391,7 @@ func (tx *Tx) pushFrontier(config activityConfig) error {
 // (model/vo/drop.lua TransCase, virtual_type 28; TownActivity:AddGold): sent
 // as is, a task's 100 Ingots read "Ingots x0".
 func (tx *Tx) addFrontierItem(item, count uint32, now time.Time) (uint32, error) {
-	config, open := openActivity(frontierItems()[item], now)
+	config, open := runningOfType(frontierItems()[item], activityTypeFrontierTown, now)
 	if !open {
 		return count, tx.AddVirtualItem(item, count)
 	}

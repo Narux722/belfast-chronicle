@@ -14,9 +14,9 @@ package game
 //     event, opened];
 //   - CS_11202 cmd 1 opens one: the client takes one from data1, one from
 //     data2 while it has any, adds one to data1_list[2] and shows award_list;
-//   - a drop of a virtual_type 11 item adds its count to the data1 of its
-//     link_id activity (Red Envelope 60024 for 4665 ... 60027 for 50416): the
-//     event's mini-games and the colouring book give them.
+//   - a drop of a virtual_type 11 item (Red Envelope 60024 of 4665 ... 60027 of
+//     50416) adds its count to the data1 of the activity of this type that runs:
+//     the event's mini-games, log-in and colouring book give them.
 //
 // What the official server decides, from the EN wiki [wiki EN: Happy Lunar
 // New Year 2023 to 2026, "Manjuu Resort"; medium]: "The first 15 envelopes are
@@ -119,11 +119,12 @@ func redPacketInfo(state db.CommanderActivity, info *protobuf.ACTIVITYINFO) {
 	info.Data1List = state.Data1List
 }
 
-// addRedPackets adds an envelope drop to its open activity's data1, or keeps
-// it as a virtual item when the activity isn't open.
+// addRedPackets adds an envelope drop to the data1 of the envelopes that run,
+// whatever year it is of (runningOfType), or keeps it as a virtual item when
+// none do: the next login with some gives it (convertMysteryItems).
 func (tx *Tx) addRedPackets(item, count uint32, now time.Time) error {
-	config, open := openActivity(redPacketItems()[item], now)
-	if !open || config.Type != activityTypeRedPackets {
+	config, open := runningOfType(redPacketItems()[item], activityTypeRedPackets, now)
+	if !open {
 		return tx.AddVirtualItem(item, count)
 	}
 	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)

@@ -376,6 +376,24 @@ func placeholderDrop(kind, id uint32) (uint32, uint32) {
 	return kind, id
 }
 
+// runningOfType is the activity a prize goes to when the client looks for it by
+// its type and not by the prize's link_id (model/vo/drop.lua AddItemCase: 9 the
+// Monopoly boards, 11 the red envelopes, 27 and 28 the frontier town; the first
+// it finds): the linked one if it runs, else the one of that type that does. An
+// event that comes back pays the prizes of the year before (the log-in of the
+// 2025 Manjuu Resort, 5782, gives 2024's Red Envelopes).
+func runningOfType(linked, kind uint32, now time.Time) (activityConfig, bool) {
+	if config, open := openActivity(linked, now); open && config.Type == kind {
+		return config, true
+	}
+	for _, config := range openActivities(now) {
+		if config.Type == kind {
+			return config, true
+		}
+	}
+	return activityConfig{}, false
+}
+
 // PT pages that count battles (local, 2026-11-30):
 // activity_event_pt rows with no resource (pt 0) whose
 // data1 the server counts: type 4 the battles won ("Endless Drama in the
