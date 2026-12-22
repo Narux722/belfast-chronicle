@@ -48,3 +48,36 @@ func TestEngine_Guild_FundsLogInOrder(t *testing.T) {
 		t.Errorf("the lines came as %v, not %v", members, want)
 	}
 }
+
+// TestEngine_Guild_LogNewestFirst: the guild's log goes whole with the newest
+// line first, where the client also puts the ones that come later
+// (Guild:addLog, GuildThemePage:AppendLog): the oldest first turned the log
+// upside down at each login.
+func TestEngine_Guild_LogNewestFirst(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now())
+	var guildID uint32
+	inTx(t, game, commander.ID, func(tx *Tx) (err error) {
+		if guildID, err = tx.CreateGuild(tx.ctx, db.CreateGuildParams{Name: "Tester", Policy: 1, Faction: 1, CreatedAt: 100}); err != nil {
+			return err
+		}
+		for _, duty := range []uint32{guildDutyPicked, guildDutyOrdinary, guildDutyDeputy} {
+			if _, err := tx.addGuildLog(guildID, guildLogSetDuty, commander, duty); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	info, err := game.guildInfo(context.Background(), game.DB.Queries, guildID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var duties []uint32
+	for _, line := range info.GetLog() {
+		duties = append(duties, line.GetArg1())
+	}
+	if want := []uint32{guildDutyDeputy, guildDutyOrdinary, guildDutyPicked}; !slices.Equal(duties, want) {
+		t.Errorf("the lines came as %v, not %v", duties, want)
+	}
+}

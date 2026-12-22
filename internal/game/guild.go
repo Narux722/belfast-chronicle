@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices" // motor: the log's order
 	"time"
 	"unicode/utf8"
 
@@ -166,7 +167,9 @@ func (game *Game) guildInfo(ctx context.Context, queries *db.Queries, guildID ui
 		info.Member = append(info.Member, game.guildMemberInfo(row.GuildMember, row.Commander))
 	}
 	info.Member = append(info.Member, guildExtraMemberInfoExt(guildID, serverNow())...) // motor: an extension point (motor_ext.go)
-	for _, row := range logs {
+	// motor: the newest first, as the client keeps them (Guild:addLog puts a
+	// new one at the front and drops the last)
+	for _, row := range slices.Backward(logs) {
 		info.Log = append(info.Log, guildLogInfo(row))
 	}
 	return info, nil
