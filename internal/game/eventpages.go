@@ -862,14 +862,15 @@ func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, 
 	}
 	// motor: "Spend 1,000 Energy Stones in the event exchange" (sub_type 123, target the shop; train.go)
 	tx.event(TaskEvent{SubType: taskSubSpendInActivity, Target: config.ID, Count: price})
-	if err := tx.grantDrops(drops); err != nil {
-		return nil, err
-	}
 	// motor, 2026-11-30: "Buy 20 Gear Skin Boxes in the event shop or the
 	// supply shop" (sub_type 52, target the item) counted the supply shop
-	// alone (shopping.go)
+	// alone (shopping.go). Counted before they are given: grantDrops may turn
+	// a prize into what it stands for
 	for _, drop := range drops {
 		tx.event(TaskEvent{SubType: taskSubBuySupplyShop, Target: drop.GetId(), Count: drop.GetNumber()})
+	}
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, err
 	}
 	return drops, tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: selectableBoughtList, ItemKey: req.GetArg1(), Value: count})
 }
