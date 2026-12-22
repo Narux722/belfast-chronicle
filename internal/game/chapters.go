@@ -84,7 +84,9 @@ func loadChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (
 	if template == nil {
 		return nil, fmt.Errorf("active chapter %d has no template", info.GetId())
 	}
-	return &chapterSession{template: template, info: info, ambushed: row.Ambushed}, nil
+	session := &chapterSession{template: template, info: info, ambushed: row.Ambushed}
+	session.mendVisibility() // motor: a sortie in the fog saved without its visibility (chapterfog.go)
+	return session, nil
 }
 
 func (session *chapterSession) save(ctx context.Context, queries *db.Queries, commanderID uint32) error {
@@ -228,7 +230,9 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 	placeSupplies(info, template) // motor: the ammo nodes (chaptercells.go)
 	session := &chapterSession{template: template, info: info}
 	session.spawnWave()
-	session.spawnBoxes(0) // motor: the first wave's boxes (chaptercells.go)
+	session.spawnBoxes(0)    // motor: the first wave's boxes (chaptercells.go)
+	session.placeSpecial()   // motor: the fleets of the stage's own (chaptergroups.go)
+	session.placeLandBases() // motor: the land bases in the fog (chapterfog.go)
 	// motor: a boss_refresh 0 boss stands there from the start (the 76 EX
 	// stages, "Omen of the Sun" 1790051: no enemies, so no battle ever
 	// brought it and the map stayed empty)
@@ -360,6 +364,10 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		return err
 	}
 	giveSupportStrategies(session) // motor: the support carriers' strategies (chapterstrikes.go)
+	// motor: the visibility each fleet enters the fog with (chapterfog.go)
+	if err := game.setStartVisibility(ctx, client.CommanderID, session); err != nil {
+		return err
+	}
 	// motor: the operation item's buffs (chapteroperation.go)
 	session.info.OperationBuff, err = sortieOperationBuffs(ctx, game.DB.Queries, client.CommanderID, session.template, req.GetOperationItem())
 	if refused(err) {
@@ -867,7 +875,7 @@ func (session *chapterSession) freeCells(kind uint32) []*protobuf.CHAPTERCELLINF
 // enemy and elite grids against the running sum of these to tell which wave
 // the map is on. 1-1 has one wave, 1-2 two of one enemy each (boss_refresh 2).
 func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
-	waves := len(session.template.enemyRefresh)
+	waves := session.template.waves()                   // motor: chaptergroups.go
 	placed := session.wavesPlaced()                     // motor: chapterwaves.go
 	due := min(int(session.mapFleetBattles())+1, waves) // motor: chapterwaves.go
 	if placed >= waves {
@@ -879,8 +887,14 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 				return nil // an enemy of the last wave still stands
 			}
 		}
-		session.spawnChampions(waves, true) // motor: the Siren fleets left, a map without waves too (chapterchampions.go)
-		return refillWaveExt(session)       // motor: an extension point (motor_ext.go), the enemies the boss still lacks once every wave is down
+		if len(session.template.groupWaves) > 0 && session.escortsLeft() { // motor: their cells aren't grids' enemy cells (chaptergroups.go)
+			return nil
+		}
+		session.spawnChampions(waves, true)                     // motor: the Siren fleets left, a map without waves too (chapterchampions.go)
+		if cells := session.placeLastFleets(); len(cells) > 0 { // motor: the fleets left for the end (chaptergroups.go)
+			return cells
+		}
+		return refillWaveExt(session) // motor: an extension point (motor_ext.go), the enemies the boss still lacks once every wave is down
 	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for wave := placed; wave < due; wave++ { // motor: every wave due by now (chapterwaves.go)
@@ -892,6 +906,9 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 
 // placeWave puts wave on the map, as far as its free cells go.
 func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P13 {
+	if len(session.template.groupWaves) > 0 { // motor: the stages whose enemies come by groups of cells (chaptergroups.go)
+		return session.placeGroupWave(wave)
+	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for i, cell := range session.freeCells(gridEnemy) {
 		if i >= session.template.enemyRefresh[wave] {
@@ -924,7 +941,7 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 // down (kill_count, which counts every won battle, ambushes included, as the
 // client's defeatEnemies does).
 func (session *chapterSession) spawnBoss() *protobuf.CHAPTERCELLINFO_P13 {
-	if len(session.template.bosses) == 0 || session.info.GetKillCount() < session.template.bossRefresh {
+	if len(session.template.bosses) == 0 || session.bossProgress() < session.template.bossRefresh { // motor: the fleets' visibility in the fog (chapterfog.go)
 		return nil
 	}
 	for _, cell := range session.info.CellList {

@@ -42,11 +42,10 @@ import (
 // agrees, no second wiki]: in 15-x, 16-3 and 16-4, 2 airstrikes (1 in
 // Clearing Mode) over a 2 × 5 area, each -10% HP to every non-boss enemy
 // fleet in it, and 2 Isolations (the chapter 16 page says only in Clearing
-// Mode, the chapter 15 one doesn't: both chapters get them). The airstrike
-// destroying the visible land bases (16-3, 16-4) isn't done: the engine has
-// no land bases. The missile's damage has no source: the local layer gives
-// it, without it the
-// missile hits nothing (as before).
+// Mode, the chapter 15 one doesn't: both chapters get them). In the fog (16-3,
+// 16-4) the airstrike reaches only what a fleet uncovers, and destroys the
+// land bases there (chapterfog.go). The missile's damage has no source: the
+// local layer gives it, without it the missile hits nothing (as before).
 
 const (
 	strategyMissile    = 18   // ChapterConst.StrategyMissileStrike
@@ -134,18 +133,30 @@ func (session *chapterSession) missileStrike(row, column uint32) *protobuf.SC_13
 }
 
 // airSupport is the airstrike (1000) on (row, column): rows row - 1 and
-// row, columns column - 2 to column + 2.
+// row, columns column - 2 to column + 2. A land base in the area goes down
+// (the client shows the difference of item_data as what it lost: -100%);
+// what the fog covers isn't reached (chapterfog.go).
 func (session *chapterSession) airSupport(row, column uint32) *protobuf.SC_13104 {
 	var hit []*protobuf.CHAPTERCELLINFO_P13
 	for _, cell := range session.info.GetCellList() {
 		r, c := int(cell.GetPos().GetRow()), int(cell.GetPos().GetColumn())
-		if r < int(row)-1 || r > int(row) || c < int(column)-2 || c > int(column)+2 || !strikable(cell) {
+		if r < int(row)-1 || r > int(row) || c < int(column)-2 || c > int(column)+2 || !session.uncovered(cell.GetPos().GetRow(), cell.GetPos().GetColumn()) {
+			continue
+		}
+		if cell.GetItemType() == attachLandBase && cell.GetItemFlag() != cellFlagDisabled {
+			cell.ItemFlag, cell.ItemData = proto.Uint32(cellFlagDisabled), proto.Uint32(fullHP)
+			hit = append(hit, cell)
+			continue
+		}
+		if !strikable(cell) {
 			continue
 		}
 		damageEnemy(cell, airSupportDamage)
 		hit = append(hit, cell)
 	}
-	return strikeReply(row, column, hit)
+	reply := strikeReply(row, column, hit)
+	reply.AddFlagList, reply.DelFlagList = session.updateBaseStatus()
+	return reply
 }
 
 // walkableCell is whether chapter_template.grids makes (row, column)

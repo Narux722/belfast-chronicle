@@ -337,7 +337,8 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	if win {
-		session.mapFleetBattleWon(cell) // motor: the battle brings the next wave (chapterwaves.go)
+		session.mapFleetBattleWon(cell)     // motor: the battle brings the next wave (chapterwaves.go)
+		session.gainVisibility(group, cell) // motor: the fleet sees further in the fog (chapterfog.go)
 		if cell.GetItemType() == attachAmbush {
 			setCell(cell, attachNone, 0, 0)
 		} else {

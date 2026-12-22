@@ -100,6 +100,14 @@ type chapterTemplate struct {
 	// motor: the Siren fleets per wave and what they are (ai_refresh, ai_expedition_list; chapterchampions.go)
 	aiRefresh []int
 	champions []uint32
+	// motor: the enemies that come by groups of cells, the ones left for the end and the stage's own (chaptergroups.go)
+	groupWaves [][]spawnGroup
+	lastFleets spawnGroup
+	special    [][3]uint32
+	// motor: the fog of war and its land bases (misc_arg fog, land_based; chapterfog.go)
+	fog          bool
+	landBases    [][3]uint32
+	baseStatuses []uint32 // by how many bases are down
 }
 
 var chapterTemplates map[uint32]*chapterTemplate
@@ -152,6 +160,7 @@ type chapterConfig struct {
 	// motor: the Siren fleets (chapterchampions.go)
 	AIRefresh        json.RawMessage `json:"ai_refresh"`
 	AIExpeditionList json.RawMessage `json:"ai_expedition_list"`
+	LandBased        json.RawMessage `json:"land_based"` // motor: [[row, column, base]] or "" (chapterfog.go)
 }
 
 // expedition_data_template.type
@@ -408,5 +417,7 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 	template.isAirAttack, template.airStrikes = row.IsAirAttack == 1, row.AmbushEventRatio
 	template.airDominance = row.AirDominance                    // motor: (chapterrecon.go)
 	template.aiRefresh, template.champions = championRules(row) // motor: the Siren fleets (chapterchampions.go)
+	template.readSpawns()                                       // motor: the enemies that come by groups of cells (chaptergroups.go)
+	template.readFog(row)                                       // motor: the fog of war (chapterfog.go)
 	return template, nil
 }
