@@ -140,11 +140,9 @@ func (tx *Tx) drawRandomDailies(config activityConfig, cmd uint32, now time.Time
 		if err != nil {
 			return "", err
 		}
-		stop := uint32(0)
-		if !other.Time.End.IsZero() {
-			stop = uint32(other.Time.End.Unix())
+		if err := tx.tellActivity(other, state, now); err != nil {
+			return "", err
 		}
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: activityInfo(other, state, stop, nil)})
 		what += fmt.Sprintf("; %d: %s", other.ID, more)
 	}
 	return what, asked

@@ -183,7 +183,6 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 		return nil
 	}
 	now := time.Now()
-	var keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
 	paged := false // a page counts it: the rankings read its total
 	for _, config := range openActivities(now) {
 		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
@@ -202,24 +201,13 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
 		}
-		if keyValues == nil {
-			if keyValues, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
-				return err
-			}
-		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
-		}
-		info := activityInfo(config, state, stop, nil)
-		if err := eventPageInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues); err != nil {
-			return err
-		}
 		// after the reply: the client adds the resource's change to the
 		// page itself (PlayerResChangeCommand) when it reads the reply's
 		// drops; pushed before, that came on top of the server's total and
 		// counted twice (Heart-Linking Harmony 5308: 1200 shown, 900 stored)
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
+		if err := tx.tellActivity(config, state, now); err != nil {
+			return err
+		}
 	}
 	// the PT rankings of that resource: their data1 is the page's total
 	// (ptRankEarned), which the "Collect a total of N PT" missions read
@@ -242,32 +230,10 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 		// after the reply too: PlayerResChangeCommand means to add the
 		// change to the rankings as well (it compares the Drop itself with
 		// DROP_TYPE_RESOURCE, so it never does); the server's total lands last
-		if err := tx.pushRanking(config, state, now); err != nil {
+		if err := tx.tellActivity(config, state, now); err != nil {
 			return err
 		}
 	}
-	return nil
-}
-
-// pushRanking tells the client a PT ranking after the reply: data1 the page's
-// total, as in the login's list (localActivityInfo, ptRankEarned). The maps show
-// it as "Total" (LevelScene ptTotal, PTRankActivity:GetTotalPtCount) and the
-// "Collect N PT" missions read it; eventPageInfo doesn't fill this type and the
-// push brought the ranking's own 0.
-func (tx *Tx) pushRanking(config activityConfig, state db.CommanderActivity, now time.Time) error {
-	keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
-	if err != nil {
-		return err
-	}
-	stop := uint32(0)
-	if !config.Time.End.IsZero() {
-		stop = uint32(config.Time.End.Unix())
-	}
-	info := activityInfo(config, state, stop, nil)
-	if err := localActivityInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues, now); err != nil {
-		return err
-	}
-	tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
 	return nil
 }
 
@@ -448,7 +414,6 @@ func (tx *Tx) creditBattlePT(kills uint32, now time.Time) error {
 	if tables == nil {
 		return nil
 	}
-	var keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11
 	for _, config := range openActivities(now) {
 		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
 			continue
@@ -475,20 +440,9 @@ func (tx *Tx) creditBattlePT(kills uint32, now time.Time) error {
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
 		}
-		if keyValues == nil {
-			if keyValues, err = activityKeyValues(tx.ctx, tx.Queries, tx.commanderID); err != nil {
-				return err
-			}
-		}
-		stop := uint32(0)
-		if !config.Time.End.IsZero() {
-			stop = uint32(config.Time.End.Unix())
-		}
-		info := activityInfo(config, state, stop, nil)
-		if err := eventPageInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, info, keyValues); err != nil {
+		if err := tx.tellActivity(config, state, now); err != nil {
 			return err
 		}
-		tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: info})
 	}
 	return nil
 }

@@ -186,7 +186,16 @@ func (game *Game) handlePermanentStart(client *connection.Client, req *protobuf.
 		if err != nil {
 			return err
 		}
-		tx.push(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, 0, fleets[id])})
+		// motor: all of it, as the login says it (wholeActivityInfo)
+		lists, err := activityKeyValues(ctx, tx.Queries, client.CommanderID) // motor: idem
+		if err != nil {                                                      // motor: idem
+			return err // motor: idem
+		} // motor: idem
+		info, err := wholeActivityInfo(ctx, tx.Queries, client.CommanderID, config, state, 0, fleets[id], lists, now) // motor: idem
+		if err != nil {                                                                                               // motor: idem
+			return err // motor: idem
+		} // motor: idem
+		tx.push(&protobuf.SC_11201{ActivityInfo: info}) // motor: idem
 		return nil
 	})
 	if err != nil && !refused(err) {

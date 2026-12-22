@@ -296,18 +296,6 @@ func setPassPaidClaimed(ctx context.Context, q *db.Queries, commanderID, activit
 	return nil
 }
 
-// passInfo is the pass's ACTIVITYINFO as SC_11200 / SC_11201 send it:
-// activityInfo with data2_list.
-func passInfo(config activityConfig, state db.CommanderActivity, paid []uint32) *protobuf.ACTIVITYINFO {
-	stop := uint32(0)
-	if !config.Time.End.IsZero() {
-		stop = uint32(config.Time.End.Unix())
-	}
-	info := activityInfo(config, state, stop, nil)
-	info.Data2List = paid
-	return info
-}
-
 // passOperation answers a pass's CS_11202 (see the file comment). Other
 // cmds (updateCrusingActivityTask's, whose
 // source isn't available) are answered with nothing
@@ -557,11 +545,19 @@ func (tx *Tx) UnlockCruisePaid(payID uint32) (bool, error) {
 	if config.Type == activityTypeCruise {
 		tx.event(TaskEvent{SubType: TaskSubCruisePt, Count: state.Data1})
 	}
-	paid, err := storedPassPaidClaims(tx.ctx, tx.Queries, tx.commanderID, config.ID)
+	lists, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
 	if err != nil {
 		return false, err
 	}
-	tx.push(&protobuf.SC_11201{ActivityInfo: passInfo(config, state, paid)})
+	stop := uint32(0)
+	if !config.Time.End.IsZero() {
+		stop = uint32(config.Time.End.Unix())
+	}
+	info, err := wholeActivityInfo(tx.ctx, tx.Queries, tx.commanderID, config, state, stop, nil, lists, time.Now())
+	if err != nil {
+		return false, err
+	}
+	tx.push(&protobuf.SC_11201{ActivityInfo: info})
 	logger.WithFields("Passes", logger.FieldValue("commander", tx.commanderID), logger.FieldValue("activity", config.ID), logger.FieldValue("pay", payID),
 		logger.FieldValue("pt_added", pack.pt), logger.FieldValue("pt", state.Data1), logger.FieldValue("track_unlocked_now", unlocked)).Info("pass pack bought")
 	return true, nil

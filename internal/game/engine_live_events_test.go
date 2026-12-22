@@ -4,12 +4,17 @@ package game
 // the operation, not at the next login.
 
 import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -126,5 +131,126 @@ func TestEngine_LiveEvents_PuzzleConnectMissions(t *testing.T) {
 	}
 	if heard := operateHearing(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5691), Cmd: proto.Uint32(3), Arg1: request}); !heardOf(heard, taskSubPuzzleConnectReq) {
 		t.Errorf("a request connected and its mission didn't come: %v", heard)
+	}
+}
+
+// loginInfo is an activity as the login says it.
+func loginInfo(t *testing.T, game *Game, commanderID, activity uint32) *protobuf.ACTIVITYINFO {
+	t.Helper()
+	commander, err := game.DB.GetCommander(t.Context(), commanderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := game.activityList(t.Context(), commander)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, info := range list.GetActivityList() {
+		if info.GetId() == activity {
+			return info
+		}
+	}
+	t.Fatalf("the login doesn't list %d", activity)
+	return nil
+}
+
+// TestEngine_LiveEvents_ToldAsTheLogin: SC_11201 replaces the client's activity,
+// so it says all the login says of it. The buff of "Castle of Celebrations"
+// (142, which 4964's points give, r03) was gone with the next points.
+func TestEngine_LiveEvents_ToldAsTheLogin(t *testing.T) {
+	game := newGame(t)
+	for _, check := range []struct {
+		name     string
+		activity uint32
+		before   func(tx *Tx) error
+		after    func(tx *Tx) error
+	}{
+		{"points on a page with a buff", 4964,
+			func(tx *Tx) error { return tx.addActivityBuff(142, time.Now()) },
+			func(tx *Tx) error {
+				return tx.creditResourcePT(eventPages().pts[activityConfigs[4964].ConfigID].Pt, 100)
+			}},
+		{"points of a ranking", 51218,
+			func(tx *Tx) error { return tx.AddVirtualItem(66141, 500) },
+			func(tx *Tx) error { return tx.spendPTItem(66141, 100, time.Now()) }},
+		{"a castle's dice", 5055, nil,
+			func(tx *Tx) error { return tx.addCastleDice(59496, 2, time.Now()) }},
+		{"a dojo's points", 5099, nil,
+			func(tx *Tx) error { return tx.addTrainPoints(59507, 3, time.Now()) }},
+		{"a letter of the OPA", 51131, nil,
+			func(tx *Tx) error { return tx.addPacmanItem(68694, 1, time.Now()) }},
+		{"a frontier town", 5523, nil,
+			func(tx *Tx) error { return tx.pushFrontier(activityConfigs[5523]) }},
+		{"a pass bought with bonus levels claimed", 7020,
+			func(tx *Tx) error { return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, 7020, passPaidList, 100, 1) },
+			func(tx *Tx) error { _, err := tx.UnlockCruisePaid(1019); return err }},
+		// the ones the login says otherwise than as they are kept
+		{"the month's log-in", 6, nil,
+			func(tx *Tx) error {
+				state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, activityConfigs[6])
+				if err != nil {
+					return err
+				}
+				return tx.tellActivity(activityConfigs[6], state, time.Now())
+			}},
+		{"a list of missions by day", 50296,
+			func(tx *Tx) error {
+				_, err := acceptTasks(tx.ctx, tx.Queries, tx.commanderID, gamedata.IDs(activityConfigs[50296].ConfigData), uint32(time.Now().Unix()))
+				return err
+			},
+			func(tx *Tx) error {
+				state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, activityConfigs[50296])
+				if err != nil {
+					return err
+				}
+				return tx.tellActivity(activityConfigs[50296], state, time.Now())
+			}},
+	} {
+		t.Run(check.name, func(t *testing.T) {
+			openTestActivity(t, check.activity, activityConfigs[check.activity].Type)
+			if check.activity == 51218 {
+				openTestActivity(t, 51217, activityConfigs[51217].Type)
+			}
+			c := newTestCommander(t, game.DB, time.Now())
+			if check.before != nil {
+				inTx(t, game, c.ID, check.before)
+			}
+			tx, _ := inTx(t, game, c.ID, check.after)
+			told := false
+			for _, push := range slices.Concat(tx.pushes, tx.pushesAfterReply) {
+				if message, ok := push.(*protobuf.SC_11201); ok && message.GetActivityInfo().GetId() == check.activity {
+					told = true
+					if login := loginInfo(t, game, c.ID, check.activity); !proto.Equal(message.GetActivityInfo(), login) {
+						t.Errorf("told   %v\nlogin  %v", message.GetActivityInfo(), login)
+					}
+				}
+			}
+			if !told {
+				t.Error("nothing told")
+			}
+		})
+	}
+}
+
+// TestEngine_LiveEvents_OneWayToTell: every SC_11201 is built whole
+// (wholeActivityInfo), so none can leave out what another keeps.
+func TestEngine_LiveEvents_OneWayToTell(t *testing.T) {
+	files, err := filepath.Glob("*.go")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no sources: %v", err)
+	}
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		source, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, line := range strings.Split(string(source), "\n") {
+			if strings.Contains(line, "ActivityInfo: activityInfo(") {
+				t.Errorf("%s:%d tells an activity without what is kept elsewhere", name, i+1)
+			}
+		}
 	}
 }

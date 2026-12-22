@@ -173,51 +173,11 @@ func (game *Game) activityList(ctx context.Context, commander db.Commander) (*pr
 		if stop, ok := own[config.ID]; ok && !listed[config.ID] {
 			stopTime = stop
 		}
-		switch config.Type {
-		case activityTypeMilitaryExercise:
-			state.Data1, stopTime = exerciseSeasonTimes(now) // motor: shared with the season's start (exerciseseason.go)
-		case activityTypeMonthSign:
-			state = monthSignState(state, now)
-		case activityTypeTaskList: // motor: the day a task list page shows (tasklistday.go)
-			if state.Data3, err = taskListShownDay(ctx, game.DB.Queries, commander.ID, config, state, now); err != nil {
-				return nil, err
-			}
-		}
-
-		if stopTime, err = pageStopTimeExt(ctx, game.DB.Queries, commander.ID, config, state, stopTime, now); err != nil { // motor: an extension point (motor_ext.go)
-			return nil, err
-		}
-		info := activityInfo(config, state, stopTime, fleets[config.ID])
-		if config.Type == activityTypeCityRebuild {
-			if info.Date1KeyValueList, err = cityRebuildBag(ctx, game.DB.Queries, commander.ID, config.ID); err != nil {
-				return nil, err
-			}
-		}
-		for _, list := range info.Date1KeyValueList {
-			if values, ok := keyValues[config.ID][list.GetKey()]; ok {
-				list.ValueList = values
-			}
-		}
-		info.BuffList = activityBuffs(keyValues[config.ID]) // motor: the buffs earned as drops (activitybuffs.go)
-		if config.Type == activityTypeIslandDrawAward {
-			info.Data2List = islandDrawClaims(keyValues[config.ID])
-		}
-		// motor: the activity dispatcher and the passes (passes.go)
-		if isPassType(config.Type) {
-			// the bonus levels claimed (passes.go)
-			info.Data2List = passPaidClaims(keyValues, config.ID)
-		}
-		// the event pages' data kept elsewhere: coupons, collection
-		// counts, META shop purchases, PT (eventpages.go)
-		if err := eventPageInfo(ctx, game.DB.Queries, commander.ID, config, state, info, keyValues); err != nil {
-			return nil, err
-		}
-		bossSingleVariableInfo(config, info, keyValues[config.ID]) // motor: Letters from Valley Hospital's stages won (bosssinglevariable.go)
-		// motor: the boss rush's series passed, the PT ranking and the
-		// puzzles' pieces (bossrush.go, puzzle.go)
-		if err := localActivityInfo(ctx, game.DB.Queries, commander.ID, config, state, info, keyValues, now); err != nil {
-			return nil, err
-		}
+		// motor: all of it, as a push says it too (wholeActivityInfo)
+		info, err := wholeActivityInfo(ctx, game.DB.Queries, commander.ID, config, state, stopTime, fleets[config.ID], keyValues, now) // motor: idem
+		if err != nil {                                                                                                                // motor: idem
+			return nil, err // motor: idem
+		} // motor: idem
 		reply.ActivityList = append(reply.ActivityList, info)
 	}
 	return reply, nil
