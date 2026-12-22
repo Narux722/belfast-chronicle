@@ -80,3 +80,40 @@ func TestEngine_Stars_ClientCountsItsOwn(t *testing.T) {
 		t.Error("the client is told of stars it counted itself")
 	}
 }
+
+// TestEngine_Stars_ToldOnAutoRepeat: the stars a build gives besides are told
+// on Auto-Repeat too. A stage can be repeated before it is cleared
+// (clearingModeOpenExt): its stars came with the first win and the map showed
+// it without them until the next login.
+func TestEngine_Stars_ToldOnAutoRepeat(t *testing.T) {
+	defer extDefaults["allStarsExt"]()()
+	allStarsExt = func(rules [3][2]uint32, counters [3]*uint32) bool {
+		for i, rule := range rules {
+			*counters[i] = max(*counters[i], starNeed(rule[0], rule[1]))
+		}
+		return true
+	}
+	id, bosses := stageByBosses(t)
+	for _, repeat := range []bool{false, true} {
+		game := newGame(t)
+		commander := newTestCommander(t, game.DB, time.Now())
+		session := mapBuilt(t, id)
+		for i := range bosses {
+			session.info.CellList = append(session.info.CellList, &protobuf.CHAPTERCELLINFO_P13{
+				Pos: cellPos(99, i), ItemType: proto.Uint32(attachBoss), ItemFlag: proto.Uint32(cellFlagDisabled)})
+		}
+		client := fakeClient(commander.ID)
+		if err := game.retreat(context.Background(), client, session, 0, repeat); err != nil {
+			t.Fatal(err)
+		}
+		told := false
+		for _, packet := range sentPackets(t, client) {
+			if msg, ok := packet.Msg.(*protobuf.SC_13001); ok {
+				told = len(msg.GetChapterList()) == 1 && msg.GetChapterList()[0].GetId() == id && msg.GetChapterList()[0].GetKillBossCount() > 0
+			}
+		}
+		if !told {
+			t.Errorf("Auto-Repeat %v: the stage's stars went up and the client isn't told", repeat)
+		}
+	}
+}

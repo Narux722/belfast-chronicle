@@ -174,8 +174,9 @@ func recordChapterStars(ctx context.Context, queries *db.Queries, commanderID ui
 // the chapters only the won one goes: the client builds again each one it is
 // sent, without the ships it knew the chapter drops, and it doesn't ask for
 // them twice in a session. Sent after the retreat's reply, which the
-// client applies first; not on Auto-Repeat, whose next sortie starts at
-// once (and a repeated chapter has its stars already).
+// client applies first; on Auto-Repeat too: a stage repeated before it was
+// cleared (clearingModeOpenExt) gets them with its first win, and the next
+// sortie only starts once the map is back on screen.
 func pushChapterStars(ctx context.Context, queries *db.Queries, client *connection.Client, chapterID uint32) error {
 	ships, err := queries.ListShipsByCommander(ctx, client.CommanderID)
 	if err != nil {
