@@ -20,6 +20,7 @@ This file becomes the next version's when it is released.
 - **The Cognitive Datapacks** of the campaign and the level missions ("Get 3 stars in stage 14-1", "Reach Lv.125 with 1 ship") gave a single Cognitive Array or Chip. They give all they show.
 - **Kicking a member of the guild** left it in the count: with the guild full, nobody else could be accepted until logging in again.
 - **The guild's log** came upside down at each login, the oldest line on top, while the new ones are added on top.
+- **The Bunny Plushie of Sirius's room**, her first reward in the Private Quarters, was kept and not shown until logging in again, and the guide that follows asks to give it to her.
 
 ## Upgrading
 

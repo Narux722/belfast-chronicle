@@ -304,6 +304,29 @@ func dorm3dShopCounts(ctx context.Context, queries *db.Queries, commanderID uint
 	return nil
 }
 
+// motor: pushApartmentGifts tells the client how many it has of the gifts
+// among drops, for the ones no answer lists. SC_28000 sets each thing it
+// names and leaves the rest (ApartmentProxy's handler): it carries those
+// gifts and the energy spent today, which it always sets.
+func (tx *Tx) pushApartmentGifts(state *apartmentState, drops []*protobuf.DROPINFO) error {
+	owned, err := tx.ListApartmentGifts(tx.ctx, state.commanderID)
+	if err != nil {
+		return err
+	}
+	msg := &protobuf.SC_28000{DailyVigorMax: proto.Uint32(state.vigorUsed)}
+	for _, gift := range owned {
+		if slices.ContainsFunc(drops, func(drop *protobuf.DROPINFO) bool {
+			return drop.GetType() == dropTypeDorm3dGift && drop.GetId() == gift.GiftID
+		}) {
+			msg.Gifts = append(msg.Gifts, &protobuf.APARTMENT_GIFT{GiftId: proto.Uint32(gift.GiftID), Number: proto.Uint32(gift.Number), UsedNumber: proto.Uint32(gift.UsedNumber)})
+		}
+	}
+	if len(msg.Gifts) > 0 {
+		tx.push(msg)
+	}
+	return nil
+}
+
 // addDorm3dDrop stores a DROP_TYPE_DORM3D_* reward: a furniture for its
 // room (once: the client places a piece by id), gifts, an outfit for its
 // shipgirl.
@@ -393,9 +416,14 @@ func (game *Game) handleApartmentRoomUnlock(client *connection.Client, req *prot
 			return err
 		}
 		// her level 1 reward (the wiki's Intimacy table: "Level 01 ...
-		// 1x Bunny Plushie", which the room's first guide has her given);
-		// the client only sees it at the next login
-		if err := tx.grantDrops(configDrops(dorm3dFavorLevels[group][1].drops)); err != nil {
+		// 1x Bunny Plushie", which the room's first guide has her given)
+		drops := configDrops(dorm3dFavorLevels[group][1].drops)
+		if err := tx.grantDrops(drops); err != nil {
+			return err
+		}
+		// motor: the answer has no place for it, and without it the guide asks
+		// for a gift the client doesn't have
+		if err := tx.pushApartmentGifts(state, drops); err != nil {
 			return err
 		}
 		var err error
