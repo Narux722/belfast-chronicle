@@ -177,7 +177,6 @@ var extDefaults = map[string]func() func(){
 	"bossItemDrawsExt":            extDefault(&bossItemDrawsExt, bossItemDrawsExt),
 	"enhanceGainExt":              extDefault(&enhanceGainExt, enhanceGainExt),
 	"enhanceReplyExt":             extDefault(&enhanceReplyExt, enhanceReplyExt),
-	"lentShipDropExt":             extDefault(&lentShipDropExt, lentShipDropExt),
 	"framePointsExt":              extDefault(&framePointsExt, framePointsExt),
 	"battleEventPTExt":            extDefault(&battleEventPTExt, battleEventPTExt),
 	"frontierBubbleIngotsExt":     extDefault(&frontierBubbleIngotsExt, frontierBubbleIngotsExt),
