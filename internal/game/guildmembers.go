@@ -489,8 +489,9 @@ func (game *Game) removeGuildMember(tx *Tx, member db.GuildMember, cmd uint32) (
 // handleFireGuildMember answers GuildFireCommand (CS_60014), the kick
 // button on the members page: an administrator removes a member below it.
 // On result 0 the client removes the member itself, so it only gets the log
-// line (SC_60031: a member it no longer has would break its update); the
-// other members get the member gone and the line, the member fired leaves
+// line (SC_60031: a member it no longer has would break its update), behind
+// the answer: SC_60031 is also what counts the members again; the other
+// members get the member gone and the line, the member fired leaves
 // the guild if online (SC_60000 with id 0). Built from the Lua alone.
 func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf.CS_60014) error {
 	if handled, err := guildFireExt(game, client, req); handled { // motor: an extension point (motor_ext.go)
@@ -518,12 +519,17 @@ func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf
 	if err != nil && !refused(err) {
 		return err
 	}
-	if err == nil {
-		game.tellGuild(client, members, client.CommanderID, update)
-		game.deliver(client, client.CommanderID, &protobuf.SC_60031{LogList: []*protobuf.LOG_INFO{line}})
-		game.deliver(client, req.GetPlayerId(), noGuild())
+	if err != nil { // motor: refused, nobody to tell
+		return client.Send(&protobuf.SC_60015{Result: result(err)})
 	}
-	return client.Send(&protobuf.SC_60015{Result: result(err)})
+	game.tellGuild(client, members, client.CommanderID, update)
+	game.deliver(client, req.GetPlayerId(), noGuild())
+	if err := client.Send(&protobuf.SC_60015{Result: result(nil)}); err != nil {
+		return err
+	}
+	// motor: behind the answer: the client counts its members again on it,
+	// without the one the answer takes out
+	return client.PushAfterReply(&protobuf.SC_60031{LogList: []*protobuf.LOG_INFO{line}})
 }
 
 // handleImpeachGuildCommander answers GuildImpeachCommand (CS_60016), the
