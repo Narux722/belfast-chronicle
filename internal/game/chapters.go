@@ -583,7 +583,7 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 	}
 	// motor: the stars the client didn't count itself, shown now
 	// (chapterstars.go)
-	if starsUp && !autoRepeat {
+	if starsUp {
 		if err := pushChapterStars(ctx, game.DB.Queries, client, session.template.id); err != nil {
 			return err
 		}
