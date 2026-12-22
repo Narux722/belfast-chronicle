@@ -573,9 +573,15 @@ func activityFleets(ctx context.Context, queries *db.Queries, commanderID uint32
 	return fleets, nil
 }
 
-// handleEditActivityFleet answers EditActivityFleetCommand (CS_11204): the
-// activity's fleets are replaced by the ones sent, as the client keeps them
+// handleEditActivityFleet answers EditActivityFleetCommand (CS_11204): each
+// fleet sent replaces the one of its id, as the client keeps them
 // (FleetProxy.activityFleetData, sent back in ACTIVITYINFO.group_list).
+// motor: the others stay. A boss rush sends only the fleets of the series
+// being edited (BossRushFleetSelectMediator, BossRushPreCombatMediator),
+// each series with ids of its own (BossRushSeriesData.StaticCalculateFleetIds),
+// and an emptied fleet is sent too, without ships: the client never takes one
+// out of its data. Emptying the activity first left the other series without
+// theirs at the next login.
 // Refused for an activity not running, or ships / meowfficers not the
 // commander's.
 func (game *Game) handleEditActivityFleet(client *connection.Client, req *protobuf.CS_11204) error {
@@ -598,14 +604,15 @@ func (game *Game) handleEditActivityFleet(client *connection.Client, req *protob
 		return reply(errRefused)
 	}
 	err = game.tx(ctx, client, func(tx *Tx) error {
-		key := db.ClearActivityFleetShipsParams{CommanderID: client.CommanderID, ActivityID: req.GetActivityId()}
-		if err := tx.ClearActivityFleetShips(ctx, key); err != nil {
-			return err
-		}
-		if err := tx.ClearActivityFleetMeowfficers(ctx, db.ClearActivityFleetMeowfficersParams(key)); err != nil {
-			return err
-		}
 		for _, group := range req.GetGroupList() {
+			// motor: the fleet of this id alone
+			key := db.AdminDockClearActivityFleetShipsParams{CommanderID: client.CommanderID, ActivityID: req.GetActivityId(), FleetID: group.GetId()}
+			if err := tx.AdminDockClearActivityFleetShips(ctx, key); err != nil {
+				return err
+			}
+			if err := tx.AdminDockClearActivityFleetMeowfficers(ctx, db.AdminDockClearActivityFleetMeowfficersParams(key)); err != nil {
+				return err
+			}
 			for i, id := range group.GetShipList() {
 				err := tx.AddActivityFleetShip(ctx, db.AddActivityFleetShipParams{
 					CommanderID: client.CommanderID,

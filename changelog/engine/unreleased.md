@@ -35,6 +35,7 @@ This file becomes the next version's when it is released.
 - **The main secretary's affinity** (1 point every 300 minutes, up to 90) only came with the next login. It comes while playing too.
 - **The ships' morale only recovered at login for the server.** The game raises it every six minutes, so in a long session it showed rested ships while the server counted them at 0, and their battles gave less EXP and took affinity away. The server follows the same clock now.
 - **A new Exercise season kept the last one's dates and rivals** for whoever was playing when it started, until logging in again. The page takes the new season at once.
+- **The fleets of a boss rush**: making the one of a stage erased the ones of the others at the next login. Each stage keeps its own.
 
 ## Upgrading
 
