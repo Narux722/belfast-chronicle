@@ -167,6 +167,30 @@ func (state *islandState) openedToday(id uint32) uint32 {
 	return 0
 }
 
+// motor: restaurantTips adds the restaurants to the main screen's island tip
+// (IslandManageAgency.GetTipInfos): the ones open or closed with their sales
+// to collect, by their closing time, and the assistant posts of the ones
+// that can still open today.
+func (state *islandState) restaurantTips(tip *protobuf.SC_21536, now time.Time) error {
+	extra := islandOrderExtra{}
+	if _, err := state.getExtra(islandOrderExtraKey, &extra); err != nil {
+		return err
+	}
+	today := extra.Day == startOfDay(now).Unix()
+	for _, id := range productionTipRestaurants {
+		trade := state.restaurant(id)
+		if trade == nil {
+			continue
+		}
+		if trade.GetEndTime() != 0 {
+			tip.GetTimes = append(tip.GetTimes, trade.GetEndTime()-trade.GetSpeedTime())
+		} else if !today || state.openedToday(id) < islandRestaurants[id].OpeningNumber {
+			tip.EmptyNum = proto.Uint32(tip.GetEmptyNum() + uint32(len(trade.PostList)))
+		}
+	}
+	return nil
+}
+
 // dishBonus is the event's price raise of a dish of restaurant id, in
 // percent.
 func (state *islandState) dishBonus(id, dish uint32) uint32 {

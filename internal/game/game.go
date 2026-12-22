@@ -631,15 +631,7 @@ type login struct {
 // loginPush builds one push of the login burst.
 type loginPush func(game *Game, l *login) (proto.Message, error)
 
-// empty is a login push with nothing to report.
-func empty[M any, PM interface {
-	*M
-	proto.Message
-}]() loginPush {
-	return func(*Game, *login) (proto.Message, error) {
-		return PM(new(M)), nil
-	}
-}
+// motor: no push of the burst is an empty one
 
 // loginBurst is what the official server pushes for CS_11001, in its order
 // (capture #010 to #049): everything before SC_11002 lands in the proxies the
@@ -659,8 +651,10 @@ var loginBurst = []loginPush{
 	func(game *Game, l *login) (proto.Message, error) {
 		return refluxInfo(l.ctx, l.queries, l.commander.ID, l.now)
 	},
-	// SystemTipProxy (island delegation tips): nothing to collect
-	empty[protobuf.SC_21536](),
+	// motor: SystemTipProxy, the island's delegations to collect
+	func(game *Game, l *login) (proto.Message, error) {
+		return islandLoginTips(l.ctx, l.queries, l.commander.ID, l.now)
+	},
 	func(game *Game, l *login) (proto.Message, error) {
 		return navalAcademy(l.ctx, l.queries, l.commander, l.now)
 	},
