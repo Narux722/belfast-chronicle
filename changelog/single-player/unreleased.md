@@ -20,6 +20,7 @@ This file becomes the next version's when it is released.
 - **An SP stage closed after its first win, and Hard maps after the third, until logging in again**, with the daily quotas lifted (`map_quotas.json`): the server let the fleet sortie, but the game counted its own wins against its own tables, which also cut the multiple sorties there. The game now gets a quota of 999 for both, and the server tells it the day's wins, so that what is left is the same after logging in again. With the option off, the official quotas stay on both sides.
 - **The three stars of a stage repeated before it was cleared** (`clearing_mode_anytime`) showed only after logging in again: after multiple sorties the game kept the ones it had counted itself.
 - **The bosses of the campaign say all the Energy Fragments they pay.** With the event of Dangerous Inventions Incoming! on, a boss pays them for its points page and for its puzzle page, and the game listed only the first before the battle: 60 of the 100 of 3-1.
+- **The guild's bots in the island's friend list** answer like any other player: their cards have their name and take a like a day and a rating a week, a friend request is sent (they never answer one) and their island doesn't permit visitors. All of it said "Invalid Input".
 
 ## Engine
 
