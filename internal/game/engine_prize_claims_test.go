@@ -533,3 +533,46 @@ func TestEngine_PrizeClaims_CurrencyFaces(t *testing.T) {
 		t.Error("the Spring Fashion Festa Medal is taken for a currency")
 	}
 }
+
+// TestEngine_Collection_ShipOfTheMainScreen: Hestia joins at the main screen
+// (24501, 50154's npc). The client's command for it shows the ship and leaves the
+// collection page as it was, so the page is told after the answer.
+func TestEngine_Collection_ShipOfTheMainScreen(t *testing.T) {
+	const missions, task, page, row = 50154, 24501, 50155, 151
+	openTasks(t, missions)
+	openTestActivity(t, page, activityTypeLinkCollect)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	client := fakeClient(c.ID)
+	if err := game.handleSubmitActivityTasks(client, &protobuf.CS_20205{ActId: proto.Uint32(missions), TaskIds: []uint32{task}}); err != nil {
+		t.Fatal(err)
+	}
+	answered, told := false, uint32(0)
+	for _, sent := range sentPackets(t, client) {
+		switch message := sent.Msg.(type) {
+		case *protobuf.SC_20206:
+			answered = true
+			if message.GetResult() != 0 {
+				t.Fatalf("refused: %d", message.GetResult())
+			}
+		case *protobuf.SC_11201:
+			info := message.GetActivityInfo()
+			if info.GetId() != page {
+				continue
+			}
+			if !answered {
+				t.Error("told before the answer")
+			}
+			for _, values := range info.GetDate1KeyValueList() {
+				for _, entry := range values.GetValueList() {
+					if values.GetKey() == 1 && entry.GetKey() == row {
+						told = entry.GetValue()
+					}
+				}
+			}
+		}
+	}
+	if told != 1 {
+		t.Errorf("the page is told %d of the ship", told)
+	}
+}
