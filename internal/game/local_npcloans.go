@@ -9,8 +9,12 @@ package game
 // engine, a second ordinary copy: the client takes either, and no source says
 // which the official server does. This layer, on (ship_drop_converts_loan),
 // turns the lent ship into the commander's own instead: no second copy, and
-// SC_12010 tells the client the ship is no longer lent (BayProxy rebuilds it
-// without activity_npc). Read the first time a ship drop could convert one.
+// the prize is answered as what the client has for it, DROP_TYPE_OPERATION 3
+// with the ship's id (Drop's DropTrans of a virtual_type 17 item): it unlocks
+// the ship, takes it off the lent ones and enters its group in the archives
+// (Drop's AddItemCase). A SC_12010 only rebuilds the ship: until the next
+// login the archives didn't have it and it stayed marked as lent. Read the
+// first time a ship drop could convert one.
 //
 // data/<region>/server/npc_loans.json:
 //
@@ -22,7 +26,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/ggmolly/belfast/internal/db"
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -52,30 +57,28 @@ var npcLoansLayer = sync.OnceValue(func() *npcLoansConfig {
 	return &config
 })
 
-// localNpcLoanShipDrop is how many of count copies of a ship to give: one
-// fewer when a running activity lends that ship and this layer turns the
-// loan into the commander's own.
-func (tx *Tx) localNpcLoanShipDrop(templateID, count uint32) (uint32, error) {
-	if config := npcLoansLayer(); count == 0 || config == nil || !config.ShipDropConvertsLoan {
+// dropOperationUnlock is the dropTypeOperation that makes a lent ship, the
+// one the drop's count names, the commander's own.
+const dropOperationUnlock = 3
+
+// localNpcLoanShipDrop is how many copies a ship drop adds: none when it is
+// one of a ship a running activity lends and this layer turns the loan into
+// the commander's own, the entry then saying so. A prize of several copies
+// stays as it is, the loan with it: one entry can't say both.
+func (tx *Tx) localNpcLoanShipDrop(entry *protobuf.DROPINFO) (uint32, error) {
+	count := entry.GetNumber()
+	if config := npcLoansLayer(); count != 1 || config == nil || !config.ShipDropConvertsLoan {
 		return count, nil
 	}
-	activity, shipID, err := tx.npcLoanOfShip(templateID)
+	activity, shipID, err := tx.npcLoanOfShip(entry.GetId())
 	if err != nil || shipID == 0 {
 		return count, err
 	}
 	if err := tx.endNpcLoan(activity, shipID); err != nil {
 		return count, err
 	}
-	ship, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: shipID, CommanderID: tx.commanderID})
-	if err != nil {
-		return count, err
-	}
-	list, err := shipList(tx.ctx, tx.Queries, tx.commanderID, []db.Ship{ship})
-	if err != nil {
-		return count, err
-	}
-	tx.pushAfterReply(&protobuf.SC_12010{ShipList: list.GetShiplist()})
-	return count - 1, nil
+	entry.Type, entry.Id, entry.Number = proto.Uint32(dropTypeOperation), proto.Uint32(dropOperationUnlock), proto.Uint32(shipID)
+	return 0, nil
 }
 
 // npcLoanOfShip is the activity and ship lending the commander a ship of
