@@ -8,6 +8,11 @@ package game
 //     comes at entry (SC_21201) or through it, so a player on the island when
 //     the market day starts (03:00, islandTradeDay) kept seeing yesterday's;
 //     pushed here once refreshIslandTrade drew the new one;
+//   - SC_21422 and SC_21407, the restaurants' openings and event of the new
+//     server day and the orders that come with it (IslandOrderAgency only
+//     starts its own counts over): pushed here at the day's change, they came
+//     with the next order or restaurant request before, which a client with
+//     no openings left doesn't make;
 //   - SC_21228, the event characters (UpdateActivityNpc: refresh_list of
 //     {type 1 update / 2 add / 3 delete, id the activity, object_id}): pushed when
 //     the set an EnterMap reply would list for the scene (islandMapNpcs)
@@ -54,6 +59,7 @@ type islandWatch struct {
 	mu       sync.Mutex
 	timer    *time.Timer
 	closed   bool
+	day      int64             // the server day the client has the orders and restaurants of
 	tradeDay int64             // the market day the client has the price of
 	mapID    uint32            // the scene the characters below are of
 	npcs     map[uint32]uint32 // the event characters shown: activity -> object
@@ -67,7 +73,8 @@ func (game *Game) watchIsland(client *connection.Client, islandID uint32) {
 	if islandID != client.CommanderID {
 		return
 	}
-	watch := &islandWatch{tradeDay: islandTradeDay(serverNow()).Unix()}
+	now := serverNow()
+	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix()}
 	if _, known := islandWatches.LoadOrStore(client, watch); known {
 		return
 	}
@@ -85,13 +92,20 @@ func stopIslandWatch(client *connection.Client, watch *islandWatch) {
 	}
 }
 
+// motor: islandWatchWait is how long until the watch looks again: every
+// islandWatchEvery, and a second into a new server day.
+func islandWatchWait(now time.Time) time.Duration {
+	return min(islandWatchEvery, nextDay(now).Sub(now)+time.Second)
+}
+
 func (game *Game) scheduleIslandWatch(client *connection.Client, watch *islandWatch) {
 	watch.mu.Lock()
 	defer watch.mu.Unlock()
 	if watch.closed {
 		return
 	}
-	watch.timer = time.AfterFunc(islandWatchEvery, func() {
+	// motor: at the day's change too, not up to a minute after it
+	watch.timer = time.AfterFunc(islandWatchWait(serverNow()), func() {
 		if island, here := game.islandOf(client); !here || island != client.CommanderID {
 			stopIslandWatch(client, watch)
 			return
@@ -122,6 +136,17 @@ func islandEventNpcsShown(mapID uint32, now time.Time) map[uint32]uint32 {
 func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch, now time.Time) error {
 	var pushes []proto.Message
 	islandID := proto.Uint32(client.CommanderID)
+	if day := startOfDay(now).Unix(); day > watch.day {
+		tx, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error {
+			_, err := tx.ownIslandOrders(now)
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		watch.day = day
+		pushes = append(pushes, tx.pushes...)
+	}
 	if day := islandTradeDay(now).Unix(); day > watch.tradeDay {
 		var latest *protobuf.PB_TRE_HISTORY_PRICE
 		_, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error {

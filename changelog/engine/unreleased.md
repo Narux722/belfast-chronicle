@@ -44,6 +44,7 @@ This file becomes the next version's when it is released.
 - **The fleets of a boss rush**: making the one of a stage erased the ones of the others at the next login. Each stage keeps its own.
 - **The energy of the Private Quarters** comes back at midnight with the game open. The game only refills it by itself on Mondays: the rest of the week it stayed spent until logging in again.
 - **The Arcade's free coins of the week**, the prices of the ones bought and the month's tickets start over with the game open, not at the next login.
+- **The island's restaurants** get the new day's openings and event at midnight, with the island open.
 
 ## Upgrading
 
