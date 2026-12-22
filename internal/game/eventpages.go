@@ -1332,6 +1332,10 @@ func wholeActivityInfo(ctx context.Context, queries *db.Queries, commanderID uin
 		state.Data1, stopTime = exerciseSeasonTimes(now) // (exerciseseason.go)
 	case activityTypeMonthSign:
 		state = monthSignState(state, now)
+	case activityTypeLoveLetterUp: // the character it opens with (loveletterup.go)
+		if state, err = loveLetterTarget(ctx, queries, commanderID, state); err != nil {
+			return nil, err
+		}
 	case activityTypeTaskList: // the day a task list page shows (tasklistday.go)
 		if state.Data3, err = taskListShownDay(ctx, queries, commanderID, config, state, now); err != nil {
 			return nil, err

@@ -16,14 +16,29 @@ package game
 //     Of the item config_data[1] only config_data[2] a day since the start
 //     counts (data2 is what counted so far); the other items have no such
 //     limit. The medal levels up with its own request (CS_12408,
-//     loveletters.go).
+//     loveletters.go);
+//   - its scene reads the medal of the character chosen as it opens
+//     (LoveLetterActivityScene, LoveLetterProxy:GetGroupData): with none, data1
+//     0, it stays loading and there is no way out of it.
+//
+// So one is chosen from the start, without taking a change [wiki EN, Operation
+// Valentine: "your main secretary will be selected by default. Akashi will be
+// selected instead if this is a collab character or a special secretary. The
+// standard form of the shipgirl will be selected instead if this is a Muse ship
+// or Type II ship"]: loveLetterTarget. The standard form is the row whose
+// relate_group_id has the ship's; a ship of neither, a collab's or another
+// without a medal, is Akashi. That it stays when the secretary changes later is
+// inferred: the wiki speaks of the moment it opens.
 //
 // The Valentine's mails aren't here: type 29 (2019 to 2025) is
 // valentinemail.go, its letters' text love_letters.json; type 134 isn't done.
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -71,9 +86,58 @@ var loveLetterExpItems = sync.OnceValue(func() map[uint32]uint32 {
 	return items
 })
 
+// loveLetterAkashi is Akashi's group, the character of who has no medal.
+const loveLetterAkashi = 31201
+
+// loveLetterDefault is the character a delegation opens with for the commander.
+func loveLetterDefault(ctx context.Context, queries *db.Queries, commanderID uint32) (uint32, error) {
+	commander, err := queries.GetCommander(ctx, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	secretaries, err := queries.ListSecretaries(ctx, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	if commander.ChildDisplay != 0 || len(secretaries) == 0 { // a special secretary (educate_endings.go)
+		return loveLetterAkashi, nil
+	}
+	ship, err := queries.GetShip(ctx, db.GetShipParams{ID: secretaries[0].ShipID, CommanderID: commanderID})
+	if errors.Is(err, sql.ErrNoRows) {
+		return loveLetterAkashi, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	group := shipGroup(ship.TemplateID)
+	if loverCharacters[group].ExpUp > 0 {
+		return group, nil
+	}
+	for standard, character := range loverCharacters { // a group is related to one at most
+		if character.ExpUp > 0 && slices.Contains(character.RelateGroupID, group) {
+			return standard, nil
+		}
+	}
+	return loveLetterAkashi, nil
+}
+
+// loveLetterTarget is a delegation's state with a character chosen: the one it
+// has or, the first time it is seen open, the default, which is kept.
+func loveLetterTarget(ctx context.Context, queries *db.Queries, commanderID uint32, state db.CommanderActivity) (db.CommanderActivity, error) {
+	if state.Data1 != 0 {
+		return state, nil
+	}
+	target, err := loveLetterDefault(ctx, queries, commanderID)
+	if err != nil {
+		return state, err
+	}
+	state.CommanderID, state.Data1 = commanderID, target
+	return state, queries.SaveActivity(ctx, db.SaveActivityParams(state))
+}
+
 // addLoveLetterExp is a drop of a delegation's exp item: exp for the medal of
-// the character chosen, as the client adds it. Without a delegation running
-// or a character chosen it is kept as any other virtual item.
+// the character chosen, as the client adds it. Without a delegation running it is
+// kept as any other virtual item.
 func (tx *Tx) addLoveLetterExp(id, count uint32, now time.Time) error {
 	config, open := openActivity(loveLetterExpItems()[id], now)
 	if !open {
@@ -83,8 +147,11 @@ func (tx *Tx) addLoveLetterExp(id, count uint32, now time.Time) error {
 	if err != nil {
 		return err
 	}
+	if state, err = loveLetterTarget(tx.ctx, tx.Queries, tx.commanderID, state); err != nil {
+		return err
+	}
 	character, known := loverCharacters[state.Data1]
-	if state.Data1 == 0 || !known {
+	if !known {
 		return tx.AddVirtualItem(id, count)
 	}
 	rules := loveLetterUpRulesOf(config)
