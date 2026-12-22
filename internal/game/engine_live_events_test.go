@@ -254,3 +254,109 @@ func TestEngine_LiveEvents_OneWayToTell(t *testing.T) {
 		}
 	}
 }
+
+// toldData1 are the data1 a request tells of an activity, in order.
+func toldData1(tx *Tx, activity uint32) (told []uint32) {
+	for _, push := range slices.Concat(tx.pushes, tx.pushesAfterReply) {
+		if message, ok := push.(*protobuf.SC_11201); ok && message.GetActivityInfo().GetId() == activity {
+			told = append(told, message.GetActivityInfo().GetData1())
+		}
+	}
+	return told
+}
+
+// TestEngine_LiveEvents_OutfitsBought: each of the outfits of Akashi's Fire Sale
+// bought unlocks a tier, and the year's lucky bag counts as one (EN notices of
+// 2022-11-17 and 2023-11-16). The page's own claim pays it.
+func TestEngine_LiveEvents_OutfitsBought(t *testing.T) {
+	game := newGame(t)
+	for page, bag := range outfitBags {
+		openTestActivity(t, page, activityTypePTBuff)
+		shops := gamedata.IDs(activityConfigs[page].ConfigData)
+		if len(shops) < 2 {
+			t.Fatalf("page %d lists %d outfits", page, len(shops))
+		}
+		c := newTestCommander(t, game.DB, time.Now())
+		buy := func(shop uint32) []uint32 {
+			tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
+			return toldData1(tx, page)
+		}
+		if told := buy(shops[0]); !slices.Equal(told, []uint32{1}) {
+			t.Errorf("page %d: the first outfit tells %v", page, told)
+		}
+		if told := buy(1); told != nil {
+			t.Errorf("page %d: an outfit it doesn't list tells %v", page, told)
+		}
+		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.CountCouponPack(bag); return err })
+		if told := toldData1(tx, page); !slices.Equal(told, []uint32{2}) {
+			t.Errorf("page %d: its bag tells %v", page, told)
+		}
+		if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
+			t.Errorf("page %d: %d outfits at the login", page, login)
+		}
+	}
+}
+
+// TestEngine_LiveEvents_CouponEarned: an outfit bought at its full price, or a
+// lucky bag, earns a coupon to claim on the page (50239, Black Friday 2025, r10),
+// which the client reads only from the activity.
+func TestEngine_LiveEvents_CouponEarned(t *testing.T) {
+	const page = 50239
+	game := newGame(t)
+	openTestActivity(t, page, activityTypeSkinCouponCounting)
+	lists := configDataLists(activityConfigs[page].ConfigData)
+	c := newTestCommander(t, game.DB, time.Now())
+	tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(lists[1][0], time.Now()) })
+	if told := toldData1(tx, page); !slices.Equal(told, []uint32{1}) {
+		t.Errorf("an outfit tells %v", told)
+	}
+	tx, _ = inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.CountCouponPack(lists[0][0]); return err })
+	if told := toldData1(tx, page); !slices.Equal(told, []uint32{2}) {
+		t.Errorf("a lucky bag tells %v", told)
+	}
+	if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
+		t.Errorf("%d coupons at the login", login)
+	}
+}
+
+// TestEngine_LiveEvents_SaleTiersOnce: "During the event, each purchase [...]
+// will unlock one tier of rewards, up to six tiers": the outfits bought before
+// it don't count, each tier is claimed once, and there is no seventh.
+func TestEngine_LiveEvents_SaleTiersOnce(t *testing.T) {
+	const page = 5081
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	shops := gamedata.IDs(activityConfigs[page].ConfigData)
+	buy := func(shops ...uint32) {
+		for _, shop := range shops {
+			inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
+		}
+	}
+	claim := func(tier uint32) uint32 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(page), Cmd: proto.Uint32(1), Arg1: proto.Uint32(tier)}).GetResult()
+	}
+	closeTestActivity(t, page)
+	buy(shops[:3]...)
+	openTestActivity(t, page, activityTypePTBuff)
+	if counted := loginInfo(t, game, c.ID, page).GetData1(); counted != 0 {
+		t.Errorf("%d outfits counted from before the event", counted)
+	}
+	if claim(1) == 0 {
+		t.Error("the first tier claimed with nothing bought in the event")
+	}
+	buy(shops[3:10]...)
+	for tier := range uint32(6) {
+		if result := claim(tier + 1); result != 0 {
+			t.Errorf("tier %d: result %d", tier+1, result)
+		}
+		if claim(tier+1) == 0 {
+			t.Errorf("tier %d claimed twice", tier+1)
+		}
+	}
+	if claim(7) == 0 {
+		t.Error("a seventh tier, with seven outfits bought")
+	}
+	if claimed := loginInfo(t, game, c.ID, page).GetData1List(); len(claimed) != 6 {
+		t.Errorf("claimed at the login: %v", claimed)
+	}
+}

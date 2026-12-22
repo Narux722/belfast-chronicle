@@ -522,10 +522,9 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// SkinShoppingCommand adds the skin itself and drop_list besides:
 		// a DROP_TYPE_SKIN there would make a time-limited one permanent,
 		// so none is sent
-		err = tx.buySkin(goods, count, now)
-		// motor: "Purchase a total of 3 skins from the Skin Shop" (target_id
-		// the shop ids, the Black Friday pass)
-		tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: id, Count: 1})
+		if err = tx.buySkin(goods, count, now); err == nil { // motor: what counts it (eventpages.go)
+			err = tx.outfitBought(id, now) // motor: idem
+		} // motor: idem
 	default:
 		err = errRefused
 	}
