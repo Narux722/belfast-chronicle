@@ -13,6 +13,7 @@ This file becomes the next version's when it is released.
 - **The Handover Permits of an event** last until the event closes in its rotation, not until the date of its official run.
 - **Every rotation rents the outfits of its own time**, paid with the voucher the game counts, which the log-in missions of its events give. The one of the end of 2020 has none.
 - **A guild founded with the game open is no longer empty.** The bots joined it in the server and the game kept showing one member, without their chat, donations or mission, until logging in again. They join in front of the commander, right after the guild is made, and what they do from then on shows.
+- **The Commander Level Boost Pack** raised the level behind the game's back: the screen stayed on the old one, with everything the new level opens closed, until the next login. The level comes in the pack's mail and goes up when it is claimed, as in the official game.
 
 ## Engine
 

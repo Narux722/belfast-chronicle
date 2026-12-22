@@ -7,9 +7,9 @@ package game
 // platform SDK and nothing is ever charged (see charge.go), but its contents
 // are mailed to the commander: the pack's gems (gem + extra_gem, as paid
 // gems) and its extra_service_item drops. Many packs already say "the Pack
-// will be sent to your mailbox". What a pack does beyond items is done too
-// (applyPackEffects): the level boost's level and the pass packs' paid track
-// and PT (UnlockCruisePaid); the monthly card's daily gems are not.
+// will be sent to your mailbox". What a pack does beyond items is done too:
+// the pass packs' paid track and PT (UnlockCruisePaid) and the Trade
+// License (monthcard.go).
 //
 // The packs come from the client's pay_data_display, which belfast's data
 // doesn't have: server/pay_data_display.json, converted from the client Lua
@@ -30,7 +30,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/connection"
-	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -52,9 +51,6 @@ type payPack struct {
 	// monthcard.go), 3 items, 4 a cruise
 	// pass, 6 a skin
 	Service uint32
-	// LevelTo is the commander level the pack raises to ("Upgrade to
-	// Commander Lv. 70", the level boost pack), 0 none
-	LevelTo uint32
 	// Direct are drops the mail can't carry but the purchase can store
 	// itself: combat UI themes (attire, as grantDrops keeps them)
 	Direct [][3]uint32
@@ -171,38 +167,6 @@ const (
 	monthCardDays       = 30
 )
 
-// payLevelText reads the level a pack raises to in its first_text.
-var payLevelText = regexp.MustCompile(`(?i)Lv\.?\s*(\d+)`)
-
-// virtualTypeLevelBoost is item_virtual_data_statistics.virtual_type of the
-// "Instant Commander Level N" items packs carry.
-const virtualTypeLevelBoost = 23
-
-// levelBoostItems are the level boost virtual items, the level each raises
-// to (read from the name).
-var levelBoostItems = sync.OnceValue(func() map[uint32]uint32 {
-	rows, err := gamedata.Table[struct {
-		Name        string `json:"name"`
-		VirtualType uint32 `json:"virtual_type"`
-	}]("item_virtual_data_statistics")
-	levels := map[uint32]uint32{}
-	if err != nil {
-		return levels
-	}
-	digits := regexp.MustCompile(`(\d+)`)
-	for id, row := range rows {
-		if row.VirtualType != virtualTypeLevelBoost {
-			continue
-		}
-		if match := digits.FindStringSubmatch(row.Name); match != nil {
-			if level, err := strconv.ParseUint(match[1], 10, 32); err == nil {
-				levels[id] = uint32(level)
-			}
-		}
-	}
-	return levels
-})
-
 var (
 	freePacksOn bool
 	payPacks    map[uint32]payPack
@@ -241,13 +205,12 @@ func loadFreePacks() error {
 		return nil
 	}
 	var rows map[string]struct {
-		Name      string          `json:"name"`
-		Gem       uint32          `json:"gem"`
-		ExtraGem  uint32          `json:"extra_gem"`
-		Items     json.RawMessage `json:"extra_service_item"`
-		Descrip   string          `json:"descrip"`
-		Service   uint32          `json:"extra_service"`
-		FirstText string          `json:"first_text"`
+		Name     string          `json:"name"`
+		Gem      uint32          `json:"gem"`
+		ExtraGem uint32          `json:"extra_gem"`
+		Items    json.RawMessage `json:"extra_service_item"`
+		Descrip  string          `json:"descrip"`
+		Service  uint32          `json:"extra_service"`
 	}
 	if err := json.Unmarshal(raw, &rows); err != nil {
 		return fmt.Errorf("server/pay_data_display.json: %w", err)
@@ -264,11 +227,6 @@ func loadFreePacks() error {
 			payPacks[uint32(id)] = pack
 			continue
 		}
-		if match := payLevelText.FindStringSubmatch(row.FirstText); match != nil && strings.Contains(strings.ToLower(row.FirstText), "commander") {
-			if level, err := strconv.ParseUint(match[1], 10, 32); err == nil {
-				pack.LevelTo = uint32(level)
-			}
-		}
 		days := uint32(1)
 		var items [][]uint32
 		// the monthly card's daily items: mailed day by day by the card
@@ -278,12 +236,10 @@ func loadFreePacks() error {
 				if len(item) < 3 || item[2] == 0 {
 					continue
 				}
-				// "Instant Commander Level 70" (virtual_type 23): the level
-				// boost itself, applied instead of mailed
-				// (packs list it as an item, drop type 2, or a virtual one)
-				if level := levelBoostItems()[item[1]]; (item[0] == dropTypeItem || item[0] == dropTypeVItem) && level > 0 {
-					pack.LevelTo = max(pack.LevelTo, level)
-					continue
+				if item[0] == dropTypeItem && packageLevels()[item[1]] != 0 {
+					// "Instant Commander Level 70", listed as an item of the
+					// bag: the client raises the level as it takes the virtual one
+					item[0] = dropTypeVItem
 				}
 				if !mailStorable(item[0], item[1]) {
 					switch _, ok := combatUIs[item[1]]; {
@@ -359,7 +315,7 @@ func openFreePack(id uint32) (freePack, bool) {
 		}
 		opened++
 	}
-	if len(attachments) == 0 && len(direct) == 0 && pack.LevelTo == 0 && !pack.CruisePass {
+	if len(attachments) == 0 && len(direct) == 0 && !pack.CruisePass {
 		return freePack{pack: pack}, false
 	}
 	content := "Free purchase on the local server: the game shows the store as under maintenance so nothing is charged, and the pack's contents come in this mail."
@@ -370,8 +326,6 @@ func openFreePack(id uint32) (freePack, bool) {
 		content += fmt.Sprintf(" %d random boxes were opened.", opened)
 	}
 	switch {
-	case pack.LevelTo > 0:
-		content += fmt.Sprintf(" Your commander goes up to level %d (if below it): log in again to see it.", pack.LevelTo)
 	case pack.Service == payServiceMonthCard:
 		content += fmt.Sprintf(" Trade License: its supplies arrive by mail every day for %d days.", monthCardDays)
 	case pack.CruisePass:
@@ -391,9 +345,15 @@ func openFreePack(id uint32) (freePack, bool) {
 // applyFreePack does a free purchase in its transaction: the effects, the
 // drops stored directly, then the mail (when it carries anything).
 func (tx *Tx) applyFreePack(purchase freePack) (string, error) {
-	effect, err := tx.applyPackEffects(purchase.pack)
-	if err != nil {
-		return "", err
+	var effect string
+	if purchase.pack.CruisePass {
+		if unlocked, err := tx.UnlockCruisePaid(purchase.pack.ID); err != nil { // passes.go
+			return "", err
+		} else if unlocked {
+			effect = "cruise pass paid track unlocked"
+		} else {
+			effect = "cruise pass not running or already unlocked"
+		}
 	}
 	if purchase.pack.Service == payServiceMonthCard {
 		// the card itself, its daily package by mail (monthcard.go)
@@ -431,42 +391,6 @@ func (tx *Tx) applyFreePack(purchase freePack) (string, error) {
 
 // resourceGemPaid is player_resource 4, the gems bought with money.
 const resourceGemPaid = 4
-
-// applyPackEffects does what the pack does beyond its mailed items, in the
-// purchase's transaction: the level boost (as SetCommanderLevel, without
-// kicking the commander, who sees it at the next login) and the cruise
-// pass's paid track. It returns what it did, for the log.
-func (tx *Tx) applyPackEffects(pack payPack) (string, error) {
-	switch {
-	case pack.LevelTo > 0:
-		commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
-		if err != nil {
-			return "", err
-		}
-		level := min(pack.LevelTo, commanderMaxLevel)
-		if commander.Level >= level {
-			return "", nil
-		}
-		if err := tx.SetCommanderExp(tx.ctx, db.SetCommanderExpParams{Level: level, Exp: 0, ID: tx.commanderID}); err != nil {
-			return "", err
-		}
-		tx.event(TaskEvent{SubType: TaskSubLevel, Count: level})
-		if err := tx.researchUnlocked(commander.Level, level); err != nil {
-			return "", err
-		}
-		return fmt.Sprintf("level %d -> %d", commander.Level, level), nil
-	case pack.CruisePass:
-		unlocked, err := tx.UnlockCruisePaid(pack.ID) // passes.go
-		if err != nil {
-			return "", err
-		}
-		if !unlocked {
-			return "cruise pass not running or already unlocked", nil
-		}
-		return "cruise pass paid track unlocked", nil
-	}
-	return "", nil
-}
 
 // mailFreePack mails a real-money pack's contents for free (localCharge,
 // when the rotation's shop doesn't take the purchase); the purchase itself

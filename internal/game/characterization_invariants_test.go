@@ -175,7 +175,7 @@ func TestCharacterization_Payment_FreePackWithoutSDK(t *testing.T) {
 		}
 		var id uint32
 		for _, pid := range idsOfPayment(t) {
-			if _, ok := openFreePack(pid); ok && contentsFixed(pid) && !payPacks[pid].CruisePass && payPacks[pid].LevelTo == 0 && payPacks[pid].Service != payServiceMonthCard { // the Trade License also sends the day's package (monthcard.go)
+			if _, ok := openFreePack(pid); ok && contentsFixed(pid) && !payPacks[pid].CruisePass && payPacks[pid].Service != payServiceMonthCard { // the Trade License also sends the day's package (monthcard.go)
 				id = pid
 				break
 			}

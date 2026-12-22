@@ -256,7 +256,7 @@ func TestCharacterization_Claim_WithoutShop(t *testing.T) {
 	withShop(t, nil)
 	var known uint32
 	for _, id := range idsOfPayment(t) {
-		if _, ok := openFreePack(id); ok && contentsFixed(id) && !payPacks[id].CruisePass && payPacks[id].LevelTo == 0 && payPacks[id].Service != payServiceMonthCard { // the Trade License also sends the day's package (monthcard.go)
+		if _, ok := openFreePack(id); ok && contentsFixed(id) && !payPacks[id].CruisePass && payPacks[id].Service != payServiceMonthCard { // the Trade License also sends the day's package (monthcard.go)
 			known = id
 			break
 		}
