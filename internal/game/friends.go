@@ -269,6 +269,9 @@ func (game *Game) handleThemeAuthor(client *connection.Client, req *protobuf.CS_
 // itself, a friend and a full friend list; a blocked sender's request is
 // kept, the target's client hides it. Built from the Lua alone.
 func (game *Game) handleSendFriendRequest(client *connection.Client, req *protobuf.CS_50003) error {
+	if handled, err := friendRequestExt(game, client, req); handled { // motor: an extension point (motor_ext.go)
+		return err
+	}
 	ctx := context.Background()
 	now := time.Now()
 	var sender db.Commander
