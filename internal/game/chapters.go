@@ -88,6 +88,7 @@ func loadChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (
 	}
 	session := &chapterSession{template: template, info: info, ambushed: row.Ambushed}
 	session.mendVisibility() // motor: a sortie in the fog saved without its visibility (chapterfog.go)
+	session.mendHarbour()    // motor: a harbour stage's sortie saved without the harbour's HP (chapterharbour.go)
 	return session, nil
 }
 
@@ -208,7 +209,7 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 		IsSubmarineAutoAttack: proto.Uint32(0), // motor: Standby, the client's default (LevelMediator2:loadSubState)
 		ModelActCount:         proto.Uint32(0),
 		LoopFlag:              proto.Uint32(0),
-		ChapterHp:             proto.Uint32(0),
+		ChapterHp:             proto.Uint32(harbourStages()[template.id].HP), // motor: the harbour's, 0 on the others (chapterharbour.go)
 		KillCount:             proto.Uint32(0),
 		ContinuousKillCount:   proto.Uint32(0),
 		MoveStepCount:         proto.Uint32(0),
