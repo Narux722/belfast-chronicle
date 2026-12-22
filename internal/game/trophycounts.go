@@ -202,10 +202,14 @@ func storeTrophies(ctx context.Context, queries *db.Queries, commanderID uint32,
 }
 
 // raiseArchive is raiseShipGroup in a request: an entry that rises may move the
-// medals counted from the archives.
+// medals counted from the archives, and the tasks worked out from the ships
+// (questStateChanged).
 func (tx *Tx) raiseArchive(ship db.Ship) (bool, error) {
 	raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship)
-	tx.archiveChanged = tx.archiveChanged || raised
+	if raised {
+		tx.archiveChanged = true
+		tx.questStateChanged()
+	}
 	return raised, err
 }
 

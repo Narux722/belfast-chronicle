@@ -292,6 +292,7 @@ func (tx *Tx) endNpcLoan(activity, shipID uint32) error {
 		tx.push(push)
 		tx.techPointsChanged()
 		tx.archiveChanged = true
+		tx.questStateChanged() // motor: the tasks that count the ships owned (questmore.go)
 		return nil
 	}
 	raised, err := tx.raiseArchive(ship)

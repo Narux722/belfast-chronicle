@@ -221,6 +221,24 @@ func BenchmarkPerf_Commit_NoEvents(b *testing.B) {
 	}
 }
 
+// BenchmarkPerf_Commit_TenShips: a request that receives ten ships, on a real
+// database: what they cost themselves plus, once, the work after a request
+// that a new ship asks for (the missions that count the ships owned, the
+// Archive's medals).
+func BenchmarkPerf_Commit_TenShips(b *testing.B) {
+	game, commanderID := perfLogin(b)
+	for b.Loop() {
+		inTx(b, game, commanderID, func(tx *Tx) error {
+			for range 10 {
+				if _, err := tx.AddShip(101171); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+}
+
 // rendEntrada opens a copy of the database of PERF_DB and gives the commander
 // to log in.
 func perfLogin(b *testing.B) (*Game, uint32) {
