@@ -64,6 +64,8 @@ type chapterSession struct {
 	newChampions []*protobuf.CHAPTERCELLINFO_P13
 	// motor: the cells a chasing Siren fleet treats as the boss's (chapterchampionmove.go)
 	chaseBossCells map[[2]uint32]bool
+	// motor: the cells whose weather changed since SC_13105 last told it (chapterweather.go)
+	newWeather []*protobuf.CELLFLAG
 }
 
 // loadChapter returns the commander's active chapter, nil if there is none.
@@ -830,12 +832,13 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 		}
 		reply.AiList = session.takeNewChampions()                         // motor: the wave's Siren fleets (chapterchampions.go)
 		reply.AddFlagList, reply.DelFlagList = session.updateAirSupport() // motor: the last Special Aviation Fleet down (chaptergroups.go)
+		reply.CellFlagList = session.takeNewWeather()                     // motor: the wave's weather (chapterweather.go)
 		fever := session.startFever()                                     // motor: the DOA maps' Fever Mode (chapterfever.go)
 		fever = session.fillSupportGauges() || fever                      // motor: the SSSS maps' Ally Support (chapterssss.go)
 		if fever {                                                        // motor: (chapterfever.go)
 			reply.BuffList = session.info.GetBuffList()
 		}
-		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.DelFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
+		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.DelFlagList) > 0 || len(reply.CellFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
 			if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 				return err
 			}
@@ -902,6 +905,7 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for wave := placed; wave < due; wave++ { // motor: every wave due by now (chapterwaves.go)
+		session.changeWeather(wave) // motor: the wave's weather (chapterweather.go)
 		cells = append(cells, session.placeWave(wave)...)
 	}
 	session.setMarker(markWaves, uint32(max(placed, due))) // motor: chapterwaves.go
