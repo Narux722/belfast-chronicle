@@ -52,6 +52,29 @@ var equipLimits = sync.OnceValues(func() (map[uint32]equipLimit, map[uint32]uint
 	return limits, groups
 })
 
+// limitedOneByOne gives the copies of a capped equipment that could fit an
+// entry each, for a claim that adds up several: the ones that do are answered
+// as the equipment and the others as their restore item.
+func limitedOneByOne(drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	limits, groups := equipLimits()
+	var out []*protobuf.DROPINFO
+	for _, drop := range drops {
+		group, capped := groups[drop.GetId()]
+		if drop.GetType() != dropTypeEquip || !capped {
+			out = append(out, drop)
+			continue
+		}
+		alone := min(drop.GetNumber(), limits[group].max)
+		for range alone {
+			out = append(out, dropInfo(dropTypeEquip, drop.GetId(), 1))
+		}
+		if rest := drop.GetNumber() - alone; rest > 0 {
+			out = append(out, dropInfo(dropTypeEquip, drop.GetId(), rest))
+		}
+	}
+	return out
+}
+
 // grantLimitedEquip gives count of a capped equipment up to its group's cap
 // and the rest as its restore item; entry, the drop shown, says what came
 // (the equipment, or the restore item when none fit). false for an

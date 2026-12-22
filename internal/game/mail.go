@@ -610,6 +610,7 @@ func (tx *Tx) claimMails(commander db.Commander, mails []db.Mail) ([]*protobuf.D
 	if err := tx.bagsHold(commander, drops); err != nil {
 		return nil, err
 	}
+	drops = limitedOneByOne(drops) // motor: the gear one may own only so many of (equiplimit.go)
 	stored, err := tx.storeResources()
 	if err != nil {
 		return nil, err
