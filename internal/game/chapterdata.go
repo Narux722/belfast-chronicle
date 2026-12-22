@@ -106,6 +106,8 @@ type chapterTemplate struct {
 	special    [][4]uint32
 	// motor: the bosses of a stage with several (chapterbosses.go)
 	stageBosses []stageBoss
+	// motor: the night and the sea fog (weather_grids; chapterweather.go)
+	weather []weatherRule
 	// motor: the fog of war and its land bases (misc_arg fog, land_based; chapterfog.go)
 	fog          bool
 	landBases    [][3]uint32
@@ -162,7 +164,8 @@ type chapterConfig struct {
 	// motor: the Siren fleets (chapterchampions.go)
 	AIRefresh        json.RawMessage `json:"ai_refresh"`
 	AIExpeditionList json.RawMessage `json:"ai_expedition_list"`
-	LandBased        json.RawMessage `json:"land_based"` // motor: [[row, column, base]] or "" (chapterfog.go)
+	LandBased        json.RawMessage `json:"land_based"`    // motor: [[row, column, base]] or "" (chapterfog.go)
+	WeatherGrids     json.RawMessage `json:"weather_grids"` // motor: [[wave, flag, cells]] or "" (chapterweather.go)
 }
 
 // expedition_data_template.type
@@ -421,5 +424,6 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 	template.aiRefresh, template.champions = championRules(row) // motor: the Siren fleets (chapterchampions.go)
 	template.readSpawns()                                       // motor: the enemies that come by groups of cells (chaptergroups.go)
 	template.readFog(row)                                       // motor: the fog of war (chapterfog.go)
+	template.weather = newWeatherRules(row.WeatherGrids)        // motor: the night and the sea fog (chapterweather.go)
 	return template, nil
 }
