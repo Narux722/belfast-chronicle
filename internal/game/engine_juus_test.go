@@ -287,3 +287,49 @@ func TestEngine_Juus_RedPacketOnce(t *testing.T) {
 		t.Errorf("%d gold, expected 648", got)
 	}
 }
+
+// TestEngine_Juus_ChatKeepsItsTopic: a chat shows the topic it began with
+// when another one unlocks, in the client (CreateNewChat,
+// InstagramTopic:Activate) and at the next login (SC_11711); the one the
+// commander picks later stays too.
+func TestEngine_Juus_ChatKeepsItsTopic(t *testing.T) {
+	var first, second uint32
+	for _, id := range sortedKeys(juusTopicConfigs) {
+		for _, other := range sortedKeys(juusTopicConfigs) {
+			if first == 0 && other > id && juusTopicConfigs[other].ShipGroup == juusTopicConfigs[id].ShipGroup && juusTopicExt(id) && juusTopicExt(other) {
+				first, second = id, other
+			}
+		}
+	}
+	if first == 0 {
+		t.Fatal("no chat has two topics")
+	}
+	game := newGame(t)
+	com := newTestCommander(t, game.DB, time.Now())
+	shown := func() uint32 {
+		chats, err := game.juusGroups(context.Background(), com.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, chat := range chats.GetGroups() {
+			if chat.GetId() == juusTopicConfigs[first].ShipGroup {
+				return chat.GetCurChatGroup()
+			}
+		}
+		return 0
+	}
+	for _, id := range []uint32{first, second} {
+		if err := game.handleJuusActivateTopics(fakeClient(com.ID), &protobuf.CS_11722{ChatGroupIdList: []uint32{id}}); err != nil {
+			t.Fatal(err)
+		}
+		if got := shown(); got != first {
+			t.Fatalf("after unlocking %d the chat shows %d, the client keeps %d", id, got, first)
+		}
+	}
+	if err := game.handleJuusTopic(fakeClient(com.ID), &protobuf.CS_11718{ChatGroupId: proto.Uint32(second)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := shown(); got != second {
+		t.Fatalf("the topic picked was %d, the chat shows %d", second, got)
+	}
+}

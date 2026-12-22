@@ -21,6 +21,7 @@ This file becomes the next version's when it is released.
 - **Kicking a member of the guild** left it in the count: with the guild full, nobody else could be accepted until logging in again.
 - **The guild's log** came upside down at each login, the oldest line on top, while the new ones are added on top.
 - **The Bunny Plushie of Sirius's room**, her first reward in the Private Quarters, was kept and not shown until logging in again, and the guide that follows asks to give it to her.
+- **A Juustagram chat** keeps the topic it shows when another one unlocks, instead of moving to the new one at the next login.
 
 ## Upgrading
 

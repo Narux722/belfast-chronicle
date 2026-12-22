@@ -374,8 +374,9 @@ func (game *Game) handleJuusComment(client *connection.Client, req *protobuf.CS_
 
 // juusGroups is SC_11711, the Juus chats (InstagramChatProxy): the unlocked
 // topics grouped by character, each with the commander's answers, and the
-// chat's settings: background skin, care, and the topic shown (the latest
-// one unlocked until the commander picks one). CS_11710 replies with it.
+// chat's settings: background skin, care, and the topic shown (the one the
+// commander picked or the chat began with, see handleJuusActivateTopics; the
+// latest one unlocked in a chat older than that). CS_11710 replies with it.
 func (game *Game) juusGroups(ctx context.Context, commanderID uint32) (*protobuf.SC_11711, error) {
 	topics, err := game.DB.ListJuusTopics(ctx, commanderID)
 	if err != nil {
@@ -570,18 +571,39 @@ func (game *Game) handleJuusGroups(client *connection.Client, req *protobuf.CS_1
 
 // handleJuusActivateTopics unlocks chat topics (InstagramChatCommand
 // ACTIVATE_TOPIC): one result per topic, 0 when it exists, and the unlock
-// time.
+// time. A new chat shows its first topic and a chat keeps showing the one it
+// did, as the client leaves them (CreateNewChat, InstagramTopic:Activate).
 func (game *Game) handleJuusActivateTopics(client *connection.Client, req *protobuf.CS_11722) error {
 	ctx := context.Background()
 	now := uint32(time.Now().Unix())
+	// motor: the topic each chat shows, kept
+	chats, err := game.juusGroups(ctx, client.CommanderID)
+	if err != nil {
+		return err
+	}
+	shown := map[uint32]uint32{}
+	for _, chat := range chats.GetGroups() {
+		shown[chat.GetId()] = chat.GetCurChatGroup()
+	}
 	reply := &protobuf.SC_11723{OpTime: proto.Uint32(now)}
 	for _, id := range req.GetChatGroupIdList() {
-		if _, ok := juusTopicConfigs[id]; !ok {
+		config, ok := juusTopicConfigs[id] // motor: the topic's chat
+		if !ok {
 			reply.ResultList = append(reply.ResultList, *result(errRefused))
 			continue
 		}
-		if _, err := game.DB.ActivateJuusTopic(ctx, db.ActivateJuusTopicParams{CommanderID: client.CommanderID, TopicID: id, OpTime: now}); err != nil {
+		// motor: whether it was locked
+		added, err := game.DB.ActivateJuusTopic(ctx, db.ActivateJuusTopicParams{CommanderID: client.CommanderID, TopicID: id, OpTime: now})
+		if err != nil {
 			return err
+		}
+		if added > 0 { // motor: the topic the chat shows
+			if shown[config.ShipGroup] == 0 {
+				shown[config.ShipGroup] = id
+			}
+			if err := game.DB.SetJuusGroupTopic(ctx, db.SetJuusGroupTopicParams{CommanderID: client.CommanderID, GroupID: config.ShipGroup, CurTopic: shown[config.ShipGroup]}); err != nil {
+				return err
+			}
 		}
 		reply.ResultList = append(reply.ResultList, *result(nil))
 	}
