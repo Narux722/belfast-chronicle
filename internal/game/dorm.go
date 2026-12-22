@@ -619,6 +619,9 @@ func (game *Game) handleDormAddShip(client *connection.Client, req *protobuf.CS_
 				return err
 			}
 		}
+		if err := tx.settleMorale(time.Now()); err != nil { // motor: outside the backyard until now (shipmorale.go)
+			return err
+		}
 		return tx.AddDormShip(tx.ctx, db.AddDormShipParams{ShipID: req.GetShipId(), CommanderID: tx.commanderID, Floor: floor, PopAt: now + dormSettings.popTime})
 	})
 	if err != nil && !refused(err) {
@@ -647,6 +650,9 @@ func (game *Game) handleDormShipExit(client *connection.Client, req *protobuf.CS
 		i := slices.IndexFunc(ships, func(ship db.DormShip) bool { return ship.ShipID == req.GetShipId() })
 		if i < 0 {
 			return errRefused
+		}
+		if err := tx.settleMorale(time.Now()); err != nil { // motor: in the backyard until now (shipmorale.go)
+			return err
 		}
 		if dormTrains(ships[i].Floor) { // motor: dormTrains
 			training := 0

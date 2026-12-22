@@ -64,6 +64,12 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 	if req.GetSystem() == systemDuel {
 		return game.beginDuel(client, req)
 	}
+	// motor: the ships' morale through the ticks gone by, as the client did (shipmorale.go)
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		return newTx(ctx, queries, client.CommanderID).settleMorale(time.Now())
+	}); err != nil {
+		return err
+	}
 	if req.GetSystem() == systemGuild {
 		return game.beginGuildBoss(client, req)
 	}

@@ -15,9 +15,14 @@ package game
 //     GetEnergyRecoverAddition, up to energy_template[4].upper_bound.
 //
 // The engine only spent morale: its ships stayed below the client's until a
-// layer refilled them. Here the login brings each ship's morale through the
-// ticks gone by since the last time it did, with the client's rule, so what
-// the server reads (EXP by morale, energyState) matches what the game shows.
+// layer refilled them. Here each ship's morale is brought through the ticks
+// gone by since the last time, with the client's rule, so what the server
+// reads (EXP by morale, energyState) matches what the game shows: at login
+// and, while the commander plays, before what spends it or changes how it
+// recovers (settleMorale: a battle's start, a ship in or out of the
+// backyard) and with the fields' ticks (fieldwatch.go). With the login
+// alone, the ships of a long session ended at 0 for the server, which took
+// affinity and EXP, while the game showed them recovered.
 //
 // Not counted: the dorm_energy buffs of the activities (the player's are).
 // The first login after this starts counting from its own tick; a ship in a
@@ -56,7 +61,16 @@ func moraleTick(energy, point, extra, cap, top uint32) uint32 {
 	return min(energy+gain+extra, top)
 }
 
-// recoverMorale applies the morale ticks gone by since the last login.
+// settleMorale is recoverMorale for a request.
+func (tx *Tx) settleMorale(now time.Time) error {
+	commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	return tx.recoverMorale(commander, now)
+}
+
+// recoverMorale applies the morale ticks gone by since the last time.
 func (tx *Tx) recoverMorale(commander db.Commander, now time.Time) error {
 	tick := int64(energyTick(commander, now.Unix()).GetEnergyAutoIncreaseTime())
 	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, moraleStore, moraleList)
@@ -64,6 +78,9 @@ func (tx *Tx) recoverMorale(commander db.Commander, now time.Time) error {
 		return err
 	}
 	last := int64(stored[0])
+	if tick == last {
+		return nil
+	}
 	if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, moraleStore, moraleList, 0, uint32(tick)); err != nil {
 		return err
 	}
