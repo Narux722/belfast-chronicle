@@ -36,6 +36,7 @@ func (gateway *Gateway) handleServerLogin(client *connection.Client, req *protob
 			ServerTicket: proto.String(""),
 		})
 	}
+	gateway.takeOver(client, account) // motor: one session per account, the previous one is closed first (onesession.go)
 	commander, err := gateway.DB.GetCommanderByAccount(context.Background(), account)
 	switch {
 	case err == nil:
