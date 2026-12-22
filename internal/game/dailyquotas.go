@@ -78,8 +78,7 @@ var eliteQuota = sync.OnceValue(func() uint32 {
 })
 
 // dailyQuotaCounts are the wins of the day the quotas count: on Hard maps
-// (at most elite_quota, as EliteCountPlus clamps it) and per chapter with a
-// count.
+// and per chapter with a count.
 func dailyQuotaCounts(ctx context.Context, queries *db.Queries, commanderID uint32) (elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT, err error) {
 	rows, err := queries.ListChapterProgress(ctx, commanderID)
 	if err != nil {
@@ -99,7 +98,7 @@ func dailyQuotaCounts(ctx context.Context, queries *db.Queries, commanderID uint
 		}
 	}
 	slices.SortFunc(chapters, func(a, b *protobuf.EXPEDITION_DAILY_COUNT) int { return int(a.GetId()) - int(b.GetId()) })
-	return min(elite, eliteQuota()), chapters, nil
+	return elite, chapters, nil
 }
 
 // fillDailyQuotas sets SC_13201's elite count, and with the login's the

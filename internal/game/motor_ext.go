@@ -855,10 +855,11 @@ var coreCapLiftedExt = func() bool {
 	return false
 }
 
-// mapQuotaCountsExt are the daily stage quotas the client gets (default: as
-// counted).
+// mapQuotaCountsExt are the daily stage quotas used the client gets
+// (default: as counted, the Hard maps' at most elite_quota, as EliteCountPlus
+// clamps its own).
 var mapQuotaCountsExt = func(elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT) (uint32, []*protobuf.EXPEDITION_DAILY_COUNT) {
-	return elite, chapters
+	return min(elite, eliteQuota()), chapters
 }
 
 // mapQuotasLiftedExt tells whether the daily stage quotas are lifted
