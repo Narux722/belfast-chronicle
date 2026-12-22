@@ -229,6 +229,59 @@ func TestEngine_PrizeClaims_HeldAsAnswered(t *testing.T) {
 	checkGiven(t, game, c.ID, "the claim", drops)
 }
 
+// TestEngine_PrizeClaims_AnotherYearsEnvelope: the log-in of the Manjuu Resort
+// of 2025 (5782) gives the Red Envelopes of 2024 (60025, of 5188). The client
+// adds them to the envelopes that run (5779), and so does the server; the ones
+// it kept aside before are there at the next login, once.
+func TestEngine_PrizeClaims_AnotherYearsEnvelope(t *testing.T) {
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	for _, id := range []uint32{4665, 5188, 50416} {
+		closeTestActivity(t, id)
+	}
+	envelopes := openTestActivity(t, 5779, activityTypeRedPackets)
+	login := openTestActivity(t, 5782, activityType7DaysLogin)
+	toOpen := func() uint32 {
+		t.Helper()
+		state, err := activityState(context.Background(), game.DB.Queries, c.ID, envelopes)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return state.Data1
+	}
+	given := uint32(0)
+	for range sevenDaySignConfigs[login.ConfigID].FrontDrops {
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(login.ID), Cmd: proto.Uint32(1)})
+		if reply.GetResult() != 0 {
+			t.Fatalf("the log-in: result %d", reply.GetResult())
+		}
+		for _, drop := range reply.GetAwardList() {
+			if drop.GetType() == dropTypeVItem && drop.GetId() == 60025 {
+				given += drop.GetNumber()
+			}
+		}
+		// the next day
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, login)
+			if err != nil {
+				return err
+			}
+			state.Data2 -= uint32(day / time.Second)
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		})
+	}
+	if given != 5 || toOpen() != given {
+		t.Errorf("%d envelopes given, %d to open", given, toOpen())
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddVirtualItem(60025, 3) })
+	for range 2 {
+		inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.convertMysteryItems(); return err })
+	}
+	if toOpen() != given+3 {
+		t.Errorf("%d envelopes to open with 3 kept aside before, want %d", toOpen(), given+3)
+	}
+}
+
 // prizeTables are the tables that pay an item that isn't one of the bag, and
 // where its prizes become what they are. A table that isn't here is a claim
 // nobody looked at.

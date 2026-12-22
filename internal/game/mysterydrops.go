@@ -132,13 +132,22 @@ func (tx *Tx) convertMysteryItems() (uint32, error) {
 		return converted, err
 	}
 	for _, row := range virtual {
-		if row.Amount == 0 || !mysteryPlaceholder(row.ItemID) {
+		// a red envelope kept aside goes to the ones that run now
+		envelope := redPacketItems()[row.ItemID] != 0
+		if envelope {
+			_, envelope = runningOfType(redPacketItems()[row.ItemID], activityTypeRedPackets, time.Now())
+		}
+		if row.Amount == 0 || !envelope && !mysteryPlaceholder(row.ItemID) {
 			continue
 		}
 		if _, err := tx.Queries.SpendVirtualItem(tx.ctx, db.SpendVirtualItemParams{CommanderID: tx.commanderID, ItemID: row.ItemID, Count: row.Amount}); err != nil {
 			return converted, err
 		}
-		if err := tx.grantDrops(resolveContent(nil, dropTypeItem, row.ItemID, row.Amount)); err != nil {
+		drops := resolveContent(nil, dropTypeItem, row.ItemID, row.Amount)
+		if envelope {
+			drops = []*protobuf.DROPINFO{dropInfo(dropTypeVItem, row.ItemID, row.Amount)}
+		}
+		if err := tx.grantDrops(drops); err != nil {
 			return converted, err
 		}
 		converted += row.Amount

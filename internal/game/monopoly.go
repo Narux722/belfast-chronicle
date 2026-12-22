@@ -524,8 +524,8 @@ var boardDice = sync.OnceValue(func() map[uint32]uint32 {
 // adds them to its data1_list [client: model/vo/drop.lua, virtual_type 9].
 // Without its board open they are for nothing.
 func (tx *Tx) addBoardRolls(item, count uint32, now time.Time) error {
-	config, open := openActivity(boardDice()[item], now)
-	if !open || config.Type != activityTypeMonopoly {
+	config, open := runningOfType(boardDice()[item], activityTypeMonopoly, now)
+	if !open {
 		return nil
 	}
 	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
