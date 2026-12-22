@@ -76,8 +76,9 @@ func (game *Game) scheduleFieldTick(client *connection.Client, watch *fieldWatch
 // pushFieldTick settles the commander's fields and pushes its resources
 // (SC_11004, every resource: Player:updateResources zeroes the ones it
 // doesn't list) and what the settlement pushed (the lecture hall's
-// SC_22013). The main secretary's affinity, which only grows with time,
-// comes along, told in SC_12019: before, a long session gave none until the
+// SC_22013). What else only grows with time comes along: the main
+// secretary's affinity, told in SC_12019, and the ships' morale, which the
+// client raises by itself. Before, a long session gave neither until the
 // next login.
 func (game *Game) pushFieldTick(client *connection.Client) error {
 	ctx := context.Background()
@@ -92,6 +93,10 @@ func (game *Game) pushFieldTick(client *connection.Client) error {
 		}
 		// the main secretary's affinity of the time gone by (affinity.go)
 		if err := tx.secretaryAffinity(time.Now()); err != nil {
+			return err
+		}
+		// and the ships' morale, which the client raises itself (shipmorale.go)
+		if err := tx.recoverMorale(commander, time.Now()); err != nil {
 			return err
 		}
 		rows, err := tx.ListResources(tx.ctx, tx.commanderID)
