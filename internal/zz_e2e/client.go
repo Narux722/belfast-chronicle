@@ -14,6 +14,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -329,4 +330,16 @@ func timed(id int, elapsed time.Duration) {
 	times.mu.Lock()
 	defer times.mu.Unlock()
 	fmt.Fprintf(times.file, "CS_%d %d\n", id, elapsed.Microseconds())
+}
+
+// ReadData reads one of the server's data files (a path under data/EN).
+func ReadData(path string, into any) error {
+	raw, err := os.ReadFile("../../data/EN/" + path)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(raw, into); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
 }

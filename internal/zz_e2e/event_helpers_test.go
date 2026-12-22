@@ -83,18 +83,25 @@ type evLog struct {
 	recs []evRecord
 }
 
-// check records a check: ok tells whether got matches want.
+// check records a check: ok tells whether got matches want; when it doesn't,
+// the test fails.
 func (l *evLog) check(flow, sent, want, got string, ok bool) bool {
 	status := "OK"
 	if !ok {
 		status = "FAIL"
 	}
 	l.recs = append(l.recs, evRecord{flow, sent, want, got, status})
-	l.t.Logf("[%s] %s | sent %s | want %s | got %s", status, flow, sent, want, got)
-	return ok
+	line := fmt.Sprintf("[%s] %s | sent %s | want %s | got %s", status, flow, sent, want, got)
+	if !ok {
+		l.t.Error(line)
+		return false
+	}
+	l.t.Log(line)
+	return true
 }
 
-// note records an informative line (LIMIT / INFO).
+// note records an informative line (INFO), or a check that could not be made
+// (NOT TESTED).
 func (l *evLog) note(flow, sent, want, got, status string) {
 	l.recs = append(l.recs, evRecord{flow, sent, want, got, status})
 	l.t.Logf("[%s] %s | sent %s | want %s | got %s", status, flow, sent, want, got)

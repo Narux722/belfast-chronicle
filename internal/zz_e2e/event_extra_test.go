@@ -76,7 +76,7 @@ func TestEventExtraNewAccount(t *testing.T) {
 	r, _ = evOp(t, c, 7031, 5, 0, 0, nil)
 	l.note("new: cruise pass cmd 5 (updateCrusingActivityTask, m02.lua not decompiled)", "CS_11202 7031 cmd 5", "result 0 without rewards (a local choice)", fmt.Sprintf("result %d award %s", r.GetResult(), evDrops(r.GetAwardList())), "INFO")
 	r, _ = evOp(t, c, 50663, 1, 0, 0, nil)
-	l.note("new: 50663 cmd 1 (ReturnPage: updateActivityTaskStatus, m02.lua)", "CS_11202 50663 cmd 1", "unknown (m02.lua)", fmt.Sprintf("result %d", r.GetResult()), "LIMIT")
+	l.note("new: 50663 cmd 1 (ReturnPage: updateActivityTaskStatus, m02.lua)", "CS_11202 50663 cmd 1", "unknown (m02.lua)", fmt.Sprintf("result %d", r.GetResult()), "INFO")
 	c.Close()
 
 	// 10,000 PT more, then the PT page and 25756

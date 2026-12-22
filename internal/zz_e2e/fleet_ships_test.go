@@ -174,16 +174,27 @@ func TestFleetShipManagement(t *testing.T) {
 		rep.check("Limit break with a material in a fleet", "CS_12027 material from fleet 1", "refusal", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() != 0)
 	}
 
-	// enhance: fleet 1's first ship with two free ships
+	// enhance: fleet 1's first ship the dock enhances, with two free ships
+	enhanceable, target := fleetEnhanceable(t), uint32(0)
+	for _, id := range fleet1 {
+		if enhanceable(ships[id].GetTemplateId()) {
+			target = id
+			break
+		}
+	}
 	m1, m2 := pick(func(*protobuf.SHIPINFO) bool { return true }), pick(func(*protobuf.SHIPINFO) bool { return true })
-	if m1 != nil && m2 != nil {
-		r, _ := fleetCall[*protobuf.SC_12018](t, c, &protobuf.CS_12017{ShipId: proto.Uint32(fleet1[0]), MaterialIdList: []uint32{m1.GetId(), m2.GetId()}}, 0)
-		rep.check("Enhance", fmt.Sprintf("CS_12017 ship %d materials %d,%d", fleet1[0], m1.GetId(), m2.GetId()), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
+	if target == 0 || m1 == nil || m2 == nil {
+		rep.limit("Enhance", "CS_12017", "result 0", "fleet 1 has research and META ships only, or no two free ships")
+	} else {
+		r, _ := fleetCall[*protobuf.SC_12018](t, c, &protobuf.CS_12017{ShipId: proto.Uint32(target), MaterialIdList: []uint32{m1.GetId(), m2.GetId()}}, 0)
+		rep.check("Enhance", fmt.Sprintf("CS_12017 ship %d materials %d,%d", target, m1.GetId(), m2.GetId()), "result 0", fmt.Sprintf("result %d", r.GetResult()), r.GetResult() == 0)
 	}
 
 	// retire two free ships
 	r1, r2 := pick(func(*protobuf.SHIPINFO) bool { return true }), pick(func(*protobuf.SHIPINFO) bool { return true })
-	if r1 != nil && r2 != nil {
+	if r1 == nil || r2 == nil {
+		rep.limit("Retire", "CS_12004", "result 0", "no two free ships")
+	} else {
 		r, pushes := fleetCall[*protobuf.SC_12005](t, c, &protobuf.CS_12004{ShipIdList: []uint32{r1.GetId(), r2.GetId()}}, 200*time.Millisecond)
 		rep.check("Retire", fmt.Sprintf("CS_12004 %d,%d", r1.GetId(), r2.GetId()), "result 0", fmt.Sprintf("result %d list %v pushes %v", r.GetResult(), r.GetShipIdList(), Names(pushes)), r.GetResult() == 0)
 		again, _ := fleetCall[*protobuf.SC_12005](t, c, &protobuf.CS_12004{ShipIdList: []uint32{r1.GetId()}}, 0)

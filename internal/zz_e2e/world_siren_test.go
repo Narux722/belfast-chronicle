@@ -46,6 +46,7 @@ func wsCheck(b *wsBot, name, sent, want, got string, ok bool) {
 	b.logf("CHECK [%s] %s | sent: %s | want: %s | got: %s", status, name, sent, want, got)
 	if !ok {
 		b.Problems = append(b.Problems, name+": "+got)
+		b.t.Errorf("%s: %s, want %s", name, got, want)
 	}
 }
 
@@ -95,7 +96,7 @@ func TestWorldSiren0NewAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	act := reply.(*protobuf.SC_33102)
-	b.logf("CHECK [LIMIT] Activation at level %d (the client requires 60, open_systems_limited 19) | sent: CS_33101 id 200 entrance 1 fleet %v | got: %s map=%d", level, fleet, wsResult(act), act.GetWorld().GetMapId())
+	b.logf("CHECK [INFO] Activation at level %d (the client requires 60, open_systems_limited 19) | sent: CS_33101 id 200 entrance 1 fleet %v | got: %s map=%d", level, fleet, wsResult(act), act.GetWorld().GetMapId())
 	if act.GetResult() == 0 {
 		b.setWorld(act.GetWorld())
 		if err := b.loadMap(); err != nil {

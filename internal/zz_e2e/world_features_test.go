@@ -128,12 +128,21 @@ func TestWorldSiren3Features(t *testing.T) {
 	// -- the orders: vision, submarine (no submarine fleet), maintenance later
 	// (a map's instruction_available locks some: NY City has no detection)
 	visionOpen := wsOrderAvailable(b.templateID, 1)
+	// its cost goes down with the time since the last one, to nothing after 30
+	// minutes (World.CalcCDTimeCost, world_instruction_detect)
+	last := uint32(0)
+	for _, cd := range st.GetWorld().GetCdList() {
+		if cd.GetId() == wsOpVision {
+			last = cd.GetTime()
+		}
+	}
+	visionCost := uint32(10 * max(1800-max(time.Now().Unix()-int64(last), 0), 0) / 1800)
 	reply, _ := call(&protobuf.CS_33103{Act: proto.Uint32(wsOpVision), GroupId: proto.Uint32(b.active)})
 	r, _ := Result(reply)
 	st = state()
 	ap2 := st.GetWorld().GetActionPower() + st.GetWorld().GetActionPowerExtra()
 	if visionOpen {
-		wsCheck(b, "Detection order (OpReqVision 21)", "act 21", "result 0, -10 AP, cd", fmt.Sprintf("%s AP %d -> %d cd %v", wsResult(reply), ap1, ap2, st.GetWorld().GetCdList()), r == 0 && ap2 == ap1-10)
+		wsCheck(b, "Detection order (OpReqVision 21)", "act 21", fmt.Sprintf("result 0, -%d AP, cd", visionCost), fmt.Sprintf("%s AP %d -> %d cd %v", wsResult(reply), ap1, ap2, st.GetWorld().GetCdList()), r == 0 && ap2 == ap1-visionCost)
 	} else {
 		wsCheck(b, fmt.Sprintf("Detection order where the map locks it (template %d)", b.templateID), "act 21", "refusal, no AP", fmt.Sprintf("%s AP %d -> %d", wsResult(reply), ap1, ap2), r != 0 && ap2 == ap1)
 	}
@@ -149,9 +158,16 @@ func TestWorldSiren3Features(t *testing.T) {
 		r, _ := Result(reply)
 		wsCheck(b, tc.name, fmt.Sprintf("act %d", tc.act), "result != 0", wsResult(reply), r != 0)
 	}
-	// entering a port: only on a map that has one (CS_33401 answers its port)
+	// entering a port: only on a map that has one (CS_33401 answers its port);
+	// a temporary one is the travelling merchant's shop, with no cell to enter
 	portReply, _ := call(&protobuf.CS_33401{MapId: proto.Uint32(b.mapID)})
-	hasPort := portReply.(*protobuf.SC_33402).GetPort().GetPortId() != 0
+	var ports map[string]struct {
+		Camp uint32 `json:"port_camp"`
+	}
+	if err := ReadData("ShareCfg/world_port_data.json", &ports); err != nil {
+		t.Fatal(err)
+	}
+	hasPort := ports[fmt.Sprint(portReply.(*protobuf.SC_33402).GetPort().GetPortId())].Camp != 0
 	reply, _ = call(&protobuf.CS_33103{Act: proto.Uint32(wsOpEnterPort), GroupId: proto.Uint32(b.active)})
 	r, _ = Result(reply)
 	if hasPort {

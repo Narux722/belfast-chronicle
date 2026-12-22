@@ -447,8 +447,43 @@ func fleetDrops(drops []*protobuf.DROPINFO) string {
 	return "[" + strings.Join(parts, " ") + "]"
 }
 
+// fleetServerOption is an on/off option of one of the server's files, as the
+// profile the server runs with leaves it (its own file when it has one).
+func fleetServerOption(t *testing.T, file, key string) bool {
+	t.Helper()
+	var chosen struct {
+		Profile string `json:"profile"`
+	}
+	path := "server/" + file
+	if _, err := os.Stat("../../data/EN/server/profile.json"); err == nil {
+		fleetLoadJSON(t, "server/profile.json", &chosen)
+		if own := "server/profiles/" + chosen.Profile + "/" + file; chosen.Profile != "" {
+			if _, err := os.Stat("../../data/EN/" + own); err == nil {
+				path = own
+			}
+		}
+	}
+	var options map[string]json.RawMessage
+	fleetLoadJSON(t, path, &options)
+	return string(options["enabled"]) != "false" && string(options[key]) == "true"
+}
+
+// fleetEnhanceable is whether the dock's own enhancing takes a ship: the
+// research and META ships grow through their own systems.
+func fleetEnhanceable(t *testing.T) func(template uint32) bool {
+	t.Helper()
+	var blueprints, metas map[string]json.RawMessage
+	fleetLoadJSON(t, "ShareCfg/ship_data_blueprint.json", &blueprints)
+	fleetLoadJSON(t, "ShareCfg/ship_strengthen_meta.json", &metas)
+	return func(template uint32) bool {
+		_, blueprint := blueprints[fmt.Sprint(template/10)]
+		_, meta := metas[fmt.Sprint(template/10)]
+		return !blueprint && !meta
+	}
+}
+
 // fleetReport collects a test's check lines; printed at the end with
-// QA| prefixes to grep.
+// QA| prefixes to grep. A check that isn't met fails the test.
 type fleetReport struct {
 	t     *testing.T
 	lines []string
@@ -461,11 +496,27 @@ func (r *fleetReport) check(flow, sent, expected, current string, ok bool) {
 	}
 	line := fmt.Sprintf("QA| %s | %s | %s | %s | %s", flow, sent, expected, current, status)
 	r.lines = append(r.lines, line)
+	if !ok {
+		r.t.Error(line)
+		return
+	}
 	r.t.Log(line)
 }
 
+// limit records a check that could not be made: the copy lacks the ship, the
+// item or the mission it needs. The battery counts these apart, by their
+// NOT TESTED.
 func (r *fleetReport) limit(flow, sent, expected, current string) {
-	line := fmt.Sprintf("QA| %s | %s | %s | %s | LIMIT", flow, sent, expected, current)
+	r.note(flow, sent, expected, current, "NOT TESTED")
+}
+
+// info records what the server answers where there is nothing to demand.
+func (r *fleetReport) info(flow, sent, expected, current string) {
+	r.note(flow, sent, expected, current, "INFO")
+}
+
+func (r *fleetReport) note(flow, sent, expected, current, status string) {
+	line := fmt.Sprintf("QA| %s | %s | %s | %s | %s", flow, sent, expected, current, status)
 	r.lines = append(r.lines, line)
 	r.t.Log(line)
 }

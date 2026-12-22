@@ -88,6 +88,6 @@ func TestFleetHardUnlock(t *testing.T) {
 		rep.check("Elite fleet saved", "relogin SC_13001 fleet_list", "formation 201 with [DD, CVL]", fmt.Sprintf("%v", fl), len(fl) > 0)
 	}
 	if daily, ok := Find[*protobuf.SC_13201](burst3); ok {
-		rep.limit("Hard daily quota", "relogin SC_13201", "elite_expedition_count saved", fmt.Sprintf("elite_expedition_count %d (not saved: it resets on reconnecting)", daily.GetEliteExpeditionCount()))
+		rep.info("Hard daily quota", "relogin SC_13201", "elite_expedition_count saved", fmt.Sprintf("elite_expedition_count %d (not saved: it resets on reconnecting)", daily.GetEliteExpeditionCount()))
 	}
 }

@@ -192,7 +192,7 @@ func TestEventSweepNewAccount(t *testing.T) {
 	c.Close()
 
 	if admin == "" {
-		l.note("new: level rewards", "", "", "E2E_ADMIN undefined: not tested", "LIMIT")
+		l.note("new: level rewards", "", "", "E2E_ADMIN undefined", "NOT TESTED")
 		return
 	}
 	evPanelLevel(t, admin, id, 55)

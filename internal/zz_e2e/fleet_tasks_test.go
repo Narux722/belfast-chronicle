@@ -2,6 +2,8 @@ package e2e
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"testing"
 	"time"
@@ -87,9 +89,17 @@ func TestFleetTaskCounters(t *testing.T) {
 	ships := fleetShips(burst)
 	fleet1 = fleetGroups(burst)[1].GetShipList()
 	var all []proto.Message
-	// enhance (sub_type 34)
+	// enhance (sub_type 34): a ship of fleet 1 the dock enhances
+	enhanceable, target := fleetEnhanceable(t), uint32(0)
+	for _, id := range fleet1 {
+		if enhanceable(ships[id].GetTemplateId()) {
+			target = id
+			break
+		}
+	}
+	did := map[uint32]bool{31: len(free) > 2, 34: len(free) > 2 && target != 0}
 	if len(free) > 2 {
-		r, p := fleetCall[*protobuf.SC_12018](t, c, &protobuf.CS_12017{ShipId: proto.Uint32(fleet1[2]), MaterialIdList: []uint32{free[0].GetId()}}, 300*time.Millisecond)
+		r, p := fleetCall[*protobuf.SC_12018](t, c, &protobuf.CS_12017{ShipId: proto.Uint32(target), MaterialIdList: []uint32{free[0].GetId()}}, 300*time.Millisecond)
 		all = append(all, p...)
 		t.Logf("enhance -> %d pushes %v", r.GetResult(), Names(p))
 		// retire (sub_type 31)
@@ -97,10 +107,13 @@ func TestFleetTaskCounters(t *testing.T) {
 		all = append(all, p2...)
 		t.Logf("retire -> %d pushes %v", r2.GetResult(), Names(p2))
 	}
-	// tactical training (sub_type 71)
-	s := ships[fleet1[3]]
-	for _, sk := range s.GetSkillIdList() {
-		if sk.GetSkillLv() < fleetSkillMax()(sk.GetSkillId()) && items[16001] > 0 {
+	// tactical training (sub_type 71): the first ship with a skill to learn
+	top := fleetSkillMax()
+	for _, id := range slices.Sorted(maps.Keys(ships)) {
+		s := ships[id]
+		i := slices.IndexFunc(s.GetSkillIdList(), func(sk *protobuf.SHIPSKILL) bool { return sk.GetSkillLv() < top(sk.GetSkillId()) })
+		if did[71] = i >= 0 && items[16001] > 0 && enhanceable(s.GetTemplateId()); did[71] {
+			sk := s.GetSkillIdList()[i]
 			r, p := fleetCall[*protobuf.SC_22202](t, c, &protobuf.CS_22201{RoomId: proto.Uint32(2), ShipId: proto.Uint32(s.GetId()), SkillPos: proto.Uint32(sk.GetSkillId()), ItemId: proto.Uint32(16001)}, 300*time.Millisecond)
 			all = append(all, p...)
 			t.Logf("lesson -> %d pushes %v", r.GetResult(), Names(p))
@@ -130,6 +143,10 @@ func TestFleetTaskCounters(t *testing.T) {
 			if after[tid] > before[tid] {
 				moved = true
 			}
+		}
+		if !did[st] {
+			rep.limit(fmt.Sprintf("Task counter sub_type %d", st), "fleet action", "rises", "nothing in the copy to do it with")
+			continue
 		}
 		if !room {
 			rep.limit(fmt.Sprintf("Task counter sub_type %d", st), "fleet action", "rises", fmt.Sprintf("every open task of that type already at its target in the copy: %v", desc))

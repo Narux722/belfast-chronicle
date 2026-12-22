@@ -62,6 +62,55 @@ func ecRich(t *testing.T, tag string) (*Client, []proto.Message) {
 	return c2, burst
 }
 
+// ecStreetGoods is the general shop's own goods and those an event puts in it
+// (activities of type 27), by the game's tables: how many events are open
+// depends on the rotation.
+func ecStreetGoods(t *testing.T) (regular, event map[uint32]bool) {
+	t.Helper()
+	var goods map[string]struct {
+		ID    uint32 `json:"id"`
+		Genre string `json:"genre"`
+	}
+	if err := ReadData("sharecfgdata/shop_template.json", &goods); err != nil {
+		t.Fatal(err)
+	}
+	regular, event = map[uint32]bool{}, map[uint32]bool{}
+	for _, row := range goods {
+		if row.Genre == "shopping_street" {
+			regular[row.ID] = true
+		}
+	}
+	type activity struct {
+		Type uint32          `json:"type"`
+		Data json.RawMessage `json:"config_data"`
+	}
+	var table, overlay map[string]activity
+	var deleted struct {
+		Tables struct {
+			Activities map[string]activity `json:"activity_template"`
+		} `json:"tables"`
+	}
+	for file, into := range map[string]any{"ShareCfg/activity_template.json": &table, "server/overlay/activity_template.json": &overlay, "server/deleted_events.json": &deleted} {
+		if err := ReadData(file, into); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, activities := range []map[string]activity{table, overlay, deleted.Tables.Activities} {
+		for _, row := range activities {
+			var rows [][]uint32
+			if row.Type != 27 || json.Unmarshal(row.Data, &rows) != nil {
+				continue
+			}
+			for _, entry := range rows {
+				if len(entry) > 0 && !regular[entry[0]] {
+					event[entry[0]] = true
+				}
+			}
+		}
+	}
+	return regular, event
+}
+
 func TestEconShopsNew(t *testing.T) {
 	c, burst := ecRich(t, "shop")
 	r0 := ecResources(burst)
@@ -71,18 +120,26 @@ func TestEconShopsNew(t *testing.T) {
 	reply, _ := ecCall(t, c, &protobuf.CS_22101{Type: ecU32(0)}, 0)
 	street := reply.(*protobuf.SC_22102).GetStreet()
 	left := map[uint32]uint32{}
+	regular, event := ecStreetGoods(t)
+	regularN, strangers := 0, []uint32{}
 	all20 := true
 	for _, g := range street.GetGoodsList() {
 		left[g.GetGoodsId()] = g.GetBuyCount()
+		switch {
+		case regular[g.GetGoodsId()]:
+			regularN++
+		case !event[g.GetGoodsId()]:
+			strangers = append(strangers, g.GetGoodsId())
+		}
 		if g.GetBuyCount() != 20 {
 			all20 = false
 		}
 	}
 	next := int64(street.GetNextFlashTime()) - time.Now().Unix()
 	_, has31916 := left[31916]
-	ecCheck(t, "General shop: list", "CS_22101", "132 items, 20 each, includes 31916, refresh ≤10 min",
-		fmt.Sprintf("%d items, all 20: %v, 31916: %v, next refresh in %d s, flash_count %d", len(left), all20, has31916, next, street.GetFlashCount()),
-		len(left) == 132 && all20 && has31916 && next > 0 && next <= 600)
+	ecCheck(t, "General shop: list", "CS_22101", "its 131 items and the open events' only, 20 each, includes 31916, refresh ≤10 min",
+		fmt.Sprintf("%d of its items, %d of events, others %v, all 20: %v, 31916: %v, next refresh in %d s, flash_count %d", regularN, len(left)-regularN-len(strangers), strangers, all20, has31916, next, street.GetFlashCount()),
+		regularN == 131 && len(strangers) == 0 && all20 && has31916 && next > 0 && next <= 600)
 
 	reply, pushes := ecCall(t, c, &protobuf.CS_16001{Id: ecU32(31916), Number: ecU32(1)}, 300*time.Millisecond)
 	ecCheck(t, "General shop: event item 31916", "CS_16001 id=31916 number=1", "result 0, box 30390",

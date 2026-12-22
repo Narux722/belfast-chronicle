@@ -24,7 +24,11 @@ func TestFleetExtras(t *testing.T) {
 
 	// Clearing Mode asked on a chapter never cleared
 	m, _ := fleetSortie(t, c, 101, fleetMainFleet(1, fleet1), 1)
-	rep.check("Clearing Mode on an uncleared map", "CS_13101 1-1 loop_flag 1 (without progress)", "loop_flag 0", fmt.Sprintf("loop_flag %d", m.info.GetLoopFlag()), m.info.GetLoopFlag() == 0)
+	anytime := uint32(0) // the option that opens it anywhere (client_options.json) grants it
+	if fleetServerOption(t, "client_options.json", "clearing_mode_anytime") {
+		anytime = 1
+	}
+	rep.check("Clearing Mode on an uncleared map", "CS_13101 1-1 loop_flag 1 (without progress)", fmt.Sprintf("loop_flag %d", anytime), fmt.Sprintf("loop_flag %d", m.info.GetLoopFlag()), m.info.GetLoopFlag() == anytime)
 	// fight the scripted ambush instead of evading it
 	m.moveTo(1, 4, 6)
 	g := m.group(1)

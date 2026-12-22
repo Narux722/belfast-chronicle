@@ -88,10 +88,10 @@ func TestEconLifeNew(t *testing.T) {
 	}
 	reply, pushes = ecCall(t, c, &protobuf.CS_11013{Type: ecU32(1), Number: ecU32(0)}, 300*time.Millisecond)
 	ecNote(t, "Academy: harvesting oil (canteen)", "CS_11013 type=1", "refusal (infinite resources: the canteen stays at 0)",
-		fmt.Sprintf("%s pushes %v", ecShort(reply, 60), Names(pushes)), map[bool]string{true: "LIMIT", false: "INFO"}[ecRes(reply) != 0])
+		fmt.Sprintf("%s pushes %v", ecShort(reply, 60), Names(pushes)), "INFO")
 	reply, pushes = ecCall(t, c, &protobuf.CS_11013{Type: ecU32(2), Number: ecU32(0)}, 300*time.Millisecond)
 	ecNote(t, "Academy: harvest gold (merchant)", "CS_11013 type=2", "refusal (infinite resources)",
-		fmt.Sprintf("%s pushes %v", ecShort(reply, 60), Names(pushes)), map[bool]string{true: "LIMIT", false: "INFO"}[ecRes(reply) != 0])
+		fmt.Sprintf("%s pushes %v", ecShort(reply, 60), Names(pushes)), "INFO")
 	reply, pushes = ecCall(t, c, &protobuf.CS_22009{Type: ecU32(3)}, 300*time.Millisecond)
 	ecNote(t, "Academy: harvesting the classroom's exp", "CS_22009 type=3", "result 0 or refusal if it is empty",
 		fmt.Sprintf("%s pushes %v", ecShort(reply, 100), Names(pushes)), "INFO")

@@ -81,7 +81,7 @@ func TestFleetMapOps(t *testing.T) {
 	if m3 != nil {
 		for _, act := range []uint32{2, 7, 10, 16, 19, 30, 99} {
 			r := m3.op(act, 1, 0, 0)
-			rep.limit("Map op without a model", fmt.Sprintf("CS_13103 act %d", act), "refusal or effect", fmt.Sprintf("result %d move %d map %d ship %d (0 without effect: the client applies its part)", r.GetResult(), len(r.GetMovePath()), len(r.GetMapUpdate()), len(r.GetShipUpdate())))
+			rep.info("Map op without a model", fmt.Sprintf("CS_13103 act %d", act), "refusal or effect", fmt.Sprintf("result %d move %d map %d ship %d (0 without effect: the client applies its part)", r.GetResult(), len(r.GetMovePath()), len(r.GetMapUpdate()), len(r.GetShipUpdate())))
 		}
 		// formation strategy (1-3 = line/double/ring): client-side
 		form := m3.op(5, 1, 1, 0)

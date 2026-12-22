@@ -91,19 +91,25 @@ func ecShort(msg proto.Message, n int) string {
 	return Name(msg) + "{" + s + "}"
 }
 
-// check logs one QA row (grep CHECK in the output).
+// check logs one QA row (grep CHECK in the output); one that isn't met fails
+// the test.
 func ecCheck(t *testing.T, flow, sent, expected, current string, ok bool) {
 	t.Helper()
 	state := "OK"
 	if !ok {
 		state = "FAIL"
 	}
-	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, current, state)
+	ecNote(t, flow, sent, expected, current, state)
 }
 
-// note logs a LIMIT/INFO row.
+// note logs a row with its state: INFO says something of the copy, NOT
+// TESTED that the check could not be made, a FAIL fails the test.
 func ecNote(t *testing.T, flow, sent, expected, current, state string) {
 	t.Helper()
+	if state == "FAIL" {
+		t.Errorf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, current, state)
+		return
+	}
 	t.Logf("CHECK | %s | %s | %s | %s | %s", flow, sent, expected, current, state)
 }
 
