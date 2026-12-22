@@ -16,6 +16,7 @@ This file becomes the next version's when it is released.
 - **The Commander Level Boost Pack** raised the level behind the game's back: the screen stayed on the old one, with everything the new level opens closed, until the next login. The level comes in the pack's mail and goes up when it is claimed, as in the official game.
 - **The outfits sold in a pack of their own** (To You, My Hero) showed as owned with the purchase and vanished at the next login until the mail they waited in was claimed. They are the commander's at once, without a mail. A mail from before still gives its outfit.
 - **The month's Specialized Cores** went back to 0 in the commission panel by logging in again, with the monthly cap lifted (`specialized_cores.json`). The cap is lifted, not the count.
+- **An SP stage closed after its first win, and Hard maps after the third, until logging in again**, with the daily quotas lifted (`map_quotas.json`): the server let the fleet sortie, but the game counted its own wins against its own tables, which also cut the multiple sorties there. The game now gets a quota of 999 for both, and the server tells it the day's wins, so that what is left is the same after logging in again. With the option off, the official quotas stay on both sides.
 
 ## Engine
 

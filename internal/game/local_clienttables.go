@@ -109,6 +109,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	}
 	clientSyncRows(setKey)
 	clientSpecializedCoreCap(setKey) // local: local_corecap.go, the game's own Specialized Core cap, lifted too
+	clientMapQuotas(setKey)          // local: local_mapquotas.go, the maps' daily quotas, lifted too
 	clientSyncRaidsAndMeta(setKey, now)
 	clientOptionsRows(setKey)    // local: local_clientoptions.go, the game's options and constants a profile changes
 	blueprintTargetRows(set)     // local: local_blueprinttasks.go, the research ship tasks' lowered targets
