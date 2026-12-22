@@ -98,3 +98,13 @@ func TestLocal_Rotation_SellsOutfits(t *testing.T) {
 	buy(71430, true) // the event before's
 	buy(70001, true)
 }
+
+// TestLocal_Rotation_RentsOutfits_Past: a rotation of the past rents the ones of
+// its time, and the vouchers its events gave then are the ones the game counts
+// now.
+func TestLocal_Rotation_RentsOutfits_Past(t *testing.T) {
+	if !withRotationActive(t, rotationWith(t, 5688)) {
+		return
+	}
+	rentWithItsVouchers(t, 20894, 21)
+}

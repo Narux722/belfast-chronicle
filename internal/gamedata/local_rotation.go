@@ -335,6 +335,16 @@ func rotationRules() (map[string][]Rule, error) {
 		}
 		logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits of its events in its window", rotation.ID, len(limited)), logger.LOG_LEVEL_INFO)
 	}
+	// the outfits for rent and the voucher they cost (local_rotationrentals.go)
+	rent, err := rentalRules(config, rotation, openIDs, fields, outfits, voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays)), now)
+	if err != nil {
+		return nil, err
+	}
+	for table, list := range rent {
+		if len(list) > 0 {
+			rules[table] = append(rules[table], list...)
+		}
+	}
 	// how long the Handover Permits of the open pages last (local_rotationpermits.go)
 	permits, err := permitRules(rotation.ID, openIDs)
 	if err != nil {
