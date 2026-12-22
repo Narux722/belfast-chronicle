@@ -39,7 +39,6 @@ import (
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
-	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 type finishedPagesRules struct {
@@ -168,7 +167,9 @@ func (tx *Tx) localPageFinishedNow(taskID uint32, now time.Time) error {
 			return err
 		}
 		if stop != 0 {
-			tx.pushAfterReply(&protobuf.SC_11201{ActivityInfo: activityInfo(config, state, stop, nil)})
+			if err := tx.tellActivity(config, state, now); err != nil { // its end, by localFinishedPage
+				return err
+			}
 		}
 	}
 	return nil

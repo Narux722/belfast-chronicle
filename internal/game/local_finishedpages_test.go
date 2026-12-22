@@ -171,4 +171,15 @@ func TestLocal_PagesFinished_OnClaim(t *testing.T) {
 	if expired(tx.pushesAfterReply) != 1 {
 		t.Errorf("%d: on claiming the last it was not sent as ended (%d notices)", list.ID, len(tx.pushesAfterReply))
 	}
+	// and nothing that tells of it later brings it back
+	tx, _ = inTx(t, game, com.ID, func(tx *Tx) error {
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, list)
+		if err != nil {
+			return err
+		}
+		return tx.tellActivity(list, state, now)
+	})
+	if expired(tx.pushesAfterReply) != 1 {
+		t.Errorf("%d: a later notice brings the finished page back", list.ID)
+	}
 }
