@@ -182,6 +182,11 @@ func inn(t *testing.T, goldOfThreeBubbles uint32) {
 		t.Errorf("after upgrading: place %d stored %d (2 and 9000)", s.places[1], s.stored)
 	}
 
+	// "Collect Old Coins" is always lit: with nothing to collect, an empty answer
+	if r := operateInn(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(6)}); r.GetResult() != 0 || len(r.GetNumber()) != 0 || len(r.GetAwardList()) != 0 {
+		t.Errorf("nothing to collect: %v", r)
+	}
+
 	// two hours of production: 100 per second
 	inTx(t, game, c.ID, func(tx *Tx) error {
 		return tx.SetActivityKeyValue(tx.ctx, tx.commanderID, 50434, townPlaceStart, 1, uint32(time.Now().Add(-2*time.Hour).Unix()))

@@ -22,6 +22,8 @@ This file becomes the next version's when it is released.
 - **Akashi's Fire Sale** (Black Friday of 2022 and 2023) counts the rerun outfits bought: its six tiers of prizes never unlocked. The year's lucky bag counts as one, as the notices say.
 - **The skin coupon earned** with an outfit or a lucky bag can be claimed at once, not after logging in again.
 - **The "What to collect" pages of an event** forgot, after logging in again, what had been obtained and is not kept as such: frames, medals, meowfficers, materials already used.
+- **"Collect Old Coins" at the Springtide Inn**, touched with nothing to collect, no longer answers "Invalid Input."
+- **The Auction's two repeatable missions** (items worth 2 or 5 million in a single auction) repeat. They could be claimed once, stayed on the page as claimable until the next login, and any auction after a good one completed them.
 - **The points of the Auction's missions** (41 of them, 34,900 points) went nowhere: its points page stayed at zero.
 - **The missions of the Springtide Inn, of the ninja's letters and of Miss Lala's requests** moved only after the next battle, or on logging in again, and not when what they ask for was done.
 - **The voucher of A Text From Taihou** (July 2022) did nothing. It is now her outfit "Sweet Time After School" for two days, what the notices of the time say that log-in gave, and one already in the bag becomes it at the next login. Whether the English voucher gave the outfit at once is our reading: the shop never had it for rent. An outfit you own stays yours.
