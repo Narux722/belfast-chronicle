@@ -94,6 +94,13 @@ func (session *chapterSession) mapFleetBattleWon(cell *protobuf.CHAPTERCELLINFO_
 // elites when the stage has elites to draw and elite cells to put them on.
 func (session *chapterSession) waveSize(wave int) uint32 {
 	template := session.template
+	if len(template.groupWaves) > 0 { // chaptergroups.go
+		size := 0
+		for _, group := range template.groupWaves[wave] {
+			size += group.count
+		}
+		return uint32(size)
+	}
 	size := uint32(max(template.enemyRefresh[wave], 0))
 	if wave < len(template.eliteRefresh) && len(template.elites) > 0 && slices.ContainsFunc(template.grids, func(grid chapterGrid) bool { return grid.kind == gridElite }) {
 		size += uint32(max(template.eliteRefresh[wave], 0))
@@ -104,7 +111,7 @@ func (session *chapterSession) waveSize(wave int) uint32 {
 // startWaves notes, on a sortie just laid out (newChapter), that wave 0 is on
 // the map and no battle is counted yet.
 func (session *chapterSession) startWaves() {
-	if len(session.template.enemyRefresh) > 0 {
+	if session.template.waves() > 0 {
 		session.setMarker(markWaves, 1)
 	}
 	session.setMarker(markBattles, 0)
@@ -132,7 +139,7 @@ func (session *chapterSession) wavesPlaced() int {
 		return 0
 	}
 	waves, total := 0, uint32(0)
-	for wave := range session.template.enemyRefresh {
+	for wave := range session.template.waves() {
 		total += session.waveSize(wave)
 		if total > placed {
 			break

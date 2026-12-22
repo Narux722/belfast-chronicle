@@ -1,0 +1,19 @@
+{
+ "_comment": "Engine data: the escort fleets of the campaign stages the client's tables leave out (chapter_template enemy_refresh [0]). cells: where the fleets stand, [row, column] of chapter_template.grids; fleets: how many there are to clear the stage; special: [row, column, expedition], a fleet that stands there when the stage opens, not in Clearing Mode. No 'enabled': it is the official game.",
+ "stages": {
+  "1404": {
+   "_source": "wiki EN, 14-4: 'Special spawn always appears on entering the stage, and is removed in Clearing Mode', on row 8, column 2 of its node map. Wiki CN, 14-4: B8 is always there on the first clears, a Large Reconnaissance Fleet (大型侦察), and the stage has 12 battles besides the boss, one more than chapter_group_refresh's 11 (medium).",
+   "special": [[8, 2, 1404030]]
+  },
+  "1603": {
+   "_source": "wiki EN, 16-3: the enemy spawns of its node map (12). Wiki CN, 16-3: 12 battles to clear the stage. With a fleet on every one of them the shortest way to the boss goes through 5, the wikis' least number of battles to reach it (medium).",
+   "fleets": 12,
+   "cells": [[0, 7], [1, 1], [1, 5], [2, 2], [2, 3], [2, 5], [2, 7], [3, 6], [3, 7], [4, 5], [5, 3], [5, 4]]
+  },
+  "1604": {
+   "_source": "wiki EN, 16-4: the enemy spawns of its node map (13); with a fleet on every one of them the shortest way to the boss goes through 4, the wikis' least number of battles to reach it, and the client's auto search takes those same 4 (medium). Wiki CN, 16-4: 14 battles to clear the stage (weak): one more than the cells.",
+   "fleets": 14,
+   "cells": [[0, 7], [1, 0], [1, 6], [2, 2], [2, 7], [3, 3], [3, 6], [4, 3], [4, 5], [4, 8], [5, 7], [5, 8], [6, 3]]
+  }
+ }
+}

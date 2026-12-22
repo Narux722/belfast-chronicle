@@ -9,6 +9,7 @@ This file becomes the next version's when it is released.
 - **Daily missions already claimed came back after logging in again.** The game adds to its list, at zero, every daily the server does not name, and the login only named the ones still to claim: the claimed ones showed as new and could be neither done nor claimed. They now arrive as claimed ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)). The same went for the "Daily Random Missions" row of the UR exchange pages, which read 0/0.
 
 - **A commander could be played from two places at once.** Logging in again, as a guest or with the username tied to the same commander, left the first session connected: it kept playing on what it had read at its own login, and each one wrote over the other. The first is now told it was logged in on another device, as in the official game, and closed before the second goes in; a request it was on finishes first.
+- **14-4, 16-3 and 16-4 had no enemies** and could not be won, in either mode. They have their fleets and their boss, and 16-3 and 16-4 their fog of war: the boss comes with the visibility of the fleets, and the support carriers' airstrike destroys the land bases a fleet uncovers.
 
 ## Upgrading
 

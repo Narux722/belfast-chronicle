@@ -412,6 +412,9 @@ type groupRecon struct {
 	afloat, all, ambushReduce float64
 	airDominance, antiAir     float64
 	airReduce                 float64
+	// what the formation screen shows as aviation, without the augments
+	// (Fleet:GetPropertiesSum; chapterfog.go)
+	aviation float64
 	// motor: the cats' ambush_doge (fleetcatskills.go)
 	catAmbush float64
 }
@@ -458,6 +461,7 @@ func readGroupRecon(ctx context.Context, queries *db.Queries, commanderID uint32
 		air := shipReconProperty(s, cats, tech, reconAir)
 		value := air + shipReconProperty(s, cats, tech, reconDodge)
 		sumAll += value
+		recon.aviation += math.Floor(air)
 		if member.GetHpRant() > 0 {
 			sumAfloat += value
 			recon.airDominance += shipAirDominance(s, air)

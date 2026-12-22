@@ -34,6 +34,11 @@ type spweaponConfig struct {
 	Random1     uint32 `json:"value_1_random"`
 	Random2     uint32 `json:"value_2_random"`
 	Uncraftable uint32 `json:"uncraftable"`
+	// motor: the attributes it adds to the ship (GetAttributes; chapterfog.go)
+	Attribute1 string  `json:"attribute_1"`
+	Attribute2 string  `json:"attribute_2"`
+	Value1     float64 `json:"value_1"`
+	Value2     float64 `json:"value_2"`
 }
 
 // spweapon_upgrade row: what crafting, upgrading and reforging a level
