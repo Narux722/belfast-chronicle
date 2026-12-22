@@ -232,7 +232,8 @@ func absDiff(a, b uint32) uint32 {
 }
 
 // addShipExp is Ship:addExp for a battle's exp (accumulate true, as every
-// campaign gate passes): exp is the progress into the current level,
+// campaign gate passes; what doesn't, the exercises among them, goes through
+// trainShip): exp is the progress into the current level,
 // ship_level exp (exp_ur for UR ships) per level, up to the ship's
 // max_level. At max_level a ship that can_get_proficency keeps the exp,
 // up to gameset exp_overflow_max; any other ship's exp is dropped (0 once
