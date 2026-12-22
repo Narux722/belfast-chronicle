@@ -43,6 +43,7 @@ This file becomes the next version's when it is released.
 - **A new Exercise season kept the last one's dates and rivals** for whoever was playing when it started, until logging in again. The page takes the new season at once.
 - **The fleets of a boss rush**: making the one of a stage erased the ones of the others at the next login. Each stage keeps its own.
 - **The energy of the Private Quarters** comes back at midnight with the game open. The game only refills it by itself on Mondays: the rest of the week it stayed spent until logging in again.
+- **The Arcade's free coins of the week**, the prices of the ones bought and the month's tickets start over with the game open, not at the next login.
 
 ## Upgrading
 

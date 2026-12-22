@@ -218,6 +218,10 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 	if err := game.apartmentNewDay(ctx, client); err != nil {
 		return err
 	}
+	// motor: the Arcade's counters of the new week or month (gameroom.go)
+	if err := game.gameRoomNewDay(ctx, client, day); err != nil {
+		return err
+	}
 	// motor: the Trade License's package of the new day (monthcard.go)
 	if err := game.monthCardNewDay(ctx, client, day); err != nil {
 		return err
