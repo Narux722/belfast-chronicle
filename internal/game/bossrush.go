@@ -71,6 +71,7 @@ import (
 // ActivityConst.ACTIVITY_TYPE_* of this file
 const (
 	activityTypePtRank            = 16 // PT_RANK: data1 the PT earned
+	activityTypeBossRank          = 46 // BOSS_RANK: data1 the contribution, the resource config_id
 	activityTypeExtraBossRushRank = 94 // EXTRA_BOSSRUSH_RANK: data1 the best EX score
 )
 
@@ -99,6 +100,7 @@ const (
 // PowerRank.TYPE_* of the rankings this file answers
 const (
 	rankPT       = 3
+	rankActBoss  = 7
 	rankBossRush = 10
 )
 
@@ -866,6 +868,12 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		if ok {
 			info.Data1 = proto.Uint32(earned)
 		}
+	case activityTypeBossRank:
+		held, err := bossRankPoints(ctx, q, commanderID, config)
+		if err != nil {
+			return err
+		}
+		info.Data1 = proto.Uint32(held)
 	case activityTypePuzzle:
 		return puzzleInfo(ctx, q, commanderID, config, state, info, keyValues)
 	case activityTypeMonopoly: // motor: the board's lists kept aside (monopoly.go)
@@ -973,15 +981,33 @@ func ptRankEarned(ctx context.Context, q *db.Queries, commanderID uint32, config
 	return held, true, err
 }
 
-// rankPointsFor is rankPoints for a page of the billboard (local): the PT
-// and boss rush EX rankings of activity actID (0: the running one of the
-// ranking's type) list the commander alone, with the activity's data1 as
+// bossRankPoints is an event boss ranking's data1: the contribution held, a
+// resource. The client adds to it whatever the resource changes
+// (PlayerResChangeCommand), up or down, from what the login says.
+func bossRankPoints(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig) (uint32, error) {
+	resources, err := q.ListResources(ctx, commanderID)
+	if err != nil {
+		return 0, err
+	}
+	for _, row := range resources {
+		if row.ResourceID == config.ConfigID {
+			return row.Amount, nil
+		}
+	}
+	return 0, nil
+}
+
+// rankPointsFor is rankPoints for a page of the billboard (local): the PT, the
+// event boss and the boss rush EX rankings of activity actID (0: the running one
+// of the ranking's type) list the commander alone, with the activity's data1 as
 // the client counts it (GetPowerRankCommand); the others are rankPoints'.
 func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID uint32) ([]*protobuf.RANK_INFO_P18, bool, error) {
 	var activityType uint32
 	switch kind {
 	case rankPT:
 		activityType = activityTypePtRank
+	case rankActBoss:
+		activityType = activityTypeBossRank
 	case rankBossRush:
 		activityType = activityTypeExtraBossRushRank
 	default:
@@ -1006,6 +1032,11 @@ func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID ui
 		return nil, false, err
 	}
 	points := state.Data1
+	if kind == rankActBoss {
+		if points, err = bossRankPoints(ctx, game.DB.Queries, commanderID, config); err != nil {
+			return nil, false, err
+		}
+	}
 	if kind == rankPT {
 		if earned, ok, err := ptRankEarned(ctx, game.DB.Queries, commanderID, config, now); err != nil {
 			return nil, false, err

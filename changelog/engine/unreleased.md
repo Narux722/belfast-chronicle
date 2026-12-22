@@ -23,6 +23,7 @@ This file becomes the next version's when it is released.
 - **The skin coupon earned** with an outfit or a lucky bag can be claimed at once, not after logging in again.
 - **The "What to collect" pages of an event** forgot, after logging in again, what had been obtained and is not kept as such: frames, medals, meowfficers, materials already used.
 - **The ship a collaboration gives at the main screen** (Hestia, BLACK★ROCK SHOOTER) counts at once on its "What to collect" page, not after logging in again.
+- **An event boss's ranking** keeps the contribution you earned, and lists you with it. It went back to 0 when logging in again.
 - **Operation Valentine** (February 2026) opens with your main secretary selected, as in the official game, or with Akashi when she has no medal. It opened with nobody, and the game stayed loading with no way out of its page.
 - **"Collect Old Coins" at the Springtide Inn**, touched with nothing to collect, no longer answers "Invalid Input."
 - **The Auction's two repeatable missions** (items worth 2 or 5 million in a single auction) repeat. They could be claimed once, stayed on the page as claimable until the next login, and any auction after a good one completed them.
