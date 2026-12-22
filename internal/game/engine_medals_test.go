@@ -266,6 +266,72 @@ func TestEngine_Medals_Archive(t *testing.T) {
 	}
 }
 
+// TestEngine_Medals_ArchiveAtOnce: what raises the Archive outside of a battle
+// (a new ship, a gift, EXP Data Packs) tells the client of the medals counted
+// from it in the same request, and what doesn't raise it tells of none.
+func TestEngine_Medals_ArchiveAtOnce(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now())
+	ctx := context.Background()
+	var nation nationTrophy
+	for _, n := range nationTrophies {
+		if n.nationality == 2 {
+			nation = n
+		}
+	}
+	told := func(name string, fn func(tx *Tx) error) map[uint32]uint32 {
+		t.Helper()
+		tx, pushes := inTx(t, game, commander.ID, fn)
+		progress := map[uint32]uint32{}
+		for _, push := range append(pushes, tx.pushes...) {
+			if medals, ok := push.(*protobuf.SC_17002); ok {
+				for _, info := range medals.GetProgressList() {
+					progress[info.GetId()] = info.GetProgress()
+				}
+			}
+		}
+		if len(progress) > 0 {
+			state, err := loadTrophyState(ctx, game.DB.Queries, commander.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for id, got := range progress {
+				if want := state.info(id).GetProgress(); got != want {
+					t.Errorf("%s: medal %d told %d, kept %d", name, id, got, want)
+				}
+			}
+		}
+		return progress
+	}
+	template := shipsOfNation(t, 2, 1)[0]*10 + 1
+	var ship db.Ship
+	got := told("a new ship", func(tx *Tx) error {
+		info, err := tx.AddShip(template)
+		if err != nil {
+			return err
+		}
+		ship, err = tx.GetShip(ctx, db.GetShipParams{ID: info.GetId(), CommanderID: commander.ID})
+		return err
+	})
+	if got[nation.intimacy] != ship.Intimacy || ship.Intimacy == 0 {
+		t.Errorf("a new ship: the faction's affinity told %v, the ship has %d", got, ship.Intimacy)
+	}
+	ship.Intimacy = 10000
+	got = told("affinity", func(tx *Tx) error { return tx.saveDormShip(ship) })
+	if got[nation.intimacy] != 10000 || got[medalAffinity] != 1 {
+		t.Errorf("affinity 100: told %v", got)
+	}
+	ship.Level = nation.level
+	got = told("a level", func(tx *Tx) error { return tx.saveShipGrowth(ship) })
+	if got[nation.level120] != 1 {
+		t.Errorf("level %d: told %v", nation.level, got)
+	}
+	if got = told("the same ship again", func(tx *Tx) error { return tx.saveDormShip(ship) }); len(got) != 0 {
+		t.Errorf("nothing rose and it told %v", got)
+	}
+}
+
 // TestEngine_Medals_ExpByLevel: the battle EXP of a faction's ships goes to
 // the medal of the level being earned, and the next level starts from zero
 // when the previous one is claimed.

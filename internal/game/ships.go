@@ -102,7 +102,8 @@ func (tx *Tx) addShip(templateID, lentBy uint32) (*protobuf.SHIPINFO, error) {
 	if push != nil {
 		tx.push(push)
 		tx.techPointsChanged()
-	} else if raised, err := raiseShipGroup(ctx, queries, row); err != nil {
+		tx.archiveChanged = true // motor: the medals counted from the archives (trophycounts.go)
+	} else if raised, err := tx.raiseArchive(row); err != nil { // motor: idem
 		return nil, err
 	} else if raised {
 		// a limit broken copy of a group already there

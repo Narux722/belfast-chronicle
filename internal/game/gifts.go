@@ -72,6 +72,6 @@ func (tx *Tx) giveShipGift(id, count, affection uint32, arg []uint32) error {
 	}); err != nil {
 		return err
 	}
-	_, err = raiseShipGroup(tx.ctx, tx.Queries, ship)
+	_, err = tx.raiseArchive(ship) // motor: and the medals counted from it (trophycounts.go)
 	return err
 }

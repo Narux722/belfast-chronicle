@@ -136,7 +136,7 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 				continue
 			}
 			ship.Energy -= min(ship.Energy, battleMorale(scenario)) // motor: a campaign battle's x GetExtraCostRate, none on EX (scenariooil.go)
-			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil {
 				return err
 			}
 		}
@@ -379,7 +379,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			tx.techPointsChanged()
 		}
 		for _, ship := range updated {
-			if err := saveShipBattleState(ctx, queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil { // motor: and the medals its archive entry moves (trophycounts.go)
 				return err
 			}
 		}
@@ -535,14 +535,14 @@ func battleAffinity(flagship, mvp bool) uint32 {
 	return gain
 }
 
-func saveShipBattleState(ctx context.Context, queries *db.Queries, ship db.Ship) error {
+func saveShipBattleState(tx *Tx, ship db.Ship) error {
 	// motor: the archives keep the level and the affinity the battle left,
 	// as the client's do after each one (BayProxy:updateShip); the medals
 	// count from them (trophycounts.go)
-	if _, err := raiseShipGroup(ctx, queries, ship); err != nil {
+	if _, err := tx.raiseArchive(ship); err != nil {
 		return err
 	}
-	return queries.UpdateShipBattleState(ctx, db.UpdateShipBattleStateParams{
+	return tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
 		Level:       ship.Level,
 		Exp:         ship.Exp,
 		Intimacy:    ship.Intimacy,

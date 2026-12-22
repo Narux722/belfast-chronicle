@@ -495,7 +495,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 			tx.techPointsChanged()
 		}
 		for _, ship := range ships.updated {
-			if err := saveShipBattleState(ctx, tx.Queries, ship); err != nil {
+			if err := saveShipBattleState(tx, ship); err != nil { // motor: and the medals its archive entry moves (trophycounts.go)
 				return err
 			}
 		}

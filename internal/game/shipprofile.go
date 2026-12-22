@@ -89,7 +89,7 @@ func (game *Game) handlePropose(client *connection.Client, req *protobuf.CS_1203
 			if err := tx.ProposeShip(tx.ctx, db.ProposeShipParams{Propose: ship.Propose, ID: ship.ID, CommanderID: tx.commanderID}); err != nil {
 				return err
 			}
-			if raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship); err != nil {
+			if raised, err := tx.raiseArchive(ship); err != nil { // motor: and the medals counted from it (trophycounts.go)
 				return err
 			} else if raised {
 				tx.techPointsChanged()

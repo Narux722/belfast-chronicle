@@ -246,7 +246,7 @@ func (tx *Tx) consumeShips(ships []db.Ship) error {
 			return err
 		}
 		// the archives keep what it reached
-		if _, err := raiseShipGroup(tx.ctx, tx.Queries, ship); err != nil {
+		if _, err := tx.raiseArchive(ship); err != nil { // motor: and the medals counted from it (trophycounts.go)
 			return err
 		}
 		if err := tx.DeleteShip(tx.ctx, db.DeleteShipParams{ID: ship.ID, CommanderID: tx.commanderID}); err != nil {
@@ -287,7 +287,7 @@ func (tx *Tx) saveShipGrowth(ship db.Ship) error {
 	}); err != nil {
 		return err
 	}
-	raised, err := raiseShipGroup(tx.ctx, tx.Queries, ship)
+	raised, err := tx.raiseArchive(ship) // motor: and the medals counted from it (trophycounts.go)
 	if raised {
 		tx.techPointsChanged()
 	}

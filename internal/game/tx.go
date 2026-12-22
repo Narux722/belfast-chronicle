@@ -39,6 +39,8 @@ type Tx struct {
 
 	techPoints bool // techPointsChanged: count the Fleet Technology points again
 
+	archiveChanged bool // motor: an archive entry was added or raised: count its medals again (trophycounts.go)
+
 	ownIsland *islandState // the commander's island once Tx.island loaded it
 }
 
@@ -126,7 +128,7 @@ func (game *Game) commit(ctx context.Context, commanderID uint32, fn func(tx *Tx
 			return err
 		}
 		// motor: the medals counted from what the commander does (trophycounts.go)
-		medals, err := trophiesAfterEvents(ctx, queries, commanderID, tx.events)
+		medals, err := trophiesAfterEvents(ctx, queries, commanderID, tx.events, tx.archiveChanged)
 		if err != nil {
 			return err
 		}
