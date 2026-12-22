@@ -15,7 +15,9 @@ package game
 //     10"); none of it in Exercises or Operation Siren;
 //   - the main secretary (the leftmost slot) gains 1.00 every 300-320
 //     minutes up to 90.00 (EN wiki Affinity; the CN wiki says every 6 hours):
-//     here every 300 minutes, counted at login.
+//     here every 300 minutes, counted at login and, while the commander
+//     plays, with the fields' ticks (fieldwatch.go), which tell the client
+//     (SC_12019, BayProxy: the main secretary's affinity).
 //
 // Not known (no source gives it): how much a battle at morale 0 takes. Here
 // 1.00: the EN wiki's "Disappointed (≤30): only possible by repeatedly
@@ -141,7 +143,12 @@ func (tx *Tx) secretaryAffinity(now time.Time) error {
 	}
 	gain := affinityGainExt(uint32(points) * 100) // motor: an extension point (motor_ext.go), the layer's multiplier
 	ship.Intimacy = min(ship.Intimacy+gain, secretaryAffinityCap)
-	return tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
+	if err := tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
 		Level: ship.Level, Exp: ship.Exp, Intimacy: ship.Intimacy, Energy: ship.Energy, ID: ship.ID, CommanderID: tx.commanderID,
-	})
+	}); err != nil {
+		return err
+	}
+	tx.push(&protobuf.SC_12019{Intimacy: proto.Uint32(ship.Intimacy)}) // the login doesn't send it: its SC_12001 has the ship
+	_, err = tx.raiseArchive(ship)
+	return err
 }

@@ -98,3 +98,43 @@ func secretaryAfterTwoPeriods(t *testing.T) (before, after uint32) {
 	}
 	return ship.Intimacy, nowShip.Intimacy
 }
+
+// TestEngine_Affinity_SecretaryWhilePlaying: the main secretary's affinity
+// comes with the fields' ticks too, and the game is told (SC_12019). Only the
+// login gave it before.
+func TestEngine_Affinity_SecretaryWhilePlaying(t *testing.T) {
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now())
+	ctx := context.Background()
+	secretaries, err := game.DB.ListSecretaries(ctx, commander.ID)
+	if err != nil || len(secretaries) == 0 {
+		t.Fatalf("the new commander has no secretary (%v)", err)
+	}
+	before, err := game.DB.GetShip(ctx, db.GetShipParams{ID: secretaries[0].ShipID, CommanderID: commander.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := game.DB.SetActivityKeyValue(ctx, commander.ID, secretaryStore, secretaryList, 0, uint32(time.Now().Unix()-secretaryAffinityEvery-60)); err != nil {
+		t.Fatal(err)
+	}
+	client := fakeClient(commander.ID)
+	if err := game.pushFieldTick(client); err != nil {
+		t.Fatal(err)
+	}
+	after, err := game.DB.GetShip(ctx, db.GetShipParams{ID: before.ID, CommanderID: commander.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Intimacy <= before.Intimacy {
+		t.Errorf("300 minutes playing left the secretary at affinity %d (it was %d)", after.Intimacy, before.Intimacy)
+	}
+	told := uint32(0)
+	for _, packet := range sentPackets(t, client) {
+		if msg, ok := packet.Msg.(*protobuf.SC_12019); ok {
+			told = msg.GetIntimacy()
+		}
+	}
+	if told != after.Intimacy {
+		t.Errorf("the game is told of affinity %d, the ship is at %d", told, after.Intimacy)
+	}
+}
