@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -100,5 +102,31 @@ func TestEngine_EventPT_MissionsOfRankingOnly(t *testing.T) {
 	}
 	if got := progress(); got != earned {
 		t.Errorf("%d earned, the mission counts %d", earned, got)
+	}
+}
+
+// TestEngine_BossRank_ContributionKept: an event boss's ranking (type 46) goes up
+// in the game with the contribution won, resource config_id; the login and the
+// billboard say the same.
+func TestEngine_BossRank_ContributionKept(t *testing.T) {
+	const ranking = 5776
+	contribution := openTestActivity(t, ranking, activityTypeBossRank).ConfigID
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	if info := loginInfo(t, game, c.ID, ranking); info.GetData1() != 0 {
+		t.Fatalf("before any battle: %d", info.GetData1())
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.grantDrops([]*protobuf.DROPINFO{dropInfo(dropTypeResource, contribution, 30)})
+	})
+	if info := loginInfo(t, game, c.ID, ranking); info.GetData1() != 30 {
+		t.Errorf("the login says %d of 30", info.GetData1())
+	}
+	client := fakeClient(c.ID)
+	if err := game.handleRankSelf(client, &protobuf.CS_18203{Type: proto.Uint32(rankActBoss), ActId: proto.Uint32(ranking)}); err != nil {
+		t.Fatal(err)
+	}
+	if own := firstOne[*protobuf.SC_18204](t, client, 18204); own.GetPoint() != 30 || own.GetRank() != 1 {
+		t.Errorf("the billboard says %d points, place %d", own.GetPoint(), own.GetRank())
 	}
 }
