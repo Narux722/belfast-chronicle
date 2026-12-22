@@ -23,7 +23,8 @@ import (
 //
 // The count lives in commander_activity_key_values with no activity (0),
 // the limit id as its list and the month (server time, year * 100 + month)
-// as its key. The local layer can lift the cap.
+// as its key. The local layer can lift the cap, not the count: the client
+// keeps counting.
 
 const coreLimitNoActivity = 0
 
@@ -47,14 +48,14 @@ func specializedCoresThisMonth(ctx context.Context, queries *db.Queries, command
 // grantSpecializedCores gives count Specialized Cores, capped to what is left
 // of the month's cap, and counts them; it returns how many it gave.
 func (tx *Tx) grantSpecializedCores(count uint32, now time.Time) (uint32, error) {
-	if coreCapLiftedExt() { // motor: an extension point (motor_ext.go)
-		return count, tx.AddItem(itemSpecializedCore, count)
-	}
 	got, err := specializedCoresThisMonth(tx.ctx, tx.Queries, tx.commanderID, now)
 	if err != nil {
 		return 0, err
 	}
-	given := min(count, specializedCoreCap[1]-min(got, specializedCoreCap[1]))
+	given := count
+	if !coreCapLiftedExt() { // motor: an extension point (motor_ext.go)
+		given = min(count, specializedCoreCap[1]-min(got, specializedCoreCap[1]))
+	}
 	if given == 0 {
 		return 0, nil
 	}
@@ -70,9 +71,6 @@ func specializedCoreLimitList(ctx context.Context, queries *db.Queries, commande
 	got, err := specializedCoresThisMonth(ctx, queries, commanderID, now)
 	if err != nil {
 		return nil, err
-	}
-	if coreCapLiftedExt() { // motor: an extension point (motor_ext.go)
-		got = 0
 	}
 	return []*protobuf.ITEMINFO{{Id: proto.Uint32(specializedCoreCap[0]), Count: proto.Uint32(got)}}, nil
 }
