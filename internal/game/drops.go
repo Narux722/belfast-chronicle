@@ -325,6 +325,12 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			logger.WithFields("Drops", logger.FieldValue("type", kind), logger.FieldValue("id", id)).Warn("drop not stored")
 		}
 	}
+	// motor: the collection pages count what the answer says, as the client does (eventpages.go)
+	for _, entry := range drops { // motor: idem
+		if err := tx.countCollected(entry.GetType(), entry.GetId(), entry.GetNumber(), time.Now()); err != nil { // motor: idem
+			return err // motor: idem
+		} // motor: idem
+	} // motor: idem
 	if len(island) > 0 {
 		if err := tx.addIslandDrops(island); err != nil {
 			return err

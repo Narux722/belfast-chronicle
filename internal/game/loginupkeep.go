@@ -15,6 +15,8 @@ import (
 //   - the Mystery placeholders in the bag drawn (mysterydrops.go);
 //   - motor: the dojo's Teachings held as a bag item moved to the dojo
 //     (train.go, convertTrainItems);
+//   - what the events' collection pages say, kept as counted (eventpages.go,
+//     rememberCollected);
 //   - the daily missions of an earlier day handed out again (dailyreset.go)
 //     and the event dailies (eventdailies.go);
 //   - weekly_fixed_task (7311, Lv.80 Private Quarters) if the commander
@@ -59,8 +61,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 		if _, err := newTx(ctx, queries, commander.ID).convertTrainItems(now); err != nil {
 			return err
 		}
-		_, err := newTx(ctx, queries, commander.ID).convertMysteryItems()
-		return err
+		if _, err := newTx(ctx, queries, commander.ID).convertMysteryItems(); err != nil {
+			return err
+		}
+		return newTx(ctx, queries, commander.ID).rememberCollected(now)
 	}); err != nil {
 		return err
 	}
