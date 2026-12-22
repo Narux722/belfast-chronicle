@@ -20,6 +20,7 @@ This file becomes the next version's when it is released.
 - **Buying in an event's shop took the points from the total earned**, until the next login, in the events whose points are an item (To You, My Hero among them): the map's "Total" and the "Collect a total of N" missions went back by the price.
 - **The "What to collect" pages of an event** forgot, after logging in again, what had been obtained and is not kept as such: frames, medals, meowfficers, materials already used.
 - **The missions of the Springtide Inn, of the ninja's letters and of Miss Lala's requests** moved only after the next battle, or on logging in again, and not when what they ask for was done.
+- **The voucher of A Text From Taihou** (July 2022) did nothing. It is now her outfit "Sweet Time After School" for two days, what the notices of the time say that log-in gave, and one already in the bag becomes it at the next login. Whether the English voucher gave the outfit at once is our reading: the shop never had it for rent. An outfit you own stays yours.
 - **The limited daily raid bonus** (Mystery gear parts, skill books and tech packs) and the Mystery Tech Packs of the level rewards were left out without a word. They are given.
 - **The Cognitive Datapacks** of the campaign and the level missions ("Get 3 stars in stage 14-1", "Reach Lv.125 with 1 ship") gave a single Cognitive Array or Chip. They give all they show.
 - **Kicking a member of the guild** left it in the count: with the guild full, nobody else could be accepted until logging in again.
