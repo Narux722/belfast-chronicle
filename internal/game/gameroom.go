@@ -145,8 +145,8 @@ func loadGameRoomState(ctx context.Context, queries *db.Queries, commanderID uin
 // gameRoomInfo is SC_26120, GameRoomProxy's Arcade state: whether the first
 // visit's coins and this week's free ones were taken, the tickets earned
 // this month, the coins bought this week and each game's best score. The
-// client never resets the counters itself: they are only right again at
-// the next login.
+// client never resets the counters itself: gameRoomNewDay sends them again
+// when they start over.
 func gameRoomInfo(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (*protobuf.SC_26120, error) {
 	state, err := loadGameRoomState(ctx, queries, commanderID, now)
 	if err != nil {
@@ -170,6 +170,21 @@ func gameRoomInfo(ctx context.Context, queries *db.Queries, commanderID uint32, 
 		info.Rooms = append(info.Rooms, &protobuf.GAMEROOM{Roomid: proto.Uint32(score.RoomID), MaxScore: proto.Uint32(score.MaxScore)})
 	}
 	return info, nil
+}
+
+// motor: gameRoomNewDay tells a client playing when a week or a month begins
+// that its Arcade counters started over. The best scores don't go: the client
+// adds the ones it gets to the ones it has.
+func (game *Game) gameRoomNewDay(ctx context.Context, client *connection.Client, day time.Time) error {
+	if serverWeekday(day) != 1 && !day.Equal(startOfMonth(day)) {
+		return nil
+	}
+	info, err := gameRoomInfo(ctx, game.DB.Queries, client.CommanderID, day)
+	if err != nil {
+		return err
+	}
+	info.Rooms = nil
+	return client.Push(info)
 }
 
 // resourceAmount is how much of a player_resource the commander has.
