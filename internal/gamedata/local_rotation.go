@@ -315,6 +315,26 @@ func rotationRules() (map[string][]Rule, error) {
 			Set:     map[string]json.RawMessage{"time": voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays))},
 		})
 	}
+	// and the outfits its events came with (local_rotationlimited.go)
+	outfits, err := shopOutfits()
+	if err != nil {
+		return nil, err
+	}
+	if limited, end := limitedOutfits(rotation, outfits), rotationEndFor(endFrom, config.DurationDays); len(limited) > 0 && !windowOver(end, now) {
+		rules["shop_template"] = append(rules["shop_template"], Rule{
+			Comment: "rotation " + rotation.ID + ": the outfits of its events",
+			IDs:     limited,
+			Set:     map[string]json.RawMessage{"time": voteWindowJSON(start, end)},
+		})
+		if slices.ContainsFunc(limited, func(id uint32) bool { return outfits[id].Genre == genreRentalOutfit }) {
+			entrance, err := rentalEntrance(rotation.ID, voteWindowJSON(start, end))
+			if err != nil {
+				return nil, err
+			}
+			rules["activity_banner"] = append(rules["activity_banner"], entrance...)
+		}
+		logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits of its events in its window", rotation.ID, len(limited)), logger.LOG_LEVEL_INFO)
+	}
 	rules["activity_template"] = append(rules["activity_template"], pageDates(rotation.ID, openIDs, fields, rotationEndFor(endFrom, config.DurationDays))...)
 	// the open vote activities' stages vote and show in the rotation's window:
 	// their activity_vote rows keep their own official dates (VoteGroup:GetStage

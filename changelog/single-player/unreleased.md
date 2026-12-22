@@ -9,10 +9,11 @@ This file becomes the next version's when it is released.
 - **Event bosses that could not be fought.** The boss battles of Reflections of the Oasis (March 2023) and Spring Auction Adventure (February 2026) said the event had already ended while it was open in its rotation: the client's own tables close their battle time once the official run is over, and the rotation only moved the ones that still had a date.
 - **The rules of Fei Yuen's Great Adventure** (February 2026) explained how to split a watermelon: the client wrote the rules of a later minigame over them. They are the ones the EN client had while the event ran (`table_overrides.json`).
 - **`belfast events check`** said the screens of three minigames were missing (r01, r02 and r08) when the game has them under another name.
+- **The outfits of an event are in the shop's Limited page** while its rotation is on, and "Rental Outfits" of To You, My Hero is no longer empty and stays on the events bar after January. The rest stays on sale, in Popular.
 
 ## Engine
 
-The daily missions already claimed no longer come back after logging in again ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)), and a commander plays from one place at a time: [unreleased](../engine/unreleased.md).
+The daily missions already claimed no longer come back after logging in again ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)), a commander plays from one place at a time, the stages of chapters 14 to 16 that could not be won have their enemies, their bosses and their night, and the prizes that stayed useless in the depot are given as what they are: [unreleased](../engine/unreleased.md).
 
 ## Upgrading
 
