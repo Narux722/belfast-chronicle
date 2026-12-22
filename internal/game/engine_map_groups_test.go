@@ -62,6 +62,7 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 	group.KillCount = proto.Uint32(group.GetKillCount() + 1)
 	session.info.KillCount = proto.Uint32(session.info.GetKillCount() + 1)
 	came := session.spawnWave()
+	came = append(came, session.followingBoss()...)
 	if boss := session.spawnBoss(); boss != nil {
 		came = append(came, boss)
 	}
@@ -96,10 +97,10 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 	return enemies, cells
 }
 
-// bossCell is where the boss stands, if it came.
+// bossCell is where a boss stands, if one came.
 func (session *chapterSession) bossCell() ([2]uint32, bool) {
 	for _, cell := range session.info.GetCellList() {
-		if cell.GetItemType() == attachBoss && cell.GetItemFlag() != cellFlagDisabled {
+		if (cell.GetItemType() == attachBoss || earlierBoss(cell)) && cell.GetItemFlag() != cellFlagDisabled {
 			return [2]uint32{cell.GetPos().GetRow(), cell.GetPos().GetColumn()}, true
 		}
 	}

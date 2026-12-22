@@ -393,7 +393,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			if err != nil {
 				return err
 			}
-			if expedition.isBoss() {
+			if expedition.isBoss() && !earlierBoss(cell) { // motor: a stage's bosses before the last count as escorts (chapterbosses.go)
 				progress.KillBossCount++
 			} else {
 				progress.KillEnemyCount++

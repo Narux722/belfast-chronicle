@@ -822,16 +822,20 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 		for _, cell := range session.spawnWave() {
 			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
 		}
+		for _, cell := range session.followingBoss() { // motor: the fleets a boss that fell brings (chapterbosses.go)
+			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
+		}
 		if cell := session.spawnBoss(); cell != nil {
 			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
 		}
-		reply.AiList = session.takeNewChampions()    // motor: the wave's Siren fleets (chapterchampions.go)
-		fever := session.startFever()                // motor: the DOA maps' Fever Mode (chapterfever.go)
-		fever = session.fillSupportGauges() || fever // motor: the SSSS maps' Ally Support (chapterssss.go)
-		if fever {                                   // motor: (chapterfever.go)
+		reply.AiList = session.takeNewChampions()                         // motor: the wave's Siren fleets (chapterchampions.go)
+		reply.AddFlagList, reply.DelFlagList = session.updateAirSupport() // motor: the last Special Aviation Fleet down (chaptergroups.go)
+		fever := session.startFever()                                     // motor: the DOA maps' Fever Mode (chapterfever.go)
+		fever = session.fillSupportGauges() || fever                      // motor: the SSSS maps' Ally Support (chapterssss.go)
+		if fever {                                                        // motor: (chapterfever.go)
 			reply.BuffList = session.info.GetBuffList()
 		}
-		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
+		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.DelFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
 			if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 				return err
 			}
@@ -911,7 +915,7 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for i, cell := range session.freeCells(gridEnemy) {
-		if i >= session.template.enemyRefresh[wave] {
+		if i >= session.template.escortsOf(wave) { // motor: a wave past enemy_refresh (chaptergroups.go)
 			break
 		}
 		expedition := uint32(0)
@@ -930,8 +934,8 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 			cells = append(cells, cell)
 		}
 	}
-	session.spawnChampions(wave, wave == len(session.template.enemyRefresh)-1) // motor: the wave's Siren fleets, ai_refresh (chapterchampions.go)
-	if wave > 0 {                                                              // motor: the wave's boxes, the first ones when the map is laid out (chaptercells.go)
+	session.spawnChampions(wave, wave == session.template.waves()-1) // motor: the wave's Siren fleets, ai_refresh (chapterchampions.go)
+	if wave > 0 {                                                    // motor: the wave's boxes, the first ones when the map is laid out (chaptercells.go)
 		cells = append(cells, session.spawnBoxes(wave)...)
 	}
 	return cells
@@ -941,6 +945,9 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 // down (kill_count, which counts every won battle, ambushes included, as the
 // client's defeatEnemies does).
 func (session *chapterSession) spawnBoss() *protobuf.CHAPTERCELLINFO_P13 {
+	if len(session.template.stageBosses) > 0 { // motor: several, one after another (chapterbosses.go)
+		return session.spawnStageBoss()
+	}
 	if len(session.template.bosses) == 0 || session.bossProgress() < session.template.bossRefresh { // motor: the fleets' visibility in the fog (chapterfog.go)
 		return nil
 	}

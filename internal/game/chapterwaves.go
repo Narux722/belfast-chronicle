@@ -84,7 +84,7 @@ func (session *chapterSession) mapFleetBattles() uint32 {
 // mapFleetBattleWon counts a won battle on cell for the waves: an escort, an
 // elite or a Siren fleet, not an ambush nor a boss.
 func (session *chapterSession) mapFleetBattleWon(cell *protobuf.CHAPTERCELLINFO_P13) {
-	if cell.GetItemType() != attachEnemy && cell.GetItemType() != attachChampion {
+	if cell.GetItemType() != attachEnemy && cell.GetItemType() != attachChampion || earlierBoss(cell) {
 		return
 	}
 	session.setMarker(markBattles, session.mapFleetBattles()+1)
@@ -101,7 +101,7 @@ func (session *chapterSession) waveSize(wave int) uint32 {
 		}
 		return uint32(size)
 	}
-	size := uint32(max(template.enemyRefresh[wave], 0))
+	size := uint32(template.escortsOf(wave))
 	if wave < len(template.eliteRefresh) && len(template.elites) > 0 && slices.ContainsFunc(template.grids, func(grid chapterGrid) bool { return grid.kind == gridElite }) {
 		size += uint32(max(template.eliteRefresh[wave], 0))
 	}

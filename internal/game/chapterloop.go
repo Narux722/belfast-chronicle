@@ -67,7 +67,7 @@ func loadChapterLoopTemplates() error {
 		if err != nil {
 			return err
 		}
-		template.special = nil // not in Clearing Mode (chaptergroups.go)
+		template.special = clearingSpecial(template.special) // chaptergroups.go
 		chapterLoopTemplates[id] = template
 	}
 	if unreadable > 0 {

@@ -103,7 +103,9 @@ type chapterTemplate struct {
 	// motor: the enemies that come by groups of cells, the ones left for the end and the stage's own (chaptergroups.go)
 	groupWaves [][]spawnGroup
 	lastFleets spawnGroup
-	special    [][3]uint32
+	special    [][4]uint32
+	// motor: the bosses of a stage with several (chapterbosses.go)
+	stageBosses []stageBoss
 	// motor: the fog of war and its land bases (misc_arg fog, land_based; chapterfog.go)
 	fog          bool
 	landBases    [][3]uint32

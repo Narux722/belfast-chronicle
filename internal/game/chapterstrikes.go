@@ -91,7 +91,7 @@ func (session *chapterSession) supportGroupByID(id uint32) *protobuf.GROUPINCHAP
 
 // strikable is an enemy a strike hurts: an active non-boss enemy fleet.
 func strikable(cell *protobuf.CHAPTERCELLINFO_P13) bool {
-	return isEnemyCell(cell) && cell.GetItemType() != attachBoss
+	return isEnemyCell(cell) && cell.GetItemType() != attachBoss && !earlierBoss(cell)
 }
 
 // damageEnemy takes amount ten-thousandths more of the enemy's HP, never
