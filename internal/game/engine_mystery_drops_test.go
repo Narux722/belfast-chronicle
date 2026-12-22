@@ -206,12 +206,10 @@ func TestEngine_TaskList_KeepsTheStorysFinalMission(t *testing.T) {
 // Random Manjuu or one of the few an open bag or page keeps.
 func TestEngine_VirtualPrizes_AllResolved(t *testing.T) {
 	kept := map[uint32]string{
-		65104:  "the Ninja Castle's bag",
-		65105:  "the Ninja Castle's bag",
-		65682:  "the UR exchange of the same event",
-		66005:  "the holiday villa",
-		66006:  "the holiday villa",
-		970002: "the auction's points page",
+		65104: "the Ninja Castle's bag",
+		65105: "the Ninja Castle's bag",
+		66005: "the holiday villa",
+		66006: "the holiday villa",
 	}
 	items, err := gamedata.Table[struct {
 		Name        string          `json:"name"`
@@ -230,7 +228,7 @@ func TestEngine_VirtualPrizes_AllResolved(t *testing.T) {
 			item := items[drop[1]]
 			var album []uint32
 			_ = json.Unmarshal(item.Album, &album)
-			if item.VirtualType != 0 || len(album) > 0 || drop[1] == vitemRandomManjuu || mysteryPlaceholder(drop[1]) || kept[drop[1]] != "" {
+			if item.VirtualType != 0 || len(album) > 0 || drop[1] == vitemRandomManjuu || mysteryPlaceholder(drop[1]) || kept[drop[1]] != "" || currencyFaces()[drop[1]] {
 				continue
 			}
 			seen[drop[1]] = true
