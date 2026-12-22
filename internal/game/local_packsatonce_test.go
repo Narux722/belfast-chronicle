@@ -6,8 +6,10 @@ import (
 	"context"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/protobuf"
+	"google.golang.org/protobuf/proto"
 )
 
 // TestLocal_FreePacks_LevelByMail: the level boost pack brings its level in the
@@ -49,5 +51,86 @@ func TestLocal_FreePacks_LevelByMail(t *testing.T) {
 	}
 	if tested == 0 {
 		t.Fatal("no pack raises the commander's level")
+	}
+}
+
+// TestLocal_FreePacks_Skin: the skin of a pack is the commander's with the
+// purchase the client is told of, which adds it itself, and doesn't wait in a
+// mail too. A pack that comes another way tells of no purchase, which the
+// client would count and the server doesn't: the skin is in its mail.
+func TestLocal_FreePacks_Skin(t *testing.T) {
+	config, err := extraPacks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tested, asked := 0, 0
+	for id, pack := range payPacks {
+		i := slices.IndexFunc(pack.Drops, func(drop [3]uint32) bool { return drop[0] == dropTypeSkin })
+		if i < 0 {
+			continue
+		}
+		tested++
+		skin := pack.Drops[i][1]
+		has := func(game *Game, commanderID uint32) bool {
+			t.Helper()
+			owned, err := ownedSkins(context.Background(), game.DB.Queries, commanderID, time.Now())
+			if err != nil {
+				t.Fatal(err)
+			}
+			end, ok := owned[skin]
+			return ok && end == 0
+		}
+
+		withShop(t, &shopSchemeState{rows: map[uint32]payRow{id: {LimitType: 2, LimitArg: 1}}, pay: []uint32{id}})
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, dayShop)
+		before := mailbox(t, game, c.ID)
+		_, sent := buy(t, game, c.ID, id)
+		if _, told := find[*protobuf.SC_11503](sent, 11503); !told || !has(game, c.ID) || mailbox(t, game, c.ID) != before {
+			t.Errorf("%d, sold by the shop: told %v, the skin %v, %d mails more", id, told, has(game, c.ID), mailbox(t, game, c.ID)-before)
+		}
+		if _, sent = buy(t, game, c.ID, id); len(sent) != 1 || mailbox(t, game, c.ID) != before {
+			t.Errorf("%d: bought again past its limit: sent %v", id, sent)
+		}
+
+		withShop(t, nil)
+		ways := map[string]func(game *Game, commanderID uint32) bool{"without the shop": func(game *Game, commanderID uint32) bool {
+			_, sent := buy(t, game, commanderID, id)
+			_, told := find[*protobuf.SC_11503](sent, 11503)
+			return told
+		}}
+		if slices.Contains(config.Pay, id) {
+			asked++
+			ways["asked for in the chat"] = func(game *Game, commanderID uint32) bool {
+				tx, _ := inTx(t, game, commanderID, func(tx *Tx) error {
+					_, err := tx.claimExtraPack(id)
+					return err
+				})
+				return slices.ContainsFunc(tx.pushes, func(push proto.Message) bool {
+					_, ok := push.(*protobuf.SC_11503)
+					return ok
+				})
+			}
+		}
+		for name, get := range ways {
+			game := newGame(t)
+			c := newTestCommander(t, game.DB, dayShop)
+			for range 2 { // as many times as one likes, as before
+				before := mailbox(t, game, c.ID)
+				if get(game, c.ID) || mailbox(t, game, c.ID) != before+1 {
+					t.Errorf("%d, %s: told of a purchase, or without its mail", id, name)
+				}
+			}
+			if has(game, c.ID) {
+				t.Errorf("%d, %s: the skin is there before its mail is claimed", id, name)
+			}
+			reply := operateMail(t, game, c.ID, mailCmdAttachment)
+			if !has(game, c.ID) || !slices.ContainsFunc(reply.GetDropList(), func(drop *protobuf.DROPINFO) bool { return drop.GetType() == dropTypeSkin && drop.GetId() == skin }) {
+				t.Errorf("%d, %s: claimed: %v", id, name, reply)
+			}
+		}
+	}
+	if tested == 0 || asked == 0 {
+		t.Fatalf("%d packs with a skin tested, %d of them in the chat", tested, asked)
 	}
 }

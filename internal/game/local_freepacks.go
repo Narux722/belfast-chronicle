@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -340,6 +341,23 @@ func openFreePack(id uint32) (freePack, bool) {
 	}
 	mail := Mail{Title: title, Sender: "Shop", Content: content, Attachments: attachments}
 	return freePack{mail: mail, direct: direct, pack: pack}, true
+}
+
+// keepSkin gives the pack's skin with the purchase instead of in its mail, for
+// one the client is told of (SC_11503): ChargeSuccessCommand puts the first
+// skin the pack lists in the commander's hands itself. The other ways to get a
+// pack tell of no purchase, and its skin comes in the mail like the rest.
+func (purchase *freePack) keepSkin() {
+	for _, drop := range purchase.pack.Drops {
+		if drop[0] != dropTypeSkin {
+			continue
+		}
+		purchase.mail.Attachments = slices.DeleteFunc(purchase.mail.Attachments, func(mailed *protobuf.DROPINFO) bool {
+			return mailed.GetType() == dropTypeSkin && mailed.GetId() == drop[1]
+		})
+		purchase.direct = append(purchase.direct, payDrop(drop))
+		return
+	}
 }
 
 // applyFreePack does a free purchase in its transaction: the effects, the

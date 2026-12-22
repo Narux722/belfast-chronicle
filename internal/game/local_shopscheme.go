@@ -706,6 +706,7 @@ func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, 
 		if free {
 			purchase, ok := openFreePack(id)
 			if ok {
+				purchase.keepSkin()
 				effect, err := tx.applyFreePack(purchase)
 				if err != nil {
 					return err
