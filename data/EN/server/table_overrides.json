@@ -2398,6 +2398,41 @@
   ],
   "task_data_template": [
     {
+      "comment": "The fourth of the Tactical Simulation missions (990014, r11) pays 2 tickets of the island's draw of its season (170002, 990009), which is over: the draw that is open is the one of the fifth season (990031), whose free ticket is 170008 (island_draw cost_free).",
+      "ids": [56251],
+      "set": {
+        "award_display": [[8, 170008, 2]]
+      }
+    },
+    {
+      "comment": "The missions of Turmoil in the Ninja Castle (50133, r10) pay the UR vouchers of the event's first run (65682, resource 542). r10 has the shop and the UR exchange page of its later run, which take 221015: with the old one the 105 of these missions bought nothing. EN wiki, A Dance for Amahara Above: 'Complete Turmoil in the Ninja Castle missions for a total of 105 UR Voucher I-404'.",
+      "ids": [24430, 24432, 24434, 24436],
+      "set": {
+        "award_display": [[8, 221015, 15], [8, 65105, 1]]
+      }
+    },
+    {
+      "comment": "idem, for the mission with other prizes",
+      "ids": [24438],
+      "set": {
+        "award_display": [[8, 221015, 15], [1, 1, 1000]]
+      }
+    },
+    {
+      "comment": "idem, for the mission with other prizes",
+      "ids": [24440],
+      "set": {
+        "award_display": [[8, 221015, 15], [8, 54033, 2]]
+      }
+    },
+    {
+      "comment": "idem, for the mission with other prizes",
+      "ids": [24442],
+      "set": {
+        "award_display": [[8, 221015, 15], [1, 1, 2000]]
+      }
+    },
+    {
       "comment": "The NPC task of Illusory Drifters (5987, config_client npc 23844, r09) loaned Little Anchorage (103291), the same ship 5910 (21698) already loans in the same rotation. The event loans BLACK★ROCK SHOOTER: EN wiki 'Illusory Drifters', Sign of BLACK ('BLACK★ROCK SHOOTER permanently joins your fleet after clearing Day 3... If [she] does not permanently join your fleet by the time the event ends, she leaves your fleet'; medium), and its Trust page 5986 doubles if she is afloat (npc_trust.json, group 1120001). The game shows what the claim's answer says (FetchNpcShipCommand: award_list)",
       "ids": [
         23844
