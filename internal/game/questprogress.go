@@ -125,6 +125,8 @@ type questState struct {
 	commander db.Commander
 	read      map[string]bool
 
+	shipGroups []db.CommanderShipGroup // motor: the archives' entries
+
 	// motor: the frontier town open when the state first needed it, with the
 	// commander's, and that moment (townProgress)
 	townTables frontierData
@@ -187,6 +189,18 @@ func (s *questState) loadSkills() ([]db.ShipSkill, error) {
 		s.skills, s.read["skills"] = skills, true
 	}
 	return s.skills, nil
+}
+
+// loadShipGroups are the entries of the commander's archives.
+func (s *questState) loadShipGroups() ([]db.CommanderShipGroup, error) {
+	if !s.read["shipGroups"] {
+		groups, err := s.queries.ListShipGroups(s.ctx, s.commanderID)
+		if err != nil {
+			return nil, err
+		}
+		s.shipGroups, s.read["shipGroups"] = groups, true
+	}
+	return s.shipGroups, nil
 }
 
 func (s *questState) loadChapters() (map[uint32]db.ChapterProgress, error) {
@@ -410,6 +424,9 @@ func (s *questState) progress(config taskConfig) (uint32, bool, error) {
 			}
 		}
 		return count, true, nil
+	case TaskSubShipGroups: // motor: the ships registered in the Library (blueprintresearch.go); before, only the login counted them
+		groups, err := s.loadShipGroups()
+		return shipGroupsCounted(config, groups), true, err
 	case taskSubOwnPRShip: // motor: fixes "Obtain any PR/DR shipgirl" (22068...)
 		ships, err := s.loadShips()
 		if err != nil {

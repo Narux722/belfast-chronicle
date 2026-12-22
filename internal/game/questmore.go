@@ -341,7 +341,7 @@ func (tx *Tx) questStateChanged() {
 // bestStar is the best star of a ship group: its archive's (the best a ship
 // of it reached) or an owned ship's.
 func (s *questState) bestStar(group uint32) (uint32, bool, error) {
-	groups, err := s.queries.ListShipGroups(s.ctx, s.commanderID)
+	groups, err := s.loadShipGroups()
 	if err != nil {
 		return 0, true, err
 	}
