@@ -17,7 +17,10 @@ package game
 // For every expedition of the chapters of the open events, and the bosses
 // that give a companion page's trust or a Puzzle Connect page's fragments,
 // the client gets the entries of what the
-// server pays, 4 values each, the map's activity as the one that runs. Only
+// server pays, 4 values each, the map's activity as the one that runs. A boss
+// that pays the same thing for two pages (the Energy Fragments of an event's
+// points and the campaign's of its puzzle page) has one entry with both: the
+// game shows a single one of each thing. Only
 // the client's table changes (ClientDerived): the server's copy stays the
 // official one it scales.
 
@@ -48,38 +51,54 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 				eventMap = false
 			}
 		}
-		add := func(expedition uint32, drops []*protobuf.DROPINFO, act uint32) {
+		// what a battle of this chapter pays, one entry of each thing
+		var paid [][]uint32
+		same := func(entries [][]uint32, entry []uint32) int {
+			return slices.IndexFunc(entries, func(e []uint32) bool { return e[1] == entry[1] && e[2] == entry[2] })
+		}
+		pay := func(drops []*protobuf.DROPINFO, act uint32) {
 			for _, drop := range drops {
 				entry := []uint32{act, drop.GetType(), drop.GetId(), drop.GetNumber()}
-				i := slices.IndexFunc(rows[expedition], func(e []uint32) bool { return e[1] == entry[1] && e[2] == entry[2] })
-				if i < 0 {
+				if i := same(paid, entry); i < 0 {
+					paid = append(paid, entry)
+				} else {
+					paid[i][3] += entry[3]
+				}
+			}
+		}
+		// an enemy several chapters have lists what the best of them pays
+		list := func(expedition uint32) {
+			for _, entry := range paid {
+				if i := same(rows[expedition], entry); i < 0 {
 					rows[expedition] = append(rows[expedition], entry)
 				} else if entry[3] > rows[expedition][i][3] {
 					rows[expedition][i] = entry
 				}
 			}
+			paid = nil
 		}
 		for _, boss := range template.bosses {
 			if eventMap {
-				add(boss, eventPTBattleDrops(template, boss, true, now), activity)
+				pay(eventPTBattleDrops(template, boss, true, now), activity)
 			} else {
 				// other maps' bosses: the official entries that pay now, each
 				// with its activity (the fireworks' stars on the campaign)
 				for _, entry := range eventPTTables()[boss] {
 					if drop := eventPTEntryDrop(entry, clientTableScale(), now); drop != nil {
-						add(boss, []*protobuf.DROPINFO{drop}, entry[0])
+						pay([]*protobuf.DROPINFO{drop}, entry[0])
 					}
 				}
 			}
 			for _, page := range npcTrustSettings().Pages {
-				add(boss, npcTrustPageDrops(page, template, boss, now), page.Activity)
+				pay(npcTrustPageDrops(page, template, boss, now), page.Activity)
 			}
 			// the Puzzle Connect fragments of a campaign boss (local_puzzleconnect.go)
 			// in activity order: the row lists its entries as added
 			fragments := puzzleConnectPageFragments(template, now)
 			for _, activity := range slices.Sorted(maps.Keys(fragments)) {
-				add(boss, fragments[activity], activity)
+				pay(fragments[activity], activity)
 			}
+			list(boss)
 		}
 		if !eventMap {
 			continue
@@ -90,7 +109,8 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 		}
 		others = append(append(others, template.elites...), template.ambushes...)
 		for _, expedition := range others {
-			add(expedition, eventPTBattleDrops(template, expedition, false, now), activity)
+			pay(eventPTBattleDrops(template, expedition, false, now), activity)
+			list(expedition)
 		}
 	}
 	keys := mapsKeys(rows)
