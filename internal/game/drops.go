@@ -248,6 +248,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 			entry.Number = proto.Uint32(shown) // motor: Ingots in the town's units, as the client reads the award
+		// motor: a board's extra rolls, virtual_type 9 (monopoly.go)
+		case kind == dropTypeVItem && boardDice()[id] != 0:
+			if err := tx.addBoardRolls(id, count, time.Now()); err != nil {
+				return err
+			}
 		// motor: the lent ship given for good, virtual_type 17 (npcloans.go)
 		case kind == dropTypeVItem && npcGiftItems()[id] != 0:
 			if err := tx.grantNpcGift(npcGiftItems()[id]); err != nil {

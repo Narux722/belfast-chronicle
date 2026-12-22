@@ -567,5 +567,24 @@ func resolveContent(drops []*protobuf.DROPINFO, kind, id, number uint32) []*prot
 		}
 		return drops
 	}
+	// motor: what shows amounts is all of it (chapterdata.go)
+	if set := dropSets[id]; len(set) > 0 {
+		for _, entry := range set {
+			kind, held := placeholderDrop(entry[0], entry[1])
+			count := uint32(1)
+			if len(entry) > 2 {
+				count = entry[2]
+			}
+			drops = mergeDrop(drops, kind, held, count*number)
+		}
+		return drops
+	}
+	// motor: "Random Gear Design T2" outside a project, the daily mission's "Complete 1 Research Project": a design of an Elite piece (researchyields.go)
+	if id == vitemResearchT2Design && len(researchT2Designs) > 0 {
+		for range number {
+			drops = mergeDrop(drops, dropTypeItem, researchT2Designs[rand.IntN(len(researchT2Designs))], 1)
+		}
+		return drops
+	}
 	return mergeDrop(drops, kind, id, number)
 }

@@ -327,37 +327,51 @@ var resourcePlaceholders = sync.OnceValue(func() map[uint32]uint32 {
 	return placeholders
 })
 
-// placeholderDrop is a drop's kind and id with a resource placeholder item
-// given as its resource, and an event's build ticket given as an item (192
-// missions: Snowrealm's "Sortie and obtain 15 victories" pays [2, 65873, 1])
-// as the ticket it is (type 8, virtual_type 22): its build activity's data1,
-// which the build page counts (Drop CountCase, DROP_TYPE_VITEM 22). As a bag
-// item the ticket was never usable.
-func placeholderDrop(kind, id uint32) (uint32, uint32) {
-	if kind == dropTypeItem && buildTickets[id] != 0 {
-		return dropTypeVItem, id
+// virtualOnly are the items that exist only as virtual ones and stand for
+// nothing else (item_virtual_data_statistics type 0, with no row in
+// item_data_statistics).
+var virtualOnly = sync.OnceValue(func() map[uint32]bool {
+	only := map[uint32]bool{}
+	virtual, err := gamedata.Table[struct {
+		Type uint32 `json:"type"`
+	}]("item_virtual_data_statistics")
+	if err != nil {
+		return only
 	}
-	// motor: an activity's keys given as an item (32 missions: Sails and
-	// Spooks II's pay [2, 65720, 1], the Halloween Pages' [2, 65037, 1]; both
-	// skin story pages, type 117) as the virtual item they only are
-	// (virtual_type 101, link_id the activity): its data1, which the page
-	// counts (Drop AddItemCase 101); as a bag item it was never counted
-	// [client: model/vo/drop.lua; item_virtual_data_statistics 65720]
-	if kind == dropTypeItem && islandDraw.tickets[id] != 0 && !itemExists(id) {
-		return dropTypeVItem, id
-	}
-	// motor: a castle's die paid as an item of its id (the kills' page of "A Bump in the Rainy Night": drop_client [2, 59496, 1]) is the virtual item (castle.go)
-	if kind == dropTypeItem && castleDice()[id] != 0 {
-		return dropTypeVItem, id
-	}
-	// motor: a dojo's Teachings paid as an item of its id (The Ninja Scrolls' missions: [2, 59507, 100]) are the virtual item (train.go)
-	if kind == dropTypeItem && trainPoints()[id] != 0 {
-		return dropTypeVItem, id
-	}
-	if kind == dropTypeItem {
-		if resource, ok := resourcePlaceholders()[id]; ok {
-			return dropTypeResource, resource
+	for id, row := range virtual {
+		if row.Type == 0 && !itemExists(id) {
+			only[id] = true
 		}
+	}
+	return only
+})
+
+// placeholderDrop is a drop's kind and id with an item that isn't one of the bag
+// given as what it is: a resource's placeholder as its resource, and an item the
+// client only has as a virtual one as that (type 8). The tables pay many of
+// them with type 2, and each does something of its own when it is added as
+// virtual [client: model/vo/drop.lua AddItemCase, by virtual_type]; in the bag
+// it was never usable:
+//   - 22, an event's build ticket (192 missions: Snowrealm's "Sortie and obtain
+//     15 victories" pays [2, 65873, 1]): its build activity's data1;
+//   - 101, the keys of a skin story page (32 missions: Sails and Spooks II's
+//     [2, 65720, 1], the Halloween Pages' [2, 65037, 1]): its data1;
+//   - 99, a castle's die (the kills' page of "A Bump in the Rainy Night": [2,
+//     59496, 1]) and a dojo's Teachings (The Ninja Scrolls' missions: [2, 59507,
+//     100]);
+//   - 4, a coloring book's pigments (the missions of 4890: [2, 60327, 2]);
+//   - 9, a board's extra rolls (5460, 51111: [2, 65119, 2]);
+//   - 14, the META Coordinates of Operation Siren's missions ([2, 100000, 10]);
+//   - 34, a Handover Permit (the points of 51217: [2, 68714, 5]).
+func placeholderDrop(kind, id uint32) (uint32, uint32) {
+	if kind != dropTypeItem {
+		return kind, id
+	}
+	if resource, ok := resourcePlaceholders()[id]; ok {
+		return dropTypeResource, resource
+	}
+	if virtualOnly()[id] {
+		return dropTypeVItem, id
 	}
 	return kind, id
 }
