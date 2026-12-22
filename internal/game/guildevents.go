@@ -595,7 +595,11 @@ func (game *Game) handleActivateGuildOperation(client *connection.Client, req *p
 		}
 		defer game.tellGuild(client, members, client.CommanderID, &protobuf.SC_61021{UserId: proto.Uint32(client.CommanderID)})
 	}
-	return client.Send(&protobuf.SC_61002{Result: result(err)})
+	if sendErr := client.Send(&protobuf.SC_61002{Result: result(err)}); sendErr != nil || err != nil {
+		return sendErr
+	}
+	guildOperationStartedExt(game, client) // motor: an extension point (motor_ext.go)
+	return nil
 }
 
 // createGuildOperation draws an operation's tree: guildOperationPositions

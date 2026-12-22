@@ -90,7 +90,8 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 				return err
 			}
 		}
-		return nil
+		state.ships = append(state.ships, rows...)
+		return guildDispatchedExt(tx, state, mission, now) // motor: an extension point (motor_ext.go)
 	})
 	if err != nil && !refused(err) {
 		return err
