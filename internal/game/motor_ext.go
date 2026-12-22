@@ -80,6 +80,16 @@ var fleetTechRefusalExt = func(game *Game, client *connection.Client, err error)
 	return false, nil
 }
 
+// guildOperationStartedExt runs after a commander's client got the answer to
+// starting its guild's operation (default: nothing).
+var guildOperationStartedExt = func(game *Game, client *connection.Client) {}
+
+// guildDispatchedExt runs after a member's fleet went to a mission of the
+// operation, in the same transaction (default: nothing).
+var guildDispatchedExt = func(tx *Tx, state *guildOperationState, mission *db.GuildOperationMission, now time.Time) error {
+	return nil
+}
+
 // guildMissionSpeedExt is a guild mission's work speed (default: as the
 // fleets' efficiency gives it).
 var guildMissionSpeedExt = func(event guildBaseEventConfig, speed float64) float64 { return speed }
