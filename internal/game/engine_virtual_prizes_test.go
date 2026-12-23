@@ -261,51 +261,36 @@ func TestEngine_VirtualPrizes_InTheBag(t *testing.T) {
 	}
 }
 
-// TestEngine_VirtualPrizes_TaihouOutfit: the voucher of "A Text From Taihou"
-// (59332, July 2022) is her "Sweet Time After School" for two days, as the
-// notices of the time say, and one kept in the bag becomes it at login. Owned
-// for good, it stays for good.
-func TestEngine_VirtualPrizes_TaihouOutfit(t *testing.T) {
-	const voucher, outfit, twoDays = 59332, 307074, 2 * 24 * 60 * 60
+// TestEngine_VirtualPrizes_TaihouVoucher: the voucher of "A Text From Taihou"
+// (59332, July 2022) is one of the vouchers the game counts to rent an outfit,
+// and one kept in the bag becomes it at login.
+func TestEngine_VirtualPrizes_TaihouVoucher(t *testing.T) {
+	settings, err := gamedata.Gameset()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ticket := settings["skin_ticket"]
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
-	until := func() int64 {
+	vouchers := func() uint32 {
 		t.Helper()
-		owned, err := ownedSkins(t.Context(), game.DB.Queries, c.ID, time.Now())
-		if err != nil {
-			t.Fatal(err)
+		return resources(t, game, c.ID)[ticket]
+	}
+	for i, kind := range []uint32{dropTypeItem, dropTypeVItem} {
+		given := grantConfig(t, game, c.ID, []uint32{kind, itemTaihouRental, 1})
+		if len(given) != 1 || given[0].GetType() != dropTypeResource || given[0].GetId() != ticket || given[0].GetNumber() != 1 || vouchers() != uint32(i)+1 {
+			t.Errorf("paid as type %d the claim says %v and there are %d vouchers", kind, given, vouchers())
 		}
-		return owned[outfit] - time.Now().Unix()
-	}
-	given := grantConfig(t, game, c.ID, []uint32{dropTypeItem, voucher, 1})
-	if len(given) != 1 || given[0].GetType() != dropTypeSkinTimeLimit || given[0].GetId() != outfit || given[0].GetNumber() != twoDays {
-		t.Errorf("the claim says %v", given)
-	}
-	if left := until(); left < twoDays-60 || left > twoDays {
-		t.Errorf("the outfit is lent for %d seconds, want two days", left)
 	}
 	// one claimed before
-	if err := game.DB.AddItem(t.Context(), db.AddItemParams{CommanderID: c.ID, ItemID: voucher, Count: 1}); err != nil {
+	if err := game.DB.AddItem(t.Context(), db.AddItemParams{CommanderID: c.ID, ItemID: itemTaihouRental, Count: 1}); err != nil {
 		t.Fatal(err)
 	}
 	inTx(t, game, c.ID, func(tx *Tx) error {
 		_, err := tx.convertMysteryItems()
 		return err
 	})
-	if left := until(); left < 2*twoDays-60 || left > 2*twoDays {
-		t.Errorf("with the kept one the outfit is lent for %d seconds, want four days", left)
-	}
-
-	// the outfit is one's own
-	if err := game.DB.SetSkin(t.Context(), db.SetSkinParams{CommanderID: c.ID, SkinID: outfit}); err != nil {
-		t.Fatal(err)
-	}
-	grantConfig(t, game, c.ID, []uint32{dropTypeItem, voucher, 1})
-	owned, err := ownedSkins(t.Context(), game.DB.Queries, c.ID, time.Now().Add(365*24*time.Hour))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if end, ok := owned[outfit]; !ok || end != 0 {
-		t.Errorf("the outfit owned for good now ends at %d (owned %v)", end, ok)
+	if got := vouchers(); got != 3 {
+		t.Errorf("with the kept one there are %d vouchers, want 3", got)
 	}
 }

@@ -274,6 +274,14 @@ func (tx *Tx) claimAvatarFrame(config activityConfig, cmd uint32) ([]*protobuf.D
 // missions give their PT as one (Heart-Linking's [2, 59571, 300] is
 // resource 407), which the bag can't hold and the PT page and shop never
 // saw. Local (2026-11-29): configDrops gives them as their resource.
+//
+// One stands for a voucher to rent an outfit, with no resource of its own: the
+// "Rental Outfit Voucher (Taihou)" (59332, "Can be used to rent Taihou's 'Sweet
+// Time After School' skin") of the log-in of July 2022, which the shop rented
+// those two weeks for one voucher of the time (the official notice, and
+// shop_template 90155 as it was then). The game counts and spends a single
+// voucher, the current one (gameset skin_ticket [client: model/vo/player.lua
+// getSkinTicket]): it is one of those.
 var resourcePlaceholders = sync.OnceValue(func() map[uint32]uint32 {
 	resources, err := gamedata.Table[struct {
 		ItemID uint32 `json:"itemid"`
@@ -297,8 +305,14 @@ var resourcePlaceholders = sync.OnceValue(func() map[uint32]uint32 {
 			placeholders[row.ItemID] = id
 		}
 	}
+	if settings, err := gamedata.Gameset(); err == nil && settings["skin_ticket"] != 0 {
+		placeholders[itemTaihouRental] = settings["skin_ticket"]
+	}
 	return placeholders
 })
+
+// itemTaihouRental is the "Rental Outfit Voucher (Taihou)".
+const itemTaihouRental = 59332
 
 // currencyFaces are the virtual items that only show a resource: with no
 // virtual_type nor activity of their own, and not an album's medal
