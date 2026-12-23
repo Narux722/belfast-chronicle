@@ -309,7 +309,7 @@ func (pr *playRooms) init() {
 		pr.rooms = map[uint32]*playRoom{}
 		pr.of = map[uint32]*playRoom{}
 		pr.penalties = map[uint32]time.Time{}
-		pr.out = map[uint32]bool{}
+		pr.out = map[uint32]bool{} // motor: who is out of a room that is still open in its game
 		pr.invites = map[[2]uint32]time.Time{}
 		pr.hooked = map[*connection.Client]bool{}
 	}
@@ -459,7 +459,7 @@ func (game *Game) playRoomClosed(client *connection.Client) {
 	delete(pr.hooked, client)
 	id := client.CommanderID
 	if current := game.onlineClient(id); current == nil || current == client {
-		delete(pr.out, id)
+		delete(pr.out, id) // motor: pr.out
 		if room := pr.of[id]; room != nil {
 			if room.phase == playPlaying && room.game != nil {
 				room.game.delegate(box, id)
@@ -492,7 +492,7 @@ func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf
 		}
 		guildName = guild.Name
 	}
-	picked, err := game.DB.ListPlayRoomViews(ctx, commanderID)
+	picked, err := game.DB.ListPlayRoomViews(ctx, commanderID) // motor: one of each game
 	if err != nil {
 		return nil, err
 	}
@@ -500,7 +500,7 @@ func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf
 	if err != nil {
 		return nil, err
 	}
-	var ships *protobuf.PB_ISLAND_SHIP_SYS
+	var ships *protobuf.PB_ISLAND_SHIP_SYS // motor: idem
 	if island != nil {
 		ships = island.public().GetShipSys()
 	}
@@ -514,11 +514,11 @@ func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf
 		Name:      proto.String(commander.Name),
 		GuildName: proto.String(guildName),
 		Display:   game.displayInfo(commander),
-		UserView:  views,
+		UserView:  views, // motor: one of each game
 	}, nil
 }
 
-// playRoomGameTypes are the mode_room game types, by id.
+// motor: playRoomGameTypes are the mode_room game types, by id.
 func playRoomGameTypes() []uint32 {
 	types := make([]uint32, 0, len(modeRooms))
 	for id := range modeRooms {
@@ -599,7 +599,7 @@ func (tx *Tx) islandGameShips(state *islandState) error {
 			GameType: proto.Uint32(gameType), ShipId: proto.Uint32(playRoomShip(picked, gameType, ships)),
 		})
 	}
-	return nil
+	return nil // motor: idem
 }
 
 // newPlayBot is a bot seated in room: a random island character's look and
@@ -615,7 +615,7 @@ func (pr *playRooms) newPlayBot(level uint32) *protobuf.PTGC_PLAYER {
 	if _, ok := shipTemplates[ship*10+1]; ok {
 		display.Icon = proto.Uint32(ship*10 + 1)
 	}
-	var views []*protobuf.PTGC_GAME_USER_VIEW
+	var views []*protobuf.PTGC_GAME_USER_VIEW // motor: one of each game
 	for _, gameType := range playRoomGameTypes() {
 		views = append(views, playRoomView(gameType, ship, nil))
 	}
@@ -625,7 +625,7 @@ func (pr *playRooms) newPlayBot(level uint32) *protobuf.PTGC_PLAYER {
 		Name:      proto.String(islandCharas[ship].Name),
 		GuildName: proto.String(""),
 		Display:   display,
-		UserView:  views,
+		UserView:  views, // motor: one of each game
 	}
 }
 
@@ -995,7 +995,7 @@ func (game *Game) matchTables(box *playOutbox, now time.Time) {
 		}
 	}
 	taken := map[*playRoom]bool{}
-	for _, first := range queue {
+	for _, first := range queue { // motor: a table takes also those ahead of it
 		if taken[first] {
 			continue
 		}
@@ -1015,6 +1015,7 @@ func (game *Game) matchTables(box *playOutbox, now time.Time) {
 			if len(table) == seats {
 				break
 			}
+			// motor: idem
 			if other == first || taken[other] || other.gameType != first.gameType {
 				continue
 			}
@@ -1302,7 +1303,7 @@ func (game *Game) handlePlayRoomCreate(client *connection.Client, req *protobuf.
 	id := client.CommanderID
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
-	delete(pr.out, id)
+	delete(pr.out, id) // motor: pr.out
 	reply, err := func() (*protobuf.SC_23006, error) {
 		if room := pr.of[id]; room != nil {
 			if room.id == id && room.phase == playWait && room.kind != playRoomMatch && kind != playRoomMatch && room.gameType == gameType {
@@ -1349,7 +1350,7 @@ func (game *Game) handlePlayRoomJoin(client *connection.Client, req *protobuf.CS
 	id := client.CommanderID
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
-	delete(pr.out, id)
+	delete(pr.out, id) // motor: pr.out
 	reply, err := func() (*protobuf.SC_23008, error) {
 		var room *playRoom
 		if req.GetRoomId() == 0 {
@@ -1441,7 +1442,7 @@ func (game *Game) handlePlayRoomExit(client *connection.Client, req *protobuf.CS
 	if handled, cd := game.auctionExitMatch(client); handled {
 		return client.Send(&protobuf.SC_23012{Time: proto.Uint32(cd)})
 	}
-	id := client.CommanderID
+	id := client.CommanderID // motor: SC_23096 behind the reply
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
 	left := pr.of[id] != nil || pr.out[id] // motor: SC_23096 behind the reply
@@ -1748,6 +1749,7 @@ func (game *Game) handlePlayRoomView(client *connection.Client, req *protobuf.CS
 	if island == nil || !playRoomShipHere(island.public().GetShipSys(), ship) {
 		return client.Send(&protobuf.SC_23030{Result: result(errRefused)})
 	}
+	// motor: the character is checked above
 	err = game.DB.SetPlayRoomView(ctx, db.SetPlayRoomViewParams{CommanderID: client.CommanderID, GameType: gameType, ShipID: ship, DressList: db.IDList{}})
 	if err != nil {
 		return err

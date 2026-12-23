@@ -402,7 +402,7 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 	case worldBranchRareCrate, worldBranchRare:
 		loot := []worldLoot{ // motor: the crate's cores and the T4 parts apart, below
 			{dropTypeWorldItem, worldItemTokens, 5 * h, 10 * h, 0},
-			{dropTypeWorldItem, worldItemSRPlans, 1, 1, 30},
+			{dropTypeWorldItem, worldItemSRPlans, 1, 1, 30}, // motor: the T4 parts, below
 			{dropTypeWorldItem, worldItemLogger + min(max(h, 2), 6), 1, 1, 10},
 		}
 		if source.branch == worldBranchRareCrate { // motor: worldCoresCrate

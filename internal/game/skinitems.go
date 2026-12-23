@@ -149,7 +149,7 @@ func (tx *Tx) skinItemDrops(count uint32, arg []uint32, use itemUse) ([]*protobu
 		if !slices.Contains(valid, arg[0]) || forGood(arg[0]) {
 			return nil, errRefused
 		}
-		// a year's static skin voucher counts as an outfit bought (eventpages.go)
+		// motor: a year's static skin voucher counts as an outfit bought (eventpages.go)
 		if err := tx.outfitRedeemed(skin.activity, now); err != nil {
 			return nil, err
 		}

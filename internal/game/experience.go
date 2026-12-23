@@ -193,10 +193,10 @@ func shipBattleExp(expedition expeditionTemplate, boost float64, score uint32, s
 	}
 	rest := boost * shipExpRateExt() // motor: an extension point (motor_ext.go)
 	if energyRate, ok := battleExp.energy[energyState(ship.Energy)]; ok {
-		rest *= energyRate
+		rest *= energyRate // motor: the rates multiply, the exp is truncated once
 	}
 	if mvp {
-		rest *= float64(mvpExpPercent) / 100
+		rest *= float64(mvpExpPercent) / 100 // motor: idem
 	}
 	if flagship {
 		rest *= float64(flagshipExpPercent) / 100
@@ -221,7 +221,7 @@ func battleExpOfFleet(ships uint32) float64 {
 	if ok || !battleExp.fromFile {
 		return base
 	}
-	nearest := uint32(0)
+	nearest := uint32(0) // motor: a size not listed takes the nearest one
 	for size := range battleExp.playerByShips {
 		if nearest == 0 || absDiff(size, ships) < absDiff(nearest, ships) {
 			nearest = size

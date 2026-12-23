@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"math/rand/v2"
 	"slices"
-	"strings" // motor
+	"strings" // motor: the readings are told by their name
 
 	"google.golang.org/protobuf/proto"
 
@@ -93,14 +93,14 @@ func (state *neState) rollShops() []uint32 {
 // drawGoods are some of the character's goods that fit, at random.
 func (state *neState) drawGoods(number int, fits func(neGoodsConfig) bool) []uint32 {
 	var pool []uint32
-	for id, goods := range neGoods {
-		if neGoodsCharacter(id) == state.ID && fits(goods) { // motor
+	for id, goods := range neGoods { // motor: drawn by kind
+		if neGoodsCharacter(id) == state.ID && fits(goods) { // motor: idem
 			pool = append(pool, id)
 		}
 	}
 	slices.Sort(pool)
 	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
-	return pool[:min(len(pool), number)] // motor
+	return pool[:min(len(pool), number)] // motor: as many as asked
 }
 
 // rollMap draws a round's map: its events (roundEvents), the shop's goods and

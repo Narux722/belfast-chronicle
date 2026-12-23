@@ -963,7 +963,7 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 		if session.eventFleetsLeft() {      // motor: the stage's events still have fleets (chapterevents.go)
 			return nil
 		}
-		return nil
+		return nil // motor: idem
 	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for wave := placed; wave < due; wave++ { // motor: every wave due by now (chapterwaves.go)

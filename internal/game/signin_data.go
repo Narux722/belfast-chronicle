@@ -3,12 +3,13 @@ package game
 import (
 	"encoding/json"
 	"fmt"
-	"sync"
+	"sync" // motor: login_awards.json
 
 	"github.com/ggmolly/belfast/internal/gamedata"
-	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/logger" // motor: idem
 )
 
+// motor: what the client's table doesn't list of a day's login
 const loginAwardsFile = "login_awards.json"
 
 // loginAwards are what each day gives of the login events that gave several

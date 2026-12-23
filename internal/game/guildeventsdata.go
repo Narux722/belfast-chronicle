@@ -91,6 +91,7 @@ type enemyDurabilityConfig struct {
 const (
 	guildMissionMaxFleets = 4 // GuildConst.MISSION_MAX_FLEET_CNT
 	guildMissionMaxShips  = 4 // GuildConst.MISSION_MAX_SHIP_CNT
+	// motor: the main missions of an operation, by operation, below
 )
 
 // motor: guildOperationPositions is how many main missions the tree of an
