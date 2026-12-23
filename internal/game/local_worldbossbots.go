@@ -608,7 +608,7 @@ func (game *Game) localBeginBotBoss(client *connection.Client, req *protobuf.CS_
 		})
 	})
 	if refused(err) {
-		return true, client.Send(&protobuf.SC_40002{Result: result(err)})
+		return true, client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)})
 	}
 	if err != nil {
 		return true, err
@@ -676,7 +676,7 @@ func (game *Game) localFinishBotBoss(client *connection.Client, req *protobuf.CS
 		}))
 	})
 	if refused(err) {
-		return true, client.Send(&protobuf.SC_40004{Result: result(err)})
+		return true, client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, err)})
 	}
 	if err != nil {
 		return true, err
