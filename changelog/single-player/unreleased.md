@@ -32,4 +32,6 @@ The daily missions already claimed no longer come back after logging in again ([
 
 ## Upgrading
 
-To be written with the release.
+- **Ships and the commander level up at half the pace of before in the campaign and the events.** That is the official game: the server gave twice the EXP by mistake (see the engine's notes). To keep the old pace for the ships, set `"enabled": true` and `"ship_exp_multiplier": 2` in `exp_rates.json` and start the server again; for the commander, double the `commander_exp_multiplier` of that file. `ship_exp_multiplier` is new, 1 by default, and also reaches the Daily Raids and Operation Siren, whose EXP was right.
+
+The rest, to be written with the release.

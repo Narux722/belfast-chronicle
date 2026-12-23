@@ -20,15 +20,15 @@ func TestEngine_Experience_CaptainCD(t *testing.T) {
 		break
 	}
 	for _, score := range []uint32{0, scoreC} {
-		if got := playerBattleExpBase(expedition, score, 6, 50); got != 0 {
+		if got := playerBattleExpBase(expedition.Level, score, battleExpOfFleet(6), 50, battleExp.playerGaps, 1); got != 0 {
 			t.Errorf("rank %d: %d captain EXP, expected 0", score, got)
 		}
 	}
 }
 
 // TestLocal_DailyRaids_EXPCaptain: a won Daily Raids battle gives the
-// captain EXP of a campaign battle of that stage with the layer's
-// exp_rates.json (playerBattleExp) and adds it to the commander.
+// captain the raids' EXP with the layer's exp_rates.json (playerBattleExp)
+// and adds it to the commander.
 func TestLocal_DailyRaids_EXPCaptain(t *testing.T) {
 	ids := make([]uint32, 0, len(dailyStages))
 	for id := range dailyStages {
@@ -49,7 +49,7 @@ func TestLocal_DailyRaids_EXPCaptain(t *testing.T) {
 	}
 	reply := &protobuf.SC_40004{}
 	inTx(t, game, c.ID, func(tx *Tx) error {
-		return tx.dailyRaidCommanderExp(reply, expedition, scoreS, 6, 0)
+		return tx.dailyRaidCommanderExp(reply, expedition, scoreS, 0)
 	})
 	after, err := game.DB.GetCommander(t.Context(), c.ID)
 	if err != nil {
@@ -57,9 +57,9 @@ func TestLocal_DailyRaids_EXPCaptain(t *testing.T) {
 	}
 	won := uint64(after.Level)<<32 | uint64(after.Exp)
 	previous := uint64(before.Level)<<32 | uint64(before.Exp)
-	wait := playerBattleExp(expedition, scoreS, 6, before.Level)
+	wait := playerBattleExp(expedition.Level, scoreS, battleExp.playerRaid, before.Level, battleExp.playerGaps, 1)
 	if wait == 0 || reply.GetPlayerExp() != wait {
-		t.Errorf("player_exp %d, a campaign battle gives %d", reply.GetPlayerExp(), wait)
+		t.Errorf("player_exp %d, the raid gives %d", reply.GetPlayerExp(), wait)
 	}
 	if won <= previous {
 		t.Error("the commander earned no EXP")
