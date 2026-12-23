@@ -423,6 +423,69 @@ func TestEngine_NewEducate_MoodBlessings(t *testing.T) {
 	}
 }
 
+// TestEngine_NewEducate_ActivityStatuses: the statuses about an activity do
+// what they say once each, on the slot it is in: a blessing halves its Mood, as
+// the game shows it, Internal Combustion gives 2 Mood with a Fitness one, and
+// the talents of the first slot leave the others alone.
+func TestEngine_NewEducate_ActivityStatuses(t *testing.T) {
+	const fitness, knowledge = 1101, 1103
+	mood := func(ne *neGame, costs []neDrop) int64 {
+		for _, cost := range costs {
+			if cost.Type == neDropRes && cost.ID == ne.resOfType(neResMood) {
+				return cost.Number
+			}
+		}
+		return 0
+	}
+	ne := educateAt(1, 12)
+	full := map[uint32]int64{}
+	for id, plan := range nePlans {
+		if len(neDropsOf(plan.Cost)) > 0 {
+			full[id] = mood(ne, ne.planCost(id))
+		}
+	}
+	halved := 0
+	ne.Buffs = append(ne.Buffs, neBuff{ID: 3003, Round: 11}) // Unicorn's: Knowledge activities
+	for id, cost := range full {
+		got := mood(ne, ne.planCost(id))
+		if got != cost && got != cost/2 {
+			t.Errorf("plan %d costs %d Mood with the blessing, %d without it", id, got, cost)
+		}
+		if got != cost {
+			halved++
+		}
+	}
+	if halved == 0 {
+		t.Error("the blessing halves no plan's Mood")
+	}
+
+	ne.Buffs = []neBuff{{ID: 41411, Round: 11}}
+	for slot := uint32(1); slot <= 5; slot++ {
+		for plan, want := range map[uint32]int64{fitness: 2, knowledge: 0} {
+			var got int64
+			for _, drop := range ne.triggered(neTrigPlan, &neCtx{plan: plan, slot: slot}) {
+				if drop.Type == neDropRes && drop.ID == ne.resOfType(neResMood) {
+					got += drop.Number
+				}
+			}
+			if got != want {
+				t.Errorf("plan %d on slot %d: %d Mood, expected %d", plan, slot, got, want)
+			}
+		}
+	}
+
+	ne.Buffs = []neBuff{{ID: 2089, Round: 11}} // +50% of the stats of the first slot
+	for slot, want := range map[uint32]int64{0: 0, 1: 50, 2: 0, 5: 0} {
+		var got int64
+		for _, drop := range ne.bonus([]neDrop{{neDropAttr, 101, 100}}, &neCtx{plan: fitness, slot: slot}) {
+			got += drop.Number
+		}
+		if got != want {
+			t.Errorf("slot %d: %+d of 100 Fitness, expected %+d", slot, got, want)
+		}
+	}
+}
+
 // TestEngine_NewEducate_ShipgirlVisits: the three visits to each of the twelve
 // shipgirls give 30, 50 and her blessing, and move the personality to her side.
 func TestEngine_NewEducate_ShipgirlVisits(t *testing.T) {
