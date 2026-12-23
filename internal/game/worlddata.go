@@ -178,6 +178,10 @@ type worldExpedition struct {
 	// motor: PhaseDrop is {hp, drop}: the drop of each hp phase, an id the
 	// world's drop effects also name (worldDropSources says its branch)
 	PhaseDrop [][2]uint32 `json:"phase_drop"`
+	// motor: the weakness it may show once fought (worldweakness.go)
+	WeakList    [][]uint32 `json:"weak_list"`
+	WeakWeight  []uint32   `json:"weak_weight"`
+	WeakUpgrade []uint32   `json:"weak_upgrade"`
 }
 
 // phases are the hp thresholds (1/10000) of a boss's phase_story, highest

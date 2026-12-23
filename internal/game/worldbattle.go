@@ -169,6 +169,9 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 				after = min(req.GetBossHp(), before)
 			}
 			enemy.BossHP = after
+			if !win {
+				enemy.Buffs = worldExpeditions[enemy.ID].weakened(rng, enemy.Buffs) // motor: worldweakness.go
+			}
 			if worldExpeditions[enemy.ID].PhaseLimit > 0 {
 				// the Arbiters' phases reward once a month: from the
 				// lowest hp the month left it at (month_boss; the client's
