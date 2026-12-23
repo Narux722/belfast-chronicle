@@ -13,6 +13,8 @@ package game
 //     starts its own counts over): pushed here at the day's change, they came
 //     with the next order or restaurant request before, which a client with
 //     no openings left doesn't make;
+//   - SC_21407 too, an urgent order: every order_special_refresh_time on the
+//     island may bring one (maybeUrgentOrder);
 //   - SC_21528, the wild resources: they grow back at 03:00 too, and a season's
 //     come and go with it (gathersBack, seasonGathers); the client only draws
 //     the scene's when it enters it;
@@ -65,6 +67,7 @@ type islandWatch struct {
 	day      int64             // the server day the client has the orders and restaurants of
 	tradeDay int64             // the market day the client has the price of
 	seasons  []uint32          // the seasons whose resources the client has
+	urgent   time.Time         // since when its time on the island counts for an urgent order
 	mapID    uint32            // the scene the characters below are of
 	npcs     map[uint32]uint32 // the event characters shown: activity -> object
 }
@@ -78,7 +81,7 @@ func (game *Game) watchIsland(client *connection.Client, islandID uint32) {
 		return
 	}
 	now := serverNow()
-	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix(), seasons: openGatherSeasons(now)}
+	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix(), seasons: openGatherSeasons(now), urgent: now}
 	if _, known := islandWatches.LoadOrStore(client, watch); known {
 		return
 	}
@@ -149,6 +152,20 @@ func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch,
 			return err
 		}
 		watch.day = day
+		pushes = append(pushes, tx.pushes...)
+	}
+	if every := time.Duration(islandSetInt("order_special_refresh_time")) * time.Second; every > 0 && !watch.urgent.IsZero() && now.Sub(watch.urgent) >= every {
+		tx, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error { // motor: playing for a while may bring an urgent order
+			state, err := tx.ownIslandOrders(now)
+			if err != nil {
+				return err
+			}
+			return state.maybeUrgentOrder(tx, now, urgentOrderTime)
+		})
+		if err != nil {
+			return err
+		}
+		watch.urgent = now
 		pushes = append(pushes, tx.pushes...)
 	}
 	var gathers []*protobuf.PB_ISLAND_GATHER_PUSH // motor: the resources back or gone

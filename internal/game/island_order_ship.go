@@ -58,7 +58,7 @@ func (state *islandState) shipSlot(id uint32) *protobuf.PB_ISLAND_ORDER_SHIP_SLO
 // shipOrderValue is what a transport job is worth: the Development Funds of
 // a common order at the island's level.
 func (state *islandState) shipOrderValue() (value, level uint32) {
-	level = state.orderLevel()
+	level = orderAskLevel(state.orderLevel()) // motor: the level 40's from 41 on
 	_, funds := orderAward(level, islandTendencyCommon, false)
 	return max(funds, 1), level
 }
@@ -286,6 +286,11 @@ func (game *Game) handleIslandShipOrderLoad(client *connection.Client, req *prot
 			return err
 		}
 		state.addIslandExp(exp)
+		for range loads { // motor: a load may bring an urgent order
+			if err := state.maybeUrgentOrder(tx, now, urgentOrderLoad); err != nil {
+				return err
+			}
+		}
 		if !slices.ContainsFunc(slot.Cost, func(load *protobuf.PB_ISLAND_ORDER_SHIP_LOAD) bool { return load.GetState() != islandShipLoaded }) {
 			slot.State = proto.Uint32(islandShipSlotSubmited)
 			slot.GetTime = proto.Uint32(uint32(now.Unix()) + waitTime(timerIslandShipOrder, slot.GetLoadTime())) // motor: a wait a build may shorten (timerExt, motor_ext.go)
