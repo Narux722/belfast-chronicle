@@ -29,6 +29,7 @@ This file becomes the next version's when it is released.
 - **The hazardous zone of B3 and D3 of Tower of Transcendence** comes in from the left, a column with every second move, and hurts the fleets that end a move in it. The game warned about it and nothing came.
 - **The bosses of 15-3 and 15-4 never came.** They come one after another, and every stage of chapter 15 opens with the fleets of its own, which make the first clear harder: the Special Aviation Fleets, with enemy air support while one stands, and the ones that guard the way.
 - **The opening submarine battle of 16-1 and 16-2** came again and again with a support submarine fleet. It is fought once, and sinking its boss takes one battle off the ones the stage's boss asks for.
+- **Tactical Isolation in 16-3 and 16-4** is only for Clearing Mode, as in the official game.
 - **The night of chapters 14 and 16** and the sea fog of 14-4 are on the map, as in the official game.
 - **The missions of The Spiriting-Away Incident?'s minigame** never moved: the game reports them by the mission alone and the server only looked among the commander's own.
 - **Prizes that were never usable**: the META Coordinates of Operation Siren's missions, the pigments of June 2023's coloring book, the extra rolls of the Monopoly boards, the Handover Permits of an event's points, the gear design of the daily "Complete 1 Research Project", the Spring Auspices gear skin box and seven sets of furniture, frames and gear. They are given as what they are, and the ones already in the depot are turned into it at login.

@@ -124,6 +124,16 @@ func TestEngine_Map_SupportAir(t *testing.T) {
 	if got := strategyList(mapWithSupport(t, game, c2.ID, 1501, true).info.GetSupportGroupList()[0].GetBoxStrategyList())[strategyAirSupport]; got != airSupportLoopUses {
 		t.Errorf("in clearing mode the support fleet brings %d airstrikes", got)
 	}
+	// Tactical Isolation: chapter 15 in both modes, 16-3 and 16-4 in Clearing Mode
+	for id, first := range map[uint32]uint32{1501: expelUses, 1504: expelUses, 1603: 0, 1604: 0} {
+		for loop, want := range map[bool]uint32{false: first, true: expelUses} {
+			c := newTestCommander(t, game.DB, date(2026, 12, 2, 12, 0))
+			strategies := strategyList(mapWithSupport(t, game, c.ID, id, loop).info.GetSupportGroupList()[0].GetBoxStrategyList())
+			if strategies[strategyExpel] != want || strategies[strategyAirSupport] == 0 {
+				t.Errorf("%d, clearing %v: %v (%d isolations)", id, loop, strategies, want)
+			}
+		}
+	}
 	c3 := newTestCommander(t, game.DB, date(2026, 12, 2, 12, 0))
 	if got := mapWithSupport(t, game, c3.ID, 1601, false).info.GetSupportGroupList()[0].GetBoxStrategyList(); len(got) != 0 {
 		t.Errorf("16-1's support submarines bring strategies: %v", got)

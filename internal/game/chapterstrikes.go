@@ -38,14 +38,15 @@ import (
 // The support carriers' strategies come from no ship's strategy_list, so
 // only the server gives them, in the support fleet's box_strategy_list (the
 // client's stgPicked). What they are is the wiki's [W EN: Chapter 15 §
-// Notes, Chapter 16 § Allied Support Carriers; medium, the knowledge base
-// agrees, no second wiki]: in 15-x, 16-3 and 16-4, 2 airstrikes (1 in
-// Clearing Mode) over a 2 × 5 area, each -10% HP to every non-boss enemy
-// fleet in it, and 2 Isolations (the chapter 16 page says only in Clearing
-// Mode, the chapter 15 one doesn't: both chapters get them). In the fog (16-3,
-// 16-4) the airstrike reaches only what a fleet uncovers, and destroys the
-// land bases there (chapterfog.go). The missile's damage has no source: the
-// local layer gives it, without it the missile hits nothing (as before).
+// Notes, Chapter 16 § Allied Support Carriers; medium]: in 15-x, 16-3 and
+// 16-4, 2 airstrikes (1 in Clearing Mode) over a 2 × 5 area, each -10% HP to
+// every non-boss enemy fleet in it, and 2 Isolations, which 16-3 and 16-4 only
+// have in Clearing Mode [the same page; the official notes of chapter 15 name
+// both (CN, 2023-10-19) and those of chapter 16 only "2 airstrikes" (CN,
+// 2026-01-08)]. In the fog (16-3, 16-4) the airstrike reaches only what a fleet
+// uncovers, and destroys the land bases there (chapterfog.go). The missile's
+// damage has no source: the local layer gives it, without it the missile hits
+// nothing (as before).
 
 const (
 	strategyMissile    = 18   // ChapterConst.StrategyMissileStrike
@@ -75,7 +76,9 @@ func giveSupportStrategies(session *chapterSession) {
 	}
 	for _, group := range session.info.GetSupportGroupList() {
 		setStrategy(&group.BoxStrategyList, strategyAirSupport, air)
-		setStrategy(&group.BoxStrategyList, strategyExpel, expelUses)
+		if !session.template.fog { // 16-3's and 16-4's first clear
+			setStrategy(&group.BoxStrategyList, strategyExpel, expelUses)
+		}
 	}
 }
 
