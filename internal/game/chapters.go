@@ -466,7 +466,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		if reply.GetResult() == 0 {
 			session.springAfterMove() // motor: the events the moves bring (chapterevents.go)
 			reply.AiActList = append(reply.AiActList, session.newActs...)
-			reply.CellFlagList = session.takeNewWeather() // motor: (chapterweather.go, chaptermissiles.go)
+			reply.FleetActList = append(reply.FleetActList, session.hurtInHazard()...) // motor: chapterhazard.go
+			reply.CellFlagList = session.takeNewWeather()                              // motor: (chapterweather.go, chaptermissiles.go)
 		}
 		// motor: the cats' preemptive strike on a non-boss enemy (fleetcatskills.go)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {

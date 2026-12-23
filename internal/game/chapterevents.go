@@ -105,9 +105,10 @@ type stageEvent struct {
 	fleets         []eventFleet
 	status         []statusChange
 	draws          []statusDraw
-	jump, jumpSub  *[2]uint32 // where a portal leads a fleet and a submarine fleet
-	fire           bool       // a missile lands (chaptermissiles.go)
-	boxes          []eventBox // boxes it puts on the map (chaptergathering.go)
+	jump, jumpSub  *[2]uint32  // where a portal leads a fleet and a submarine fleet
+	fire           bool        // a missile lands (chaptermissiles.go)
+	boxes          []eventBox  // boxes it puts on the map (chaptergathering.go)
+	flags          []eventFlag // flags it puts on cells (chapterhazard.go)
 	spring         eventSpring
 }
 
@@ -123,6 +124,7 @@ const (
 	springBoss    = "boss"    // as the boss comes out
 	springStory   = "story"   // when a fleet reads the story of that event
 	springMoves   = "moves"   // every count moves of the player's, the first of the stage's such events whose status is on
+	springMove    = "move"    // after the count-th move of the player's, once
 	springSteps   = "steps"   // once the player's fleets have gone count cells
 	springAfter   = "after"   // right after that event
 	springStatus  = "status"  // its cell is blocked with those statuses on (0: none of the walls'), and only then
@@ -159,6 +161,7 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 			Statuses map[uint32][]uint32    `json:"statuses"` // by event, the statuses it blocks with
 			Stories  map[uint32]uint32      `json:"stories"`  // by event, the story it waits for
 			After    map[uint32]uint32      `json:"after"`    // by event, the one it follows
+			At       map[uint32]uint32      `json:"at"`       // by event, the move it comes after
 			Tools    map[uint32]uint32      `json:"tools"`    // by event, the Atelier's tool it asks for
 		} `json:"springs"`
 	}
@@ -181,6 +184,9 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 		}
 		for id, tool := range row.Tools {
 			springs[id] = eventSpring{when: row.When, tool: tool}
+		}
+		for id, move := range row.At {
+			springs[id] = eventSpring{when: row.When, count: move}
 		}
 		for id, after := range row.After {
 			springs[id] = eventSpring{when: row.When, after: after}
@@ -267,6 +273,15 @@ func (event *stageEvent) readEffects(raw json.RawMessage) {
 			}
 		case "fire":
 			event.fire = true
+		case "map_flag":
+			var args [5]uint32
+			if len(parts) != len(args)+1 {
+				continue
+			}
+			for i := range args {
+				_ = json.Unmarshal(parts[i+1], &args[i])
+			}
+			event.flags = append(event.flags, eventFlag{from: [2]uint32{args[0], args[1]}, to: [2]uint32{args[2], args[3]}, flag: args[4]})
 		case "jump", "jumpsub":
 			var to [2]uint32
 			if len(parts) == 3 && json.Unmarshal(parts[1], &to[0]) == nil && json.Unmarshal(parts[2], &to[1]) == nil {
@@ -409,6 +424,9 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 	if event.fire {
 		session.fireMissile()
 	}
+	for _, rule := range event.flags {
+		session.flagCells(rule)
+	}
 	for _, box := range event.boxes {
 		if cell := session.nearestFree(box.at); cell != nil {
 			setCell(cell, attachBox, box.id, cellFlagActive)
@@ -492,12 +510,13 @@ func (session *chapterSession) endMove(group *protobuf.GROUPINCHAPTER_P13) {
 // every count moves, the first whose status is on, or that gives the first
 // one.
 func (session *chapterSession) springAfterMove() {
+	moves := session.friendlyMoves()
 	for _, event := range session.template.events {
-		if event.spring.when == springSteps && !session.sprung(event) && session.info.GetMoveStepCount() >= event.spring.count {
+		if !session.sprung(event) && (event.spring.when == springSteps && session.info.GetMoveStepCount() >= event.spring.count ||
+			event.spring.when == springMove && moves >= event.spring.count) {
 			session.springEvent(event)
 		}
 	}
-	moves := session.friendlyMoves()
 	for _, event := range session.template.events {
 		if event.spring.when != springMoves || moves == 0 || moves%max(event.spring.count, 1) != 0 {
 			continue
