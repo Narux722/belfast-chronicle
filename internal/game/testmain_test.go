@@ -339,7 +339,7 @@ func newTestCommander(t testing.TB, store *db.Store, recorded time.Time) db.Comm
 	err := store.InTx(ctx, func(queries *db.Queries) error {
 		var err error
 		commander, err = queries.CreateCommander(ctx, db.CreateCommanderParams{
-			AccountID:    1000 + accountsTest.Add(1),
+			AccountID:    1_000_000 + accountsTest.Add(1), // over any a test names
 			Name:         "Tester",
 			StarterShip:  101171,
 			RegisteredAt: recorded.Unix(),
