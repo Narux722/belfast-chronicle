@@ -953,9 +953,9 @@ var enemyAirStrikeDamageExt = func() uint32 {
 }
 
 // missileDamageExt is the damage the missile strategy does to an enemy fleet,
-// in fullHP units (default: none, no source gives it).
+// in fullHP units (default: 10 %, chapterstrikes.go).
 var missileDamageExt = func() uint32 {
-	return 0
+	return shipMissileDamage
 }
 
 // enemyItemDropsExt is a common enemy fleet's loot (default: its gold).
