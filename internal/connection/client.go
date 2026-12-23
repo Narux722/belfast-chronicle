@@ -59,6 +59,9 @@ type Client struct {
 	packetIndex int // index of the packet being handled, echoed in replies
 	requestID   int // motor: the CS being handled, for the refusals' log line
 
+	answers []span      // motor: where in writeBuffer the request's answer is (repeat.go)
+	last    lastRequest // motor: for the request the game sends again (repeat.go)
+
 	packetQueue  *queue.Queue
 	queueMu      sync.Mutex
 	queueCond    *sync.Cond
@@ -141,8 +144,12 @@ func (client *Client) buffer(msg proto.Message, dst *[]byte) error {
 		client.writeBuffer = append(client.writeBuffer, client.pushBuffer...)
 		client.pushBuffer = client.pushBuffer[:0]
 	}
+	start := len(*dst)
 	framed, err := protocol.AppendFrame(*dst, id, client.packetIndex, payload) // motor: a payload too large is refused, not sent with a wrong size
 	*dst = framed
+	if dst == &client.writeBuffer { // motor: what a request sent again is answered with (repeat.go)
+		client.answers = append(client.answers, span{start, len(framed)})
+	}
 	client.writeMu.Unlock()
 	if err != nil { // motor: (protocol.ErrFrameTooLarge)
 		return fmt.Errorf("SC_%d (%d bytes): %w", id, len(payload), err)
@@ -162,18 +169,41 @@ func (client *Client) Disconnect(reason uint8) error {
 func (client *Client) flush() error {
 	client.writeMu.Lock()
 	defer client.writeMu.Unlock()
+	_, err := client.flushLocked()
+	return err
+}
+
+// motor: flushRequest is flush at the end of a request: what goes out is kept
+// as its answer, in case the game sends it again (repeat.go). The two buffers
+// trade places, so nothing is copied.
+func (client *Client) flushRequest() error {
+	client.writeMu.Lock()
+	defer client.writeMu.Unlock()
+	last := &client.last
+	client.answers, last.answers = last.answers[:0], client.answers
+	written, err := client.flushLocked()
+	if len(written) > 0 {
+		last.sent, client.writeBuffer = written, last.sent[:0]
+	}
+	return err
+}
+
+// motor: flushLocked is what flush and flushRequest share: it tells what was
+// written, still in writeBuffer's array.
+func (client *Client) flushLocked() (written []byte, err error) {
 	client.writeBuffer = append(append(client.writeBuffer, client.pushBuffer...), client.trailBuffer...)
 	client.pushBuffer, client.trailBuffer = client.pushBuffer[:0], client.trailBuffer[:0]
+	client.answers = client.answers[:0] // motor: (flushRequest took the request's)
 	if len(client.writeBuffer) == 0 {
-		return nil
+		return nil, nil
 	}
-	_, err := client.conn.Write(client.writeBuffer)
+	written = client.writeBuffer
+	_, err = client.conn.Write(written)
 	client.writeBuffer = client.writeBuffer[:0]
 	if err != nil {
 		client.metrics.writeErrors.Add(1)
-		return err
 	}
-	return nil
+	return written, err
 }
 
 func (client *Client) Close() {
@@ -301,13 +331,18 @@ func (client *Client) handlePacket(packet []byte) error {
 	header := protocol.ParseHeader(packet)
 	client.writeMu.Lock()
 	client.packetIndex = header.Index
-	client.requestID = header.ID // motor: for the refusals' log line
+	client.requestID = header.ID        // motor: for the refusals' log line
+	client.answers = client.answers[:0] // motor: (repeat.go)
 	client.writeMu.Unlock()
+	if client.last.repeats(packet) { // motor: the last request sent again is not done twice (repeat.go)
+		return client.answerAgain()
+	}
+	client.last.remember(packet, header.Index) // motor: (repeat.go)
 	if err := client.server.dispatcher(client, header.ID, packet[protocol.HeaderSize:]); err != nil {
 		client.metrics.handlerErrors.Add(1)
 		return err
 	}
-	return client.flush()
+	return client.flushRequest() // motor: (repeat.go)
 }
 
 // runQueued runs a function queued by Run and flushes what it sent. Its
