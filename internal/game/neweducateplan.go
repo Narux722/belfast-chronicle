@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 
 	"google.golang.org/protobuf/proto"
@@ -134,11 +135,23 @@ func (game *Game) handleNewEducateScheduleSkip(client *connection.Client, req *p
 			return errRefused
 		}
 		ne.startChain(0, nil, nil)
+		attrs, res := maps.Clone(ne.Attrs), maps.Clone(ne.Res)
 		for !ne.planDone() {
 			slot, plan := ne.nextPlan()
 			got := ne.reward(neDropsOf(nePlans[plan].Result), neTrigPlan, &neCtx{plan: plan, slot: slot})
 			drops.BaseDrop = append(drops.BaseDrop, got.BaseDrop...)
 			drops.BenefitDrop = append(drops.BenefitDrop, got.BenefitDrop...)
+		}
+		// motor: settled as the client does with this reply, every plan's own
+		// drops and then every bonus: plan by plan, a Mood at its cap ended
+		// higher here than in the game
+		ne.Attrs, ne.Res = attrs, res
+		for _, list := range [][]*protobuf.TBDROP{drops.BaseDrop, drops.BenefitDrop} {
+			for _, drop := range list {
+				if kind := drop.GetType(); kind == neDropAttr || kind == neDropRes {
+					ne.apply(neDrop{kind, drop.GetId(), int64(drop.GetNumber())})
+				}
+			}
 		}
 		return nil
 	}, func(err error) proto.Message { return &protobuf.SC_29047{Result: result(err), Drop: drops} })
