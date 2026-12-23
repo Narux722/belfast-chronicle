@@ -15,10 +15,13 @@ package game
 //   - weak_upgrade, two chances in 1/10000 for the two steps between three
 //     levels: 3000 for the first ones, 8000 for the second.
 //
-// Four recordings of the official game (December 2020 to 2021, EN and JP) say
-// when: all four Enforcers had their weakness after the first battle, and 3 of
-// the 12 battles that followed at a level below the last raised it. The CN wiki
-// (大型作战, 深渊海域) has it as a chance after each battle, without a number.
+// Thirteen recordings of the official game (December 2020 to 2022, EN, JP and TW)
+// say when: every Enforcer had its weakness after the first battle, and 9 of the
+// 52 battles that followed at a level below the last raised it, 17 %. That is
+// fewer than the column's 3000 would give (30 %: nine or less come up three times
+// in a hundred), so it may not be the whole chance; it stays, being the only
+// number there is. The CN wiki (大型作战, 深渊海域) has it as a chance after each
+// battle, without a number.
 
 import (
 	"math/rand/v2"
