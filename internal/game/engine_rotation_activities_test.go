@@ -788,7 +788,7 @@ func TestEngine_BonusOfDailyStage(t *testing.T) {
 // it.
 func TestEngine_Zuma(t *testing.T) {
 	official(t)
-	withVariable(t, &zumaDropsExt, func(id uint32) [][]uint32 { return [][]uint32{{dropTypeResource, 369, 10 + id%7}} })
+	withVariable(t, &zumaDropsExt, func(id uint32, _ [][]uint32) [][]uint32 { return [][]uint32{{dropTypeResource, 369, 10 + id%7}} })
 	config := openFrom(t, 4990, activityTypeZuma, 3)
 	rules := zumaRulesOf(config)
 	if len(rules.story) != 7 || len(rules.exclusiveItems) != 3 || len(rules.scores) != 8 || rules.invitation == 0 {
@@ -856,7 +856,7 @@ func TestEngine_Zuma(t *testing.T) {
 	three := round(zumaRoundEndless, 3500)
 	expected := uint32(0)
 	for _, e := range rules.scores[1:4] {
-		for _, d := range zumaDropsExt(e[1]) {
+		for _, d := range zumaDropsExt(e[1], nil) {
 			if d[0] == dropTypeResource && d[1] == 369 {
 				expected += d[2]
 			}
@@ -874,6 +874,50 @@ func TestEngine_Zuma(t *testing.T) {
 	}
 	if r := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(4990), Cmd: proto.Uint32(2)}).GetResult(); r == 0 {
 		t.Error("gave the invitation twice")
+	}
+}
+
+// TestEngine_Zuma_StoryRewards: the seven story rounds give what the wiki EN says
+// of each day, and their four Onsen Notes reach the resort's onsen (4981), whose
+// last four places they open. The rounds no source has give nothing.
+func TestEngine_Zuma_StoryRewards(t *testing.T) {
+	official(t)
+	withVariable(t, &zumaDropsExt, func(id uint32, official [][]uint32) [][]uint32 { return official })
+	config := openFrom(t, 4990, activityTypeZuma, 8)
+	onsen := openTestActivity(t, 4981, activityTypeHotSpring)
+	const talismans, notes = 369, 59486
+	days := [][][3]uint32{
+		{{dropTypeItem, 16003, 1}, {dropTypeVItem, notes, 1}},
+		{{dropTypeItem, 50004, 5}},
+		{{dropTypeResource, ResourceOil, 300}, {dropTypeVItem, notes, 1}},
+		{{dropTypeItem, 30034, 1}},
+		{{dropTypeItem, 20013, 1}, {dropTypeVItem, notes, 1}},
+		{{dropTypeItem, 18023, 1}},
+		{{dropTypeFurniture, 303112, 1}, {dropTypeVItem, notes, 1}},
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	for day, want := range days {
+		r := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(4990), Cmd: proto.Uint32(1), Arg1: proto.Uint32(zumaRoundStory), Arg2: proto.Uint32(uint32(day + 1))})
+		got := map[[2]uint32]uint32{}
+		for _, drop := range r.GetAwardList() {
+			got[[2]uint32{drop.GetType(), drop.GetId()}] += drop.GetNumber()
+		}
+		for _, drop := range append(want, [3]uint32{dropTypeResource, talismans, 150}) {
+			if got[[2]uint32{drop[0], drop[1]}] != drop[2] {
+				t.Errorf("day %d gives %v, want %v", day+1, r.GetAwardList(), drop)
+			}
+		}
+		if r.GetResult() != 0 || len(got) != len(want)+1 {
+			t.Errorf("day %d answers %d with %v", day+1, r.GetResult(), r.GetAwardList())
+		}
+	}
+	if coins := hotSpringsOf(t, game, c.ID, onsen).Data2; coins != 4 {
+		t.Errorf("the onsen has %d notes, want 4", coins)
+	}
+	rules := zumaRulesOf(config)
+	if n := len(zumaDrops()); n != len(rules.story) || zumaDrops()[rules.invitation] != nil {
+		t.Errorf("%d drops with a source, want the %d of the story", n, len(rules.story))
 	}
 }
 

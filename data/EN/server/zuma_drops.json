@@ -1,0 +1,13 @@
+{
+  "_comment": "Engine data (internal/game/zuma.go): what the rounds of the Youkai Resort's mini-game give (activity 4990, type 105), by the drop its config_data names. [type, id, amount]. No 'enabled': it is the official game. The other drops (the exclusive rounds, the endless one's scores and the invitation) are in no source.",
+  "_source": "Wiki EN, Youkai Resort, its Rewards by day: the seven story rounds, one a day. The four Onsen Notes (59486) open the last four places of the resort's onsen (4981).",
+  "drops": {
+    "900599": [[1, 369, 150], [2, 16003, 1], [8, 59486, 1]],
+    "900600": [[1, 369, 150], [2, 50004, 5]],
+    "900601": [[1, 369, 150], [1, 2, 300], [8, 59486, 1]],
+    "900602": [[1, 369, 150], [2, 30034, 1]],
+    "900603": [[1, 369, 150], [2, 20013, 1], [8, 59486, 1]],
+    "900604": [[1, 369, 150], [2, 18023, 1]],
+    "900605": [[1, 369, 150], [5, 303112, 1], [8, 59486, 1]]
+  }
+}

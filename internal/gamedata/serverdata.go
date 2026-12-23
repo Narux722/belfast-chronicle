@@ -47,6 +47,7 @@ var serverContent = []string{
 	"task_awards.json",
 	"world_port_pools.json",
 	"world_record_files.json",
+	"zuma_drops.json",
 }
 
 // MissingServerContent are the files of serverContent the region's folder
