@@ -178,6 +178,7 @@ This file becomes the next version's when it is released.
 - **The nodes of a guild mission are drawn**, with a better chance the more ships the guild has on it, 95 % at most, as in the official game. They went by the mission's grade: a guild of one failed them all and never saw their materials.
 - **Going to have a look at a shipgirl on her first visit**, without talking to her, gave Explorer the personality that talking gives.
 - **Construction times of seven ships of the first years** (Shoukaku, Zuikaku, Nowaki, Z46, Z25, Z35 and Admiral Hipper), from the pages of their events. A ship without a time is never drawn, not even in the banner that features it.
+- **The Siren fleets that move** (the event maps from 2018 on) moved on the server and stood still on the screen: the game was told of the move without one of its fields and dropped it in silence. They were no longer where they were seen until the next login.
 
 ## Upgrading
 
