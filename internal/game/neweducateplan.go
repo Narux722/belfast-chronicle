@@ -115,7 +115,7 @@ func (state *neState) nextPlan() (slot, plan uint32) {
 	return 0, 0
 }
 
-// moodOf is the Mood of the plans from a slot on, already paid with the
+// motor: moodOf is the Mood of the plans from a slot on, already paid with the
 // schedule as the client does. The Mood a plan's bonus counts is the one the
 // plans before it leave [wiki CN: "an activity's bonus is worked out with the
 // Mood after the ones before it", with 62 and four that cost 1 the first three
@@ -145,9 +145,9 @@ func (game *Game) handleNewEducateNextPlan(client *connection.Client, req *proto
 		slot, plan := ne.nextPlan()
 		config := nePlans[plan]
 		node = config.Node
-		ne.moodAhead = ne.moodOf(slot) // motor
+		ne.moodAhead = ne.moodOf(slot) // motor: moodOf
 		drops = ne.startReward(node, neDropsOf(config.Result), neTrigPlan, &neCtx{plan: plan, slot: slot})
-		ne.moodAhead = 0
+		ne.moodAhead = 0 // motor: idem
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29043{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
@@ -166,9 +166,9 @@ func (game *Game) handleNewEducateScheduleSkip(client *connection.Client, req *p
 		attrs, res := maps.Clone(ne.Attrs), maps.Clone(ne.Res) // motor: settled below, in the client's order
 		for !ne.planDone() {
 			slot, plan := ne.nextPlan()
-			ne.moodAhead = ne.moodOf(slot) // motor
+			ne.moodAhead = ne.moodOf(slot) // motor: moodOf
 			got := ne.reward(neDropsOf(nePlans[plan].Result), neTrigPlan, &neCtx{plan: plan, slot: slot})
-			ne.moodAhead = 0
+			ne.moodAhead = 0 // motor: idem
 			drops.BaseDrop = append(drops.BaseDrop, got.BaseDrop...)
 			drops.BenefitDrop = append(drops.BenefitDrop, got.BenefitDrop...)
 		}

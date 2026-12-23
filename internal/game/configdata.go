@@ -1,5 +1,6 @@
 package game
 
+// motor: the notice of a server folder of an earlier version uses fmt and logger
 import (
 	"fmt"
 	"path/filepath"

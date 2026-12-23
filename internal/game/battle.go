@@ -348,7 +348,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		reply.PlayerExp = proto.Uint32(0)
 	}
 
-	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
+	session.recordBattleScore(score)             // motor: the sortie's scores, the Full Combo star (chapterstars.go)
 	ambush := cell.GetItemType() == attachAmbush // motor: its cell is emptied below
 	if win {
 		session.mapFleetBattleWon(cell)     // motor: the battle brings the next wave (chapterwaves.go)
@@ -528,7 +528,7 @@ type battleShips struct {
 // byID) their exp (FinishStageCommand.addShipsExp: exp of each, added by
 // the client with accumulate) and, on a win, affinity (intimacy 10000 +
 // affinity gained).
-func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, exp func(db.Ship) uint32, win bool, mvp uint32) battleShips {
+func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, exp func(db.Ship) uint32, win bool, mvp uint32) battleShips { // motor: a win gives the flagship no more affinity
 	var result battleShips
 	for _, stat := range stats {
 		ship, ok := byID[stat.GetShipId()]
@@ -559,10 +559,10 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 // wiki, Talk:Affinity). motor: none of them gives the flagship more; the
 // capture's two battles, 4-5 for any ship, 4-9 for the flagship and 8-14 for
 // the MVP, are that same roll.
-func battleAffinity(mvp bool) uint32 {
-	gain := battleAffinityLeast + rand.Uint32N(battleAffinityMost-battleAffinityLeast+1)
+func battleAffinity(mvp bool) uint32 { // motor: as above
+	gain := battleAffinityLeast + rand.Uint32N(battleAffinityMost-battleAffinityLeast+1) // motor: idem
 	if mvp {
-		gain *= 2
+		gain *= 2 // motor: idem
 	}
 	return gain
 }
