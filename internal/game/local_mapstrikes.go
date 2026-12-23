@@ -2,14 +2,15 @@
 
 package game
 
-// The map's strikes without a source (local):
+// The map's strikes with a damage of one's own (local):
 //   - the missile strategy (18) takes missile_percent of the HP of the
-//     non-boss enemy fleet it hits, never sinking it;
+//     non-boss enemy fleet it hits, never sinking it, in place of the engine's
+//     10;
 //   - an enemy airstrike (the airstrike box of an encounter) takes
 //     enemy_airstrike_percent of the max HP of each ship afloat of the
 //     fleet, never sinking one (the wiki: "a small percentage", no number).
-// Off, they do nothing (the missile as before; the airstrike only plays
-// its animation). Read the first time one of them strikes.
+// Off, the missile takes the engine's and the airstrike only plays its
+// animation. Read the first time one of them strikes.
 //
 // data/<region>/server/map_strikes.json:
 //
@@ -38,7 +39,7 @@ var mapStrikes = sync.OnceValue(func() mapStrikesConfig {
 	}
 	var config mapStrikesConfig
 	if err := gamedata.DecodeStrict(raw, &config); err != nil {
-		logger.WithFields("MapStrikes").Warn(fmt.Sprintf("map_strikes.json: %v (the missile hits nothing)", err))
+		logger.WithFields("MapStrikes").Warn(fmt.Sprintf("map_strikes.json: %v (the missile takes the engine's)", err))
 		return mapStrikesConfig{}
 	}
 	logger.WithFields("MapStrikes").Info(fmt.Sprintf("map strikes: %v (missile %d%%, enemy airstrike %d%%)", config.Enabled, config.MissilePercent, config.EnemyAirstrikePercent))
@@ -48,10 +49,16 @@ var mapStrikes = sync.OnceValue(func() mapStrikesConfig {
 	return config
 })
 
+// engineMissileDamage is the missile's damage without the layer.
+var engineMissileDamage = missileDamageExt
+
 // localMissileDamage is the missile's damage in ten-thousandths of an
-// enemy's HP, 0 when the option is off.
+// enemy's HP, the engine's when the option is off.
 func localMissileDamage() uint32 {
-	return mapStrikes().MissilePercent * fullHP / 100
+	if config := mapStrikes(); config.Enabled {
+		return config.MissilePercent * fullHP / 100
+	}
+	return engineMissileDamage()
 }
 
 // localAirStrikeDamage is an enemy airstrike's damage in ten-thousandths of

@@ -23,16 +23,13 @@ func TestLocal_Map_AttackAirWithoutDamage(t *testing.T) {
 	}
 }
 
-// TestLocal_Map_MissileWithoutDamage: with map_strikes.json off the missile
-// explodes without taking HP from anyone, as before.
-func TestLocal_Map_MissileWithoutDamage(t *testing.T) {
+// TestLocal_Map_MissileOfEngine: with map_strikes.json off the missile takes the
+// engine's 10 %.
+func TestLocal_Map_MissileOfEngine(t *testing.T) {
 	if !inProcessApart(t, map[string]*string{"map_strikes.json": text(`{"enabled": false}`)}) {
 		return
 	}
-	game, cid, enemy, _ := sortieWithMissile(t)
-	if r := missile(t, game, cid, enemy); r.GetResult() != 0 || len(r.GetAiActList()[0].GetMapUpdate()) != 0 {
-		t.Errorf("with the option off: result %d, %v", r.GetResult(), r.GetAiActList())
-	}
+	missileOfShip(t)
 }
 
 // TestLocal_Map_MissileOfLayer: with map_strikes.json as it comes, the missile
