@@ -162,6 +162,7 @@ This file becomes the next version's when it is released.
 - **The daily missions of Operation Siren start the day after 4-6 is finished**, as in the official game, not that same day.
 - **The T4 Random Gear Parts of the Obscured Zones** follow their corrosion, as in the official game: none at 2 and 3, one sure at 4, two sure at 5 and 6 and now and then another. Every rare crate gave one or two, at any corrosion.
 - **Operation Siren can offer Urgent Commissions**, rarely after a battle, as in the official game (never after a reinforcement fleet), and a little more often for each sector handed over. Only the Main Campaign did.
+- **A recruit fired from a guild gets by mail the rewards of the operation reports** they took part in and could not claim as a recruit, as in the official game. They were lost.
 
 ## Upgrading
 
