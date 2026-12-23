@@ -501,6 +501,7 @@ func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf
 	var members []uint32
 	var update *protobuf.SC_60031
 	var line *protobuf.LOG_INFO
+	var mailed *protobuf.SC_30001 // motor: guildrecruitmail.go
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		self, err := guildAdministratorTx(tx)
 		if err != nil {
@@ -513,6 +514,9 @@ func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf
 		if !ok || target.GuildID != self.GuildID || target.Duty <= self.Duty {
 			return errRefused
 		}
+		if mailed, err = mailRecruitReports(ctx, tx.Queries, target, time.Now()); err != nil { // motor: guildrecruitmail.go
+			return err
+		}
 		update, line, members, err = game.removeGuildMember(tx, target, guildLogFire)
 		return err
 	})
@@ -524,6 +528,9 @@ func (game *Game) handleFireGuildMember(client *connection.Client, req *protobuf
 	}
 	game.tellGuild(client, members, client.CommanderID, update)
 	game.deliver(client, req.GetPlayerId(), noGuild())
+	if mailed != nil { // motor: guildrecruitmail.go
+		game.deliver(client, req.GetPlayerId(), mailed)
+	}
 	if err := client.Send(&protobuf.SC_60015{Result: result(nil)}); err != nil {
 		return err
 	}
