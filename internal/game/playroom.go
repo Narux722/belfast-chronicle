@@ -297,6 +297,7 @@ type playRooms struct {
 	rooms     map[uint32]*playRoom // by id
 	of        map[uint32]*playRoom // by commander in it
 	penalties map[uint32]time.Time // matchmaking cooldowns, until
+	out       map[uint32]bool      // motor: whose table fell apart, until its client leaves the screen (CS_23011)
 	invites   map[[2]uint32]time.Time
 	hooked    map[*connection.Client]bool
 	nextBot   uint32
@@ -308,6 +309,7 @@ func (pr *playRooms) init() {
 		pr.rooms = map[uint32]*playRoom{}
 		pr.of = map[uint32]*playRoom{}
 		pr.penalties = map[uint32]time.Time{}
+		pr.out = map[uint32]bool{}
 		pr.invites = map[[2]uint32]time.Time{}
 		pr.hooked = map[*connection.Client]bool{}
 	}
@@ -457,6 +459,7 @@ func (game *Game) playRoomClosed(client *connection.Client) {
 	delete(pr.hooked, client)
 	id := client.CommanderID
 	if current := game.onlineClient(id); current == nil || current == client {
+		delete(pr.out, id)
 		if room := pr.of[id]; room != nil {
 			if room.phase == playPlaying && room.game != nil {
 				room.game.delegate(box, id)
@@ -470,8 +473,8 @@ func (game *Game) playRoomClosed(client *connection.Client) {
 }
 
 // ptgcPlayer is a commander as the play rooms show it (PlayerData.New):
-// level, name, guild, portrait (DISPLAYINFO like a friend's) and the look
-// picked for each game type (playRoomViews).
+// level, name, guild, portrait (DISPLAYINFO like a friend's) and its
+// character for each game type (playRoomShip), dressed as on its island.
 func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf.PTGC_PLAYER, error) {
 	commander, err := game.DB.GetCommander(ctx, commanderID)
 	if err != nil {
@@ -489,9 +492,21 @@ func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf
 		}
 		guildName = guild.Name
 	}
-	views, err := game.DB.ListPlayRoomViews(ctx, commanderID)
+	picked, err := game.DB.ListPlayRoomViews(ctx, commanderID)
 	if err != nil {
 		return nil, err
+	}
+	island, err := readIsland(ctx, game.DB.Queries, commanderID) // motor: its character, and what it wears
+	if err != nil {
+		return nil, err
+	}
+	var ships *protobuf.PB_ISLAND_SHIP_SYS
+	if island != nil {
+		ships = island.public().GetShipSys()
+	}
+	var views []*protobuf.PTGC_GAME_USER_VIEW
+	for _, gameType := range playRoomGameTypes() {
+		views = append(views, playRoomView(gameType, playRoomShip(picked, gameType, ships), ships))
 	}
 	return &protobuf.PTGC_PLAYER{
 		Id:        proto.Uint32(commander.ID),
@@ -499,22 +514,12 @@ func (game *Game) ptgcPlayer(ctx context.Context, commanderID uint32) (*protobuf
 		Name:      proto.String(commander.Name),
 		GuildName: proto.String(guildName),
 		Display:   game.displayInfo(commander),
-		UserView:  playRoomViews(views, 0),
+		UserView:  views,
 	}, nil
 }
 
-// playRoomViews are the PTGC_GAME_USER_VIEW of every mode_room game type:
-// the one stored (CS_23029), else bar_default_character (or ship, for a
-// bot). The skin, color and dress are the island character's, which
-// belfast doesn't keep yet: 0 and none.
-func playRoomViews(stored []db.CommanderPlayRoomView, ship uint32) []*protobuf.PTGC_GAME_USER_VIEW {
-	if ship == 0 {
-		ship = playRoomRules.defaultShip
-	}
-	byType := map[uint32]db.CommanderPlayRoomView{}
-	for _, view := range stored {
-		byType[view.GameType] = view
-	}
+// playRoomGameTypes are the mode_room game types, by id.
+func playRoomGameTypes() []uint32 {
 	types := make([]uint32, 0, len(modeRooms))
 	for id := range modeRooms {
 		if id != 0 {
@@ -522,21 +527,79 @@ func playRoomViews(stored []db.CommanderPlayRoomView, ship uint32) []*protobuf.P
 		}
 	}
 	slices.Sort(types)
-	views := make([]*protobuf.PTGC_GAME_USER_VIEW, 0, len(types))
-	for _, gameType := range types {
-		view, ok := byType[gameType]
-		if !ok {
-			view = db.CommanderPlayRoomView{GameType: gameType, ShipID: ship}
+	return types
+}
+
+// motor: playRoomShip is the island character a commander sits as in a game type:
+// the one picked (CS_23029), else bar_default_character. The client looks it
+// up among the characters of its island (IslandCheaterTavernDisplayPage:
+// OnShow) and its screen breaks when it isn't there, so a commander without
+// it sits as the first character it has, and as the Workerjuu, which every
+// island has (IslandCharacterAgency.NPC_CONFIG_ID), without any: no source.
+func playRoomShip(picked []db.CommanderPlayRoomView, gameType uint32, ships *protobuf.PB_ISLAND_SHIP_SYS) uint32 {
+	want := []uint32{playRoomRules.defaultShip}
+	for _, view := range picked {
+		if view.GameType == gameType {
+			want = []uint32{view.ShipID, playRoomRules.defaultShip}
 		}
-		views = append(views, &protobuf.PTGC_GAME_USER_VIEW{
-			GameType:  proto.Uint32(view.GameType),
-			ShipId:    proto.Uint32(view.ShipID),
-			SkinId:    proto.Uint32(view.SkinID),
-			Color:     proto.Uint32(view.Color),
-			DressList: view.DressList,
+	}
+	for _, id := range want {
+		if playRoomShipHere(ships, id) {
+			return id
+		}
+	}
+	if list := ships.GetShipList(); len(list) > 0 {
+		return list[0].GetId()
+	}
+	return islandNpcShipID
+}
+
+// playRoomShipHere tells whether a character lives on the island.
+func playRoomShipHere(ships *protobuf.PB_ISLAND_SHIP_SYS, id uint32) bool {
+	return slices.ContainsFunc(ships.GetShipList(), func(ship *protobuf.PB_ISLAND_SHIP) bool { return ship.GetId() == id })
+}
+
+// motor: playRoomView is how a character sits in a game type: in the skin, the
+// skin's color and the accessories it wears on the island (none for a bot's,
+// which has no island).
+func playRoomView(gameType, id uint32, ships *protobuf.PB_ISLAND_SHIP_SYS) *protobuf.PTGC_GAME_USER_VIEW {
+	view := &protobuf.PTGC_GAME_USER_VIEW{
+		GameType: proto.Uint32(gameType), ShipId: proto.Uint32(id), SkinId: proto.Uint32(0), Color: proto.Uint32(0),
+	}
+	for _, ship := range ships.GetShipList() {
+		if ship.GetId() == id {
+			view.SkinId = proto.Uint32(ship.GetCurSkinId())
+			view.Color = proto.Uint32(islandShipSkin(ships, id, ship.GetCurSkinId()).GetColorId())
+		}
+	}
+	for _, wear := range ships.GetWearList() {
+		if wear.GetShipId() == id {
+			view.DressList = append(view.DressList, wear.GetDressId())
+		}
+	}
+	return view
+}
+
+// motor: islandGameShips lists, for the commander entering its own island, the
+// character it sits as in each game type (ship_sys.game_ship_list,
+// IslandCharacterAgency:GetViewGameShipViewId): the client keeps no default
+// of its own, and only learns of a pick made in the same session.
+func (tx *Tx) islandGameShips(state *islandState) error {
+	if !playRoomsOn {
+		return nil
+	}
+	picked, err := tx.ListPlayRoomViews(tx.ctx, state.commanderID)
+	if err != nil {
+		return err
+	}
+	ships := state.public().ShipSys
+	ships.GameShipList = nil
+	for _, gameType := range playRoomGameTypes() {
+		ships.GameShipList = append(ships.GameShipList, &protobuf.PB_GAME_TYPE_SHIP{
+			GameType: proto.Uint32(gameType), ShipId: proto.Uint32(playRoomShip(picked, gameType, ships)),
 		})
 	}
-	return views
+	return nil
 }
 
 // newPlayBot is a bot seated in room: a random island character's look and
@@ -552,13 +615,17 @@ func (pr *playRooms) newPlayBot(level uint32) *protobuf.PTGC_PLAYER {
 	if _, ok := shipTemplates[ship*10+1]; ok {
 		display.Icon = proto.Uint32(ship*10 + 1)
 	}
+	var views []*protobuf.PTGC_GAME_USER_VIEW
+	for _, gameType := range playRoomGameTypes() {
+		views = append(views, playRoomView(gameType, ship, nil))
+	}
 	return &protobuf.PTGC_PLAYER{
 		Id:        proto.Uint32(id),
 		Level:     proto.Uint32(max(level, 1)),
 		Name:      proto.String(islandCharas[ship].Name),
 		GuildName: proto.String(""),
 		Display:   display,
-		UserView:  playRoomViews(nil, ship),
+		UserView:  views,
 	}
 }
 
@@ -928,7 +995,7 @@ func (game *Game) matchTables(box *playOutbox, now time.Time) {
 		}
 	}
 	taken := map[*playRoom]bool{}
-	for i, first := range queue {
+	for _, first := range queue {
 		if taken[first] {
 			continue
 		}
@@ -944,11 +1011,11 @@ func (game *Game) matchTables(box *playOutbox, now time.Time) {
 			}
 		}
 		table := []*playRoom{first}
-		for _, other := range queue[i+1:] {
+		for _, other := range queue { // motor: also those ahead of it, whose own wait for bots may be longer
 			if len(table) == seats {
 				break
 			}
-			if taken[other] || other.gameType != first.gameType {
+			if other == first || taken[other] || other.gameType != first.gameType {
 				continue
 			}
 			diff := max(other.score, first.score) - min(other.score, first.score)
@@ -1029,7 +1096,9 @@ func (game *Game) dissolveTable(box *playOutbox, room *playRoom, now time.Time) 
 
 // breakTable closes a table: the refusers' rooms close (SC_23096), the
 // others go back to matchmaking (reason 3, the client opens and starts a
-// new MATCH room); leaving is the commander who left, told by its reply.
+// new MATCH room). Either way the client still has the table's screen open
+// and asks to leave it (CS_23011, playRooms.out); leaving is the commander
+// who left, told by its reply.
 func (game *Game) breakTable(box *playOutbox, room *playRoom, refused map[uint32]bool, leaving uint32) {
 	for _, id := range room.humans() {
 		if id == leaving {
@@ -1039,6 +1108,7 @@ func (game *Game) breakTable(box *playOutbox, room *playRoom, refused map[uint32
 		if refused[id] {
 			reason = playRoomOutClosed
 		}
+		game.playRooms.out[id] = true // motor: until it asks to leave
 		box.push(id, &protobuf.SC_23096{Reason: proto.Uint32(reason)})
 	}
 	game.closePlayRoom(room)
@@ -1232,6 +1302,7 @@ func (game *Game) handlePlayRoomCreate(client *connection.Client, req *protobuf.
 	id := client.CommanderID
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
+	delete(pr.out, id)
 	reply, err := func() (*protobuf.SC_23006, error) {
 		if room := pr.of[id]; room != nil {
 			if room.id == id && room.phase == playWait && room.kind != playRoomMatch && kind != playRoomMatch && room.gameType == gameType {
@@ -1278,6 +1349,7 @@ func (game *Game) handlePlayRoomJoin(client *connection.Client, req *protobuf.CS
 	id := client.CommanderID
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
+	delete(pr.out, id)
 	reply, err := func() (*protobuf.SC_23008, error) {
 		var room *playRoom
 		if req.GetRoomId() == 0 {
@@ -1355,13 +1427,29 @@ func (game *Game) handlePlayRoomSwitchViewer(client *connection.Client, req *pro
 // stop of a matchmaking): out of the commander's room (leavePlayRoom), time
 // the matchmaking cooldown's end (PlayRoomProxy:SetMatchCD). The auction's
 // matchmaking goes first.
+//
+// motor: whoever left a room, or a table that had just fallen apart, also gets
+// SC_23096 behind the reply: inferred from the client, no capture. The
+// arrow of every room, and the screen of a table nobody accepted in time,
+// ask to leave without a body (PlayRoomInfoMediator), so the command stops
+// at the reply, reading that body's callback, before it says the room was
+// left (PLAY_ROOM_EXIT_ROOM_DONE); the only other thing that says it, and
+// closes the screen, is an SC_23096 once it has no room (PlayRoomProxy).
+// Behind the reply and not ahead of it: the client of a commander going
+// back to the queue still has its MATCH room then, and would only clear it.
 func (game *Game) handlePlayRoomExit(client *connection.Client, req *protobuf.CS_23011) error {
 	if handled, cd := game.auctionExitMatch(client); handled {
 		return client.Send(&protobuf.SC_23012{Time: proto.Uint32(cd)})
 	}
+	id := client.CommanderID
 	box := game.playOutbox(client)
 	pr := game.lockPlayRooms(client)
-	cd := game.leavePlayRoom(box, client.CommanderID, time.Now())
+	left := pr.of[id] != nil || pr.out[id] // motor: SC_23096 behind the reply
+	cd := game.leavePlayRoom(box, id, time.Now())
+	delete(pr.out, id)
+	if left {
+		box.after(id, &protobuf.SC_23096{Reason: proto.Uint32(playRoomOutClosed)})
+	}
 	pr.mu.Unlock()
 	box.flush()
 	return client.Send(&protobuf.SC_23012{Time: proto.Uint32(cd)})
@@ -1644,19 +1732,23 @@ func (game *Game) handlePlayRoomLoad(client *connection.Client, req *protobuf.CS
 // handlePlayRoomView answers IslandChangeViewDressCommand (CS_23029): the
 // island character the commander sits as in a game type (type 1 from a
 // room, 2 from the entrance), kept and shown to its room (SC_23099; the
-// client refreshes its own with CS_23003). Any island_chara_template
-// character is taken: belfast has no island characters to check it against
-// yet.
+// client refreshes its own with CS_23003). It has to live on the
+// commander's island, the only ones the client offers
+// (IslandCheaterShipSelectMainPage:FlushShips).
 func (game *Game) handlePlayRoomView(client *connection.Client, req *protobuf.CS_23029) error {
 	ctx := context.Background()
 	gameType, ship := req.GetGameType(), req.GetShipId()
 	if _, ok := modeRooms[gameType]; !ok || gameType == 0 {
 		return client.Send(&protobuf.SC_23030{Result: result(errRefused)})
 	}
-	if _, ok := islandCharas[ship]; !ok {
+	island, err := readIsland(ctx, game.DB.Queries, client.CommanderID) // motor: one of its island's characters
+	if err != nil {
+		return err
+	}
+	if island == nil || !playRoomShipHere(island.public().GetShipSys(), ship) {
 		return client.Send(&protobuf.SC_23030{Result: result(errRefused)})
 	}
-	err := game.DB.SetPlayRoomView(ctx, db.SetPlayRoomViewParams{CommanderID: client.CommanderID, GameType: gameType, ShipID: ship, DressList: db.IDList{}})
+	err = game.DB.SetPlayRoomView(ctx, db.SetPlayRoomViewParams{CommanderID: client.CommanderID, GameType: gameType, ShipID: ship, DressList: db.IDList{}})
 	if err != nil {
 		return err
 	}

@@ -356,6 +356,10 @@ func (game *Game) handleIslandData(client *connection.Client, req *protobuf.CS_2
 			if _, err := islandOrdersUpdate(state, serverNow()); err != nil {
 				return err
 			}
+			// who it sits as in the play rooms' games
+			if err := tx.islandGameShips(state); err != nil { // motor: the tavern's page breaks without it (playroom.go)
+				return err
+			}
 			reply.Island = state.island
 			reply.PlayerPosition = state.position
 			return nil
