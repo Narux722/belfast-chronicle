@@ -19,10 +19,10 @@ package game
 //     plays, with the fields' ticks (fieldwatch.go), which tell the client
 //     (SC_12019, BayProxy: the main secretary's affinity).
 //
-// Not known (no source gives it): how much a battle at morale 0 takes. Here
-// 1.00: the EN wiki's "Disappointed (≤30): only possible by repeatedly
-// sortieing a ship with 0 Morale" is some twenty sorties from the 50 a ship
-// starts at.
+// A battle at morale 0 takes 1.00, won or lost (JP wiki, 好感度について:
+// "勝敗関係無く下がる", lowered whatever the result, and "1戦につき1低下", 1
+// a battle; the CN wiki, 心情, has every sortie at 0 lower it). The client
+// takes nothing by itself: it shows what intimacy says after a defeat too.
 
 import (
 	"time"
@@ -37,7 +37,7 @@ const (
 	// intimacyOffset is SHIP_EXP.intimacy's zero (addLikability(intimacy -
 	// 10000))
 	intimacyOffset = 10000
-	// moraleZeroAffinityLoss is what a battle at morale 0 takes (inferred)
+	// moraleZeroAffinityLoss is what a battle at morale 0 takes (JP wiki)
 	moraleZeroAffinityLoss = 100
 	// gameset battle_dead_energy
 	battleDeadEnergy = 10
@@ -66,14 +66,15 @@ func raiseIntimacy(ship db.Ship, gain uint32) uint32 {
 	return max(ship.Intimacy, min(ship.Intimacy+gain, intimacyCap(ship)))
 }
 
-// battleAffinityChange is a won battle's affinity change for a ship of this
-// morale (the morale after the battle's cost): the gain over 30, none from 1
-// to 30, a loss at 0.
-func battleAffinityChange(energy, gain uint32) (up, down uint32) {
-	switch energyState(energy) {
-	case energySad:
+// battleAffinityChange is a battle's affinity change for a ship of this
+// morale (the morale after the battle's cost): the gain over 30 when it was
+// won, none from 1 to 30, a loss at 0 whatever the result.
+func battleAffinityChange(win bool, energy, gain uint32) (up, down uint32) {
+	state := energyState(energy)
+	switch {
+	case state == energySad:
 		return 0, moraleZeroAffinityLoss
-	case energyNeutral:
+	case state == energyNeutral || !win:
 		return 0, 0
 	}
 	return affinityGainExt(gain), 0 // motor: an extension point (motor_ext.go), the layer's multiplier
@@ -83,10 +84,7 @@ func battleAffinityChange(energy, gain uint32) (up, down uint32) {
 // fills its SHIP_EXP: intimacy 10000 plus or minus the change, energy the
 // morale lost by sinking.
 func settleBattleAffinity(ship *db.Ship, exp *protobuf.SHIP_EXP, stat *protobuf.STATISTICSINFO, win bool, gain uint32) {
-	up, down := uint32(0), uint32(0)
-	if win {
-		up, down = battleAffinityChange(ship.Energy, gain)
-	}
+	up, down := battleAffinityChange(win, ship.Energy, gain)
 	before := ship.Intimacy
 	ship.Intimacy = raiseIntimacy(*ship, up)
 	ship.Intimacy -= min(ship.Intimacy, down)

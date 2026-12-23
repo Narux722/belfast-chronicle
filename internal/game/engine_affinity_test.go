@@ -12,7 +12,8 @@ import (
 
 // TestEngine_Affinity_ByMoraleAndOath: a victory raises affinity with morale
 // of 31 or more (also above 100 with an oath, up to 200), does not change it
-// from 1 to 30 and lowers it with 0; SHIP_EXP carries it as 10000 ± the
+// from 1 to 30 and lowers it with 0; a defeat raises none and lowers it with 0
+// as well (JP wiki, 好感度について); SHIP_EXP carries it as 10000 ± the
 // change. A sunk ship loses 10 morale, which goes in SHIP_EXP.energy.
 func TestEngine_Affinity_ByMoraleAndOath(t *testing.T) {
 	cases := []struct {
@@ -20,20 +21,25 @@ func TestEngine_Affinity_ByMoraleAndOath(t *testing.T) {
 		morale, affinity uint32
 		oath             uint32
 		hp               uint32
+		win              bool
 		raises, lowers   bool
 		finalMorale      uint32
 	}{
-		{"high morale", 120, 5000, 0, 100, true, false, 120},
-		{"oathed above 100", 120, 15000, 1, 100, true, false, 120},
-		{"without an oath at 100", 120, 10000, 0, 100, false, false, 120},
-		{"low morale", 20, 5000, 0, 100, false, false, 20},
-		{"morale 0", 0, 5000, 0, 100, false, true, 0},
-		{"sunk", 50, 5000, 0, 0, true, false, 40},
+		{"high morale", 120, 5000, 0, 100, true, true, false, 120},
+		{"oathed above 100", 120, 15000, 1, 100, true, true, false, 120},
+		{"without an oath at 100", 120, 10000, 0, 100, true, false, false, 120},
+		{"low morale", 20, 5000, 0, 100, true, false, false, 20},
+		{"morale 0", 0, 5000, 0, 100, true, false, true, 0},
+		{"sunk", 50, 5000, 0, 0, true, true, false, 40},
+		{"high morale, lost", 120, 5000, 0, 100, false, false, false, 120},
+		{"low morale, lost", 20, 5000, 0, 100, false, false, false, 20},
+		{"morale 0, lost", 0, 5000, 0, 100, false, false, true, 0},
+		{"morale 0, lost and sunk", 0, 5000, 0, 0, false, false, true, 0},
 	}
 	for _, tc := range cases {
 		ship := db.Ship{ID: 1, Energy: tc.morale, Intimacy: tc.affinity, Propose: tc.oath}
 		exp := &protobuf.SHIP_EXP{ShipId: proto.Uint32(1)}
-		settleBattleAffinity(&ship, exp, &protobuf.STATISTICSINFO{ShipId: proto.Uint32(1), HpRest: proto.Uint32(tc.hp)}, true, 5)
+		settleBattleAffinity(&ship, exp, &protobuf.STATISTICSINFO{ShipId: proto.Uint32(1), HpRest: proto.Uint32(tc.hp)}, tc.win, 5)
 		change := int64(exp.GetIntimacy()) - intimacyOffset
 		switch {
 		case tc.raises && (ship.Intimacy <= tc.affinity || change != int64(ship.Intimacy)-int64(tc.affinity)):
