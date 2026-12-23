@@ -3,6 +3,7 @@ package game
 import (
 	"encoding/json"
 	"math/rand/v2"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -71,9 +72,15 @@ func scenarioShipDrop(template *chapterTemplate, expedition expeditionTemplate, 
 	if !sure && !enemyShipRollExt(expedition.isBoss()) { // motor: an extension point (motor_ext.go)
 		return nil
 	}
-	pick := enemyShipPickExt(ships, expedition.isBoss()) // motor: an extension point (motor_ext.go)
-	if pick < 0 {
-		pick = rand.IntN(len(ships))
+	draw := func() int {
+		if pick := enemyShipPickExt(ships, expedition.isBoss()); pick >= 0 { // motor: an extension point (motor_ext.go)
+			return pick
+		}
+		return rand.IntN(len(ships))
+	}
+	pick := draw()
+	if expedition.isBoss() && shipTemplateOf(ships[pick].id).Rarity < rarityOfSR && dropSupported(template.id, time.Now()) {
+		pick = draw() // (dropsupport.go)
 	}
 	return []*protobuf.DROPINFO{dropInfo(dropTypeShip, ships[pick].id, 1)}
 }

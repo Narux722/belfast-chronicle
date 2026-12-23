@@ -122,6 +122,7 @@ This file becomes the next version's when it is released.
 - **A request whose answer was lost when the connection broke** was done again when the game came back: built, bought or claimed twice. When it is certain that it is the same one, also after a second cut or a slow way back, it is answered and not done. When it could also be you doing the same thing again, it is done.
 - **Specialized Cores**: every boss gave one. They give what the official game does: 1 to 11 by chapter in the campaign, 5 to 10 in Hard Mode, and 2, 3, 4 and 6 in stages A to D of the events and War Archives, with 10 for the SP.
 - **The 3x Core Data campaign** did nothing: the game marked the Hard Mode button and its maps gave the usual. They give three times the Core Data while it lasts.
+- **The Campaign Drop Support Plan** did nothing: the stages it marks "drop up" (3-4, 6-4, 8-4, 12-4 to 16-4, and their Hard ones) dropped as always. Their SR ships come about twice as often while it lasts; the official game does not say how much.
 
 ## Upgrading
 
