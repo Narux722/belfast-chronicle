@@ -186,3 +186,61 @@ func TestLocal_GuildBots_FoundedDuringTick(t *testing.T) {
 		read = len(sentPackets(t, client))
 	}
 }
+
+// TestLocal_GuildBots_FiredIsNotCounted: as with a commander, the client takes a
+// bot it fires out on the answer and only counts its members again on
+// SC_60031, which has to come behind it with the log's line.
+func TestLocal_GuildBots_FiredIsNotCounted(t *testing.T) {
+	if guildBotsConf == nil {
+		t.Skip("guild_bots.json is off")
+	}
+	old, theView, theSeen := guildBotsConf, guildBots.view.Load(), guildBots.seen.Load()
+	t.Cleanup(func() { guildBotsConf = old; guildBots.view.Store(theView); guildBots.seen.Store(theSeen) })
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	config := *old
+	config.CommanderID = c.ID
+	guildBotsConf = &config
+	guildBots.view.Store(nil)
+	guildBots.seen.Store(nil)
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddResource(ResourceGem, guildCreateCost) })
+	client := fakeClient(c.ID)
+	game.online.clients = map[uint32]*connection.Client{c.ID: client}
+	if err := game.handleCreateGuild(client, &protobuf.CS_60001{
+		Faction: proto.Uint32(guildFactionAzurLane), Policy: proto.Uint32(guildPolicyPower), Name: proto.String("Founders"), Manifesto: proto.String(""),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	view := guildBots.view.Load()
+	if view == nil || len(guildBotsIn(view.guildID)) == 0 {
+		t.Fatal("no bots in the guild")
+	}
+	members := map[uint32]bool{c.ID: true}
+	for _, bot := range guildBotsIn(view.guildID) {
+		members[bot.id()] = true
+	}
+	fired := guildBotsIn(view.guildID)[0].id()
+	client = fakeClient(c.ID)
+	game.online.clients[c.ID] = client
+	if err := game.handleFireGuildMember(client, &protobuf.CS_60014{PlayerId: proto.Uint32(fired)}); err != nil {
+		t.Fatal(err)
+	}
+	want, count := len(members)-1, len(members)
+	for _, sent := range sentPackets(t, client) {
+		switch msg := sent.Msg.(type) {
+		case *protobuf.SC_60015:
+			if msg.GetResult() != 0 {
+				t.Fatalf("not fired: result %d", msg.GetResult())
+			}
+			delete(members, fired)
+		case *protobuf.SC_60031:
+			if len(msg.GetMemberList()) != 0 || len(msg.GetLogList()) != 1 || msg.GetLogList()[0].GetUserId() != fired {
+				t.Fatalf("SC_60031 %v, want the line of %d alone", msg, fired)
+			}
+			count = len(members)
+		}
+	}
+	if count != want {
+		t.Fatalf("the client counts %d members, the guild has %d (sent %v)", count, want, idsSent(t, client))
+	}
+}
