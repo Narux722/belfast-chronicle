@@ -240,7 +240,7 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 	session := &chapterSession{template: template, info: info}
 	session.spawnWave()
 	session.spawnBoxes(0)    // motor: the first wave's boxes (chaptercells.go)
-	session.placeLandBases() // motor: the land bases in the fog (chapterfog.go)
+	session.placeLandBases() // motor: the land bases in the fog, a harbour and its guns (chapterfog.go, chapterharbour.go)
 	// motor: a boss_refresh 0 boss stands there from the start (the 76 EX
 	// stages, "Omen of the Sun" 1790051: no enemies, so no battle ever
 	// brought it and the map stayed empty)
@@ -582,6 +582,12 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 				return err
 			}
 			starsUp = raised
+			if prize := session.harbourPrize(); len(prize) > 0 { // motor: what is left of the harbour (chapterharbour.go)
+				if err := tx.grantDrops(prize); err != nil {
+					return err
+				}
+				reply.DropList = prize
+			}
 			progress.DefeatCount++
 			progress.TodayDefeatCount++
 			if err := queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {
