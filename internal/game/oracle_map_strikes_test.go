@@ -17,7 +17,7 @@ func mapWithSupport(t *testing.T, game *Game, commanderID, stage uint32, cleared
 	t.Helper()
 	fleets := sortieFleets{
 		main:    []sortieFleet{{team: &protobuf.TEAM_INFO{Id: proto.Uint32(1), ShipList: []uint32{1}}}},
-		support: []sortieFleet{{team: &protobuf.TEAM_INFO{ShipList: []uint32{2}}}},
+		support: []sortieFleet{{team: &protobuf.TEAM_INFO{ShipList: []uint32{2, 3, 4}}}},
 	}
 	session := &chapterSession{template: chapterTemplateFor(stage, cleared)}
 	session.info = newChapter(session.template, fleets, 0)
@@ -85,7 +85,7 @@ func TestEngine_Map_SupportAir(t *testing.T) {
 	c := newTestCommander(t, game.DB, date(2026, 12, 2, 12, 0))
 	session := mapWithSupport(t, game, c.ID, 1501, false)
 	support := session.info.GetSupportGroupList()[0]
-	if strategyList(support.GetBoxStrategyList())[strategyAirSupport] != airSupportUses || strategyList(support.GetBoxStrategyList())[strategyExpel] != expelUses {
+	if strategyList(support.GetBoxStrategyList())[strategyAirSupport] != airSupportUses || strategyList(support.GetBoxStrategyList())[strategyExpel] != expelMost {
 		t.Fatalf("support fleet strategies: %v", support.GetBoxStrategyList())
 	}
 	row, column := zoneOfAttack(t, session.template)
@@ -125,8 +125,8 @@ func TestEngine_Map_SupportAir(t *testing.T) {
 		t.Errorf("in clearing mode the support fleet brings %d airstrikes", got)
 	}
 	// Tactical Isolation: chapter 15 in both modes, 16-3 and 16-4 in Clearing Mode
-	for id, first := range map[uint32]uint32{1501: expelUses, 1504: expelUses, 1603: 0, 1604: 0} {
-		for loop, want := range map[bool]uint32{false: first, true: expelUses} {
+	for id, first := range map[uint32]uint32{1501: expelMost, 1504: expelMost, 1603: 0, 1604: 0} {
+		for loop, want := range map[bool]uint32{false: first, true: expelMost} {
 			c := newTestCommander(t, game.DB, date(2026, 12, 2, 12, 0))
 			strategies := strategyList(mapWithSupport(t, game, c.ID, id, loop).info.GetSupportGroupList()[0].GetBoxStrategyList())
 			if strategies[strategyExpel] != want || strategies[strategyAirSupport] == 0 {
@@ -137,6 +137,27 @@ func TestEngine_Map_SupportAir(t *testing.T) {
 	c3 := newTestCommander(t, game.DB, date(2026, 12, 2, 12, 0))
 	if got := mapWithSupport(t, game, c3.ID, 1601, false).info.GetSupportGroupList()[0].GetBoxStrategyList(); len(got) != 0 {
 		t.Errorf("16-1's support submarines bring strategies: %v", got)
+	}
+}
+
+// expelMost are the Isolations of a whole support fleet, three carriers.
+const expelMost = 2
+
+// TestEngine_Map_IsolationPerCarrier: one support carrier brings the airstrike
+// and no Isolation, two bring one and three two.
+func TestEngine_Map_IsolationPerCarrier(t *testing.T) {
+	official(t)
+	for carriers, want := range map[int]uint32{1: 0, 2: 1, 3: 2} {
+		session := &chapterSession{template: chapterTemplateFor(1501, false)}
+		session.info = newChapter(session.template, sortieFleets{
+			main:    []sortieFleet{{team: &protobuf.TEAM_INFO{Id: proto.Uint32(1), ShipList: []uint32{1}}}},
+			support: []sortieFleet{{team: &protobuf.TEAM_INFO{ShipList: []uint32{2, 3, 4}[:carriers]}}},
+		}, 0)
+		giveSupportStrategies(session)
+		strategies := strategyList(session.info.GetSupportGroupList()[0].GetBoxStrategyList())
+		if strategies[strategyExpel] != want || strategies[strategyAirSupport] != airSupportUses {
+			t.Errorf("%d carriers: %v", carriers, strategies)
+		}
 	}
 }
 
@@ -179,7 +200,7 @@ func TestOracle_Map_Isolation(t *testing.T) {
 	if saved.cell(origin[0], origin[1]).GetItemType() != attachNone || saved.cell(destination[0], destination[1]).GetItemType() != attachEnemy {
 		t.Errorf("saved: origin %v, destination %v", saved.cell(origin[0], origin[1]), saved.cell(destination[0], destination[1]))
 	}
-	if got := strategyList(saved.info.GetSupportGroupList()[0].GetBoxStrategyList())[strategyExpel]; got != expelUses-1 {
+	if got := strategyList(saved.info.GetSupportGroupList()[0].GetBoxStrategyList())[strategyExpel]; got != expelMost-1 {
 		t.Errorf("%d isolations left", got)
 	}
 	enemyIn(t, game, c.ID, map[[2]uint32]uint32{origin: attachBoss})

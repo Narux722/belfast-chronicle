@@ -43,6 +43,7 @@ This file becomes the next version's when it is released.
 - **Grand Capture**, in the twelve stages of Ink-Stained Steel Sakura: a Siren transport may come out once the flagship goes down, one time in five and the fifth at the latest. Shut in on its four sides with the fleets, the land and two mines it gives the flagship's Sakura Amulets again, half of them if it gets out of the map, and nothing if the sortie is ended before. It never came.
 - **A sortie whose connection dropped as a battle ended** could be left without the next enemies or the boss, with nothing to do but withdraw. They come as you log in again.
 - **The hazardous zone of B3 and D3 of Tower of Transcendence** comes in from the left, a column with every second move, and hurts the fleets that end a move in it. The game warned about it and nothing came.
+- **Tactical Isolation** needs two support carriers and is used twice with three, as in the official game: a single carrier brought it, and twice.
 - **The bosses of 15-3 and 15-4 never came.** They come one after another, and every stage of chapter 15 opens with the fleets of its own, which make the first clear harder: the Special Aviation Fleets, with enemy air support while one stands, and the ones that guard the way.
 - **The opening submarine battle of 16-1 and 16-2** came again and again with a support submarine fleet. It is fought once, and sinking its boss takes one battle off the ones the stage's boss asks for.
 - **Tactical Isolation in 16-3 and 16-4** is only for Clearing Mode, as in the official game.
