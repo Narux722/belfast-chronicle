@@ -174,9 +174,10 @@ func TestCharacterization_BuildTimes_Local(t *testing.T) {
 func TestEngine_Construction_Times(t *testing.T) {
 	wiki := timesWiki(t)
 	// 27 from the collection, 4 more with client 9.4.85 (Normandie, Georges
-	// Leygues, Clemenceau META and Cassard, the EN wiki's ship table)
-	if len(wiki) != 31 {
-		t.Fatalf("%d ships in build_times.wiki.json, expected 31", len(wiki))
+	// Leygues, Clemenceau META and Cassard, the EN wiki's ship table), and the 7
+	// of the banners of 2018 and 2019 it no longer lists as built (their events)
+	if len(wiki) != 38 {
+		t.Fatalf("%d ships in build_times.wiki.json, expected 38", len(wiki))
 	}
 	if wiki[805041] != 22340 || buildTimes[805041] != 22340 {
 		t.Errorf("Normandie: wiki %d, engine %d; the EN wiki says 06:12:20", wiki[805041], buildTimes[805041])
@@ -196,5 +197,28 @@ func TestEngine_Construction_Times(t *testing.T) {
 	}
 	if buildTimes[305061] != 7200 || buildTimes[305051] != 15600 {
 		t.Errorf("layer on: Mutsu %d (7200), Nagato %d (the wiki, 15600)", buildTimes[305061], buildTimes[305051])
+	}
+}
+
+// TestLocal_EventBanners_TheirOwnShips: the banners the client deleted draw the
+// ships they were for. Without a construction time a ship is never drawn, and
+// Visitors Dyed in Red and Divergent Chessboard were left with none of theirs.
+func TestLocal_EventBanners_TheirOwnShips(t *testing.T) {
+	drawn := map[uint32]bool{}
+	for _, banners := range buildBanners {
+		for _, banner := range banners {
+			for _, ships := range banner.pool.featured {
+				for _, ship := range ships {
+					drawn[ship.template] = true
+				}
+			}
+		}
+	}
+	for id, name := range map[uint32]string{
+		307051: "Shoukaku", 307061: "Zuikaku", 301201: "Nowaki", 401461: "Z46", 401251: "Z25", 401351: "Z35", 403011: "Admiral Hipper",
+	} {
+		if buildTimes[id] == 0 || !drawn[id] {
+			t.Errorf("%s (%d): %d seconds to build, featured in a banner: %v", name, id, buildTimes[id], drawn[id])
+		}
 	}
 }
