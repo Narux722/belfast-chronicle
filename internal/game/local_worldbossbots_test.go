@@ -188,6 +188,49 @@ func TestLocal_BossesOfBots_FoughtNotToldAgain(t *testing.T) {
 	}
 }
 
+// TestLocal_BossesOfBots_BestDamage: the best battle of the commander, which
+// the Dossier auto-deploy of its own boss goes by, counts the ones against
+// other commanders' bosses, as the client does with each it ends.
+func TestLocal_BossesOfBots_BestDamage(t *testing.T) {
+	if !botBossesOn() || currentWorldBoss(serverNow()) == 0 {
+		t.Skip("bot bosses layer off, or no META Showdown season")
+	}
+	game := newGame(t)
+	ctx := context.Background()
+	c := newTestCommander(t, game.DB, time.Now())
+	ships, err := game.DB.ListShipsByCommander(ctx, c.ID)
+	if err != nil || len(ships) == 0 {
+		t.Fatalf("%d ships: %v", len(ships), err)
+	}
+	client := fakeClient(c.ID)
+	if err := game.handleWorldBoss(client, &protobuf.CS_34501{Type: proto.Uint32(0)}); err != nil {
+		t.Fatal(err)
+	}
+	bosses := bossesTold(t, client)
+	for i, damage := range []uint32{120_000, 90_000} {
+		client = fakeClient(c.ID)
+		if err := game.beginWorldBoss(client, &protobuf.CS_40001{System: proto.Uint32(systemWorldBoss), Data: proto.Uint32(bosses[i]), ShipIdList: []uint32{ships[0].ID}}); err != nil {
+			t.Fatal(err)
+		}
+		client = fakeClient(c.ID)
+		if err := game.finishWorldBoss(client, &protobuf.CS_40003{System: proto.Uint32(systemWorldBoss), Data: proto.Uint32(bosses[i]), Score: proto.Uint32(scoreS),
+			EnemyInfo:  []*protobuf.ENEMYINFO{{EnemyId: proto.Uint32(1), DamageTaken: proto.Uint32(damage), TotalHp: proto.Uint32(2_000_000)}},
+			Statistics: []*protobuf.STATISTICSINFO{{ShipId: proto.Uint32(ships[0].ID), HpRest: proto.Uint32(fullHP)}}}); err != nil {
+			t.Fatal(err)
+		}
+		if got := firstOne[*protobuf.SC_40004](t, client, 40004).GetResult(); got != 0 {
+			t.Fatalf("battle %d is answered %d", i+1, got)
+		}
+	}
+	client = fakeClient(c.ID)
+	if err := game.handleWorldBoss(client, &protobuf.CS_34501{Type: proto.Uint32(0)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := firstOne[*protobuf.SC_34502](t, client, 34502).GetAutoFightMaxDamage(); got != 120_000 {
+		t.Errorf("the next login tells a best damage of %d, 120000 was expected", got)
+	}
+}
+
 // TestLocal_BossesOfBots_NoMoreThanListed: a count past what the client lists
 // (gameset boss_cnt_limit) stops there, and none that left is told.
 func TestLocal_BossesOfBots_NoMoreThanListed(t *testing.T) {

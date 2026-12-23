@@ -656,6 +656,16 @@ func (game *Game) localFinishBotBoss(client *connection.Client, req *protobuf.CS
 			if !found {
 				damage = highest
 			}
+			// the client keeps the best battle against any boss, others' too,
+			// for the Dossier auto-deploy of its own (BattleGateWorldBoss.Exit,
+			// WorldBossProxy:UpdateHighestDamage): the battles it takes and
+			// their oil come from it on both sides
+			if err := tx.updateWorldBoss(now, func(own *worldBoss) error {
+				own.AutoFightMaxDamage = max(own.AutoFightMaxDamage, highest)
+				return nil
+			}); err != nil {
+				return err
+			}
 			damage = min(damage, boss.HP)
 			boss.HP -= damage
 			boss.Damage += damage
