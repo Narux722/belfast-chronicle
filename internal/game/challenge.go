@@ -419,7 +419,7 @@ func (game *Game) beginChallenge(client *connection.Client, req *protobuf.CS_400
 		return err
 	}
 	if !ok {
-		return client.Send(&protobuf.SC_40002{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, errRefused)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	err = game.DB.SaveChallengeRun(ctx, db.SaveChallengeRunParams{
 		Level:       run.Level,
@@ -452,7 +452,7 @@ func (game *Game) finishChallenge(client *connection.Client, req *protobuf.CS_40
 		return err
 	}
 	if !ok {
-		return client.Send(&protobuf.SC_40004{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, errRefused)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	activity, config, _ := openChallenge(now)
 	won := min(req.GetScore(), scoreS) >= scoreS

@@ -243,6 +243,8 @@ func (game *Game) beginGuildBoss(client *connection.Client, req *protobuf.CS_400
 	reply := &protobuf.SC_40002{Result: result(err)}
 	if err == nil {
 		reply.Key = proto.Uint32(rand.Uint32N(10000))
+	} else { // motor: idem
+		refusedBegin(client, req, err) // motor: the reason in the log (battlerefusal.go)
 	}
 	return client.Send(reply)
 }

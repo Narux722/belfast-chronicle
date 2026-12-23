@@ -528,7 +528,7 @@ func (game *Game) beginDuel(client *connection.Client, req *protobuf.CS_40001) e
 		return err
 	}
 	if state.FightCount == 0 || !slices.Contains(state.Rivals, req.GetData()) {
-		return client.Send(&protobuf.SC_40002{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, errRefused)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	return client.Send(&protobuf.SC_40002{Result: result(nil), Key: proto.Uint32(rand.Uint32N(10000))})
 }
@@ -664,7 +664,7 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 		return saveExercise(ctx, queries, state)
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40004{Result: result(err)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err

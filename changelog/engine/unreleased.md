@@ -76,6 +76,7 @@ This file becomes the next version's when it is released.
 - **The record of an event's EX stage** is kept, and its ranking lists it. The game works the score out at the end of the battle, from its time and the fleet's power, and the server didn't keep it: it was gone at the next login, in the 34 EX stages of the rotations, and the ranking was always empty.
 - **Akashi's gifts.** Her affection grew with each tap in the shop and the presents of its levels never came: 21 mails from her, up to a Prototype Bulin MKII and five T4 Tech Packs, as the EN, CN and JP wikis list them. Whoever already reached some levels gets theirs at the next login.
 - **The blessings of the New Year shrine.** The one for your secretary's affinity ("Fruitful Courtship", "Romantic") did nothing: it gives a point more every time the secretary gains one, as in the official game. And a new blessing takes the place of the last one: both stayed, and the shrine showed the old one.
+- **The log says which battle was refused and why**, at its beginning or its end. It had the request and the result alone.
 
 ## Upgrading
 

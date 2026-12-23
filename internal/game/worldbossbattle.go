@@ -71,7 +71,7 @@ func (game *Game) beginWorldBoss(client *connection.Client, req *protobuf.CS_400
 		return nil
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40002{Result: result(err)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err
@@ -130,7 +130,7 @@ func (game *Game) finishWorldBoss(client *connection.Client, req *protobuf.CS_40
 		}))
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40004{Result: result(err)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err
