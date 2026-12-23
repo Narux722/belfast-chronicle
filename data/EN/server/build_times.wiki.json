@@ -157,6 +157,41 @@
    "seconds": 1560,
    "_name": "Cassard",
    "_source": "wiki EN, ship table (ConstructTime 00:26:00, listed as 'Cassard')"
+  },
+  "301201": {
+   "seconds": 1620,
+   "_name": "Nowaki",
+   "_source": "wiki EN, Visitors Dyed in Red and its rerun (Construction 00:27:00)"
+  },
+  "307051": {
+   "seconds": 16200,
+   "_name": "Shoukaku",
+   "_source": "wiki EN, Visitors Dyed in Red and its rerun (Construction 04:30:00)"
+  },
+  "307061": {
+   "seconds": 16200,
+   "_name": "Zuikaku",
+   "_source": "wiki EN, Visitors Dyed in Red and its rerun (Construction 04:30:00)"
+  },
+  "401251": {
+   "seconds": 1980,
+   "_name": "Z25",
+   "_source": "wiki EN, Divergent Chessboard and Opposite-Colored Rerun (Construction 00:33:00); wiki JP, 建造_期間限定建造 (2018.6.28), the same"
+  },
+  "401351": {
+   "seconds": 2100,
+   "_name": "Z35",
+   "_source": "wiki EN, Divergent Chessboard and Opposite-Colored Rerun (Construction 00:35:00); wiki JP, 建造_期間限定建造 (2018.6.28), the same"
+  },
+  "401461": {
+   "seconds": 2340,
+   "_name": "Z46",
+   "_source": "wiki EN, Divergent Chessboard and Opposite-Colored Rerun (Construction 00:39:00); wiki JP, 建造_期間限定建造 (2018.6.28), the same"
+  },
+  "403011": {
+   "seconds": 7200,
+   "_name": "Admiral Hipper",
+   "_source": "wiki EN, Divergent Chessboard and Opposite-Colored Rerun (Construction 02:00:00); wiki JP, 建造_期間限定建造 (2018.6.28), the same"
   }
  }
 }
