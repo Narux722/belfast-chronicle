@@ -1244,7 +1244,7 @@
   },
   {
    "id": "h05",
-   "name": "[21 pages without a screen] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+16 without maps)",
+   "name": "[2 pages without a screen] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+19 without maps)",
    "events": [
     {
      "name": "Construction rate-up: Rate UP for Bismarck, U-96, King George V, and more!",
@@ -1260,7 +1260,10 @@
      "name": "Call to Arms: Iron Blood + PR-Catchup: Kitakaze",
      "official_start": "2021-12-23",
      "activities": [
-      4188
+      4187,
+      4188,
+      4189,
+      4190
      ],
      "tables": {
       "shop_template": []
@@ -1321,8 +1324,23 @@
       4222,
       4223,
       4224,
+      4225,
+      4229,
+      4230,
+      4231,
+      4232,
       4233,
       4234
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Cruise Missions Season 3",
+     "official_start": "2022-02-01",
+     "activities": [
+      7003
      ],
      "tables": {
       "shop_template": []
@@ -1352,7 +1370,10 @@
      "name": "Call to Arms: Northern Parliament + PR-Catchup: Seattle + Darkness Within Dawn",
      "official_start": "2022-02-17",
      "activities": [
-      4260
+      4259,
+      4260,
+      4261,
+      4262
      ],
      "tables": {
       "shop_template": []
@@ -1396,6 +1417,16 @@
      }
     },
     {
+     "name": "Band of Bulins",
+     "official_start": "2022-04-01",
+     "activities": [
+      4291
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Rapid Training Campaign (2022-04)",
      "official_start": "2022-04-14",
      "activities": [
@@ -1410,7 +1441,10 @@
      "name": "Call to Arms: Iron Blood + PR-Catchup: Odin",
      "official_start": "2022-04-21",
      "activities": [
-      4315
+      4314,
+      4315,
+      4316,
+      4317
      ],
      "tables": {
       "shop_template": []
@@ -1466,7 +1500,12 @@
      "name": "Call to Arms: Royal Navy + PR-Catchup: Drake + Letters and Travels",
      "official_start": "2022-05-19",
      "activities": [
-      4339
+      4337,
+      4338,
+      4339,
+      4340,
+      4341,
+      4342
      ],
      "tables": {
       "shop_template": []
@@ -1517,6 +1556,16 @@
      "activities": [
       4424,
       4425
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Special Support Plan Augment Modules",
+     "official_start": "2022-06-09",
+     "activities": [
+      4426
      ],
      "tables": {
       "shop_template": []
@@ -1773,6 +1822,17 @@
         60235,
         1
        ]
+      }
+     }
+    ],
+    "activity_template": [
+     {
+      "comment": "Special Support Plan: Augment Modules: its own tab title, the one it names reads as another support plan",
+      "ids": [
+       4426
+      ],
+      "set": {
+       "title_res_tag": "specialweaponact"
       }
      }
     ]
