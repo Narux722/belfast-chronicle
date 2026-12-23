@@ -118,8 +118,8 @@ func chargeExp(ctx context.Context, queries *db.Queries, commanderID uint32) (ui
 
 // handleClickMingShi answers ClickMingShiCommand (CS_11506, state 0): a tap
 // on Akashi in the shop adds mingShiExp affection, up to mingShiDailyTaps a
-// server day. The affection gifts the wiki lists for some levels are not
-// in the client's tables and are not sent.
+// server day, and brings the gifts of the levels it reaches (motor:
+// akashigifts.go).
 func (game *Game) handleClickMingShi(client *connection.Client, req *protobuf.CS_11506) error {
 	ctx, now := context.Background(), time.Now()
 	err := game.tx(ctx, client, func(tx *Tx) error {
@@ -132,6 +132,9 @@ func (game *Game) handleClickMingShi(client *connection.Client, req *protobuf.CS
 		}
 		if row.Taps >= mingShiDailyTaps {
 			return errMingShiLimit
+		}
+		if err := tx.mailAkashiGifts(row.Exp + mingShiExp); err != nil { // motor: (akashigifts.go)
+			return err
 		}
 		return tx.SaveChargeExp(ctx, db.SaveChargeExpParams{CommanderID: client.CommanderID, Exp: row.Exp + mingShiExp, Taps: row.Taps + 1, TappedAt: now.Unix()})
 	})
