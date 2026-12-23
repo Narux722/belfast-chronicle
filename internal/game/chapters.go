@@ -850,24 +850,35 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 	if err != nil {
 		return err
 	}
-	reply := &protobuf.SC_13105{}
-	if session != nil {
-		reply.MapUpdate = session.advance()                         // motor: the wave, the boss and the events the battles won bring (chapterevents.go)
-		reply.AddFlagList, reply.DelFlagList = session.statusNews() // motor: (chapterevents.go)
-		reply.AiList = session.takeNewChampions()                   // motor: the wave's Siren fleets (chapterchampions.go)
-		reply.CellFlagList = session.takeNewWeather()               // motor: the wave's weather (chapterweather.go)
-		fever := session.startFever()                               // motor: the DOA maps' Fever Mode (chapterfever.go)
-		fever = session.fillSupportGauges() || fever                // motor: the SSSS maps' Ally Support (chapterssss.go)
-		if fever {                                                  // motor: (chapterfever.go)
-			reply.BuffList = session.info.GetBuffList()
-		}
-		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.AddFlagList) > 0 || len(reply.DelFlagList) > 0 || len(reply.CellFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go, chapterevents.go)
-			if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
-				return err
-			}
+	if session == nil {
+		return client.Send(&protobuf.SC_13105{}) // motor: as below, without a sortie
+	}
+	reply, changed := session.settleBattles() // motor: the login settles it too (currentChapter)
+	if changed {                              // motor: idem
+		if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
+			return err
 		}
 	}
 	return client.Send(reply)
+}
+
+// settleBattles brings to the map what the battles won so far bring, as
+// SC_13105 tells it, and says whether there was anything. The client asks for
+// it as it leaves a battle [client: mod/battle/command/gate/
+// battlegatescenario.lua] and never again: a sortie whose connection dropped
+// before that is settled as it is loaded at login (currentChapter).
+// motor: from the waves on (chapterwaves.go).
+func (session *chapterSession) settleBattles() (*protobuf.SC_13105, bool) {
+	reply := &protobuf.SC_13105{MapUpdate: session.advance()}   // motor: the wave, the boss and the events the battles won bring (chapterevents.go)
+	reply.AddFlagList, reply.DelFlagList = session.statusNews() // motor: (chapterevents.go)
+	reply.AiList = session.takeNewChampions()                   // motor: the wave's Siren fleets (chapterchampions.go)
+	reply.CellFlagList = session.takeNewWeather()               // motor: the wave's weather (chapterweather.go)
+	fever := session.startFever()                               // motor: the DOA maps' Fever Mode (chapterfever.go)
+	fever = session.fillSupportGauges() || fever                // motor: the SSSS maps' Ally Support (chapterssss.go)
+	if fever {                                                  // motor: (chapterfever.go)
+		reply.BuffList = session.info.GetBuffList()
+	}
+	return reply, len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.AddFlagList) > 0 || len(reply.DelFlagList) > 0 || len(reply.CellFlagList) > 0 || fever // motor: (chapterfever.go, chapterchampions.go, chapterevents.go)
 }
 
 // occupied is whether a fleet stands on (row, column).
@@ -1053,7 +1064,9 @@ func currentChapter(ctx context.Context, queries *db.Queries, commanderID uint32
 		return nil, err
 	}
 	if session != nil {
-		if session.mended { // motor: kept as the client is told it (chapterevents.go)
+		// motor: what the last battle brings, if the client never asked for it, and
+		// what the sortie lacked, kept as the client is told it (chapterevents.go)
+		if _, changed := session.settleBattles(); changed || session.mended {
 			if err := session.save(ctx, queries, commanderID); err != nil {
 				return nil, err
 			}
