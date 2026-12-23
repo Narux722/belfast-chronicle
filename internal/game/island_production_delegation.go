@@ -540,6 +540,9 @@ func (game *Game) handleIslandDelegationAward(client *connection.Client, req *pr
 		if err := tx.grantDrops(granted); err != nil {
 			return err
 		}
+		if gathers := state.openedGathers(drops, game.islandMapOf(client.CommanderID), now); len(gathers) > 0 { // motor: a beehive opened in sight
+			tx.push(&protobuf.SC_21528{IslandId: proto.Uint32(client.CommanderID), GatherList: gathers})
+		}
 		// the slot's and the island's formula counts (SC_21518)
 		found := false
 		for _, entry := range area.FormulaList {
@@ -669,6 +672,10 @@ func (tx *Tx) pushProductionTips(state *islandState) error {
 func islandLoginTips(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (*protobuf.SC_21536, error) {
 	state, err := readIsland(ctx, queries, commanderID)
 	if err != nil || state == nil {
+		return &protobuf.SC_21536{}, err
+	}
+	// with the restaurants and posts its abilities open, which entering the island adds
+	if _, err := islandOrdersUpdate(state, now); err != nil {
 		return &protobuf.SC_21536{}, err
 	}
 	return state.productionTips(now)

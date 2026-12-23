@@ -29,6 +29,7 @@ func withRestaurants(t *testing.T, tx *Tx, rank uint32, now time.Time) *islandSt
 	}
 	public := state.public()
 	public.AbilityList = append(public.AbilityList, 17003, 17004)
+	public.Tech.FinishList = append(public.Tech.FinishList, islandTechEvents)
 	if _, err := state.restaurantsUpdate(&islandOrderExtra{}, now, false); err != nil {
 		t.Fatal(err)
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps" // motor: what an island opens with (islandStartOpen)
 	"slices"
 
 	"google.golang.org/protobuf/proto"
@@ -20,6 +21,10 @@ import (
 // finished technology grants is the official server's alone: belfast gives
 // what <data dir>/<region>/server/island_tech_awards.json lists for it
 // ({"<tech id>": [[type, id, count], ...]}), nothing without the file.
+// motor: island_tech_awards.sources.md says where each row comes from. An
+// island opens without what a technology gives (islandStartOpen), and one whose
+// technologies were finished before the file gets it when it is read
+// (islandEarned).
 
 // IslandTechnology.UNLOCK_TYPE: a sys_unlock condition
 const (
@@ -63,6 +68,39 @@ func loadProductionTechData() error {
 		return fmt.Errorf("server content island_tech_awards.json: %w", err)
 	}
 	return nil
+}
+
+// motor: islandTechEvents is the technology that opens the restaurants' business
+// events ("Unlock: Business Events"): it gives nothing in a drop, the day has
+// an event once it is researched (restaurantsUpdate).
+const islandTechEvents = 100003
+
+// motor: islandStartOpen settles what an island opens with once every table is
+// read: what a technology gives comes with it, and what opens the first
+// transport job slot, the restaurants and the beehives that no technology gives
+// is there from the start, like the rest of what the story opens
+// (islandStart.abilities).
+func islandStartOpen() {
+	given := map[uint32]bool{}
+	for _, awards := range productionTechAwards {
+		for _, award := range awards {
+			given[award[1]] = given[award[1]] || award[0] == dropTypeIslandAbility
+		}
+	}
+	firstShip := uint32(0)
+	for _, id := range slices.Sorted(maps.Keys(islandOrderSlots)) {
+		if islandOrderSlots[id].Type == islandOrderListShip {
+			firstShip = id
+			break
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(islandOrderAbilities)) {
+		ability := islandOrderAbilities[id]
+		if ability.Type == islandAbilityOrderSlot && ability.Effect == firstShip || ability.Type == islandAbilityRestaurant || ability.Type == islandAbilityHive {
+			islandStart.abilities = append(islandStart.abilities, id)
+		}
+	}
+	islandStart.abilities = slices.DeleteFunc(islandStart.abilities, func(id uint32) bool { return given[id] })
 }
 
 // once tells whether a technology is researched once (tech_repeat[1] 0).
@@ -117,6 +155,11 @@ func (tx *Tx) finishTech(state *islandState, id uint32) ([]*protobuf.DROPINFO, e
 	var drops []*protobuf.DROPINFO
 	for _, award := range productionTechAwards[id] {
 		drops = append(drops, &protobuf.DROPINFO{Type: proto.Uint32(award[0]), Id: proto.Uint32(award[1]), Number: proto.Uint32(award[2])})
+	}
+	if id == islandTechEvents { // motor: the day's event comes at once
+		if err := tx.islandOrderAbilityGained(state, 0); err != nil {
+			return nil, err
+		}
 	}
 	return drops, nil
 }

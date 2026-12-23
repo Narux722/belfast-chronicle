@@ -233,6 +233,28 @@ func (state *islandState) seasonGathers(mapID uint32, opened, closed []uint32, n
 	return list
 }
 
+// motor: openedGathers are the pushes for the resources of scene mapID that the
+// abilities among drops open: the client only draws the scene's when it enters
+// it.
+func (state *islandState) openedGathers(drops []*protobuf.DROPINFO, mapID, now uint32) []*protobuf.PB_ISLAND_GATHER_PUSH {
+	opened := map[uint32]bool{}
+	for _, drop := range drops {
+		if drop.GetType() == dropTypeIslandAbility {
+			opened[drop.GetId()] = true
+		}
+	}
+	if len(opened) == 0 {
+		return nil
+	}
+	var list []*protobuf.PB_ISLAND_GATHER_PUSH
+	for _, gather := range state.wildGathers(true, now) {
+		if opened[productionGathers[gather.GetId()].AbilityID] && productionObjects[gather.GetPos()].MapID == mapID {
+			list = append(list, gatherPush(gather, wildPushAdd))
+		}
+	}
+	return list
+}
+
 func gatherPush(gather *protobuf.PB_ISLAND_WILD_GATHER, kind uint32) *protobuf.PB_ISLAND_GATHER_PUSH {
 	return &protobuf.PB_ISLAND_GATHER_PUSH{
 		Id: proto.Uint32(gather.GetId()), Pos: proto.Uint32(gather.GetPos()), State: proto.Uint32(gather.GetState()),
