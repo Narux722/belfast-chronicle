@@ -2,7 +2,7 @@ package game
 
 import (
 	"encoding/json"
-	"maps"
+	"maps" // motor: the state before a skipped schedule
 	"slices"
 
 	"google.golang.org/protobuf/proto"
@@ -135,7 +135,7 @@ func (game *Game) handleNewEducateScheduleSkip(client *connection.Client, req *p
 			return errRefused
 		}
 		ne.startChain(0, nil, nil)
-		attrs, res := maps.Clone(ne.Attrs), maps.Clone(ne.Res)
+		attrs, res := maps.Clone(ne.Attrs), maps.Clone(ne.Res) // motor: settled below, in the client's order
 		for !ne.planDone() {
 			slot, plan := ne.nextPlan()
 			got := ne.reward(neDropsOf(nePlans[plan].Result), neTrigPlan, &neCtx{plan: plan, slot: slot})

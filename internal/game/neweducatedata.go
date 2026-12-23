@@ -96,7 +96,7 @@ type neBuffConfig struct {
 	Icon       string          `json:"item_icon"`
 	RawShow    json.RawMessage `json:"show_content"` // motor: what the client counts of content, see planCost
 	content    []uint32
-	shown      []uint32
+	shown      []uint32 // motor: show_content's, see planCost
 	visible    bool
 	// a tarot reading (see loadNewEducateData), and the tarot_tag of the
 	// card it reads (0: a reading of every card)
@@ -168,7 +168,7 @@ type neShipConfig struct {
 	Level uint32          `json:"level"`
 	Cost  json.RawMessage `json:"cost"`
 	Node  uint32          `json:"node_id"`
-}
+} // motor: without drop_display, a filler: her blessing is in neweducateoutcomes.go
 
 // child2_site_display row
 type neSiteConfig struct {
@@ -316,7 +316,7 @@ func loadNewEducateData() error {
 	}
 	for id, buff := range neBuffs {
 		buff.content = gamedata.IDs(buff.RawContent)
-		buff.shown = gamedata.IDs(buff.RawShow)
+		buff.shown = gamedata.IDs(buff.RawShow) // motor: see planCost
 		buff.visible = buff.Hidden != 1 && buff.Show != 0
 		neBuffs[id] = buff
 	}

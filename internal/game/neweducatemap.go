@@ -215,7 +215,7 @@ func (game *Game) handleNewEducateMapShip(client *connection.Client, req *protob
 		ne.System = neSysMap
 		ne.Site.StateKey, ne.Site.StateVal = neStateShip, id
 		node = ship.Node
-		drops = ne.startReward(node, visit, neTrigMap, nil)
+		drops = ne.startReward(node, visit, neTrigMap, nil) // motor: the visit's own (neweducateoutcomes.go)
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29069{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
