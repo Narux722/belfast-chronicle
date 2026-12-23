@@ -101,10 +101,10 @@ type chapterTemplate struct {
 	// motor: the Siren fleets per wave and what they are (ai_refresh, ai_expedition_list; chapterchampions.go)
 	aiRefresh []int
 	champions []uint32
-	// motor: the enemies that come by groups of cells, the ones left for the end and the stage's own (chaptergroups.go)
+	// motor: the enemies that come by groups of cells (chaptergroups.go)
 	groupWaves [][]spawnGroup
-	lastFleets spawnGroup
-	special    [][4]uint32
+	// motor: the stage's events (chapterevents.go)
+	events []*stageEvent
 	// motor: the bosses of a stage with several (chapterbosses.go)
 	stageBosses []stageBoss
 	// motor: the night and the sea fog (weather_grids; chapterweather.go)
@@ -184,6 +184,7 @@ type expeditionTemplate struct {
 	Difficulty uint32 `json:"difficulty"`
 	// motor: what the fleet shows it can drop, [[type, id(, count)]] or "" (chapterships.go)
 	AwardDisplay json.RawMessage `json:"award_display"`
+	DungeonID    uint32          `json:"dungeon_id"` // motor: the stage fought, 0 on the decoys (chapterevents.go)
 	// motor: how an AI fleet chases on the map (chapterchampionmove.go)
 	AI    uint32 `json:"ai"`
 	AIMov uint32 `json:"ai_mov"`
@@ -325,6 +326,7 @@ func loadChapterData() error {
 		if err != nil {
 			return err
 		}
+		template.events = stageEvents(id, false) // motor: (chapterevents.go)
 		chapterTemplates[id] = template
 	}
 	// motor: Clearing Mode's chapters (chapterloop.go)

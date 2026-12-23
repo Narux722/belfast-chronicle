@@ -241,6 +241,7 @@ func TestEngine_Map_FogLandBases(t *testing.T) {
 	session := stageLaidOut(t, 1603, false)
 	group := session.info.MainGroupList[0]
 	base, enemy := session.cell(1, 3), session.cell(1, 5)
+	setCell(enemy, attachEnemy, 162002, cellFlagActive)        // of the fleets that come later
 	group.Pos, group.VisionLv = cellPos(3, 1), proto.Uint32(1) // uncovers (3, 0) to (3, 2)
 	if reply := session.airSupport(1, 4); len(reply.GetAiActList()[0].GetMapUpdate()) != 0 {
 		t.Errorf("in the fog the strike reached %v", reply.GetAiActList()[0].GetMapUpdate())
@@ -406,11 +407,12 @@ func winAt(t *testing.T, game *Game, commanderID uint32, fleet []uint32, at [2]u
 // messages, one fleet without aviation: it enters with visibility 1, each win
 // raises it, the boss arrives in SC_13105 when it reaches 9 and 10, and
 // clearing the map and the boss gives the stage's progress and its three
-// stars' counts. Its last fleet of 16-4 arrives in SC_13105 too.
+// stars' counts. The fleets that come after the first two battles arrive in
+// SC_13105 too.
 func TestEngine_Map_FogSortie(t *testing.T) {
 	official(t)
 	ctx := context.Background()
-	for id, battles := range map[uint32]int{1603: 12, 1604: 14} {
+	for id, battles := range map[uint32]int{1603: 12, 1604: 13} {
 		t.Run(strconv.Itoa(int(id)), func(t *testing.T) {
 			template := chapterTemplates[id] // no encounter in the way of the count
 			ambush, airAttack := template.isAmbush, template.isAirAttack
@@ -450,7 +452,7 @@ func TestEngine_Map_FogSortie(t *testing.T) {
 					case attachBoss:
 						came = won + 1
 					case attachEnemy:
-						if won != battles-1 {
+						if won > 2 {
 							t.Errorf("a fleet came after battle %d of %d", won, battles)
 						}
 					}
