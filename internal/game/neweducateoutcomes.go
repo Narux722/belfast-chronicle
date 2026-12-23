@@ -43,6 +43,8 @@ type neOutcomesConfig struct {
 	Gains map[uint32]neGives `json:"gains"`
 	// and the ones that give the next of these buffs, which stack
 	Stacks map[uint32][]uint32 `json:"stacks"`
+	// the buffs that turn into another when they end
+	Ends map[uint32]uint32 `json:"ends"`
 	// the events shown on a set round, some only after another one
 	Schedule []struct {
 		Event uint32 `json:"event"`
@@ -58,8 +60,9 @@ type neTurn struct {
 }
 
 // neGives are the drops {type, id, number} something gives: one of several
-// lists of them, at random, each as likely.
-type neGives [][][3]int64
+// lists of them, at random, each as likely. With a fourth number, the amount is
+// drawn between the third and it.
+type neGives [][][4]int64
 
 // pick draws one of the lists.
 func (gives neGives) pick() []neDrop {
@@ -68,7 +71,11 @@ func (gives neGives) pick() []neDrop {
 	}
 	var drops []neDrop
 	for _, drop := range gives[rand.IntN(len(gives))] {
-		drops = append(drops, neDrop{uint32(drop[0]), uint32(drop[1]), drop[2]})
+		number := drop[2]
+		if drop[3] != 0 && drop[3] > number {
+			number += rand.Int64N(drop[3] - number + 1)
+		}
+		drops = append(drops, neDrop{uint32(drop[0]), uint32(drop[1]), number})
 	}
 	return drops
 }
@@ -77,6 +84,7 @@ var (
 	neOutcomes   map[uint32]neGives  // drop node -> what it gives
 	neGains      map[uint32]neGives  // number an effect names -> what it gives
 	neStacks     map[uint32][]uint32 // number an effect names -> the buffs it gives one after another
+	neEnds       map[uint32]uint32   // buff -> the one it turns into when it ends
 	neWatchers   map[uint32]bool     // characters with benefits that act on a change
 	neSinceHeld  map[uint32]bool     // buffs that measure since they are held
 	neGainRows   map[uint32]bool     // the hidden buffs among the outcomes: their amounts are gains, with their bonuses
@@ -98,7 +106,7 @@ func loadNewEducateOutcomes() {
 		}
 	}
 	neEventPlace, neTalks, neGainRows = map[uint32]string{}, map[uint32]neDrop{}, map[uint32]bool{}
-	neFirstEnds, neStacks = map[uint32]uint32{}, map[uint32][]uint32{}
+	neFirstEnds, neStacks, neEnds = map[uint32]uint32{}, map[uint32][]uint32{}, map[uint32]uint32{}
 	loadNewEducateCards()
 	for char := range neChars {
 		maps.Copy(neTalks, shipTalks(char))
@@ -166,6 +174,7 @@ func loadNewEducateOutcomes() {
 	}
 	maps.Copy(neGains, config.Gains)
 	maps.Copy(neStacks, config.Stacks)
+	maps.Copy(neEnds, config.Ends)
 	for _, gives := range neOutcomes {
 		for _, drops := range gives {
 			for _, drop := range drops {
@@ -248,20 +257,24 @@ func (state *neState) phase() uint32 {
 	return phase
 }
 
-// grown is what something gives in the next phase: half as much again of each
-// attribute and resource, rounded up, as the costs of the same choices grow in
-// the client's tables (30 Funds, 45 and 68). That it grows is in the wikis, by
-// how much isn't.
+// grown is what something gives in the next phase: a quarter more of each
+// attribute and resource gained and half as much again of each one lost, rounded
+// up each time (5, 7 and 9 Mood; 20, 25 and 32 of an attribute; 10 lost, then
+// 15). Measured in a recording of the official game, where no other scale
+// explains the totals of the three phases; the costs of the same choices, in the
+// client's tables, grow as the losses do (30 Funds, 45 and 68).
 func (gives neGives) grown() neGives {
 	var grown neGives
 	for _, drops := range gives {
-		list := make([][3]int64, 0, len(drops))
+		list := make([][4]int64, 0, len(drops))
 		for _, drop := range drops {
 			if drop[0] == neDropAttr || drop[0] == neDropRes {
-				if drop[2] < 0 {
-					drop[2] = -(-drop[2]*3 + 1) / 2
-				} else {
-					drop[2] = (drop[2]*3 + 1) / 2
+				for i, number := range drop[2:] {
+					if number < 0 {
+						drop[2+i] = -(-number*3 + 1) / 2
+					} else {
+						drop[2+i] = (number*5 + 3) / 4
+					}
 				}
 			}
 			list = append(list, drop)
@@ -308,7 +321,7 @@ func (state *neState) roundEvents() []uint32 {
 	for _, id := range events {
 		free(id)
 	}
-	for range neMapEvents {
+	for range neMapEvents[state.ID] { // motor
 		for _, id := range nePick(weights, 1) {
 			events = append(events, id)
 			free(id)
@@ -400,8 +413,13 @@ const neShipStay = 5
 
 // roundShips are the shipgirls of the round's map: one of each side (site
 // display bg), drawn among those not yet at their last level, who stays while
-// her rounds last.
+// her rounds last. They come from round 6 on to both characters, as in a
+// recording of the official game and in the wiki JP: the round child2_data's
+// unlock has for them (char_event, 10 for Oceana) is only the tutorial's.
 func (state *neState) roundShips() []uint32 {
+	if state.Round <= neShipStay {
+		return nil
+	}
 	stay := (state.Round-1)/neShipStay + 1
 	bySide := map[string][]uint32{}
 	for _, group := range neCharShips[state.ID] {

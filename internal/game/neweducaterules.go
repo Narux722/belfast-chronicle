@@ -128,7 +128,11 @@ func (state *neState) condition(id uint32, ctx *neCtx) bool {
 	}
 	switch config.Type {
 	case 1: // motor: 17 isn't like it, see below
-		return neCompare(state.own(uint32(num(0)), uint32(num(1))), str(2), num(3))
+		owned := state.own(uint32(num(0)), uint32(num(1)))
+		if uint32(num(0)) == neDropRes && uint32(num(1)) == state.resOfType(neResMood) {
+			owned += state.moodAhead // motor: during a schedule, the Mood its next plans haven't taken yet
+		}
+		return neCompare(owned, str(2), num(3))
 	case 2:
 		return neCompare(state.attrSum(), str(0), num(1))
 	case 3:

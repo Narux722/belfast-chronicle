@@ -88,14 +88,44 @@ func TestEngine_NewEducate_ExplorerOutcomes(t *testing.T) {
 	if len(shared) != 4 {
 		t.Errorf("the later phases share the nodes %v with the first, expected the two of Attractions, twice", shared)
 	}
-	if events != 95 || endings != 288 || blank != 50 {
-		t.Errorf("%d events with %d endings, %d of them blank; the wiki's table has 95 and 288, 50 blank", events, endings, blank)
+	if events != 95 || endings != 288 || blank != 0 {
+		t.Errorf("%d events with %d endings, %d of them blank; there are 95 and 288, and they all give something", events, endings, blank)
 	}
 }
 
-// TestEngine_NewEducate_GrowthIsTheCosts: what the events give grows from a
-// phase to the next as the client's costs of the same choices do.
-func TestEngine_NewEducate_GrowthIsTheCosts(t *testing.T) {
+// TestEngine_NewEducate_RangeOfAGain: an amount with a fourth number is drawn
+// between the two, for a loss too, and grows with both.
+func TestEngine_NewEducate_RangeOfAGain(t *testing.T) {
+	gives := neGives{{{neDropAttr, 301, 10, 20}, {neDropAttr, 302, -60, -30}, {neDropAttr, 303, 20}, {neDropAttr, 304, -10}}}
+	later := gives.grown()
+	if want := [][4]int64{{neDropAttr, 301, 13, 25}, {neDropAttr, 302, -90, -45}, {neDropAttr, 303, 25}, {neDropAttr, 304, -15}}; !slices.Equal(later[0], want) {
+		t.Errorf("a phase later %v, expected %v", later[0], want)
+	}
+	seen := map[int64]bool{}
+	for range 2000 {
+		drops := gives.pick()
+		up, down := drops[0].Number, drops[1].Number
+		if up < 10 || up > 20 || down < -60 || down > -30 || drops[2].Number != 20 || drops[3].Number != -10 {
+			t.Fatalf("drawn %v", drops)
+		}
+		seen[up], seen[down] = true, true
+	}
+	if len(seen) != 11+31 {
+		t.Errorf("%d amounts drawn, expected 42", len(seen))
+	}
+}
+
+// TestEngine_NewEducate_Growth: what the events give in the three phases, as a
+// recording of the official game shows it; what they take grows as the client's
+// costs of the same choices do.
+func TestEngine_NewEducate_Growth(t *testing.T) {
+	for _, want := range [][3]int64{{5, 7, 9}, {10, 13, 17}, {15, 19, 24}, {20, 25, 32}, {30, 38, 48}, {1, 2, 3}, {-10, -15, -23}} {
+		gives := neGives{{{neDropAttr, 301, want[0]}}}
+		second := gives.grown()
+		if third := second.grown(); second[0][0][2] != want[1] || third[0][0][2] != want[2] {
+			t.Errorf("%d grows to %d and %d, expected %v", want[0], second[0][0][2], third[0][0][2], want[1:])
+		}
+	}
 	costs, other := 0, []uint32{}
 	for id, node := range neNodes {
 		if id/10000 != 320 {
@@ -105,12 +135,12 @@ func TestEngine_NewEducate_GrowthIsTheCosts(t *testing.T) {
 		if len(cost) == 0 {
 			continue
 		}
-		grown := neGives{{{int64(cost[0].Type), int64(cost[0].ID), cost[0].Number}}}
+		grown := neGives{{{int64(cost[0].Type), int64(cost[0].ID), -cost[0].Number}}}
 		for phase := uint32(1); phase <= 2; phase++ {
 			costs++
 			grown = grown.grown()
 			later := neDropsOf(neNodes[id+phase*10000].OptionCost)
-			if len(later) != 1 || later[0].Number != grown[0][0][2] {
+			if len(later) != 1 || later[0].Number != -grown[0][0][2] {
 				other = append(other, id+phase*10000)
 			}
 		}

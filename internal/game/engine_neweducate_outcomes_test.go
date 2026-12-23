@@ -351,8 +351,14 @@ func TestEngine_NewEducate_EventsOfThePhase(t *testing.T) {
 		for range 40 {
 			places := map[string]uint32{}
 			events := ne.roundEvents()
-			if len(events) < neMapEvents {
-				t.Fatalf("round %d: %d events", round, len(events))
+			series := 0
+			for _, event := range events {
+				if _, ok := neSchedule[event]; ok {
+					series++
+				}
+			}
+			if len(events)-series != 4 {
+				t.Fatalf("round %d: events %v, %d of a series: expected four more", round, events, series)
 			}
 			for _, event := range events {
 				turn, scheduled := neSchedule[event]
@@ -603,8 +609,13 @@ func TestOracle_NewEducate_TalkingToThem(t *testing.T) {
 // for five rounds, long enough for her three visits, and no longer once they
 // are done.
 func TestEngine_NewEducate_ShipgirlsStay(t *testing.T) {
-	for char, from := range map[uint32]uint32{1: 11, 2: 6} {
-		ne := educateAt(char, from)
+	for _, char := range []uint32{1, 2} {
+		for round := uint32(1); round <= 5; round++ {
+			if ne := educateAt(char, round); len(ne.roundShips()) != 0 {
+				t.Errorf("character %d, round %d: %v on the map, they come from round 6 on", char, round, ne.roundShips())
+			}
+		}
+		ne := educateAt(char, 6)
 		var stay []uint32
 		for ; ne.Round <= ne.gameRounds(); ne.Round++ {
 			ne.rollMap()

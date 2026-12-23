@@ -138,6 +138,9 @@ type neState struct {
 	Priority     []nePriority `json:"priority,omitempty"`
 	TarotSelects []uint32     `json:"tarot_selects,omitempty"`
 
+	moodAhead int64    // motor: Mood paid with the schedule for plans not done yet (see condition)
+	ended     []uint32 // motor: the buffs that ended as the round started
+
 	// server only
 	Pending    []neDrop          `json:"pending,omitempty"`       // what the running chain's drop node gives
 	PendingFor []neDrop          `json:"pending_bonus,omitempty"` // and its bonuses
@@ -149,6 +152,7 @@ type neState struct {
 	RoundMoved map[uint32]neMoved `json:"round_moved,omitempty"`
 	GameMoved  map[uint32]neMoved `json:"game_moved,omitempty"`
 	Visited    [][2]uint32        `json:"visited,omitempty"`    // the round's visits to the map
+	PlanMood   []int64            `json:"plan_mood,omitempty"`  // the Mood each plan of the schedule costs
 	Series     []uint32           `json:"series,omitempty"`     // motor: the scheduled events played to their first ending
 	Ships      []uint32           `json:"ships,omitempty"`      // motor: the groups staying on the map
 	ShipsStay  uint32             `json:"ships_stay,omitempty"` // motor: and which stretch of rounds they stay for
@@ -399,7 +403,7 @@ func (game *neGame) nextRound() {
 	state := game.neState
 	state.SiteShips = nil
 	state.Node = 0
-	state.PlanSet, state.PlanCur, state.PlanList = false, 0, nil
+	state.PlanSet, state.PlanCur, state.PlanList, state.PlanMood = false, 0, nil, nil // motor: the last, with its schedule
 	state.Talent, state.Site, state.Chat, state.End, state.Eval = nil, nil, nil, nil, nil
 	state.Mind = false
 	state.Priority = nil
@@ -422,6 +426,7 @@ func (game *neGame) nextRound() {
 			buff.Round = state.Round
 		}
 		if during := neBuffs[buff.ID].During; during != -1 && int64(state.Round) == int64(buff.Round)+during {
+			state.ended = append(state.ended, buff.ID) // motor: some turn into another (endings)
 			continue
 		}
 		kept = append(kept, buff)

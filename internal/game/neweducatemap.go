@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math/rand/v2"
 	"slices"
+	"strings" // motor
 
 	"google.golang.org/protobuf/proto"
 
@@ -23,13 +24,21 @@ const (
 	neStateShop   = 4
 )
 
-// How much a round's map offers is in no table: guesses, from the wiki's
-// screenshots and descriptions (two shipgirls, one per personality side;
-// a few events; a shop shelf).
-const (
-	neMapEvents = 3
-	neMapGoods  = 6
-)
+// How much a round's map offers is in no table. neMapEvents are each character's
+// events besides the one a series has for the round, counted on several rounds of
+// two recordings of the official game.
+var neMapEvents = map[uint32]int{1: 4, 2: 3} // motor: they were 3 to both
+
+// neShelf is how many goods Oceana's shop has in each phase and the strongest it
+// brings, by the "+" their names end with [wiki JP: "4 on turns 8 to 10, 5 on 11
+// to 15 and 6 on 16 to 20, and the stronger ones, with + and ++, come out as
+// they grow" (medium); a recording has 5 on turn 11, one with a +].
+var neShelf = map[uint32]struct{ goods, plus int }{2: {4, 0}, 3: {5, 1}, 4: {6, 2}} // motor
+
+// neShelfPart is how many goods Explorer's shop has of each kind: two attributes
+// or resources, and half of the times two readings or cards besides. Eight shelves
+// of a recording of the official game are all so.
+const neShelfPart = 2 // motor
 
 // neGoodsCharacter is the character a child2_shop row (which has no
 // character column) belongs to: Oceana's goods are below 3000, Explorer's
@@ -61,19 +70,37 @@ func (state *neState) work(kind uint32) uint32 {
 	return first
 }
 
-// rollShops draws the shop's goods.
+// rollShops draws the shop's goods: Oceana's shelf grows with the phase and
+// Explorer's is of one or two parts.
 func (state *neState) rollShops() []uint32 {
+	var shelf []uint32
+	if state.ID == 1 { // motor: it was six of any, to both
+		size := neShelf[max(state.phase(), 2)]
+		shelf = state.drawGoods(size.goods, func(goods neGoodsConfig) bool {
+			return len(goods.Name)-len(strings.TrimRight(goods.Name, "+")) <= size.plus
+		})
+	} else {
+		readings := func(goods neGoodsConfig) bool { return goods.Type == neGoodsChoose || goods.Type == neGoodsUpEntry }
+		shelf = state.drawGoods(neShelfPart, func(goods neGoodsConfig) bool { return !readings(goods) })
+		if rand.IntN(2) == 0 {
+			shelf = append(shelf, state.drawGoods(neShelfPart, readings)...)
+		}
+	}
+	slices.Sort(shelf)
+	return shelf
+}
+
+// drawGoods are some of the character's goods that fit, at random.
+func (state *neState) drawGoods(number int, fits func(neGoodsConfig) bool) []uint32 {
 	var pool []uint32
-	for id := range neGoods {
-		if neGoodsCharacter(id) == state.ID {
+	for id, goods := range neGoods {
+		if neGoodsCharacter(id) == state.ID && fits(goods) { // motor
 			pool = append(pool, id)
 		}
 	}
 	slices.Sort(pool)
 	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
-	pool = pool[:min(len(pool), neMapGoods)]
-	slices.Sort(pool)
-	return pool
+	return pool[:min(len(pool), number)] // motor
 }
 
 // rollMap draws a round's map: its events (roundEvents), the shop's goods and
@@ -89,7 +116,7 @@ func (ne *neGame) rollMap() {
 	}
 	state.Site = site
 	state.SiteShips = nil
-	if !state.unlocked("char_event") || state.InTemp {
+	if state.InTemp { // motor: their round is roundShips'
 		return
 	}
 	state.SiteShips = state.roundShips() // motor: they stay some rounds, it drew them on each
