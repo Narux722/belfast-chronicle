@@ -722,6 +722,16 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2021-12-10",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
@@ -1034,6 +1044,16 @@
       "shop_template": [
        70479
       ]
+     }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2022-08-12",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
      }
     }
    ],
@@ -1395,6 +1415,16 @@
       4792,
       4793,
       4794
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2023-01-13",
+     "activities": [
+      30117
      ],
      "tables": {
       "shop_template": []
@@ -1984,6 +2014,16 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2023-11-17",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
@@ -2297,6 +2337,16 @@
       5323,
       5341,
       5342
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2024-04-19",
+     "activities": [
+      30117
      ],
      "tables": {
       "shop_template": []
@@ -2742,6 +2792,16 @@
        60549
       ]
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2024-10-11",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
@@ -2920,15 +2980,7 @@
       5737
      ],
      "tables": {
-      "shop_template": [
-       60575,
-       60576,
-       60577,
-       60578,
-       90312,
-       90313,
-       90314
-      ]
+      "shop_template": []
      }
     },
     {
@@ -3123,6 +3175,24 @@
        90195,
        90196,
        90197
+      ]
+     }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2025-01-03",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": [
+       60575,
+       60576,
+       60577,
+       60578,
+       90312,
+       90313,
+       90314
       ]
      }
     }
@@ -3380,6 +3450,16 @@
       50068,
       50069,
       50070
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2025-07-18",
+     "activities": [
+      30117
      ],
      "tables": {
       "shop_template": []

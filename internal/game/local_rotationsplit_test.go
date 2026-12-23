@@ -42,14 +42,17 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 		config.Active = active
 		return config
 	}
-	// what each half has and the other does not
+	// what each half has and no other rotation of the test: a campaign several rotations
+	// open, as 3x Core Data, is nobody's own (and has no progress)
+	third, _ := after.Find("r08")
+	shared := rotationScopeOf(third, after.Rotations)
 	scopes := map[string]rotationScope{"h04": rotationScopeOf(first, after.Rotations), "h05": rotationScopeOf(second, after.Rotations)}
 	own := map[string]map[string][]uint32{}
 	for id, other := range map[string]string{"h04": "h05", "h05": "h04"} {
 		own[id] = map[string][]uint32{}
 		for _, kind := range []string{"activity", "task"} {
 			for _, n := range scopes[id].ids(kind) {
-				if !slices.Contains(scopes[other].ids(kind), n) {
+				if !slices.Contains(scopes[other].ids(kind), n) && !slices.Contains(shared.ids(kind), n) {
 					own[id][kind] = append(own[id][kind], n)
 				}
 			}
