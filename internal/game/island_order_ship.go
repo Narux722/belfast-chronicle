@@ -24,11 +24,9 @@ import (
 // island_shiporder_list_quantity of them) can be taken in place of a slot's
 // job, and drawn again every island_shiporder_refresh_cd.
 //
-// no source: what a job or offer asks for and brings (orderCost: items worth
-// the island_order_price Development Funds of the island's level, both
-// ways), how long it sails (that worth in seconds times
-// order_ship_time_coefficient, from half an hour to four hours), and that a
-// new job is there at once.
+// no source: which items a job or offer asks for and brings (orderCost, both
+// ways), and that a new job is there at once. motor: what they are worth is
+// shipOrderValue, and how long it sails that worth in seconds (shipLoadTime).
 
 // IslandShipOrderSlot.STATE_*
 const (
@@ -55,20 +53,25 @@ func (state *islandState) shipSlot(id uint32) *protobuf.PB_ISLAND_ORDER_SHIP_SLO
 	return nil
 }
 
-// shipOrderValue is what a transport job is worth: the Development Funds of
-// a common order at the island's level.
-func (state *islandState) shipOrderValue() (value, level uint32) {
-	level = orderAskLevel(state.orderLevel()) // motor: the level 40's from 41 on
-	_, funds := orderAward(level, islandTendencyCommon, false)
-	return max(funds, 1), level
+// shipOrderValue is what a transport job is worth, both ways. motor: six standard
+// orders of the island's level (orderWorth), four at the first ones. Recordings of
+// the official game have 390 of 400 at level 8, 1,190 and 1,200 at one of level 10
+// to 19, and 4,600 to 4,800 at level 39 and past 41; with order_ship_award_coefficient
+// 25 that makes the 1,050 to 1,200 funds a job WIKIRU counts.
+func (state *islandState) shipOrderValue() uint32 {
+	level := orderAskLevel(state.orderLevel()) // motor: the level 40's from 41 on
+	if level < 10 {
+		return 4 * orderWorth(level)
+	}
+	return 6 * orderWorth(level)
 }
 
 // newShipGoods draws a job's loads and reward.
 func (state *islandState) newShipGoods() (cost, reward []*protobuf.PB_ISLAND_ITEM) {
-	value, level := state.shipOrderValue()
-	cost = state.orderCost(value, level)
+	value := state.shipOrderValue() // motor: six orders
+	cost = state.orderCost(value)
 	for range 3 {
-		reward = state.orderCost(value, level)
+		reward = state.orderCost(value) // motor: by its worth alone
 		if !slices.ContainsFunc(reward, func(item *protobuf.PB_ISLAND_ITEM) bool {
 			return slices.ContainsFunc(cost, func(other *protobuf.PB_ISLAND_ITEM) bool { return other.GetId() == item.GetId() })
 		}) {
@@ -82,13 +85,15 @@ func (state *islandState) newShipGoods() (cost, reward []*protobuf.PB_ISLAND_ITE
 // motor: cut by the island's transport efficiency (islandAbilityTransport), 5%
 // of the whole a technology: a picture of the official game (EN wiki, Island
 // Planner, Transport Jobs) has 8 Premium Wood, 17 Strawberries and 3 Bauxite
-// Ore, worth 4,698, at 1:10:28, two technologies less.
+// Ore, worth 4,698, at 1:10:28, two technologies less. The recordings agree to
+// the second with none (390 at 6:30), one (1,200 at 19:00) and three (4,800 at
+// 1:08:00).
 func (state *islandState) shipLoadTime(cost []*protobuf.PB_ISLAND_ITEM) uint32 {
 	value := uint32(0)
 	for _, item := range cost {
 		value += islandOrderItems[item.GetId()].OrderPrice * item.GetNum()
 	}
-	seconds := min(max(value*max(islandSetInt("order_ship_time_coefficient"), 1), 1800), 4*3600)
+	seconds := value * max(islandSetInt("order_ship_time_coefficient"), 1)
 	return seconds * (100 - min(state.islandAbilityEffects(islandAbilityTransport), 100)) / 100 // motor: with the transport efficiency
 }
 
