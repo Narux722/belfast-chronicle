@@ -88,6 +88,48 @@ func TestEngine_FleetsSiren_Chase(t *testing.T) {
 	}
 }
 
+// TestEngine_Map_ChaseNoDetour: with an enemy a fleet is engaged with between a
+// Siren fleet and the only free one, it stays, though there is another way as
+// short; moved out of the way, it goes, vertical steps first.
+func TestEngine_Map_ChaseNoDetour(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 1750001, false)
+	session.info.AiList = nil
+	walkable := map[[2]uint32]bool{}
+	for _, grid := range session.template.grids {
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && grid.kind != gridBoss // it doesn't stop there
+		if grid.walkable {
+			setCell(session.cell(grid.row, grid.column), attachNone, 0, 0)
+		}
+	}
+	siren := session.template.champions[0]
+	tried := 0
+	for at := range walkable {
+		middle, goal, around := [2]uint32{at[0] + 1, at[1]}, [2]uint32{at[0] + 2, at[1] + 1}, [2]uint32{at[0], at[1] + 1}
+		if !walkable[at] || !walkable[middle] || !walkable[goal] || !walkable[around] || !walkable[[2]uint32{middle[0] + 1, middle[1]}] || !walkable[[2]uint32{around[0] + 1, around[1]}] {
+			continue
+		}
+		tried++
+		session.info.AiList = nil
+		session.addChampion(at[0], at[1], siren)
+		self := session.info.GetAiList()[0]
+		fleets := session.info.GetMainGroupList()
+		fleets[0].Pos, fleets[1].Pos = cellPos(middle[0], middle[1]), cellPos(goal[0], goal[1])
+		setCell(session.cell(middle[0], middle[1]), attachEnemy, session.template.enemies[0].id, cellFlagActive)
+		if path := session.chasePath(at, self, nil); len(path) != 0 {
+			t.Errorf("from %v, with the battle on %v and the free fleet on %v: %v", at, middle, goal, path)
+		}
+		setCell(session.cell(middle[0], middle[1]), attachNone, 0, 0)
+		fleets[0].Pos = proto.CloneOf(fleets[1].Pos)
+		if path := session.chasePath(at, self, nil); len(path) != 2 || path[0] != middle {
+			t.Errorf("from %v to %v: %v", at, goal, path)
+		}
+	}
+	if tried == 0 {
+		t.Fatal("no place to try it")
+	}
+}
+
 // TestEngine_Map_ChasePace: played as the client does, a move and the enemy's
 // turn after it, a fleet with ai_mov n goes after every n moves, not on the
 // ones in between.

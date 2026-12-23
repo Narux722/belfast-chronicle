@@ -14,7 +14,9 @@ package game
 // through nor stops on an enemy a fleet is engaged with, and doesn't stop on
 // the cell the boss is known to spawn on (CN wiki, 刷怪点: "精英舰队不会去真的
 // BOSS点", a fleet standing on it isn't chased; known here: the boss standing,
-// or the map's only boss cell). CN wiki: in Clearing Mode the elite fleets
+// or the map's only boss cell). It takes the way it would with nobody on the
+// map, vertical steps first, and doesn't go around: an enemy a fleet is engaged
+// with on that way holds it, however near another way is. CN wiki: in Clearing Mode the elite fleets
 // don't chase. The client plays the
 // move from ai_act_list (ChapterAIAction: ai_pos and move_path, each cell
 // walkable) and moves the fleet's champion there (applyToChampion): only the
@@ -43,7 +45,7 @@ const (
 	commonChaseSteps   = 1 // a common fleet's, "1マス"
 	championNoMove     = 1000
 
-	commonFleetTypes = 13 // expedition_data_template.type up to it: the common fleets
+	commonFleetTypes = 12 // expedition_data_template.type up to it: the common fleets
 )
 
 // fleetMoves is whether a fleet of that expedition goes about the stage's
@@ -52,10 +54,10 @@ func (template *chapterTemplate) fleetMoves(expedition uint32) bool {
 	return template.isAI && championPeriod(expedition) > 0
 }
 
-// putFleet puts an enemy fleet on cell: in ai_list when it moves, else as the
-// cell's own. It is what map_update has to tell, nil when ai_list does.
+// putFleet puts an enemy fleet on cell: in ai_list when it moves or can't be
+// attacked, else as the cell's own. It is what map_update has to tell, nil when ai_list does.
 func (session *chapterSession) putFleet(cell *protobuf.CHAPTERCELLINFO_P13, expedition uint32) *protobuf.CHAPTERCELLINFO_P13 {
-	if !session.template.fleetMoves(expedition) {
+	if !session.template.fleetMoves(expedition) && expeditionTemplates[expedition].Type != expeditionTypeUntouchable {
 		setCell(cell, attachEnemy, expedition, cellFlagActive)
 		return cell
 	}
@@ -90,7 +92,7 @@ func championPeriod(expedition uint32) uint32 {
 		if row.AIMov > 1 {
 			return row.AIMov
 		}
-	case harbourAI: // chapterharbour.go
+	case harbourAI, lairAI: // chapterharbour.go
 		return row.AIMov
 	}
 	return 0
@@ -144,8 +146,9 @@ func (session *chapterSession) chaseCells(walkable map[[2]uint32]bool, self *pro
 }
 
 // chasePath is the cells a fleet at from walks toward the nearest of the
-// player's this move: the start of a shortest path, up to chaseSteps cells,
-// cut back to the last one it may stop on. With a harbour to go to, that is
+// player's that isn't engaged this move: the start of the shortest path there is
+// without fleets, up to chaseSteps cells, cut where it can't go through and back
+// to the last one it may stop on. With a harbour to go to, that is
 // where it walks, and a fleet of the player's in the way stops it.
 func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERCELLINFO_P13, harbour *[2]uint32) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
@@ -161,11 +164,11 @@ func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERC
 		queue = queue[1:]
 		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
 			next := [2]uint32{uint32(int(current[0]) + delta[0]), uint32(int(current[1]) + delta[1])}
-			if _, seen := previous[next]; seen || !pass(next) {
+			if _, seen := previous[next]; seen || !walkable[next] {
 				continue
 			}
 			previous[next] = current
-			if harbour != nil && next == *harbour || harbour == nil && session.occupied(next[0], next[1]) && !session.chaseBossCells[next] {
+			if harbour != nil && next == *harbour || harbour == nil && session.occupied(next[0], next[1]) && pass(next) && !session.chaseBossCells[next] {
 				goal = &next
 				break
 			}
@@ -180,6 +183,9 @@ func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERC
 		path = append([][2]uint32{at}, path...)
 	}
 	path = path[:min(len(path), chaseSteps(self.GetItemId()))]
+	if at := slices.IndexFunc(path, func(step [2]uint32) bool { return !pass(step) }); at >= 0 {
+		path = path[:at]
+	}
 	if harbour != nil {
 		if at := slices.IndexFunc(path, func(step [2]uint32) bool { return session.occupied(step[0], step[1]) }); at >= 0 {
 			path = path[:at+1]
@@ -207,6 +213,12 @@ func (session *chapterSession) chaseFleets(reply *protobuf.SC_13104) {
 		period := championPeriod(champion.GetItemId())
 		at := [2]uint32{champion.GetPos().GetRow(), champion.GetPos().GetColumn()}
 		if period == 0 || moves == 0 || moves%period != 0 || session.occupied(at[0], at[1]) {
+			continue
+		}
+		if expeditionTemplates[champion.GetItemId()].AI == lairAI {
+			if act := session.launch(champion); act != nil { // chapterharbour.go
+				reply.AiActList = append(reply.AiActList, act)
+			}
 			continue
 		}
 		var harbour *[2]uint32

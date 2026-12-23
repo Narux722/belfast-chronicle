@@ -134,6 +134,9 @@ func TestEngine_Map_HarbourRaided(t *testing.T) {
 			before := len(session.info.GetAiList())
 			for _, act := range harbourMoves(session, 1) {
 				if act.GetHpDel() == 0 {
+					if act.TargetPos == nil {
+						before += len(act.GetMapUpdate()) // one Illustrious launched
+					}
 					continue
 				}
 				raids++
@@ -187,6 +190,75 @@ func TestEngine_Map_HarbourGun(t *testing.T) {
 	}
 	if !slices.Equal(turns, []uint32{0, 3, 6}) || len(session.info.GetAiList()) != 1 {
 		t.Errorf("it shoots on turns %v and leaves %d fleets", turns, len(session.info.GetAiList()))
+	}
+}
+
+// TestEngine_Map_HarbourSquadrons: Illustrious stands among the AI fleets of A2
+// and C2 of Empyreal Tragicomedy, where no fleet goes; every second friendly
+// move a squadron comes out next to her, with the boss on the map too, and none
+// in Clearing Mode. She keeps nobody waiting for the boss.
+func TestEngine_Map_HarbourSquadrons(t *testing.T) {
+	official(t)
+	for _, id := range []uint32{2100162, 2100172} {
+		for _, loop := range []bool{false, true} {
+			session := stageLaidOut(t, id, loop)
+			at := slices.IndexFunc(session.info.GetAiList(), untouchable)
+			if at < 0 {
+				t.Errorf("%d (loop %v): she isn't there: %v", id, loop, session.info.GetAiList())
+				continue
+			}
+			lair := session.info.GetAiList()[at].GetPos()
+			if left := session.championsLeft(); left != len(session.info.GetAiList())-1 {
+				t.Errorf("%d (loop %v): %d fleets left of %d", id, loop, left, len(session.info.GetAiList()))
+			}
+			if !session.blocked(lair.GetRow(), lair.GetColumn()) {
+				t.Errorf("%d (loop %v): a fleet can go onto her", id, loop)
+			}
+			for _, boss := range []bool{false, true} {
+				if boss {
+					session.info.KillCount = proto.Uint32(session.template.bossRefresh)
+					if session.spawnBoss() == nil {
+						t.Fatalf("%d (loop %v): no boss", id, loop)
+					}
+				}
+				for move := 1; move <= 6; move++ {
+					// alone with her: the harbour isn't what is looked at
+					session.info.AiList = slices.DeleteFunc(session.info.AiList, func(fleet *protobuf.CHAPTERCELLINFO_P13) bool { return !untouchable(fleet) })
+					acts := harbourMoves(session, 1)
+					if want := !loop && move%2 == 0; !want {
+						if len(acts) != 0 {
+							t.Errorf("%d (loop %v), move %d: %v", id, loop, move, acts)
+						}
+						continue
+					}
+					if len(acts) != 1 || !proto.Equal(acts[0].GetAiPos(), lair) || len(acts[0].GetMovePath()) != 0 || len(acts[0].GetMapUpdate()) != 1 {
+						t.Fatalf("%d, move %d: %v", id, move, acts)
+					}
+					squadron := acts[0].GetMapUpdate()[0]
+					if expeditionTemplates[squadron.GetItemId()].Type != expeditionTypeAir || squadron.GetItemType() != attachChampion || absDiff(squadron.GetPos().GetRow(), lair.GetRow())+absDiff(squadron.GetPos().GetColumn(), lair.GetColumn()) != 1 {
+						t.Errorf("%d, move %d: %v next to %v", id, move, squadron, lair)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestEngine_Map_SquadronPace: an air squadron goes two cells with each friendly
+// move, and the other fleets that go for a harbour one.
+func TestEngine_Map_SquadronPace(t *testing.T) {
+	official(t)
+	for expedition, want := range map[uint32]int{1250231: 2, 1250241: 2, 1250831: 2, 1250841: 2, 1250101: 1, 1250109: 1} {
+		if got := chaseSteps(expedition); got != want {
+			t.Errorf("%d: %d cells", expedition, got)
+		}
+	}
+	session := stageLaidOut(t, 2100172, false)
+	session.info.AiList, session.info.MainGroupList = nil, nil
+	session.addChampion(2, 4, 1250831)
+	acts := harbourMoves(session, 1)
+	if len(acts) != 1 || len(acts[0].GetMovePath()) != 2 {
+		t.Errorf("the squadron: %v", acts)
 	}
 }
 
