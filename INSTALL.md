@@ -151,7 +151,11 @@ Some of them change values the game also reads from its own tables (dates of eve
 
 ## Updating
 
-- **The server**: replace the binary and the `data` folder, keep `.cache` and your `data/EN/server` files. Start it: the database migrates itself. Make a backup first.
+- **The server**, with the game closed:
+  1. Stop it and make a backup (`belfast backup`). Keep `.cache`: it has the database.
+  2. Replace the binary and the **whole** `data` folder. Don't keep the old `data/EN/server`: most of what is in it comes with each version, and a server started with an older one lacks what the new version brings (the log names the files that are missing).
+  3. Put back in `data/EN/server` only the files you made or changed yourself.
+  4. Start it: the database migrates itself.
 - **The game**: a newer client needs the data of its version. Until the data is updated, keep the version pinned.
 
 ## License

@@ -1,6 +1,13 @@
 package game
 
-import "github.com/ggmolly/belfast/internal/gamedata"
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
+)
 
 // loadGameData reads every config table the handlers use, once at startup:
 // as is (gamedata.Load) or into what the handlers index (ships, construction,
@@ -9,6 +16,10 @@ func loadGameData() error {
 	// motor: the load keeps each table it reads; the large ones go when it
 	// is over (gamedata/memo.go)
 	defer gamedata.Trim()
+	if missing := gamedata.MissingServerContent(); len(missing) > 0 { // motor: a server folder of an earlier version (gamedata/serverdata.go)
+		logger.WithFields("Data").Warn(fmt.Sprintf("%s lacks %s, which this version brings: the folder is of an earlier one. Stages, pages and rewards that need them will be incomplete. Replace the whole data folder with this version's and put back only your own files.",
+			filepath.Dir(gamedata.ServerFilePath(missing[0])), strings.Join(missing, ", "))) // motor: idem
+	} // motor: idem
 	return loadExtrasExt(gamedata.LoadAll( // motor: an extension point (motor_ext.go)
 		loadShipData,
 		gamedata.Load("equip_upgrade_data", &equipTransforms),

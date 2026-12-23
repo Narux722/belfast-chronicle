@@ -115,7 +115,8 @@ This file becomes the next version's when it is released.
 - **After losing the connection and coming back without logging in**, the augment depot grew by its whole size each time, the chats of the Private Quarters came twice, and the standings of the Exercises and what the guild's members do stopped arriving. A daily mission claimed before a midnight that went by meanwhile stayed claimed. The game gets what it needs to be as after a login.
 - **A game that waited half a minute for an answer** comes back without asking for its data, and got nothing more on its own: no change of day, no resources, no chat. It gets its data behind the first answer.
 - **A request whose answer was lost when the connection broke** was done again when the game came back: built, bought or claimed twice. When it is certain that it is the same one, it is answered and not done. When it could also be you doing the same thing again, it is done.
+- **A server folder of an earlier version is told at start-up.** With `data/EN/server` kept from one, the server started without a word and lacked what the new version brought: the events of the maps, the points of the companion pages. The log names the files that are missing.
 
 ## Upgrading
 
-Replace the binary; the database needs no migration. A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4, or in four stages of older events, by an earlier version still can't be won: retreat and sortie again.
+Replace the binary and the whole `data` folder, and put back only your own files (see Updating in `INSTALL.md`); the database needs no migration. A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4, or in four stages of older events, by an earlier version still can't be won: retreat and sortie again.
