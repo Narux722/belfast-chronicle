@@ -15,6 +15,7 @@ This file becomes the next version's when it is released.
 - **Affinity from battles** is the official game's: 3 to 9 hundredths a win for every ship, and twice as much for the MVP, about 16 battles a point. It took about 22, and the flagship got more than her share.
 - **The EXP of a battle is rounded as in the official game**: a ship's could be 1 to 3 too high, and the commander's in Operation Siren 1 too low against common fleets (48 with a full fleet, not 47).
 - **The blessing of the New Year shrine for your secretary** ("Fruitful Courtship", "Romantic") goes on past 90 Affinity, up to 100, or 200 with a Promise, and gives 1 more every 10 hours, as measured in the official game. It stopped at 90, and under it gave twice as much.
+- **Supply Line Disruption 95** gives its gear parts in T2, T3 and T4. About four of the fourteen were T1, which the official stage doesn't give.
 - **The missions that count a map's stars** ("Gain a total of 12 stars") moved with the next battle, not with the star won on leaving the map: the last one could not be claimed until another sortie.
 - **Daily missions already claimed came back after logging in again.** The game adds to its list, at zero, every daily the server does not name, and the login only named the ones still to claim: the claimed ones showed as new and could be neither done nor claimed. They now arrive as claimed ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)). The same went for the "Daily Random Missions" row of the UR exchange pages, which read 0/0.
 
