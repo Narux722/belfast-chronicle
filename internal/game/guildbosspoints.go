@@ -13,9 +13,8 @@ package game
 //
 // The bar's length depends on how many members took part in the operation's
 // missions (the client's own help, guild_event_help_tip; CN wiki, 大舰队). It is
-// set as the boss appears and doesn't move after. No table has it:
-// guildBossBars are what players saw a battle take off it, so the lengths are
-// deduced.
+// set as the boss appears and doesn't move after. No table has it: it is deduced
+// from what players and recordings of the official game show (guildBossShares).
 
 import (
 	"context"
@@ -48,30 +47,34 @@ func (f guildBossFormula) points(damage uint64, hp uint32) uint32 {
 	return uint32(math.Floor(f.base + f.factor*math.Pow(float64(min(damage, uint64(hp))), f.power)))
 }
 
-// guildBossBars are the bars deduced from what players reported, by the
-// members in the operation. Only 699 and 700 give the first report, 301 points
-// that left 56.9 %: it is how the client writes 399 of 700 (it cuts to a tenth).
-// The other two are round, and the lengths between them and past the last one,
-// a straight line.
-//   - 1: 2025-07-27, a guild of one, 301 points, 100 % to 56.9 %
-//     [azurlane.wikiru.jp, コメント/大艦隊];
-//   - 10: 2021-01-14, a guild of 10, 301 points, "about 10 % or 9 %" [the same];
-//   - 40: January 2021, 40 members took part, 300 points were about 0.8 %
-//     [zhuanlan.zhihu.com/p/343677224].
+// guildBossShares are the points each member who took part puts on the bar, by
+// operation: deduced, no source has them. The game shows what is left of the bar
+// cut to a tenth of a percent and the points of each member, so the points of a
+// battle and the percent before and after it give the bar. By the members:
 //
-// A fourth one agrees: 2021-01-14, a guild of 46, 300 points, 1 % [the JP wiki's].
-var guildBossBars = []struct{ members, points uint32 }{{1, 700}, {10, 3200}, {40, 37_500}}
+//   - operation 4: a guild of one, 301 points, 100 to 56.9 %: 699 or 700 [2025,
+//     azurlane.wikiru.jp, コメント/大艦隊]; 37 or more, 25,050 to 33,680 [a 2023
+//     recording, the ranking of a boss already beaten]; a guild of 46, 300
+//     points, 1 %: 27,300 to 33,300 [the same page, 2021]; 48 or 49 of a guild,
+//     300 points, some 0.8 % [2021, zhuanlan.zhihu.com/p/343677224];
+//   - operation 3: a guild with 9 members, 202 points, 75.8 to 70.6 %: 3,811 to
+//     3,961 [a 2021 recording]; one with 10, 301 points, "about 10 % or 9 %" [the
+//     JP page, 2021].
+//
+// 700 and 425 a member fit them all, and the nine other bars measured in
+// recordings, from 8,361 to 37,630, are the ones of 20 to 53 members. Operations
+// 1 and 2 have no measure: they have the same part of what the operation costs
+// (consume: 1,000 and 2,000, against 3,000 and 5,000).
+var guildBossShares = map[uint32]uint32{1: 140, 2: 280, 3: 425, 4: 700}
 
-// guildBossBar is the bar of a boss for an operation of that many members.
-func guildBossBar(members int) uint32 {
-	n, from := uint32(max(members, 1)), guildBossBars[0]
-	for i, to := range guildBossBars[1:] {
-		if n <= to.members || i == len(guildBossBars)-2 {
-			return from.points + (n-from.members)*(to.points-from.points)/(to.members-from.members)
-		}
-		from = to
+// guildBossBar is the bar of the boss of an operation that many members took
+// part in.
+func guildBossBar(operationID uint32, members int) uint32 {
+	share, ok := guildBossShares[operationID]
+	if !ok {
+		share = guildOperations[operationID].Consume * 14 / 100
 	}
-	return from.points
+	return max(share, 1) * uint32(max(members, 1))
 }
 
 // participants are the members with a fleet on any of the operation's
@@ -89,7 +92,7 @@ func (state *guildOperationState) participants() int {
 func (state *guildOperationState) setBossBar(ctx context.Context, queries *db.Queries) error {
 	op := &state.op
 	old := op.BossHp
-	op.BossHp = guildBossBar(state.participants())
+	op.BossHp = guildBossBar(op.OperationID, state.participants())
 	op.BossDamage = scaleGuildBossDamage(op.BossDamage, old, op.BossHp)
 	if err := queries.SetGuildBossBar(ctx, db.SetGuildBossBarParams{BossHp: op.BossHp, BossDamage: op.BossDamage, ID: op.ID}); err != nil {
 		return err

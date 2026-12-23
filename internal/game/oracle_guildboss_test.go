@@ -36,34 +36,72 @@ func TestOracle_Guild_BossPoints(t *testing.T) {
 	}
 }
 
-// TestOracle_Guild_BossBar: the bars players reported, as the client writes
-// what is left of them (GuildMissionBossPage:UpdateBossInfo), and longer with
-// each member more.
+// TestOracle_Guild_BossBar: the bars that players and recordings of the official
+// game show, as the client writes what is left of them, cut to a tenth
+// (GuildMissionBossPage:UpdateBossInfo): the ones whose members are known, by
+// them, and the others as the bar of some number of members up to 60.
 func TestOracle_Guild_BossBar(t *testing.T) {
-	left := func(members int, points uint32) float64 {
-		bar := float64(guildBossBar(members))
-		percent := (bar - float64(points)) / bar * 100
-		return percent - math.Mod(percent, .1)
+	// x - x % 0.1, as the client: 399 of 700 is 56.9
+	cut := func(percent float64) float64 { return math.Round((percent-math.Mod(percent, .1))*10) / 10 }
+	// some damage before the battle takes the bar from one percent to the other
+	fits := func(bar, points uint32, before, after float64) bool {
+		for dealt := uint32(0); dealt+points <= bar; dealt++ {
+			left := func(d uint32) float64 { return cut(float64(bar-d) / float64(bar) * 100) }
+			if (left(dealt) == before || dealt == 0 && before == 100) && left(dealt+points) == after {
+				return true
+			}
+		}
+		return false
 	}
-	if got := left(1, 301); math.Abs(got-56.9) > .01 {
-		t.Errorf("a guild of one after 301 points: %.2f %% left, 56.9 reported", got)
-	}
-	if got := 100 - left(10, 301); got < 9 || got > 10 {
-		t.Errorf("a guild of 10: 301 points take %.2f %%, about 10 or 9 reported", got)
-	}
-	if got := 100 - left(40, 300); got < .75 || got > .9 {
-		t.Errorf("40 members: 300 points take %.2f %%, about 0.8 reported", got)
-	}
-	if got := 100 - left(46, 300); got < .5 || got >= 2 {
-		t.Errorf("46 members: 300 points take %.2f %%, 1 reported", got)
-	}
-	for members := 1; members < 60; members++ {
-		if guildBossBar(members+1) <= guildBossBar(members) {
-			t.Errorf("%d members: %d; %d: %d", members, guildBossBar(members), members+1, guildBossBar(members+1))
+	for _, c := range []struct {
+		operation     uint32
+		least, most   int // members who took part
+		points        uint32
+		before, after float64
+	}{
+		{4, 1, 1, 301, 100, 56.9},
+		{3, 9, 9, 202, 75.8, 70.6},
+		{4, 46, 60, 300, 100, 99},
+		{4, 40, 49, 300, 100, 99.1},
+		{3, 1, 60, 301, 100, 96.4},
+		{3, 1, 60, 301, 15.4, 14.2},
+		{4, 1, 60, 301, 77.4, 75.4},
+		{4, 1, 60, 301, 94, 92.2},
+		{4, 1, 60, 300, 93.9, 92.7},
+		{4, 1, 60, 301, 15.5, 14.4},
+		{4, 1, 60, 301, 61.9, 60.8},
+		{4, 25, 50, 301, 76.1, 75},
+		{4, 1, 60, 301, 71, 69.9},
+		{4, 1, 60, 301, 56.7, 55.7},
+		{4, 1, 60, 301, 84, 83.1},
+	} {
+		found := false
+		for members := c.least; members <= c.most && !found; members++ {
+			found = fits(guildBossBar(c.operation, members), c.points, c.before, c.after)
+		}
+		if !found {
+			t.Errorf("operation %d, %d to %d members: no bar goes from %.1f to %.1f %% with %d points", c.operation, c.least, c.most, c.before, c.after, c.points)
 		}
 	}
-	if guildBossBar(0) != guildBossBar(1) {
-		t.Errorf("nobody: a bar of %d", guildBossBar(0))
+	// a guild of ten, "about 10 % or 9 %" with 301 points: seven or eight of them
+	for members := 7; members <= 8; members++ {
+		if took := 301 / float64(guildBossBar(3, members)) * 100; took < 8.5 || took > 10.5 {
+			t.Errorf("operation 3, %d members: 301 points take %.2f %%", members, took)
+		}
+	}
+	// the ranking of a boss beaten with 37 members or more: 25,050 to 33,680
+	if bar := guildBossBar(4, 37); bar < 25_050 || bar > 33_680 {
+		t.Errorf("operation 4, 37 members: a bar of %d", bar)
+	}
+	for operation := range guildOperations {
+		for members := 1; members < 60; members++ {
+			if bar := guildBossBar(operation, members); guildBossBar(operation, members+1) <= bar || bar > 42_000 {
+				t.Errorf("operation %d, %d members: %d", operation, members, bar)
+			}
+		}
+		if guildBossBar(operation, 0) != guildBossBar(operation, 1) {
+			t.Errorf("operation %d, nobody: a bar of %d", operation, guildBossBar(operation, 0))
+		}
 	}
 }
 
@@ -147,10 +185,10 @@ func (g *guildAtWork) newDay() {
 // members who sent a fleet, a battle takes its points off it and shows them as
 // the contribution, and the boss falls with its last point.
 func TestEngine_Guild_BossBarByTheMembersWhoTookPart(t *testing.T) {
-	if op := newGuildAtWork(t, 1).bossUp(10); op.BossHp != 3200 || op.BossDamage != 0 {
+	if op := newGuildAtWork(t, 4).bossUp(10); op.BossHp != 7000 || op.BossDamage != 0 {
 		t.Fatalf("ten members: a bar of %d with %d off it", op.BossHp, op.BossDamage)
 	}
-	g := newGuildAtWork(t, 1)
+	g := newGuildAtWork(t, 4)
 	op := g.bossUp(1)
 	if op.BossHp != 700 {
 		t.Fatalf("one member: a bar of %d", op.BossHp)
@@ -178,7 +216,7 @@ func TestEngine_Guild_BossBarByTheMembersWhoTookPart(t *testing.T) {
 // TestEngine_Guild_BossBarStays: the bar is the one the boss appeared with,
 // whoever sends a fleet to a mission still running after.
 func TestEngine_Guild_BossBarStays(t *testing.T) {
-	g := newGuildAtWork(t, 1)
+	g := newGuildAtWork(t, 4)
 	op := g.bossUp(3)
 	g.at(0, func(tx *Tx, state *guildOperationState) {
 		for i := range uint32(8) {
@@ -189,7 +227,7 @@ func TestEngine_Guild_BossBarStays(t *testing.T) {
 		if state.participants() != 11 {
 			t.Fatalf("%d members with a fleet, want 11", state.participants())
 		}
-		if state.op.BossHp != op.BossHp || state.op.BossHp != guildBossBar(3) {
+		if state.op.BossHp != op.BossHp || state.op.BossHp != guildBossBar(op.OperationID, 3) {
 			t.Fatalf("the bar went from %d to %d", op.BossHp, state.op.BossHp)
 		}
 	})
@@ -200,7 +238,7 @@ func TestEngine_Guild_BossBarStays(t *testing.T) {
 // stays whole.
 func TestEngine_Guild_BossAlmostBeatenBefore(t *testing.T) {
 	for _, c := range []struct{ damage, want uint32 }{{0, 0}, {1, 0}, {500_000, 350}, {999_000, 699}, {999_999, 699}} {
-		g := newGuildAtWork(t, 1)
+		g := newGuildAtWork(t, 4)
 		op := g.bossUp(1)
 		inTx(t, g.game, g.commander, func(tx *Tx) error {
 			return tx.SetGuildBossBar(tx.ctx, db.SetGuildBossBarParams{BossHp: 1_000_000, BossDamage: c.damage, ID: op.ID})
@@ -226,7 +264,7 @@ func TestEngine_Guild_BossAlmostBeatenBefore(t *testing.T) {
 // with the battle's million as its bar gets one of its own, with what each
 // member had taken off it in proportion, and once only.
 func TestEngine_Guild_BossUpFromBefore(t *testing.T) {
-	g := newGuildAtWork(t, 1)
+	g := newGuildAtWork(t, 4)
 	op := g.bossUp(4)
 	inTx(t, g.game, g.commander, func(tx *Tx) error {
 		if err := tx.SetGuildBossBar(tx.ctx, db.SetGuildBossBarParams{BossHp: 1_000_000, BossDamage: 250_000, ID: op.ID}); err != nil {
@@ -240,7 +278,7 @@ func TestEngine_Guild_BossUpFromBefore(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if bar := guildBossBar(4); state.op.BossHp != bar || state.op.BossDamage != bar/4 || member.BossDamage != bar/4 {
+			if bar := guildBossBar(op.OperationID, 4); state.op.BossHp != bar || state.op.BossDamage != bar/4 || member.BossDamage != bar/4 {
 				t.Fatalf("a bar of %d with %d off it, %d the commander's; want %d and a quarter", state.op.BossHp, state.op.BossDamage, member.BossDamage, bar)
 			}
 		})
