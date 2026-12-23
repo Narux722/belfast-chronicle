@@ -423,6 +423,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if err := tx.recordChapterDrops(session.template.id, reply.ExtraDropInfo); err != nil {
 			return err
 		}
+		if win && extraStage { // motor: the EX stage's record, as the client keeps it (extrachapterrank.go)
+			if err := tx.raiseExtraChapterRecord(req.GetData(), req.GetTotalTime(), req.GetExtraParam(), time.Now()); err != nil {
+				return err
+			}
+		}
 		if win { // motor: the PT pages that count battles (eventpt.go)
 			if err := tx.creditBattlePT(uint32(len(req.GetKillIdList())), time.Now()); err != nil {
 				return err
