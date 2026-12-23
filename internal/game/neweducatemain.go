@@ -270,7 +270,7 @@ func (game *Game) handleNewEducateTriggerNode(client *connection.Client, req *pr
 			next = 0
 		}
 		if node.Type == neNodeDrop { // motor: what this ending of an event gives, it was nothing
-			prize := neOutcome(ne.Node)
+			prize := ne.resolved(neOutcome(ne.Node))
 			ne.Pending = append(ne.Pending, prize...)
 			ne.PendingFor = append(ne.PendingFor, ne.bonus(prize, nil)...)
 			if event, ok := neFirstEnds[ne.Node]; ok {

@@ -125,8 +125,11 @@ func (game *Game) handleNewEducateRefreshChoice(client *connection.Client, req *
 		if p.Rerolls[idx] >= limit {
 			return errRefused
 		}
+		// motor: with no reading left it gives the "pool exhausted" token,
+		// which the client shows and turns the redraws off with; refused, the
+		// player saw a bare error. That the token comes here is inferred.
 		picked := ne.draw(p, 1)
-		if len(picked) == 0 || slices.Contains(neExhausted, picked[0]) {
+		if len(picked) == 0 { // motor: a token is given, not refused
 			return errRefused
 		}
 		if err := ne.pay([]neDrop{{neDropRes, ne.resOfType(neResRefreshChoice), 1}}); err != nil {

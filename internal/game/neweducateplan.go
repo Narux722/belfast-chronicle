@@ -28,7 +28,7 @@ func (state *neState) availablePlans() []uint32 {
 			plans = append(plans, ids[0])
 		}
 	}
-	state.benefits(nil, func(_ uint32, effect neEffect) {
+	state.benefits(nil, func(_ uint32, effect neEffect, _ int64) { // motor: times over, not used here
 		if effect.kind != 7 || len(effect.params) == 0 {
 			return
 		}
@@ -149,7 +149,7 @@ func (game *Game) handleNewEducateScheduleSkip(client *connection.Client, req *p
 		for _, list := range [][]*protobuf.TBDROP{drops.BaseDrop, drops.BenefitDrop} {
 			for _, drop := range list {
 				if kind := drop.GetType(); kind == neDropAttr || kind == neDropRes {
-					ne.apply(neDrop{kind, drop.GetId(), int64(drop.GetNumber())})
+					ne.add(neDrop{kind, drop.GetId(), int64(drop.GetNumber())})
 				}
 			}
 		}
@@ -169,7 +169,11 @@ func (game *Game) handleNewEducateGetExtraDrop(client *connection.Client, req *p
 		drops = neDrops(nil, nil)
 		if !ne.ExtraDone {
 			ne.ExtraDone = true
-			drops = ne.give(nil, ne.triggered(neTrigEndPlans, nil))
+			extra := ne.triggered(neTrigEndPlans, nil)
+			if !ne.InTemp { // motor: an extra round doesn't give another
+				extra = append(extra, ne.triggered(neTrigClose, &neCtx{closing: true})...)
+			}
+			drops = ne.give(nil, extra)
 		}
 		res = ne.res()
 		return nil

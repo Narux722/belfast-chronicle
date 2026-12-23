@@ -150,7 +150,7 @@ func (game *Game) handleNewEducateMapNormal(client *connection.Client, req *prot
 		ne.System = neSysMap
 		ne.Site.StateKey, ne.Site.StateVal = neStateNormal, id
 		node = normal.Node
-		drops = ne.startReward(node, neDropsOf(normal.Drops), neTrigMap, nil)
+		drops = ne.startReward(node, neDropsOf(normal.Drops), neTrigMap, ne.visited(neVisitNormal, id)) // motor: which visit it is
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29063{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
@@ -179,7 +179,7 @@ func (game *Game) handleNewEducateMapEvent(client *connection.Client, req *proto
 		ne.System = neSysMap
 		ne.Site.StateKey, ne.Site.StateVal = neStateEvent, id
 		node = event.Node
-		drops = ne.startReward(node, nil, neTrigMap, nil)
+		drops = ne.startReward(node, nil, neTrigMap, ne.visited(neVisitEvent, id)) // motor: which visit it is
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29065{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
@@ -215,7 +215,7 @@ func (game *Game) handleNewEducateMapShip(client *connection.Client, req *protob
 		ne.System = neSysMap
 		ne.Site.StateKey, ne.Site.StateVal = neStateShip, id
 		node = ship.Node
-		drops = ne.startReward(node, visit, neTrigMap, nil) // motor: the visit's own (neweducateoutcomes.go)
+		drops = ne.startReward(node, visit, neTrigMap, ne.visited(neVisitShip, id)) // motor: the visit's own (neweducateoutcomes.go)
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29069{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
