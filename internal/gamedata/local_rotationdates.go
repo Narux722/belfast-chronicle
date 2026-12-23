@@ -8,6 +8,11 @@ package gamedata
 // [client: BlackFridayPage endTime]. In a rotation it is the official one, years
 // gone, so it moves to the rotation's end with the window.
 //
+// The portrait frame pages of the Calls to Arms of 2021 and 2022 keep the window of
+// their second phase, the one with the frame's missions [client:
+// FrameTemplatePage OnFirstFlush, inTime(config_client)]: past, the page stays in
+// the first one, without its button. The two phases run together here.
+//
 // The main page of an event since 2025 does the same with a skin: its Shop button
 // shows the days left of one it names, and one without an end (the skins are
 // always on sale here) reads as a sale that ended [client: DALMainPage updateUI].
@@ -59,11 +64,19 @@ func pageDates(rotation string, open []uint32, rows map[uint32]map[string]json.R
 	var rules []Rule
 	for _, id := range open {
 		var settings []json.RawMessage
-		if json.Unmarshal(rows[id]["config_client"], &settings) != nil || len(settings) == 0 || !isDate(settings[0]) {
+		if json.Unmarshal(rows[id]["config_client"], &settings) != nil || len(settings) == 0 {
 			continue
 		}
-		settings[0] = moved
-		client, _ := json.Marshal(settings)
+		var client json.RawMessage
+		switch {
+		case isWindow(settings):
+			client = json.RawMessage(`"always"`)
+		case isDate(settings[0]):
+			settings[0] = moved
+			client, _ = json.Marshal(settings)
+		default:
+			continue
+		}
 		rules = append(rules, Rule{
 			Comment: "rotation " + rotation + ": the date of the page",
 			IDs:     []uint32{id},
@@ -71,6 +84,15 @@ func pageDates(rotation string, open []uint32, rows map[uint32]map[string]json.R
 		})
 	}
 	return rules
+}
+
+// isWindow says whether a config_client is only a window: ["timer", start, end], or
+// the two moments, as the game's clock reads both [client: TimeMgr inTime].
+func isWindow(settings []json.RawMessage) bool {
+	if len(settings) == 3 && string(settings[0]) == `"timer"` {
+		settings = settings[1:]
+	}
+	return len(settings) == 2 && isDate(settings[0]) && isDate(settings[1])
 }
 
 // isDate says whether a value is a [[year, month, day], [hour, minute,

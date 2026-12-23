@@ -17,6 +17,7 @@ func TestLocal_Rotation_MovesTheDateOfAPage(t *testing.T) {
 		3:     `{"shopItemID": 71431}`,
 		4:     `""`,
 		5:     `[[1, 2, 3], [4, 5, 6]]`, // lists of three that aren't a date
+		7:     `["timer", [[2021, 12, 29], [0, 0, 0]], [[2022, 1, 19], [23, 59, 59]]]`,
 	} {
 		rows[id] = map[string]json.RawMessage{"config_client": json.RawMessage(client)}
 	}
@@ -27,6 +28,17 @@ func TestLocal_Rotation_MovesTheDateOfAPage(t *testing.T) {
 	}
 	if got, want := string(rules[0].Set["config_client"]), `[[[2027,12,17],[23,59,59]],30854]`; got != want {
 		t.Errorf("config_client %s, want %s", got, want)
+	}
+	// a page whose config_client is the window of its second phase: always, in both
+	// shapes the tables write one
+	rules = pageDates("h05", []uint32{1, 7}, rows, end)
+	if len(rules) != 2 {
+		t.Fatalf("rules: %+v", rules)
+	}
+	for _, rule := range rules {
+		if got := string(rule.Set["config_client"]); got != `"always"` {
+			t.Errorf("%v: config_client %s", rule.IDs, got)
+		}
 	}
 }
 
