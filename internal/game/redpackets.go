@@ -1,7 +1,7 @@
 package game
 
 // motor: the Lunar New Year red envelopes (activity type 64, RED_PACKETS):
-// the Manjuu Resort of 2023 to 2026 (4665, 5188, 5779, 50416).
+// the Manjuu Resort of 2022 to 2026 (4218, 4665, 5188, 5779, 50416).
 //
 // What the client fixes [client: view/activity/backhills/springfestivaltown/
 // redpacketlayer.lua and springfestival2026redpacketpage.lua;
@@ -14,12 +14,12 @@ package game
 //     event, opened];
 //   - CS_11202 cmd 1 opens one: the client takes one from data1, one from
 //     data2 while it has any, adds one to data1_list[2] and shows award_list;
-//   - a drop of a virtual_type 11 item (Red Envelope 60024 of 4665 ... 60027 of
+//   - a drop of a virtual_type 11 item (Red Envelope 60023 of 4218 ... 60027 of
 //     50416) adds its count to the data1 of the activity of this type that runs:
 //     the event's mini-games, log-in and colouring book give them.
 //
 // What the official server decides, from the EN wiki [wiki EN: Happy Lunar
-// New Year 2023 to 2026, "Manjuu Resort"; medium]: "The first 15 envelopes are
+// New Year 2022 to 2026, "Manjuu Resort"; medium]: "The first 15 envelopes are
 // Special envelopes (SP) which contain 8 to 48 gems for a total of 300 gems and
 // 888 coins. Subsequent envelopes contain random goods" (a random amount of
 // coins and oil, a Wisdom Cube, a random T3 skill book, a Royal Gourmet, a
@@ -73,10 +73,12 @@ func redPacketExtras() []*protobuf.DROPINFO {
 }
 
 // redPacketSkins are the skins of 15 and 25 envelopes opened, by activity
-// [wiki EN, each year's page]: U-73's New Year's Chemistry 408052, Fu Shun's
-// The Unbreakable Baozi Heist 501021, Wakatsuki's Blue Sparrow Heralding
-// Spring 301882, Long Island's Bring On the Red Envelopes! 106015.
+// [wiki EN, each year's page]: U-73's New Year's Chemistry 408052 (in 2022 the
+// only one, with 25), Fu Shun's The Unbreakable Baozi Heist 501021, Wakatsuki's
+// Blue Sparrow Heralding Spring 301882, Long Island's Bring On the Red
+// Envelopes! 106015.
 var redPacketSkins = map[uint32][2]uint32{
+	4218:  {0, 408052},
 	4665:  {408052, 501021},
 	5188:  {501021, 301882},
 	5779:  {501021, 301882},

@@ -26,10 +26,16 @@ package game
 //     data1_list[4] 0);
 //   - cmd 1 rolls (the dice the pages show go from 1 to 6), 2 walks the steps,
 //     3 runs the cell's event (its drop, go_forward n cells, reroll), 4 claims
-//     a roll award (reward_time rolls each), 6 picks a ship of ship_reward
+//     a roll award (reward_time rolls each), 5 claims the last bonus once
+//     drop_times[1] rolls are used (data2_list[3] says it is), 6 picks a ship of ship_reward
 //     (one picked waits until all are), 7 auto (after 10 rolls), 8 marks a
 //     dialogue read, 9 claims a lap award (the laps of gameset
 //     MONOPOLY_AWARD_LIST, the drops sum_lap_reward_show shows for them).
+//
+// Ying Swei's Spring Travels (4232, board 3002-3018, Monopoly3thRePage) names
+// no roll award: its button counts the ones earned and opens the red envelopes,
+// so each is an envelope of the event ("for every 5 explorations, you will
+// obtain a Red Envelope" [wiki EN, Happy Lunar New Year 2022]).
 //
 // What the official server decides without a source is the layer's
 // the roll, which event a
@@ -87,6 +93,7 @@ type monopolyConfig struct {
 	DailyTime        uint32          `json:"daily_time"`
 	RewardTime       uint32          `json:"reward_time"`
 	EffectiveTimes   uint32          `json:"effective_times"`
+	DropTimes        []uint32        `json:"drop_times"` // [rolls, server drop id] of the last bonus, or none
 	Map              []uint32        `json:"map"`
 	Reward           json.RawMessage `json:"reward"`              // server drop ids
 	RewardExtra      json.RawMessage `json:"reward_extra"`        // server drop ids
@@ -418,6 +425,11 @@ func (tx *Tx) operateMonopoly(config activityConfig, cmd, arg uint32, now time.T
 				used = min(used, row.EffectiveTimes)
 			}
 			s.awards[0] = used / row.RewardTime
+			if rewards := gamedata.IDs(row.Reward); len(rewards) == 0 && len(row.DropTimes) > 0 && s.Data1List[monopolyUsedRolls] == used && used%row.RewardTime == 0 {
+				if envelope := openRedPacketItem(now); envelope != 0 {
+					drops = mergeDrop(drops, dropTypeVItem, envelope, 1)
+				}
+			}
 		}
 	case 2: // MONOPOLY_OP_MOVE
 		if s.Data3 == 0 || s.Data4 > 0 {
@@ -459,6 +471,12 @@ func (tx *Tx) operateMonopoly(config activityConfig, cmd, arg uint32, now time.T
 			drop = extra[min(at-len(rewards), len(extra)-1)]
 		}
 		drops = append(drops, monopolyDropsExt(drop)...) // motor: an extension point (motor_ext.go), what a server drop id gives
+	case 5: // MONOPOLY_OP_LAST
+		if len(row.DropTimes) < 2 || s.Data1List[monopolyUsedRolls] < row.DropTimes[0] || s.awards[2] != 0 {
+			return nil, nil, errMonopolyBadArg
+		}
+		s.awards[2] = 1
+		drops = append(drops, monopolyDropsExt(row.DropTimes[1])...) // motor: an extension point (motor_ext.go), what a server drop id gives
 	case 6: // MONOPOLY_OP_PICK
 		ships, shipDrops := row.ships()
 		if !slices.Contains(ships, arg) || (len(s.picked) < len(ships) && slices.Contains(s.picked, arg)) {

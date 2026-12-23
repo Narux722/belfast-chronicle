@@ -1,7 +1,7 @@
 package game
 
 // motor: World Within the Painting (activity type 79, WORLDINPICTURE):
-// 4667, the Lunar New Year board of 2023.
+// 4230 and 4667, the Lunar New Year boards of 2022 and 2023.
 //
 // What the client fixes [client: view/activity/worldinpicture/data/
 // worldinpictureactiviydata.lua; controller/command/activity/
@@ -52,9 +52,10 @@ const (
 )
 
 // worldPictureShips are the ships of a board, by board: for every tile
-// revealed and for every landmark placed (Hai Chi and Hai Tien, the board of
-// 2023).
+// revealed and for every landmark placed (Hai Chi and Hai Tien, the boards of
+// 2022 and 2023) [wiki EN, each year's page, "World Within the Painting"].
 var worldPictureShips = map[uint32][2]uint32{
+	1: {502081, 502071},
 	2: {502081, 502071},
 }
 

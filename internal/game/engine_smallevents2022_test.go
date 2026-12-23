@@ -2,11 +2,13 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -30,6 +32,75 @@ func openOldActivity(t *testing.T, config activityConfig) activityConfig {
 
 func givenOf(drops []*protobuf.DROPINFO, kind, id uint32) uint32 {
 	return dropCounts(drops)[[2]uint32{kind, id}]
+}
+
+// TestEngine_LunarNewYear2022_RedEnvelopes: the envelopes of Manjuu Resort (4218) come
+// from the parts of its event, as many as the wiki counts: seven of Fu Shun's Great
+// Adventure III, three of the drawing book and the nine chests of the painting, whose
+// tiles and landmarks give Hai Chi and Hai Tien. The 25th envelope is U-73's skin.
+// None of them gave anything.
+func TestEngine_LunarNewYear2022_RedEnvelopes(t *testing.T) {
+	packets := openOldActivity(t, activityConfig{ID: 4218, Type: activityTypeRedPackets, ConfigID: 3})
+	painting := openOldActivity(t, activityConfig{ID: 4230, Type: activityTypeWorldInPicture, ConfigData: json.RawMessage(`[1]`)})
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	const envelope = 60023
+	var minigame, book uint32
+	for stage := range uint32(8) {
+		drops, _ := miniGameServerStage(miniGameHub[29], stage)
+		minigame += givenOf(drops, dropTypeVItem, envelope)
+	}
+	for id := range uint32(7) {
+		drops := coloringAwards[96728+id].draw()
+		if len(drops) == 0 {
+			t.Errorf("picture %d gives nothing", id+1)
+		}
+		book += givenOf(drops, dropTypeVItem, envelope)
+	}
+	if givenOf(coloringAwards[96734].draw(), dropTypeShip, 501011) != 1 {
+		t.Error("the last picture doesn't give An Shan")
+	}
+
+	// the painting: every tile, then every landmark
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		state, err := activityState(tx.ctx, tx.Queries, c.ID, painting)
+		if err != nil {
+			return err
+		}
+		state.Data2, state.Data3 = 35, 7 // the Exploration and Landmark Points of its missions
+		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+	})
+	paint := func(cmd, arg1, arg2 uint32) []*protobuf.DROPINFO {
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(painting.ID), Cmd: proto.Uint32(cmd), Arg1: proto.Uint32(arg1), Arg2: proto.Uint32(arg2)})
+		if reply.GetResult() != 0 {
+			t.Fatalf("painting %d %d %d: %d", cmd, arg1, arg2, reply.GetResult())
+		}
+		return reply.GetAwardList()
+	}
+	var chests, ships uint32
+	for row := range uint32(5) {
+		for column := range uint32(7) {
+			drops := paint(worldPictureTurn, row+1, column+1)
+			chests += givenOf(drops, dropTypeVItem, envelope)
+			ships += givenOf(drops, dropTypeShip, 502081)
+		}
+	}
+	for landmark := range uint32(7) {
+		ships += givenOf(paint(worldPictureDraw, landmark+1, 0), dropTypeShip, 502071)
+	}
+	if minigame != 7 || book != 3 || chests != 9 || ships != 2 {
+		t.Errorf("envelopes: %d of the mini-game, %d of the book, %d chests; %d of the two ships", minigame, book, chests, ships)
+	}
+	if got := stateOf(t, game, c.ID, packets).Data1; got != chests {
+		t.Errorf("%d envelopes to open, not %d", got, chests)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.addRedPackets(envelope, 17, time.Now()) })
+	for opened := range uint32(26) {
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(packets.ID), Cmd: proto.Uint32(1)})
+		if skin := givenOf(reply.GetAwardList(), dropTypeSkin, 408052); reply.GetResult() != 0 || (skin == 1) != (opened == 24) {
+			t.Errorf("envelope %d: result %d, %d of the skin", opened+1, reply.GetResult(), skin)
+		}
+	}
 }
 
 // TestEngine_DarknessWithinDawn_AKeyIsAGrid: the hub of Darkness Within Dawn has no daily
