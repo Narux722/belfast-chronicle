@@ -217,6 +217,9 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 			return err
 		}
 		ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
+			if !win { // motor: a loss gives none here, where the campaign's gives a tenth [W CN, 战斗评分]
+				return 0
+			}
 			return shipBattleExp(world, 1+skillExp(ship)/100, score, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, mvp)
 		ships.keepAffinityAndMorale(byID) // motor: Operation Siren gives no affinity and costs no morale (affinity.go)

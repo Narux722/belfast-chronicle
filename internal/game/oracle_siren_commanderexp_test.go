@@ -89,3 +89,23 @@ func TestEngine_Siren_CommanderExpOfABattle(t *testing.T) {
 		t.Errorf("33 levels over the enemy: %d, want %d, half of %d", far, want, near)
 	}
 }
+
+// TestEngine_Siren_DefeatGivesNoExp: a battle lost in Operation Siren gives the
+// ships no experience; one won does.
+func TestEngine_Siren_DefeatGivesNoExp(t *testing.T) {
+	official(t)
+	for _, tt := range []struct {
+		score uint32
+		gives bool
+	}{{scoreS, true}, {scoreC, false}, {0, false}} {
+		z := newSirenZone(t, zoneOfLevel(t, 60), sirenCommon, 95)
+		reply, _ := z.fight(tt.score, 0)
+		total := uint32(0)
+		for _, ship := range reply.GetShipExpList() {
+			total += ship.GetExp()
+		}
+		if reply.GetResult() != 0 || (total > 0) != tt.gives {
+			t.Errorf("rank %d: result %d, %d of experience", tt.score, reply.GetResult(), total)
+		}
+	}
+}
