@@ -819,10 +819,10 @@ var affinityGainExt = func(gain uint32) uint32 {
 	return gain
 }
 
-// battleTrustDropsExt are what a campaign battle adds for the companion pages
-// (default: nothing).
-var battleTrustDropsExt = func(template *chapterTemplate, expedition uint32, boss bool, stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, now time.Time) []*protobuf.DROPINFO {
-	return nil
+// companionTrustExt is what a boss gives a companion page, given the official
+// amount, without the double of its ship (default: the official amount).
+var companionTrustExt = func(activity uint32, template *chapterTemplate, expedition uint32, official uint32, now time.Time) uint32 {
+	return official
 }
 
 // battleFragmentsExt are the page fragments a campaign boss adds (default:

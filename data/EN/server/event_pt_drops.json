@@ -6461,6 +6461,34 @@
      ]
     ]
    }
+  },
+  {
+   "name": "The Flame-Touched Dagger",
+   "rotation": "h04",
+   "_source": "wiki EN The Flame-Touched Dagger § Drops (SP1 30, SP2 70, SP3 150 without bonus; 35, 85 and 200 with one of the event's ships afloat, a bonus that isn't given): medium. Activity 4747, resource 312; the client's rows of its three bosses have no amount",
+   "drops": {
+    "1580013": [
+     [
+      4747,
+      312,
+      30
+     ]
+    ],
+    "1580113": [
+     [
+      4747,
+      312,
+      70
+     ]
+    ],
+    "1580213": [
+     [
+      4747,
+      312,
+      150
+     ]
+    ]
+   }
   }
  ]
 }
