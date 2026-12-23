@@ -51,6 +51,14 @@ const (
 	urgentChanceEvent  = 25
 	urgentChanceCommon = 300
 	urgentChanceBoss   = 750
+	// Operation Siren offers them too. The same page of the CN wiki: its rate is
+	// extremely low (大型作战委托掉率极低), and the Obscured Zones' reinforcement
+	// fleets never do (支援舰队(蓝绿色小怪）不会掉落委托); the JP notice of its
+	// Handover: a delegated sector can (緊急軍事委託を出現させることができます). No
+	// source has a number: a battle has the lowest one that page gives, the 0.25 %
+	// of entering an event map, and a sector ten battles' worth
+	urgentChanceSiren       = 25
+	urgentChanceSirenSector = 250
 	// urgentCommissionMax is how many urgent commissions can be on the list
 	// at once, offered or running. no source
 	urgentCommissionMax = 8

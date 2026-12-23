@@ -251,6 +251,11 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		if err := addCommanderExp(tx, reply.GetPlayerExp()); err != nil {
 			return err
 		}
+		if win && worldEnemyKind(enemy.ID, difficulty) != worldEnemyNothing { // motor: urgentcommissions.go
+			if err := tx.offerUrgentCommissions([]uint32{urgentChanceSiren}, commander.Level, now); err != nil {
+				return err
+			}
+		}
 		if win { // motor: worldmeowexp.go, the cats' EXP (the fleet's, and the submarines' when they aided)
 			fought := []*worldFleet{fleet}
 			if subAid {
