@@ -1222,7 +1222,3 @@ var juusPictureExt = func(url string, small bool) string { return url }
 // juusTextsExt changes the client's Juustagram texts, by key, when they load
 // (default: none).
 var juusTextsExt = func(texts map[string]string) {}
-
-// keptCurrencyExt is the currency given for one that was kept as the virtual item
-// that shows it (convertMysteryItems; default: its own).
-var keptCurrencyExt = func(item uint32) uint32 { return item }

@@ -165,7 +165,7 @@ func (tx *Tx) convertMysteryItems() (uint32, error) {
 		var drops []*protobuf.DROPINFO
 		switch {
 		case currency:
-			kind, id := placeholderDrop(dropTypeVItem, keptCurrencyExt(row.ItemID)) // motor: an extension point (motor_ext.go)
+			kind, id := placeholderDrop(dropTypeVItem, row.ItemID)
 			drops = []*protobuf.DROPINFO{dropInfo(kind, id, row.Amount)}
 		case envelope:
 			drops = []*protobuf.DROPINFO{dropInfo(dropTypeVItem, row.ItemID, row.Amount)}
