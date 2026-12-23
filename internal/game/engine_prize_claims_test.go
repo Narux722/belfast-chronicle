@@ -282,6 +282,43 @@ func TestEngine_PrizeClaims_AnotherYearsEnvelope(t *testing.T) {
 	}
 }
 
+// TestEngine_PrizeClaims_LoginOfSeveralPrizes: the login of Best Wishes to Azur Lane!
+// (30258, November 2019) gives each day all the EN wiki lists, Enterprise and what came
+// with her the first one, and the client's table is of as many days.
+func TestEngine_PrizeClaims_LoginOfSeveralPrizes(t *testing.T) {
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	login := openTestActivity(t, 30258, activityType7DaysLogin)
+	days := loginDays(login)
+	if want := len(sevenDaySignConfigs[login.ConfigID].FrontDrops); len(days) != want {
+		t.Fatalf("%d days of prizes, and the page has %d", len(days), want)
+	}
+	for n, want := range []int{4, 6, 4, 3} {
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(login.ID), Cmd: proto.Uint32(1)})
+		if reply.GetResult() != 0 || len(reply.GetAwardList()) != want {
+			t.Fatalf("day %d: result %d with %d prizes, want %d: %v", n+1, reply.GetResult(), len(reply.GetAwardList()), want, reply.GetAwardList())
+		}
+		if first := reply.GetAwardList()[0]; n == 0 && (first.GetType() != dropTypeShip || first.GetId() != 107061) {
+			t.Errorf("the first day gives %v, want Enterprise", first)
+		}
+		checkGiven(t, game, c.ID, fmt.Sprintf("day %d", n+1), reply.GetAwardList())
+		if again := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(login.ID), Cmd: proto.Uint32(1)}); again.GetResult() == 0 {
+			t.Errorf("day %d is given twice", n+1)
+		}
+		inTx(t, game, c.ID, func(tx *Tx) error { // the next day
+			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, login)
+			if err != nil {
+				return err
+			}
+			state.Data2 -= uint32(day / time.Second)
+			return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		})
+	}
+	if last := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(login.ID), Cmd: proto.Uint32(1)}); last.GetResult() == 0 {
+		t.Error("there is a fifth day")
+	}
+}
+
 // prizeTables are the tables that pay an item that isn't one of the bag, and
 // where its prizes become what they are. A table that isn't here is a claim
 // nobody looked at.

@@ -3,9 +3,43 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"sync"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
+
+const loginAwardsFile = "login_awards.json"
+
+// loginAwards are what each day gives of the login events that gave several
+// things a day, by activity (server/login_awards.json, from the EN wiki):
+// front_drops lists one, and the official server held the rest.
+var loginAwards = sync.OnceValue(func() map[uint32][][][]uint32 {
+	raw, err := gamedata.ServerFile(loginAwardsFile)
+	if err != nil || raw == nil {
+		return nil
+	}
+	var file struct {
+		Activities map[uint32][][][]uint32 `json:"activities"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		logger.WithFields("Activity").Warn(loginAwardsFile + ": " + err.Error() + " (each day gives what the client's table lists)")
+		return nil
+	}
+	return file.Activities
+})
+
+// loginDays are the prizes of each day of a 7-day login.
+func loginDays(config activityConfig) [][][]uint32 {
+	if days := loginAwards()[config.ID]; len(days) > 0 {
+		return days
+	}
+	var days [][][]uint32
+	for _, drop := range sevenDaySignConfigs[config.ConfigID].FrontDrops {
+		days = append(days, [][]uint32{drop})
+	}
+	return days
+}
 
 // monthSignDrops are activity_month_sign[month].dayN: the drop of the Nth
 // sign-in of each month (index 0 is January).

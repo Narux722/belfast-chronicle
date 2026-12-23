@@ -33,6 +33,7 @@ var serverContent = []string{
 	"juus_option_replies.wiki.json",
 	"juus_posts.txtpb",
 	"juus_posts.wiki.txtpb",
+	"login_awards.json",
 	"love_letters.json",
 	"map_events.json",
 	"map_spawns.json",
