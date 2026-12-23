@@ -375,6 +375,7 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		return err
 	}
 	setLoopMode(session.info, req, loop)
+	session.fillSupportGauges() // motor: Ally Support, full from the start in Clearing Mode (chapterssss.go)
 	if err := placePuzzleClues(ctx, game.DB.Queries, client.CommanderID, session, time.Now()); err != nil { // motor: an open puzzle's clue box (puzzleclues.go)
 		return err
 	}

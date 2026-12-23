@@ -76,3 +76,22 @@ func TestEngine_SSSS_SupportGauges(t *testing.T) {
 		t.Error("a win with the gauges full doesn't count for 18981")
 	}
 }
+
+// TestEngine_SSSS_GaugesOnSortie: the flags a map starts with are in the
+// sortie's own answer: TSS1's strategy holds them, and the panel shows no
+// picture for a full gauge without its flag.
+func TestEngine_SSSS_GaugesOnSortie(t *testing.T) {
+	official(t)
+	const stage, laffey = 1590021, 101171
+	openTestActivity(t, 4932, activityConfigs[4932].Type)
+	game, cid, _ := sortieOfTest(t, stage, []uint32{laffey}, 0)
+	session, err := loadChapter(t.Context(), game.DB.Queries, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := slices.Clone(session.info.GetBuffList())
+	slices.Sort(got)
+	if !slices.Equal(got, []uint32{9441, 9481}) {
+		t.Errorf("TSS1 starts with the flags %v", got)
+	}
+}

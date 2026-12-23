@@ -186,6 +186,7 @@ This file becomes the next version's when it is released.
 - What no source gives of eight mechanics is now an estimate of the engine's, marked as such in its code: what a map's "?" boxes hold, Puzzle Connect's fragments from the campaign, the bubbles of the inn and of the frontier town, a Mall Manjuu's attributes, the last Zuma rounds, an ordinary red envelope's coins and oil, and the blueprints of a Blueprint Completion Plan. Before, they gave nothing.
 - A ship's story (tap your secretary) counts only the copy that is the secretary, from its third step on, and its 20 wins only in sorties that spend oil, as the official game.
 - The older lucky boxes open: 35 Random Skin boxes whose skins are only in their text (69903 to 69979, 86212 to 86427) give one of them, with the odds the text says; the ones that promise a skin the commander lacks do, and give their gems when none is left. A mail can carry a Mystery skill book or tech pack.
+- The Ally Support gauges of World-Spanning Arclight show their picture from the start where the map has them full: Clearing Mode and the TSS maps.
 
 ## Upgrading
 
