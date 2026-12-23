@@ -722,6 +722,9 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			if !counted {
 				continue
 			}
+			if config.worth > 0 { // motor: auction.go
+				value = max(auctionWorthIt(config, value), task.progress)
+			}
 			if err := queries.SetActivityTaskProgress(ctx, db.SetActivityTaskProgressParams{CommanderID: commanderID, ActID: activity.id, TaskID: task.taskID, Progress: value}); err != nil {
 				return nil, err
 			}
@@ -831,9 +834,12 @@ func activityTaskProgress(ctx context.Context, queries *db.Queries, commanderID 
 		for i, task := range activity.tasks {
 			row := stored[[2]uint32{activity.id, task.taskID}]
 			activity.tasks[i].progress, activity.tasks[i].finished = row.Progress, row.Finished
+			if config := taskConfigs[task.taskID]; config.worth > 0 && row.Progress > 1 { // motor: kept by an earlier version (auction.go)
+				activity.tasks[i].progress = auctionWorthIt(config, row.Progress)
+			}
 			// motor: task sub types, derived progress and the activities' tasks
 			if config, ok := taskConfigs[task.taskID]; ok && !row.Finished { // motor: questprogress.go
-				activity.tasks[i].progress = quests.questListProgress(config, row.Progress)
+				activity.tasks[i].progress = quests.questListProgress(config, activity.tasks[i].progress)
 			}
 		}
 		// "Complete all other Week 1 Cruise Missions" (TaskSubFinishTasks):
@@ -1223,6 +1229,9 @@ func (tx *Tx) finishActivityTasks(actID uint32, tasks []activityTask) ([]*protob
 			return nil, nil, err
 		}
 		drops = append(drops, awards...)
+		if taskConfigs[task.taskID].Type == taskTypeRepeatable { // motor: it stays, from zero (holidayvilla.go)
+			continue // motor: idem
+		} // motor: idem
 		removed.Tasks = append(removed.Tasks, &protobuf.ACT_TASK{Id: proto.Uint32(task.taskID), Progress: proto.Uint32(task.progress)})
 	}
 	return drops, removed, nil

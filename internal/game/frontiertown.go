@@ -641,8 +641,11 @@ func (tx *Tx) spendFrontierGold(town uint32, amount uint64, now time.Time) error
 }
 
 // taskRepeats is Task:isCircle for an activity's task: claimed, it is open
-// again.
+// again. So is one of type 20.
 func taskRepeats(config taskConfig) bool {
+	if config.Type == taskTypeRepeatable {
+		return true
+	}
 	if config.Type != taskTypeActivityRepeat {
 		return false
 	}

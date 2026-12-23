@@ -64,6 +64,9 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 		if _, err := newTx(ctx, queries, commander.ID).convertMysteryItems(); err != nil {
 			return err
 		}
+		if err := newTx(ctx, queries, commander.ID).reopenRepeatables(); err != nil {
+			return err
+		}
 		return newTx(ctx, queries, commander.ID).rememberCollected(now)
 	}); err != nil {
 		return err

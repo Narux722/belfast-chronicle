@@ -59,8 +59,19 @@ const (
 	TaskSubAuctionSession  = 3004 // "Participate in N auctions", target: game_type
 	TaskSubAuctionSpent    = 3005 // "Spend a total of N Bid Coins at auctions or ordering items"
 	TaskSubAuctionGold     = 3006 // "Own N Bid Coins" (absolute)
-	TaskSubAuctionLotTotal = 3007 // as 3003, the task type 20 ones (absolute)
+	TaskSubAuctionLotTotal = 3007 // as 3003, the ones that repeat (task type 20): the auction just won, not the best one
 )
+
+// auctionWorthIt is the progress of a repeatable mission (TaskSubAuctionLotTotal)
+// after an auction worth that much: 1 when it reaches its target_num, 0 if not.
+// The client takes 1 as done and shows it out of 1 (Task:isFinish,
+// AuctionGameTaskItem), whatever the target_num, which is what its text says.
+func auctionWorthIt(config taskConfig, worth uint32) uint32 {
+	if worth >= config.worth {
+		return 1
+	}
+	return 0
+}
 
 // auction_session row: an auction house (game_type, matched with CS_23418)
 // or the ordered item box (game_type 0). rarity_limit is the least items of
