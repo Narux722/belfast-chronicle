@@ -304,9 +304,6 @@ func TestLocal_GuildBots_TickFollowsWindows(t *testing.T) {
 // is up, however long everybody's fleets made its bar.
 func TestLocal_GuildBots_BossOneBattleAway(t *testing.T) {
 	game, commander, guildID := guildBotsAtWork(t)
-	least := guildBotsConf.bossMin
-	guildBotsConf.bossMin = guildBotsConf.bossMax // enough of them for the whole bar, whatever the draw
-	t.Cleanup(func() { guildBotsConf.bossMin = least })
 	now := serverNow()
 	var first, last uint32
 	guildOperationAt(t, game, commander, guildID, now, func(tx *Tx, state *guildOperationState) error {

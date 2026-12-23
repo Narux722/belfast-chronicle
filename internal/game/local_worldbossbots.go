@@ -355,6 +355,19 @@ func (boss *botBoss) kind() uint32 {
 	return worldBossTypeWorld
 }
 
+// helpingDamage is the least a battle against another commander's boss takes
+// off it: the settlement "adds guaranteed damage" [CN notes of 2020-12-29].
+//
+// Inferred: that gameset world_boss_joindamage (200) is in ten thousandths of
+// the boss's hp, 2 %; as points of damage it would be nothing.
+func helpingDamage(maxHP uint32) uint32 {
+	values, err := gamedata.Gameset()
+	if err != nil {
+		return 0
+	}
+	return uint32(uint64(maxHP) * uint64(values["world_boss_joindamage"]) / 10000)
+}
+
 // assistSyncPt is what a battle against another's boss of this level pays,
 // by the share of its hp the battle took.
 func assistSyncPt(level, damage, maxHP uint32) uint32 {
@@ -666,7 +679,7 @@ func (game *Game) localFinishBotBoss(client *connection.Client, req *protobuf.CS
 			}); err != nil {
 				return err
 			}
-			damage = min(damage, boss.HP)
+			damage = min(max(damage, helpingDamage(boss.MaxHP)), boss.HP)
 			boss.HP -= damage
 			boss.Damage += damage
 			hp = boss.HP
