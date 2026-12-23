@@ -43,6 +43,15 @@ func (game *Game) handleNewEducate(client *connection.Client, req *protobuf.CS_2
 			return err
 		}
 	}
+	if len(ne.owedBlessings()) > 0 { // motor: here, where the client takes the whole game
+		if err := game.neTx(client, char, func(_ *Tx, current *neGame) error {
+			current.give(current.owedBlessings(), nil)
+			ne = current
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
 	return client.Send(&protobuf.SC_29002{Result: result(nil), Tb: ne.info(), Permanent: ne.perm.proto()})
 }
 
@@ -259,6 +268,11 @@ func (game *Game) handleNewEducateTriggerNode(client *connection.Client, req *pr
 		}
 		if _, ok := neNodes[next]; !ok {
 			next = 0
+		}
+		if node.Type == neNodeDrop { // motor: what this ending of an event gives, it was nothing
+			prize := neOutcome(ne.Node)
+			ne.Pending = append(ne.Pending, prize...)
+			ne.PendingFor = append(ne.PendingFor, ne.bonus(prize, nil)...)
 		}
 		if node.Type == neNodeDrop || next == 0 {
 			if ne.Pending != nil || ne.PendingFor != nil {

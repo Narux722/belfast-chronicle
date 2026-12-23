@@ -165,7 +165,6 @@ type neShipConfig struct {
 	Group uint32          `json:"group"`
 	Level uint32          `json:"level"`
 	Cost  json.RawMessage `json:"cost"`
-	Drops json.RawMessage `json:"drop_display"`
 	Node  uint32          `json:"node_id"`
 }
 
@@ -175,6 +174,8 @@ type neSiteConfig struct {
 	Type      uint32 `json:"type"`
 	Param     uint32 `json:"param"`
 	Bg        string `json:"bg"`
+
+	Position json.RawMessage `json:"position"` // motor: where the map shows it
 }
 
 // child2_site_event_group row: a random event.
@@ -183,6 +184,8 @@ type neEventConfig struct {
 	Cost      json.RawMessage `json:"event_cost"`
 	Node      uint32          `json:"node_id"`
 	Weight    int64           `json:"weight"`
+
+	Performance json.RawMessage `json:"performance"` // motor: its scene, "" or a list
 }
 
 // child2_chat row: a topic.
@@ -431,6 +434,7 @@ func loadNewEducateData() error {
 			return gamedata.Missing("child2_round", "rounds of character %d", id)
 		}
 	}
+	loadNewEducateOutcomes() // motor: what the map's events give
 	return nil
 }
 

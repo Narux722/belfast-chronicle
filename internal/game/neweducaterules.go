@@ -306,6 +306,9 @@ func (state *neState) effectDrops(buff uint32, effect neEffect, ctx *neCtx) []ne
 		if json.Unmarshal(effect.params[0], &id) != nil {
 			return nil
 		}
+		if gives, ok := neGains[id]; ok { // motor: a number child2_benefit_list lacks, it gave nothing
+			return gives.pick()
+		}
 		if id == buff {
 			if next := neBuffs[buff].NextLevel; next != 0 {
 				return []neDrop{{neDropBuff, buff, -1}, {neDropBuff, next, 1}}
@@ -414,6 +417,9 @@ func (game *neGame) obtained(buff uint32) []neDrop {
 		for _, effect := range benefit.effects {
 			drops = append(drops, game.effectDrops(buff, effect, nil)...)
 		}
+	}
+	if neGainRows[buff] { // motor: the prize of an event: plain gains (neEffAdd), which the table tells from "a fixed amount" (neEffAddFixed)
+		drops = append(drops, game.bonus(drops, nil)...)
 	}
 	return drops
 }

@@ -76,22 +76,13 @@ func (state *neState) rollShops() []uint32 {
 	return pool
 }
 
-// rollMap draws a round's map: events by child2_site_event_group weight
-// among those whose condition holds (one per site position), the shop's
-// goods, and a shipgirl of each side (site display bg) not yet at her last
-// level.
+// rollMap draws a round's map: its events (roundEvents), the shop's goods and
+// the shipgirls (roundShips).
 func (ne *neGame) rollMap() {
 	state := ne.neState
 	site := &neSiteCache{Buys: map[uint32]uint32{}}
 	if state.unlocked("rand_event") && !state.InTemp {
-		weights := map[uint32]int64{}
-		for _, id := range neCharEvents[state.ID] {
-			if event := neEvents[id]; state.match(event.Condition, nil) {
-				weights[id] = max(event.Weight, 1)
-			}
-		}
-		site.Events = nePick(weights, neMapEvents)
-		slices.Sort(site.Events)
+		site.Events = state.roundEvents() // motor: the phase's, it drew them from the whole game's
 	}
 	if state.unlocked("shop") && neCharShop[state.ID] {
 		site.Shops = state.rollShops()
@@ -101,22 +92,7 @@ func (ne *neGame) rollMap() {
 	if !state.unlocked("char_event") || state.InTemp {
 		return
 	}
-	bySide := map[string][]uint32{}
-	for _, group := range neCharShips[state.ID] {
-		current := state.ShipLevels[group]
-		if current == 0 {
-			current = neShipGroups[group][0]
-		}
-		if neShips[current].Node == 0 {
-			continue // last level reached
-		}
-		bySide[neShipBg[group]] = append(bySide[neShipBg[group]], current)
-	}
-	for _, side := range []string{"blue", "red"} {
-		if ships := bySide[side]; len(ships) > 0 {
-			state.SiteShips = append(state.SiteShips, ships[rand.IntN(len(ships))])
-		}
-	}
+	state.SiteShips = state.roundShips() // motor: they stay some rounds, it drew them on each
 }
 
 // handleNewEducateGetMap answers NewEducateGetMapCommand, asked once a
@@ -212,7 +188,7 @@ func (game *Game) handleNewEducateMapEvent(client *connection.Client, req *proto
 
 // handleNewEducateMapShip answers NewEducateMapShipCommand, a talk with a
 // shipgirl: paid, she moves to her next level (seen once a round), and the
-// chain gives her drop_display.
+// chain gives what the visit does.
 func (game *Game) handleNewEducateMapShip(client *connection.Client, req *protobuf.CS_29068) error {
 	var node uint32
 	var drops *protobuf.TBDROPS
@@ -228,6 +204,7 @@ func (game *Game) handleNewEducateMapShip(client *connection.Client, req *protob
 		if err := ne.pay(neDropsOf(ship.Cost)); err != nil {
 			return err
 		}
+		visit := ne.shipVisit(id) // motor: it gave drop_display, a placeholder
 		levels := neShipGroups[ship.Group]
 		if i := slices.Index(levels, id); i >= 0 && i+1 < len(levels) {
 			next := levels[i+1]
@@ -238,7 +215,7 @@ func (game *Game) handleNewEducateMapShip(client *connection.Client, req *protob
 		ne.System = neSysMap
 		ne.Site.StateKey, ne.Site.StateVal = neStateShip, id
 		node = ship.Node
-		drops = ne.startReward(node, neDropsOf(ship.Drops), neTrigMap, nil)
+		drops = ne.startReward(node, visit, neTrigMap, nil)
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29069{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
