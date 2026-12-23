@@ -81,7 +81,7 @@ func sendGuildBotFleet(tx *Tx, bot *guildBotData, state *guildOperationState, mi
 		ships[i].OperationID, ships[i].EventID, ships[i].CommanderID = state.op.ID, mission.EventID, bot.id()
 		ships[i].Fleet, ships[i].Slot, ships[i].DispatchedAt = page, uint32(i+1), at
 	}
-	ships[0].Efficiency = guildFleetEfficiency(ships)
+	ships[0].Efficiency = guildFleetEfficiency(guildBaseEvents[mission.EventID], ships)
 	for _, ship := range ships {
 		if err := tx.AddGuildMissionShip(tx.ctx, db.AddGuildMissionShipParams{
 			OperationID: ship.OperationID, EventID: ship.EventID, CommanderID: ship.CommanderID, Fleet: ship.Fleet,
