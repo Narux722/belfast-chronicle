@@ -1140,8 +1140,8 @@ var lessonBooksReadExt = func(items map[uint32]itemConfig) {
 
 }
 
-// singleEventsPerDayExt is how many single-battle event orders a day
-// (default: all offered).
+// singleEventsPerDayExt is how many daily requests the single events' map
+// has (default: the official number).
 var singleEventsPerDayExt = func(official int) int {
 	return official
 }
