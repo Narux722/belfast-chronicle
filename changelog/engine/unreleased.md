@@ -154,6 +154,7 @@ This file becomes the next version's when it is released.
 - **Operation Siren gave no Specialized Cores**: 10 for each sector secured, 20 in each reward box of an Obscured Zone and 40 from a Siren Stronghold's final boss.
 - **A companion page's ship came twice** when its last reward was claimed: the ship its mission hands over is the one that reward makes yours for good. A setting of the single-player layer decided it.
 - **Research ships on the campaign's maps** count what their development adds. A fleet with them entered the fog of 16-3 and 16-4 a level below what its formation says, met more ambushes and had less air control.
+- **The story of Operation Siren pays its missions**: 100 to 1,500 Operation Supply Coins each, Special Item Tokens and repair packs, as the game shows, and the last one the commemorative medal; the research facilities, 100 coins. Since v2026.12.7 they gave some 20 coins. What a commander is owed for the missions already done comes by itself the next time Operation Siren is opened, once, with a mail. The fleets of the story's maps give what they do in the official game too, more in each chapter.
 
 ## Upgrading
 

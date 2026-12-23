@@ -13,9 +13,10 @@ import (
 )
 
 // A Siren task without a drop table (drop 0: the story chapters, the
-// research facilities) pays nothing on delivery, whatever its show list says;
-// one with a table pays its show list. In a recording of the official game
-// the rally point's task (2050) left the coins as they were.
+// research facilities) pays nothing on delivery, whatever its show list says:
+// the event that closed it did (worldstorypay.go), but for the rally point's
+// (2050), which in a recording of the official game left the coins as they
+// were. One with a table pays its show list.
 func TestEngine_Siren_TaskWithoutDropPaysNothing(t *testing.T) {
 	withEngineWorldLoot(t)
 	// a task with a table whose progress is the one saved

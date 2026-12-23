@@ -126,6 +126,10 @@ type worldState struct {
 	Arbiter worldArbiter `json:"arbiter"`
 	// Strongholds is the Siren Strongholds' spawning (worldstronghold.go).
 	Strongholds worldStrongholds `json:"strongholds"`
+
+	// motor: MissionsPaid is false in a world of a server that didn't pay the
+	// story's missions, until it gets what it lacks (worldstorypay.go)
+	MissionsPaid bool `json:"missions_paid,omitempty"`
 }
 
 // worldStamina is the world's action points (WorldStaminaManager).
