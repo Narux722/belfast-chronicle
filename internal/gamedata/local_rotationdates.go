@@ -6,7 +6,9 @@ package gamedata
 // activity's window: the Black Friday pages (30853, 5081), the day their shop's
 // sale ends, after which their button answers that the event is over
 // [client: BlackFridayPage endTime]. In a rotation it is the official one, years
-// gone, so it moves to the rotation's end with the window.
+// gone, so it moves to the rotation's end with the window. The first one (100004,
+// 2021) has it as the page wrote it then, the date alone where today's page reads a
+// list that starts with it, and failed on it.
 //
 // The portrait frame pages of the Calls to Arms of 2021 and 2022 keep the window of
 // their second phase, the one with the frame's missions [client:
@@ -69,6 +71,8 @@ func pageDates(rotation string, open []uint32, rows map[uint32]map[string]json.R
 		}
 		var client json.RawMessage
 		switch {
+		case isDate(rows[id]["config_client"]):
+			client, _ = json.Marshal([]json.RawMessage{moved})
 		case isWindow(settings):
 			client = json.RawMessage(`"always"`)
 		case isDate(settings[0]):
