@@ -55,7 +55,7 @@ func TestLocal_Rotation_EveryPointsPageHasASource(t *testing.T) {
 			}
 			for _, template := range chapterTemplates {
 				for _, expedition := range template.bosses {
-					for _, drop := range slices.Concat(eventPTBattleDrops(template, expedition, true, now), companionTrustDrops(template, expedition, true, nil, nil, now)) {
+					for _, drop := range slices.Concat(eventPTBattleDrops(template, expedition, true, now), companionTrustDrops(template, expedition, true, companionFleet{}, now)) {
 						given[[2]uint32{drop.GetType(), drop.GetId()}] = true
 					}
 				}

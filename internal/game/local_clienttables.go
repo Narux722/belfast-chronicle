@@ -116,6 +116,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	clientRewardPacks(setKey)    // local: local_rewardpacks.go
 	clientTexts(setKey, now)     // local: local_clienttexts.go, help texts with the server's values
 	clientEventPT(setKey, now)   // local: local_clienteventpt.go, the PT shown before a battle
+	clientTaskAwards(setKey)     // local: local_clienteventpt.go, the missions' awards the client's table has wrong
 	clientMapEvents(setKey, now) // local: local_mapeventsall.go, every event's maps at once
 	clientDormPlus(setKey)       // local: local_dormplus.go, the backyard for one player
 	clientJuus(setKey)           // local: local_juus.go, Juustagram's texts, pictures and dates

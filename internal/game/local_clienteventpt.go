@@ -81,7 +81,7 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 			}
 			paid = nil
 		}
-		for _, boss := range template.bosses {
+		for _, boss := range everyBossOf(template) {
 			if eventMap {
 				pay(eventPTBattleDrops(template, boss, true, now), activity)
 			} else {
@@ -131,6 +131,16 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 		}
 		set("expedition_activity_template", key, "pt_drop_display", rows[expedition])
 	}
+}
+
+// everyBossOf are a chapter's bosses, also the ones that come one after another
+// (chapterbosses.go), which the chapter info lists too (getChapterAwards).
+func everyBossOf(template *chapterTemplate) []uint32 {
+	bosses := slices.Clone(template.bosses)
+	for _, boss := range template.stageBosses {
+		bosses = append(bosses, boss.expedition)
+	}
+	return bosses
 }
 
 // eventPTChangesPay tells whether event_pt.json changes what a battle pays:
@@ -192,4 +202,12 @@ func mapsKeys[V any](m map[uint32]V) []uint32 {
 		keys = append(keys, k)
 	}
 	return keys
+}
+
+// clientTaskAwards are the missions' awards the server gives where the client's
+// table says others (taskawards.go).
+func clientTaskAwards(set func(table, key, field string, value any)) {
+	for _, id := range slices.Sorted(maps.Keys(officialTaskAwards())) {
+		set("task_data_template", strconv.FormatUint(uint64(id), 10), "award_display", officialTaskAwards()[id])
+	}
 }
