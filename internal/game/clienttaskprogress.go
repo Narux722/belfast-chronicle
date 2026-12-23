@@ -70,7 +70,7 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 		}
 		tables := eventPages()
 		for _, activity := range openActivities(now) {
-			if activity.Type != activityTypePTBuff && activity.Type != activityTypePTBuffMark2 {
+			if !isPTPage(activity.Type) {
 				continue
 			}
 			if row, ok := tables.pts[activity.ConfigID]; ok && row.Pt == ids[0] {
@@ -124,7 +124,7 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 // (ptTotal), 0 when it isn't a PT activity.
 func activityPTTotal(ctx context.Context, queries *db.Queries, commanderID, id uint32) (uint32, error) {
 	activity, ok := activityConfigs[id]
-	if !ok || (activity.Type != activityTypePTBuff && activity.Type != activityTypePTBuffMark2) {
+	if !ok || (!isPTPage(activity.Type)) {
 		return 0, nil
 	}
 	row, ok := eventPages().pts[activity.ConfigID]

@@ -267,6 +267,7 @@ func isEventPageOperation(kind uint32) bool {
 	switch kind {
 	case activityTypeSkinFakePackage, activityTypeSkinCoupon, activityTypeSkinCouponCounting,
 		activityTypeShopSelectable, activityTypePTBuff, activityTypePTBuffMark2,
+		activityTypePizzaPT, // ptpicks.go
 		activityTypeEventShop, activityTypePTOther,
 		activityTypeShopProgress,    // motor: the amusement park's shop
 		activityTypeRandomDailyTask: // motor: randomdaily.go
@@ -512,7 +513,7 @@ func outfitPages(now time.Time) []activityConfig {
 		return nil
 	}
 	return slices.DeleteFunc(openActivities(now), func(config activityConfig) bool {
-		return config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 || tables.pts[config.ConfigID].Type != ptCountOutfits
+		return !isPTPage(config.Type) || tables.pts[config.ConfigID].Type != ptCountOutfits
 	})
 }
 
@@ -1036,7 +1037,7 @@ func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 		return nil
 	}
 	for _, config := range openActivities(now) {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+		if !isPTPage(config.Type) {
 			continue
 		}
 		row, ok := tables.pts[config.ConfigID]
@@ -1158,6 +1159,9 @@ func (tx *Tx) ptOperation(config activityConfig, cmd, arg1, arg2 uint32, now tim
 			return nil, nil, errPtNotReached
 		case slices.Contains(state.Data1List, arg1):
 			return nil, nil, errPtClaimed
+		}
+		if err := tx.takePTPick(config, i, arg2); err != nil {
+			return nil, nil, err
 		}
 		give(i)
 	case 4:
@@ -1526,7 +1530,7 @@ func (tx *Tx) tellActivityUntil(config activityConfig, state db.CommanderActivit
 // types from what belfast keeps elsewhere (see the file comment).
 func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, info *protobuf.ACTIVITYINFO, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) error {
 	switch config.Type {
-	case activityTypeSkinCoupon, activityTypeSkinCouponCounting, activityTypeLinkCollect, activityTypeShopSelectable, activityTypePTBuff, activityTypePTBuffMark2, activityTypeTaskPool,
+	case activityTypeSkinCoupon, activityTypeSkinCouponCounting, activityTypeLinkCollect, activityTypeShopSelectable, activityTypePTBuff, activityTypePTBuffMark2, activityTypePizzaPT, activityTypeTaskPool,
 		activityTypeEventShop, activityTypePTOther, activityTypeShopProgress:
 	default:
 		return nil
@@ -1571,7 +1575,7 @@ func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, confi
 			info.Data1List = append(info.Data1List, id)
 			info.Data2List = append(info.Data2List, bought[id])
 		}
-	case activityTypePTBuff, activityTypePTBuffMark2:
+	case activityTypePTBuff, activityTypePTBuffMark2, activityTypePizzaPT:
 		row, ok := tables.pts[config.ConfigID]
 		if !ok {
 			return nil
@@ -1590,6 +1594,7 @@ func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, confi
 			info.Data4 = proto.Uint32(held)
 		}
 		ptBuffInfo(row, info, keyValues[config.ID]) // motor: the idol training (ptbuffs.go, M2)
+		ptPicksInfo(config, info, keyValues[config.ID])
 	case activityTypeTaskPool:
 		// the page's used count: the tasks claimed
 		claimed := uint32(0)

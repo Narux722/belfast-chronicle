@@ -887,6 +887,8 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		puzzleConnectInfo(state, info, keyValues[config.ID])
 	case activityTypeRedPackets: // motor: the envelopes' counts from the start (redpackets.go)
 		redPacketInfo(state, info)
+	case activityTypeShakeBeads: // motor: the balls that came out (shakebeads.go)
+		shakeBeadsInfo(info, keyValues[config.ID])
 	case activityTypeFirework: // motor: the fireworks that can be made today (fireworks.go)
 		fireworkInfo(config, info, now)
 	case activityTypeWorldInPicture: // motor: the board and the landmarks placed (worldinpicture.go)
@@ -964,7 +966,7 @@ func ptRankEarned(ctx context.Context, q *db.Queries, commanderID uint32, config
 	}
 	if tables := eventPages(); tables != nil {
 		for _, pt := range openActivities(now) {
-			if pt.Type != activityTypePTBuff && pt.Type != activityTypePTBuffMark2 {
+			if !isPTPage(pt.Type) {
 				continue
 			}
 			row, ok := tables.pts[pt.ConfigID]

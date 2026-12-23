@@ -375,6 +375,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the April Fools' page of the Bulins (aprilreward.go)
 	case activityTypeAprilReward:
 		return (*Game).aprilRewardOperation
+	// motor: the lottery wheel of colored balls (shakebeads.go)
+	case activityTypeShakeBeads:
+		return (*Game).shakeBeadsOperation
 	// motor: the castle investigation and its dice (castle.go)
 	case activityTypeCastle:
 		return (*Game).castleOperation
