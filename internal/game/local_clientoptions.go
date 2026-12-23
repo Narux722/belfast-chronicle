@@ -10,7 +10,7 @@ package game
 // With data/<region>/server/client_options.json:
 //
 //	{"enabled": true, "battle_speeds": [1, 2, 4, 6, 8], "multiple_sorties": 99,
-//	 "clearing_mode_anytime": true}
+//	 "clearing_mode_anytime": true, "grand_capture": true}
 //
 //   - battle_speeds: the speeds the speed button cycles through (a modified
 //     game; without this, 1, 2 and 4);
@@ -18,7 +18,9 @@ package game
 //     and archive stages (gameset *_multiple_sorties_times; official 3 or 4);
 //   - clearing_mode_anytime: Clearing Mode, and the auto search it brings, on
 //     a stage below 100 % (a modified game). For testing. A stage with no
-//     chapter_template_loop row (EX, escorts) has no Clearing Mode to open.
+//     chapter_template_loop row (EX, escorts) has no Clearing Mode to open;
+//   - grand_capture: the Siren transport of Ink-Stained Steel Sakura (a modified
+//     game: the official one can't show it and its map freezes).
 //
 // The game's constants (const.lua) a feature changes go in the tables file
 // as rows of mod_constants, one per constant by its name, which a modified
@@ -43,10 +45,12 @@ var clientOptions struct {
 	battleSpeeds    []uint32
 	multipleSorties uint32
 	clearingAnytime bool
+	grandCapture    bool
 }
 
 func init() {
 	clearingModeOpenExt = func() bool { return clientOptions.on && clientOptions.clearingAnytime }
+	transportDrawnExt = func() bool { return clientOptions.on && clientOptions.grandCapture }
 }
 
 // multipleSortiesKeys are the gameset rows with the cap of sorties in a row.
@@ -59,6 +63,7 @@ var multipleSortiesKeys = []string{
 
 func loadClientOptions() error {
 	clientOptions.on, clientOptions.battleSpeeds, clientOptions.multipleSorties, clientOptions.clearingAnytime = false, nil, 0, false
+	clientOptions.grandCapture = false
 	raw, err := gamedata.ServerFile(clientOptionsFile)
 	if err != nil || raw == nil {
 		return err
@@ -68,6 +73,7 @@ func loadClientOptions() error {
 		BattleSpeeds    []uint32 `json:"battle_speeds"`
 		MultipleSorties uint32   `json:"multiple_sorties"`
 		ClearingAnytime bool     `json:"clearing_mode_anytime"`
+		GrandCapture    bool     `json:"grand_capture"`
 	}{}
 	if err := gamedata.DecodeStrict(raw, &file); err != nil {
 		return fmt.Errorf("%s: %w", clientOptionsFile, err)
@@ -85,6 +91,7 @@ func loadClientOptions() error {
 	}
 	clientOptions.on, clientOptions.battleSpeeds, clientOptions.multipleSorties = true, file.BattleSpeeds, file.MultipleSorties
 	clientOptions.clearingAnytime = file.ClearingAnytime
+	clientOptions.grandCapture = file.GrandCapture
 	logger.WithFields("ClientOptions").Info(fmt.Sprintf("on: battle speeds %v, multiple sorties %d, Clearing Mode anytime %t", file.BattleSpeeds, file.MultipleSorties, file.ClearingAnytime))
 	return nil
 }
