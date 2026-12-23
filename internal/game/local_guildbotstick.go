@@ -689,9 +689,11 @@ func (t *guildBotsTick) botOperation(bot *guildBotData, state *guildOperationSta
 }
 
 // fightBoss is a bot's boss fight of the day (operation_daily_boss_count):
-// boss_damage_percent of the boss's hp, never below boss_leave_hp_percent
-// of it (the last blow is left to the commander). A boss defeated all the
-// same (boss_leave_hp_percent 0) ends the operation as finishGuildBoss does.
+// boss_damage_percent of the boss's bar, or an equal share of it with few
+// bots, always leaving boss_leave_hp_percent of it, or what any battle takes off
+// it (150 points) when that is less: once all have fought, the last blow is the
+// commander's, and is one battle. A boss defeated all the same
+// (boss_leave_hp_percent 0) ends the operation as finishGuildBoss does.
 func (t *guildBotsTick) fightBoss(bot *guildBotData, state *guildOperationState, member db.GuildOperationMember) error {
 	op := &state.op
 	if !op.BossActive || op.BossDamage >= op.BossHp || t.config.bossMax == 0 {
@@ -701,12 +703,13 @@ func (t *guildBotsTick) fightBoss(bot *guildBotData, state *guildOperationState,
 		return nil
 	}
 	hp := uint64(op.BossHp)
-	floor := hp * uint64(t.config.BossLeaveHPPercent) / 100
+	floor := min(hp*uint64(t.config.BossLeaveHPPercent)/100, uint64(guildBosses[op.BossID].formula.points(0, 0)))
 	left := uint64(op.BossHp - op.BossDamage)
 	if left <= floor {
 		return nil
 	}
 	percent := t.config.bossMin + rand.IntN(t.config.bossMax-t.config.bossMin+1)
+	percent = max(percent, (99+len(t.state.Bots))/max(len(t.state.Bots), 1))
 	dealt := min(max(hp*uint64(percent)/100, 1), left-floor)
 	op.BossDamage += uint32(dealt)
 	ended := op.BossDamage >= op.BossHp

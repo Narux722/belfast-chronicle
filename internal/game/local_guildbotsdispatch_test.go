@@ -298,3 +298,72 @@ func TestLocal_GuildBots_TickFollowsWindows(t *testing.T) {
 		return nil
 	})
 }
+
+// TestLocal_GuildBots_BossOneBattleAway: with the bots, the boss is beaten in
+// one battle of the commander, any battle, as soon as its client learns that it
+// is up, however long everybody's fleets made its bar.
+func TestLocal_GuildBots_BossOneBattleAway(t *testing.T) {
+	game, commander, guildID := guildBotsAtWork(t)
+	least := guildBotsConf.bossMin
+	guildBotsConf.bossMin = guildBotsConf.bossMax // enough of them for the whole bar, whatever the draw
+	t.Cleanup(func() { guildBotsConf.bossMin = least })
+	now := serverNow()
+	var first, last uint32
+	guildOperationAt(t, game, commander, guildID, now, func(tx *Tx, state *guildOperationState) error {
+		first = state.missions[0].EventID
+		return nil
+	})
+	if got, _ := dispatchFleet(t, game, commander, first); got != 0 {
+		t.Fatalf("sending the fleet: %d", got)
+	}
+	bots := len(guildBotsIn(guildID))
+	guildOperationAt(t, game, commander, guildID, now, func(tx *Tx, state *guildOperationState) error {
+		if got := state.participants(); got != bots+1 {
+			t.Fatalf("%d members took part, want the commander and %d bots", got, bots)
+		}
+		for i := range state.missions { // all of them done
+			mission := &state.missions[i]
+			mission.StartTime, mission.FinishedAt = uint32(now.Unix()), uint32(now.Unix())
+			if err := saveGuildMission(tx.ctx, tx.Queries, *mission); err != nil {
+				return err
+			}
+			if mission.Position == state.lastPosition() && guildBaseEvents[mission.EventID].SubType == 1 {
+				last = mission.EventID
+			}
+		}
+		return nil
+	})
+	client := fakeClient(commander)
+	if err := game.handleRefreshGuildMission(client, &protobuf.CS_61023{EventTid: proto.Uint32(last)}); err != nil {
+		t.Fatal(err)
+	}
+	var boss db.GuildOperation
+	guildOperationAt(t, game, commander, guildID, now, func(tx *Tx, state *guildOperationState) error {
+		boss = state.op
+		return nil
+	})
+	if !boss.BossActive || boss.BossHp != guildBossBar(bots+1) || boss.BossHp-boss.BossDamage != 150 {
+		t.Fatalf("with %d bots the boss has %d of %d left", bots, boss.BossHp-boss.BossDamage, boss.BossHp)
+	}
+	ships, err := game.DB.ListShipsByCommander(t.Context(), commander)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := guildBosses[boss.BossID].stage
+	client = fakeClient(commander)
+	if err := game.beginGuildBoss(client, &protobuf.CS_40001{System: proto.Uint32(systemGuild), Data: proto.Uint32(stage), ShipIdList: []uint32{ships[0].ID}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := game.finishGuildBoss(client, &protobuf.CS_40003{
+		System: proto.Uint32(systemGuild), Data: proto.Uint32(stage), Score: proto.Uint32(1),
+		EnemyInfo: []*protobuf.ENEMYINFO{{EnemyId: proto.Uint32(stage), DamageTaken: proto.Uint32(1), TotalHp: proto.Uint32(1_000_000)}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if reply := firstOne[*protobuf.SC_40004](t, client, 40004); reply.GetResult() != 0 || reply.GetDropInfo()[0].GetNumber() != 150 {
+		t.Fatalf("the last battle: %v", reply)
+	}
+	if _, err := game.DB.GetOpenGuildOperation(t.Context(), db.GetOpenGuildOperationParams{GuildID: guildID, Now: uint32(now.Unix())}); err == nil {
+		t.Fatal("after the commander's battle the operation is still open")
+	}
+}

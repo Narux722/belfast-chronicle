@@ -187,7 +187,17 @@ func (game *Game) guildBotsJoinOperation(client *connection.Client) {
 	}
 }
 
+// guildBotsFightBossNow has the bots fight the operation's boss as it appears,
+// instead of at the next tick: its bar is as long as all who took part make it,
+// and the commander finds it one battle from the end.
+func (game *Game) guildBotsFightBossNow(client *connection.Client) {
+	if guildBotsConf != nil && guildBotsConf.OperationBoss {
+		game.runGuildBots("boss", client)
+	}
+}
+
 func init() {
+	guildBossUpExt = (*Game).guildBotsFightBossNow
 	guildOperationStartedExt = (*Game).guildBotsJoinOperation
 	guildDispatchedExt = guildBotsFollowFleet
 }
