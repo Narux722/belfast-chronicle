@@ -231,6 +231,27 @@ func TestEngine_OneSession_OtherAccountsStay(t *testing.T) {
 	other.playing(t)
 }
 
+// TestEngine_OneSession_OtherAccountBetween: another account logging in meanwhile
+// doesn't make the server forget the session an account has: the first one's
+// second device still takes the place of its first.
+func TestEngine_OneSession_OtherAccountBetween(t *testing.T) {
+	s := newSessionServer(t)
+	s.slow = func() {}
+	one, other, again := s.device(t), s.device(t), s.device(t)
+	if _, err := one.play(1, "", "one"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := other.play(1, "", "other"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := again.play(1, "", "one"); err != nil {
+		t.Fatal(err)
+	}
+	one.leftBehind(t)
+	again.playing(t)
+	other.playing(t)
+}
+
 // TestEngine_OneSession_WaitsForTheRequest: the new session is let in once
 // the request the previous one was on has finished, not in the middle of it.
 func TestEngine_OneSession_WaitsForTheRequest(t *testing.T) {
