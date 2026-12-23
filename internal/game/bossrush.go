@@ -998,7 +998,7 @@ func bossRankPoints(ctx context.Context, q *db.Queries, commanderID uint32, conf
 }
 
 // rankPointsFor is rankPoints for a page of the billboard (local): the PT, the
-// event boss and the boss rush EX rankings of activity actID (0: the running one
+// event boss, the EX stage and the boss rush EX rankings of activity actID (0: the running one
 // of the ranking's type) list the commander alone, with the activity's data1 as
 // the client counts it (GetPowerRankCommand); the others are rankPoints'.
 func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID uint32) ([]*protobuf.RANK_INFO_P18, bool, error) {
@@ -1010,6 +1010,8 @@ func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID ui
 		activityType = activityTypeBossRank
 	case rankBossRush:
 		activityType = activityTypeExtraBossRushRank
+	case rankExtraChapter: // extrachapterrank.go
+		activityType = activityTypeExtraChapterRank
 	default:
 		return game.rankPoints(ctx, kind)
 	}
@@ -1032,6 +1034,9 @@ func (game *Game) rankPointsFor(ctx context.Context, commanderID, kind, actID ui
 		return nil, false, err
 	}
 	points := state.Data1
+	if kind == rankExtraChapter && points == 0 {
+		return nil, true, nil // no record yet
+	}
 	if kind == rankActBoss {
 		if points, err = bossRankPoints(ctx, game.DB.Queries, commanderID, config); err != nil {
 			return nil, false, err
