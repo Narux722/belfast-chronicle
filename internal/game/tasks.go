@@ -600,7 +600,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 
 	// progress returns the task's progress after the events, and whether any
 	// of them counted for it
-	progress := func(subType uint32, target taskTarget, current uint32, story bool) (uint32, bool) {
+	progress := func(subType uint32, target taskTarget, current uint32, story bool) (uint32, bool) { // motor: whether it is a ship's story (personaltasks.go)
 		counted := false
 		for _, event := range events {
 			if event.SubType != subType || !target.matches(event.Target) {
@@ -641,7 +641,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			if !ok {
 				continue
 			}
-			value, counted := progress(config.SubType, config.target, task.Progress, config.Type == taskTypeHidden)
+			value, counted := progress(config.SubType, config.target, task.Progress, config.Type == taskTypeHidden) // motor: whether it is a ship's story (personaltasks.go)
 			if !counted {
 				continue
 			}
@@ -672,7 +672,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			}
 			// weekly missions keep counting past their target (2/1 wins in the
 			// capture)
-			value, counted := progress(config.SubType, config.target, task.Progress, false)
+			value, counted := progress(config.SubType, config.target, task.Progress, false) // motor: whether it is a ship's story (personaltasks.go)
 			if !counted {
 				continue
 			}
@@ -732,7 +732,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			if !ok || task.finished || islandSignWaits(activity.id) { // motor: islandsign.go, signed by the page's submit
 				continue
 			}
-			value, counted := progress(config.SubType, config.target, task.progress, false)
+			value, counted := progress(config.SubType, config.target, task.progress, false) // motor: whether it is a ship's story (personaltasks.go)
 			if !counted {
 				continue
 			}
