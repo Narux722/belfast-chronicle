@@ -294,7 +294,7 @@ func islandOrdersUpdate(state *islandState, now time.Time) (*islandOrderChanges,
 			orders.DailySlotNum = proto.Uint32(0)
 			state.public().TradeSys.TodayNum = nil
 		}
-		extra.Day, extra.Replaced = day, 0
+		extra.Day, extra.Replaced = day, 0 // motor: the replacements of the day start over too
 	}
 	if weekStart := periodStart(now, week).Unix(); extra.Week != weekStart {
 		if extra.Week != 0 {
@@ -581,7 +581,7 @@ func orderAskValue(level, tendency uint32, urgent bool) uint32 {
 func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Duration) *protobuf.PB_ISLAND_ORDER_SLOT {
 	orders := state.orders()
 	level := state.orderLevel()
-	tendency := orders.GetDailySelect()
+	tendency := orders.GetDailySelect() // motor: what it asks for decides the funds (orderAsk)
 	start, submit, flag := now, now.Add(delay), uint32(0)
 	if orders.GetDailySlotNum() >= state.dailyOrderLimit() {
 		submit, flag = nextDay(now), islandOrderTomorrow
@@ -590,7 +590,7 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 		Id: proto.Uint32(id), Type: proto.Uint32(islandOrderNormal), CurSelect: proto.Uint32(tendency),
 		StartTime: proto.Uint32(uint32(start.Unix())), SubmitTime: proto.Uint32(uint32(submit.Unix())),
 		Position: proto.Uint32(state.orderPosition()), DialogId: proto.Uint32(randomOrderDialog()),
-		Cost:    state.orderAsk(level, tendency, false),
+		Cost:    state.orderAsk(level, tendency, false), // motor: the items by the request's difficulty
 		OrderLv: proto.Uint32(level), ViewFlag: proto.Uint32(flag),
 	})
 }
@@ -599,13 +599,13 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 // at the island_order_price urgent rewards, there for island_set
 // order_special_duration.
 func (state *islandState) newUrgentOrder(id uint32, now time.Time) *protobuf.PB_ISLAND_ORDER_SLOT {
-	level := state.orderLevel()
+	level := state.orderLevel() // motor: what it asks for decides the funds (orderAsk)
 	return protocol.FillRequired(&protobuf.PB_ISLAND_ORDER_SLOT{
 		Id: proto.Uint32(id), Type: proto.Uint32(islandOrderUrgent), CurSelect: proto.Uint32(0),
 		StartTime:  proto.Uint32(uint32(now.Unix())),
 		SubmitTime: proto.Uint32(uint32(now.Unix()) + islandSetInt("order_special_duration")),
 		Position:   proto.Uint32(state.orderPosition()), DialogId: proto.Uint32(randomOrderDialog()),
-		Cost:    state.orderAsk(level, 0, true),
+		Cost:    state.orderAsk(level, 0, true), // motor: the items by the request's difficulty
 		OrderLv: proto.Uint32(level), ViewFlag: proto.Uint32(0),
 	})
 }
@@ -728,13 +728,13 @@ func pickOrderItem(owned, all []uint32, share uint32, taken map[uint32]bool) (ui
 // 14th). no source: that the count starts over each day.
 func orderReplaceMinutes(n uint32) uint32 {
 	var config []json.RawMessage
-	var first, step [2]uint32
+	var first, step [2]uint32 // motor: the table's list is [[first, minutes], [step, minutes], most]
 	var most uint32
 	if islandSetList("order_change_time", &config) != nil || len(config) < 3 || json.Unmarshal(config[0], &first) != nil ||
 		json.Unmarshal(config[1], &step) != nil || json.Unmarshal(config[2], &most) != nil {
 		return 0
 	}
-	if n <= first[0] {
+	if n <= first[0] { // motor: the first ones wait the same
 		return first[1]
 	}
 	return min(first[1]+(n-first[0]+step[0]-1)/max(step[0], 1)*step[1], most)
@@ -877,7 +877,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 		state.addOrderExp()
 		orders.DailySlotNum = proto.Uint32(orders.GetDailySlotNum() + 1)
 		state.clearSpeedUp(slot.GetId())
-		next := state.newCommonOrder(slot.GetId(), now, orderDeliveredWait())
+		next := state.newCommonOrder(slot.GetId(), now, orderDeliveredWait()) // motor: the wait after a delivery is its own
 		state.setOrderSlot(next)
 		if orders.GetDailySlotNum() >= state.dailyOrderLimit() {
 			for _, other := range slices.Clone(orders.SlotList) {
@@ -889,7 +889,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 				}
 			}
 		}
-		if err := state.maybeUrgentOrder(tx, now, urgentOrderDelivered); err != nil {
+		if err := state.maybeUrgentOrder(tx, now, urgentOrderDelivered); err != nil { // motor: an urgent request also comes with a delivery
 			return err
 		}
 		if err := tx.finishOrder(islandOrderListCommon); err != nil {
@@ -934,7 +934,7 @@ func (state *islandState) maybeUrgentOrder(tx *Tx, now time.Time, from int) erro
 		return nil
 	}
 	var probability []uint32
-	if islandSetList("order_special_probability", &probability) != nil || len(probability) <= from || rand.Uint32N(100) >= probability[from] {
+	if islandSetList("order_special_probability", &probability) != nil || len(probability) <= from || rand.Uint32N(100) >= probability[from] { // motor: the chance is by where it comes from
 		return nil
 	}
 	for _, id := range slices.Sorted(maps.Keys(islandOrderSlots)) {
@@ -1083,12 +1083,12 @@ func (game *Game) handleIslandOrderReplace(client *connection.Client, req *proto
 		if slot == nil || slot.GetType() != islandOrderNormal || !state.orderVisible(slot, now) || slot.GetViewFlag() == islandOrderTomorrow {
 			return nil
 		}
-		wait, err := state.orderReplaceWait()
+		wait, err := state.orderReplaceWait() // motor: each replacement of the day waits longer
 		if err != nil {
 			return err
 		}
 		state.clearSpeedUp(slot.GetId())
-		next := state.newCommonOrder(slot.GetId(), now, wait)
+		next := state.newCommonOrder(slot.GetId(), now, wait) // motor: each replacement of the day waits longer
 		state.setOrderSlot(next)
 		reply.Result = proto.Uint32(0)
 		reply.Slot = next

@@ -59,7 +59,7 @@ const (
 const islandFishingKey = "inventory_fishing"
 
 // islandFishConfig is an island_fish row: a fish.
-type islandFishConfig struct {
+type islandFishConfig struct { // motor: without item_id: a catch gives no item
 	Rarity uint32 `json:"rarity"`
 	Hard   uint32 `json:"hard"`
 }
@@ -96,7 +96,7 @@ var islandFishSpots = map[uint32]uint32{5107: 5, 5108: 5}
 
 var (
 	islandFishes     map[uint32]islandFishConfig
-	islandFishPoints map[uint32]islandFishPointConfig
+	islandFishPoints map[uint32]islandFishPointConfig // motor: the fish of each point, by its water
 	islandFishRods   map[uint32]islandFishRodConfig
 	// a bait's usage_arg pairs {fish, rate change}
 	islandBaitPattern = regexp.MustCompile(`\{(\d+),(-?\d+)\}`)
@@ -169,10 +169,10 @@ func islandFishAt(fish, point uint32) bool {
 // usage_arg {fish, change} pairs, read as the same scale); the weight is
 // uniform within 300 x hard to 1500 x hard grams, the bottom 5% a min cup, the
 // top 5% a max cup.
-func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) {
+func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) { // motor: only the fish of the point's water
 	rates := map[uint32]int{}
 	for id, fish := range islandFishes {
-		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard || !islandFishAt(id, point) {
+		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard || !islandFishAt(id, point) { // motor: only the fish of that water
 			continue
 		}
 		rates[id] = []int{1000, 1000, 700, 400, 150}[min(fish.Rarity, 4)]
@@ -238,7 +238,7 @@ func (game *Game) handleIslandFishingCast(client *connection.Client, req *protob
 		}
 		islandFishingDefaults(state)
 		rod = state.private().GetFishSys().GetFishRod()
-		fish, weight, cup := pickIslandFish(req.GetPointId(), state.islandBait(), rod)
+		fish, weight, cup := pickIslandFish(req.GetPointId(), state.islandBait(), rod) // motor: the point decides which fish there are
 		if fish == 0 {
 			return errRefused
 		}

@@ -192,7 +192,7 @@ func (state *guildOperationState) missionShips(eventID uint32) []db.GuildOperati
 // formula itself isn't known.
 func guildMissionSpeed(event guildBaseEventConfig, efficiency uint32) float64 {
 	param := guildEfficiencyNormal
-	if event.Type == guildMissionElite {
+	if event.Type == guildMissionElite { // motor: the constant, for its number
 		param = guildEfficiencyElite
 	}
 	e := float64(efficiency)
@@ -232,7 +232,7 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 		}
 		total := 0.0
 		for _, ship := range ships {
-			total += value(ship, effect[0])
+			total += value(ship, effect[0]) // motor: the attribute with its equipment and techs, as the client counts it
 		}
 		acc[effect[0]] = uint32(total)
 		if met := uint32(total) >= effect[2]; met && effect[1] == 1 || effect[1] == 2 && uint32(total) <= effect[2] { // motor: op 1 at least, 2 at most
@@ -245,7 +245,7 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 		}
 		n := uint32(0)
 		for _, ship := range ships {
-			if value(ship, effect[0]) >= float64(effect[1]) {
+			if value(ship, effect[0]) >= float64(effect[1]) { // motor: the attribute with its equipment and techs, as the client counts it
 				n++
 			}
 		}
@@ -269,9 +269,9 @@ func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip
 	camp := uint32(0) // motor: the recommended nationalities
 	for _, ship := range ships {
 		fleets[[2]uint32{ship.CommanderID, ship.Fleet}] = true
-		camp += guildShipEffect(event.ShipCamp, guildShipAttrs[ship.TemplateID].Nationality)
+		camp += guildShipEffect(event.ShipCamp, guildShipAttrs[ship.TemplateID].Nationality) // motor: the ships of the faction the mission recommends
 	}
-	_, _, bonus := guildMissionAttrs(event, ships, weighed)
+	_, _, bonus := guildMissionAttrs(event, ships, weighed) // motor: with the ships' power as the client weighs them
 	bonus += camp
 	points := event.BasePoint*uint32(len(fleets)) + bonus
 	switch {
@@ -296,7 +296,7 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 	end := min(uint32(now.Unix()), state.op.EndTime)
 	for i := range state.missions {
 		mission := &state.missions[i]
-		if mission.StartTime == 0 || mission.FinishedAt != 0 || mission.UpdatedAt > end {
+		if mission.StartTime == 0 || mission.FinishedAt != 0 || mission.UpdatedAt > end { // motor: a mission that hasn't started makes no progress
 			continue
 		}
 		event := guildBaseEvents[mission.EventID]
@@ -308,7 +308,7 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 		}
 		mission.UpdatedAt = end
 		ships := state.missionShips(mission.EventID)
-		score := guildMissionScore(event, ships, state.weighed)
+		score := guildMissionScore(event, ships, state.weighed) // motor: with the ships' power as the client weighs them
 		for j := range state.nodes {
 			node := &state.nodes[j]
 			if node.EventID != mission.EventID || node.Status != guildNodeAhead ||
@@ -397,7 +397,7 @@ func guildBossDaily(member db.GuildOperationMember, now time.Time) uint32 {
 // current speed, both 0 until a fleet is dispatched), every
 // member's ships, the commander's fleets (personship), the attribute
 // targets, nodes and total efficiency.
-func (state *guildOperationState) eventBase(mission db.GuildOperationMission, commanderID uint32) *protobuf.EVENT_BASE {
+func (state *guildOperationState) eventBase(mission db.GuildOperationMission, commanderID uint32) *protobuf.EVENT_BASE { // motor: the ships' power is the operation's
 	event := guildBaseEvents[mission.EventID]
 	ships := state.missionShips(mission.EventID)
 	base := &protobuf.EVENT_BASE{
@@ -428,7 +428,7 @@ func (state *guildOperationState) eventBase(mission db.GuildOperationMission, co
 		}
 		page.ShipIds = append(page.ShipIds, ship.ShipID)
 	}
-	acc, count, _ := guildMissionAttrs(event, ships, state.weighed)
+	acc, count, _ := guildMissionAttrs(event, ships, state.weighed) // motor: with the ships' power as the client weighs them
 	for _, effect := range event.AttrAcc {
 		if len(effect) > 0 {
 			base.AttrAccList = append(base.AttrAccList, keyValueP61(effect[0], acc[effect[0]]))
@@ -486,7 +486,7 @@ func (game *Game) currentOperation(ctx context.Context, queries *db.Queries, sta
 			})
 			continue
 		}
-		operation.BaseEvents = append(operation.BaseEvents, state.eventBase(mission, commanderID))
+		operation.BaseEvents = append(operation.BaseEvents, state.eventBase(mission, commanderID)) // motor: the ships' power is the operation's
 		if at := formation[mission.EventID]; at != 0 {
 			operation.FormationTime = append(operation.FormationTime, keyValueP61(mission.EventID, at))
 		}
@@ -816,7 +816,7 @@ func (game *Game) handleRefreshGuildMission(client *connection.Client, req *prot
 			bossUp = state.op.BossActive // motor: guildbossnotice.go
 			return nil
 		}
-		reply.EventInfo = state.eventBase(*mission, client.CommanderID)
+		reply.EventInfo = state.eventBase(*mission, client.CommanderID) // motor: the ships' power is the operation's
 		return nil
 	})
 	if err != nil && !refused(err) {

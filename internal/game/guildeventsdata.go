@@ -198,7 +198,7 @@ func loadGuildEventData() error {
 		if !ok {
 			return gamedata.Missing("enemy_data_statistics", "%d", expedition[1])
 		}
-		guildBosses[id] = guildBoss{stage: expedition[0], hp: max(enemy.Durability, 1), awards: bosses[id].AwardReport, formula: bosses[id].Formula}
+		guildBosses[id] = guildBoss{stage: expedition[0], hp: max(enemy.Durability, 1), awards: bosses[id].AwardReport, formula: bosses[id].Formula} // motor: formula, the damage in points
 		// stages 7000x belong to operation 1, 7001x to 2...
 		operation := expedition[0]/10%10 + 1
 		plan(operation).bosses = append(plan(operation).bosses, id)

@@ -38,10 +38,10 @@ type battleExpRates struct {
 	// commander exp: the A-rank exp by ships sortied, the rate by score and
 	// by the level gap above a bound
 	playerByShips map[uint32]float64
-	playerRaid    float64 // a daily raid's, whatever the fleet's size
+	playerRaid    float64 // motor: a daily raid's, whatever the fleet's size
 	playerRank    map[uint32]float64
 	playerGaps    []levelGapRate
-	sirenGaps     []levelGapRate // Operation Siren's (worldcommanderexp.go)
+	sirenGaps     []levelGapRate // motor: Operation Siren's (worldcommanderexp.go)
 	fromFile      bool
 }
 
@@ -103,10 +103,10 @@ func loadBattleExp() error {
 		Energy map[string]any `json:"ship_energy_rates"`
 		Player struct {
 			ByShips map[string]any `json:"by_ships"`
-			Raid    float64        `json:"daily_raid"`
+			Raid    float64        `json:"daily_raid"` // motor: a daily raid's own exp
 			Rank    map[string]any `json:"rank_rates"`
 			Gaps    []levelGapRate `json:"level_gaps"`
-			Siren   []levelGapRate `json:"siren_level_gaps"`
+			Siren   []levelGapRate `json:"siren_level_gaps"` // motor: Operation Siren's own rules
 		} `json:"player_exp"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
@@ -116,14 +116,14 @@ func loadBattleExp() error {
 		ship:          rateTable(file.Ship, scoreKey),
 		energy:        rateTable(file.Energy, numberKey),
 		playerByShips: rateTable(file.Player.ByShips, numberKey),
-		playerRaid:    file.Player.Raid,
+		playerRaid:    file.Player.Raid, // motor: a daily raid's own exp
 		playerRank:    rateTable(file.Player.Rank, scoreKey),
 		playerGaps:    file.Player.Gaps,
-		sirenGaps:     file.Player.Siren,
+		sirenGaps:     file.Player.Siren, // motor: Operation Siren's own rules
 		fromFile:      true,
 	}
 	// the widest gap first
-	for _, gaps := range [][]levelGapRate{battleExp.playerGaps, battleExp.sirenGaps} {
+	for _, gaps := range [][]levelGapRate{battleExp.playerGaps, battleExp.sirenGaps} { // motor: the level gaps of both
 		slices.SortFunc(gaps, func(a, b levelGapRate) int { return cmp.Compare(b.Over, a.Over) })
 	}
 	return nil
@@ -174,7 +174,7 @@ func energyState(energy uint32) uint32 {
 // morale) x 2, because of the event running then: "Double XP", 8 September to
 // 31 October 2026, for commanders under level 80 (rookie_battle_exp,
 // benefitbuffs.go). It isn't a rate of the campaign.
-func shipBattleExp(expedition expeditionTemplate, boost float64, score uint32, ship db.Ship, flagship, mvp bool) uint32 {
+func shipBattleExp(expedition expeditionTemplate, boost float64, score uint32, ship db.Ship, flagship, mvp bool) uint32 { // motor: boost, what else multiplies it, truncated once
 	rate, known := battleExp.ship[score]
 	if !known {
 		return 0
@@ -229,7 +229,7 @@ func battleExpOfFleet(ships uint32) float64 {
 func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
 	if !battleExp.fromFile {
 		if score > scoreC {
-			return wholeExp(scenarioPlayerExp * boost)
+			return wholeExp(scenarioPlayerExp * boost) // motor: boost, what multiplies the exp
 		}
 		return 0
 	}
@@ -243,13 +243,13 @@ func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel 
 		logger.WithFields("Battle", logger.FieldValue("score", score)).Warn("no commander exp rate for this score, the commander gets no exp")
 		return 0
 	}
-	for _, gap := range gaps {
+	for _, gap := range gaps { // motor: the gaps of the caller, a campaign's or Operation Siren's
 		if commanderLevel > enemyLevel+gap.Over {
 			rate *= gap.Rate
 			break
 		}
 	}
-	return wholeExp(base * rate * boost)
+	return wholeExp(base * rate * boost) // motor: wholeExp, truncated as the client shows it
 }
 
 func absDiff(a, b uint32) uint32 {
