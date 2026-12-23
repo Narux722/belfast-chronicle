@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"math/rand/v2"
 	"sync"
 
 	"google.golang.org/protobuf/proto"
@@ -34,14 +35,13 @@ import (
 //     the fleet's restAmmo]. The client does the same on its side, so the
 //     reply carries no map_update (merging it would take the ammo twice).
 //   - Boxes: each wave puts box_refresh[wave] boxes on free box cells
-//     (box_refresh isn't read by the client). Which box comes out has no
-//     source: the local layer draws it (without it no box
-//     shows up, as before). OpBox (2) opens the one the fleet stands on as
-//     doOpenBox does [client: chapteroproutine.lua doOpenBox,
-//     AddBoxAction]: a strategy box (BoxStrategy) gives effect_arg of the
+//     (box_refresh isn't read by the client). Which box comes out and what
+//     a chest gives have no source (drawMapBox, mapBoxDrops). OpBox (2)
+//     opens the one the fleet stands on as doOpenBox does [client:
+//     chapteroproutine.lua doOpenBox, AddBoxAction]: a strategy box (BoxStrategy) gives effect_arg of the
 //     strategy effect_id (achievedStrategy, box_strategy_list), an ammo box
 //     (BoxSupply) min(effect_id, max - rest) ammo, a chest (BoxDrop) its
-//     contents (the layer's, sent in drop_list); the cell is cleared
+//     contents (sent in drop_list); the cell is cleared
 //     (clearChapterCell).
 
 // ChapterConst attachments
@@ -123,8 +123,7 @@ func placeSupplies(info *protobuf.CURRENTCHAPTERINFO, template *chapterTemplate)
 	}
 }
 
-// spawnBoxes puts wave's boxes on free box cells, the box the local layer
-// draws for each.
+// spawnBoxes puts wave's boxes on free box cells, one drawn for each.
 func (session *chapterSession) spawnBoxes(wave int) []*protobuf.CHAPTERCELLINFO_P13 {
 	rules := session.template.boxes
 	if wave >= len(rules.refresh) || rules.refresh[wave] <= 0 {
@@ -136,7 +135,7 @@ func (session *chapterSession) spawnBoxes(wave int) []*protobuf.CHAPTERCELLINFO_
 			break
 		}
 		row, column := cell.GetPos().GetRow(), cell.GetPos().GetColumn()
-		box := mapBoxExt(rules.byCell[[2]uint32{row, column}], rules.random) // motor: an extension point (motor_ext.go)
+		box := drawMapBox(rules.byCell[[2]uint32{row, column}], rules.random)
 		if box == 0 {
 			break
 		}
@@ -231,7 +230,7 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 			drops = session.gatheringDrops(cell.GetItemId()) // motor: a gathering site (chaptergathering.go)
 		}
 		if drops == nil {
-			drops = mapBoxDropsExt(cell.GetItemId()) // motor: an extension point (motor_ext.go)
+			drops = mapBoxDrops(cell.GetItemId())
 		}
 		if len(drops) > 0 {
 			if err := game.tx(ctx, client, func(tx *Tx) error { return tx.grantDrops(drops) }); err != nil {
@@ -242,4 +241,57 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 	}
 	setCell(cell, attachNone, 0, cellFlagActive)
 	return reply, nil
+}
+
+// What a chest gives.
+//
+// Inferred: Supply Chest n (boxes 1 to 10), 100 × n gold; a Snack Chest, one
+// food of its tier; a Gear Chest, one Tech Pack of its tier, of any nation.
+const supplyChestGold = 100
+
+var (
+	supplyChests = [2]uint32{1, 10}
+	snackChests  = map[uint32]uint32{21: 50001, 22: 50002, 23: 50003}
+	gearChests   = map[uint32][]uint32{
+		101: {30011, 30021, 30031, 30041},
+		102: {30012, 30022, 30032, 30042},
+		103: {30013, 30023, 30033, 30043},
+	}
+)
+
+// drawMapBox is the box of a box cell, from its own box_list when it has one,
+// else the stage's random_box_list; 0 when none of them is one the engine
+// opens (a chest, a strategy, ammo): the treasure fleet's (4001, BoxEnemy) has
+// no battle yet.
+//
+// Inferred: that each of the list is as likely.
+func drawMapBox(cellList, stageList []uint32) uint32 {
+	list := cellList
+	if len(list) == 0 {
+		list = stageList
+	}
+	var boxes []uint32
+	for _, id := range list {
+		if box, ok := chapterBoxes()[id]; ok && (box.Type == boxDrop || box.Type == boxStrategy || box.Type == boxSupply) {
+			boxes = append(boxes, id)
+		}
+	}
+	if len(boxes) == 0 {
+		return 0
+	}
+	return boxes[rand.IntN(len(boxes))]
+}
+
+// mapBoxDrops is what a chest gives, nil for a box that isn't one.
+func mapBoxDrops(box uint32) []*protobuf.DROPINFO {
+	switch {
+	case box >= supplyChests[0] && box <= supplyChests[1]:
+		return []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, supplyChestGold*box)}
+	case snackChests[box] != 0:
+		return []*protobuf.DROPINFO{dropInfo(dropTypeItem, snackChests[box], 1)}
+	case len(gearChests[box]) > 0:
+		packs := gearChests[box]
+		return []*protobuf.DROPINFO{dropInfo(dropTypeItem, packs[rand.IntN(len(packs))], 1)}
+	}
+	return nil
 }

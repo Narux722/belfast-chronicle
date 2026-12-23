@@ -557,8 +557,7 @@ func (tx *Tx) claimResearch(config researchConfig) (*protobuf.TECHNOLOGYDROP, er
 		return nil, err
 	}
 	// motor: the open PR-Catchup activity's blueprints (blueprintcatchupact.go)
-	units := catchupActivityUnitsExt(config) // motor: an extension point (motor_ext.go)
-	catchupAct, err := tx.researchActivityCatchupDrop(units, time.Now())
+	catchupAct, err := tx.researchActivityCatchupDrop(catchupActivityUnits(config), time.Now())
 	if err != nil {
 		return nil, err
 	}

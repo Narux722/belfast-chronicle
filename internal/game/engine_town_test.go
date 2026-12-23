@@ -125,19 +125,11 @@ func TestOracle_Town_Production(t *testing.T) {
 // asks for the inn's level and pays the row's cost; a place produces
 // type_param per second up to 6 h and collecting it gives its gold in
 // award_list; with the storage full it is not collected; the hall opens
-// spots for ships; the bubbles are counted per hour. How much gold each
-// bubble gives has no official source: the extension point says it, which
-// the test sets here (1000 each).
+// spots for ships; the bubbles are counted per hour, and three give 3000,
+// 2700 and 2400 gold.
 func TestEngine_Town_Inn(t *testing.T) {
 	official(t)
-	withVariable(t, &townBubbleCoinsExt, func(_ townConfig, count uint32) uint32 { return 1000 * count })
-	inn(t, 3000)
-}
-
-// inn is TestEngine_Town_Inn's body; goldOfThreeBubbles is what the three
-// bubbles at the end must give.
-func inn(t *testing.T, goldOfThreeBubbles uint32) {
-	t.Helper()
+	const goldOfThreeBubbles = 3000 + 2700 + 2400
 	config := openInn(t)
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, dayShop)
@@ -239,5 +231,29 @@ func inn(t *testing.T, goldOfThreeBubbles uint32) {
 	}
 	if d := bubbles.GetAwardList(); len(d) != 1 || d[0].GetNumber() != goldOfThreeBubbles {
 		t.Errorf("three bubbles: %v (%d)", d, goldOfThreeBubbles)
+	}
+}
+
+// TestEngine_Town_RaiseCollects: raising a place that produced for an hour
+// first collects its 360,000 gold, in award_list, rather than losing it with
+// the clock the client starts again.
+func TestEngine_Town_RaiseCollects(t *testing.T) {
+	official(t)
+	config := openInn(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.grantDrops(configDrops([][]uint32{{dropTypeVItem, 66011, 10000}}))
+	})
+	s := innOf(t, game, c.ID, config)
+	s.places[1], s.starts[1] = 2, uint32(time.Now().Add(-time.Hour).Unix())
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.saveTown(config, s) })
+	raised := operateInn(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(2), Arg1: proto.Uint32(2)})
+	collected := uint32(0)
+	for _, d := range raised.GetAwardList() {
+		collected += d.GetNumber()
+	}
+	if raised.GetResult() != 0 || collected < 359_000 || collected > 361_000 {
+		t.Errorf("result %d, it collected %d (about 360,000)", raised.GetResult(), collected)
 	}
 }

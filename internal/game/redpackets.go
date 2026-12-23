@@ -27,8 +27,8 @@ package game
 // 25 ... <skin>", "Duplicate skins reward 2000 coins instead". 25 is taken as
 // the envelopes of the event (data1_list[1]). How the 300 gems and 888 coins
 // split over the 15 and how much an ordinary one gives isn't said: the split
-// here is a fixed one within the wiki's bounds, and the ordinary amounts are
-// the local layer's.
+// here is a fixed one within the wiki's bounds, and the
+// ordinary amounts are redPacketExtras's.
 
 import (
 	"context"
@@ -60,6 +60,17 @@ var (
 	redPacketGems  = [redPacketSpecial]uint32{8, 8, 12, 12, 16, 16, 18, 20, 20, 22, 24, 28, 28, 20, 48}
 	redPacketCoins = [redPacketSpecial]uint32{59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 59, 62}
 )
+
+// redPacketExtras are an ordinary envelope's "random amount of coins and oil".
+//
+// Inferred: the bounds, 200 to 1000 coins and 50 to 200 oil, and that both
+// come together.
+func redPacketExtras() []*protobuf.DROPINFO {
+	return configDrops([][]uint32{
+		{dropTypeResource, ResourceGold, 200 + rand.Uint32N(801)},
+		{dropTypeResource, ResourceOil, 50 + rand.Uint32N(151)},
+	})
+}
 
 // redPacketSkins are the skins of 15 and 25 envelopes opened, by activity
 // [wiki EN, each year's page]: U-73's New Year's Chemistry 408052, Fu Shun's
@@ -163,7 +174,7 @@ func (game *Game) redPacketOperation(client *connection.Client, config activityC
 		} else {
 			goods := redPacketGoods[rand.IntN(len(redPacketGoods))]
 			drops = configDrops([][]uint32{{dropTypeItem, goods[rand.IntN(len(goods))], 1}})
-			drops = append(drops, redPacketExtrasExt()...) // motor: an extension point (motor_ext.go), the "random amount" of coins and oil
+			drops = append(drops, redPacketExtras()...)
 		}
 		state.Data1List[1]++
 		// the skins of 15 and 25 opened, 2000 coins for one the commander has

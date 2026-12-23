@@ -43,9 +43,9 @@ package game
 //     first), open again after.
 // Pioneers gain more affinity from sorties (town_help): activity_town_favor,
 // a gameset the client doesn't read, a win.
-// What a bubble gives has no source ("a small amount of ingots"): the
-// layer's. The stories the town's level asks for (story) only
-// the client knows whether they were read: not checked.
+// What a bubble gives has no source ("a small amount of ingots"; cmd 4). The
+// stories the town's level asks for (story) only the client knows whether they
+// were read: not checked.
 
 import (
 	"context"
@@ -133,6 +133,8 @@ type frontierData struct {
 	places   map[uint32]frontierPlaceRow
 	interval uint32 // seconds a bubble
 	bubbles  uint32 // most bubbles of a slot
+	base     uint32 // a bubble's ingots, times its ratio by order
+	ratios   []uint32
 	favor    uint32 // a pioneer's extra affinity a win
 	// items by id: the town they belong to, and which is which
 	exp, gold map[uint32]uint32
@@ -156,8 +158,10 @@ var frontierTables = sync.OnceValues(func() (frontierData, error) {
 		if len(first) > 0 {
 			tables.interval = first[0]
 		}
-		if len(second) > 0 {
+		if len(second) >= 3 {
 			_ = json.Unmarshal(second[0], &tables.bubbles)
+			_ = json.Unmarshal(second[1], &tables.base)
+			_ = json.Unmarshal(second[2], &tables.ratios)
 		}
 	}
 	if values, err := gamedata.Gameset(); err == nil {
@@ -492,7 +496,10 @@ func (tx *Tx) operateFrontier(config activityConfig, req *protobuf.CS_11202, now
 				number = append(number, s.clocks[slot])
 				continue
 			}
-			total += frontierBubbleIngotsExt(count) // motor: an extension point (motor_ext.go), what the bubbles give
+			// Inferred: activity_town_bubble read literally, its base (1500)
+			// times each bubble's ratio by order (100, 90, 80 %), in ingots as
+			// the game shows them: "a small amount of ingots"
+			total += bubbleSum(tables.base, tables.ratios, count)
 			s.clocks[slot] = stamp
 			number = append(number, stamp)
 		}

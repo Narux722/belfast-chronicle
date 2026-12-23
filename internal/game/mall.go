@@ -38,8 +38,7 @@ package game
 //     gives a Manjuu's attributes (number: index, value pairs).
 // The six Manjuu of config_data[3] are the staff a commander starts with:
 // no screen reads them, and without staff no order can start. How a
-// Manjuu's attributes are rolled has no source: the layer's.
-// Off, cmd 8 is refused.
+// Manjuu's attributes are rolled has no source (rollMallStaff).
 
 import (
 	"context"
@@ -90,7 +89,6 @@ var (
 	errMallStaff = refusal{"not the commander's free staff, or not enough of them", resultFailed}
 	errMallRound = refusal{"the PT page's last open target is in reach", resultFailed}
 	errMallPoint = refusal{"not a story point of the levels reached", resultFailed}
-	errMallRoll  = refusal{"no attribute roll: the mall's rules are off (local mall.json)", resultFailed}
 )
 
 // activity_mall_template row: a floor
@@ -673,11 +671,7 @@ func (tx *Tx) operateMall(config activityConfig, req *protobuf.CS_11202, now tim
 			return nil, nil, errMallStaff
 		}
 		if len(s.attrs[req.GetArg1()]) == 0 {
-			attrs, ok := mallStaffAttrsExt(t.staff[tid].Attr) // motor: an extension point (motor_ext.go), the attributes' roll
-			if !ok {
-				return nil, nil, errMallRoll
-			}
-			s.attrs[req.GetArg1()] = attrs
+			s.attrs[req.GetArg1()] = rollMallStaff(t.staff[tid].Attr)
 		}
 		for i, value := range s.attrs[req.GetArg1()] {
 			number = append(number, uint32(i+1), value)
@@ -797,4 +791,18 @@ func (tx *Tx) mallRoundAllowed(config activityConfig, s mallState, now time.Time
 		return nil
 	}
 	return nil
+}
+
+// rollMallStaff is a Manjuu's attributes, each within its [lo, hi] of
+// activity_mall_staff_template.attr.
+//
+// Inferred: that they are drawn evenly; no source says how.
+func rollMallStaff(ranges [][]uint32) []uint32 {
+	attrs := make([]uint32, len(ranges))
+	for i, r := range ranges {
+		if len(r) == 2 && r[1] >= r[0] {
+			attrs[i] = r[0] + rand.Uint32N(r[1]-r[0]+1)
+		}
+	}
+	return attrs
 }

@@ -85,8 +85,7 @@ func mallOf(t *testing.T, game *Game, commanderID uint32, config activityConfig)
 }
 
 // TestEngine_Mall: a new commander has config_data[3]'s six Manjuu; their
-// attributes come out within their ranges (cmd 8: drawn by the extension
-// point, which the test sets here to the minimum); the staff go to the open
+// attributes come out within their ranges (cmd 8); the staff go to the open
 // floors (cmd 7); a round gives the floor's profit in award_list (the Mall's
 // gold) and three rounds raise it to level 2; a request asks for its staff
 // and attributes, takes cost_time and gives its rewards, with an id of its
@@ -94,15 +93,6 @@ func mallOf(t *testing.T, game *Game, commanderID uint32, config activityConfig)
 // only of the levels reached.
 func TestEngine_Mall(t *testing.T) {
 	official(t)
-	withVariable(t, &mallStaffAttrsExt, func(ranges [][]uint32) ([]uint32, bool) {
-		attrs := make([]uint32, len(ranges))
-		for i, r := range ranges {
-			if len(r) == 2 {
-				attrs[i] = r[0]
-			}
-		}
-		return attrs, true
-	})
 	const act = 50602
 	old, existed := activityConfigs[act]
 	if !existed || old.Type != activityTypeMall {
