@@ -265,6 +265,12 @@ func activityBuffIDs(config activityConfig, lists map[uint32][]*protobuf.KEYVALU
 // true before its level check), so they were all added
 // up; the wiki gives one per level (Manjuu Campus: "Level 1 3%, Level 2 4%,
 // Level 3 5%").
+//
+// The Base Camp of Uncharted Summer (27) has four kinds, each with its four
+// levels one after another: the EXP of the sorties, their damage (the client's),
+// the Tactical Class and the Dorm. All four count, as the game's page and the wiki
+// list them for each level. Every one of those says its level (benefit_condition
+// ["activity", 4850, [27, level]]), and so do others by their place.
 func buildingLevelBuff(building uint32, lists map[uint32][]*protobuf.KEYVALUE_P11) []uint32 {
 	buffs := buildingConfigs()[building].Buff
 	level := uint32(1)
@@ -276,7 +282,32 @@ func buildingLevelBuff(building uint32, lists map[uint32][]*protobuf.KEYVALUE_P1
 	if len(buffs) == 0 {
 		return nil
 	}
+	if own := buildingOwnLevels(building); len(own) == len(buffs) {
+		level = min(level, slices.Max(own))
+		var held []uint32
+		for i, buff := range buffs {
+			if own[i] == level {
+				held = append(held, buff)
+			}
+		}
+		return held
+	}
 	return buffs[min(int(level), len(buffs))-1 : min(int(level), len(buffs))]
+}
+
+// buildingOwnLevels are the levels a building's buffs say they are of, in their
+// order; fewer than its buffs when some are of another building (the ones most
+// share, whose condition names the first event's) or say none.
+func buildingOwnLevels(building uint32) []uint32 {
+	var levels []uint32
+	for _, id := range buildingConfigs()[building].Buff {
+		var condition []json.RawMessage
+		var at []uint32
+		if json.Unmarshal(benefitBuffs()[id].condition, &condition) == nil && len(condition) >= 3 && json.Unmarshal(condition[2], &at) == nil && len(at) == 2 && at[0] == building {
+			levels = append(levels, at[1])
+		}
+	}
+	return levels
 }
 
 // benefitConditionHolds is ActivityBuff:isActivate's benefit_condition for a

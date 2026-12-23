@@ -24,6 +24,7 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"sync"
 	"time"
 
@@ -45,8 +46,21 @@ var (
 
 // activity_event_building row
 type buildingConfig struct {
-	Material [][][]uint32 `json:"material"`
+	Material upgradeCosts `json:"material"`
 	Buff     []uint32     `json:"buff"`
+}
+
+// upgradeCosts are what each level of a building costs, [kind, item, amount]. The
+// Base Camp's row (27) has other numbers there, the upgrades of its four areas each
+// of its levels takes ([0, 4, 8, 12]): it isn't upgraded itself, and has none.
+type upgradeCosts [][][]uint32
+
+func (costs *upgradeCosts) UnmarshalJSON(raw []byte) error {
+	var levels [][][]uint32
+	if json.Unmarshal(raw, &levels) == nil {
+		*costs = levels
+	}
+	return nil
 }
 
 var buildingConfigs = sync.OnceValue(func() map[uint32]buildingConfig {
