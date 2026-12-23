@@ -9,8 +9,8 @@ package game
 // expedition_activity_template pt_drop_display entries {activity, type, id,
 // count} of the expeditions of the chapter, the ones whose activity runs.
 // The server pays its own PT (event_pt.json's formula and the official rows
-// x table_multiplier, eventPTBattleDrops; npc_trust.json's trust,
-// npcTrustDrops): most expeditions had no row (no icon) and the rows there
+// x table_multiplier, eventPTBattleDrops; the companion pages' trust,
+// companiontrust.go): most expeditions had no row (no icon) and the rows there
 // were said the official amount, many in the old 3-value form, which the
 // chapter info can't read and the fleet screen hangs on (oldptboss.go).
 //
@@ -38,7 +38,11 @@ import (
 // clientEventPT sets pt_drop_display of the expeditions that pay PT now.
 func clientEventPT(set func(table, key, field string, value any), now time.Time) {
 	id := func(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
-	if !eventPTChangesPay() && len(npcTrustSettings().Pages) == 0 && puzzleConnectLayer() == nil {
+	companions := slices.DeleteFunc(slices.Clone(companionPages()), func(page companionPage) bool {
+		_, open := openActivity(page.Activity, now)
+		return !open
+	})
+	if !eventPTChangesPay() && len(companions) == 0 && puzzleConnectLayer() == nil {
 		return
 	}
 	known := expeditionActivityRows()
@@ -89,8 +93,10 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 					}
 				}
 			}
-			for _, page := range npcTrustSettings().Pages {
-				pay(npcTrustPageDrops(page, template, boss, now), page.Activity)
+			for _, page := range companions {
+				if drop := companionPageTrust(page, template, boss, now); drop != nil {
+					pay([]*protobuf.DROPINFO{drop}, page.Activity)
+				}
 			}
 			// the Puzzle Connect fragments of a campaign boss (local_puzzleconnect.go)
 			// in activity order: the row lists its entries as added
@@ -142,11 +148,6 @@ func clientTableScale() float64 {
 		return settings.tableMultiplier
 	}
 	return 1
-}
-
-// npcTrustPageDrops is one page's trust for a boss without its double.
-func npcTrustPageDrops(page npcTrustPage, template *chapterTemplate, boss uint32, now time.Time) []*protobuf.DROPINFO {
-	return npcTrustDropsFor(npcTrustFile{Enabled: true, Pages: []npcTrustPage{page}}, template, boss, true, nil, nil, now)
 }
 
 // expeditionActivityIDs are every expedition_activity_template id.

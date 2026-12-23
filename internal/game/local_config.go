@@ -110,7 +110,7 @@ func localFeatures() []localFeature {
 		{"gm_day.json", nil, "gmDayEnabled, at each \"$ day\" (local_gmday.go)"},
 		{"guild_boss.json", nil, "guildBossSettings, the first guild operation boss request (local_guildboss.go)"},
 		{"map_waves.json", nil, "mapWavesLayer, the first wave of a map (local_mapwaves.go)"},
-		{"npc_trust.json", nil, "npcTrustSettings, the first trust points of a battle (local_npctrust.go)"},
+		{"npc_trust.json", nil, "npcTrustSettings, the first battle with a companion page open (local_npctrust.go)"},
 		{"quests.json", nil, "questSettings, the first mission progress counted (local_questautocomplete.go)"},
 	}
 }

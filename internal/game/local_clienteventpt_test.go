@@ -99,7 +99,7 @@ func TestLocal_ClientEventPT_BossSaysWhatItPays(t *testing.T) {
 			for _, template := range chapterTemplates {
 				for _, boss := range template.bosses {
 					sum := map[[2]uint32]uint32{}
-					for _, drop := range slices.Concat(eventPTBattleDrops(template, boss, true, now), npcTrustDrops(template, boss, true, nil, nil, now), localPuzzleConnectFragments(template, true, now)) {
+					for _, drop := range slices.Concat(eventPTBattleDrops(template, boss, true, now), companionTrustDrops(template, boss, true, nil, nil, now), localPuzzleConnectFragments(template, true, now)) {
 						sum[[2]uint32{drop.GetType(), drop.GetId()}] += drop.GetNumber()
 					}
 					for thing, n := range sum {

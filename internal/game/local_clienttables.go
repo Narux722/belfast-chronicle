@@ -121,7 +121,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	clientJuus(setKey)           // local: local_juus.go, Juustagram's texts, pictures and dates
 	// local: local_npctrust.go, the open activities that lend a ship (the client
 	// claims their task on the main screen only for these)
-	if ids := npcActivityIDs(now); len(ids) > 0 && len(npcTrustSettings().Pages) > 0 {
+	if ids := npcActivityIDs(now); len(ids) > 0 {
 		setKey("gameset", "act_npc_ship_id", "description", ids)
 	}
 	// the construction Wishing Well:

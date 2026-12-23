@@ -14,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -351,64 +352,26 @@ func TestCharacterization_Mixed_BossGuild(t *testing.T) {
 	})
 }
 
-// --- npctrust.go: the trust pages' PT from bosses
+// --- npctrust.go: a profile's trust pages pay at least the official amount
 
 func TestCharacterization_Mixed_TrustNPC(t *testing.T) {
-	now := dayShop
-	real := npcTrustSettings()
-	var ids []uint32
-	for id := range chapterTemplates {
-		ids = append(ids, id)
+	const shinano, enterprise = 5314, 4742
+	campaign, event := chapterTemplates[301], chapterTemplates[1580001]
+	if campaign == nil || event == nil {
+		t.Fatal("no chapter 3-1 or 1580001")
 	}
-	slices.Sort(ids)
-	var template *chapterTemplate
-	var drops []*protobuf.DROPINFO
-	for _, id := range ids {
-		if d := npcTrustDropsFor(real, chapterTemplates[id], 0, true, nil, nil, now); len(d) > 0 {
-			template, drops = chapterTemplates[id], d
-			break
-		}
+	now := time.Now()
+	openTestActivity(t, 4747, activityConfigs[4747].Type) // the maps of The Flame-Touched Dagger
+	if n := npcTrustAmount(shinano, campaign, campaign.bosses[0], 7, now); n != 7 {
+		t.Errorf("3-1's boss gives %d, the official 7", n)
 	}
-	t.Run("real_config", func(t *testing.T) {
-		if template == nil {
-			t.Skip("no trust page open on " + now.Format("2006-01-02"))
-		}
-		t.Logf("chapter %d: %v", template.id, drops)
-		if npcTrustDropsFor(real, template, 0, false, nil, nil, now) != nil {
-			t.Error("without a boss it pays")
-		}
-		// with the group's ship afloat, double
-		for _, page := range real.Pages {
-			if !page.DoubleIfAfloat || page.ShipGroup == 0 {
-				continue
-			}
-			// only an open page pays (the test does not depend on the active rotation)
-			if _, open := openActivity(page.Activity, now); !open {
-				continue
-			}
-			ship := db.Ship{ID: 1, TemplateID: page.ShipGroup*10 + 1}
-			stats := []*protobuf.STATISTICSINFO{{ShipId: proto.Uint32(1), HpRest: proto.Uint32(100)}}
-			double := npcTrustDropsFor(real, template, 0, true, stats, map[uint32]db.Ship{1: ship}, now)
-			total := func(ds []*protobuf.DROPINFO) uint32 {
-				n := uint32(0)
-				for _, d := range ds {
-					n += d.GetNumber()
-				}
-				return n
-			}
-			if total(double) <= total(drops) {
-				t.Errorf("with ship %d afloat: %v, without it %v", page.ShipGroup, double, drops)
-			}
-			break
-		}
-	})
-	t.Run("off", func(t *testing.T) {
-		for _, id := range ids {
-			if d := npcTrustDropsFor(npcTrustFile{}, chapterTemplates[id], 0, true, nil, nil, now); d != nil {
-				t.Fatalf("off: chapter %d pays %v", id, d)
-			}
-		}
-	})
+	if n := npcTrustAmount(enterprise, event, event.bosses[0], 0, now); n != 10 {
+		t.Errorf("the profile's SP1 gives %d, want its 10", n)
+	}
+	withValue(t, &npcTrustSettings, npcTrustFile{})
+	if n := npcTrustAmount(enterprise, event, event.bosses[0], 0, now); n != 0 {
+		t.Errorf("off, SP1 gives %d", n)
+	}
 }
 
 // --- gamedata\overrides.go: the pinned client's overlay (engine) with and without
