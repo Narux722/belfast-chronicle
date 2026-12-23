@@ -143,6 +143,9 @@ func TestEngine_EnvelopesRed(t *testing.T) {
 // pending ones.
 func TestEngine_EventsOfABattle(t *testing.T) {
 	config := openTestActivity(t, 5265, activityTypeSingleEvent)
+	perDay := singleEventsPerDayExt
+	singleEventsPerDayExt = func(official int) int { return official }
+	t.Cleanup(func() { singleEventsPerDayExt = perDay })
 	principales, daily := singleEventIDs(config, singleEventMain), singleEventIDs(config, singleEventDaily)
 	if len(principales) != 26 || len(daily) != 14 {
 		t.Fatalf("5265: %d main ones and %d requests; the client says 26 and 14", len(principales), len(daily))
@@ -171,11 +174,12 @@ func TestEngine_EventsOfABattle(t *testing.T) {
 		t.Error("did a request without having asked for the day's ones")
 	}
 	day := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5265), Cmd: proto.Uint32(2)})
-	if day.GetResult() != 0 || len(day.GetNumber()) == 0 {
+	// gameset boss_single_daily; EN wiki, "Each day 3 daily quests are available"
+	if day.GetResult() != 0 || len(day.GetNumber()) != 3 {
 		t.Fatalf("the day's requests: result %d, %v", day.GetResult(), day.GetNumber())
 	}
 	other := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5265), Cmd: proto.Uint32(2)})
-	if len(other.GetNumber()) != len(day.GetNumber()) {
+	if !slices.Equal(slices.Sorted(slices.Values(other.GetNumber())), day.GetNumber()) {
 		t.Errorf("asking again changed the day's requests: %v and %v", day.GetNumber(), other.GetNumber())
 	}
 	request := day.GetNumber()[0]

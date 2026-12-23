@@ -19,9 +19,10 @@ package game
 //     data2_list (at login and on a new day): number are the requests, and the
 //     client takes them as data2_list and data3_list both.
 //
-// What the official server decides isn't in the client: how many requests a
-// day and what an event gives. Here every request is offered each day; the
-// local layer picks a number a day. An event gives
+// No script of the client says how many requests a day: gameset
+// boss_single_daily does, [5261, 3], the event's stages and the number [W EN:
+// From Zero to Hero, "Each day 3 daily quests are available"]. Which three
+// isn't told: at random. An event gives
 // single_event_awards.json's (by activity and event type; From Zero to Hero's
 // requests "50 Adventure EXP and 100 Royal Coins" each [W EN: From Zero to
 // Hero, Daily Quests]); the main ones nothing (the
@@ -30,6 +31,7 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math/rand/v2"
 	"slices"
 	"sync"
@@ -88,6 +90,16 @@ var singleEventAwardRows = sync.OnceValue(func() map[uint32]map[uint32][][]uint3
 func singleEventAwards(activity, kind uint32) []*protobuf.DROPINFO {
 	return configDrops(singleEventAwardRows()[activity][kind])
 }
+
+// singleEventDailyCount is how many requests a day has.
+var singleEventDailyCount = sync.OnceValue(func() int {
+	var setting []int // the activity of the event's stages, the number
+	if err := gamedata.GamesetDescription("boss_single_daily", &setting); err != nil || len(setting) < 2 {
+		logger.WithFields("SingleEvents").Warn(fmt.Sprintf("gameset boss_single_daily: %v %v (no daily requests)", setting, err))
+		return 0
+	}
+	return setting[1]
+})
 
 // singleEventIDs are the activity's events of a kind, in config_data's order.
 func singleEventIDs(config activityConfig, kind uint32) []uint32 {
@@ -178,7 +190,7 @@ func (game *Game) singleEventOperation(client *connection.Client, config activit
 				return err
 			}
 			offered := singleEventIDs(config, singleEventDaily)
-			if count := singleEventsPerDayExt(len(offered)); count < len(offered) { // motor: an extension point (motor_ext.go), how many a day
+			if count := singleEventsPerDayExt(singleEventDailyCount()); count < len(offered) { // motor: an extension point (motor_ext.go), how many a day
 				rand.Shuffle(len(offered), func(i, j int) { offered[i], offered[j] = offered[j], offered[i] })
 				offered = offered[:count]
 				slices.Sort(offered)
