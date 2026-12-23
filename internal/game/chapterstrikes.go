@@ -40,9 +40,11 @@ import (
 // client's stgPicked). What they are is the wiki's [W EN: Chapter 15 §
 // Notes, Chapter 16 § Allied Support Carriers; medium]: in 15-x, 16-3 and
 // 16-4, 2 airstrikes (1 in Clearing Mode) over a 2 × 5 area, each -10% HP to
-// every non-boss enemy fleet in it, and 2 Isolations, which 16-3 and 16-4 only
-// have in Clearing Mode [the same page; the official notes of chapter 15 name
-// both (CN, 2023-10-19) and those of chapter 16 only "2 airstrikes" (CN,
+// every non-boss enemy fleet in it, and up to 2 Isolations: none with one
+// carrier, one with two and two with three [official notes, JP 2023-10-19: "with
+// two or more"; W JP: 第十五章: "twice with three"]. 16-3 and 16-4 only
+// have them in Clearing Mode [the EN page; the official notes of chapter 15
+// name both (CN, 2023-10-19) and those of chapter 16 only "2 airstrikes" (CN,
 // 2026-01-08)]. In the fog (16-3, 16-4) the airstrike reaches only what a fleet
 // uncovers, and destroys the land bases there (chapterfog.go). The missile's
 // damage has no source: the local layer gives it, without it the missile hits
@@ -59,7 +61,6 @@ const (
 	airSupportDamage   = fullHP / 10 // -10% (W EN)
 	airSupportUses     = 2
 	airSupportLoopUses = 1
-	expelUses          = 2
 	strikeHPFloor      = fullHP - 1 // a strike never sinks an enemy
 )
 
@@ -77,7 +78,9 @@ func giveSupportStrategies(session *chapterSession) {
 	for _, group := range session.info.GetSupportGroupList() {
 		setStrategy(&group.BoxStrategyList, strategyAirSupport, air)
 		if !session.template.fog { // 16-3's and 16-4's first clear
-			setStrategy(&group.BoxStrategyList, strategyExpel, expelUses)
+			if carriers := len(group.GetShipList()); carriers > 1 {
+				setStrategy(&group.BoxStrategyList, strategyExpel, uint32(carriers-1))
+			}
 		}
 	}
 }
