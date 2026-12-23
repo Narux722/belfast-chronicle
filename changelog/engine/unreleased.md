@@ -105,6 +105,7 @@ This file becomes the next version's when it is released.
 - **The Stellar Prize Draw of the island ends as its rules say**: the Stellar Tickets left are used for the prizes left and, once there are none, converted to Gems at their price, all by mail. They were kept with no use.
 - **The island's restaurants** work as the game shows them. The characters who serve in one stay there until it closes, with the energy they had: on opening it the game showed them with the energy of the last time they worked, and after going into the island again they were free for something else. The Workerjuu, whom the game picks when nobody is free, can serve too; it was refused. How much of each dish sells follows the game's own estimate, by the characters, the dish and the restaurant's rank, instead of an even share. And the day's event raises prices by the rank: 10% at bronze, up to 20% at silver, up to 30% above.
 - **The difficulty of the island's requests** changes what they ask for by the game's own table: an easy one 80% of a standard one's worth and a challenge 150%. It followed what each pays, 67% and 133%.
+- **The Affection of Navi and Lora** (Project Identity: Oceana and Explorer) never went up. Each round's topic on the main screen gives 10, so their Affection levels can be reached, with the Mood each one gives. The amount is documented for Navi; Lora's is inferred from hers.
 
 ## Upgrading
 
