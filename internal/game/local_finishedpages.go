@@ -74,7 +74,7 @@ func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uin
 	var err error
 	switch config.Type {
 	case activityType7DaysLogin:
-		days := sevenDaySignConfigs[config.ConfigID].FrontDrops
+		days := loginDays(config)
 		done = len(days) > 0 && int(state.Data1) >= len(days)
 	case activityTypeTaskList:
 		var ids []uint32
