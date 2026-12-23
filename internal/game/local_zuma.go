@@ -5,9 +5,9 @@ package game
 // Zuma (Youkai Resort, activity 4990): what each round gives (layer).
 //
 // The engine (zuma.go) runs the rounds as the client does: the story ones,
-// the exclusive ones, the endless round's record and the invitation. What
-// each one gives is the official server's drop tables (9006xx), which neither
-// the client nor the wikis carry. With this feature on, each drop gives what
+// the exclusive ones, the endless round's record and the invitation. It has what
+// the story ones give (wiki EN); the rest of the official server's drop tables
+// (9006xx) are in no source. With this feature on, those give what
 // server/zuma.json says: the mini-game's PT (resource 369) spread so that,
 // with the event's 40 tasks (2000 PT), it covers its whole shop (4500 PT).
 //
@@ -50,9 +50,13 @@ var zumaSettings = sync.OnceValue(func() map[uint32][][]uint32 {
 	return drops
 })
 
-// localZumaDrops is what a Zuma round's drop gives: nothing with the feature
-// off or for a drop the JSON doesn't name.
-func localZumaDrops(id uint32) [][]uint32 {
+// localZumaDrops is what a Zuma round's drop gives: the official when it is known;
+// else what the JSON says, nothing with the feature off or for a drop it doesn't
+// name.
+func localZumaDrops(id uint32, official [][]uint32) [][]uint32 {
+	if len(official) > 0 {
+		return official
+	}
 	return zumaSettings()[id]
 }
 
