@@ -229,7 +229,7 @@ func (game *Game) handleWorldBoss(client *connection.Client, req *protobuf.CS_34
 			return err
 		}
 	}
-	return otherBossesPushExt(ctx, game.DB.Queries, client, client.Send(reply)) // motor: an extension point (motor_ext.go), the bots' bosses after it
+	return otherBossesPushExt(game, ctx, client, client.Send(reply)) // motor: an extension point (motor_ext.go), the bots' bosses after it
 }
 
 // dossierComplete tells whether the META ship of an archived boss already

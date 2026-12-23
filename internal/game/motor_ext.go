@@ -689,7 +689,7 @@ var otherBossAssistsExt = func(ctx context.Context, queries *db.Queries, command
 
 // otherBossesPushExt tells the client other commanders' bosses after the
 // boss screen's reply (default: none to tell).
-var otherBossesPushExt = func(ctx context.Context, queries *db.Queries, client *connection.Client, err error) error {
+var otherBossesPushExt = func(game *Game, ctx context.Context, client *connection.Client, err error) error {
 	return err
 }
 
