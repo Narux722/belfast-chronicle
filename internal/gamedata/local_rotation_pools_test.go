@@ -117,3 +117,56 @@ func TestLocal_Rotation_TicketsPayTheirBanner(t *testing.T) {
 		t.Errorf("only %d ticket pages looked at", tickets)
 	}
 }
+
+// TestLocal_Rotation_BannersNameTheirPool: in every rotation, each limited
+// construction with a config_client names its pool there: the game finds the
+// banner's rates and art by it, and shows another banner's ships without it.
+func TestLocal_Rotation_BannersNameTheirPool(t *testing.T) {
+	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
+	config, _, ok, err := ReadRotation()
+	if err != nil || !ok {
+		t.Skip("no rotations in this data", err)
+	}
+	raw, err := layeredFile("activity_template")
+	if err != nil {
+		t.Fatal(err)
+	}
+	activities, err := rows[map[string]json.RawMessage](raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	banners := 0
+	for _, rotation := range config.Rotations {
+		rules, moved, err := ownPools(config.Rotations, rotation, raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for id, pool := range limitedPools(rotation, activities) {
+			if own, ok := moved[id]; ok {
+				pool = own
+			}
+			value := []byte(activities[id]["config_client"])
+			if over := overriddenField(id, "config_client"); over != nil {
+				value = over
+			}
+			for _, rule := range rules["activity_template"] {
+				if set, ok := rule.Set["config_client"]; ok && slices.Contains(rule.IDs, id) {
+					value = set
+				}
+			}
+			var client struct {
+				ID uint32 `json:"id"`
+			}
+			if json.Unmarshal(value, &client) != nil {
+				continue // no config_client: the pool's own text is the one shown
+			}
+			banners++
+			if client.ID != pool {
+				t.Errorf("%s: banner %d names the pool %d, it builds in %d", rotation.ID, id, client.ID, pool)
+			}
+		}
+	}
+	if banners < 20 {
+		t.Errorf("only %d banners looked at", banners)
+	}
+}

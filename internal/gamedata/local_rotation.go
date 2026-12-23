@@ -817,6 +817,23 @@ func ownPoolID(pool uint32, nth int) uint32 {
 	return pool*100 + uint32(nth)
 }
 
+// limitedPools are the rotation's limited constructions and the pool their
+// row names (config_id).
+func limitedPools(rotation RotationEntry, rowsByID map[uint32]map[string]json.RawMessage) map[uint32]uint32 {
+	pools := map[uint32]uint32{}
+	for _, event := range rotation.Events {
+		for _, id := range event.Activities {
+			var kind, pool uint32
+			json.Unmarshal(rowsByID[id]["type"], &kind)
+			json.Unmarshal(rowsByID[id]["config_id"], &pool)
+			if kind == activityTypeLimitedBuild && pool != 0 {
+				pools[id] = pool
+			}
+		}
+	}
+	return pools
+}
+
 // sharedPools are, for a rotation, the limited constructions that share a
 // pool with another of it: activity -> its own pool. Of those on one pool the
 // highest id keeps the pool (the one the client's own rows were made for) and
@@ -824,21 +841,8 @@ func ownPoolID(pool uint32, nth int) uint32 {
 // rotation.
 func sharedPools(rotation RotationEntry, rowsByID map[uint32]map[string]json.RawMessage) map[uint32]uint32 {
 	byPool := map[uint32][]uint32{}
-	seen := map[uint32]bool{}
-	for _, event := range rotation.Events {
-		for _, id := range event.Activities {
-			row, ok := rowsByID[id]
-			if !ok || seen[id] {
-				continue
-			}
-			seen[id] = true
-			var kind, pool uint32
-			json.Unmarshal(row["type"], &kind)
-			json.Unmarshal(row["config_id"], &pool)
-			if kind == activityTypeLimitedBuild && pool != 0 {
-				byPool[pool] = append(byPool[pool], id)
-			}
-		}
+	for id, pool := range limitedPools(rotation, rowsByID) {
+		byPool[pool] = append(byPool[pool], id)
 	}
 	out := map[uint32]uint32{}
 	for pool, ids := range byPool {
@@ -876,9 +880,12 @@ func overriddenField(id uint32, field string) json.RawMessage {
 //     id, for every rotation of the file at once: a build started in one
 //     rotation stays in the work list (BUILDINFO.build_id) after moving to
 //     another, and the client reads its pool row there;
-//   - the activity's config_id, and config_client.id when it has one, name
-//     the new pool (the client pairs a pool's tab with its activity by them:
-//     BuildShipProxy:GetPools, ActivityProxy:getBuildActivityCfgByID);
+//   - the activity's config_id and config_client.id name the new pool (the
+//     client pairs a pool's tab with its activity by them:
+//     BuildShipProxy:GetPools, ActivityProxy:getBuildActivityCfgByID). A
+//     construction that keeps its pool gets the id when its row lacks it: the
+//     help window reads the banner's rate_tip only through it, and without it
+//     listed the pool's, another banner's ships;
 //   - the build tickets (type 80) of the same event pay for the new pool
 //     (config_data is the pools they pay for).
 //
@@ -924,10 +931,17 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 		})
 	}
 	moved := sharedPools(active, activities)
-	for id, pool := range moved {
+	for id, pool := range limitedPools(active, activities) {
 		row := activities[id]
+		own, isMoved := moved[id]
+		if isMoved {
+			pool = own
+		}
 		rawPool, _ := json.Marshal(pool)
-		set := map[string]json.RawMessage{"config_id": rawPool}
+		set := map[string]json.RawMessage{}
+		if isMoved {
+			set["config_id"] = rawPool
+		}
 		var client map[string]json.RawMessage
 		rawClient := row["config_client"]
 		// the config_client the row ends with: a rule of table_overrides.json
@@ -938,13 +952,16 @@ func ownPools(all []RotationEntry, active RotationEntry, rawActivities []byte) (
 			rawClient = over
 		}
 		if json.Unmarshal(rawClient, &client) == nil && client != nil {
-			if _, named := client["id"]; named {
+			if _, named := client["id"]; isMoved || !named {
 				client["id"] = rawPool
 				set["config_client"], _ = json.Marshal(client)
 			}
 		}
+		if len(set) == 0 {
+			continue
+		}
 		rules["activity_template"] = append(rules["activity_template"], Rule{
-			Comment: "rotation " + active.ID + ": a pool of its own",
+			Comment: "rotation " + active.ID + ": its pool, a banner's own",
 			IDs:     []uint32{id},
 			Set:     set,
 		})

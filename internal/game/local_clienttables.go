@@ -23,6 +23,7 @@ package game
 
 import (
 	"cmp"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"slices"
@@ -95,6 +96,7 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 			}
 		}
 	}
+	noticeRates(set, now)
 	if state := shopScheme(); state != nil {
 		state.clientRows(func(table string, id uint32, field string, value any) { set(table, id, field, value) })
 	}
@@ -132,6 +134,37 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 		setKey("activity_const", "ACTIVITY_PRAY_POOL", "act_id", pray)
 	}
 	return out
+}
+
+// noticeRates are the rates of the open notices (type 26) that add ships to a
+// permanent pool without raising any: the help window shows the notice's
+// rate_tip, and the draws are the pool's.
+func noticeRates(set func(table string, id uint32, field string, value any), now time.Time) {
+	var notices []uint32
+	for _, config := range openActivities(now) {
+		if config.Type == activityTypeBuildRateUp {
+			notices = append(notices, config.ID)
+		}
+	}
+	if len(notices) == 0 {
+		return
+	}
+	rows, err := gamedata.Table[buildActivityConfig]("activity_template")
+	if err != nil {
+		return
+	}
+	names := shipNames()
+	for _, id := range notices {
+		var client buildActivityClient
+		if json.Unmarshal(rows[id].ConfigClient, &client) != nil {
+			continue
+		}
+		pool, ok := buildPools[client.ID]
+		raises := slices.ContainsFunc(buildBanners[client.ID], func(banner buildBanner) bool { return banner.activity == id })
+		if ok && !raises {
+			set("activity_template", id, "config_client.rate_tip", rateTipText(pool, names))
+		}
+	}
 }
 
 // openPrayActivity is the running construction Wishing Well (type 55), 0

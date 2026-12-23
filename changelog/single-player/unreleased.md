@@ -53,6 +53,7 @@ This file becomes the next version's when it is released.
 
 The daily missions already claimed no longer come back after logging in again ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)), a commander plays from one place at a time, the stages of chapters 14 to 16 that could not be won have their enemies, their bosses and their night, and the prizes that stayed useless in the depot are given as what they are: [unreleased](../engine/unreleased.md).
 - `map_boxes.json`, `puzzle_connect.json`, `town.json`, `mall.json`, `zuma.json`, `red_packets.json` and `research_catchup_activity.json` are gone: what they set is the engine's now, with the same amounts and without a switch. A profile that still has them can delete them.
+- Four banners of r01, r02 and r04 announced the ships of another one (Azuchi, I-14, Victorious META, Hasty) in the construction screen's help, and drew their own: the help says now what they draw. The notices that only add ships to a permanent pool show that pool's rates.
 
 ## Upgrading
 
