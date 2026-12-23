@@ -171,7 +171,7 @@ var readOnce = []struct {
 	{"guild_boss.json", func() bool { return !reflect.ValueOf(guildBossSettings()).IsZero() }},
 	{"npc_trust.json", func() bool { return !reflect.ValueOf(npcTrustSettings()).IsZero() }},
 	{"drop_rates.json", func() bool { return dropRates().on }},
-	{"exp_rates.json", func() bool { return expRates() != expRatesConfig{multiplier: 1, skillBookMult: 1} }},
+	{"exp_rates.json", func() bool { return expRates() != expRatesConfig{multiplier: 1, shipMultiplier: 1, skillBookMult: 1} }},
 	{"random_daily_tasks.json", func() bool { return !reflect.ValueOf(randomDailySettings()).IsZero() }},
 	{"build_rates.json", func() bool { return buildRateTargets() != nil }},
 	{"extra_packs.json", func() bool { c, err := extraPacks(); return err == nil && c.Enabled }},

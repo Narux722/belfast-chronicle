@@ -15,9 +15,8 @@ import (
 // TestLocal_LinksOfEvent_R05: with r05 active and all the maps at once, each
 // activity of an event carries in local_event its event's maps and shop: the
 // shop by its pages' PT (Heart-Linking Harmony, 5317 with 5308's PT 407,
-// even if its group has other pages), the only one of the group (Rising of
-// the Ship Heroes, 5245) and map 0 in an event without maps (Spring Festive
-// Fiasco: its PT pages are earned in the campaign).
+// even if its group has other pages) and map 0 in an event without maps
+// (Spring Festive Fiasco: its PT pages are earned in the campaign).
 func TestLocal_LinksOfEvent_R05(t *testing.T) {
 	path, err := pathServer("event_rotation.json")
 	if err != nil {
@@ -46,7 +45,6 @@ func TestLocal_LinksOfEvent_R05(t *testing.T) {
 	for activity, wants := range map[string]map[string]uint32{
 		"5308":  {"map": 5301, "shop": 5317, "build": 5307}, // IdolV3PtPage
 		"5310":  {"map": 5301, "shop": 5317},   // Heart-Linking Harmony's plaza
-		"5247":  {"map": 0, "shop": 5245},      // MonopolyPtPage (Rising of the Ship Heroes)
 		"5185":  {"map": 0, "shop": 0},         // Spring Blossoms in the Sky
 		"50321": {"map": 50326, "shop": 50330}, // Light-Chasing's avatar frame
 		"50463": {"map": 50461, "shop": 50464, "build": 50467}, // Snowrealm's PT page
@@ -62,9 +60,25 @@ func TestLocal_LinksOfEvent_R05(t *testing.T) {
 	}
 	// the shop tabs without a title of their own take their event's name, not
 	// the label of a group without one
-	for shop, want := range map[string]any{"5317": "Heart-Linking Harmony", "50464": "Snowrealm Peregrination", "5245": nil} {
+	for shop, want := range map[string]any{"5317": "Heart-Linking Harmony", "50464": "Snowrealm Peregrination"} {
 		if got := rows[shop]["local_shop_title"]; got != want {
 			t.Errorf("shop %s: tab title %v, expected %v", shop, got, want)
 		}
+	}
+}
+
+// TestLocal_LinksOfEvent_OnlyShop: a page of an event without maps of its own
+// goes to the only shop of its group (Rising of the Ship Heroes: 4545, 4543),
+// whose tab takes the event's name.
+func TestLocal_LinksOfEvent_OnlyShop(t *testing.T) {
+	if !withRotationActive(t, rotationWith(t, 4545)) {
+		return
+	}
+	rows := ClientDerived(time.Now())["activity_template"]
+	if got, _ := rows["4545"]["local_event"].(map[string]uint32); got["map"] != 0 || got["shop"] != 4543 {
+		t.Errorf("4545: local_event %v, expected map 0 and shop 4543", got)
+	}
+	if got := rows["4543"]["local_shop_title"]; got != "Rising of the Ship Heroes!" {
+		t.Errorf("4543's tab is titled %v", got)
 	}
 }
