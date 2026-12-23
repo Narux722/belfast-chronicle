@@ -285,6 +285,7 @@ func (game *Game) tellReturning(client *connection.Client, l *login, back coming
 		if err := client.PushAfterReply(&protobuf.SC_20015{Time: proto.Uint32(uint32(startOfDay(l.now).Unix()))}); err != nil {
 			return err
 		}
+		game.online.toldDay(client) // this connection may drop before it hears it, too
 	}
 	if back.season {
 		standing, err := game.exerciseStanding(l.ctx, l.commander.ID, l.now)

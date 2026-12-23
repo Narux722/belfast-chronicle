@@ -432,7 +432,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	stage := dailyStages[req.GetData()]
 	expedition, known := expeditionTemplates[req.GetData()]
 	if stage == nil || !known {
-		return client.Send(&protobuf.SC_40004{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, refusal{"not a stage of the Daily Raids", resultFailed})}) // motor: the reason in the log (battlerefusal.go)
 	}
 	score := min(req.GetScore(), scoreS)
 	reply := &protobuf.SC_40004{Result: result(nil)}

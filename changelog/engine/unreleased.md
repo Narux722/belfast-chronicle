@@ -179,6 +179,7 @@ This file becomes the next version's when it is released.
 - **Going to have a look at a shipgirl on her first visit**, without talking to her, gave Explorer the personality that talking gives.
 - **Construction times of seven ships of the first years** (Shoukaku, Zuikaku, Nowaki, Z46, Z25, Z35 and Admiral Hipper), from the pages of their events. A ship without a time is never drawn, not even in the banner that features it.
 - **The Siren fleets that move** (the event maps from 2018 on) moved on the server and stood still on the screen: the game was told of the move without one of its fields and dropped it in silence. They were no longer where they were seen until the next login.
+- **Connection.** A part of the new day that fails doesn't cut the connection nor stop the rest; a midnight is told again to a game that came back and dropped once more before hearing it; and a game that closes its connection on Windows isn't logged as an error.
 
 ## Upgrading
 

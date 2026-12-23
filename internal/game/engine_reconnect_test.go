@@ -500,3 +500,30 @@ func TestEngine_Reconnect_MidnightToldToNobody(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_Reconnect_MidnightToldTwiceToNobody: the connection that was going
+// to tell the midnight again drops before the game hears it: the third one does.
+func TestEngine_Reconnect_MidnightToldTwiceToNobody(t *testing.T) {
+	store := newBase(t)
+	commander := newTestCommander(t, store, time.Now())
+	game, client := &Game{DB: store}, fakeClient(commander.ID)
+	l := &login{ctx: context.Background(), queries: store.Queries, commander: commander, now: time.Now()}
+	if err := game.tellReturning(client, l, comingBack{missedDay: true}); err != nil {
+		t.Fatal(err)
+	}
+	game.online.leave(commander.ID, client.Requests(), guildAsLeft{}, true)
+	if back := game.online.comeBack(commander, loginAgain, time.Now()); !back.missedDay {
+		t.Error("the midnight isn't told again")
+	}
+}
+
+// TestEngine_NewDay_PartThatFails: a part of the new day that fails leaves its
+// line in the log and the rest goes on.
+func TestEngine_NewDay_PartThatFails(t *testing.T) {
+	ran := false
+	dayPart(7, "this one", func() error { return errors.New("on purpose") })
+	dayPart(7, "the next one", func() error { ran = true; return nil })
+	if !ran {
+		t.Error("the next one didn't run")
+	}
+}

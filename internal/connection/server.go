@@ -184,7 +184,15 @@ func readPacketSize(ring *ringbuffer.RingBuffer) ([2]byte, int, error) {
 // isClosedConnError reports errors caused by the peer or the server closing the connection.
 func isClosedConnError(err error) bool {
 	return errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) || errors.Is(err, ringbuffer.ErrWriteOnClosed) ||
-		errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET)
+		errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET) || isWindowsClosed(err) // motor: isWindowsClosed
+}
+
+// isWindowsClosed reports the two errors Windows gives for a connection the other
+// side dropped: WSAECONNABORTED and WSAECONNRESET, which its syscall.ECONNRESET
+// isn't.
+func isWindowsClosed(err error) bool { // motor: a game that goes was logged as an error
+	var code syscall.Errno
+	return errors.As(err, &code) && (code == 10053 || code == 10054)
 }
 
 // httpMethods are the first 4 bytes of an HTTP request.

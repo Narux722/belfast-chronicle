@@ -12,6 +12,7 @@ import (
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/logger" // motor: dayPart
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -214,32 +215,33 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 			return err
 		}
 	}
-	// motor: the Private Quarters' energy of the new day (apartment.go)
-	if err := game.apartmentNewDay(ctx, client); err != nil {
-		return err
-	}
-	// motor: the Arcade's counters of the new week or month (gameroom.go)
-	if err := game.gameRoomNewDay(ctx, client, day); err != nil {
-		return err
-	}
-	// motor: the Trade License's package of the new day (monthcard.go)
-	if err := game.monthCardNewDay(ctx, client, day); err != nil {
-		return err
-	}
-	// motor: what a cruise season that ended left unclaimed (passseason.go)
-	if err := game.cruiseNewDay(ctx, client, day); err != nil {
-		return err
-	}
-	// motor: the Exercises' season that starts today (exerciseseason.go)
-	if err := game.pushExerciseSeason(ctx, client, day); err != nil {
-		return err
-	}
-	// motor: the tickets left of an island draw that ended (island_draw.go)
-	if err := game.tx(ctx, client, func(tx *Tx) error { return tx.settleIslandDraws(day) }); err != nil {
-		return err
+	// motor: what else the day brings, each on its own: one that fails is told in the
+	// log and the rest goes on, with the day's change behind. The connection isn't cut
+	// for it, as it is for the missions above, which the next login starts over.
+	for _, part := range []struct {
+		name string
+		run  func() error
+	}{
+		{"the Private Quarters' energy", func() error { return game.apartmentNewDay(ctx, client) }},     // apartment.go
+		{"the Arcade's week or month", func() error { return game.gameRoomNewDay(ctx, client, day) }},   // gameroom.go
+		{"the Trade License's package", func() error { return game.monthCardNewDay(ctx, client, day) }}, // monthcard.go
+		{"the cruise season that ended", func() error { return game.cruiseNewDay(ctx, client, day) }},   // passseason.go
+		{"the Exercises' season", func() error { return game.pushExerciseSeason(ctx, client, day) }},    // exerciseseason.go
+		{"the island draws that ended", func() error { // island_draw.go
+			return game.tx(ctx, client, func(tx *Tx) error { return tx.settleIslandDraws(day) })
+		}},
+	} {
+		dayPart(client.CommanderID, part.name, part.run)
 	}
 	game.online.toldDay(client) // motor: for its next connection (reconnect.go)
 	return client.Push(&protobuf.SC_20015{Time: proto.Uint32(uint32(day.Unix()))})
+}
+
+// motor: dayPart runs a part of the new day, and says in the log if it failed.
+func dayPart(commander uint32, name string, run func() error) {
+	if err := run(); err != nil {
+		logger.WithFields("NewDay", logger.FieldValue("commander", commander)).Warn(name + " not brought up to date until the next login: " + err.Error())
+	}
 }
 
 // newActivityTasks are the tasks the task activities running both before
