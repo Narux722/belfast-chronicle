@@ -80,6 +80,7 @@ This file becomes the next version's when it is released.
 - **The seasonal specialties of the island** never appeared: the Plum Blossoms, Daffodils, Winter Shiitake and Water Chestnuts of the season that is open. The first seasonal request asks for them, so the whole chain of 15 stopped there, the seven gathering missions stayed at 0 and four of the season's recipes had no ingredients. They are in their two spots each, with what each spot gives in the official game.
 - **What is gathered on the island grows back at 03:00**, as in the official game, not at midnight, and shows with the island open.
 - **The island's requests** follow the official rules. Rejecting one takes 10 minutes the first five times of the day and 10 more each time after, up to 100; it was a random wait of 5 to 10. The one after a delivery comes at once. Urgent requests can also come from loading a transport job and from playing on the island for a while, not only from a delivery. And from island level 41 on, requests and transport jobs ask for what they do at level 40 and only pay more.
+- **The mine and the woods of the island** grow back at 03:00, and at 18:00 too with their technology, as in the official game: nine points a site, once or twice a day. They came back three hours after the first one was taken.
 
 ## Upgrading
 
