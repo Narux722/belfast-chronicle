@@ -115,6 +115,10 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 // mission recommends (ship_type_effect, "CL, CA increased efficiency"), and
 // twice the whole for a fleet with enough ships of an elite mission's class
 // (extra_squadron, "3 Brooklyn-class CL or more").
+// motor: the official server's total goes up by more than what the client shows:
+// in eight fleets sent in recordings of 2020 to 2023, 10 to 34 % more (151 and 16
+// of recommended types, 215 to 223; 115 of an elite's class, 262, 288). Its
+// formula isn't known, so this is the client's.
 func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationShip, weighed map[uint32]weighedShip) uint32 {
 	levels, power := 0.0, 0.0
 	kinds, squadron := uint32(0), uint32(0) // motor: the recommended types and the squadron

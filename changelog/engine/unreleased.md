@@ -163,6 +163,7 @@ This file becomes the next version's when it is released.
 - **The T4 Random Gear Parts of the Obscured Zones** follow their corrosion, as in the official game: none at 2 and 3, one sure at 4, two sure at 5 and 6 and now and then another. Every rare crate gave one or two, at any corrosion.
 - **Operation Siren can offer Urgent Commissions**, rarely after a battle, as in the official game (never after a reinforcement fleet), and a little more often for each sector handed over. Only the Main Campaign did.
 - **A recruit fired from a guild gets by mail the rewards of the operation reports** they took part in and could not claim as a recruit, as in the official game. They were lost.
+- **The boss of a guild operation has the bar of its operation**: 700 points for each member who took part in the fourth, 425 in the third and fewer in the first two. A bar for few members was shorter than in the official game and one for many much longer, 60,000 points for 60 members and 42,000 now. A boss already up with the million of a battle goes on in proportion.
 
 ## Upgrading
 
