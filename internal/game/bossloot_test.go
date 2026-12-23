@@ -36,7 +36,7 @@ func lootOf(drops []*protobuf.DROPINFO, id uint32) uint32 {
 func TestEngine_BossLoot_EveryPool(t *testing.T) {
 	t.Cleanup(extDefaults["bossItemDrawsExt"]())
 	closeTestActivity(t, coreDataCampaign) // three times the Core Data while a rotation runs it
-	template := chapterTemplates[11304] // 13-4 Hard: retrofits, META, Core Data, ship, designs, parts, packs
+	template := chapterTemplates[11304]    // 13-4 Hard: retrofits, META, Core Data, ship, designs, parts, packs
 	if template == nil {
 		t.Skip("no chapter 11304")
 	}
