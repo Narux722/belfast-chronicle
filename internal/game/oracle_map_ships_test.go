@@ -92,8 +92,8 @@ func released(template *chapterTemplate, expedition expeditionTemplate, score ui
 }
 
 // TestEngine_Boss_GuaranteeWithS: without the layer, the boss defeated with
-// S always drops a ship and with A none, and the common fleets never (what
-// has no source stays in the layer).
+// S always drops a ship and with A none (how often has no source: it stays in the
+// layer), and the common fleets by their size.
 func TestEngine_Boss_GuaranteeWithS(t *testing.T) {
 	if !inProcessApart(t, map[string]*string{"map_ships.json": text(`{"enabled": false}`)}) {
 		return
@@ -107,7 +107,36 @@ func TestEngine_Boss_GuaranteeWithS(t *testing.T) {
 	if got := released(template, boss, scoreA, 200); got != 0 {
 		t.Errorf("boss with A without the layer: %d ships in 200", got)
 	}
-	if got := released(template, common, scoreS, 200); got != 0 {
-		t.Errorf("common fleet without the layer: %d ships in 200", got)
+	const n = 6000
+	for size, want := range []int{32, 51, 73} {
+		for kind := range uint32(3) {
+			common.Type = 3*kind + uint32(size) + 1
+			if got := released(template, common, scoreS, n); got < n*(want-3)/100 || got > n*(want+3)/100 {
+				t.Errorf("fleet of type %d: %d ships in %d (%d %%)", common.Type, got, n, want)
+			}
+		}
+	}
+	common.Type = expeditionTypeElite
+	if got := released(template, common, scoreS, n); got < n*70/100 || got > n*76/100 {
+		t.Errorf("elite: %d ships in %d (73 %%)", got, n)
+	}
+	for _, fleet := range []expeditionTemplate{boss, common} {
+		rarities := map[uint32]int{}
+		total := 0
+		for range 3 * n {
+			for _, drop := range scenarioShipDrop(template, fleet, scoreS) {
+				rarities[shipTemplateOf(drop.GetId()).Rarity]++
+				total++
+			}
+		}
+		// 80, 16, 4 and 1.5 among the ones the fleet can drop
+		if share := func(rarity uint32) float64 { return 100 * float64(rarities[rarity]) / float64(total) }; share(2) < 75 || share(2) > 83 || share(3) < 13 || share(3) > 19 || share(4) < 2 || share(4) > 6 || share(5) > 3 {
+			t.Errorf("rarities %v of %d", rarities, total)
+		}
+	}
+	for range 100 {
+		if fleet := template.anyEnemy(); fleet.Type == 0 || fleet.Type > expeditionTypeCargoLarge || fleetShipCap(fleet) == 0 && fleet.Type < expeditionTypeCargoSmall {
+			t.Fatalf("the stage's fleet: %+v", fleet)
+		}
 	}
 }

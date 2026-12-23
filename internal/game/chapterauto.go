@@ -568,7 +568,7 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 		}
 		var sortie []*protobuf.DROPINFO
 		for range config.EnemyTimes {
-			sortie = append(sortie, scenarioDrops(template, expeditionTemplate{}, scoreS)...) // motor: a handed-over battle is an S (chapterships.go)
+			sortie = append(sortie, scenarioDrops(template, template.anyEnemy(), scoreS)...) // motor: a handed-over battle is an S, against one of the stage's fleets (chapterships.go)
 		}
 		boss := expeditionTemplate{Type: expeditionTypeBoss}
 		if ids := gamedata.IDs(config.Boss); len(ids) > 0 {
