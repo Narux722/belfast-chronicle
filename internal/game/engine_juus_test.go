@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -74,15 +75,8 @@ func TestOracle_Juus_ArchiveOfTheClient(t *testing.T) {
 	}
 }
 
-// juusPostsWithoutSource are posts of client 9.4.85 the server leaves out:
-// nobody captured them and no wiki has them yet (the CN one has the first,
-// its picture out of reach). They are sent once there is a source or the
-// client keeps them.
-var juusPostsWithoutSource = map[uint32]bool{684: true, 685: true, 686: true, 687: true, 688: true, 20019: true}
-
 // TestOracle_Juus_PostsOfTheServer: every post the client leaves to the
-// server has its content (but the ones without a source, never half made),
-// every comment and answer is a row of the client's
+// server has its content, every comment and answer is a row of the client's
 // activity_ins_npc_template (the client reads the character there), and
 // every option has answers, with a text.
 func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
@@ -99,12 +93,6 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 		}
 		active++
 		post := juusPosts[id]
-		if juusPostsWithoutSource[id] {
-			if post != nil {
-				t.Errorf("post %d has content now: take it out of juusPostsWithoutSource", id)
-			}
-			continue
-		}
 		if post == nil || post.GetText() == "" || post.GetPicture() == "" || len(post.PlayerDiscuss) != 1 || len(post.NpcDiscuss) == 0 {
 			t.Errorf("post %d incomplete: %v", id, post)
 			continue
@@ -141,6 +129,72 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 	}
 	if active != 24 {
 		t.Errorf("%d posts left to the server, client 9.4.85 has 24", active)
+	}
+}
+
+// TestOracle_Juus_WhoWritesTheTranslatedPosts: in the posts translated from
+// the community wiki, the character the client shows beside each comment and
+// each answer (activity_ins_npc_template's ship_group) is the one the wiki
+// names there, so no text is on somebody else's line. The groups are the
+// wiki's names in the wiki's order, but one: the first answer to L'Opiniatre
+// in 20019 is Le Temeraire's in the EN and CN tables, and the wiki gives it to
+// Alberto di Giussano.
+func TestOracle_Juus_WhoWritesTheTranslatedPosts(t *testing.T) {
+	npcs, err := gamedata.Table[struct {
+		Group uint32 `json:"ship_group"`
+	}]("activity_ins_npc_template")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		fantasque, leygues, normandie, cassard, paul = 80110, 80205, 80504, 90115, 90116
+		daVinci                                      = 60802
+	)
+	for _, tc := range []struct {
+		post    uint32
+		threads [][]uint32 // each comment and what hangs from it
+		answers [][]uint32 // by option
+	}{
+		{684, [][]uint32{{90111, fantasque, 90111, fantasque, 80101, fantasque}, {20215, fantasque}, {110101, fantasque, 110101, 10738}},
+			[][]uint32{{fantasque}, {fantasque}}},
+		{685, [][]uint32{{cassard, leygues, cassard, cassard}, {30105, 30318, 60501, 60501}},
+			[][]uint32{{leygues}, {leygues}}},
+		{686, [][]uint32{{70303, normandie}, {70208, daVinci, 20112}, {960005, 960011, 960011, 960005}},
+			[][]uint32{{normandie}, {normandie}}},
+		{687, [][]uint32{{19902, cassard}, {80201, cassard}, {90103, cassard, 90103, cassard, 90103, 90303, 90102}},
+			[][]uint32{{cassard}, {cassard}}},
+		{688, [][]uint32{{80801, paul, 80801}, {80602, paul, 80602, paul, 80602}, {20115, paul, 20115}},
+			[][]uint32{{paul}, {paul}}},
+		{20019, [][]uint32{{daVinci, daVinci, 30303, daVinci, 60304}, {70701, 70205, 20209, 50209, 960021}, {40123, 30105, 20121, 10117},
+			{40317, 30116, 10125}, {80104, 80103, 20136, 60803}, {50108, 50205, 50201, 20202}, {30221, 20403, 20603, 20219}, {90107, 50207, 10517}},
+			[][]uint32{{50105, 10126, 80106, 20110, 30701}, {20226, 80203, 10107, 49910}}},
+	} {
+		post := juusPosts[tc.post]
+		if post == nil || len(post.NpcDiscuss) != len(tc.threads) || len(post.PlayerDiscuss[0].TextList) != len(tc.answers) {
+			t.Errorf("post %d: %v", tc.post, post)
+			continue
+		}
+		who := func(id uint32) uint32 { return npcs[id].Group }
+		for i, thread := range tc.threads {
+			// the server sends the newest comment first
+			comment := post.NpcDiscuss[len(tc.threads)-1-i]
+			got := []uint32{who(comment.GetId())}
+			for _, reply := range comment.NpcReply {
+				got = append(got, who(reply))
+			}
+			if !slices.Equal(got, thread) {
+				t.Errorf("post %d comment %d: written by %v, the wiki has %v", tc.post, i+1, got, thread)
+			}
+		}
+		for i, answers := range tc.answers {
+			var got []uint32
+			for _, answer := range juusOptionReplies[tc.post][uint32(i)+1] {
+				got = append(got, who(answer.ID))
+			}
+			if !slices.Equal(got, answers) {
+				t.Errorf("post %d option %d: answered by %v, the wiki has %v", tc.post, i+1, got, answers)
+			}
+		}
 	}
 }
 

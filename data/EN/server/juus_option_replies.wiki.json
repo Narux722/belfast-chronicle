@@ -1,4 +1,44 @@
 {
+  "684": {
+    "1": [
+      {"id": 7697, "delay": 9, "text": "I'm pretty good with my hands, right~? But the important part is that you're way cuter than any plushie, Commander!"}
+    ],
+    "2": [
+      {"id": 7699, "delay": 9, "text": "I saved one just for you! I'll be waiting for you at the entrance, so let's walk through the exhibition hand in hand~"}
+    ]
+  },
+  "685": {
+    "1": [
+      {"id": 7710, "delay": 9, "text": "Mm... Do you want to hear jokes, Commander, or do you want to see me trying not to laugh?"}
+    ],
+    "2": [
+      {"id": 7712, "delay": 9, "text": "I'd love to hear them... but please let me prepare myself first."}
+    ]
+  },
+  "686": {
+    "1": [
+      {"id": 7724, "delay": 9, "text": "How interesting. Commander rules, is it...? Come, then! The more powerful the enemies, the better."}
+    ],
+    "2": [
+      {"id": 7726, "delay": 9, "text": "Heheh, I haven't even gotten serious yet. Would you care to experience it up close, Commander?"}
+    ]
+  },
+  "687": {
+    "1": [
+      {"id": 7740, "delay": 9, "text": "Welcome! I saved you the seat right next to mine♪"}
+    ],
+    "2": [
+      {"id": 7742, "delay": 9, "text": "A few close calls, but no harm done. Commission completed with ease♪"}
+    ]
+  },
+  "688": {
+    "1": [
+      {"id": 7756, "delay": 9, "text": "It's a little heavy, so please be careful. I'll stay by your side to make sure you don't get hurt, Commander."}
+    ],
+    "2": [
+      {"id": 7758, "delay": 9, "text": "Huh? By \"shine,\" do you mean... blinding the enemy?"}
+    ]
+  },
   "20003": {
     "1": [
       {"id": 100089, "delay": 56, "text": "There won't be a next time!!"},
@@ -219,6 +259,21 @@
       {"id": 100624, "delay": 76, "text": "Teleportation? You mean a parachute, right?"},
       {"id": 100625, "delay": 96, "text": "Physical teleportation is still teleportation."},
       {"id": 100626, "delay": 116, "text": "Haha, still, shouldn't we find a way to keep it from happening in the first place...?"}
+    ]
+  },
+  "20019": {
+    "1": [
+      {"id": 100661, "delay": 56, "text": "A meal cooked by the Commander?! I want some! I want some!"},
+      {"id": 100662, "delay": 76, "text": "Want some... If the Commander feeds me... want it even more..."},
+      {"id": 100663, "delay": 96, "text": "I want barbecue! The bigger, the better!"},
+      {"id": 100664, "delay": 116, "text": "If we're allowed to place orders, I'd like some fish and chips..."},
+      {"id": 100665, "delay": 136, "text": "A dish made by the Commander's own two hands... I shall not give up a single bite of it to anyone else~"}
+    ],
+    "2": [
+      {"id": 100667, "delay": 56, "text": "It may look like any old office desk, but underneath there's a secret entrance to another dimension..."},
+      {"id": 100668, "delay": 76, "text": "As far as magical effects go, the darker it is under the desk, the more striking the light when she transforms~"},
+      {"id": 100669, "delay": 96, "text": "Maybe the way it works for magical girls is that they can only absorb the purest magic power by staying close to the Commander..."},
+      {"id": 100670, "delay": 116, "text": "...Then I'm done being a witch! I'm changing my class to magical girl right this instant!!"}
     ]
   }
 }
