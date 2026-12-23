@@ -110,12 +110,10 @@ func TestEngine_Map_EliteWithoutCell(t *testing.T) {
 }
 
 // TestEngine_Map_MissileInArea: the missile damages each fleet of the 3×3
-// around the cell, once per fleet, never the boss or outside the area. How
-// much it damages has no official source: the extension point says it,
-// which the test sets here.
+// around the cell, once per fleet, never the boss or outside the area, for 10 %
+// of its HP.
 func TestEngine_Map_MissileInArea(t *testing.T) {
 	official(t)
-	withVariable(t, &missileDamageExt, func() uint32 { return fullHP / 10 })
 	session := mapBuilt(t, 201)
 	for _, cell := range session.info.CellList {
 		setCell(cell, attachNone, 0, 0)

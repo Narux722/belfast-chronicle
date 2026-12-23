@@ -39,6 +39,7 @@ This file becomes the next version's when it is released.
 - **The enemy goes for the harbour** in the stages that have one: a fleet that gets there takes HP off it and another comes in its place, the anti-air guns of Empyreal Tragicomedy shoot down the squadrons near them, and clearing the stage pays the prize of the HP left. In Clearing Mode they stay where they are.
 - **Illustrious sends her squadrons** in A2 and C2 of Empyreal Tragicomedy: one every second move, with the boss on the map too, and she can't be attacked. She stood there as one more fleet. The squadrons of its four harbour stages go two tiles a move and not one.
 - **The missiles of Tower of Transcendence** land: every three moves, on the 3x3 around the enemy fleet they are aimed at, for 10% of the HP of every fleet there but the boss. Yours too on the first clear, and only the enemy's in Clearing Mode.
+- **The map missile of the guided-missile destroyers** (An Shan, Chang Chun and the others, retrofitted) takes 10% of their HP from the enemy fleets around where it lands, once each and never from the boss. It exploded and did nothing.
 - **The Siren jamming of Rondo at Rainbow's End** changes with every move.
 - **The Ally Support of World-Spanning Arclight's SP** is one pilot and one Kaiju, drawn for the sortie, and not all five at once.
 - **The gathering sites of The Archipelago of Secrets** (TH1 to TH5) appear with the boss and give the materials of Synthesis, the rarest one with the tool of that map. There was no way to get them on the maps.

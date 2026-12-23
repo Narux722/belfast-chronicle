@@ -19,9 +19,11 @@ package game
 // the act changes [client: view/level/chapteractions/
 // chaptermissileexplodeaction.lua, cell_flag_list, map_update, ship_update].
 //
-// Inferred: that any fleet that stands may be aimed at, but the boss; that
-// the next one is aimed at as the missile lands, which is when the status
-// goes back to 3 turns; that it lands after the enemies' moves; and that it
+// Any fleet that stands may be aimed at, but the boss, and the next one as the
+// missile lands, which is when the status goes back to 3 turns [a recording of
+// C2].
+//
+// Inferred: that it lands after the enemies' moves; and that it
 // leaves a ship with 1 HP rather than sink her, as a strike on an enemy does.
 
 import (

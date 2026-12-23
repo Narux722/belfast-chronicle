@@ -236,12 +236,10 @@ func missile(t *testing.T, game *Game, cid uint32, a [2]uint32) *protobuf.SC_131
 }
 
 // TestEngine_Map_Missile: the ship's missile explodes on the chosen cell: it
-// takes from the enemy what the extension point says (here the test sets
-// 10 %), from the boss nothing; it answers TargetDown and spends the ship's
+// takes from the enemy 10 % of its HP, from the boss nothing; it answers TargetDown and spends the ship's
 // use (ship_strategy_list); without uses, a refusal.
 func TestEngine_Map_Missile(t *testing.T) {
 	official(t)
-	withVariable(t, &missileDamageExt, func() uint32 { return fullHP / 10 })
 	missileOfShip(t)
 }
 

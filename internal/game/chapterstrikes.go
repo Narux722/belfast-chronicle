@@ -46,9 +46,11 @@ import (
 // have them in Clearing Mode [the EN page; the official notes of chapter 15
 // name both (CN, 2023-10-19) and those of chapter 16 only "2 airstrikes" (CN,
 // 2026-01-08)]. In the fog (16-3, 16-4) the airstrike reaches only what a fleet
-// uncovers, and destroys the land bases there (chapterfog.go). The missile's
-// damage has no source: the local layer gives it, without it the missile hits
-// nothing (as before).
+// uncovers, and destroys the land bases there (chapterfog.go). The missile
+// takes 10% of their HP from the fleets it hits, once each [W CN: 5B5的其他研究合集,
+// "fixed at 10%", and no more with a second one; a JP player's measures come to
+// the submarine's formula, chaptersubai.go, with 10% at the most, which any
+// fleet with such a destroyer is past; medium].
 
 const (
 	strategyMissile    = 18   // ChapterConst.StrategyMissileStrike
@@ -59,6 +61,7 @@ const (
 	actTypeExpel      = 4 // ChapterConst.ActType_Expel
 
 	airSupportDamage   = fullHP / 10 // -10% (W EN)
+	shipMissileDamage  = fullHP / 10 // -10% (W CN)
 	airSupportUses     = 2
 	airSupportLoopUses = 1
 	strikeHPFloor      = fullHP - 1 // a strike never sinks an enemy
@@ -117,8 +120,7 @@ func strikeReply(row, column uint32, hit []*protobuf.CHAPTERCELLINFO_P13) *proto
 	return reply
 }
 
-// missileStrike is the missile (18) on (row, column), with the local
-// layer's damage: every enemy fleet in the 3×3 around the cell, each once,
+// missileStrike is the missile (18) on (row, column): every enemy fleet in the 3×3 around the cell, each once,
 // never a boss (motor: the official notes, chapterwaves.go).
 func (session *chapterSession) missileStrike(row, column uint32) *protobuf.SC_13104 {
 	var hit []*protobuf.CHAPTERCELLINFO_P13

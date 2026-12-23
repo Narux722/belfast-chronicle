@@ -43,8 +43,11 @@ package game
 //   - winning gives, beside the boss's, the prize of what is left of the
 //     harbour: score's three marks and evaluation_display_s, _a and _b.
 //
-// Inferred: that a fleet of the player's in the way stops it, as it stops a
-// Siren fleet that chases; that the fleets that come in place of the ones that
+// A fleet of the player's in the way stops one that goes to the harbour, as it
+// stops a Siren fleet that chases [a recording of A3 of Ashen Simulacrum; W JP:
+// イベント87, "渋滞要員"].
+//
+// Inferred: that the fleets that come in place of the ones that
 // got there take the free cells their kind comes out on; and that one of the
 // enemies' turns shoots a gun once.
 
