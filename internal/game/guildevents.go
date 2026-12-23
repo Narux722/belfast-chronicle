@@ -329,9 +329,14 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 		for _, mission := range state.missions {
 			if mission.Position == last && guildBaseEvents[mission.EventID].SubType == 1 && mission.FinishedAt != 0 {
 				state.op.BossActive = true
+				if err := state.setBossBar(ctx, queries); err != nil { // motor: guildbosspoints.go, by the members who took part
+					return err
+				}
 				return queries.ActivateGuildBoss(ctx, state.op.ID)
 			}
 		}
+	} else if state.op.BossHp == guildBosses[state.op.BossID].hp { // motor: guildbosspoints.go, a boss up from before it had a bar of its own
+		return state.setBossBar(ctx, queries)
 	}
 	return nil
 }
@@ -810,6 +815,7 @@ func (game *Game) handleRefreshGuildMission(client *connection.Client, req *prot
 		return err
 	}
 	if bossUp { // motor: guildbossnotice.go, the boss unlocked on the next look
+		guildBossUpExt(game, client) // motor: an extension point (motor_ext.go)
 		return tellOperationChanged(client)
 	}
 	return nil

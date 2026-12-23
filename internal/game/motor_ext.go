@@ -90,6 +90,10 @@ var guildDispatchedExt = func(tx *Tx, state *guildOperationState, mission *db.Gu
 	return nil
 }
 
+// guildBossUpExt runs when a member's client learns that the operation's boss
+// is up, after its reply (default: nothing).
+var guildBossUpExt = func(game *Game, client *connection.Client) {}
+
 // guildMissionSpeedExt is a guild mission's work speed (default: as the
 // fleets' efficiency gives it).
 var guildMissionSpeedExt = func(event guildBaseEventConfig, speed float64) float64 { return speed }

@@ -60,13 +60,17 @@ type guildBossEventConfig struct {
 	ID           uint32          `json:"id"`
 	ExpeditionID json.RawMessage `json:"expedition_id"`
 	AwardReport  [][]uint32      `json:"award_report"`
+	// motor: the points a battle's damage counts (guildbosspoints.go)
+	Formula guildBossFormula `json:"formula"`
 }
 
 // guildBoss is a boss as the operations use it: the stage fought
-// (GuildBossMission:GetStageID), the guild-wide hp, the report's rewards.
+// (GuildBossMission:GetStageID), the hp it is fought with, the report's
+// rewards.
 type guildBoss struct {
 	stage, hp uint32
 	awards    [][]uint32
+	formula   guildBossFormula // motor: guildbosspoints.go
 }
 
 // guildOperationContent is what an operation's tree is drawn from: its
@@ -189,13 +193,12 @@ func loadGuildEventData() error {
 		if len(expedition) < 2 {
 			return gamedata.Missing("guild_boss_event", "%d expedition_id", id)
 		}
-		// the boss's hp is its enemy's durability (the battle's), shared
-		// by the guild
+		// the boss's hp is its enemy's durability (the battle's)
 		enemy, ok := enemies[expedition[1]]
 		if !ok {
 			return gamedata.Missing("enemy_data_statistics", "%d", expedition[1])
 		}
-		guildBosses[id] = guildBoss{stage: expedition[0], hp: max(enemy.Durability, 1), awards: bosses[id].AwardReport}
+		guildBosses[id] = guildBoss{stage: expedition[0], hp: max(enemy.Durability, 1), awards: bosses[id].AwardReport, formula: bosses[id].Formula}
 		// stages 7000x belong to operation 1, 7001x to 2...
 		operation := expedition[0]/10%10 + 1
 		plan(operation).bosses = append(plan(operation).bosses, id)
