@@ -6164,6 +6164,727 @@
      ]
     }
    }
+  },
+  {
+   "name": "Abyssal Refrain",
+   "rotation": "h05",
+   "_source": "wiki EN Abyssal Refrain § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4265, resource 240; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4265, 240]], with no amount), which the client pruned",
+   "drops": {
+    "1620013": [
+     [
+      4265,
+      240,
+      30
+     ]
+    ],
+    "1620113": [
+     [
+      4265,
+      240,
+      40
+     ]
+    ],
+    "1620213": [
+     [
+      4265,
+      240,
+      50
+     ]
+    ],
+    "1622013": [
+     [
+      4265,
+      240,
+      90
+     ]
+    ],
+    "1622113": [
+     [
+      4265,
+      240,
+      100
+     ]
+    ],
+    "1622213": [
+     [
+      4265,
+      240,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Abyssal Refrain",
+   "rotation": "h05",
+   "_source": "wiki EN Abyssal Refrain § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4266, resource 240; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4266, 240]], with no amount), which the client pruned",
+   "drops": {
+    "1621013": [
+     [
+      4266,
+      240,
+      60
+     ]
+    ],
+    "1621113": [
+     [
+      4266,
+      240,
+      70
+     ]
+    ],
+    "1621114": [
+     [
+      4266,
+      240,
+      70
+     ]
+    ],
+    "1621213": [
+     [
+      4266,
+      240,
+      80
+     ]
+    ],
+    "1621214": [
+     [
+      4266,
+      240,
+      80
+     ]
+    ],
+    "1623013": [
+     [
+      4266,
+      240,
+      120
+     ]
+    ],
+    "1623113": [
+     [
+      4266,
+      240,
+      150
+     ]
+    ],
+    "1623114": [
+     [
+      4266,
+      240,
+      150
+     ]
+    ],
+    "1623213": [
+     [
+      4266,
+      240,
+      180
+     ]
+    ],
+    "1623214": [
+     [
+      4266,
+      240,
+      180
+     ]
+    ],
+    "1624013": [
+     [
+      4266,
+      240,
+      800
+     ]
+    ],
+    "1624014": [
+     [
+      4266,
+      240,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Virtual Tower",
+   "rotation": "h05",
+   "_source": "wiki EN Virtual Tower § Ship and Point Drops (SP1 30, SP2 80, SP3 120, SP4 180, ESP 800): medium. Activity 4286, resource 243; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4286, 243]], with no amount), which the client pruned",
+   "drops": {
+    "1630013": [
+     [
+      4286,
+      243,
+      30
+     ]
+    ],
+    "1631013": [
+     [
+      4286,
+      243,
+      80
+     ]
+    ],
+    "1632013": [
+     [
+      4286,
+      243,
+      120
+     ]
+    ],
+    "1633013": [
+     [
+      4286,
+      243,
+      180
+     ]
+    ],
+    "1634013": [
+     [
+      4286,
+      243,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Rondo at Rainbow's End",
+   "rotation": "h05",
+   "_source": "wiki EN Rondo at Rainbow's End § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4320, resource 251; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4320, 251]], with no amount), which the client pruned",
+   "drops": {
+    "1640013": [
+     [
+      4320,
+      251,
+      30
+     ]
+    ],
+    "1640113": [
+     [
+      4320,
+      251,
+      40
+     ]
+    ],
+    "1640213": [
+     [
+      4320,
+      251,
+      50
+     ]
+    ],
+    "1642013": [
+     [
+      4320,
+      251,
+      90
+     ]
+    ],
+    "1642113": [
+     [
+      4320,
+      251,
+      100
+     ]
+    ],
+    "1642213": [
+     [
+      4320,
+      251,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Rondo at Rainbow's End",
+   "rotation": "h05",
+   "_source": "wiki EN Rondo at Rainbow's End § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4321, resource 251; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4321, 251]], with no amount), which the client pruned",
+   "drops": {
+    "1641013": [
+     [
+      4321,
+      251,
+      60
+     ]
+    ],
+    "1641113": [
+     [
+      4321,
+      251,
+      70
+     ]
+    ],
+    "1641213": [
+     [
+      4321,
+      251,
+      80
+     ]
+    ],
+    "1643013": [
+     [
+      4321,
+      251,
+      120
+     ]
+    ],
+    "1643113": [
+     [
+      4321,
+      251,
+      150
+     ]
+    ],
+    "1643213": [
+     [
+      4321,
+      251,
+      180
+     ]
+    ],
+    "1644013": [
+     [
+      4321,
+      251,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Mirror Involution",
+   "rotation": "h04",
+   "_source": "wiki EN Mirror Involution § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 997, resource 201; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[997, 201]], with no amount), which the client pruned",
+   "drops": {
+    "1520013": [
+     [
+      997,
+      201,
+      30
+     ]
+    ],
+    "1520113": [
+     [
+      997,
+      201,
+      40
+     ]
+    ],
+    "1520213": [
+     [
+      997,
+      201,
+      50
+     ]
+    ],
+    "1522013": [
+     [
+      997,
+      201,
+      90
+     ]
+    ],
+    "1522113": [
+     [
+      997,
+      201,
+      100
+     ]
+    ],
+    "1522213": [
+     [
+      997,
+      201,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Mirror Involution",
+   "rotation": "h04",
+   "_source": "wiki EN Mirror Involution § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 998, resource 201; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[998, 201]], with no amount), which the client pruned",
+   "drops": {
+    "1521013": [
+     [
+      998,
+      201,
+      60
+     ]
+    ],
+    "1521113": [
+     [
+      998,
+      201,
+      70
+     ]
+    ],
+    "1521213": [
+     [
+      998,
+      201,
+      80
+     ]
+    ],
+    "1523013": [
+     [
+      998,
+      201,
+      120
+     ]
+    ],
+    "1523113": [
+     [
+      998,
+      201,
+      150
+     ]
+    ],
+    "1523213": [
+     [
+      998,
+      201,
+      180
+     ]
+    ],
+    "1524013": [
+     [
+      998,
+      201,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Upon the Shimmering Blue",
+   "rotation": "h04",
+   "_source": "wiki EN Upon the Shimmering Blue § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4104, resource 212; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4104, 212]], with no amount), which the client pruned",
+   "drops": {
+    "1560013": [
+     [
+      4104,
+      212,
+      30
+     ]
+    ],
+    "1560113": [
+     [
+      4104,
+      212,
+      40
+     ]
+    ],
+    "1560213": [
+     [
+      4104,
+      212,
+      50
+     ]
+    ],
+    "1562013": [
+     [
+      4104,
+      212,
+      90
+     ]
+    ],
+    "1562113": [
+     [
+      4104,
+      212,
+      100
+     ]
+    ],
+    "1562213": [
+     [
+      4104,
+      212,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Upon the Shimmering Blue",
+   "rotation": "h04",
+   "_source": "wiki EN Upon the Shimmering Blue § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4105, resource 212; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4105, 212]], with no amount), which the client pruned",
+   "drops": {
+    "1561013": [
+     [
+      4105,
+      212,
+      60
+     ]
+    ],
+    "1561113": [
+     [
+      4105,
+      212,
+      70
+     ]
+    ],
+    "1561213": [
+     [
+      4105,
+      212,
+      80
+     ]
+    ],
+    "1563013": [
+     [
+      4105,
+      212,
+      120
+     ]
+    ],
+    "1563113": [
+     [
+      4105,
+      212,
+      150
+     ]
+    ],
+    "1563213": [
+     [
+      4105,
+      212,
+      180
+     ]
+    ],
+    "1564013": [
+     [
+      4105,
+      212,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Tower of Transcendence",
+   "rotation": "h05",
+   "_source": "wiki EN Tower of Transcendence § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4191, resource 232; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4191, 232]], with no amount), which the client pruned",
+   "drops": {
+    "1600013": [
+     [
+      4191,
+      232,
+      30
+     ]
+    ],
+    "1600113": [
+     [
+      4191,
+      232,
+      40
+     ]
+    ],
+    "1600213": [
+     [
+      4191,
+      232,
+      50
+     ]
+    ],
+    "1602013": [
+     [
+      4191,
+      232,
+      90
+     ]
+    ],
+    "1602113": [
+     [
+      4191,
+      232,
+      100
+     ]
+    ],
+    "1602213": [
+     [
+      4191,
+      232,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Tower of Transcendence",
+   "rotation": "h05",
+   "_source": "wiki EN Tower of Transcendence § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4192, resource 232; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4192, 232]], with no amount), which the client pruned",
+   "drops": {
+    "1601013": [
+     [
+      4192,
+      232,
+      60
+     ]
+    ],
+    "1601113": [
+     [
+      4192,
+      232,
+      70
+     ]
+    ],
+    "1601213": [
+     [
+      4192,
+      232,
+      80
+     ]
+    ],
+    "1603013": [
+     [
+      4192,
+      232,
+      120
+     ]
+    ],
+    "1603113": [
+     [
+      4192,
+      232,
+      150
+     ]
+    ],
+    "1603213": [
+     [
+      4192,
+      232,
+      180
+     ]
+    ],
+    "1604013": [
+     [
+      4192,
+      232,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Pledge of the Radiant Court",
+   "rotation": "h05",
+   "_source": "wiki EN Pledge of the Radiant Court § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4401, resource 260; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4401, 260]], with no amount), which the client pruned",
+   "drops": {
+    "1650013": [
+     [
+      4401,
+      260,
+      30
+     ]
+    ],
+    "1650113": [
+     [
+      4401,
+      260,
+      40
+     ]
+    ],
+    "1650213": [
+     [
+      4401,
+      260,
+      50
+     ]
+    ],
+    "1652013": [
+     [
+      4401,
+      260,
+      90
+     ]
+    ],
+    "1652113": [
+     [
+      4401,
+      260,
+      100
+     ]
+    ],
+    "1652213": [
+     [
+      4401,
+      260,
+      110
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Pledge of the Radiant Court",
+   "rotation": "h05",
+   "_source": "wiki EN Pledge of the Radiant Court § Ship and Point Drops (A1–B3 30–80, C1–D3 90–180, Special 800): medium. Activity 4402, resource 260; the expeditions and the resource, from the AzurLaneData EN history (pt_drop_display [[4402, 260]], with no amount), which the client pruned",
+   "drops": {
+    "1651013": [
+     [
+      4402,
+      260,
+      60
+     ]
+    ],
+    "1651113": [
+     [
+      4402,
+      260,
+      70
+     ]
+    ],
+    "1651213": [
+     [
+      4402,
+      260,
+      80
+     ]
+    ],
+    "1651214": [
+     [
+      4402,
+      260,
+      80
+     ]
+    ],
+    "1653013": [
+     [
+      4402,
+      260,
+      120
+     ]
+    ],
+    "1653113": [
+     [
+      4402,
+      260,
+      150
+     ]
+    ],
+    "1653213": [
+     [
+      4402,
+      260,
+      180
+     ]
+    ],
+    "1653214": [
+     [
+      4402,
+      260,
+      180
+     ]
+    ],
+    "1654013": [
+     [
+      4402,
+      260,
+      800
+     ]
+    ]
+   }
   }
  ]
 }

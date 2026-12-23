@@ -2,6 +2,18 @@
   "_comment": "Engine data: the companion pages, whose points bosses give while they run (Main Campaign from chapter 3 on, and the stages of their event). The campaign's amounts are read from the client's table; here, the maps of each page's event and what their stages give, with its source. The ship of ship_group afloat doubles them. No 'enabled': it is the official game.",
   "pages": [
     {
+      "activity": 30701,
+      "ship_group": 20120,
+      "drop": [1, 120],
+      "event_maps": [30495],
+      "event_stages": {
+        "SP1": 10,
+        "SP2": 12,
+        "SP3": 14
+      },
+      "_source": "Hunter of the Fjord, Hunter: wiki EN Stars of the Shimmering Fjord, Friendship Point drops by stage (the campaign, normal mode only, and the event's stages). A list of missions that counts resource 120 by the event's ranking, 30497"
+    },
+    {
       "activity": 5314,
       "ship_group": 30714,
       "event_maps": [5301],
@@ -69,7 +81,15 @@
     {
       "activity": 4742,
       "ship_group": 10799,
-      "_source": "Soar Fledgling Wings!, Little Enterprise: wiki EN, its Trust drops. The event's stages were Mirror Involution's (A 10, B 12, C 14, D 16, SP 18): \"during the rerun, this is not possible\""
+      "event_maps": [997, 998],
+      "event_stages": {
+        "A": 10,
+        "B": 12,
+        "C": 14,
+        "D": 16,
+        "SP": 18
+      },
+      "_source": "Soar Fledgling Wings!, Little Enterprise: wiki EN, its Trust drops (Mirror Involution)"
     },
     {
       "activity": 4726,

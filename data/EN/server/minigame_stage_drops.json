@@ -1,5 +1,5 @@
 {
- "_comment": "Engine data: what each stage gives in the mini-games whose rewards the client does not have (mini_game.simple_config_data empty) and the official server set. Lantern Quiz (LanternFestivalView, one question per day): EN wiki, 'Lantern Festival', Rewards table of each year (medium): day 1 T2 Random Retrofit Blueprint x2 + 300 gold, day 2 T2 Mystery Gear Part x3 + 100 oil, day 3 T2 Random Skill Book x2 + 300 gold, day 4 T3 Random Skill Book x2 + 100 oil, day 5 T3 Mystery Gear Part x3 + 300 gold, day 6 T3 Random Skill Book x2 + 100 oil, day 7 Special General Blueprint of the year's series x2 + 300 gold (2022 S4, 2023-2024 S5, 2025-2026 S7). The random objects go with the client's 'Mystery' items of the same tier (54050, 54015, 54005, 54006, 54016), which the server resolves when giving them (mysterydrops.go). 2020 and 2021 (games 10 and 22) have no table on the wiki. games: mini_game id -> a list of rewards [type, id, amount] per stage (day 1 first). Manjuu Campus (EatFoodGameView, game 31, hub 35, r01): EN wiki, 'Manjuu Campus', Minigame section (one reward per day, without an amount except where it says: 1 is given): day 1 T3 Random Skill Book, day 2 Naval Curry x5, day 3 the Manjuu Banners furniture, day 4 T4 Tech Box x2 (Mystery T4 Tech Pack), day 5 Super Rare Cat Box, day 6 T3 Random Retrofit Blueprint, day 7 the Dessert Booth furniture. Fushun's Adventure (Fushun3GameView, game 37, hub 53, r05): CN patch notes (2021-02-04 and 2024-01-30: '完成前6关各获得1个红包，完成7个关卡后可获得角色「抚顺」'): stages 1 to 6 give an event Red Envelope (60025, that of 5188) and the 7th nothing besides the final reward (Fushun, the hub's reward_display). Grid-juu VS Kai-juu (GridGameReView, game 55, hub 46, h04, rerun of World-Spanning Arclight): EN wiki, 'Grid-juu VS Kai-juu', Rewards: days 1 to 6 a Gear Skin Box (SSSS) and 150 Arclight Crystals; the 7th, the same plus the Confinement Program module (the 'Epic Battle' box is the hub's final reward). No 'enabled': it is the official game.",
+ "_comment": "Engine data: what each stage gives in the mini-games whose rewards the client does not have (mini_game.simple_config_data empty) and the official server set. Lantern Quiz (LanternFestivalView, one question per day): EN wiki, 'Lantern Festival', Rewards table of each year (medium): day 1 T2 Random Retrofit Blueprint x2 + 300 gold, day 2 T2 Mystery Gear Part x3 + 100 oil, day 3 T2 Random Skill Book x2 + 300 gold, day 4 T3 Random Skill Book x2 + 100 oil, day 5 T3 Mystery Gear Part x3 + 300 gold, day 6 T3 Random Skill Book x2 + 100 oil, day 7 Special General Blueprint of the year's series x2 + 300 gold (2022 S4, 2023-2024 S5, 2025-2026 S7). The random objects go with the client's 'Mystery' items of the same tier (54050, 54015, 54005, 54006, 54016), which the server resolves when giving them (mysterydrops.go). 2020 and 2021 (games 10 and 22) have no table on the wiki. games: mini_game id -> a list of rewards [type, id, amount] per stage (day 1 first). Manjuu Campus (EatFoodGameView, game 31, hub 35, r01): EN wiki, 'Manjuu Campus', Minigame section (one reward per day, without an amount except where it says: 1 is given): day 1 T3 Random Skill Book, day 2 Naval Curry x5, day 3 the Manjuu Banners furniture, day 4 T4 Tech Box x2 (Mystery T4 Tech Pack), day 5 Super Rare Cat Box, day 6 T3 Random Retrofit Blueprint, day 7 the Dessert Booth furniture. Fushun's Adventure (Fushun3GameView, game 37, hub 53, r05): CN patch notes (2021-02-04 and 2024-01-30: '完成前6关各获得1个红包，完成7个关卡后可获得角色「抚顺」'): stages 1 to 6 give an event Red Envelope (60025, that of 5188) and the 7th nothing besides the final reward (Fushun, the hub's reward_display). Grid-juu VS Kai-juu (GridGameReView, game 55, hub 46, h04, rerun of World-Spanning Arclight): EN wiki, 'Grid-juu VS Kai-juu', Rewards: days 1 to 6 a Gear Skin Box (SSSS) and 150 Arclight Crystals; the 7th, the same plus the Confinement Program module (the 'Epic Battle' box is the hub's final reward). Game 40 (Manjuu Hide & Peep, Pledge of the Radiant Court): EN wiki, its daily rewards; the invitation of the 7th day is the hub's final reward. No 'enabled': it is the official game.",
  "games": {
   "55": [
    [[2, 30330, 1], [1, 359, 150]],
@@ -72,6 +72,15 @@
    [[2, 54016, 3], [1, 1, 300]],
    [[2, 54006, 2], [1, 2, 100]],
    [[2, 42066, 2], [1, 1, 300]]
+  ],
+  "40": [
+   [[2, 16023, 1]],
+   [[2, 50004, 5]],
+   [[5, 89308, 1]],
+   [[2, 54034, 2]],
+   [[2, 20013, 1]],
+   [[2, 54051, 1]],
+   [[5, 89125, 1]]
   ]
  }
 }
