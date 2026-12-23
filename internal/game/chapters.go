@@ -587,11 +587,15 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 			progress.Progress = min(progress.Progress+session.template.progressBoss, 100)
 			// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
 			// motor: the stars of type 3 to 6 the sortie met (chapterstars.go)
+			stars := [3]uint32{progress.KillBossCount, progress.KillEnemyCount, progress.TakeBoxCount} // motor: what they count before
 			raised, err := recordChapterStars(ctx, queries, client.CommanderID, session, &progress)
 			if err != nil {
 				return err
 			}
 			starsUp = raised
+			if stars != [3]uint32{progress.KillBossCount, progress.KillEnemyCount, progress.TakeBoxCount} {
+				tx.questStateChanged() // motor: the missions that count stars (questmore.go)
+			}
 			if prize := session.harbourPrize(); len(prize) > 0 { // motor: what is left of the harbour (chapterharbour.go)
 				if err := tx.grantDrops(prize); err != nil {
 					return err
