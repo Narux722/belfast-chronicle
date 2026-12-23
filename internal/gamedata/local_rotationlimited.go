@@ -58,7 +58,8 @@ func tableWithRuns(name string) ([]byte, error) {
 	return raw, nil
 }
 
-// shopOutfits are the outfits on sale and for rent that have dates.
+// shopOutfits are the outfits on sale that have dates and the ones for rent, which
+// may have lost theirs (local_rotationrentals.go).
 func shopOutfits() (map[uint32]shopOutfit, error) {
 	raw, err := tableWithRuns("shop_template")
 	if err != nil {
@@ -69,7 +70,7 @@ func shopOutfits() (map[uint32]shopOutfit, error) {
 		return nil, err
 	}
 	for id, row := range table {
-		if row.Genre != genreSoldOutfit && row.Genre != genreRentalOutfit || row.Time.Start.IsZero() || len(row.Skin) == 0 {
+		if len(row.Skin) == 0 || row.Genre != genreRentalOutfit && (row.Genre != genreSoldOutfit || row.Time.Start.IsZero()) {
 			delete(table, id)
 		}
 	}

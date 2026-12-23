@@ -4,12 +4,14 @@ package gamedata
 
 // The outfits for rent of a rotation. Each run of an event had its own, three or
 // so for a couple of weeks, paid with a voucher of its own that the event gave for
-// logging in. The client keeps their rows with their official dates, so a rotation
-// rents the ones its events name (their shop_template rows) and the ones that came
-// out in its period (RotationPeriod), all of them in its window. A skin that was
-// rented more than once is there once. The client's own current ones are closed
-// when they aren't among them, and so is the entrance in a rotation without any
-// (the one of the end of 2020: the client has no dates for the ones there were).
+// logging in. The client keeps the dates of the last run of each row, and
+// rental_runs.json the ones of the runs before, so a rotation rents the ones that
+// came out in its period (RotationPeriod), all of them in its window. An event may
+// name rows of another time, the ones of its rerun: those are of the rotation of
+// their time. A skin that was rented more than once is there once. The client's
+// own current ones are closed when they aren't among them, and so is the entrance
+// in a rotation without any (the first one: the outfits for rent began in
+// September 2019).
 //
 // The game counts and spends one voucher, the current one (gameset skin_ticket
 // [client: model/vo/player.lua getSkinTicket]): the rotation's outfits cost that
@@ -18,8 +20,13 @@ package gamedata
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"slices"
+	"strconv"
+	"sync"
 	"time"
 
 	"github.com/ggmolly/belfast/internal/logger"
@@ -36,38 +43,109 @@ func rentalOutfits(outfits map[uint32]shopOutfit) map[uint32]shopOutfit {
 	return rentals
 }
 
-// rotationRentals are the ones rotation rents: the ones its events name and the
-// ones of its period that no other rotation's do.
-func rotationRentals(config RotationConfig, rotation RotationEntry, rentals map[uint32]shopOutfit) []uint32 {
+// rentalRunsFile are the runs of the outfits for rent the client no longer has
+// the dates of.
+const rentalRunsFile = "rental_runs.json"
+
+// rentalRun is an outfit put up for rent: its shop_template row, when, and which
+// skin.
+type rentalRun struct {
+	row   uint32
+	start time.Time
+	skin  uint32
+}
+
+// earlierRentals are rental_runs.json's. Read once; a broken file is logged and
+// left out.
+var earlierRentals = sync.OnceValue(func() []rentalRun {
+	raw, err := os.ReadFile(ServerFilePath(rentalRunsFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	var runs []rentalRun
+	if err == nil {
+		runs, err = readRentalRuns(raw)
+	}
+	if err != nil {
+		logOverride("Rotation", fmt.Sprintf("%s: %v (left out)", rentalRunsFile, err), logger.LOG_LEVEL_ERROR)
+	}
+	return runs
+})
+
+// readRentalRuns reads the file. A row rents the skin the client's table says but
+// for the ones the run names (outfits), so those have none here.
+func readRentalRuns(raw []byte) ([]rentalRun, error) {
+	var file struct {
+		Enabled bool `json:"enabled"`
+		Runs    []struct {
+			Start   string            `json:"start"`
+			Rows    []uint32          `json:"rows"`
+			Outfits map[string]uint32 `json:"outfits"`
+		} `json:"runs"`
+	}
+	if err := DecodeStrict(raw, &file); err != nil || !file.Enabled {
+		return nil, err
+	}
+	var runs []rentalRun
+	for _, run := range file.Runs {
+		start, err := time.ParseInLocation(time.DateOnly, run.Start, Zone())
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range run.Rows {
+			runs = append(runs, rentalRun{row, start, run.Outfits[strconv.FormatUint(uint64(row), 10)]})
+		}
+	}
+	return runs, nil
+}
+
+// rotationRentals are the ones rotation rents: the runs of its period, the
+// client's and the earlier ones. The last event of a rotation may come out after
+// the next one starts: the rows it names are its own.
+func rotationRentals(config RotationConfig, rotation RotationEntry, rentals map[uint32]shopOutfit, earlier []rentalRun) []rentalRun {
 	named := map[uint32]bool{} // whether by this rotation
 	for _, other := range config.Rotations {
+		first, last, _ := rotationReleases(other)
 		for _, event := range other.Events {
 			for _, id := range event.Tables["shop_template"] {
-				named[id] = named[id] || other.ID == rotation.ID
+				if day := rentals[id].Time.Start; !day.IsZero() && !day.Before(first) && !day.After(last) {
+					named[id] = named[id] || other.ID == rotation.ID
+				}
 			}
 		}
 	}
 	start, end, dated := RotationPeriod(config, rotation)
-	var ids []uint32
+	inPeriod := func(day time.Time) bool { return dated && !day.Before(start) && day.Before(end) }
+	var runs []rentalRun
 	for id, row := range rentals {
 		own, taken := named[id]
-		if own || !taken && dated && !row.Time.Start.Before(start) && row.Time.Start.Before(end) {
-			ids = append(ids, id)
+		if own || !taken && inPeriod(row.Time.Start) {
+			runs = append(runs, rentalRun{id, row.Time.Start, row.Skin[0]})
 		}
 	}
-	// the last time each was rented
-	slices.SortFunc(ids, func(a, b uint32) int {
-		return cmp.Or(rentals[b].Time.Start.Compare(rentals[a].Time.Start), cmp.Compare(a, b))
+	for _, run := range earlier {
+		row, known := rentals[run.row]
+		if !known || !inPeriod(run.start) {
+			continue
+		}
+		if run.skin == 0 {
+			run.skin = row.Skin[0]
+		}
+		runs = append(runs, run)
+	}
+	// the last time each was rented; a row rents one skin
+	slices.SortFunc(runs, func(a, b rentalRun) int {
+		return cmp.Or(b.start.Compare(a.start), cmp.Compare(a.row, b.row))
 	})
-	var once []uint32
-	seen := map[uint32]bool{}
-	for _, id := range ids {
-		if skin := rentals[id].Skin[0]; !seen[skin] {
-			seen[skin] = true
-			once = append(once, id)
+	var once []rentalRun
+	skins, used := map[uint32]bool{}, map[uint32]bool{}
+	for _, run := range runs {
+		if !skins[run.skin] && !used[run.row] {
+			skins[run.skin], used[run.row] = true, true
+			once = append(once, run)
 		}
 	}
-	slices.Sort(once)
+	slices.SortFunc(once, func(a, b rentalRun) int { return cmp.Compare(a.row, b.row) })
 	return once
 }
 
@@ -158,7 +236,22 @@ func rentalRules(config RotationConfig, rotation RotationEntry, open []uint32, a
 	rules := map[string][]Rule{}
 	stop := json.RawMessage(`"stop"`)
 	ticket := rentals[newestRental(rentals)].Ticket
-	rented := rotationRentals(config, rotation, rentals)
+	var rented []uint32
+	for _, run := range rotationRentals(config, rotation, rentals, earlierRentals()) {
+		rented = append(rented, run.row)
+		if run.skin == rentals[run.row].Skin[0] {
+			continue
+		}
+		skin, err := json.Marshal([]uint32{run.skin})
+		if err != nil {
+			return nil, err
+		}
+		rules["shop_template"] = append(rules["shop_template"], Rule{
+			Comment: "rotation " + rotation.ID + ": what a row for rent was at the time",
+			IDs:     []uint32{run.row},
+			Set:     map[string]json.RawMessage{"effect_args": skin},
+		})
+	}
 	if len(rented) > 0 {
 		cost, err := json.Marshal(ticket)
 		if err != nil {
@@ -167,7 +260,8 @@ func rentalRules(config RotationConfig, rotation RotationEntry, open []uint32, a
 		rules["shop_template"] = append(rules["shop_template"], Rule{
 			Comment: "rotation " + rotation.ID + ": its outfits for rent",
 			IDs:     rented,
-			Set:     map[string]json.RawMessage{"time": window, "resource_type": cost},
+			// one voucher each: a row of 2019 says 120 today and said 1
+			Set: map[string]json.RawMessage{"time": window, "resource_type": cost, "resource_num": json.RawMessage("1")},
 		})
 	}
 	var closed []uint32
