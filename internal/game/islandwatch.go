@@ -2,7 +2,7 @@ package game
 
 // What the island changes on its own while its owner is on it.
 // The official server pushes it (IslandPlayerDataMonitor); belfast only sent
-// it with the replies and at the next entry. Of the eight pushes the client
+// it with the replies and at the next entry. Of the nine pushes the client
 // listens to:
 //   - SC_21242, the market day's price (UpdateTradePrice): the own price only
 //     comes at entry (SC_21201) or through it, so a player on the island when
@@ -13,6 +13,9 @@ package game
 //     starts its own counts over): pushed here at the day's change, they came
 //     with the next order or restaurant request before, which a client with
 //     no openings left doesn't make;
+//   - SC_21528, the wild resources: they grow back at 03:00 too, and a season's
+//     come and go with it (gathersBack, seasonGathers); the client only draws
+//     the scene's when it enters it;
 //   - SC_21228, the event characters (UpdateActivityNpc: refresh_list of
 //     {type 1 update / 2 add / 3 delete, id the activity, object_id}): pushed when
 //     the set an EnterMap reply would list for the scene (islandMapNpcs)
@@ -61,6 +64,7 @@ type islandWatch struct {
 	closed   bool
 	day      int64             // the server day the client has the orders and restaurants of
 	tradeDay int64             // the market day the client has the price of
+	seasons  []uint32          // the seasons whose resources the client has
 	mapID    uint32            // the scene the characters below are of
 	npcs     map[uint32]uint32 // the event characters shown: activity -> object
 }
@@ -74,7 +78,7 @@ func (game *Game) watchIsland(client *connection.Client, islandID uint32) {
 		return
 	}
 	now := serverNow()
-	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix()}
+	watch := &islandWatch{day: startOfDay(now).Unix(), tradeDay: islandTradeDay(now).Unix(), seasons: openGatherSeasons(now)}
 	if _, known := islandWatches.LoadOrStore(client, watch); known {
 		return
 	}
@@ -93,9 +97,9 @@ func stopIslandWatch(client *connection.Client, watch *islandWatch) {
 }
 
 // motor: islandWatchWait is how long until the watch looks again: every
-// islandWatchEvery, and a second into a new server day.
+// islandWatchEvery, and a second into a new server day and a new market day.
 func islandWatchWait(now time.Time) time.Duration {
-	return min(islandWatchEvery, nextDay(now).Sub(now)+time.Second)
+	return min(islandWatchEvery, nextDay(now).Sub(now)+time.Second, islandTradeDay(now).AddDate(0, 0, 1).Sub(now)+time.Second)
 }
 
 func (game *Game) scheduleIslandWatch(client *connection.Client, watch *islandWatch) {
@@ -104,7 +108,7 @@ func (game *Game) scheduleIslandWatch(client *connection.Client, watch *islandWa
 	if watch.closed {
 		return
 	}
-	// motor: at the day's change too, not up to a minute after it
+	// motor: at the day's change and at 03:00 too, not up to a minute after
 	watch.timer = time.AfterFunc(islandWatchWait(serverNow()), func() {
 		if island, here := game.islandOf(client); !here || island != client.CommanderID {
 			stopIslandWatch(client, watch)
@@ -147,6 +151,7 @@ func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch,
 		watch.day = day
 		pushes = append(pushes, tx.pushes...)
 	}
+	var gathers []*protobuf.PB_ISLAND_GATHER_PUSH // motor: the resources back or gone
 	if day := islandTradeDay(now).Unix(); day > watch.tradeDay {
 		var latest *protobuf.PB_TRE_HISTORY_PRICE
 		_, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error {
@@ -158,7 +163,8 @@ func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch,
 			if treasure := state.public().Treasure; treasure != nil {
 				latest = islandTradeLatest(treasure)
 			}
-			return nil
+			gathers, err = state.gathersBack(game.islandMapOf(client.CommanderID), watch.tradeDay, now.Unix())
+			return err
 		})
 		if err != nil {
 			return err
@@ -169,6 +175,25 @@ func (game *Game) islandWatchTick(client *connection.Client, watch *islandWatch,
 		}
 	}
 	mapID := game.islandMapOf(client.CommanderID)
+	if seasons := openGatherSeasons(now); !slices.Equal(seasons, watch.seasons) { // motor: a season opened or closed
+		opened := slices.DeleteFunc(slices.Clone(seasons), func(id uint32) bool { return slices.Contains(watch.seasons, id) })
+		closed := slices.DeleteFunc(slices.Clone(watch.seasons), func(id uint32) bool { return slices.Contains(seasons, id) })
+		_, _, err := game.commit(context.Background(), client.CommanderID, func(tx *Tx) error {
+			state, err := tx.island()
+			if err != nil {
+				return err
+			}
+			gathers = append(gathers, state.seasonGathers(mapID, opened, closed, uint32(now.Unix()))...)
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		watch.seasons = seasons
+	}
+	if len(gathers) > 0 {
+		pushes = append(pushes, &protobuf.SC_21528{IslandId: islandID, GatherList: gathers})
+	}
 	shown := islandEventNpcsShown(mapID, now)
 	if mapID != watch.mapID || watch.npcs == nil {
 		watch.mapID, watch.npcs = mapID, shown // what the scene's EnterMap reply listed

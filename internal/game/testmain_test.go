@@ -319,6 +319,12 @@ func openBase(t testing.TB, path string) *db.Store {
 // newGame is a Game on a new database.
 func newGame(t testing.TB) *Game {
 	t.Helper()
+	t.Cleanup(func() { // the island's clocks of the test's clients, which have no connection to tell
+		islandWatches.Range(func(client, watch any) bool {
+			stopIslandWatch(client.(*connection.Client), watch.(*islandWatch))
+			return true
+		})
+	})
 	return &Game{DB: newBase(t)}
 }
 

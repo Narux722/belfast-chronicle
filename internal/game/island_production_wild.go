@@ -20,10 +20,13 @@ import (
 // on one of its object_list objects (island_world_objects, which say the
 // scene); taken, it grows back (refresh_time), maybe elsewhere. A
 // fragment, once picked, counts toward its collection (collect_sys).
-// no source: a resource grows back at the next server midnight, on its
-// object_list entry picked by that day; a resource gives one of the item
-// its icon shows; the activities' resources (activity_id) are left out;
-// only the owner takes them, visitors sign them (show 3).
+//
+// motor: every resource grows back at 03:00 (BWIKI, the island's page: the
+// gathered things of each area renew every day at three in the morning), and
+// a development season's (activity_id) lie about while its activity is open,
+// giving what the same page counts for each spot (gatherAmounts).
+// no source: a resource grows back on the object_list entry picked by that
+// day; only the owner takes them, visitors sign them (show 3).
 
 // IslandGatherCollectAgency.ShowTpye
 const (
@@ -32,7 +35,11 @@ const (
 )
 
 // PB_ISLAND_GATHER_PUSH.push_type
-const wildPushUpdate = 1
+const (
+	wildPushUpdate = 1
+	wildPushAdd    = 2
+	wildPushDelete = 3
+)
 
 type productionGatherConfig struct {
 	AbilityID      uint32   `json:"ability_id"`
@@ -85,6 +92,18 @@ func (state *islandState) wildTaken() (map[uint32]wildTaken, error) {
 	return taken, err
 }
 
+// motor: gatherAmounts is how many of its item a season's resource gives at
+// each of its two spots, by item (BWIKI, the island's page, the seasonal
+// specialties of each season). The others give one: a nest's honey is one a
+// day too (the page's 13 smoothies of 4 honeys take at least 9 days of the
+// island's six spots).
+var gatherAmounts = map[uint32]uint32{
+	4015: 4, 4016: 8, 4017: 12, 4018: 4, // spring: bamboo shoots, shepherd's purse, winter jasmine, hyacinth
+	4029: 8, 4030: 8, 4031: 4, 4032: 8, // summer: jasmine, sunflower, watermelon, amaranth
+	4001: 4, 4002: 8, 4003: 12, 4004: 3, // autumn: chrysanthemum, reed, peanuts, matsutake
+	4043: 4, 4044: 12, 4045: 6, 4046: 6, // winter: plum blossoms, daffodils, shiitake, water chestnut
+}
+
 // gatherPos is where a resource stands once back at since.
 func gatherPos(id, since uint32) uint32 {
 	objects := productionGathers[id].ObjectList
@@ -94,11 +113,19 @@ func gatherPos(id, since uint32) uint32 {
 	return objects[(id+since/86400)%uint32(len(objects))]
 }
 
-// gatherVisible tells whether a resource is on the island for its owner
-// (own) or a visitor.
-func (state *islandState) gatherVisible(id uint32, own bool) bool {
-	config := productionGathers[id]
-	return config.ActivityID == 0 && state.productionHasAbility(config.AbilityID) && (own || config.Show != wildShowOwner)
+// gatherVisible tells whether a resource is on the island at now for its
+// owner (own) or a visitor.
+func (state *islandState) gatherVisible(id uint32, own bool, now uint32) bool {
+	config, ok := productionGathers[id]
+	if !ok {
+		return false
+	}
+	if config.ActivityID != 0 { // motor: a season's, while it runs
+		if _, open := openActivity(config.ActivityID, time.Unix(int64(now), 0)); !open {
+			return false
+		}
+	}
+	return state.productionHasAbility(config.AbilityID) && (own || config.Show != wildShowOwner)
 }
 
 // wildGathers are the island's resources as the client gets them
@@ -109,7 +136,7 @@ func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAN
 	taken, _ := state.wildTaken()
 	var list []*protobuf.PB_ISLAND_WILD_GATHER
 	for _, id := range sortedKeys(productionGathers) {
-		if !state.gatherVisible(id, own) {
+		if !state.gatherVisible(id, own, now) {
 			continue
 		}
 		entry := taken[id]
@@ -128,8 +155,8 @@ func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAN
 	return list
 }
 
-// gatherDrops is what a resource gives. no source: one of the item its icon
-// shows (IslandProps/item_<id>).
+// gatherDrops is what a resource gives: the item its icon shows
+// (IslandProps/item_<id>), as many as gatherAmounts says.
 func gatherDrops(id uint32) []*protobuf.DROPINFO {
 	icon := productionGathers[id].Icon
 	index := strings.LastIndex(icon, "item_")
@@ -140,10 +167,10 @@ func gatherDrops(id uint32) []*protobuf.DROPINFO {
 	if err != nil {
 		return nil
 	}
-	return []*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeIslandItem), Id: proto.Uint32(uint32(item)), Number: proto.Uint32(1)}}
+	return []*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeIslandItem), Id: proto.Uint32(uint32(item)), Number: proto.Uint32(max(gatherAmounts[uint32(item)], 1))}}
 }
 
-// takeGather marks a resource taken until the next server midnight and
+// takeGather marks a resource taken until it grows back at the next 03:00 and
 // counts it (ACTIVIEY_GATHER for an activity's); the push is what the
 // others on the island get (SC_21528).
 func (state *islandState) takeGather(tx *Tx, id, now uint32) (*protobuf.PB_ISLAND_GATHER_PUSH, error) {
@@ -151,7 +178,7 @@ func (state *islandState) takeGather(tx *Tx, id, now uint32) (*protobuf.PB_ISLAN
 	if err != nil {
 		return nil, err
 	}
-	until := uint32(nextDay(time.Unix(int64(now), 0)).Unix())
+	until := uint32(islandTradeDay(time.Unix(int64(now), 0)).AddDate(0, 0, 1).Unix()) // motor: the market's hour too
 	pos := gatherPos(id, taken[id].Until)
 	taken[id] = wildTaken{Pos: pos, Until: until}
 	if err := state.setExtra(productionWildKey, taken); err != nil {
@@ -166,6 +193,67 @@ func (state *islandState) takeGather(tx *Tx, id, now uint32) (*protobuf.PB_ISLAN
 		Id: proto.Uint32(id), Pos: proto.Uint32(pos), State: proto.Uint32(1), Mark: proto.Uint32(0),
 		RefreshTime: proto.Uint32(until), PushType: proto.Uint32(wildPushUpdate),
 	}, nil
+}
+
+// motor: gathersBack are the pushes for the resources of scene mapID that grew
+// back after since. The client of who took one only takes it off the scene: it
+// still holds it as there, and an update to the same state shows nothing
+// (IslandWildGatherData.UpdateData). It is deleted and added again.
+func (state *islandState) gathersBack(mapID uint32, since, now int64) ([]*protobuf.PB_ISLAND_GATHER_PUSH, error) {
+	taken, err := state.wildTaken()
+	if err != nil {
+		return nil, err
+	}
+	var list []*protobuf.PB_ISLAND_GATHER_PUSH
+	for _, gather := range state.wildGathers(true, uint32(now)) {
+		until := int64(taken[gather.GetId()].Until)
+		if until > since && until <= now && productionObjects[gather.GetPos()].MapID == mapID {
+			list = append(list, gatherPush(gather, wildPushDelete), gatherPush(gather, wildPushAdd))
+		}
+	}
+	return list, nil
+}
+
+// motor: seasonGathers are the pushes for the resources of scene mapID whose
+// season's activity opened (opened) or closed (closed).
+func (state *islandState) seasonGathers(mapID uint32, opened, closed []uint32, now uint32) []*protobuf.PB_ISLAND_GATHER_PUSH {
+	var list []*protobuf.PB_ISLAND_GATHER_PUSH
+	for _, gather := range state.wildGathers(true, now) {
+		if slices.Contains(opened, productionGathers[gather.GetId()].ActivityID) && gather.GetState() == 0 && productionObjects[gather.GetPos()].MapID == mapID {
+			list = append(list, gatherPush(gather, wildPushAdd))
+		}
+	}
+	for _, id := range sortedKeys(productionGathers) {
+		if slices.Contains(closed, productionGathers[id].ActivityID) {
+			if pos := gatherPos(id, 0); productionObjects[pos].MapID == mapID {
+				list = append(list, gatherPush(&protobuf.PB_ISLAND_WILD_GATHER{Id: proto.Uint32(id), Pos: proto.Uint32(pos)}, wildPushDelete))
+			}
+		}
+	}
+	return list
+}
+
+func gatherPush(gather *protobuf.PB_ISLAND_WILD_GATHER, kind uint32) *protobuf.PB_ISLAND_GATHER_PUSH {
+	return &protobuf.PB_ISLAND_GATHER_PUSH{
+		Id: proto.Uint32(gather.GetId()), Pos: proto.Uint32(gather.GetPos()), State: proto.Uint32(gather.GetState()),
+		Mark: proto.Uint32(gather.GetMark()), RefreshTime: proto.Uint32(gather.GetRefreshTime()), PushType: proto.Uint32(kind),
+	}
+}
+
+// motor: openGatherSeasons are the activities with resources on the island
+// that are open at now.
+func openGatherSeasons(now time.Time) []uint32 {
+	var open []uint32
+	for _, id := range sortedKeys(productionGathers) {
+		activity := productionGathers[id].ActivityID
+		if activity == 0 || slices.Contains(open, activity) {
+			continue
+		}
+		if _, ok := openActivity(activity, now); ok {
+			open = append(open, activity)
+		}
+	}
+	return open
 }
 
 // fragmentVisible tells whether a fragment lies about the island: its
@@ -227,7 +315,7 @@ func (game *Game) handleIslandWildGather(client *connection.Client, req *protobu
 		if err != nil {
 			return err
 		}
-		if req.GetIslandId() != client.CommanderID || !state.gatherVisible(id, true) || taken[id].Until > now {
+		if req.GetIslandId() != client.CommanderID || !state.gatherVisible(id, true, now) || taken[id].Until > now {
 			reply.Result = result(errRefused)
 			return nil
 		}
@@ -267,7 +355,7 @@ func (game *Game) handleIslandWildGatherSign(client *connection.Client, req *pro
 		}
 		now := productionNow()
 		if state == nil || !here || current != islandID || islandID == client.CommanderID ||
-			!state.gatherVisible(id, false) || productionGathers[id].Show != wildShowSign {
+			!state.gatherVisible(id, false, now) || productionGathers[id].Show != wildShowSign {
 			reply.Result = result(errRefused)
 			return nil
 		}

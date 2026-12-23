@@ -77,6 +77,8 @@ This file becomes the next version's when it is released.
 - **Akashi's gifts.** Her affection grew with each tap in the shop and the presents of its levels never came: 21 mails from her, up to a Prototype Bulin MKII and five T4 Tech Packs, as the EN, CN and JP wikis list them. Whoever already reached some levels gets theirs at the next login.
 - **The blessings of the New Year shrine.** The one for your secretary's affinity ("Fruitful Courtship", "Romantic") did nothing: it gives a point more every time the secretary gains one, as in the official game. And a new blessing takes the place of the last one: both stayed, and the shrine showed the old one.
 - **The log says which battle was refused and why**, at its beginning or its end. It had the request and the result alone.
+- **The seasonal specialties of the island** never appeared: the Plum Blossoms, Daffodils, Winter Shiitake and Water Chestnuts of the season that is open. The first seasonal request asks for them, so the whole chain of 15 stopped there, the seven gathering missions stayed at 0 and four of the season's recipes had no ingredients. They are in their two spots each, with what each spot gives in the official game.
+- **What is gathered on the island grows back at 03:00**, as in the official game, not at midnight, and shows with the island open.
 
 ## Upgrading
 
