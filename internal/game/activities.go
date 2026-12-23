@@ -460,7 +460,7 @@ func (game *Game) signOperation(client *connection.Client, config activityConfig
 	}
 	switch activityType {
 	case activityType7DaysLogin:
-		days := sevenDaySignConfigs[config.ConfigID].FrontDrops
+		days := loginDays(config)
 		err = game.tx(ctx, client, func(tx *Tx) error {
 			queries := tx.Queries
 			state, err := activityState(ctx, queries, client.CommanderID, config)
@@ -470,7 +470,7 @@ func (game *Game) signOperation(client *connection.Client, config activityConfig
 			if int(state.Data1) >= len(days) || (state.Data2 != 0 && sameServerDay(time.Unix(int64(state.Data2), 0), now)) {
 				return errRefused
 			}
-			reply.AwardList = configDrops(days[state.Data1 : state.Data1+1])
+			reply.AwardList = configDrops(days[state.Data1])
 			if err := tx.grantDrops(reply.AwardList); err != nil {
 				return err
 			}
