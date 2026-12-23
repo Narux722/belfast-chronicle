@@ -256,8 +256,12 @@ func (game *Game) finishBossSingle(client *connection.Client, req *protobuf.CS_4
 	if err != nil {
 		return err
 	}
+	skillExp, err := battleExpSkills(ctx, game.DB.Queries, client.CommanderID, byID) // motor: the EXP skills of the ships that fought (expskills.go)
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-		return shipBattleExp(expedition, 1+rookie/100, score, ship, ship.ID == flagship, ship.ID == mvp)
+		return shipBattleExp(expedition, 1+(rookie+skillExp(ship))/100, score, ship, ship.ID == flagship, ship.ID == mvp)
 	}, win, flagship, mvp)
 	reply := &protobuf.SC_40004{Result: result(nil), Mvp: proto.Uint32(mvp), ShipExpList: ships.exps}
 	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1+rookie/100)) // motor: an extension point (motor_ext.go)

@@ -466,8 +466,12 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 	outcome := &protobuf.SC_40004{Result: result(nil), Mvp: proto.Uint32(mvp), PlayerExp: proto.Uint32(0)}
 	var ships battleShips
 	if bossRushPaysCosts(req.GetSystem()) { // motor: and the collab's system 18 (collabbossrush.go)
+		skillExp, err := battleExpSkills(ctx, game.DB.Queries, client.CommanderID, byID) // motor: the EXP skills of the ships that fought (expskills.go)
+		if err != nil {
+			return err
+		}
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-			return shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)
+			return shipBattleExp(expedition, 1+skillExp(ship)/100, score, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, flagship, mvp)
 		events = append(events, ships.events...)
 		outcome.ShipExpList = ships.exps

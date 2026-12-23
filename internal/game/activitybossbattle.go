@@ -241,8 +241,12 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 		if err != nil {
 			return err
 		}
+		skillExp, err := battleExpSkills(ctx, game.DB.Queries, client.CommanderID, byID) // motor: the EXP skills of the ships that fought (expskills.go)
+		if err != nil {
+			return err
+		}
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-			return shipBattleExp(expedition, 1+rookie/100, expScore, ship, ship.ID == flagship, ship.ID == mvp)
+			return shipBattleExp(expedition, 1+(rookie+skillExp(ship))/100, expScore, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, flagship, mvp)
 		reply.Mvp = proto.Uint32(mvp)
 		reply.ShipExpList = ships.exps
