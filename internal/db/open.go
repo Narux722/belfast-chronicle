@@ -44,7 +44,7 @@ const keptConnections = 16
 // the same rows (a guild's) wait on busy_timeout instead of one failing on
 // a stale snapshot.
 func Open(path string) (*Store, error) {
-	conn, err := sql.Open("sqlite", "file:"+path+"?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(5000)&_txlock=immediate")
+	conn, err := sql.Open("sqlite", databaseURI(path, "_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(5000)&_txlock=immediate")) // motor: databaseURI (uri.go)
 	if err != nil {
 		return nil, err
 	}
