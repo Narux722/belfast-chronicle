@@ -78,6 +78,10 @@ func (server *Server) Run() error {
 func (server *Server) DisconnectAll(reason uint8) {
 	server.clientsMu.Lock()
 	defer server.clientsMu.Unlock()
+	// motor: a write waiting for a game that stopped reading holds the client: it ends here too (shutdown.go)
+	for _, client := range server.clients {
+		client.conn.SetWriteDeadline(time.Now().Add(lastWrite))
+	}
 	for _, client := range server.clients {
 		logger.LogEvent("Server", "Disconnect", fmt.Sprintf("disconnecting %s:%d -> %s", client.IP, client.Port, consts.ResolveReason(reason)), logger.LOG_LEVEL_DEBUG)
 		if err := client.Disconnect(reason); err == nil {

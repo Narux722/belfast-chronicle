@@ -3,11 +3,15 @@ package connection
 import (
 	"io"
 	"net"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/consts"
+	"github.com/ggmolly/belfast/internal/protobuf"
 	"github.com/ggmolly/belfast/internal/protocol"
 )
 
@@ -117,6 +121,37 @@ func TestEngine_Off_NoWaitMoreOfCap(t *testing.T) {
 	}
 	if took := time.Since(before); took > 2*time.Second {
 		t.Fatalf("the shutdown took %s with a 150 ms cap", took)
+	}
+}
+
+// TestEngine_Off_FrozenGame: a game that stopped reading, with more on its way
+// than fits, doesn't hold the shutdown.
+func TestEngine_Off_FrozenGame(t *testing.T) {
+	sent := make(chan struct{})
+	server, address, _ := serverOfTest(t, func(client *Client, id int, payload []byte) error {
+		defer close(sent)
+		for range 500 { // 30 MB
+			if err := client.Send(&protobuf.SC_10801{GatewayIp: proto.String(strings.Repeat("x", 60000))}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	request(t, address) // and it reads nothing
+	select {
+	case <-sent:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the request did not reach the dispatcher")
+	}
+	over := make(chan struct{})
+	go func() {
+		server.Shutdown(consts.DR_CONNECTION_TO_SERVER_LOST, 150*time.Millisecond)
+		close(over)
+	}()
+	select {
+	case <-over:
+	case <-time.After(lastWrite + 5*time.Second):
+		t.Fatal("a game that doesn't read holds the shutdown")
 	}
 }
 
