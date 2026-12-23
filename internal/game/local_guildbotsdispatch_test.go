@@ -342,7 +342,7 @@ func TestLocal_GuildBots_BossOneBattleAway(t *testing.T) {
 		boss = state.op
 		return nil
 	})
-	if !boss.BossActive || boss.BossHp != guildBossBar(bots+1) || boss.BossHp-boss.BossDamage != 150 {
+	if !boss.BossActive || boss.BossHp != guildBossBar(boss.OperationID, bots+1) || boss.BossHp-boss.BossDamage != 150 {
 		t.Fatalf("with %d bots the boss has %d of %d left", bots, boss.BossHp-boss.BossDamage, boss.BossHp)
 	}
 	ships, err := game.DB.ListShipsByCommander(t.Context(), commander)

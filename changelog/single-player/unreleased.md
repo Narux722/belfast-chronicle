@@ -41,6 +41,7 @@ This file becomes the next version's when it is released.
 - **The level rewards and Stage Reward are open in the base folder**: a rule closed both for every new commander.
 - **With `map_strikes.json` off, an enemy airstrike does the engine's 5 %**, not nothing; with `daily_raids.json` off, a repeated Quick Battle's rewards come battle by battle; and on the client's own calendar, a banner without a list of its own is the engine's.
 - **`map_waves.json` is gone**: the engine places every fleet a stage has. The file in a profile of your own does nothing.
+- **The guild's bots fight the boss battle by battle**, 150 to 301 points each and as many as you have a day. The ranking had them with thousands of points in one.
 
 ## Engine
 
