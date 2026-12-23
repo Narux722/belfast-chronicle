@@ -276,6 +276,7 @@ func (tx *Tx) endWorldChapterAuto(battles []db.ChapterAutoBattle, now time.Time)
 	}
 	var refund, classExp uint32
 	var drops []*protobuf.DROPINFO
+	var urgent []uint32 // motor: urgentcommissions.go
 	for _, battle := range battles {
 		config := worldAutoConfigs[battle.ChapterID]
 		if battle.FinishAt > now.Unix() {
@@ -283,6 +284,7 @@ func (tx *Tx) endWorldChapterAuto(battles []db.ChapterAutoBattle, now time.Time)
 			continue
 		}
 		classExp += config.ExpBook
+		urgent = append(urgent, urgentChanceSirenSector) // motor: urgentcommissions.go
 		drops = append(drops, worldAutoLoot(tx, state, battle.ChapterID, battle.FinishAt)...)
 		if !state.activated() || slices.Contains(state.AutoMaps, battle.ChapterID) {
 			continue
@@ -312,6 +314,13 @@ func (tx *Tx) endWorldChapterAuto(battles []db.ChapterAutoBattle, now time.Time)
 		}
 	}
 	state.Stamina.plus(refund)
+	commander, err := tx.GetCommander(tx.ctx, tx.commanderID) // motor: urgentcommissions.go, for their level
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.offerUrgentCommissions(urgent, commander.Level, now); err != nil { // motor: urgentcommissions.go
+		return nil, err
+	}
 	reply := &protobuf.SC_13015{
 		Result:   result(nil),
 		DropList: mergeDrops(drops),
