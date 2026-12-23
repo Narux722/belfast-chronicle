@@ -25,13 +25,14 @@ import (
 // level_up_exp). Each day one restaurant has an event (island_manage_event)
 // that raises some of its dishes' prices (SC_21422).
 //
-// no source: how much sells (between the estimate the client sends,
-// PB_TRADE_PRESELL, spread over the dishes as stocked; at least
-// island_manage_sale_limit of each), the price (order_price times
-// island_manage_price_coefficient percent, plus the event's add_per, without
-// the assistants' buffs), the money (Development Funds), that the
-// assistants spend no energy, and the daily event (any event, any
-// restaurant, event_effect [add_per, dishes] on that many of its dishes).
+// How much of each dish sells is the client's own count (island_manage_sales.go)
+// and its price order_price times island_manage_price_coefficient percent,
+// plus the event's add_per and the buffs. The day's event depends on the rank
+// of its restaurant (BWIKI, the island's page: 10% more at bronze, up to 20% at
+// silver, up to 30% above).
+// no source: the money (Development Funds), that the assistants spend no
+// energy, and which restaurant has the event, which of its rank's and on which
+// dishes (event_effect [add_per, dishes]).
 
 // islandRestaurantConfig is an island_manage_restaurant row.
 type islandRestaurantConfig struct {
@@ -52,6 +53,10 @@ type islandManageEventConfig struct {
 type islandManageRankConfig struct {
 	LevelUpExp [][]uint32 `json:"level_up_exp"`
 	SlotNum    []uint32   `json:"slot_num"`
+	// motor: how much more or less it sells: a factor in % and what the count
+	// can vary by (island_manage_sales.go)
+	BonusCoefficient uint32 `json:"bonus_coefficient"`
+	RandomRange      []int  `json:"random_range"`
 }
 
 // islandAssistantConfig is an island_manage_assistant row: a restaurant's
@@ -137,8 +142,10 @@ func (state *islandState) restaurantsUpdate(extra *islandOrderExtra, now time.Ti
 		return nil, nil
 	}
 	extra.EventDay = day
-	eventID := randomPick(slices.Sorted(maps.Keys(islandManageEvents)), 1)[0]
 	trade := trades.TradeList[rand.IntN(len(trades.TradeList))]
+	// motor: the first event at the first rank, one more at each of the next
+	eventIDs := slices.Sorted(maps.Keys(islandManageEvents))
+	eventID := randomPick(eventIDs[:max(min(int(trade.GetLv()), len(eventIDs)), 1)], 1)[0]
 	trades.TodayEvent = proto.Uint32(eventID)
 	trades.TodayTrade = proto.Uint32(trade.GetId())
 	trades.Effect = nil
@@ -219,6 +226,10 @@ func dishPrice(dish, count uint32) uint32 {
 // opening_time; trade_data is what it will have sold when it closes, and
 // ship_power the assistants' energy. The others on the island see it open
 // (SC_21225).
+// motor: the assistants work there until it closes, as the client has them from
+// the reply (UpdateState, UpdateEnergyBeginRecoverTime): their energy is the one
+// they have now and recovers from then on. The Workerjuu can be one too
+// (IslandRestaurantPage:GetAutoShipIds, when no character is free).
 func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *protobuf.CS_21418) error {
 	reply := &protobuf.SC_21419{Result: result(errRefused)}
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
@@ -237,28 +248,28 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 		}
 		dishes := config.dishes()
 		var stock []*protobuf.PB_ISLAND_ITEM
-		total := uint32(0)
 		for _, food := range req.GetFoodList() {
 			if !slices.Contains(dishes, food.GetFoodId()) || food.GetNum() == 0 || slices.ContainsFunc(stock, func(item *protobuf.PB_ISLAND_ITEM) bool { return item.GetId() == food.GetFoodId() }) {
 				return nil
 			}
 			stock = append(stock, &protobuf.PB_ISLAND_ITEM{Id: proto.Uint32(food.GetFoodId()), Num: proto.Uint32(food.GetNum())})
-			total += food.GetNum()
 		}
 		ships := map[uint32]*protobuf.PB_ISLAND_SHIP{}
-		for _, ship := range state.public().GetShipSys().GetShipList() {
-			ships[ship.GetId()] = ship
-		}
 		staff := map[uint32]uint32{}
-		seen := map[uint32]bool{}
 		for _, post := range req.GetPostList() {
-			ship := post.GetShipId()
-			if !slices.ContainsFunc(trade.PostList, func(entry *protobuf.PB_TRADE_POST) bool { return entry.GetPostId() == post.GetPostId() }) ||
-				ship != 0 && (ships[ship] == nil || seen[ship]) {
+			id := post.GetShipId()
+			if !slices.ContainsFunc(trade.PostList, func(entry *protobuf.PB_TRADE_POST) bool { return entry.GetPostId() == post.GetPostId() }) {
 				return nil
 			}
-			seen[ship] = ship != 0
-			staff[post.GetPostId()] = ship
+			staff[post.GetPostId()] = id
+			if id == 0 {
+				continue
+			}
+			ship := state.workingShip(id) // motor: the Workerjuu too, and none at work
+			if ship == nil || id != islandNpcShipID && ships[id] != nil || shipBusy(ship, uint32(now.Unix())) {
+				return nil
+			}
+			ships[id] = ship
 		}
 		// motor: the assistants' and the island's sell price buffs (island_manage_buffs.go)
 		var assistants []*protobuf.PB_ISLAND_SHIP
@@ -275,21 +286,11 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 		}
 
 		presell := req.GetPresell()
-		low, high := min(presell.GetSellNumMin(), total), min(presell.GetSellNumMax(), total)
-		low = min(low, high)
-		sold := low + rand.Uint32N(high-low+1)
 		trade.SellList, trade.RestList = nil, nil
-		left := sold
+		// motor: each dish sells by its own appeal (island_manage_sales.go)
 		amounts := make([]uint32, len(stock))
 		for i, item := range stock {
-			amounts[i] = min(item.GetNum()*sold/total, item.GetNum())
-			left -= amounts[i]
-		}
-		for i, item := range stock {
-			extra := min(left, item.GetNum()-amounts[i])
-			amounts[i] += extra
-			left -= extra
-			amounts[i] = max(amounts[i], min(islandSetInt("island_manage_sale_limit"), item.GetNum()))
+			amounts[i] = state.dishSold(trade, assistants, item.GetId(), item.GetNum())
 		}
 		for i, item := range stock {
 			dish := item.GetId()
@@ -302,14 +303,16 @@ func (game *Game) handleIslandRestaurantOpen(client *connection.Client, req *pro
 				trade.RestList = append(trade.RestList, &protobuf.PB_TRADE_FOOD{FoodId: proto.Uint32(dish), Num: proto.Uint32(rest)})
 			}
 		}
+		trade.EndTime = proto.Uint32(uint32(now.Unix()) + waitTime(timerIslandRestaurant, config.OpeningTime)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
+		trade.SpeedTime = proto.Uint32(0)
 		for _, post := range trade.PostList {
 			post.ShipId = proto.Uint32(staff[post.GetPostId()])
-			if ship := ships[post.GetShipId()]; ship != nil {
+			if ship := ships[post.GetShipId()]; ship != nil && ship.GetId() != islandNpcShipID { // motor: at work until it closes, with the energy of now
+				setShipEnergy(ship, shipEnergy(ship, uint32(now.Unix())), trade.GetEndTime())
+				ship.WorkPlace = &protobuf.PB_SHIP_WORK_PLACE{Type: proto.Uint32(islandShipRestaurant), Place: proto.Uint32(id)}
 				reply.ShipPower = append(reply.ShipPower, &protobuf.PB_ISLAND_SHIP_POWER{ShipId: ship.Id, Power: proto.Uint32(ship.GetPower())})
 			}
 		}
-		trade.EndTime = proto.Uint32(uint32(now.Unix()) + waitTime(timerIslandRestaurant, config.OpeningTime)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
-		trade.SpeedTime = proto.Uint32(0)
 
 		trades := state.public().TradeSys
 		counted := false
