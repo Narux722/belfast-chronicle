@@ -698,6 +698,10 @@ func (op *worldOp) dropAwards(params []json.RawMessage) {
 	if drop == worldMarkerDrop {
 		return
 	}
+	if drop == worldDropRestSupplies { // motor: worldorderchecks.go
+		op.drops = append(op.drops, rollWorldLoot(op.rng, worldRestSupplies)...)
+		return
+	}
 	difficulty := worldTemplates[op.m.TemplateID].Difficulty
 	op.drops = append(op.drops, worldEventDropsExt(op.rng, worldEventLoot(op.rng, drop, difficulty, worldZones[op.m.RandomID]), drop, difficulty)...) // motor: an extension point (motor_ext.go)
 }

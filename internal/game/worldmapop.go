@@ -568,6 +568,7 @@ func (op *worldOp) maintenance() error {
 		fleet.Damage = 0
 		op.repair(fleet)
 	}
+	op.restSupplies() // motor: worldorderchecks.go, what the logistics team brings
 	return nil
 }
 

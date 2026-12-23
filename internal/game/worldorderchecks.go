@@ -27,6 +27,30 @@ func (op *worldOp) maintenanceReady() bool {
 	return op.now.Unix()-last >= int64(worldOpSettings.maintenanceCost[1])
 }
 
+// worldDropRestSupplies is the drop of event 310, and worldRestSupplies what it
+// gives: three Energy Storage Devices and a Full Complete Repair Pack (JP wiki,
+// エネルギー貯蔵装置×3、強化修理箱(全艦)×1).
+const worldDropRestSupplies = 1000200
+
+var worldRestSupplies = []worldLoot{
+	{dropTypeWorldItem, 110, 3, 3, 0},
+	{dropTypeWorldItem, 206, 1, 1, 0},
+}
+
+// restSupplies puts on the acting fleet's cell the event Regroup and Rest ends
+// with, the third value of world_instruction_maintenance (310): "Fleet
+// maintenance has been completed... we've received supplies from the logistics
+// team", and their drop (worldDropRestSupplies). It runs by itself: the client
+// asks for its effects as soon as it sees it.
+func (op *worldOp) restSupplies() {
+	if len(worldOpSettings.maintenanceCost) < 3 || op.fleet == nil || op.fleet.Submarine {
+		return
+	}
+	cell := fleetCell(op.fleet)
+	op.m.addAttachment(newWorldEvent(worldOpSettings.maintenanceCost[2], cell[0], cell[1]))
+	op.mark(cell)
+}
+
 // submarineSupplied tells whether the submarine fleet supports the map with
 // ammo left.
 func (op *worldOp) submarineSupplied(sub *worldFleet) bool {
