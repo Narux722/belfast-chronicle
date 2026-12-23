@@ -646,11 +646,9 @@
   ],
   "activity_template": [
     {
-      "comment": "Retired events (2026-11-29): 4 level rewards (all claimed), 9 first top-up reward (cannot be completed: real purchases are refused; its rewards, gameset first_pay_drop, were sent by mail), 30209 STAGE REWARD (per-chapter rewards, activity_event_chapter_award 30209, sent by mail) and 51688 Bayard's Blueprint Catchup (did not work and the character was already unlocked). With time 'stop' the server neither opens them nor sends them to the game. To show them again, delete this rule and restart.",
+      "comment": "Retired events (2026-11-29): 9 first top-up reward (cannot be completed: real purchases are refused) and 51688 Bayard's Blueprint Catchup (its run ended on 2026-12-02; its rotation opens it). With time 'stop' the server neither opens them nor sends them to the game. To show them again, delete this rule and restart.",
       "ids": [
-        4,
         9,
-        30209,
         51688
       ],
       "set": {

@@ -1,5 +1,17 @@
 {
   "_comment": "The rules only the test profile adds: generous caps and the base packs it sells.",
+  "activity_template": [
+    {
+      "comment": "[test-claimed-awards] The level rewards (4) and the stage rewards (30209), which this profile's commander already has: with time 'stop' the server neither opens them nor sends them to the game.",
+      "ids": [
+        4,
+        30209
+      ],
+      "set": {
+        "time": "stop"
+      }
+    }
+  ],
   "gameset": [
     {
       "comment": "[test-gold-cap] The game's gold and oil caps (2026-11-30): 600000 / 25000 in the official game. The game checks them only before claiming mail, commissions, purchases and rewards (Player:GoldMax/OilMax) and the server uses them the same way (mail, compensations, infinite resources). With infinite resources at 500000 / 18000 any large gold reward or the Trade License (6000 oil) went over the cap. They reach the game with the server's tables.",
