@@ -22,13 +22,6 @@ package game
 // claim's own list can say: the bag tells of any that gets there (strayPrize),
 // and the package's tests fail on it.
 //
-// The "Rental Outfit Voucher (Taihou)" (59332, "Can be used to rent Taihou's
-// 'Sweet Time After School' skin") of July 2022's log-in is one of them. The
-// notices of the time say what that log-in gave: the outfit, for two days, as
-// long as every outfit for rent of the shop. That the voucher hands it over by
-// itself is inferred: the shop never had that outfit for rent, nor a currency
-// for the voucher. An outfit owned for good stays so (AddTimedSkin).
-//
 // Some prizes pay them as a virtual item (type 8: the Omen pages' [8, 54049,
 // 2], the points' milestones, a gear skin box). The client adds one of those
 // to the open event bag (ActivityProxy:addVitemById) and, without one, its
