@@ -23,7 +23,7 @@ func Backup(ctx context.Context, source, target string) (int64, error) {
 	if _, err := os.Stat(target); err == nil {
 		return 0, fmt.Errorf("%s exists already", target)
 	}
-	conn, err := sql.Open("sqlite", "file:"+source+"?_pragma=busy_timeout(5000)")
+	conn, err := sql.Open("sqlite", databaseURI(source, "_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return 0, err
 	}
@@ -32,7 +32,7 @@ func Backup(ctx context.Context, source, target string) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("copying %s: %w", source, err)
 	}
-	check, err := sql.Open("sqlite", "file:"+target+"?mode=ro")
+	check, err := sql.Open("sqlite", databaseURI(target, "mode=ro"))
 	if err != nil {
 		return 0, err
 	}

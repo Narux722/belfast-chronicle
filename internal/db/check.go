@@ -16,7 +16,7 @@ func Check(ctx context.Context, path string) (int, error) {
 	if _, err := os.Stat(path); err != nil {
 		return 0, err
 	}
-	conn, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)")
+	conn, err := sql.Open("sqlite", databaseURI(path, "_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return 0, err
 	}
