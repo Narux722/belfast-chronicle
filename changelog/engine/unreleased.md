@@ -184,6 +184,7 @@ This file becomes the next version's when it is released.
 - **The first win of the day** gives its bonus also on the maps of the older events (Ink-Stained Steel Sakura, Fallen Wings and Empyreal Tragicomedy). The game showed it and only the points of the ordinary win came.
 - **A battle lost in Operation Siren** gives the ships no experience (it gave a tenth, as in the campaign).
 - What no source gives of eight mechanics is now an estimate of the engine's, marked as such in its code: what a map's "?" boxes hold, Puzzle Connect's fragments from the campaign, the bubbles of the inn and of the frontier town, a Mall Manjuu's attributes, the last Zuma rounds, an ordinary red envelope's coins and oil, and the blueprints of a Blueprint Completion Plan. Before, they gave nothing.
+- A ship's story (tap your secretary) counts only the copy that is the secretary, from its third step on, and its 20 wins only in sorties that spend oil, as the official game.
 
 ## Upgrading
 

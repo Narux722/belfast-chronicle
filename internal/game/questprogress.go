@@ -98,16 +98,20 @@ func (game *Game) questRecord(client *connection.Client, events ...TaskEvent) {
 
 // questShipWins are a won battle's sub type 18 events, one per ship group
 // of the fleet ("Win 1 battle with a Universal Bulin or Prototype Bulin MKII
-// in the fleet", target_id the groups).
-func questShipWins(ships map[uint32]db.Ship) []TaskEvent {
-	seen := map[uint32]bool{}
+// in the fleet", target_id the groups); storied are the ships whose win counts
+// for their story too (storyShips).
+func questShipWins(ships map[uint32]db.Ship, storied map[uint32]bool) []TaskEvent {
+	wins := map[uint32]int{}
 	var events []TaskEvent
-	for _, ship := range ships {
+	for id, ship := range ships {
 		group := shipGroup(ship.TemplateID)
-		if !seen[group] {
-			seen[group] = true
+		at, seen := wins[group]
+		if !seen {
+			at = len(events)
+			wins[group] = at
 			events = append(events, TaskEvent{SubType: taskSubWinWithShip, Target: group, Count: 1})
 		}
+		events[at].Story = events[at].Story || storied[id]
 	}
 	return questEvents(events...)
 }
@@ -241,6 +245,9 @@ func threeStars(chapterID uint32, progress db.ChapterProgress) bool {
 // progress is a task's progress worked out from the commander's state, ok
 // false when its sub type isn't one of these.
 func (s *questState) progress(config taskConfig) (uint32, bool, error) {
+	if value, ok, err := s.storyProgress(config); ok || err != nil { // motor: a secretary's story (personaltasks.go)
+		return value, ok, err
+	}
 	if manualStepDoneExt(config) { // motor: an extension point (motor_ext.go)
 		return config.TargetNum, true, nil
 	}

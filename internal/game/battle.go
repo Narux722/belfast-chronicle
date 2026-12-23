@@ -253,7 +253,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	// exp (BattleGateScenario.Exit reads getFleetCost first; scenariooil.go):
 	// the fleet's ships afloat and the aiding submarines'
 	aiding := session.aidingSubmarines(byID)
-	_, endOil := scenarioBattleOil(session, expedition, groupShipsAfloat(group, byID))
+	startOil, endOil := scenarioBattleOil(session, expedition, groupShipsAfloat(group, byID))
 	endOil += scenarioSubmarineAidOil(session, aiding)
 
 	reply := &protobuf.SC_40004{Result: result(nil)}
@@ -283,7 +283,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		// bossrush.go), the wins with a given ship and the bosses
 		// defeated with one afloat (questprogress.go, bossafloat.go)
 		events = append(events, killEvents(req.GetKillIdList())...)
-		events = append(events, questShipWins(byID)...)
+		storied, err := storyShips(ctx, game.DB.Queries, client.CommanderID, startOil+endOil)
+		if err != nil {
+			return err
+		}
+		events = append(events, questShipWins(byID, storied)...)
 		if expedition.isBoss() {
 			events = append(events, bossAfloatEvents(req.GetData(), req.GetStatistics(), byID)...)
 		}
