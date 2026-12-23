@@ -155,6 +155,9 @@ func (game *Game) handleRerunActivate(client *connection.Client, req *protobuf.C
 			if !ok || !stops[act].After(now) {
 				continue
 			}
+			if _, open := openActivity(act, now); open { // motor: it runs on its own: neither started over nor ended with the rerun
+				continue // motor: idem
+			} // motor: idem
 			// a rerun starts over: Activity:getStartTime is the period's
 			// start for these "stop" activities
 			state := newActivityStateAt(activity, start)
