@@ -105,6 +105,10 @@
         "1999904": 8
       },
       "_source": "Operation Valentine, Sweet Memories: wiki EN, its drops by chapter, 3 = 14 to 16 = 40, twice with the chosen ship in the fleet that beats the boss. Wiki JP: 14 (28) on chapter 3 and 32 (64) on 12, the ship has to be afloat, the hard maps count. The boss battle that ran with it, Spring Auction Adventure: 2, 4, 6 and 8 for Easy, Normal, Hard and EX (wiki CN and JP; the Custom Challenge isn't known). The stages of other events aren't known either: none ran those days. At most 400 a day, from the page's config_data. Inferred: that a hard map gives what its chapter does"
-    }
+    },
+    {"activity": 5994, "ship_group": 30713, "event_pt": true, "_source": "Passionate Confession Practice, Taihou-chan: wiki EN, \"If Taihou-chan is in the fleet that defeats a node's Boss, you will earn 2x\"; wiki JP, afloat, which the notices don't say. The amounts are the event PT's (resource 513)"},
+    {"activity": 50153, "ship_group": 1140001, "event_pt": true, "_source": "An Encounter Beneath Clear Skies, Hestia: EN and CN notices of 2025-10-09. The amounts are the event PT's (resource 571)"},
+    {"activity": 50253, "ship_group": 1150005, "event_pt": true, "_source": "DATE A LANE, Kurumi Tokisaki: wiki EN, 2x; CN notice of 2025-11-20, afloat, and in the last fleet on the event's stages with several. The amounts are the event PT's and the series' (resource 587)"},
+    {"activity": 6026, "ship_group": 1060011, "event_pt": true, "_source": "The Fox Spirit's Retreat, Shizuku: EN and CN notices of 2026-04-17. The amounts are the event PT's (resource 654)"}
   ]
 }

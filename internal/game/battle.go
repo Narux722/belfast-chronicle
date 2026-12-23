@@ -362,16 +362,17 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if err != nil {
 			return err
 		}
-		reply.DropInfo = append(reply.DropInfo, ptDrops...)
 		chosen, err := chosenCompanions(ctx, game.DB.Queries, client.CommanderID, time.Now()) // motor: who doubles a companion page's (loveletterup.go)
 		if err != nil {
 			return err
 		}
-		reply.DropInfo = append(reply.DropInfo, companionTrustDrops(session.template, req.GetData(), expedition.isBoss(), companionFleet{req.GetStatistics(), byID, chosen}, time.Now())...) // motor: a companion page's trust on bosses (companiontrust.go)
-		reply.DropInfo = append(reply.DropInfo, battleFragmentsExt(session.template, expedition.isBoss(), time.Now())...)                                                                    // motor: an extension point (motor_ext.go), the page's fragments on campaign bosses
-		events = append(events, stageShipEvents(reply.DropInfo)...)                                                                                                                          // motor: the ships a stage drops, for a medal (trophycounts.go)
-		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                                                                       // motor: the operation item's extra drops (chapteroperation.go)
-		events = append(events, stageShipEvents(reply.ExtraDropInfo)...)                                                                                                                     // motor: (trophycounts.go)
+		fleet := companionFleet{req.GetStatistics(), byID, chosen}
+		reply.DropInfo = append(reply.DropInfo, fleetEventPT(ptDrops, req.GetData(), expedition.isBoss(), fleet, time.Now())...)                 // motor: with what the fleet's ships add (eventshipbonus.go)
+		reply.DropInfo = append(reply.DropInfo, companionTrustDrops(session.template, req.GetData(), expedition.isBoss(), fleet, time.Now())...) // motor: a companion page's trust on bosses (companiontrust.go)
+		reply.DropInfo = append(reply.DropInfo, battleFragmentsExt(session.template, expedition.isBoss(), time.Now())...)                        // motor: an extension point (motor_ext.go), the page's fragments on campaign bosses
+		events = append(events, stageShipEvents(reply.DropInfo)...)                                                                              // motor: the ships a stage drops, for a medal (trophycounts.go)
+		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                           // motor: the operation item's extra drops (chapteroperation.go)
+		events = append(events, stageShipEvents(reply.ExtraDropInfo)...)                                                                         // motor: (trophycounts.go)
 	} else {
 		session.info.ContinuousKillCount = proto.Uint32(0)
 	}

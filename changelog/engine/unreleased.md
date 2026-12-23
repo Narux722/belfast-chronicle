@@ -45,6 +45,8 @@ This file becomes the next version's when it is released.
 - **The "What to collect" pages of an event** forgot, after logging in again, what had been obtained and is not kept as such: frames, medals, meowfficers, materials already used.
 - **The ship a collaboration gives at the main screen** (Hestia, BLACK★ROCK SHOOTER) counts at once on its "What to collect" page, not after logging in again.
 - **An event boss's ranking** keeps the contribution you earned, and lists you with it. It went back to 0 when logging in again.
+- **Taihou-chan, Hestia, Kurumi and Shizuku double their page's points** when they are afloat in the fleet that beats a boss, as the other companions did. In DATE A LANE's own stages with several fleets, Kurumi has to be in the last one.
+- **The ships that raise an event's points** do it: The Flame-Touched Dagger, Anthem of Remembrance and Whence Flowers Bear No Fruit give 35, 85 and 200 points a boss instead of 30, 70 and 150 with one of the event's ships afloat.
 - **The Sweet Memories of Operation Valentine** can be earned: 14 to 40 for the boss of a campaign stage from chapter 3 on, hard ones too, and 2 to 8 for the stages of Spring Auction Adventure, twice with the ship you chose afloat, up to 400 a day. No battle gave any. Its three daily rewards are 500, 800 and 1,500, as the page says, and not 100 each.
 - **Operation Valentine** (February 2026) opens with your main secretary selected, as in the official game, or with Akashi when she has no medal. It opened with nobody, and the game stayed loading with no way out of its page.
 - **"Collect Old Coins" at the Springtide Inn**, touched with nothing to collect, no longer answers "Invalid Input."

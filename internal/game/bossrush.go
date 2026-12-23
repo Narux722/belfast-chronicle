@@ -168,6 +168,7 @@ func bossRushTablesOrLog() *bossRushTables {
 type bossRushBattle struct {
 	result *protobuf.SC_40004 // as SC_40009 re40004 lists it
 	endOil uint32             // the oil the client takes for it once the series is won
+	fleet  companionFleet     // motor: who fought it, for the series' points (eventshipbonus.go)
 }
 
 // bossRushRun is the series a commander is fighting, from cmd 1 to cmd 2
@@ -521,7 +522,7 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 		return err
 	}
 	run.exScore += exScore
-	run.battles = append(run.battles, bossRushBattle{result: outcome, endOil: endOil})
+	run.battles = append(run.battles, bossRushBattle{result: outcome, endOil: endOil, fleet: companionFleet{stats: req.GetStatistics(), byID: byID}})
 	run.won = win
 	logger.WithFields("BossRush", logger.FieldValue("series", run.series), logger.FieldValue("stage", stage),
 		logger.FieldValue("expedition", req.GetData()), logger.FieldValue("score", score),

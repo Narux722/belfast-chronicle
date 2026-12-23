@@ -20,7 +20,9 @@ package game
 // stayed at 0 and its last reward, the ship, was out of reach.
 //
 // On the event's stages: server/companion_trust.json, each page with the maps
-// that pay and its source. It is engine data, no switch.
+// that pay and its source. It is engine data, no switch. The pages whose amounts
+// the client's table or event_pt_drops.json have (eventpt.go) say so there
+// (event_pt), and only their double is worked out here (fleetEventPT).
 
 import (
 	"encoding/json"
@@ -68,6 +70,9 @@ type companionPage struct {
 	// (A for A1). A stage that isn't there gives nothing (EX).
 	EventMaps   []uint32          `json:"event_maps"`
 	EventStages map[string]uint32 `json:"event_stages"`
+	// EventPT: a boss's points come with the event PT (eventPTBattleDrops), so
+	// the page has no amounts here.
+	EventPT bool `json:"event_pt"`
 }
 
 // companionPages are the pages of server/companion_trust.json.
@@ -179,7 +184,7 @@ func (page companionPage) officialTrust(template *chapterTemplate, expedition ui
 // companionPageTrust is what beating expedition, a boss of the chapter, gives
 // the page while it runs, without its double; nil for nothing.
 func companionPageTrust(page companionPage, template *chapterTemplate, expedition uint32, now time.Time) *protobuf.DROPINFO {
-	if _, open := openActivity(page.Activity, now); !open || template == nil {
+	if _, open := openActivity(page.Activity, now); !open || template == nil || page.EventPT {
 		return nil
 	}
 	return page.points(companionTrustExt(page.Activity, template, expedition, page.officialTrust(template, expedition, now), now)) // motor: an extension point (motor_ext.go)
@@ -214,6 +219,14 @@ type companionFleet struct {
 
 // doubled is a page's drop, twice when its ship is afloat.
 func (fleet companionFleet) doubled(page companionPage, drop *protobuf.DROPINFO) *protobuf.DROPINFO {
+	if fleet.doubles(page) {
+		return dropInfo(drop.GetType(), drop.GetId(), 2*drop.GetNumber())
+	}
+	return drop
+}
+
+// doubles is whether a page's ship is afloat.
+func (fleet companionFleet) doubles(page companionPage) bool {
 	afloat := page.ShipGroup != 0 && shipAfloat(fleet.stats, fleet.byID, func(group uint32) bool { return group == page.ShipGroup })
 	if chosen := fleet.chosen[page.Activity]; page.ChosenShip && chosen != 0 {
 		afloat = shipAfloat(fleet.stats, fleet.byID, func(group uint32) bool {
@@ -221,10 +234,7 @@ func (fleet companionFleet) doubled(page companionPage, drop *protobuf.DROPINFO)
 			return ok && character == chosen
 		})
 	}
-	if afloat {
-		return dropInfo(drop.GetType(), drop.GetId(), 2*drop.GetNumber())
-	}
-	return drop
+	return afloat
 }
 
 // companionTrustDrops are what a won battle gives the companion pages: a

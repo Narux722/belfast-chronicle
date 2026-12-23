@@ -1,5 +1,5 @@
 {
- "_comment": "Engine data: the boss PT of the rotations' events whose expeditions have no pt_drop_display in client 9.3.397. The same format as that column: [activity that must be open, resource, amount]. Each event with its source and its strength. The engine uses them by activity: only the activities the client's row does not have (expedition_activity_template wins in the ones it has). No 'enabled': it is the official game.",
+ "_comment": "Engine data: the boss PT of the rotations' events whose expeditions have no pt_drop_display in client 9.3.397. The same format as that column: [activity that must be open, resource, amount]. Each event with its source and its strength. The engine uses them by activity: only the activities the client's row does not have (expedition_activity_template wins in the ones it has). ship_bonus: what an event's own ships add when one of them, by ship group, is afloat in the fleet that beats the boss, by boss and in the same format. No 'enabled': it is the official game.",
  "events": [
   {
    "name": "Visitors Dyed in Red",
@@ -6131,6 +6131,56 @@
       150
      ]
     ]
+   },
+   "ship_bonus": {
+    "ship_groups": [
+     90202,
+     80501,
+     80107,
+     90201,
+     970204,
+     90302,
+     970302
+    ],
+    "_source": "Marseillaise, Richelieu, Le Terrible, La Galissonnière or Algérie afloat: CN notice of 2023-08-03; the META forms of the last two and the amounts, wikis JP and EN (35, 85 and 200). The rerun of 2025-11-06 (activity 50213, resource 581), the same",
+    "drops": {
+     "1730013": [
+      [
+       4940,
+       361,
+       5
+      ],
+      [
+       50213,
+       581,
+       5
+      ]
+     ],
+     "1731013": [
+      [
+       4940,
+       361,
+       15
+      ],
+      [
+       50213,
+       581,
+       15
+      ]
+     ],
+     "1732013": [
+      [
+       4940,
+       361,
+       50
+      ],
+      [
+       50213,
+       581,
+       50
+      ]
+     ]
+    }
    }
   },
   {
@@ -6465,7 +6515,7 @@
   {
    "name": "The Flame-Touched Dagger",
    "rotation": "h04",
-   "_source": "wiki EN The Flame-Touched Dagger § Drops (SP1 30, SP2 70, SP3 150 without bonus; 35, 85 and 200 with one of the event's ships afloat, a bonus that isn't given): medium. Activity 4747, resource 312; the client's rows of its three bosses have no amount",
+   "_source": "wiki EN The Flame-Touched Dagger § Drops (SP1 30, SP2 70, SP3 150 without bonus; 35, 85 and 200 with one of the event's ships afloat, ship_bonus): medium. Activity 4747, resource 312; the client's rows of its three bosses have no amount",
    "drops": {
     "1580013": [
      [
@@ -6488,6 +6538,79 @@
       150
      ]
     ]
+   },
+   "ship_bonus": {
+    "ship_groups": [
+     90302,
+     60502,
+     80103,
+     80104
+    ],
+    "_source": "Algérie, Littorio, Le Téméraire or L'Opiniâtre afloat: EN, CN and JP notices of 2023-04-13; the amounts, wiki EN (35, 85 and 200)",
+    "drops": {
+     "1580013": [
+      [
+       4747,
+       312,
+       5
+      ]
+     ],
+     "1580113": [
+      [
+       4747,
+       312,
+       15
+      ]
+     ],
+     "1580213": [
+      [
+       4747,
+       312,
+       50
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "Whence Flowers Bear No Fruit",
+   "rotation": "r07",
+   "_source": "The client has its PT (activity 5541, resource 429): only the ships' bonus",
+   "drops": {},
+   "ship_bonus": {
+    "ship_groups": [
+     30701,
+     30702,
+     30507,
+     30510,
+     30511,
+     39907,
+     30706
+    ],
+    "_source": "Akagi, Kaga, Musashi, Mikasa, Daisen or Zuikaku afloat: CN notice of 2024-08-29 and wiki JP, which has Kaga (BB) count and neither Akagi μ nor Akagi-chan; the amounts, wiki EN (35, 85 and 200)",
+    "drops": {
+     "1840013": [
+      [
+       5541,
+       429,
+       5
+      ]
+     ],
+     "1841013": [
+      [
+       5541,
+       429,
+       15
+      ]
+     ],
+     "1842013": [
+      [
+       5541,
+       429,
+       50
+      ]
+     ]
+    }
    }
   }
  ]

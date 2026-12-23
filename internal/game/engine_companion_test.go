@@ -102,7 +102,7 @@ func firstStageOf(activity uint32) uint32 {
 // SC_40004 says, and the last reward can be claimed. They stayed at 0.
 func TestEngine_Companion_BossesFillThePage(t *testing.T) {
 	official(t)
-	counted := slices.DeleteFunc(slices.Clone(companionPages()), func(page companionPage) bool { return page.Drop != nil }) // Operation Valentine's: engine_loveletterup_test.go
+	counted := slices.DeleteFunc(slices.Clone(companionPages()), func(page companionPage) bool { return page.Drop != nil || page.EventPT }) // engine_loveletterup_test.go, engine_eventshipbonus_test.go
 	if len(companionStages) != len(counted) {
 		t.Errorf("%d pages checked of %d", len(companionStages), len(counted))
 	}
