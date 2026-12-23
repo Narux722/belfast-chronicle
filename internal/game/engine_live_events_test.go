@@ -340,34 +340,59 @@ func toldData1(tx *Tx, activity uint32) (told []uint32) {
 }
 
 // TestEngine_LiveEvents_OutfitsBought: each of the outfits of Akashi's Fire Sale
-// bought unlocks a tier, and the year's lucky bag counts as one (EN notices of
-// 2022-11-17 and 2023-11-16). The page's own claim pays it.
+// bought unlocks a tier, and the year's lucky bags count as one each: both of 2024
+// (153 and 154, its convert_pay and the EN notice of 2024-11-14), as the skin a
+// voucher of that year gives. The page's own claim pays it.
 func TestEngine_LiveEvents_OutfitsBought(t *testing.T) {
+	const page, voucher = 5653, 59558
+	config := openTestActivity(t, page, activityTypePTBuff)
 	game := newGame(t)
-	for page, bag := range outfitBags {
-		openTestActivity(t, page, activityTypePTBuff)
-		shops := gamedata.IDs(activityConfigs[page].ConfigData)
-		if len(shops) < 2 {
-			t.Fatalf("page %d lists %d outfits", page, len(shops))
-		}
-		c := newTestCommander(t, game.DB, time.Now())
-		buy := func(shop uint32) []uint32 {
-			tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
-			return toldData1(tx, page)
-		}
-		if told := buy(shops[0]); !slices.Equal(told, []uint32{1}) {
-			t.Errorf("page %d: the first outfit tells %v", page, told)
-		}
-		if told := buy(1); told != nil {
-			t.Errorf("page %d: an outfit it doesn't list tells %v", page, told)
+	c := newTestCommander(t, game.DB, time.Now())
+	shops := gamedata.IDs(config.ConfigData)
+	if bags := outfitBags(config); len(shops) < 2 || len(bags) != 2 || bags[153] != 1 || bags[154] != 1 {
+		t.Fatalf("the page lists %d outfits and the bags %v", len(shops), bags)
+	}
+	buy := func(shop uint32) []uint32 {
+		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
+		return toldData1(tx, page)
+	}
+	if told := buy(shops[0]); !slices.Equal(told, []uint32{1}) {
+		t.Errorf("the first outfit tells %v", told)
+	}
+	if told := buy(1); told != nil {
+		t.Errorf("an outfit it doesn't list tells %v", told)
+	}
+	for i, bag := range []uint32{153, 154, 145} { // the last, the bag of another year
+		want := []uint32{uint32(i + 2)}
+		if bag == 145 {
+			want = nil
 		}
 		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.CountCouponPack(bag); return err })
-		if told := toldData1(tx, page); !slices.Equal(told, []uint32{2}) {
-			t.Errorf("page %d: its bag tells %v", page, told)
+		if told := toldData1(tx, page); !slices.Equal(told, want) {
+			t.Errorf("the bag %d tells %v, want %v", bag, told, want)
 		}
-		if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
-			t.Errorf("page %d: %d outfits at the login", page, login)
-		}
+	}
+	// the voucher: its skin counts, and one that gives none doesn't
+	use := itemUses[voucher]
+	if use.usage != usageSkinSelect || len(use.skin.skins) == 0 {
+		t.Fatalf("the voucher %+v", use)
+	}
+	var used *Tx
+	redeem := func(skin uint32) error {
+		return game.DB.InTx(t.Context(), func(queries *db.Queries) error {
+			used = newTx(t.Context(), queries, c.ID)
+			_, err := used.skinItemDrops(1, []uint32{skin}, use)
+			return err
+		})
+	}
+	if err := redeem(use.skin.skins[0]); err != nil || !slices.Equal(toldData1(used, page), []uint32{4}) {
+		t.Errorf("the voucher's skin: %v, tells %v", err, toldData1(used, page))
+	}
+	if err := redeem(1); err == nil || toldData1(used, page) != nil {
+		t.Errorf("a skin it doesn't have: %v, tells %v", err, toldData1(used, page))
+	}
+	if login := loginInfo(t, game, c.ID, page).GetData1(); login != 4 {
+		t.Errorf("%d outfits at the login, want 4", login)
 	}
 }
 
