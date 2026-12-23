@@ -232,6 +232,15 @@ A commander with many ships and skins needs their files before the main screen: 
 | The game, and 38,178 of its version's 97,732 files | the store: the APK and the OBB |
 | The rest of the game's own files | the official CDN by md5, through the local one, which keeps them in `client-pack/mirror` |
 
+## Updating
+
+The game, the server and the client pack go together: update the three. What you have played stays in `.cache/belfast.db`, each rotation's progress included.
+
+1. Close the game, stop the server and make a backup (`belfast backup`).
+2. Replace `belfast.exe`, the whole `data` folder and the client pack (`git pull` in `client-pack`, or its new release). Don't keep the old `data\EN\server`: put back only your own `profile.json`, your folder in `profiles` and, if you wrote one, `local_cdn.json`. A server started with an older folder lacks what the new version brings; its log names the files that are missing.
+3. Choose your rotation again: `belfast events use <id>`. The new `data` folder comes with its own choice. If you start the server without doing it, nothing is lost: what you played is kept with its rotation and comes back when you choose it.
+4. Start the server and then open the game, which downloads what changed.
+
 ## Troubleshooting
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
