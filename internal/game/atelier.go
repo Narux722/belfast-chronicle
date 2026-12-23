@@ -307,6 +307,12 @@ func (game *Game) handleAtelierComposite(client *connection.Client, req *protobu
 		}
 		reply.AwardList = []*protobuf.DROPINFO{dropInfo(recipe.ItemID[0], recipe.ItemID[1], times)}
 		tx.event(TaskEvent{SubType: TaskSubAtelierComposite, Target: req.GetRecipeId(), Count: times})
+		if recipe.ItemID[0] == dropTypeItem {
+			// motor: "Open 20 Gear Skin Boxes (Atelier Ryza) (obtainable from
+			// Synthesis, the Event Exchange and the Supply Shop)": its target_id
+			// names the box of the recipe besides the shops' (shopping.go)
+			tx.event(TaskEvent{SubType: taskSubBuySupplyShop, Target: recipe.ItemID[1], Count: times})
+		}
 		return tx.grantDrops(reply.AwardList)
 	})
 	if err != nil && !refused(err) {
