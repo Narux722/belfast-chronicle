@@ -167,8 +167,8 @@ type neShipConfig struct {
 	Group uint32          `json:"group"`
 	Level uint32          `json:"level"`
 	Cost  json.RawMessage `json:"cost"`
-	Node  uint32          `json:"node_id"`
-} // motor: without drop_display, a filler: her blessing is in neweducateoutcomes.go
+	Node  uint32          `json:"node_id"` // motor: without drop_display, a filler: her blessing is in neweducateoutcomes.go
+}
 
 // child2_site_display row
 type neSiteConfig struct {
