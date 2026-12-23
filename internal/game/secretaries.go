@@ -69,6 +69,7 @@ func (game *Game) handleChangeSecretaries(client *connection.Client, req *protob
 				return err
 			}
 		}
+		tx.questStateChanged() // motor: a story counts the copy that is the secretary (personaltasks.go)
 		return nil
 	})
 	if err != nil && !refused(err) {

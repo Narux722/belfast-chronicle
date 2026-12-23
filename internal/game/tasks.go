@@ -167,6 +167,9 @@ type TaskEvent struct {
 	// motor: the ships afloat after a won boss battle, for the avatar
 	// frames' tasks (avatarframetasks.go)
 	Afloat []uint32
+	// motor: whether a win with a ship counts for her story too
+	// (personaltasks.go)
+	Story bool
 	// motor: the nationality of the ship that earned a battle's EXP, for
 	// the faction medals (trophycounts.go)
 	Nation uint32
@@ -597,10 +600,13 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 
 	// progress returns the task's progress after the events, and whether any
 	// of them counted for it
-	progress := func(subType uint32, target taskTarget, current uint32) (uint32, bool) {
+	progress := func(subType uint32, target taskTarget, current uint32, story bool) (uint32, bool) {
 		counted := false
 		for _, event := range events {
 			if event.SubType != subType || !target.matches(event.Target) {
+				continue
+			}
+			if story && subType == taskSubWinWithShip && !event.Story { // motor: her secretary copy's wins only (personaltasks.go)
 				continue
 			}
 			counted = true
@@ -635,7 +641,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			if !ok {
 				continue
 			}
-			value, counted := progress(config.SubType, config.target, task.Progress)
+			value, counted := progress(config.SubType, config.target, task.Progress, config.Type == taskTypeHidden)
 			if !counted {
 				continue
 			}
@@ -666,7 +672,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			}
 			// weekly missions keep counting past their target (2/1 wins in the
 			// capture)
-			value, counted := progress(config.SubType, config.target, task.Progress)
+			value, counted := progress(config.SubType, config.target, task.Progress, false)
 			if !counted {
 				continue
 			}
@@ -726,7 +732,7 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			if !ok || task.finished || islandSignWaits(activity.id) { // motor: islandsign.go, signed by the page's submit
 				continue
 			}
-			value, counted := progress(config.SubType, config.target, task.progress)
+			value, counted := progress(config.SubType, config.target, task.progress, false)
 			if !counted {
 				continue
 			}
