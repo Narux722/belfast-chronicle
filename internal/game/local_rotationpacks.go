@@ -90,12 +90,12 @@ func rotationPacks(rotation gamedata.RotationEntry) (rotationPackList, error) {
 	if err != nil {
 		return list, err
 	}
-	// pay_data_display is the client's table kept in server/ (freepacks.go)
+	// pay_data_display is the client's table kept in server/ (local_paytable.go)
 	var pay map[string]struct {
 		Name string          `json:"name"`
 		Time json.RawMessage `json:"time"`
 	}
-	if raw, err := gamedata.ServerFile("pay_data_display.json"); err != nil {
+	if raw, err := payTable(); err != nil {
 		return list, err
 	} else if raw != nil {
 		if err := json.Unmarshal(raw, &pay); err != nil {

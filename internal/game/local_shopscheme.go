@@ -220,7 +220,7 @@ var shopScheme = sync.OnceValue(func() *shopSchemeState {
 func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, error) {
 	state := &shopSchemeState{config: config, gemOil: map[uint32]uint32{}, rows: map[uint32]payRow{}}
 	var pay map[string]payRow
-	if raw, err := gamedata.ServerFile("pay_data_display.json"); err != nil || raw == nil {
+	if raw, err := payTable(); err != nil || raw == nil {
 		return nil, fmt.Errorf("server/pay_data_display.json: %v", err)
 	} else if err := json.Unmarshal(raw, &pay); err != nil {
 		return nil, fmt.Errorf("server/pay_data_display.json: %w", err)
@@ -502,6 +502,17 @@ func tableWindowLive(raw json.RawMessage, now time.Time) bool {
 // clientRows are the scheme's rows of the client's tables (ClientDerived).
 func (state *shopSchemeState) clientRows(set func(table string, id uint32, field string, value any)) {
 	config := state.config
+	// the packs the client no longer has, whole (local_paytable.go)
+	if deleted, err := deletedPayPacks(); err == nil {
+		for id, row := range deleted {
+			if !slices.Contains(state.pay, id) {
+				continue
+			}
+			for field, value := range row {
+				set(payDataTable, id, field, value)
+			}
+		}
+	}
 	for _, id := range state.gift {
 		if config.NoCountdown {
 			set("shop_template", id, "time", "always")

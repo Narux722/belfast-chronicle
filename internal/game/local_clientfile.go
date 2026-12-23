@@ -179,7 +179,8 @@ func clientTablesPatch(now time.Time, bundles []string, extra ClientRows) (clien
 		var lacking []string
 		// a row a local feature gives whole (with its id) and the client lacks
 		for _, id := range slices.Sorted(maps.Keys(rows)) {
-			if _, has := client[id]; known && !has && rows[id]["id"] != nil {
+			// (the real-money packs' table is the client's too, kept in the server folder)
+			if _, has := client[id]; (known || table == payDataTable) && !has && rows[id]["id"] != nil {
 				lacking = append(lacking, id)
 			}
 		}

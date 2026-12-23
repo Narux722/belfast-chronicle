@@ -138,8 +138,16 @@ func TestLocal_ShopScheme_PacksShown(t *testing.T) {
 		notice := map[uint32][][]uint32{}
 		state.clientRows(func(table string, id uint32, field string, value any) {
 			if table == "pay_data_display" && field == "drop_item" {
-				notice[id] = value.([][]uint32)
-				changed[id] = true
+				switch value := value.(type) {
+				case [][]uint32:
+					notice[id], changed[id] = value, true
+				case json.RawMessage: // a pack the client no longer has, whole as it was
+					var drops [][]uint32
+					if err := json.Unmarshal(value, &drops); err != nil {
+						t.Errorf("pack %d holds %s", id, value)
+					}
+					notice[id] = drops
+				}
 			}
 		})
 		for _, id := range state.pay {

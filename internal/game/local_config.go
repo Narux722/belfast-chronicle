@@ -79,6 +79,7 @@ func localFeatures() []localFeature {
 		{"world_loot.json", nil, "worldLootPlus, at the first Siren loot"},
 		{"shop_scheme.json", nil, "shopScheme, below"},
 		{"pay_data_display.json", nil, "loadFreePacks and shopScheme (the real-money packs)"},
+		{"deleted_pay_packs.json", nil, "with pay_data_display.json (local_paytable.go)"},
 		{"event_rotation.json", nil, "gamedata (when the tables load) and belfast events"},
 		{"table_overrides.json", nil, "gamedata, when each table loads"},
 		{"server_clock.json", nil, "entrypoint, before the data"},

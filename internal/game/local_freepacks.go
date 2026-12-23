@@ -197,7 +197,7 @@ func loadFreePacks() error {
 		return nil
 	}
 	repeatPassPt, randomSkinLacking = config.RepeatPassPt, config.RandomSkinLacking
-	raw, err = gamedata.ServerFile("pay_data_display.json")
+	raw, err = payTable() // local_paytable.go
 	if err != nil {
 		return err
 	}
