@@ -1244,8 +1244,28 @@
   },
   {
    "id": "h05",
-   "name": "[complete] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+4 without maps)",
+   "name": "[21 pages without a screen] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+16 without maps)",
    "events": [
+    {
+     "name": "Construction rate-up: Rate UP for Bismarck, U-96, King George V, and more!",
+     "official_start": "2021-12-16",
+     "activities": [
+      30834
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Iron Blood + PR-Catchup: Kitakaze",
+     "official_start": "2021-12-23",
+     "activities": [
+      4188
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Tower of Transcendence",
      "official_start": "2021-12-29",
@@ -1267,6 +1287,72 @@
       4207,
       4208,
       4209
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Rate UP for Gascogne μ, Akagi μ, Cleveland μ, and more!",
+     "official_start": "2022-01-13",
+     "activities": [
+      30836,
+      30837,
+      30838
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Happy Lunar New Year 2022 + Joint Battle Mystery Investigation",
+     "official_start": "2022-01-27",
+     "activities": [
+      4212,
+      4213,
+      4214,
+      4215,
+      4216,
+      4217,
+      4218,
+      4219,
+      4220,
+      4221,
+      4222,
+      4223,
+      4224,
+      4233,
+      4234
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Lantern Festival 2022",
+     "official_start": "2022-02-10",
+     "activities": [
+      4255
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Valentine's Day 2022",
+     "official_start": "2022-02-14",
+     "activities": [
+      4254
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Northern Parliament + PR-Catchup: Seattle + Darkness Within Dawn",
+     "official_start": "2022-02-17",
+     "activities": [
+      4260
      ],
      "tables": {
       "shop_template": []
@@ -1310,6 +1396,27 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2022-04)",
+     "official_start": "2022-04-14",
+     "activities": [
+      8009,
+      8010
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Iron Blood + PR-Catchup: Odin",
+     "official_start": "2022-04-21",
+     "activities": [
+      4315
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Rondo at Rainbow's End",
      "official_start": "2022-04-28",
      "activities": [
@@ -1334,11 +1441,32 @@
      "name": "Sugary-Sweet Käsekuchen",
      "official_start": "2022-04-28",
      "activities": [
-      4785,
       4786,
       4787,
       4788,
       4789
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Rate UP for Pola, Zara, Formidable, and more!",
+     "official_start": "2022-05-13",
+     "activities": [
+      30842,
+      30843,
+      30844
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Royal Navy + PR-Catchup: Drake + Letters and Travels",
+     "official_start": "2022-05-19",
+     "activities": [
+      4339
      ],
      "tables": {
       "shop_template": []
@@ -1378,6 +1506,17 @@
       4419,
       4421,
       4422
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Splendorous Debut",
+     "official_start": "2022-06-01",
+     "activities": [
+      4424,
+      4425
      ],
      "tables": {
       "shop_template": []
@@ -1424,6 +1563,9 @@
     }
    ],
    "pendientes": [],
+   "replaced": {
+    "4785": 4425
+   },
    "rules": {
     "mini_game": [
      {
@@ -1445,6 +1587,15 @@
         "shipGameID": 35,
         "target": 100000
        }
+      }
+     },
+     {
+      "comment": "Fu Shun's Great Adventure III (2022): its game, which the client binds to the hub of the 2024 run",
+      "ids": [
+       37
+      ],
+      "set": {
+       "hub_id": 29
       }
      }
     ],

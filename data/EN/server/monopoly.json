@@ -1,5 +1,5 @@
 {
-  "_comment": "Monopoly board (activity type 51: Yume's Journey 4933 in r02, config 5; Scorching Summer Wavechasers 51111 in r13, config 9; Manjuu Grand Prix Season 3 5460 in r06, config 8; Akashi's Gratitude 4538 in r01, config 7 (2022's MonopolyCar2Page. The amounts come from the text of its stories SAICHEDAFUWENGEVENT1-1 to 7-1, 'received 100 Coins!' etc., with the same items as r13; 501-503 and 507 have no story or source and are left off the cells; no per-lap rewards: the client's table (reward) has none and the wiki names none; max_days 14: from 2022-09-29 to 10-12) (2026-12-06: its events 601-625 have the same stories SAICHEDAFUWENGEVENTV2-x-y as r13's and give the same; max_days 14: the rolls count no more days than the official event, from 2024-08-15 to 08-28, because the rotation keeps it open for months); internal/game/local_monopoly.go). The engine plays the board as the client does (monopoly.go); this layer picks what the official server decides without a source: roll = the roll, even between the two numbers (wikis: 1 to 6); boards.<config>.cells = the activity_event_monopoly_event events a cell can have by its icon (every page reads icon_2 as gold and icon_5 as oil), one at random; start = what passing the start gives (wikis: a little gold); laps = what each lap gives (r02: the five Dyna furniture in the page's order and 150-300 Arclight Crystal, EN wiki; r13 pays its laps 3/6/9 through the page, that is the engine's); drops = what each server drop id gives: r13's come from the text of its events' stories (SAICHEDAFUWENGEVENTV2-x-y: 'You received 100 Coins!'; 'T3 Parts' is taken as Universal T3 Part 30113), r02's copy those amounts (its events have no text). Read the first time it is used: changing it needs a restart. enabled=false turns it off (the board does not roll).",
+  "_comment": "Monopoly board (activity type 51: Yume's Journey 4933 in r02, config 5; Scorching Summer Wavechasers 51111 in r13, config 9; Manjuu Grand Prix Season 3 5460 in r06, config 8; Ying Swei's Spring Travels 4232 in h05, config 6 (its amounts come from the text of its stories CHUNYOUJI1-1 to 7-1, 'Collect 2,000 Coins!' etc., as the wiki's list; the cells of each icon, as board 7's, whose events are the same; 96859, the bonus of the 35th roll: Snowy Pine's Warmth, EN wiki; max_days 14: from 2022-01-27 to 02-09); Akashi's Gratitude 4538 in r01, config 7 (2022's MonopolyCar2Page. The amounts come from the text of its stories SAICHEDAFUWENGEVENT1-1 to 7-1, 'received 100 Coins!' etc., with the same items as r13; 501-503 and 507 have no story or source and are left off the cells; no per-lap rewards: the client's table (reward) has none and the wiki names none; max_days 14: from 2022-09-29 to 10-12) (2026-12-06: its events 601-625 have the same stories SAICHEDAFUWENGEVENTV2-x-y as r13's and give the same; max_days 14: the rolls count no more days than the official event, from 2024-08-15 to 08-28, because the rotation keeps it open for months); internal/game/local_monopoly.go). The engine plays the board as the client does (monopoly.go); this layer picks what the official server decides without a source: roll = the roll, even between the two numbers (wikis: 1 to 6); boards.<config>.cells = the activity_event_monopoly_event events a cell can have by its icon (every page reads icon_2 as gold and icon_5 as oil), one at random; start = what passing the start gives (wikis: a little gold); laps = what each lap gives (r02: the five Dyna furniture in the page's order and 150-300 Arclight Crystal, EN wiki; r13 pays its laps 3/6/9 through the page, that is the engine's); drops = what each server drop id gives: r13's come from the text of its events' stories (SAICHEDAFUWENGEVENTV2-x-y: 'You received 100 Coins!'; 'T3 Parts' is taken as Universal T3 Part 30113), r02's copy those amounts (its events have no text). Read the first time it is used: changing it needs a restart. enabled=false turns it off (the board does not roll).",
   "enabled": true,
   "roll": [1, 6],
   "boards": {
@@ -31,6 +31,18 @@
       "start": [[1, 1, 100]],
       "laps": []
     },
+    "6": {
+      "cells": {
+        "icon_2": [304, 305, 306],
+        "icon_5": [308, 309, 310],
+        "icon_1": [311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326],
+        "icon_3": [304, 305, 306, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328],
+        "icon_6": [329]
+      },
+      "start": [],
+      "laps": [],
+      "max_days": 14
+    },
     "7": {
       "cells": {
         "icon_2": [504, 505, 506],
@@ -57,6 +69,29 @@
     }
   },
   "drops": {
+    "94575": [[1, 1, 100]],
+    "94576": [[1, 1, 1000]],
+    "94577": [[1, 1, 2000]],
+    "94579": [[1, 2, 10]],
+    "94580": [[1, 2, 50]],
+    "94581": [[1, 2, 100]],
+    "94582": [[2, 15008, 10]],
+    "94583": [[2, 15008, 50]],
+    "94584": [[2, 15008, 150]],
+    "94585": [[2, 20012, 1]],
+    "94586": [[2, 20012, 5]],
+    "94587": [[2, 20013, 1]],
+    "94588": [[2, 30113, 2]],
+    "94589": [[2, 30113, 8]],
+    "94590": [[2, 30113, 20]],
+    "94591": [[2, 30914, 2]],
+    "94592": [[2, 30915, 4]],
+    "94593": [[2, 30914, 6]],
+    "94594": [[2, 30914, 3]],
+    "94595": [[2, 30914, 6]],
+    "94596": [[2, 30914, 10]],
+    "94597": [[2, 15003, 1]],
+    "96859": [[7, 502041, 1]],
     "98219": [[1, 1, 100]],
     "98220": [[1, 1, 1000]],
     "98221": [[1, 1, 2000]],
