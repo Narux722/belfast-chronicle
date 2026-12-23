@@ -179,6 +179,62 @@ func TestEngine_CollabDAL_SeriesOfSector(t *testing.T) {
 	}
 }
 
+// TestEngine_CollabDAL_TrustTwice: a series gives twice its trust with Kurumi
+// afloat in its last battle, whose fleet is the only one or the last of several
+// (JP notice of 2025-11-20), and once with her in the first alone. The rest of the
+// rewards don't change.
+func TestEngine_CollabDAL_TrustTwice(t *testing.T) {
+	const kurumi = 1150005
+	rot := rotationWith(t, dalActivity)
+	if rot == "" {
+		t.Skip("no rotation opens 50256")
+	}
+	if !withRotationActive(t, rot, withoutLayerDAL) {
+		return
+	}
+	game := newGame(t)
+	page := activityConfigs[dalPagePT]
+	for _, test := range []struct {
+		name        string
+		mode        uint32
+		first, last bool // whether she is in the fleet of each battle
+		trust       uint32
+	}{
+		{"one fleet with her", bossRushSingle, true, true, 22},
+		{"several, her in the last", bossRushMultiple, false, true, 22},
+		{"several, her in the first", bossRushMultiple, true, false, 11},
+		{"several without her", bossRushMultiple, false, false, 11},
+	} {
+		c, fleet := dalWithFleet(t, game)
+		with := slices.Clone(fleet)
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			ship, err := tx.AddShip(templateOfGroup(t, kurumi))
+			with[0] = ship.GetId()
+			return err
+		})
+		if r, _ := dalOperation(t, game, c.ID, 1, dalNormal1, test.mode, []uint32{dalSector1*10 + 1}); r.GetResult() != 0 {
+			t.Fatalf("%s: cmd 1 answers %d", test.name, r.GetResult())
+		}
+		for i, exp := range bossRushTablesOrLog().series[dalNormal1].ExpeditionID {
+			ships := fleet
+			if i == 0 && test.first || i == 1 && test.last {
+				ships = with
+			}
+			if start, end := dalBattle(t, game, c.ID, exp, ships); start != 0 || end != 0 {
+				t.Fatalf("%s: battle %d answers %d and %d", test.name, exp, start, end)
+			}
+		}
+		r, _ := dalOperation(t, game, c.ID, 2, 0, 0, nil)
+		contributions := uint32(30)
+		if test.mode == bossRushMultiple {
+			contributions = 35
+		}
+		if trust, has := resourceIn(r.GetAwardList(), 587), stateOf(t, game, c.ID, page).Data1; r.GetResult() != 0 || trust != test.trust || has != test.trust || resourceIn(r.GetAwardList(), 588) != contributions {
+			t.Errorf("%s: answers %d with %v and the page has %d, want %d", test.name, r.GetResult(), r.GetAwardList(), has, test.trust)
+		}
+	}
+}
+
 // TestEngine_CollabDAL_SectorTaken: sector 2 is traced only with sector 1's
 // boss dead and sector 1 won by the commander (IsPlayerUnlock), and sector
 // 1's mission 426 (24702) is claimed when its boss died [client: task.lua
