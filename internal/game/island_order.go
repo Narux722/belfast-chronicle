@@ -144,6 +144,7 @@ type islandOrderItemConfig struct {
 	TechID          uint32          `json:"tech_id"`
 	Filter          json.RawMessage `json:"filter"`
 	ManageInfluence uint32          `json:"manage_influence"`
+	SubAttribute    []uint32        `json:"sub_attribute"` // motor: a dish's second attribute and its weight in %
 }
 
 // islandAbilityConfig is an island_ability_template row.

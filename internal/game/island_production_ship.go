@@ -22,6 +22,7 @@ const (
 	islandShipNormal     = 0
 	islandShipDelegation = 1
 	islandShipTechnology = 2
+	islandShipRestaurant = 3 // motor: a restaurant's assistant while it is open
 )
 
 // IslandBuffType
@@ -51,6 +52,7 @@ type productionCharaLevelConfig struct {
 type productionGradeConfig struct {
 	Effect       uint32   `json:"effect"`
 	GatherEffect uint32   `json:"gather_effect"`
+	ManageEffect uint32   `json:"manage_effect"` // motor: at a restaurant, of 10000 (island_manage_sales.go)
 	Range        []uint32 `json:"range"`
 }
 
