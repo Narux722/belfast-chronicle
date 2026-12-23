@@ -7,7 +7,7 @@
  "_duration_days": "Days the rotation's events last from activated_at (0 = until 2099-12-31, which the game showed as \"11/29 - 12/31\" and counted as tens of thousands of days in passes or buffs). `belfast events use rNN` sets activated_at to today.",
  "all_map_events": true,
  "_all_map_events": "true (since 2026-11-30): the maps of every event of the rotation at once, each page enters its own and the Campaign entry goes to the main event (the one with a UR; if there are several, the newest; \"main_event\": \"<name>\" in the rotation picks another). Needs a game modified to open the maps of several events, which receives the server's tables. false: a single event, picked with \"$ maps <n>\" in the chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
- "_comment": "Rotations in chronological order: each event at its EN release; h01-h04 historical (2018-2022), r01 on the stable line.",
+ "_comment": "Rotations in chronological order: each event at its EN release; h01-h05 historical (2018-2022), r01 on the stable line.",
  "system_types": [
   800,
   5001,
@@ -19,7 +19,7 @@
  "rotations": [
   {
    "id": "h01",
-   "name": "[complete] 2018-09 to 2018-12: Visitors Dyed in Red, Operation Divergent Chessboard",
+   "name": "[complete] 2018-09 to 2018-12: Visitors Dyed in Red, Visitors from Another Dimension, Operation Divergent Chessboard",
    "events": [
     {
      "name": "Visitors Dyed in Red",
@@ -29,6 +29,21 @@
       30013,
       30015,
       30014
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Visitors from Another Dimension",
+     "official_start": "2018-11-22",
+     "activities": [
+      30032,
+      30033,
+      30034,
+      30035,
+      30036,
+      30037
      ],
      "tables": {
       "shop_template": []
@@ -57,9 +72,22 @@
    "rules": {
     "activity_template": [
      {
-      "comment": "Visitors Dyed in Red's maps: no page to show, they open from the events bar",
+      "comment": "Visitors Dyed in Red's maps and banner: no page to show, they open from the events bar and the shipyard",
       "ids": [
-       30012
+       30012,
+       30014
+      ],
+      "set": {
+       "is_show": 0
+      }
+     },
+     {
+      "comment": "Visitors from Another Dimension's maps, banners and missions: no page to show, they open from the events bar, the shipyard and Missions",
+      "ids": [
+       30032,
+       30034,
+       30035,
+       30037
       ],
       "set": {
        "is_show": 0
@@ -70,7 +98,7 @@
   },
   {
    "id": "h02",
-   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
+   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -141,6 +169,22 @@
      }
     },
     {
+     "name": "Stars of the Shimmering Fjord",
+     "official_start": "2020-09-03",
+     "activities": [
+      30495,
+      30496,
+      30497,
+      30498,
+      30499,
+      30700,
+      30701
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Dreams of the Beginning + Dreamwaker's Butterfly",
      "official_start": "2020-09-10",
      "activities": [
@@ -164,7 +208,114 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "activity_const": [
+     {
+      "comment": "Stars of the Shimmering Fjord: HMS_Hunter_PT_ID",
+      "keys": [
+       "HMS_Hunter_PT_ID"
+      ],
+      "set": {
+       "act_id": 30701
+      }
+     }
+    ],
+    "activity_template": [
+     {
+      "comment": "HMS Hunter's page: a points page, the only form the client's class reads now; the same seven rewards as its missions",
+      "ids": [
+       30701
+      ],
+      "set": {
+       "type": 74,
+       "config_id": 30701,
+       "config_data": [],
+       "config_client": ""
+      }
+     }
+    ],
+    "activity_event_pt": [
+     {
+      "comment": "HMS Hunter's page: the goals and rewards of its missions, on the points of its first run",
+      "add": {
+       "30701": {
+        "allplayer": [],
+        "buff_group": "",
+        "buff_time": "",
+        "convert_pay": "",
+        "convert_resource_type": 0,
+        "day_unlock": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "drop_client": [
+         [
+          1,
+          1,
+          300
+         ],
+         [
+          1,
+          1,
+          300
+         ],
+         [
+          1,
+          1,
+          500
+         ],
+         [
+          2,
+          16013,
+          1
+         ],
+         [
+          2,
+          16023,
+          1
+         ],
+         [
+          2,
+          16003,
+          1
+         ],
+         [
+          4,
+          201201,
+          1
+         ]
+        ],
+        "drop_display": "",
+        "end_time": "",
+        "id": 30701,
+        "id_2": 30701,
+        "link_id": 0,
+        "pic_list": "",
+        "pt": 120,
+        "pt_list": "",
+        "target": [
+         100,
+         200,
+         350,
+         500,
+         650,
+         800,
+         1000
+        ],
+        "target_buff": "",
+        "type": 1,
+        "unlock_story": ""
+       }
+      }
+     }
+    ]
+   }
   },
   {
    "id": "h03",
@@ -253,7 +404,7 @@
   },
   {
    "id": "h04",
-   "name": "[complete] 2021-04 to 2022-06: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, The Flame-Touched Dagger, World-Spanning Arclight (+5 without maps)",
+   "name": "[complete] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+2 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -273,6 +424,33 @@
       4725,
       4726,
       4727
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Mirror Involution",
+     "official_start": "2021-05-27",
+     "activities": [
+      979,
+      980,
+      981,
+      982,
+      983,
+      986,
+      987,
+      991,
+      992,
+      993,
+      994,
+      995,
+      996,
+      997,
+      998,
+      4000,
+      4001,
+      4002
      ],
      "tables": {
       "shop_template": []
@@ -299,6 +477,31 @@
       "shop_template": [
        70588
       ]
+     }
+    },
+    {
+     "name": "Upon the Shimmering Blue",
+     "official_start": "2021-09-16",
+     "activities": [
+      4104,
+      4105,
+      4106,
+      4107,
+      4108,
+      4109,
+      4112,
+      4113,
+      4114,
+      4115,
+      4116,
+      4117,
+      4122,
+      4123,
+      4125,
+      4126
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -346,6 +549,97 @@
        70622
       ]
      }
+    }
+   ],
+   "pendientes": []
+  },
+  {
+   "id": "h05",
+   "name": "[complete] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+4 without maps)",
+   "events": [
+    {
+     "name": "Tower of Transcendence",
+     "official_start": "2021-12-29",
+     "activities": [
+      4191,
+      4192,
+      4193,
+      4194,
+      4195,
+      4196,
+      4197,
+      4198,
+      4199,
+      4200,
+      4201,
+      4202,
+      4203,
+      4206,
+      4207,
+      4208,
+      4209
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Abyssal Refrain",
+     "official_start": "2022-02-24",
+     "activities": [
+      4265,
+      4266,
+      4267,
+      4268,
+      4269,
+      4270,
+      4272,
+      4274,
+      4275,
+      4277
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Virtual Tower",
+     "official_start": "2022-03-24",
+     "activities": [
+      4286,
+      4287,
+      4288,
+      4289,
+      4290,
+      4292,
+      4293,
+      4294,
+      4295
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Rondo at Rainbow's End",
+     "official_start": "2022-04-28",
+     "activities": [
+      4320,
+      4321,
+      4322,
+      4323,
+      4324,
+      4325,
+      4326,
+      4327,
+      4328,
+      4332,
+      4333,
+      4334
+     ],
+     "tables": {
+      "shop_template": []
+     }
     },
     {
      "name": "Sugary-Sweet Käsekuchen",
@@ -375,6 +669,32 @@
      }
     },
     {
+     "name": "Pledge of the Radiant Court",
+     "official_start": "2022-05-26",
+     "activities": [
+      4401,
+      4402,
+      4403,
+      4404,
+      4405,
+      4406,
+      4407,
+      4408,
+      4409,
+      4410,
+      4411,
+      4415,
+      4417,
+      4418,
+      4419,
+      4421,
+      4422
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Commission Exchange Plan",
      "official_start": "2022-06-16",
      "activities": [
@@ -384,9 +704,55 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "Angel of the Iris",
+     "official_start": "2022-06-30",
+     "activities": [
+      4435,
+      4436,
+      4437,
+      4438,
+      4439,
+      4440,
+      4441,
+      4442,
+      4443
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "mini_game": [
+     {
+      "comment": "Manjuu Curling (2021): its game, which the client binds to the hub of the 2022 run",
+      "ids": [
+       33
+      ],
+      "set": {
+       "hub_id": 27
+      }
+     }
+    ],
+    "mini_game_hub": [
+     {
+      "comment": "Manjuu Hide & Peep: its final reward, the Early Summer Invitation (2022)",
+      "ids": [
+       32
+      ],
+      "set": {
+       "reward_display": [
+        2,
+        60235,
+        1
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r01",
