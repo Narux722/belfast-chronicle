@@ -21,13 +21,14 @@ import (
 // the island it is on, the server says which fish bites and how heavy it is
 // (grams), the client plays the reeling minigame and reports how it ended.
 // A catch is recorded on the commander's own island (fish_sys.fish_weight:
-// lightest and heaviest, cups) and the fish's item goes to its warehouse.
+// lightest and heaviest, cups).
 // The others on the island watch it (SC_21232 cast, SC_21233 end).
 //
-// The wiki (Recent News, Season II update) says only that "upgrading your
+// The wiki (Recent News, Season II update) says that "upgrading your
 // fishing rod in Island Tech or changing lure will help attract different
-// types of fish"; nothing says which fish bite where, how often, or how
-// heavy they are: the rates and weights below are no source.
+// types of fish". motor: BWIKI's page of the island lists where each bites
+// (islandFishAt). Nothing says how often, or how heavy they are: the rates and
+// weights below are no source.
 
 // IslandConst.FISHING_OP_*: how a cast ended (CS_21062 end_result)
 const islandFishingSuccess = 3
@@ -57,9 +58,8 @@ const (
 // the extra key of the cast waiting for its end
 const islandFishingKey = "inventory_fishing"
 
-// islandFishConfig is an island_fish row: a fish and its warehouse item.
+// islandFishConfig is an island_fish row: a fish.
 type islandFishConfig struct {
-	ItemID uint32 `json:"item_id"`
 	Rarity uint32 `json:"rarity"`
 	Hard   uint32 `json:"hard"`
 }
@@ -79,9 +79,24 @@ type islandCast struct {
 	Cup    uint32 `json:"cup"`
 }
 
+// motor: islandFishPointConfig is an island_fish_point row: the object it
+// stands at, which says its scene.
+type islandFishPointConfig struct {
+	ObjectID uint32 `json:"objId"`
+}
+
+// motor: the Island Harbor, whose fishing points are the sea's; the rivers' and
+// ponds' of the other scenes are fresh water.
+const islandHarborMap = 1002
+
+// motor: islandFishSpots are the points of the fish that bite at a single one,
+// the end of the pier farthest from the hatchery (BWIKI marks them as
+// certain): Yellowfin Tuna and Sea Cucumber.
+var islandFishSpots = map[uint32]uint32{5107: 5, 5108: 5}
+
 var (
 	islandFishes     map[uint32]islandFishConfig
-	islandFishPoints map[uint32]struct{}
+	islandFishPoints map[uint32]islandFishPointConfig
 	islandFishRods   map[uint32]islandFishRodConfig
 	// a bait's usage_arg pairs {fish, rate change}
 	islandBaitPattern = regexp.MustCompile(`\{(\d+),(-?\d+)\}`)
@@ -131,19 +146,33 @@ func (state *islandState) islandBait() uint32 {
 	return islandDefaultBait
 }
 
-// pickIslandFish draws the fish that bites on rod and its weight in grams
-// with its cup. The rod and the lure change which fish come (wiki, Recent
+// motor: islandFishAt tells whether a fish bites at a fishing point (BWIKI,
+// the island's page): the sea's (51xx) in the harbor and the fresh water's
+// (50xx) in the Windswept Plains and the Plantation. The page also lists the
+// points each one likes, as advice ("not certain"), but for the two of
+// islandFishSpots.
+func islandFishAt(fish, point uint32) bool {
+	sea := productionObjects[islandFishPoints[point].ObjectID].MapID == islandHarborMap
+	if (fish/100 == 51) != sea {
+		return false
+	}
+	only, ok := islandFishSpots[fish]
+	return !ok || only == point
+}
+
+// pickIslandFish draws the fish that bites at point on rod and its weight in
+// grams with its cup. The rod and the lure change which fish come (wiki, Recent
 // News, Season II update): a rod draws the fish up to its hard
 // (island_fish_rod 3 / 6 / 9 against island_fish 1 to 8, so each Island
-// Tech rod adds the next fish tier). no source: the threshold on hard, that
-// every fish bites at any point, at 1000 / 700 / 400 / 150 for rarity 1 to
-// 4, plus the bait's rate changes (its usage_arg {fish, change} pairs, read
-// as the same scale); the weight is uniform within 300 x hard to 1500 x
-// hard grams, the bottom 5% a min cup, the top 5% a max cup.
-func pickIslandFish(bait, rod uint32) (uint32, uint32, uint32) {
+// Tech rod adds the next fish tier; BWIKI lists the same tiers). no source: the
+// rates, 1000 / 700 / 400 / 150 for rarity 1 to 4, plus the bait's changes (its
+// usage_arg {fish, change} pairs, read as the same scale); the weight is
+// uniform within 300 x hard to 1500 x hard grams, the bottom 5% a min cup, the
+// top 5% a max cup.
+func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) {
 	rates := map[uint32]int{}
 	for id, fish := range islandFishes {
-		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard {
+		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard || !islandFishAt(id, point) {
 			continue
 		}
 		rates[id] = []int{1000, 1000, 700, 400, 150}[min(fish.Rarity, 4)]
@@ -209,7 +238,7 @@ func (game *Game) handleIslandFishingCast(client *connection.Client, req *protob
 		}
 		islandFishingDefaults(state)
 		rod = state.private().GetFishSys().GetFishRod()
-		fish, weight, cup := pickIslandFish(state.islandBait(), rod)
+		fish, weight, cup := pickIslandFish(req.GetPointId(), state.islandBait(), rod)
 		if fish == 0 {
 			return errRefused
 		}
@@ -236,11 +265,11 @@ func (game *Game) handleIslandFishingCast(client *connection.Client, req *protob
 // handleIslandFishingEnd answers IslandFishingResultCommand (CS_21062): how
 // the waiting cast ended (1 cancelled, 2 got away, 3 caught). A catch is
 // recorded as the client records it (IslandFishingAgency:AddFish: a new fish
-// at that weight, else IslandFish:SetWeight and SetCupState) and its item
-// goes to the warehouse (or overflows); the client doesn't add that item
-// itself (it sees it at the next island data). The others on the island see
-// it end (SC_21233). Counts FISHING by fish. no source: a catch gives one of
-// the fish's item.
+// at that weight, else IslandFish:SetWeight and SetCupState). The others on the
+// island see it end (SC_21233). Counts FISHING by fish.
+// motor: a catch gives no item. The reply has none, the client adds none, and
+// the fish's own say they come from the hatchery (jump_page): what a first
+// catch gives is its fry in the Fish Book (official notes, 2026-02-05).
 func (game *Game) handleIslandFishingEnd(client *connection.Client, req *protobuf.CS_21062) error {
 	islandID := uint32(0)
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
@@ -264,12 +293,7 @@ func (game *Game) handleIslandFishingEnd(client *connection.Client, req *protobu
 			return nil
 		}
 		state.recordIslandFish(cast)
-		if err := tx.islandTaskEvent(islandTaskFishing, 1, cast.Fish); err != nil {
-			return err
-		}
-		return tx.grantDrops([]*protobuf.DROPINFO{{
-			Type: proto.Uint32(dropTypeIslandItem), Id: proto.Uint32(islandFishes[cast.Fish].ItemID), Number: proto.Uint32(1),
-		}})
+		return tx.islandTaskEvent(islandTaskFishing, 1, cast.Fish) // motor: no item (above)
 	})
 	ret, err := islandReply(err)
 	if err != nil {
