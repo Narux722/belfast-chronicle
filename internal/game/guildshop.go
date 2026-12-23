@@ -270,8 +270,12 @@ func (game *Game) handleGuildShop(client *connection.Client, req *protobuf.CS_60
 func (game *Game) handleGuildShopPurchase(client *connection.Client, req *protobuf.CS_60035) error {
 	var drops []*protobuf.DROPINFO
 	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
-		tx.event(manualEvent(taskSubManualGuildShop, 0, 1)) // motor: manualsteps.go, the Manual's "buy in the Guild Shop"
 		drops, err = tx.buyGuildGoods(req.GetGoodsid(), req.GetIndex(), req.GetSelected(), time.Now())
+		for _, drop := range drops {
+			// motor: manualsteps.go, the Manual's "buy in the Guild Shop", and the
+			// missions that name what to buy, "5 General T4 Parts"
+			tx.event(manualEvent(taskSubManualGuildShop, drop.GetId(), drop.GetNumber()))
+		}
 		return err
 	})
 	if err != nil && !refused(err) {

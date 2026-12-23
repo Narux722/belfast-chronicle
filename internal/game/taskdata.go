@@ -171,6 +171,9 @@ func loadTaskData() error {
 		config.target = parseTaskTarget(config.TargetID)
 		config.target = bossAfloatTarget(id, config) // motor: bossafloat.go (sub_type 16 counts by task id)
 		config.target = clueTaskTarget(id, config)   // motor: bosssinglevariable.go (sub_type 9006 counts by task id)
+		if ids := dropTargets(config.TargetID, dropTypeEquip); config.SubType == taskSubManualCoreShop && len(ids) > 0 {
+			config.target = taskTarget{ids: ids} // motor: the gear to buy (questmore.go)
+		}
 		config.next = gamedata.IDs(config.NextTask)
 		if config.SubType == TaskSubAuctionLotTotal { // motor: done at 1 (auction.go)
 			config.worth, config.TargetNum = config.TargetNum, 1

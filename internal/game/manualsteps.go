@@ -95,13 +95,14 @@ func manualDerivedEvents(event TaskEvent) []TaskEvent {
 // manualProgress works out the Manual's steps that are a state; false when
 // config isn't one of them.
 func (s *questState) manualProgress(config taskConfig) (uint32, bool, error) {
+	ids := gamedata.IDs(config.TargetID)
+	if config.SubType == taskSubManualGear { // the Manual's and the returning player campaign's (questmore.go)
+		return s.manualGear(ids, gamedata.IDs(config.TargetID2))
+	}
 	if config.Type != taskTypeManual {
 		return 0, false, nil
 	}
-	ids := gamedata.IDs(config.TargetID)
 	switch config.SubType {
-	case taskSubManualGear:
-		return s.manualGear(ids, gamedata.IDs(config.TargetID2))
 	case taskSubGearOwned:
 		if len(ids) > 0 {
 			return 0, false, nil // the event missions' templates (questmore.go)
@@ -143,7 +144,10 @@ func (s *questState) manualProgress(config taskConfig) (uint32, bool, error) {
 }
 
 var manualEquipData = sync.OnceValue(func() map[uint32][2]uint32 {
+	// an enhanced piece's row only has what differs from its base's, which
+	// holds the rarity
 	stats, _ := gamedata.Table[struct {
+		Base   uint32 `json:"base"`
 		Rarity uint32 `json:"rarity"`
 	}]("equip_data_statistics")
 	templates, _ := gamedata.Table[struct {
@@ -151,25 +155,22 @@ var manualEquipData = sync.OnceValue(func() map[uint32][2]uint32 {
 	}]("equip_data_template")
 	data := make(map[uint32][2]uint32, len(stats))
 	for id, row := range stats {
-		data[id] = [2]uint32{row.Rarity, templates[id].Level}
+		data[id] = [2]uint32{max(row.Rarity, stats[row.Base].Rarity), templates[id].Level}
 	}
 	return data
 })
 
-// manualGear counts the gear owned (depot and equipped): of rarity
-// rarity[0] or more, or with target_id 1 enhanced to level[0] or more; all
-// with neither.
+// manualGear counts the gear owned (depot and equipped) of rarity rarity[0]
+// or more ("Possess 3 pieces of gear of Elite rarity or higher") enhanced to
+// level[0] or more ("6 pieces of gear enhanced to Level 8 or higher", of any
+// rarity; "3 pieces of Elite or higher gear upgraded to +6"); all with
+// neither. A gear's level is one more than the one the game shows
+// (EquipUpgradeLayer: equip_enhancement_lvx with level - 1).
 func (s *questState) manualGear(rarity, level []uint32) (uint32, bool, error) {
 	data := manualEquipData()
 	counts := func(id uint32) bool {
 		row := data[id]
-		switch {
-		case len(rarity) > 0 && rarity[0] == 1 && len(level) > 0 && level[0] > 0:
-			return row[1] >= level[0]
-		case len(rarity) > 0 && rarity[0] > 0:
-			return row[0] >= rarity[0]
-		}
-		return true
+		return (len(rarity) == 0 || row[0] >= rarity[0]) && (len(level) == 0 || level[0] == 0 || row[1] > level[0])
 	}
 	depot, err := s.queries.ListEquipments(s.ctx, s.commanderID)
 	if err != nil {
