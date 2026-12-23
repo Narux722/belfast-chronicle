@@ -167,10 +167,28 @@ func (game *Game) shrineOperation(client *connection.Client, config activityConf
 // the client shows it from the player's buff_list
 // (BuffHelper.GetBuffsForMainUI, MG_TYPE_3 / MG_TYPE_5), which SC_11015
 // updates. It lasts its max_time (a day for the dorm_exp blessings 61/62,
-// 66/67, 76/77), the same blessing again starting it over.
+// 66/67, 76/77), the same blessing again starting it over, and one at a time
+// for each game: "if you activate a new blessing while another one is still
+// active, it will be replaced by the new one" (EN wiki, Naval Base New Year
+// Festival), and the client shows the first of its game's it finds.
 func (tx *Tx) shrineBlessing(game miniGameConfig, args []uint32, now time.Time) error {
 	if len(args) < 3 || !slices.Contains(game.shrineBuffs, args[2]) {
 		return nil
+	}
+	if err := tx.secretaryAffinity(now); err != nil { // the time before the blessing, without it (affinity.go)
+		return err
+	}
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return err
+	}
+	for _, other := range game.shrineBuffs {
+		if other == args[2] || int64(stored[other]) < now.Unix() {
+			continue
+		}
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList, other, uint32(now.Unix()-1)); err != nil {
+			return err
+		}
 	}
 	seconds := benefitBuffs()[args[2]].maxTime
 	if seconds <= 0 {

@@ -75,6 +75,7 @@ This file becomes the next version's when it is released.
 - **The Daily Raids give what their cards show.** Supply Line Disruption left out its gear parts (8 to 20 a clear) and gave one design at most, where the official game gives 4 to 7. Module Development and Emergency Module Development left out every Augment Module Stone, the Conversion Stones that always come and the augment module. Advance Mission and Fierce Assault at level 35 gave one book and one box instead of 4 and 3, and Fierce Assault at level 95 half its boxes and materials. The numbers are the EN, JP and CN wikis', with what is deduced said next to each one (`daily_awards.json`).
 - **The record of an event's EX stage** is kept, and its ranking lists it. The game works the score out at the end of the battle, from its time and the fleet's power, and the server didn't keep it: it was gone at the next login, in the 34 EX stages of the rotations, and the ranking was always empty.
 - **Akashi's gifts.** Her affection grew with each tap in the shop and the presents of its levels never came: 21 mails from her, up to a Prototype Bulin MKII and five T4 Tech Packs, as the EN, CN and JP wikis list them. Whoever already reached some levels gets theirs at the next login.
+- **The blessings of the New Year shrine.** The one for your secretary's affinity ("Fruitful Courtship", "Romantic") did nothing: it gives a point more every time the secretary gains one, as in the official game. And a new blessing takes the place of the last one: both stayed, and the shrine showed the old one.
 
 ## Upgrading
 
