@@ -17,7 +17,12 @@ package game
 //     minutes up to 90.00 (EN wiki Affinity; the CN wiki says every 6 hours):
 //     here every 300 minutes, counted at login and, while the commander
 //     plays, with the fields' ticks (fieldwatch.go), which tell the client
-//     (SC_12019, BayProxy: the main secretary's affinity).
+//     (SC_12019, BayProxy: the main secretary's affinity);
+//   - the New Year shrine's blessing for it (benefit_buff_template
+//     intimacy_up_extra, "Fruitful Courtship" and "Romantic") gives its
+//     benefit_effect, 1, more each time: "to 2 Affection points per 6 hours"
+//     (EN wiki, Naval Base New Year Festival; the CN notes of 2019-08-22, "1
+//     more every 6 hours").
 //
 // A battle at morale 0 takes 1.00, won or lost (JP wiki, 好感度について:
 // "勝敗関係無く下がる", lowered whatever the result, and "1戦につき1低下", 1
@@ -51,6 +56,8 @@ const (
 	// affinity time (playerbuffs.go uses 990000003, shipmorale.go 990000004)
 	secretaryStore = 990000005
 	secretaryList  = 1
+	// benefitSecretaryIntimacy is the benefit_type of the shrine's blessing
+	benefitSecretaryIntimacy = "intimacy_up_extra"
 )
 
 // intimacyCap is the affinity a ship may reach.
@@ -113,6 +120,23 @@ func (ships *battleShips) keepAffinityAndMorale(before map[uint32]db.Ship) {
 	}
 }
 
+// blessedPoints is what the blessings for the secretary's affinity add to its
+// points since last: benefit_effect for each one gained while they lasted. A
+// blessing is given with the time before it settled (shrineBlessing).
+func (tx *Tx) blessedPoints(last, points int64) (uint32, error) {
+	stored, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, playerBuffStore, playerBuffList)
+	if err != nil {
+		return 0, err
+	}
+	total := 0.0
+	for id, until := range stored {
+		if buff := benefitBuffs()[id]; buff.kind == benefitSecretaryIntimacy {
+			total += buff.effect * float64(min(max((int64(until)-last)/secretaryAffinityEvery, 0), points))
+		}
+	}
+	return uint32(total), nil
+}
+
 // secretaryAffinity gives the main secretary (the leftmost slot, position 1)
 // its affinity for the time gone by since the last time, up to 90.00.
 func (tx *Tx) secretaryAffinity(now time.Time) error {
@@ -139,7 +163,11 @@ func (tx *Tx) secretaryAffinity(now time.Time) error {
 	if err != nil || ship.Intimacy >= secretaryAffinityCap {
 		return nil // a secretary that isn't a ship any more gains nothing
 	}
-	gain := affinityGainExt(uint32(points) * 100) // motor: an extension point (motor_ext.go), the layer's multiplier
+	blessed, err := tx.blessedPoints(last, points)
+	if err != nil {
+		return err
+	}
+	gain := affinityGainExt((uint32(points) + blessed) * 100) // motor: an extension point (motor_ext.go), the layer's multiplier
 	ship.Intimacy = min(ship.Intimacy+gain, secretaryAffinityCap)
 	if err := tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{
 		Level: ship.Level, Exp: ship.Exp, Intimacy: ship.Intimacy, Energy: ship.Energy, ID: ship.ID, CommanderID: tx.commanderID,
