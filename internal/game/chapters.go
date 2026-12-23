@@ -456,6 +456,7 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
+			session.jumpPortal(group)   // motor: a portal takes it to the other side (chapterevents.go)
 			session.standOnEvent(group) // motor: the event of the cell it stands on (chapterevents.go)
 		}
 		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)

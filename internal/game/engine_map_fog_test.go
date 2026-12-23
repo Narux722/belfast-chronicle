@@ -335,11 +335,7 @@ func playSortie(t *testing.T, session *chapterSession) (battles int, won bool) {
 		if fleet == nil {
 			return battles, false
 		}
-		if fleet.GetPos().GetRow() != target[0] || fleet.GetPos().GetColumn() != target[1] {
-			if reply := session.move(fleet.GetId(), target[0], target[1], encounterOdds{}); reply.GetResult() != 0 {
-				t.Fatalf("%d: the move to %v was refused", session.template.id, target)
-			}
-		}
+		travel(t, session, fleet, target)
 		beatCell(t, session, fleet, target[0], target[1])
 	}
 	return battles, false

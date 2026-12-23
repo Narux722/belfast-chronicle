@@ -20,8 +20,15 @@ package game
 //     to another, 0 being none; the client gives the status its strategy
 //     (chapter_status_effect): the icon, the text and the buff in battle.
 //
-// The client doesn't read the effects (but the ones it plays by itself, as
-// the portals), nor do its tables say when an event springs: that is the
+//   - "jump" and "jumpsub" are a portal (type 4), Dreamwaker's Butterfly's: a
+//     fleet that ends its move on it, or a submarine fleet sent there, comes
+//     out on the cell the effect names ("Every portal has a fixed destination
+//     point it teleports to" [W EN]), unless another fleet stands on it
+//     [client: controller/command/stage/chapteroproutine.lua
+//     doTeleportByPortal, which moves it on its side from the event's id on
+//     the cell]. Clearing Mode has none: its maps have no walls to jump.
+//
+// The client doesn't read the other effects, nor do its tables say when an event springs: that is the
 // server's. An event with a cell is on the map from the start; one without
 // it springs as the map opens, unless map_events.json gives another moment,
 // with its source. That the fleets of the events are there from the start is
@@ -49,6 +56,7 @@ const (
 	attachStory = 9 // ChapterConst.AttachStory: an event's cell
 
 	eventTrigger = 3 // ChapterConst.StoryTrigger, a layer over its cell
+	eventPortal  = 4 // ChapterConst.EventTeleport
 
 	cellFlagTriggerActive   = 3 // ChapterConst.CellFlagTriggerActive
 	cellFlagTriggerDisabled = 4 // ChapterConst.CellFlagTriggerDisabled
@@ -87,6 +95,7 @@ type stageEvent struct {
 	fleets         []eventFleet
 	status         []statusChange
 	draws          []statusDraw
+	jump, jumpSub  *[2]uint32 // where a portal leads a fleet and a submarine fleet
 	spring         eventSpring
 }
 
@@ -207,6 +216,15 @@ func (event *stageEvent) readEffects(raw json.RawMessage) {
 				}
 				event.draws = append(event.draws, draw)
 			}
+		case "jump", "jumpsub":
+			var to [2]uint32
+			if len(parts) == 3 && json.Unmarshal(parts[1], &to[0]) == nil && json.Unmarshal(parts[2], &to[1]) == nil {
+				if name == "jump" {
+					event.jump = &to
+				} else {
+					event.jumpSub = &to
+				}
+			}
 		}
 	}
 }
@@ -292,7 +310,17 @@ func (session *chapterSession) openEvents() {
 
 // placeEventCell puts an event on its cell as the map opens with it.
 func (session *chapterSession) placeEventCell(event *stageEvent) {
-	if event.kind != eventTrigger || session.eventCell(event) != nil {
+	if session.eventCell(event) != nil {
+		return
+	}
+	if event.kind == eventPortal { // it is what its cell holds
+		if cell := session.cell(event.at[0], event.at[1]); cell != nil {
+			setCell(cell, attachStory, event.id, event.flag)
+			cell.ItemData = proto.Uint32(event.kind)
+		}
+		return
+	}
+	if event.kind != eventTrigger {
 		return
 	}
 	session.info.CellList = append(session.info.CellList, &protobuf.CHAPTERCELLINFO_P13{
@@ -509,6 +537,25 @@ func cloneCells(cells []*protobuf.CHAPTERCELLINFO_P13) []*protobuf.CHAPTERCELLIN
 		}
 	}
 	return list
+}
+
+// portal is the portal on (row, column), nil if there is none.
+func (session *chapterSession) portal(row, column uint32) *stageEvent {
+	for _, event := range session.template.events {
+		if event.kind == eventPortal && event.hasCell && event.at == [2]uint32{row, column} && session.eventCell(event) != nil {
+			return event
+		}
+	}
+	return nil
+}
+
+// jumpPortal takes a fleet that ended its move on a portal to the other side.
+func (session *chapterSession) jumpPortal(group *protobuf.GROUPINCHAPTER_P13) {
+	event := session.portal(group.GetPos().GetRow(), group.GetPos().GetColumn())
+	if event == nil || event.jump == nil || session.occupied(event.jump[0], event.jump[1]) {
+		return
+	}
+	group.Pos = cellPos(event.jump[0], event.jump[1])
 }
 
 // takeNewCells are the cells the events changed since the last call, for the
