@@ -156,7 +156,7 @@ func (game *Game) beginLimitChallenge(client *connection.Client, req *protobuf.C
 		return err
 	}
 	if !open || !owned {
-		return client.Send(&protobuf.SC_40002{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, errRefused)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	return client.Send(&protobuf.SC_40002{Result: result(nil), Key: proto.Uint32(rand.Uint32N(10000))})
 }
@@ -174,7 +174,7 @@ func (game *Game) finishLimitChallenge(client *connection.Client, req *protobuf.
 		return err
 	}
 	if !open {
-		return client.Send(&protobuf.SC_40004{Result: result(errRefused)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, errRefused)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	statShips := make([]uint32, len(req.GetStatistics()))
 	for i, stat := range req.GetStatistics() {

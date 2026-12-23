@@ -192,7 +192,7 @@ func (game *Game) beginActBoss(client *connection.Client, req *protobuf.CS_40001
 		return nil
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40002{Result: result(err)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err
@@ -207,7 +207,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 	boss, ok := findActBossStage(system, req.GetData(), now)
 	expedition, known := expeditionTemplates[req.GetData()]
 	if !ok || !known {
-		return client.Send(&protobuf.SC_40004{Result: result(errActBossStage)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, errActBossStage)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	score := min(req.GetScore(), scoreS)
 	win := score > scoreC
@@ -327,7 +327,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 		return tx.grantDrops(reply.DropInfo)
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40004{Result: result(err)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err

@@ -178,7 +178,7 @@ func (game *Game) beginBossSingle(client *connection.Client, req *protobuf.CS_40
 	ctx, now := context.Background(), time.Now()
 	stage, ok := findBossSingleStage(bossSinglePageType(req.GetSystem()), req.GetData(), now)
 	if !ok {
-		return client.Send(&protobuf.SC_40002{Result: result(errBossSingleStage)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, errBossSingleStage)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	err := checkBossSingleBegin(ctx, game.DB.Queries, client.CommanderID, stage, now)
 	if err == nil {
@@ -215,7 +215,7 @@ func (game *Game) beginBossSingle(client *connection.Client, req *protobuf.CS_40
 		return nil
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40002{Result: result(err)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err
@@ -229,7 +229,7 @@ func (game *Game) finishBossSingle(client *connection.Client, req *protobuf.CS_4
 	stage, ok := findBossSingleStage(bossSinglePageType(req.GetSystem()), req.GetData(), now)
 	expedition, known := expeditionTemplates[req.GetData()]
 	if !ok || !known {
-		return client.Send(&protobuf.SC_40004{Result: result(errBossSingleStage)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, errBossSingleStage)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	score := min(req.GetScore(), scoreS)
 	win := score > scoreC
@@ -341,7 +341,7 @@ func (game *Game) finishBossSingle(client *connection.Client, req *protobuf.CS_4
 		return tx.grantDrops(reply.DropInfo)
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40004{Result: result(err)})
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err

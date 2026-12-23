@@ -98,15 +98,15 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 		if err != nil {
 			return err
 		}
-		if session == nil || session.battleCell(req.GetData()) == nil {
-			return client.Send(&protobuf.SC_40002{Result: result(errRefused)})
+		if err := session.battleRefusal(req.GetData()); err != nil { // motor: the reason in the log (battlerefusal.go)
+			return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 		}
 		scenario = session // motor: the sortie whose oil the battle charges (scenariooil.go)
 	}
 	if req.GetSystem() == systemRoutine || req.GetSystem() == systemSubRoutine {
 		err := checkDailyBegin(ctx, game.DB.Queries, client.CommanderID, req.GetData(), time.Now())
 		if refused(err) {
-			return client.Send(&protobuf.SC_40002{Result: result(err)})
+			return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 		}
 		if err != nil {
 			return err
@@ -145,7 +145,7 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 		return nil
 	})
 	if refused(err) {
-		return client.Send(&protobuf.SC_40002{Result: result(err)})
+		return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if err != nil {
 		return err
@@ -220,8 +220,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		cell = session.battleCell(req.GetData())
 	}
 	expedition, known := expeditionTemplates[req.GetData()]
-	if cell == nil || !known {
-		return client.Send(&protobuf.SC_40004{Result: result(errRefused)})
+	if cell == nil { // motor: the reason in the log (battlerefusal.go)
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, session.battleRefusal(req.GetData()))}) // motor: the reason in the log (battlerefusal.go)
+	}
+	if !known {
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, refusal{"not a stage of the client", resultFailed})}) // motor: the reason in the log (battlerefusal.go)
 	}
 	group := session.activeGroup()
 	score := min(req.GetScore(), scoreS)
