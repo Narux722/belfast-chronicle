@@ -27,6 +27,17 @@ type neOutcomesConfig struct {
 		Outcome uint32   `json:"outcome"`
 		Gives   neGives  `json:"gives"`
 	} `json:"outcomes"`
+	// what the endings of Explorer's events give in the first phase, in order;
+	// the later phases' grow from it
+	Growing []struct {
+		Event uint32    `json:"event"`
+		Gives []neGives `json:"gives"`
+	} `json:"growing"`
+	// what an assessment gives by its rank, from the lowest
+	Assessments []struct {
+		Targets []uint32  `json:"targets"`
+		Ranks   []neGives `json:"ranks"`
+	} `json:"assessments"`
 	// what the effects of a buff give that are only a number: neEffGainBuff
 	// with one that child2_benefit_list lacks
 	Gains map[uint32]neGives `json:"gains"`
@@ -41,6 +52,7 @@ type neOutcomesConfig struct {
 type neTurn struct {
 	Round uint32 `json:"round"`
 	After uint32 `json:"after"` // the event to have played before, 0 none
+	First bool   `json:"first"` // and to its first ending
 }
 
 // neGives are the drops {type, id, number} something gives: one of several
@@ -64,6 +76,7 @@ var (
 	neGains      map[uint32]neGives // number an effect names -> what it gives
 	neGainRows   map[uint32]bool    // the hidden buffs among the outcomes: their amounts are gains, with their bonuses
 	neSchedule   map[uint32]neTurn  // event -> its round, 0 for never
+	neFirstEnds  map[uint32]uint32  // drop node of a scheduled event's first ending -> the event
 	neEventPlace map[uint32]string  // event -> its position on the map
 	neTalks      map[uint32]neDrop  // drop node of a talk with a shipgirl -> its personality
 )
@@ -80,6 +93,7 @@ func loadNewEducateOutcomes() {
 		}
 	}
 	neEventPlace, neTalks, neGainRows = map[uint32]string{}, map[uint32]neDrop{}, map[uint32]bool{}
+	neFirstEnds = map[uint32]uint32{}
 	for char := range neChars {
 		maps.Copy(neTalks, shipTalks(char))
 	}
@@ -112,8 +126,35 @@ func loadNewEducateOutcomes() {
 	}
 	for _, row := range config.Outcomes {
 		for _, event := range row.Events {
-			if onMap[event] && row.Outcome > 0 && int(row.Outcome) <= len(nodes[event]) {
-				neOutcomes[nodes[event][row.Outcome-1]] = row.Gives
+			if ends := neDropNodes(neEvents[event].Node); onMap[event] && row.Outcome > 0 && int(row.Outcome) <= len(ends) {
+				neOutcomes[ends[row.Outcome-1]] = row.Gives
+			}
+		}
+	}
+	for _, row := range config.Growing {
+		gives := row.Gives
+		for event := row.Event; onMap[event]; event += 10000 { // the same scenes, a phase later
+			for i, node := range neDropNodes(neEvents[event].Node) {
+				// Attractions plays the first phase's scenes in the later ones too
+				if _, shared := neOutcomes[node]; !shared && i < len(gives) && len(gives[i]) > 0 {
+					neOutcomes[node] = gives[i]
+				}
+			}
+			later := make([]neGives, len(gives))
+			for i := range gives {
+				later[i] = gives[i].grown()
+			}
+			gives = later
+		}
+	}
+	for _, row := range config.Assessments {
+		for _, target := range row.Targets {
+			for rank, node := range neTargets[target].Nodes {
+				for _, drop := range neDropNodes(node) {
+					if rank < len(row.Ranks) && len(row.Ranks[rank]) > 0 {
+						neOutcomes[drop] = row.Ranks[rank]
+					}
+				}
 			}
 		}
 	}
@@ -127,17 +168,17 @@ func loadNewEducateOutcomes() {
 			}
 		}
 	}
-	scenes := map[uint32]bool{}
+	series := map[uint32]bool{}
 	for _, row := range config.Schedule {
 		neSchedule[row.Event] = row.neTurn
-		for _, scene := range gamedata.IDs(neEvents[row.Event].Performance) {
-			scenes[scene] = true
+		if ends := neDropNodes(neEvents[row.Event].Node); len(ends) > 0 {
+			neFirstEnds[ends[0]] = row.Event
 		}
+		series[neEventScene(row.Event)] = true
 	}
-	// the copies other phases have of a scheduled event's scene: no ending
-	// takes what they give
+	// the copies other phases have of a scheduled event are never on the map
 	for event := range onMap {
-		if _, ok := neSchedule[event]; !ok && slices.ContainsFunc(gamedata.IDs(neEvents[event].Performance), func(scene uint32) bool { return scenes[scene] }) {
+		if _, ok := neSchedule[event]; !ok && series[neEventScene(event)] {
 			neSchedule[event] = neTurn{}
 		}
 	}
@@ -152,26 +193,75 @@ func neOutcome(node uint32) []neDrop {
 	return neOutcomes[node].pick()
 }
 
-// neEventPhase is the phase of the game an event is for, 0 for any. Oceana's
-// are numbered by it: 41xx to 44xx are the same scenes with prizes and
-// requirements for each of the four stretches of rounds between assessments
-// (its Fitness Room asks for 50, 240, 600 and 1600).
-func neEventPhase(event uint32) uint32 {
+// seriesGoesOn tells whether the event before a scheduled one was played, and
+// to the ending the series goes on from.
+func (state *neState) seriesGoesOn(turn neTurn) bool {
+	if turn.First {
+		return slices.Contains(state.Series, turn.After)
+	}
+	return turn.After == 0 || state.EventCount[turn.After] > 0
+}
+
+// neEventScene is an event without its phase, the same in all of them.
+func neEventScene(event uint32) uint32 {
 	if event/1000 == 4 {
+		return event % 100
+	}
+	return event % 10000
+}
+
+// nePhases are the rounds where each character's events change phase: Oceana's
+// after each assessment, Explorer's on rounds 10 and 15 [wiki JP: TB育成
+// (スカベンジャー) § イベント (medium)].
+var nePhases = map[uint32][]uint32{1: {6, 11, 16}, 2: {10, 15}}
+
+// neEventPhase is the phase of the game an event is for, 0 for none: both
+// characters' are numbered by it. 41xx to 44xx are Oceana's same scenes with
+// prizes and requirements for each phase (her Fitness Room asks for 50, 240,
+// 600 and 1600), and 320xxxx to 322xxxx Explorer's, with costs that grow. What
+// is left out are drop tests.
+func neEventPhase(event uint32) uint32 {
+	switch {
+	case event/1000 == 4:
 		return event / 100 % 10
+	case event/100000 == 32:
+		return event/10000%10 + 1
 	}
 	return 0
 }
 
-// phase is which of the game's assessments comes next, from 1.
+// phase is the phase of the game the round is in, from 1.
 func (state *neState) phase() uint32 {
 	phase := uint32(1)
-	for round, id := range neRoundIDs(state.ID, state.Difficulty) {
-		if round < state.Round && neRounds[id].Target != 0 {
+	for _, round := range nePhases[state.ID] {
+		if state.Round >= round {
 			phase++
 		}
 	}
 	return phase
+}
+
+// grown is what something gives in the next phase: half as much again of each
+// attribute and resource, rounded up, as the costs of the same choices grow in
+// the client's tables (30 Funds, 45 and 68). That it grows is in the wikis, by
+// how much isn't.
+func (gives neGives) grown() neGives {
+	var grown neGives
+	for _, drops := range gives {
+		list := make([][3]int64, 0, len(drops))
+		for _, drop := range drops {
+			if drop[0] == neDropAttr || drop[0] == neDropRes {
+				if drop[2] < 0 {
+					drop[2] = -(-drop[2]*3 + 1) / 2
+				} else {
+					drop[2] = (drop[2]*3 + 1) / 2
+				}
+			}
+			list = append(list, drop)
+		}
+		grown = append(grown, list)
+	}
+	return grown
 }
 
 // roundEvents are the random events of the round's map: the one scheduled for
@@ -187,12 +277,12 @@ func (state *neState) roundEvents() []uint32 {
 			continue
 		}
 		if turn, ok := neSchedule[id]; ok {
-			if turn.Round == state.Round && (turn.After == 0 || state.EventCount[turn.After] > 0) {
+			if turn.Round == state.Round && state.seriesGoesOn(turn) {
 				events = append(events, id)
 			}
 			continue
 		}
-		if own := neEventPhase(id); own == 0 || own == phase {
+		if neEventPhase(id) == phase {
 			weights[id] = max(event.Weight, 1)
 		}
 	}

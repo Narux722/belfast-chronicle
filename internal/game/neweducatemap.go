@@ -81,7 +81,7 @@ func (state *neState) rollShops() []uint32 {
 func (ne *neGame) rollMap() {
 	state := ne.neState
 	site := &neSiteCache{Buys: map[uint32]uint32{}}
-	if state.unlocked("rand_event") && !state.InTemp {
+	if state.unlocked("rand_event") && !state.InTemp && !state.endless() { // motor: nor in endless mode [wiki JP (medium)]
 		site.Events = state.roundEvents() // motor: the phase's, it drew them from the whole game's
 	}
 	if state.unlocked("shop") && neCharShop[state.ID] {

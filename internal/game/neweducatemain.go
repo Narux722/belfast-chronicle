@@ -273,6 +273,9 @@ func (game *Game) handleNewEducateTriggerNode(client *connection.Client, req *pr
 			prize := neOutcome(ne.Node)
 			ne.Pending = append(ne.Pending, prize...)
 			ne.PendingFor = append(ne.PendingFor, ne.bonus(prize, nil)...)
+			if event, ok := neFirstEnds[ne.Node]; ok {
+				ne.Series = append(ne.Series, event)
+			}
 		}
 		if node.Type == neNodeDrop || next == 0 {
 			if ne.Pending != nil || ne.PendingFor != nil {

@@ -186,8 +186,6 @@ type neEventConfig struct {
 	Cost      json.RawMessage `json:"event_cost"`
 	Node      uint32          `json:"node_id"`
 	Weight    int64           `json:"weight"`
-
-	Performance json.RawMessage `json:"performance"` // motor: its scene, "" or a list
 }
 
 // child2_chat row: a topic.
