@@ -4,7 +4,9 @@ package game
 // the operation, not at the next login.
 
 import (
-	"os"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -13,6 +15,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -232,26 +235,96 @@ func TestEngine_LiveEvents_ToldAsTheLogin(t *testing.T) {
 	}
 }
 
+// calledName is the name of the function expr calls, "" if it is no call.
+func calledName(expr ast.Expr) string {
+	call, ok := expr.(*ast.CallExpr)
+	if !ok {
+		return ""
+	}
+	switch name := call.Fun.(type) {
+	case *ast.Ident:
+		return name.Name
+	case *ast.SelectorExpr:
+		return name.Sel.Name
+	}
+	return ""
+}
+
 // TestEngine_LiveEvents_OneWayToTell: every SC_11201 is built whole
-// (wholeActivityInfo), so none can leave out what another keeps.
+// (wholeActivityInfo), so none can leave out what another keeps. What each one
+// carries has to be what that function gave, straight or through a variable, and
+// nothing else in the package calls activityInfo, the part of it the state has.
 func TestEngine_LiveEvents_OneWayToTell(t *testing.T) {
+	const whole = "wholeActivityInfo"
 	files, err := filepath.Glob("*.go")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no sources: %v", err)
 	}
+	set, told := token.NewFileSet(), 0
 	for _, name := range files {
 		if strings.HasSuffix(name, "_test.go") {
 			continue
 		}
-		source, err := os.ReadFile(name)
+		file, err := parser.ParseFile(set, name, nil, parser.SkipObjectResolution)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for i, line := range strings.Split(string(source), "\n") {
-			if strings.Contains(line, "ActivityInfo: activityInfo(") {
-				t.Errorf("%s:%d tells an activity without what is kept elsewhere", name, i+1)
-			}
+		for _, decl := range file.Decls {
+			// what each variable of the declaration is given
+			given := map[string][]string{}
+			ast.Inspect(decl, func(node ast.Node) bool {
+				assign, ok := node.(*ast.AssignStmt)
+				if !ok {
+					return true
+				}
+				for i, left := range assign.Lhs {
+					variable, ok := left.(*ast.Ident)
+					if !ok {
+						continue
+					}
+					from := assign.Rhs[min(i, len(assign.Rhs)-1)]
+					given[variable.Name] = append(given[variable.Name], calledName(from))
+				}
+				return true
+			})
+			ast.Inspect(decl, func(node ast.Node) bool {
+				if expr, ok := node.(ast.Expr); ok && calledName(expr) == "activityInfo" {
+					if function, ok := decl.(*ast.FuncDecl); !ok || function.Name.Name != whole {
+						t.Errorf("%s builds an activity without what is kept elsewhere", set.Position(node.Pos()))
+					}
+				}
+				message, ok := node.(*ast.CompositeLit)
+				if !ok {
+					return true
+				}
+				kind, ok := message.Type.(*ast.SelectorExpr)
+				if !ok || kind.Sel.Name != "SC_11201" {
+					return true
+				}
+				told++
+				from := []string{""}
+				for _, element := range message.Elts {
+					field, ok := element.(*ast.KeyValueExpr)
+					if !ok {
+						continue
+					}
+					if key, ok := field.Key.(*ast.Ident); !ok || key.Name != "ActivityInfo" {
+						continue
+					}
+					from = []string{calledName(field.Value)}
+					if variable, ok := field.Value.(*ast.Ident); ok {
+						from = given[variable.Name]
+					}
+				}
+				if len(from) == 0 || slices.ContainsFunc(from, func(name string) bool { return name != whole }) {
+					t.Errorf("%s tells an activity that %s didn't build (%q)", set.Position(node.Pos()), whole, from)
+				}
+				return true
+			})
 		}
+	}
+	if told == 0 {
+		t.Error("nothing in the package sends SC_11201")
 	}
 }
 
@@ -294,6 +367,77 @@ func TestEngine_LiveEvents_OutfitsBought(t *testing.T) {
 		if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
 			t.Errorf("page %d: %d outfits at the login", page, login)
 		}
+	}
+}
+
+// TestEngine_LiveEvents_OutfitFromTheShop: an outfit counts for Akashi's Fire Sale
+// when it is bought in the skin shop (CS_16001) and with a coupon of the event
+// (5080, CS_11202), which are two purchases of their own; the page comes with
+// each. One the shop refuses doesn't count.
+func TestEngine_LiveEvents_OutfitFromTheShop(t *testing.T) {
+	const page, coupons = 5081, 5080
+	game := newGame(t)
+	openTestActivity(t, page, activityTypePTBuff)
+	discount := eventPages().discounts[coupons]
+	c := newTestCommander(t, game.DB, time.Now())
+	var outfits []uint32
+	for _, id := range gamedata.IDs(activityConfigs[page].ConfigData) {
+		goods := shopTemplate[id]
+		if len(outfits) == 2 || goods.Genre != genreSkinShop || goods.level > 1 || !slices.Contains(discount.ShopList, id) {
+			continue
+		}
+		old := goods
+		goods.Time = gamedata.Window{Always: true}
+		shopTemplate[id] = goods
+		t.Cleanup(func() { shopTemplate[id] = old })
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddResource(goods.ResourceType, uint32(goods.ResourceNum)) })
+		outfits = append(outfits, id)
+	}
+	if len(outfits) != 2 {
+		t.Fatalf("the page and the coupon share %d outfits of the shop", len(outfits))
+	}
+	// what the page is told after the answer, whose result it gives
+	hear := func(client *connection.Client) (result uint32, told []uint32) {
+		t.Helper()
+		result = ^uint32(0)
+		for _, sent := range sentPackets(t, client) {
+			switch message := sent.Msg.(type) {
+			case *protobuf.SC_16002:
+				result = message.GetResult()
+			case *protobuf.SC_11203:
+				result = message.GetResult()
+			case *protobuf.SC_11201:
+				if message.GetActivityInfo().GetId() == page && result == 0 {
+					told = append(told, message.GetActivityInfo().GetData1())
+				}
+			}
+		}
+		return result, told
+	}
+	shop := func(id uint32) (uint32, []uint32) {
+		client := fakeClient(c.ID)
+		if err := game.handleShopping(client, &protobuf.CS_16001{Id: proto.Uint32(id), Number: proto.Uint32(1)}); err != nil {
+			t.Fatal(err)
+		}
+		return hear(client)
+	}
+	if result, told := shop(outfits[0]); result != 0 || !slices.Equal(told, []uint32{1}) {
+		t.Errorf("bought in the shop: result %d, the page is told %v", result, told)
+	}
+	if result, told := shop(outfits[0]); result == 0 || told != nil {
+		t.Errorf("bought again: result %d, the page is told %v", result, told)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddVirtualItem(discount.ItemID, 1) })
+	openTestActivity(t, coupons, activityTypeSkinCoupon)
+	client := fakeClient(c.ID)
+	if err := game.handleActivityOperation(client, &protobuf.CS_11202{ActivityId: proto.Uint32(coupons), Cmd: proto.Uint32(1), Arg1: proto.Uint32(outfits[1])}); err != nil {
+		t.Fatal(err)
+	}
+	if result, told := hear(client); result != 0 || !slices.Equal(told, []uint32{2}) {
+		t.Errorf("bought with a coupon: result %d, the page is told %v", result, told)
+	}
+	if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
+		t.Errorf("%d outfits at the login, want 2", login)
 	}
 }
 
