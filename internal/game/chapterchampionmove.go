@@ -32,6 +32,8 @@ package game
 // wave or event brings it (putFleet).
 
 import (
+	"slices"
+
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -80,10 +82,18 @@ func chaseSteps(expedition uint32) int {
 // never).
 func championPeriod(expedition uint32) uint32 {
 	row, ok := expeditionTemplates[expedition]
-	if !ok || row.AI != championChaseAI || row.AIMov <= 1 || row.AIMov >= championNoMove {
+	if !ok || row.AIMov >= championNoMove {
 		return 0
 	}
-	return row.AIMov
+	switch row.AI {
+	case championChaseAI:
+		if row.AIMov > 1 {
+			return row.AIMov
+		}
+	case harbourAI: // chapterharbour.go
+		return row.AIMov
+	}
+	return 0
 }
 
 // chaseCells says, for a cell, whether a chasing fleet may go through it and
@@ -135,8 +145,9 @@ func (session *chapterSession) chaseCells(walkable map[[2]uint32]bool, self *pro
 
 // chasePath is the cells a fleet at from walks toward the nearest of the
 // player's this move: the start of a shortest path, up to chaseSteps cells,
-// cut back to the last one it may stop on.
-func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERCELLINFO_P13) [][2]uint32 {
+// cut back to the last one it may stop on. With a harbour to go to, that is
+// where it walks, and a fleet of the player's in the way stops it.
+func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERCELLINFO_P13, harbour *[2]uint32) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
 		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column) // chapterevents.go
@@ -154,7 +165,7 @@ func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERC
 				continue
 			}
 			previous[next] = current
-			if session.occupied(next[0], next[1]) && !session.chaseBossCells[next] {
+			if harbour != nil && next == *harbour || harbour == nil && session.occupied(next[0], next[1]) && !session.chaseBossCells[next] {
 				goal = &next
 				break
 			}
@@ -169,7 +180,12 @@ func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERC
 		path = append([][2]uint32{at}, path...)
 	}
 	path = path[:min(len(path), chaseSteps(self.GetItemId()))]
-	for len(path) > 0 && !stop(path[len(path)-1]) {
+	if harbour != nil {
+		if at := slices.IndexFunc(path, func(step [2]uint32) bool { return session.occupied(step[0], step[1]) }); at >= 0 {
+			path = path[:at+1]
+		}
+	}
+	for len(path) > 0 && !stop(path[len(path)-1]) && (harbour == nil || path[len(path)-1] != *harbour) {
 		path = path[:len(path)-1]
 	}
 	return path
@@ -183,7 +199,8 @@ func (session *chapterSession) chaseFleets(reply *protobuf.SC_13104) {
 		return
 	}
 	moves := session.friendlyMoves()
-	for _, champion := range session.info.GetAiList() {
+	port := session.harbourCell() // chapterharbour.go
+	for _, champion := range slices.Clone(session.info.GetAiList()) {
 		if champion.GetItemFlag() == cellFlagDisabled {
 			continue
 		}
@@ -192,7 +209,14 @@ func (session *chapterSession) chaseFleets(reply *protobuf.SC_13104) {
 		if period == 0 || moves == 0 || moves%period != 0 || session.occupied(at[0], at[1]) {
 			continue
 		}
-		path := session.chasePath(at, champion)
+		var harbour *[2]uint32
+		if expeditionTemplates[champion.GetItemId()].AI == harbourAI {
+			if port == nil {
+				continue
+			}
+			harbour = &[2]uint32{port.GetPos().GetRow(), port.GetPos().GetColumn()}
+		}
+		path := session.chasePath(at, champion, harbour)
 		if len(path) == 0 {
 			continue
 		}
@@ -203,5 +227,9 @@ func (session *chapterSession) chaseFleets(reply *protobuf.SC_13104) {
 		last := path[len(path)-1]
 		champion.Pos = cellPos(last[0], last[1])
 		reply.AiActList = append(reply.AiActList, act)
+		if harbour != nil && last == *harbour {
+			reply.AiActList = append(reply.AiActList, session.raidHarbour(port, champion))
+		}
 	}
+	reply.AiActList = append(reply.AiActList, session.fireGuns()...)
 }

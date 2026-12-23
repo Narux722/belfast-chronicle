@@ -10,21 +10,72 @@ package game
 // on is to withdraw (levelstageview.lua SafeCheck, harbour_bomb_tip). A sortie
 // starts with chapter_defense's port_hp, the most the map shows ("HP: 8/8"
 // [client: levelstageview.lua UpdateDefenseStatus]), and carries what is left
-// of it. [W EN: Empyreal Tragicomedy § Event Maps: "The Port has a set amount
-// of HP… Sortie will fail if the Port is destroyed".]
+// of it.
+//
+// What the harbour is attacked with [W EN: Ashen Simulacrum and Empyreal
+// Tragicomedy § Event Maps; W JP: 開かれし紺碧の砂箱, 防衛戦; medium, the
+// three agree]:
+//
+//   - the harbour stands on its cell of land_based (land_based_template type
+//     2), and the anti-air guns of Empyreal Tragicomedy (type 4) on theirs;
+//   - the enemy fleets go toward the harbour: their expeditions have ai 8 and
+//     a pace of their own, ai_mov. In Clearing Mode they don't move ("the
+//     enemies stop moving, so the harbour stays whole");
+//   - one that gets into the harbour's cell takes HP off it, damage_by_id's
+//     when it is there (3, the Siren fleets') and else the harbour's own
+//     function_args, 1; it is gone and port_refresh fleets come in its place,
+//     drawn from reinforce_expedition_list ("If a ship reaches the harbor, a
+//     new one will spawn to replace it"). The client plays it from an act of
+//     the harbour's cell on the fleet's [client: view/level/chapteractions/
+//     chapteraiaction.lua applyToHarbor: hp_del, RemoveChampion, map_update];
+//   - a gun shoots down an air squadron (type 13) that gets in its range,
+//     function_args' first, and then needs as many turns as the second one
+//     [client: view/level/cell/attachmentlbantiaircell.lua, item_data twice
+//     the round it is ready at; W EN: "Anti-Air guns have a few turns of
+//     cooldown after single use"];
+//   - winning gives, beside the boss's, the prize of what is left of the
+//     harbour: score's three marks and evaluation_display_s, _a and _b.
+//
+// Inferred: that a fleet of the player's in the way stops it, as it stops a
+// Siren fleet that chases; that the fleets that come in place of the ones that
+// got there take the free cells their kind comes out on; and that one of the
+// enemies' turns shoots a gun once.
 
 import (
+	"encoding/json"
+	"math/rand/v2"
+	"slices"
 	"sync"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
+	"github.com/ggmolly/belfast/internal/protobuf"
+)
+
+const (
+	harbourAI = 8 // expedition_data_template.ai of a fleet that goes to the harbour
+
+	landBaseHarbour = 2 // land_based_template.type, ChapterConst.LBHarbor
+	landBaseAntiAir = 4 // ChapterConst.LBAntiAir
+
+	expeditionTypeAir = 13 // expedition_data_template.type of an air squadron
+
+	// [markHarbour, 1]: the harbour was hit, so an HP of 0 is a lost one
+	markHarbour = markWaves + 8
 )
 
 // harbourRow is a chapter_defense row.
 type harbourRow struct {
-	HP uint32 `json:"port_hp"`
+	HP         uint32          `json:"port_hp"`
+	Refresh    int             `json:"port_refresh"`
+	Reinforce  []uint32        `json:"reinforce_expedition_list"`
+	DamageByID [][2]uint32     `json:"damage_by_id"`         // [expedition, HP]
+	Score      []uint32        `json:"score"`                // the least HP of each mark: S, A, B
+	PrizeS     json.RawMessage `json:"evaluation_display_s"` // [type, id, count] or empty
+	PrizeA     json.RawMessage `json:"evaluation_display_a"`
+	PrizeB     json.RawMessage `json:"evaluation_display_b"`
 }
 
 // harbourStages are chapter_defense's rows by chapter, none in a region
@@ -38,9 +89,155 @@ var harbourStages = sync.OnceValue(func() map[uint32]harbourRow {
 	return rows
 })
 
+// landBase is a land_based_template row.
+type landBase struct {
+	Type uint32   `json:"type"`
+	Args []uint32 `json:"function_args"`
+}
+
+var landBases = sync.OnceValue(func() map[uint32]landBase {
+	rows, err := gamedata.Table[landBase]("land_based_template")
+	if err != nil {
+		logger.WithFields("Chapter").Warn("land_based_template: " + err.Error())
+	}
+	return rows
+})
+
+// arg is the n-th of a land base's function_args, 0 if it has none.
+func (base landBase) arg(n int) uint32 {
+	if n >= len(base.Args) {
+		return 0
+	}
+	return base.Args[n]
+}
+
+// harbourCell is the harbour's cell, nil on a stage without one.
+func (session *chapterSession) harbourCell() *protobuf.CHAPTERCELLINFO_P13 {
+	if _, ok := harbourStages()[session.template.id]; !ok {
+		return nil
+	}
+	for _, cell := range session.info.GetCellList() {
+		if cell.GetItemType() == attachLandBase && landBases()[cell.GetItemId()].Type == landBaseHarbour {
+			return cell
+		}
+	}
+	return nil
+}
+
+// harbourDamage is what a fleet that gets into the harbour takes off it.
+func harbourDamage(row harbourRow, harbour, expedition uint32) uint32 {
+	for _, entry := range row.DamageByID {
+		if entry[0] == expedition {
+			return entry[1]
+		}
+	}
+	return max(landBases()[harbour].arg(0), 1)
+}
+
+// raidHarbour has a fleet that ended its move on the harbour do it its harm:
+// the harbour's act, with the fleets that come in its place.
+func (session *chapterSession) raidHarbour(harbour, raider *protobuf.CHAPTERCELLINFO_P13) *protobuf.AI_ACT_P13 {
+	row := harbourStages()[session.template.id]
+	damage := harbourDamage(row, harbour.GetItemId(), raider.GetItemId())
+	session.info.ChapterHp = proto.Uint32(session.info.GetChapterHp() - min(damage, session.info.GetChapterHp()))
+	session.setMarker(markHarbour, 1)
+	session.removeChampion(raider)
+	act := &protobuf.AI_ACT_P13{
+		AiPos:     proto.CloneOf(harbour.GetPos()),
+		TargetPos: proto.CloneOf(harbour.GetPos()),
+		HpDel:     proto.Uint32(damage),
+	}
+	if len(row.Reinforce) > 0 {
+		for range row.Refresh {
+			if fleet := session.reinforce(row.Reinforce[rand.IntN(len(row.Reinforce))]); fleet != nil {
+				act.MapUpdate = append(act.MapUpdate, proto.CloneOf(fleet))
+			}
+		}
+	}
+	return act
+}
+
+// reinforce brings one more fleet of that expedition to a free cell its kind
+// comes out on, or to one of any enemy's.
+func (session *chapterSession) reinforce(expedition uint32) *protobuf.CHAPTERCELLINFO_P13 {
+	kinds := []uint32{gridEnemy, gridElite, gridChampion}
+	if slices.Contains(session.template.champions, expedition) {
+		kinds = []uint32{gridChampion, gridEnemy, gridElite}
+	}
+	for _, kind := range kinds {
+		if free := session.freeCells(kind); len(free) > 0 {
+			at := free[0].GetPos()
+			session.addChampion(at.GetRow(), at.GetColumn(), expedition)
+			session.newChampions = session.newChampions[:len(session.newChampions)-1] // told by the act
+			return session.info.AiList[len(session.info.AiList)-1]
+		}
+	}
+	return nil
+}
+
+// removeChampion takes an AI fleet off the map, as the client's
+// RemoveChampion: it is nobody's win.
+func (session *chapterSession) removeChampion(champion *protobuf.CHAPTERCELLINFO_P13) {
+	session.info.AiList = slices.DeleteFunc(session.info.AiList, func(other *protobuf.CHAPTERCELLINFO_P13) bool { return other == champion })
+}
+
+// fireGuns has the anti-air guns that are ready shoot down an air squadron in
+// their range.
+func (session *chapterSession) fireGuns() []*protobuf.AI_ACT_P13 {
+	if _, ok := harbourStages()[session.template.id]; !ok {
+		return nil
+	}
+	var acts []*protobuf.AI_ACT_P13
+	turn := session.info.GetRound() / 2 // getRoundNum
+	for _, gun := range session.info.GetCellList() {
+		base := landBases()[gun.GetItemId()]
+		if gun.GetItemType() != attachLandBase || base.Type != landBaseAntiAir || gun.GetItemFlag() == cellFlagDisabled || turn < (gun.GetItemData()+1)/2 {
+			continue
+		}
+		at := slices.IndexFunc(session.info.GetAiList(), func(fleet *protobuf.CHAPTERCELLINFO_P13) bool {
+			return fleet.GetItemFlag() != cellFlagDisabled && expeditionTemplates[fleet.GetItemId()].Type == expeditionTypeAir &&
+				absDiff(fleet.GetPos().GetRow(), gun.GetPos().GetRow()) <= base.arg(0) && absDiff(fleet.GetPos().GetColumn(), gun.GetPos().GetColumn()) <= base.arg(0)
+		})
+		if at < 0 {
+			continue
+		}
+		target := session.info.GetAiList()[at]
+		gun.ItemData = proto.Uint32(2 * (turn + base.arg(1)))
+		acts = append(acts, &protobuf.AI_ACT_P13{
+			AiPos:     proto.CloneOf(gun.GetPos()),
+			TargetPos: proto.CloneOf(target.GetPos()),
+			MapUpdate: []*protobuf.CHAPTERCELLINFO_P13{proto.CloneOf(gun)},
+		})
+		session.removeChampion(target)
+	}
+	return acts
+}
+
+// harbourPrize is the prize of what is left of the harbour of a sortie that
+// was won.
+func (session *chapterSession) harbourPrize() []*protobuf.DROPINFO {
+	row, ok := harbourStages()[session.template.id]
+	if !ok {
+		return nil
+	}
+	for mark, prize := range []json.RawMessage{row.PrizeS, row.PrizeA, row.PrizeB} {
+		if mark < len(row.Score) && session.info.GetChapterHp() >= row.Score[mark] {
+			var drop []uint32
+			if json.Unmarshal(prize, &drop) != nil || len(drop) != 3 {
+				return nil
+			}
+			return configDrops([][]uint32{drop})
+		}
+	}
+	return nil
+}
+
 // mendHarbour gives its harbour's HP to a sortie saved without one, which the
 // client takes as lost.
 func (session *chapterSession) mendHarbour() {
+	if _, hit := session.marker(markHarbour); hit {
+		return
+	}
 	if hp := harbourStages()[session.template.id].HP; session.info.GetChapterHp() == 0 && hp > 0 {
 		session.info.ChapterHp = proto.Uint32(hp)
 	}

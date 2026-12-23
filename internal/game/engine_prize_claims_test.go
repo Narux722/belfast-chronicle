@@ -297,7 +297,7 @@ var prizeTables = map[string]string{
 	"activity_vote":                       "resolveMysteryDrops (voting.go)",
 	"battlepass_event_award":              "resolveMysteryDrops (passes.go)",
 	"black_friday_battlepass_event_award": "resolveMysteryDrops (passes.go)",
-	"chapter_defense":                     "none yet: only the harbour's HP is read (chapterharbour.go)",
+	"chapter_defense":                     "configDrops, chapterharbour.go harbourPrize",
 	"commander_home":                      "its own list (meowfficerdata.go)",
 	"expedition_data_template":            "only shows them: the server draws a battle's",
 	"extraenemy_challenge_template":       "resolveMysteryDrops (bosschallenge.go)",
