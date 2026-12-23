@@ -28,6 +28,7 @@ package game
 // (writeBack): it lasts while the client keeps the map.
 
 import (
+	"math/rand/v2"
 	"slices"
 	"sync"
 
@@ -131,6 +132,39 @@ func (session *chapterSession) spawnStageBoss() *protobuf.CHAPTERCELLINFO_P13 {
 	setCell(cell, kind, bosses[out].expedition, cellFlagActive)
 	session.setMarker(markBosses, uint32(out)+1)
 	return cell
+}
+
+// bossComesOut is the cell a stage's boss comes out on: one of its boss cells
+// with nobody there, drawn, whatever wreck it has (the SP of Effulgence Before
+// Eclipse has one of its fleets on the boss's only cell). With a fleet of the
+// player's waiting on every one, it comes out on one of them all the same [W
+// JP: 俗語集, 穴熊: moving the fleet for the boss onto the cell it comes out on
+// beforehand is how to keep the way to it from closing]; and with an enemy on
+// them, nearby [W EN: Chapters 15 and 16 § Tactical Isolation].
+func (session *chapterSession) bossComesOut() *protobuf.CHAPTERCELLINFO_P13 {
+	var free, waited, taken []*protobuf.CHAPTERCELLINFO_P13
+	for _, grid := range session.template.grids {
+		cell := session.cell(grid.row, grid.column)
+		switch {
+		case grid.kind != gridBoss || cell == nil:
+		case session.enemyAt(grid.row, grid.column) != nil:
+			taken = append(taken, cell)
+		case session.occupied(grid.row, grid.column):
+			waited = append(waited, cell)
+		default:
+			free = append(free, cell)
+		}
+	}
+	for _, cells := range [][]*protobuf.CHAPTERCELLINFO_P13{free, waited} {
+		if len(cells) > 0 {
+			return cells[rand.IntN(len(cells))]
+		}
+	}
+	if len(taken) == 0 {
+		return nil
+	}
+	at := taken[rand.IntN(len(taken))].GetPos()
+	return session.nearestFree([2]uint32{at.GetRow(), at.GetColumn()})
 }
 
 // nearestFree is the walkable cell nearest to at, itself the first, that

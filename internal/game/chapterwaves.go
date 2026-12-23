@@ -109,12 +109,13 @@ func (session *chapterSession) waveSize(wave int) uint32 {
 }
 
 // startWaves notes, on a sortie just laid out (newChapter), that wave 0 is on
-// the map and no battle is counted yet.
+// the map and no battle is counted yet, and puts the stage's events there.
 func (session *chapterSession) startWaves() {
 	if session.template.waves() > 0 {
 		session.setMarker(markWaves, 1)
 	}
 	session.setMarker(markBattles, 0)
+	session.openEvents() // the stage's events (chapterevents.go)
 }
 
 // wavesPlaced are the waves on the map. A sortie of before this counter

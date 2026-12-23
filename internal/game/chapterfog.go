@@ -33,7 +33,7 @@ package game
 // to 127), "Air Support I (Enemy)" to "All enemy land bases have been
 // destroyed" [client: chapter_status_effect, strategy_data_template 1009 to
 // 1015]. The other stages' land bases (coastal guns, harbours...) aren't
-// placed.
+// placed, but for the Floating Fortress of Inverted Orthant.
 
 import (
 	"context"
@@ -51,7 +51,8 @@ import (
 )
 
 const (
-	attachLandBase = 100 // ChapterConst.AttachLandbase
+	attachLandBase  = 100 // ChapterConst.AttachLandbase
+	landBaseAirport = 13  // ChapterConst.LBIDAirport
 
 	fogFirstLevel = 1 // chapter_model_fog's first row
 )
@@ -88,8 +89,12 @@ func (template *chapterTemplate) readFog(row chapterConfig) {
 			}
 		}
 	}
-	if template.fog {
-		_ = json.Unmarshal(row.LandBased, &template.landBases) // "" on a stage without any
+	var bases [][3]uint32
+	_ = json.Unmarshal(row.LandBased, &bases) // "" on a stage without any
+	for _, base := range bases {
+		if template.fog || base[2] == landBaseAirport { // the Floating Fortress of Inverted Orthant, whose side the client draws by the status (chapterevents.go)
+			template.landBases = append(template.landBases, base)
+		}
 	}
 }
 

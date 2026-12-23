@@ -66,6 +66,10 @@ type chapterSession struct {
 	chaseBossCells map[[2]uint32]bool
 	// motor: the cells whose weather changed since SC_13105 last told it (chapterweather.go)
 	newWeather []*protobuf.CELLFLAG
+	// motor: the cells the events changed and the statuses the client knows (chapterevents.go)
+	newCells   []*protobuf.CHAPTERCELLINFO_P13
+	toldStatus []uint32
+	mended     bool // motor: the sortie was completed as it was loaded: the login keeps it (chapterevents.go)
 }
 
 // loadChapter returns the commander's active chapter, nil if there is none.
@@ -89,6 +93,8 @@ func loadChapter(ctx context.Context, queries *db.Queries, commanderID uint32) (
 	session := &chapterSession{template: template, info: info, ambushed: row.Ambushed}
 	session.mendVisibility() // motor: a sortie in the fog saved without its visibility (chapterfog.go)
 	session.mendHarbour()    // motor: a harbour stage's sortie saved without the harbour's HP (chapterharbour.go)
+	session.mendEvents()     // motor: a sortie saved without its stage's events (chapterevents.go)
+	session.toldStatus = slices.Clone(info.GetExtraFlagList())
 	return session, nil
 }
 
@@ -234,7 +240,6 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 	session := &chapterSession{template: template, info: info}
 	session.spawnWave()
 	session.spawnBoxes(0)    // motor: the first wave's boxes (chaptercells.go)
-	session.placeSpecial()   // motor: the fleets of the stage's own (chaptergroups.go)
 	session.placeLandBases() // motor: the land bases in the fog (chapterfog.go)
 	// motor: a boss_refresh 0 boss stands there from the start (the 76 EX
 	// stages, "Omen of the Sun" 1790051: no enemies, so no battle ever
@@ -450,6 +455,9 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 			return err
 		}
 		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
+		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
+			session.standOnEvent(group) // motor: the event of the cell it stands on (chapterevents.go)
+		}
 		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)
 		// motor: the cats' preemptive strike on a non-boss enemy (fleetcatskills.go)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
@@ -500,8 +508,13 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 	case opSubStrike: // motor: chaptersub.go
 		reply = session.subStrike(req.GetActArg_1())
+	case opPreClear: // motor: chapterevents.go
+		reply = session.clearDecoy(req.GetGroupId())
 	}
 	if reply.GetResult() == 0 {
+		// motor: what the events changed (chapterevents.go)
+		reply.MapUpdate = append(reply.MapUpdate, session.takeNewCells()...)
+		reply.AddFlagList, reply.DelFlagList = session.statusNews()
 		if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 			return err
 		}
@@ -822,24 +835,16 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 	}
 	reply := &protobuf.SC_13105{}
 	if session != nil {
-		for _, cell := range session.spawnWave() {
-			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
-		}
-		for _, cell := range session.followingBoss() { // motor: the fleets a boss that fell brings (chapterbosses.go)
-			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
-		}
-		if cell := session.spawnBoss(); cell != nil {
-			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell))
-		}
-		reply.AiList = session.takeNewChampions()                         // motor: the wave's Siren fleets (chapterchampions.go)
-		reply.AddFlagList, reply.DelFlagList = session.updateAirSupport() // motor: the last Special Aviation Fleet down (chaptergroups.go)
-		reply.CellFlagList = session.takeNewWeather()                     // motor: the wave's weather (chapterweather.go)
-		fever := session.startFever()                                     // motor: the DOA maps' Fever Mode (chapterfever.go)
-		fever = session.fillSupportGauges() || fever                      // motor: the SSSS maps' Ally Support (chapterssss.go)
-		if fever {                                                        // motor: (chapterfever.go)
+		reply.MapUpdate = session.advance()                         // motor: the wave, the boss and the events the battles won bring (chapterevents.go)
+		reply.AddFlagList, reply.DelFlagList = session.statusNews() // motor: (chapterevents.go)
+		reply.AiList = session.takeNewChampions()                   // motor: the wave's Siren fleets (chapterchampions.go)
+		reply.CellFlagList = session.takeNewWeather()               // motor: the wave's weather (chapterweather.go)
+		fever := session.startFever()                               // motor: the DOA maps' Fever Mode (chapterfever.go)
+		fever = session.fillSupportGauges() || fever                // motor: the SSSS maps' Ally Support (chapterssss.go)
+		if fever {                                                  // motor: (chapterfever.go)
 			reply.BuffList = session.info.GetBuffList()
 		}
-		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.DelFlagList) > 0 || len(reply.CellFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go)
+		if len(reply.MapUpdate) > 0 || len(reply.AiList) > 0 || len(reply.AddFlagList) > 0 || len(reply.DelFlagList) > 0 || len(reply.CellFlagList) > 0 || fever { // motor: (chapterfever.go, chapterchampions.go, chapterevents.go)
 			if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 				return err
 			}
@@ -898,9 +903,9 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 		if len(session.template.groupWaves) > 0 && session.escortsLeft() { // motor: their cells aren't grids' enemy cells (chaptergroups.go)
 			return nil
 		}
-		session.spawnChampions(waves, true)                     // motor: the Siren fleets left, a map without waves too (chapterchampions.go)
-		if cells := session.placeLastFleets(); len(cells) > 0 { // motor: the fleets left for the end (chaptergroups.go)
-			return cells
+		session.spawnChampions(waves, true) // motor: the Siren fleets left, a map without waves too (chapterchampions.go)
+		if session.eventFleetsLeft() {      // motor: the stage's events still have fleets (chapterevents.go)
+			return nil
 		}
 		return refillWaveExt(session) // motor: an extension point (motor_ext.go), the enemies the boss still lacks once every wave is down
 	}
@@ -961,12 +966,12 @@ func (session *chapterSession) spawnBoss() *protobuf.CHAPTERCELLINFO_P13 {
 			return nil
 		}
 	}
-	free := session.freeCells(gridBoss)
-	if len(free) == 0 {
+	cell := session.bossComesOut() // motor: over a wreck, under a fleet, beside an enemy (chapterbosses.go)
+	if cell == nil {
 		return nil
 	}
-	setCell(free[0], attachBoss, session.template.bosses[rand.IntN(len(session.template.bosses))], cellFlagActive)
-	return free[0]
+	setCell(cell, attachBoss, session.template.bosses[rand.IntN(len(session.template.bosses))], cellFlagActive) // motor: idem
+	return cell                                                                                                 // motor: idem
 }
 
 func chapterProgress(ctx context.Context, queries *db.Queries, commanderID, chapterID uint32) (db.ChapterProgress, error) {
@@ -1029,6 +1034,11 @@ func currentChapter(ctx context.Context, queries *db.Queries, commanderID uint32
 		return nil, err
 	}
 	if session != nil {
+		if session.mended { // motor: kept as the client is told it (chapterevents.go)
+			if err := session.save(ctx, queries, commanderID); err != nil {
+				return nil, err
+			}
+		}
 		oldEventBossForceLoopExt(session.template, session.info, time.Now()) // motor: an extension point (motor_ext.go)
 		msg.CurrentChapter = session.info
 	}

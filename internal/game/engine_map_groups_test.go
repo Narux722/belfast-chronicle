@@ -44,13 +44,20 @@ func escortCells(session *chapterSession) [][2]uint32 {
 }
 
 // beatCell wins the battle of group on what stands on (row, column), as
-// handleFinishStage and handleChapterBattleResult do.
+// handleFinishStage and handleChapterBattleResult do; a decoy is only taken
+// off the map.
 func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, row, column uint32) []*protobuf.CHAPTERCELLINFO_P13 {
 	t.Helper()
 	group.Pos = cellPos(row, column)
 	cell := session.enemyAt(row, column)
 	if cell == nil {
 		t.Fatalf("%d: nothing to fight on (%d, %d)", session.template.id, row, column)
+	}
+	if isDecoy(cell.GetItemId()) {
+		if reply := session.clearDecoy(group.GetId()); reply.GetResult() != 0 || session.enemyAt(row, column) != nil {
+			t.Fatalf("%d: the decoy on (%d, %d) stays", session.template.id, row, column)
+		}
+		return nil
 	}
 	session.mapFleetBattleWon(cell)
 	session.gainVisibility(group, cell)
@@ -61,12 +68,7 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 	}
 	group.KillCount = proto.Uint32(group.GetKillCount() + 1)
 	session.info.KillCount = proto.Uint32(session.info.GetKillCount() + 1)
-	came := session.spawnWave()
-	came = append(came, session.followingBoss()...)
-	if boss := session.spawnBoss(); boss != nil {
-		came = append(came, boss)
-	}
-	return came
+	return session.advance()
 }
 
 // reach is what a fleet can go and fight from where it stands, nearest
@@ -198,46 +200,72 @@ func TestEngine_Map_GroupWaves(t *testing.T) {
 	}
 }
 
-// TestEngine_Map_FogSpawns: 16-3 and 16-4 open with a fleet on every spawn
-// cell of the wikis' maps, 12 and 13, in both modes, all on walkable cells;
-// the boss's cell is then 5 and 4 battles away, the least the wikis give; and
-// clearing the map takes 12 and 14 battles, 16-4's last fleet coming when no
-// other is left.
+// TestEngine_Map_FogSpawns: 16-3 and 16-4 bring their fleets after the
+// battles won, 3, 6 and 3 and 5, 3 and 5, each of the kind and size of the
+// community's spawn maps, in both modes; with all of them there the boss's
+// cell is 5 and 4 battles away, the least the wikis give.
 func TestEngine_Map_FogSpawns(t *testing.T) {
 	official(t)
-	for _, stage := range []struct {
-		id                    uint32
-		cells, toBoss, battle int
-	}{{1603, 12, 5, 12}, {1604, 13, 4, 14}} {
+	large := []uint32{3, 6, 9, 12} // the large fleets' types
+	for id, want := range map[uint32]struct {
+		waves  []map[[2]uint32][]uint32 // by cell, the types it may be
+		toBoss int
+	}{
+		1603: {[]map[[2]uint32][]uint32{
+			{{1, 1}: {2}, {2, 2}: {5}, {5, 3}: {2}},
+			{{1, 5}: {5}, {2, 3}: {6}, {2, 5}: {3}, {2, 7}: {3}, {3, 6}: {2}, {5, 4}: {5}},
+			{{0, 7}: large, {3, 7}: {3}, {4, 5}: {6}},
+		}, 5},
+		1604: {[]map[[2]uint32][]uint32{
+			{{1, 0}: {2}, {2, 2}: {5}, {3, 3}: {5}, {4, 3}: {2}, {6, 3}: {5}},
+			{{4, 5}: {6}, {4, 8}: large, {5, 7}: large},
+			{{0, 7}: large, {1, 6}: large, {2, 7}: {6}, {3, 6}: {3}, {5, 8}: large},
+		}, 4},
+	} {
 		for _, loop := range []bool{false, true} {
-			t.Run(strconv.Itoa(int(stage.id))+" loop "+strconv.FormatBool(loop), func(t *testing.T) {
-				session := stageLaidOut(t, stage.id, loop)
-				standing := escortCells(session)
-				if len(standing) != stage.cells {
-					t.Fatalf("%d fleets on the map that opens (%d)", len(standing), stage.cells)
-				}
-				for _, at := range standing {
-					if !session.walkableCell(at[0], at[1]) {
-						t.Errorf("a fleet on %v, which isn't walkable", at)
+			session := stageLaidOut(t, id, loop)
+			all := stageLaidOut(t, id, loop)
+			came, total := escortCells(session), 0
+			for wave := 0; ; wave++ {
+				if wave < len(want.waves) {
+					if len(came) != len(want.waves[wave]) {
+						t.Fatalf("%d loop %v after %d battles: fleets on %v (%d)", id, loop, wave, came, len(want.waves[wave]))
 					}
-					if !slices.ContainsFunc(session.template.enemies, func(enemy weightedExpedition) bool {
-						return enemy.id == session.cell(at[0], at[1]).GetItemId()
-					}) {
-						t.Errorf("fleet %d isn't in expedition_id_weight_list", session.cell(at[0], at[1]).GetItemId())
+					for _, at := range came {
+						cell := session.cell(at[0], at[1])
+						if types := want.waves[wave][at]; !slices.Contains(types, expeditionTemplates[cell.GetItemId()].Type) {
+							t.Errorf("%d loop %v: a fleet of type %d on %v (%v)", id, loop, expeditionTemplates[cell.GetItemId()].Type, at, types)
+						}
+						if !session.walkableCell(at[0], at[1]) {
+							t.Errorf("a fleet on %v, which isn't walkable", at)
+						}
+						setCell(all.cell(at[0], at[1]), attachEnemy, cell.GetItemId(), cellFlagActive)
+					}
+				} else if len(came) > 0 {
+					t.Errorf("%d loop %v: more fleets after %d battles, on %v", id, loop, wave, came)
+				}
+				left := escortCells(session)
+				if len(left) == 0 {
+					break
+				}
+				total++
+				came = nil
+				for _, cell := range beatCell(t, session, session.info.MainGroupList[0], left[0][0], left[0][1]) {
+					if cell.GetItemType() == attachEnemy {
+						came = append(came, [2]uint32{cell.GetPos().GetRow(), cell.GetPos().GetColumn()})
 					}
 				}
-				if got := battlesToBossCell(session); got != stage.toBoss {
-					t.Errorf("%d battles in the way of the boss (%d)", got, stage.toBoss)
-				}
-				total := 0
-				for left := standing; len(left) > 0; left = escortCells(session) {
-					beatCell(t, session, session.info.MainGroupList[0], left[0][0], left[0][1])
-					total++
-				}
-				if total != stage.battle {
-					t.Errorf("%d battles to clear the map (%d)", total, stage.battle)
-				}
-			})
+			}
+			fleets := 0
+			for _, wave := range want.waves {
+				fleets += len(wave)
+			}
+			if total != fleets {
+				t.Errorf("%d loop %v: %d battles to clear the map (%d)", id, loop, total, fleets)
+			}
+			if got := battlesToBossCell(all); got != want.toBoss {
+				t.Errorf("%d loop %v: %d battles in the way of the boss (%d)", id, loop, got, want.toBoss)
+			}
 		}
 	}
 }

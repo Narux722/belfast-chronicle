@@ -67,7 +67,7 @@ func loadChapterLoopTemplates() error {
 		if err != nil {
 			return err
 		}
-		template.special = clearingSpecial(template.special) // chaptergroups.go
+		template.events = stageEvents(id, true) // chapterevents.go
 		chapterLoopTemplates[id] = template
 	}
 	if unreadable > 0 {

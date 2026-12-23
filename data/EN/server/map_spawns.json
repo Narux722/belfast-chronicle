@@ -1,41 +1,13 @@
 {
- "_comment": "Engine data: the escort fleets of the campaign stages the client's tables leave out (chapter_template enemy_refresh [0]) and the cells of the bosses of the ones with several (chapter_model_multistageboss). cells: where the fleets stand, [row, column] of chapter_template.grids; fleets: how many there are to clear the stage; special: [row, column, expedition, expedition in Clearing Mode (0: none)], the fleets there when the stage opens, out of its waves; bosses: their cells, in order. No 'enabled': it is the official game.",
+ "_comment": "Engine data: the cells of the bosses of the stages with several (chapter_model_multistageboss), which the client's tables leave out: [row, column] of chapter_template.grids, in order. No 'enabled': it is the official game.",
  "stages": {
-  "1403": {
-   "_source": "wiki EN, 14-3: 'Special spawn always appears on entering the stage, and is removed in Clearing Mode', on row 6, column 8 of its node map (grids starts at row 2). Wiki CN, 14-3: H6 is always there, and the stage has 11 battles besides the boss, one more than its waves (medium). What it is, inferred: a Large Reconnaissance Fleet, as 14-4's and chapter 15's.",
-   "special": [[7, 8, 1403030, 0]]
-  },
-  "1404": {
-   "_source": "wiki EN, 14-4: 'Special spawn always appears on entering the stage, and is removed in Clearing Mode', on row 8, column 2 of its node map. Wiki CN, 14-4: B8 is always there on the first clears, a Large Reconnaissance Fleet (大型侦察), and the stage has 12 battles besides the boss, one more than chapter_group_refresh's 11 (medium).",
-   "special": [[8, 2, 1404030, 0]]
-  },
-  "1501": {
-   "_source": "wiki EN, 15-1: the Special Aviation Fleet and the Guard Spawns of its node map (grids starts at row 2); Chapter 15, Notes: Large Reconnaissance Fleets that block the way to the Special Aviation Fleet, which is a normal Large Air Formation in Clearing Mode. Wiki CN: the same change (特殊航母编队 for 大型航母编队), 8 battles besides the boss (medium).",
-   "special": [[2, 2, 151310, 151090], [3, 3, 151030, 151030], [4, 2, 151030, 151030]]
-  },
-  "1502": {
-   "_source": "as 15-1; wiki CN, 15-2: 9 battles besides the boss (medium).",
-   "special": [[8, 7, 152310, 152090], [7, 9, 152030, 152030], [9, 6, 152030, 152030]]
-  },
   "1503": {
-   "_source": "as 15-1; the bosses' cells, wiki EN's node map and wiki CN's order (1st H5, 2nd H3); wiki CN, 15-3: 11 battles besides the bosses (medium).",
-   "special": [[2, 1, 153310, 153090], [4, 2, 153030, 153030]],
+   "_source": "wiki EN, 15-3's node map (grids starts at row 2), and wiki CN's order (1st H5, 2nd H3).",
    "bosses": [[6, 8], [4, 8]]
   },
   "1504": {
-   "_source": "as 15-1 (wiki CN, 15-4: the Special Aviation Fleets on A1 and K9, the reconnaissance fleet on J8); the bosses' cells, wiki EN's node map and wiki CN's order (its columns are letters: the 1st on row 5, column H; the 2nd on row 3, column D; the 3rd on row 9, column A); wiki CN, 15-4: 14 battles besides the bosses (medium).",
-   "special": [[1, 1, 154310, 154090], [9, 11, 154310, 154090], [8, 10, 154030, 154030]],
+   "_source": "wiki EN, 15-4's node map, and wiki CN's order (its columns are letters: the 1st on row 5, column H; the 2nd on row 3, column D; the 3rd on row 9, column A).",
    "bosses": [[5, 8], [3, 4], [9, 1]]
-  },
-  "1603": {
-   "_source": "wiki EN, 16-3: the enemy spawns of its node map (12). Wiki CN, 16-3: 12 battles to clear the stage. With a fleet on every one of them the shortest way to the boss goes through 5, the wikis' least number of battles to reach it (medium).",
-   "fleets": 12,
-   "cells": [[0, 7], [1, 1], [1, 5], [2, 2], [2, 3], [2, 5], [2, 7], [3, 6], [3, 7], [4, 5], [5, 3], [5, 4]]
-  },
-  "1604": {
-   "_source": "wiki EN, 16-4: the enemy spawns of its node map (13); with a fleet on every one of them the shortest way to the boss goes through 4, the wikis' least number of battles to reach it, and the client's auto search takes those same 4 (medium). Wiki CN, 16-4: 14 battles to clear the stage (weak): one more than the cells.",
-   "fleets": 14,
-   "cells": [[0, 7], [1, 0], [1, 6], [2, 2], [2, 7], [3, 3], [3, 6], [4, 3], [4, 5], [4, 8], [5, 7], [5, 8], [6, 3]]
   }
  }
 }

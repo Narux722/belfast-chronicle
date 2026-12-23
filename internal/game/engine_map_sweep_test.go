@@ -12,12 +12,6 @@ import (
 var stagesNotWon = func() map[uint32]string {
 	list := map[uint32]string{}
 	for reason, ids := range map[string][]uint32{
-		// an SP stage asks for 7 battles; its tables have fewer fleets, or all
-		// of them in a wave that comes after battles nobody is there to give
-		"fewer battles than boss_refresh: an SP stage's first fleets": {
-			1410041, 1450041, 1500041, 1540041, 1680041, 1710041, 1720041, 1750041, 1760041, 1800041,
-		},
-		"fewer battles than boss_refresh: the Siren fleets of the event's own stage": {2100443, 2100453},
 		"the boss's part of the map isn't joined to the fleets'": {
 			1410002, 1410003, 1410004, 1410005, 1410022, 1410023, 1410024, 1410025,
 			2100322, 2100323, 2100324, 2100325, 2100332, 2100333, 2100334, 2100335,

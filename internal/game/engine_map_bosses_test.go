@@ -244,30 +244,44 @@ func TestEngine_Map_OpeningFleets(t *testing.T) {
 }
 
 // TestEngine_Map_EnemyAirSupport: chapter 15 has the enemy's air support
-// status (strategy 94) until its Special Aviation Fleets are down, both of
-// them on 15-4; Clearing Mode, without them, doesn't.
+// status (101, strategy 94) until its Special Aviation Fleet is down; 15-4,
+// with two, goes to the other status of that strategy (103) after the first.
+// Clearing Mode, without them, has none.
 func TestEngine_Map_EnemyAirSupport(t *testing.T) {
 	official(t)
-	if effect := tableClient(t, "chapter_status_effect")[strconv.Itoa(statusEnemyAirSupport)].(map[string]any); effect["strategy"].(float64) != 94 {
-		t.Errorf("status %d is strategy %v", statusEnemyAirSupport, effect["strategy"])
+	effects := tableClient(t, "chapter_status_effect")
+	for _, status := range []string{"101", "103"} {
+		if effect := effects[status].(map[string]any); effect["strategy"].(float64) != 94 {
+			t.Errorf("status %s is strategy %v", status, effect["strategy"])
+		}
 	}
-	for id, fleets := range map[uint32][][2]uint32{1501: {{2, 2}}, 1502: {{8, 7}}, 1503: {{2, 1}}, 1504: {{1, 1}, {9, 11}}} {
+	for id, stage := range map[uint32]struct {
+		fleets [][2]uint32
+		status [][]uint32 // with that many of them down
+	}{
+		1501: {[][2]uint32{{2, 2}}, [][]uint32{{101}, nil}},
+		1502: {[][2]uint32{{8, 7}}, [][]uint32{{101}, nil}},
+		1503: {[][2]uint32{{2, 1}}, [][]uint32{{101}, nil}},
+		1504: {[][2]uint32{{1, 1}, {9, 11}}, [][]uint32{{101}, {103}, nil}},
+	} {
 		if got := stageLaidOut(t, id, true).info.GetExtraFlagList(); len(got) != 0 {
 			t.Errorf("%d: the statuses %v in Clearing Mode", id, got)
 		}
 		session := stageLaidOut(t, id, false)
-		for i, at := range fleets {
-			if !slices.Equal(session.info.GetExtraFlagList(), []uint32{statusEnemyAirSupport}) {
-				t.Errorf("%d with %d of its aviation fleets down: the statuses %v", id, i, session.info.GetExtraFlagList())
+		session.statusNews() // told as the map opened
+		for down := 0; ; down++ {
+			if got := session.info.GetExtraFlagList(); !slices.Equal(got, stage.status[down]) {
+				t.Errorf("%d with %d of its aviation fleets down: the statuses %v (%v)", id, down, got, stage.status[down])
 			}
+			if down == len(stage.fleets) {
+				break
+			}
+			at := stage.fleets[down]
 			beatCell(t, session, session.info.MainGroupList[0], at[0], at[1])
-			_, removed := session.updateAirSupport()
-			if last := i == len(fleets)-1; slices.Equal(removed, []uint32{statusEnemyAirSupport}) != last {
-				t.Errorf("%d: aviation fleet %d of %d down, the statuses %v go", id, i+1, len(fleets), removed)
+			added, removed := session.statusNews()
+			if !slices.Equal(added, stage.status[down+1]) || !slices.Equal(removed, stage.status[down]) {
+				t.Errorf("%d: aviation fleet %d down, the client gets %v and loses %v", id, down+1, added, removed)
 			}
-		}
-		if got := session.info.GetExtraFlagList(); len(got) != 0 {
-			t.Errorf("%d with its aviation fleets down: the statuses %v", id, got)
 		}
 	}
 }
