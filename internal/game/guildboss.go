@@ -248,8 +248,8 @@ func (game *Game) beginGuildBoss(client *connection.Client, req *protobuf.CS_400
 }
 
 // finishGuildBoss settles a boss battle (BattleGateGuild.Exit, CS_40003 with
-// system SYSTEM_GUILD): the damage the enemies took (enemy_info) is dealt to
-// the guild's boss, counted for the member's ranking and the day's fights,
+// system SYSTEM_GUILD): the damage the boss took (enemy_info) counts as points
+// (guildbosspoints.go) off its bar, for the member's ranking and the day's fights,
 // and the battle costs guildset use_oil (GeneralPlayerCosume takes it on
 // the client). A defeated boss ends the operation and leaves a boss report
 // for every member that damaged it. The reply's only drop is the damage
@@ -291,7 +291,8 @@ func (game *Game) finishGuildBoss(client *connection.Client, req *protobuf.CS_40
 		for _, enemy := range req.GetEnemyInfo() {
 			damage += uint64(enemy.GetDamageTaken())
 		}
-		dealt := uint32(min(damage, uint64(state.op.BossHp-state.op.BossDamage)))
+		boss := guildBosses[state.op.BossID] // motor: guildbosspoints.go, the damage counts as points
+		dealt := min(boss.formula.points(damage, boss.hp), state.op.BossHp-state.op.BossDamage)
 		state.op.BossDamage += dealt
 		ended := state.op.BossDamage >= state.op.BossHp
 		if err := tx.DamageGuildBoss(ctx, db.DamageGuildBossParams{BossDamage: state.op.BossDamage, Ended: ended, ID: state.op.ID}); err != nil {
@@ -325,7 +326,7 @@ func (game *Game) finishGuildBoss(client *connection.Client, req *protobuf.CS_40
 		reply.Mvp = proto.Uint32(battleMVP(req.GetStatistics(), byID))
 		// the result page's "contribution" is the drop of guildset
 		// guild_damage_resource (NewGuildResultGradePage:GetContributionPoint):
-		// the Damage Rating, the damage counted for the boss
+		// the Damage Rating, the points counted for the boss
 		reply.DropInfo = []*protobuf.DROPINFO{dropInfo(dropTypeResource, guildDamageResource, dealt)}
 		return nil
 	})

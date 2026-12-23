@@ -30,6 +30,7 @@ var extDefaults = map[string]func() func(){
 	"fleetTechRefusalExt":         extDefault(&fleetTechRefusalExt, fleetTechRefusalExt),
 	"guildOperationStartedExt":    extDefault(&guildOperationStartedExt, guildOperationStartedExt),
 	"guildDispatchedExt":          extDefault(&guildDispatchedExt, guildDispatchedExt),
+	"guildBossUpExt":              extDefault(&guildBossUpExt, guildBossUpExt),
 	"guildMissionSpeedExt":        extDefault(&guildMissionSpeedExt, guildMissionSpeedExt),
 	"loginTimersExt":              extDefault(&loginTimersExt, loginTimersExt),
 	"shoppingReplyExt":            extDefault(&shoppingReplyExt, shoppingReplyExt),
