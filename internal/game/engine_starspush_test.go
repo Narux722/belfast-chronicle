@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"testing"
 	"time"
@@ -115,5 +116,57 @@ func TestEngine_Stars_ToldOnAutoRepeat(t *testing.T) {
 		if !told {
 			t.Errorf("Auto-Repeat %v: the stage's stars went up and the client isn't told", repeat)
 		}
+	}
+}
+
+// TestEngine_Stars_MoveTheirMissionsAtOnce: the stars won on leaving the map move
+// the missions that count them ("Gain a total of 12 stars") with the answer, not
+// with the next battle.
+func TestEngine_Stars_MoveTheirMissionsAtOnce(t *testing.T) {
+	defer extDefaults["allStarsExt"]()()
+	const task = 22018
+	var id uint32
+	for _, chapter := range slices.Sorted(maps.Keys(chapterStarRules())) {
+		template := chapterTemplates[chapter]
+		if template == nil || template.progressBoss == 0 || !slices.ContainsFunc(template.winConditions, func(c chapterWinCondition) bool { return c.kind == 1 && c.param > 0 }) {
+			continue
+		}
+		rules := chapterStarRules()[chapter]
+		if slices.ContainsFunc(rules[:], func(rule [2]uint32) bool { return rule[0] == starAllEnemies || rule[0] == starMaxShips }) {
+			id = chapter
+			break
+		}
+	}
+	if id == 0 {
+		t.Fatal("no stage gives a star on leaving it")
+	}
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now()).ID
+	startTask(t, game, commander, task)
+	session := mapBuilt(t, id)
+	session.info.InitShipCount = proto.Uint32(1)
+	for _, cell := range session.info.GetCellList() {
+		if isEnemyCell(cell) {
+			cell.ItemFlag = proto.Uint32(cellFlagDisabled)
+		}
+	}
+	for _, win := range session.template.winConditions {
+		if win.kind == 1 {
+			for i := range win.param {
+				session.info.CellList = append(session.info.CellList, &protobuf.CHAPTERCELLINFO_P13{
+					Pos: cellPos(99, i), ItemType: proto.Uint32(attachBoss), ItemFlag: proto.Uint32(cellFlagDisabled)})
+			}
+		}
+	}
+	client := fakeClient(commander)
+	if err := game.retreat(context.Background(), client, session, 0, false); err != nil {
+		t.Fatal(err)
+	}
+	var pushes []proto.Message
+	for _, sent := range sentPackets(t, client) {
+		pushes = append(pushes, sent.Msg)
+	}
+	if got := taskPushed(pushes, task); got < 1 {
+		t.Errorf("stage %d left with its stars and the mission's progress sent is %d", id, got)
 	}
 }
