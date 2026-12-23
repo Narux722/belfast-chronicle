@@ -159,6 +159,7 @@ This file becomes the next version's when it is released.
 - **Destroying a Siren Data Logging Tower gives its loot**: Operation Supply Coins, Special Item Tokens and, one time out of four, an Action Point refill. So does the valuable one of the drifting supplies, with its META Coordinates. Both gave nothing.
 - **Regroup and Rest brings its supplies**: three Energy Storage Devices and a Full Complete Repair Pack. It repaired the fleets and nothing else came for its 50 action points.
 - **A repair ship repairs the fleets when a zone of Operation Siren is secured**, 10 % of the HP of every ship of the four, whichever fleet she is in. It never happened.
+- **The daily missions of Operation Siren start the day after 4-6 is finished**, as in the official game, not that same day.
 
 ## Upgrading
 

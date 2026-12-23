@@ -640,6 +640,9 @@ func (state *worldState) dailyOffer(commanderID uint32, now time.Time) {
 	if !state.activated() || !worldSystemOpen(worldSystemDailyTask, progress) {
 		return
 	}
+	if first := state.firstDailies(); day.Before(first) { // motor: the day after they open
+		day = first
+	}
 	for ; !day.After(now) && uint32(len(daily.Tasks)) < worldTaskSettings.dailyLimit; day = day.AddDate(0, 0, 1) { // motor: the weekly deck
 		for _, entry := range worldDailyDeal(commanderID, day) {
 			task := state.task(entry.task)
@@ -651,6 +654,23 @@ func (state *worldState) dailyOffer(commanderID uint32, now time.Time) {
 			}
 		}
 	}
+}
+
+// motor: firstDailies is the first day with daily tasks: the one after the story
+// opened them with 4-6 (JP wiki: チャプター4-6完了後の翌日からデイリー任務が発生する; the
+// CN one says the second day too), the day the task that brings that progress
+// was handed in. The zero time when there is none.
+func (state *worldState) firstDailies() time.Time {
+	opened := uint32(0)
+	for _, task := range state.Tasks {
+		if stage := worldTasks[task.ID].CompleteStage; task.SubmitTime != 0 && stage != 0 && worldSystemOpen(worldSystemDailyTask, stage) && (opened == 0 || task.SubmitTime < opened) {
+			opened = task.SubmitTime
+		}
+	}
+	if opened == 0 {
+		return time.Time{}
+	}
+	return startOfDay(time.Unix(int64(opened), 0)).AddDate(0, 0, 1)
 }
 
 // motor: worldDailyDeal is day's part of its week's deck: the pool drawn by
