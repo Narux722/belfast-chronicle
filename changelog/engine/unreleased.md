@@ -67,6 +67,7 @@ This file becomes the next version's when it is released.
 - **The guaranteed ship of a limited construction that ended** can be claimed for the week that follows, as in the official game: with the builds reached and the ship not taken, the home screen offers it. The server told the game there were no builds, and refused the claim.
 - **The Sirens of the Abyssal Zones show their weakness.** The first battle one outlives discovers it, 30 % more damage from shelling, torpedoes or airstrikes, and the next ones may raise it to 50 and 100 %, with the windows and the line of its page the game has for it. It never showed, and they were harder than in the official game. The elite Sirens of the big Obscured Zones have one too, most of the time.
 - **The commander's EXP in Operation Siren** follows its own rules: a common fleet gives 0.8 of what a campaign battle gives, a humanoid Siren all of it and a reinforcement nothing, and it is cut at 30 and 60 levels over the enemy, not at 20 and 40. The enemy's level is the one the map shows, the zone's: the server took nearly all of them for level 115, which also let any battle there count for "Defeat a Lv. 100+ fleet".
+- **The missions of a guild operation speed up from their start.** Sending more fleets only sped up what was left; in the official game the bonus counts for all the time the mission has been running, so a mission well under way can end the moment the fleets are enough.
 
 ## Upgrading
 

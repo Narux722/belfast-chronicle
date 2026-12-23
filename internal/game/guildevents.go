@@ -268,17 +268,25 @@ func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip
 // their progress passed succeed (the mission grading A or better then) or
 // fail, finished missions leave their report, and the boss appears once
 // the last main mission is done. Progress stops at the operation's end.
+// motor: the speed counts from the mission's start, not from the fleet that
+// raised it (EN wiki, Guild: "The speed bonus is retroactive", with a mission
+// at half its time completed at once by reaching 7000 efficiency; the client
+// draws the progress from a start_time and a complete_time alone). A fleet
+// that leaves with its member takes nothing back of what was done.
 func (state *guildOperationState) settle(ctx context.Context, queries *db.Queries, now time.Time) error {
 	end := min(uint32(now.Unix()), state.op.EndTime)
 	for i := range state.missions {
 		mission := &state.missions[i]
-		if mission.StartTime == 0 || mission.FinishedAt != 0 || mission.UpdatedAt >= end {
+		if mission.StartTime == 0 || mission.FinishedAt != 0 || mission.UpdatedAt > end {
 			continue
 		}
 		event := guildBaseEvents[mission.EventID]
 		speed := guildMissionSpeed(event, mission.Efficiency)
 		before, since := mission.Work, mission.UpdatedAt
-		mission.Work = min(float64(event.Workload), before+speed*float64(end-since))
+		mission.Work = min(float64(event.Workload), max(before, speed*float64(end-min(mission.StartTime, end)))) // motor: retroactive
+		if since == end && mission.Work == before {
+			continue
+		}
 		mission.UpdatedAt = end
 		ships := state.missionShips(mission.EventID)
 		score := guildMissionScore(event, ships)
@@ -299,7 +307,7 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 			}
 		}
 		if mission.Work >= float64(event.Workload) {
-			mission.FinishedAt = since + uint32(math.Ceil((float64(event.Workload)-before)/speed))
+			mission.FinishedAt = max(since, mission.StartTime+uint32(math.Ceil(float64(event.Workload)/speed))) // motor: retroactive, never before the fleet that finished it
 			mission.Score = score
 			if err := state.addReport(ctx, queries, guildReportMission, mission.EventID, score, mission.FinishedAt, ships); err != nil {
 				return err
@@ -361,11 +369,11 @@ func guildBossDaily(member db.GuildOperationMember, now time.Time) uint32 {
 }
 
 // eventBase is a mission as GuildMission reads it for commanderID: the
-// times its progress is drawn from (start_time to complete_time, the time
-// left at the current speed, both 0 until a fleet is dispatched), every
+// times its progress is drawn from (start_time to complete_time at the
+// current speed, both 0 until a fleet is dispatched), every
 // member's ships, the commander's fleets (personship), the attribute
 // targets, nodes and total efficiency.
-func (state *guildOperationState) eventBase(mission db.GuildOperationMission, commanderID uint32, now time.Time) *protobuf.EVENT_BASE {
+func (state *guildOperationState) eventBase(mission db.GuildOperationMission, commanderID uint32) *protobuf.EVENT_BASE {
 	event := guildBaseEvents[mission.EventID]
 	ships := state.missionShips(mission.EventID)
 	base := &protobuf.EVENT_BASE{
@@ -376,9 +384,8 @@ func (state *guildOperationState) eventBase(mission db.GuildOperationMission, co
 	}
 	if mission.StartTime != 0 {
 		speed := guildMissionSpeed(event, mission.Efficiency)
-		complete := uint32(now.Unix()) + uint32(math.Ceil((float64(event.Workload)-mission.Work)/speed))
-		base.CompleteTime = proto.Uint32(complete)
-		base.StartTime = proto.Uint32(complete - uint32(float64(event.Workload)/speed))
+		base.StartTime = proto.Uint32(mission.StartTime) // motor: retroactive (settle)
+		base.CompleteTime = proto.Uint32(mission.StartTime + uint32(math.Ceil(float64(event.Workload)/speed)))
 	}
 	pages := map[uint32]*protobuf.PERSON_SHIP_IN_PAGE{}
 	for _, ship := range ships {
@@ -455,7 +462,7 @@ func (game *Game) currentOperation(ctx context.Context, queries *db.Queries, sta
 			})
 			continue
 		}
-		operation.BaseEvents = append(operation.BaseEvents, state.eventBase(mission, commanderID, now))
+		operation.BaseEvents = append(operation.BaseEvents, state.eventBase(mission, commanderID))
 		if at := formation[mission.EventID]; at != 0 {
 			operation.FormationTime = append(operation.FormationTime, keyValueP61(mission.EventID, at))
 		}
@@ -785,7 +792,7 @@ func (game *Game) handleRefreshGuildMission(client *connection.Client, req *prot
 			bossUp = state.op.BossActive // motor: guildbossnotice.go
 			return nil
 		}
-		reply.EventInfo = state.eventBase(*mission, client.CommanderID, now)
+		reply.EventInfo = state.eventBase(*mission, client.CommanderID)
 		return nil
 	})
 	if err != nil && !refused(err) {
