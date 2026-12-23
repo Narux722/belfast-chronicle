@@ -41,6 +41,7 @@ type battleExpRates struct {
 	playerRaid    float64 // a daily raid's, whatever the fleet's size
 	playerRank    map[uint32]float64
 	playerGaps    []levelGapRate
+	sirenGaps     []levelGapRate // Operation Siren's (worldcommanderexp.go)
 	fromFile      bool
 }
 
@@ -105,6 +106,7 @@ func loadBattleExp() error {
 			Raid    float64        `json:"daily_raid"`
 			Rank    map[string]any `json:"rank_rates"`
 			Gaps    []levelGapRate `json:"level_gaps"`
+			Siren   []levelGapRate `json:"siren_level_gaps"`
 		} `json:"player_exp"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
@@ -117,10 +119,13 @@ func loadBattleExp() error {
 		playerRaid:    file.Player.Raid,
 		playerRank:    rateTable(file.Player.Rank, scoreKey),
 		playerGaps:    file.Player.Gaps,
+		sirenGaps:     file.Player.Siren,
 		fromFile:      true,
 	}
 	// the widest gap first
-	slices.SortFunc(battleExp.playerGaps, func(a, b levelGapRate) int { return cmp.Compare(b.Over, a.Over) })
+	for _, gaps := range [][]levelGapRate{battleExp.playerGaps, battleExp.sirenGaps} {
+		slices.SortFunc(gaps, func(a, b levelGapRate) int { return cmp.Compare(b.Over, a.Over) })
+	}
 	return nil
 }
 

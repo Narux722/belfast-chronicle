@@ -40,6 +40,8 @@ var (
 		// world_instruction_maintenance: {cost, cooldown, ...}
 		maintenanceCost []uint32
 		rookieMaps      []uint32 // world_guide_map_list (WorldConst.IsRookieMap)
+		// motor: world_expedition_level, {{types}, levels over the zone's} (worldcommanderexp.go)
+		levelCorrect []worldLevelCorrect
 	}
 )
 
@@ -67,6 +69,9 @@ func loadWorldOpData() error {
 		},
 		func() error {
 			return gamedata.GamesetDescription("world_guide_map_list", &worldOpSettings.rookieMaps)
+		},
+		func() error { // motor: worldcommanderexp.go
+			return gamedata.GamesetDescription("world_expedition_level", &worldOpSettings.levelCorrect)
 		},
 	)
 	if err != nil {

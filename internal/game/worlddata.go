@@ -157,6 +157,9 @@ type worldExpedition struct {
 	FailedMorale uint32 `json:"failed_morale"`
 	// exp_world: {difficulty, ship exp} (the template's difficulty)
 	ExpWorld [][2]uint32 `json:"exp_world"`
+	// motor: ExpPlayer is the part of a campaign battle's commander EXP it
+	// gives, in 1/10000 (worldcommanderexp.go)
+	ExpPlayer uint32 `json:"exp_player"`
 	// award_display_world: {difficulty, [[type, id], ...]}, what the
 	// enemy may drop
 	AwardDisplayWorld []json.RawMessage `json:"award_display_world"`
