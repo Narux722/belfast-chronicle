@@ -309,6 +309,10 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 	before := extra // motor: a plan of before the official draw counts what was done
 	if !extra.Counted {
 		extra.Counted = true
+		if len(drawIslandPlan(state, islandTaskDaily, extra, nil, now)) == 0 {
+			// not open yet: they come with the task that opens them
+			extra.DailyRefresh, extra.WeeklyRefresh = 0, 0
+		}
 		if extra.DailyRefresh != 0 {
 			for id, task := range islandTasks {
 				if task.Type == islandTaskDaily && islandPlanGroup(id) == islandFirstPlan {
