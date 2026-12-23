@@ -26,8 +26,8 @@ import (
 //
 // The wiki (Recent News, Season II update) says that "upgrading your
 // fishing rod in Island Tech or changing lure will help attract different
-// types of fish". motor: BWIKI's page of the island lists where each bites
-// (islandFishAt). Nothing says how often, or how heavy they are: the rates and
+// types of fish". motor: the CN and JP wikis list where each bites
+// (islandFishSpots). Nothing says how often, or how heavy they are: the rates and
 // weights below are no source.
 
 // IslandConst.FISHING_OP_*: how a cast ended (CS_21062 end_result)
@@ -89,14 +89,27 @@ type islandFishPointConfig struct {
 // ponds' of the other scenes are fresh water.
 const islandHarborMap = 1002
 
-// motor: islandFishSpots are the points of the fish that bite at a single one,
-// the end of the pier farthest from the hatchery (BWIKI marks them as
-// certain): Yellowfin Tuna and Sea Cucumber.
-var islandFishSpots = map[uint32]uint32{5107: 5, 5108: 5}
+// motor: islandFishSpots are the fish that bite at each fishing point, as
+// WIKIRU's page of the island lists them, one by one. BWIKI's page agrees on the
+// Yellowfin Tuna and the Sea Cucumber, the only ones it calls certain, the
+// Mackerel, the Red Sea Bream, the Crayfish, the Sea Bass and the Crab, and only
+// says "anywhere" of most of the rest. The client has no list, and which point is
+// which comes from where it stands (island_fish_point objId): of the three along
+// the river of the plains the third is by the logging camp, and BWIKI's middle
+// one, with the Sea Bass, is WIKIRU's by the well.
+var islandFishSpots = map[uint32][]uint32{
+	1: {5001, 5002, 5003, 5004, 5008},       // Windswept Plains, the pond with the waterfall
+	2: {5002, 5003, 5004, 5005, 5007},       // by the well
+	3: {5002, 5004, 5005, 5006, 5007},       // behind the logging camp
+	4: {5101, 5102, 5105, 5106},             // the harbor, beside Peary
+	5: {5101, 5103, 5104, 5106, 5107, 5108}, // the end of the far pier
+	6: {5101, 5102, 5103, 5105},             // beside the hatchery
+	7: {5001, 5002, 5003, 5006, 5008},       // the plantation's pond
+}
 
 var (
 	islandFishes     map[uint32]islandFishConfig
-	islandFishPoints map[uint32]islandFishPointConfig // motor: the fish of each point, by its water
+	islandFishPoints map[uint32]islandFishPointConfig // motor: where each point stands (islandFishAt)
 	islandFishRods   map[uint32]islandFishRodConfig
 	// a bait's usage_arg pairs {fish, rate change}
 	islandBaitPattern = regexp.MustCompile(`\{(\d+),(-?\d+)\}`)
@@ -146,18 +159,15 @@ func (state *islandState) islandBait() uint32 {
 	return islandDefaultBait
 }
 
-// motor: islandFishAt tells whether a fish bites at a fishing point (BWIKI,
-// the island's page): the sea's (51xx) in the harbor and the fresh water's
-// (50xx) in the Windswept Plains and the Plantation. The page also lists the
-// points each one likes, as advice ("not certain"), but for the two of
-// islandFishSpots.
+// motor: islandFishAt tells whether a fish bites at a fishing point: the ones of
+// islandFishSpots and, at a point it doesn't have, the ones of its water, the
+// sea's (51xx) in the harbor and the fresh water's (50xx) elsewhere.
 func islandFishAt(fish, point uint32) bool {
-	sea := productionObjects[islandFishPoints[point].ObjectID].MapID == islandHarborMap
-	if (fish/100 == 51) != sea {
-		return false
+	if spot, ok := islandFishSpots[point]; ok {
+		return slices.Contains(spot, fish)
 	}
-	only, ok := islandFishSpots[fish]
-	return !ok || only == point
+	sea := productionObjects[islandFishPoints[point].ObjectID].MapID == islandHarborMap
+	return (fish/100 == 51) == sea
 }
 
 // pickIslandFish draws the fish that bites at point on rod and its weight in
@@ -165,14 +175,17 @@ func islandFishAt(fish, point uint32) bool {
 // News, Season II update): a rod draws the fish up to its hard
 // (island_fish_rod 3 / 6 / 9 against island_fish 1 to 8, so each Island
 // Tech rod adds the next fish tier; BWIKI lists the same tiers). no source: the
-// rates, 1000 / 700 / 400 / 150 for rarity 1 to 4, plus the bait's changes (its
-// usage_arg {fish, change} pairs, read as the same scale); the weight is
+// rates, 1000 / 700 / 400 / 150 for rarity 1 to 4. A bait changes them by its
+// usage_arg {fish, change} pairs, motor: read as thousandths of the fish's own
+// rate: none sends a fish away for good. The two wikis catch the Sea Cucumber
+// with the baits that have -200 and -300 for it, more than its whole rate, and
+// WIKIRU the Freshwater Shrimp with the Corn, -400. no source: the weight,
 // uniform within 300 x hard to 1500 x hard grams, the bottom 5% a min cup, the
 // top 5% a max cup.
-func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) { // motor: only the fish of the point's water
+func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) { // motor: only the fish of the point
 	rates := map[uint32]int{}
 	for id, fish := range islandFishes {
-		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard || !islandFishAt(id, point) { // motor: only the fish of that water
+		if config, ok := islandFishRods[rod]; ok && fish.Hard > config.Hard || !islandFishAt(id, point) { // motor: only the fish of that point
 			continue
 		}
 		rates[id] = []int{1000, 1000, 700, 400, 150}[min(fish.Rarity, 4)]
@@ -181,7 +194,7 @@ func pickIslandFish(point, bait, rod uint32) (uint32, uint32, uint32) { // motor
 		id, _ := strconv.ParseUint(match[1], 10, 32)
 		change, _ := strconv.Atoi(match[2])
 		if _, ok := rates[uint32(id)]; ok {
-			rates[uint32(id)] += change
+			rates[uint32(id)] = rates[uint32(id)] * (1000 + change) / 1000 // motor: of its own rate
 		}
 	}
 	total := 0
