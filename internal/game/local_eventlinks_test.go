@@ -43,10 +43,10 @@ func TestLocal_LinksOfEvent_R05(t *testing.T) {
 	}
 	rows := ClientDerived(time.Now())["activity_template"]
 	for activity, wants := range map[string]map[string]uint32{
-		"5308":  {"map": 5301, "shop": 5317, "build": 5307}, // IdolV3PtPage
-		"5310":  {"map": 5301, "shop": 5317},   // Heart-Linking Harmony's plaza
-		"5185":  {"map": 0, "shop": 0},         // Spring Blossoms in the Sky
-		"50321": {"map": 50326, "shop": 50330}, // Light-Chasing's avatar frame
+		"5308":  {"map": 5301, "shop": 5317, "build": 5307},    // IdolV3PtPage
+		"5310":  {"map": 5301, "shop": 5317},                   // Heart-Linking Harmony's plaza
+		"5185":  {"map": 0, "shop": 0},                         // Spring Blossoms in the Sky
+		"50321": {"map": 50326, "shop": 50330},                 // Light-Chasing's avatar frame
 		"50463": {"map": 50461, "shop": 50464, "build": 50467}, // Snowrealm's PT page
 	} {
 		got, ok := rows[activity]["local_event"].(map[string]uint32)
