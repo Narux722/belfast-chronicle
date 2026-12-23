@@ -45,6 +45,8 @@ const (
 	islandAbilitySecondProduct  = 24
 	islandAbilityProductFelling = 26
 	islandAbilityProductMining  = 27
+	islandAbilityTransport      = 25 // motor: the transport jobs' efficiency, not in the client
+	islandAbilityHive           = 32 // motor: a beehive (island_wild_gather ability_id), not in the client
 	islandAbilityPostManage     = 37
 	islandAbilityProductFarm    = 38
 	islandAbilityProductOrchard = 39

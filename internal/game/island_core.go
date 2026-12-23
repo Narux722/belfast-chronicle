@@ -146,6 +146,9 @@ var (
 		// Get-Together Island unlock early, the Commercial Area and
 		// Prosperous Plantation later, and the Island Life plans "often
 		// unlock key functions"; it doesn't say which unlocks what.
+		// motor: but for what a technology gives, which comes with it, and
+		// with the first transport job slot, the café's and the Golden Koi's
+		// management and the plantation's beehive (islandStartOpen).
 		abilities []uint32
 	}
 	islandAbilities map[uint32]islandAbilityConfig
@@ -167,7 +170,7 @@ func loadIslandLifeData() error {
 	if err := loadIslandCoreData(); err != nil {
 		return err
 	}
-	return gamedata.LoadAll(
+	err := gamedata.LoadAll( // motor: the start is settled after them
 		loadIslandInventoryData,
 		loadIslandTaskData,
 		loadIslandOrderData,
@@ -175,6 +178,10 @@ func loadIslandLifeData() error {
 		loadIslandShipData,
 		loadIslandSocialData,
 	)
+	if err == nil {
+		islandStartOpen() // motor: without what a technology gives
+	}
+	return err
 }
 
 func loadIslandCoreData() error {
@@ -313,12 +320,29 @@ func islandStartingSites(state *islandState) {
 	}
 }
 
-// motor: islandEarned gives an island what it earned and doesn't have: the
-// assistant posts of its restaurants' ranks. An island from before the engine gave
-// them gets them here, once: it runs before the island is sent, without telling
-// the client.
+// motor: islandEarned gives an island what it earned and doesn't have: what its
+// finished technologies give (the abilities, and the permits of the characters
+// who aren't on it) and the assistant posts of its restaurants' ranks. An island
+// from before the engine gave them gets them here, once: it runs before the
+// island is sent, without telling the client.
 func islandEarned(state *islandState) {
-	for _, trade := range state.public().GetTradeSys().GetTradeList() {
+	public := state.public()
+	for _, id := range slices.Sorted(maps.Keys(productionTechAwards)) {
+		if state.techFinished(id) == 0 {
+			continue
+		}
+		for _, award := range productionTechAwards[id] {
+			switch award[0] {
+			case dropTypeIslandAbility:
+				state.gainAbility(award[1])
+			case dropTypeIslandInvitation:
+				if !slices.Contains(public.ShipSys.InviteList, award[1]) && state.islandShip(award[1]) == nil {
+					public.ShipSys.InviteList = append(public.ShipSys.InviteList, award[1])
+				}
+			}
+		}
+	}
+	for _, trade := range public.GetTradeSys().GetTradeList() {
 		for rank := uint32(1); rank <= trade.GetLv(); rank++ {
 			if post := islandManageRanks[rank].postAbility(trade.GetId()); post != 0 {
 				state.gainAbility(post)

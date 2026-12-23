@@ -128,6 +128,9 @@ func (state *islandState) restaurant(id uint32) *protobuf.PB_ISLAND_TRADE {
 // draw is pushed as a daily refresh (type 1, the client starts the day's
 // openings over too), a draw for a first restaurant later in the day as an
 // unlock (type 2).
+// motor: there are events once the island researched them (islandTechEvents; the
+// client calls the type 2 UnlockDailyEvent); until then the day's refresh comes
+// without one. An island that already had them, from before, keeps them.
 func (state *islandState) restaurantsUpdate(extra *islandOrderExtra, now time.Time, newDay bool) (*protobuf.SC_21422, error) {
 	trades := state.public().TradeSys
 	abilities := state.public().GetAbilityList()
@@ -153,6 +156,12 @@ func (state *islandState) restaurantsUpdate(extra *islandOrderExtra, now time.Ti
 	day := startOfDay(now).Unix()
 	if extra.EventDay == day || len(trades.TradeList) == 0 || len(islandManageEvents) == 0 {
 		return nil, nil
+	}
+	if extra.EventDay == 0 && state.techFinished(islandTechEvents) == 0 { // motor: no events yet
+		if !newDay {
+			return nil, nil
+		}
+		return &protobuf.SC_21422{Type: proto.Uint32(1), TodayEvent: proto.Uint32(0), TodayTrade: proto.Uint32(0)}, nil
 	}
 	extra.EventDay = day // motor: the day's event is one of the rank's, below
 	trade := trades.TradeList[rand.IntN(len(trades.TradeList))]

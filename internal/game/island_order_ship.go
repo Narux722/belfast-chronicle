@@ -79,16 +79,21 @@ func (state *islandState) newShipGoods() (cost, reward []*protobuf.PB_ISLAND_ITE
 }
 
 // shipLoadTime is how long a job with these loads sails.
-func shipLoadTime(cost []*protobuf.PB_ISLAND_ITEM) uint32 {
+// motor: cut by the island's transport efficiency (islandAbilityTransport), 5%
+// of the whole a technology: a picture of the official game (EN wiki, Island
+// Planner, Transport Jobs) has 8 Premium Wood, 17 Strawberries and 3 Bauxite
+// Ore, worth 4,698, at 1:10:28, two technologies less.
+func (state *islandState) shipLoadTime(cost []*protobuf.PB_ISLAND_ITEM) uint32 {
 	value := uint32(0)
 	for _, item := range cost {
 		value += islandOrderItems[item.GetId()].OrderPrice * item.GetNum()
 	}
-	return min(max(value*max(islandSetInt("order_ship_time_coefficient"), 1), 1800), 4*3600)
+	seconds := min(max(value*max(islandSetInt("order_ship_time_coefficient"), 1), 1800), 4*3600)
+	return seconds * (100 - min(state.islandAbilityEffects(islandAbilityTransport), 100)) / 100 // motor: with the transport efficiency
 }
 
 // fillShipSlot gives a transport slot a new job to load, there at once.
-func fillShipSlot(slot *protobuf.PB_ISLAND_ORDER_SHIP_SLOT, cost, reward []*protobuf.PB_ISLAND_ITEM) {
+func (state *islandState) fillShipSlot(slot *protobuf.PB_ISLAND_ORDER_SHIP_SLOT, cost, reward []*protobuf.PB_ISLAND_ITEM) { // motor: by the island's efficiency
 	slot.State = proto.Uint32(islandShipSlotWaiting)
 	slot.GetTime = proto.Uint32(0)
 	slot.Cost = nil
@@ -96,7 +101,7 @@ func fillShipSlot(slot *protobuf.PB_ISLAND_ORDER_SHIP_SLOT, cost, reward []*prot
 		slot.Cost = append(slot.Cost, &protobuf.PB_ISLAND_ORDER_SHIP_LOAD{Id: proto.Uint32(item.GetId()), Num: proto.Uint32(item.GetNum()), State: proto.Uint32(0)})
 	}
 	slot.Reward = reward
-	slot.LoadTime = proto.Uint32(shipLoadTime(cost))
+	slot.LoadTime = proto.Uint32(state.shipLoadTime(cost)) // motor: by the island's efficiency
 }
 
 // newAppoint is a new transport offer, shown at once.
@@ -191,7 +196,7 @@ func (game *Game) handleIslandShipOrderOp(client *connection.Client, req *protob
 			}
 			slot = &protobuf.PB_ISLAND_ORDER_SHIP_SLOT{Id: proto.Uint32(id), FinishNum: proto.Uint32(0), AutoTime: proto.Uint32(0)}
 			cost, reward := state.newShipGoods()
-			fillShipSlot(slot, cost, reward)
+			state.fillShipSlot(slot, cost, reward) // motor: by the island's efficiency
 			orders.ShipSlotList = append(orders.ShipSlotList, slot)
 			if len(orders.AppointList) == 0 {
 				if err := state.drawAppoints(now); err != nil {
@@ -213,7 +218,7 @@ func (game *Game) handleIslandShipOrderOp(client *connection.Client, req *protob
 			}
 			state.clearSpeedUp(id)
 			cost, reward := state.newShipGoods()
-			fillShipSlot(slot, cost, reward)
+			state.fillShipSlot(slot, cost, reward) // motor: by the island's efficiency
 			if err := tx.islandTaskEvent(islandTargetShipOrder, 1); err != nil {
 				return err
 			}
@@ -361,7 +366,7 @@ func (game *Game) handleIslandShipOrderExchange(client *connection.Client, req *
 		if slices.ContainsFunc(slot.Cost, func(load *protobuf.PB_ISLAND_ORDER_SHIP_LOAD) bool { return load.GetState() == islandShipLoaded }) {
 			countShipFinish(slot, now)
 		}
-		fillShipSlot(slot, appoint.GetCost(), appoint.GetReward())
+		state.fillShipSlot(slot, appoint.GetCost(), appoint.GetReward()) // motor: by the island's efficiency
 		next, err := state.newAppoint(now)
 		if err != nil {
 			return err

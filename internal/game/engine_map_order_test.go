@@ -146,7 +146,7 @@ func TestEngine_MapOrder_GuildTechnologies(t *testing.T) {
 
 // TestEngine_MapOrder_IslandStartAbilities: an island opens with the main
 // screen buttons' abilities first, in button id order (the ability list is
-// sent as it is built).
+// sent as it is built), but for the ones a technology gives.
 func TestEngine_MapOrder_IslandStartAbilities(t *testing.T) {
 	var buttons map[uint32]struct {
 		Ability uint32 `json:"ability_id"`
@@ -155,9 +155,15 @@ func TestEngine_MapOrder_IslandStartAbilities(t *testing.T) {
 		t.Skip(err)
 	}
 	var want []uint32
+	given := map[uint32]bool{}
+	for _, awards := range productionTechAwards {
+		for _, award := range awards {
+			given[award[1]] = true
+		}
+	}
 	for _, id := range slices.Sorted(maps.Keys(buttons)) {
 		ability := buttons[id].Ability
-		if _, ok := islandAbilities[ability]; ok && !slices.Contains(want, ability) {
+		if _, ok := islandAbilities[ability]; ok && !slices.Contains(want, ability) && !given[ability] {
 			want = append(want, ability)
 		}
 	}
