@@ -19,6 +19,7 @@ This file becomes the next version's when it is released.
 - **Urgent Commissions appear in the events' and the War Archives' stages** too, entering them, winning a battle and with a Handover Permit, as in the official game. Only the Main Campaign offered them.
 - **The time of a stage's Operational Handover** leaves out the main fleet's volleys and the loading of the battles, as in the official game. It was the whole of the sortie's, so each one took more of the day's 8 hours. Clear the stage again on Auto-Repeat to set a new record.
 - **"Open 20 Gear Skin Boxes" of the two Atelier events** counts the boxes made by Synthesis, as the mission says, and not only the ones bought.
+- **The Merit for a new rank in the Exercises** comes by mail, one for each rank reached, and not with the battle's result, as in the official game.
 - **The missions that count a map's stars** ("Gain a total of 12 stars") moved with the next battle, not with the star won on leaving the map: the last one could not be claimed until another sortie.
 - **Daily missions already claimed came back after logging in again.** The game adds to its list, at zero, every daily the server does not name, and the login only named the ones still to claim: the claimed ones showed as new and could be neither done nor claimed. They now arrive as claimed ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)). The same went for the "Daily Random Missions" row of the UR exchange pages, which read 0/0.
 

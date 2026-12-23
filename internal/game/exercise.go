@@ -537,8 +537,8 @@ func (game *Game) beginDuel(client *connection.Client, req *protobuf.CS_40001) e
 // finishDuel settles an exercise battle (BattleGateDuel.Exit): an attempt
 // is spent; a win (score above C) adds to the season score
 // (exerciseGain), a defeat nothing. The merit, battle_award of the rank held
-// (half on a defeat) and the award_list of each rank newly reached this
-// season, comes as drops. Ships get exerciseShipExp (nothing kept past their
+// (half on a defeat), comes as a drop; motor: the award_list of each rank
+// newly reached this season by mail (exerciserankmail.go). Ships get exerciseShipExp (nothing kept past their
 // max level, as in the backyard), no affinity nor morale change. Then
 // SC_18005 gives the new score, standing and rivals (the result screen finds
 // the fought rival among the previous ones).
@@ -594,8 +594,8 @@ func (game *Game) finishDuel(client *connection.Client, req *protobuf.CS_40003) 
 		reached := militaryRank(state.Score, standings.rank(client.CommanderID))
 		for _, row := range arenaRanks {
 			if row.ID > state.BestRank && row.ID <= reached.ID {
-				for _, award := range row.AwardList {
-					reply.DropInfo = append(reply.DropInfo, dropInfo(award[0], award[1], award[2]))
+				if err := tx.exerciseRankMail(row); err != nil { // motor: a rank's reward comes by mail (exerciserankmail.go)
+					return err
 				}
 			}
 		}
