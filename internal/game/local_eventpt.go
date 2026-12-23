@@ -171,7 +171,7 @@ func eventPTNearbyPage(activity uint32, now time.Time) uint32 {
 	}
 	best, bestDistance := uint32(0), uint32(eventPTNearby+1)
 	for _, config := range openActivities(now) {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+		if !isPTPage(config.Type) {
 			continue
 		}
 		row, ok := tables.pts[config.ConfigID]

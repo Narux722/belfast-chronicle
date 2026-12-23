@@ -198,7 +198,7 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 					}
 				}
 				switch config.Type {
-				case activityTypePTBuff, activityTypePTBuffMark2:
+				case activityTypePTBuff, activityTypePTBuffMark2, activityTypePizzaPT:
 					list(config.ID, points[config.ConfigID].Drops)
 					read[points[config.ConfigID].Currency] = true
 				case activityType7DaysLogin:

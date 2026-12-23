@@ -51,7 +51,7 @@ func TestLocal_Rotation_VirtualPrizesCount(t *testing.T) {
 	}
 	// the kinds that go to an activity of a type, whichever it is
 	byType := map[uint32][]uint32{
-		2: {activityTypeVote}, 4: {activityTypeColoring}, 9: {activityTypeMonopoly}, 11: {activityTypeRedPackets}, 12: {activityTypeBuildingBuff},
+		2: {activityTypeVote}, 4: {activityTypeColoring}, 9: {activityTypeMonopoly}, 11: {activityTypeRedPackets}, 12: {activityTypeBuildingBuff}, 16: {activityTypeShakeBeads},
 		25: {activityTypeFirework}, 26: {activityTypeCruise}, 27: {activityTypeFrontierTown}, 28: {activityTypeFrontierTown}, 102: {activityTypeCityRebuild},
 	}
 	// the ones that go to the activity the item names
@@ -94,7 +94,7 @@ func TestLocal_Rotation_VirtualPrizesCount(t *testing.T) {
 						}
 					}
 					continue
-				case activityTypePTBuff, activityTypePTBuffMark2:
+				case activityTypePTBuff, activityTypePTBuffMark2, activityTypePizzaPT:
 					add(config.ConfigID, list(points[config.ConfigID].Drops))
 					taken[points[config.ConfigID].Currency] = true
 				case activityType7DaysLogin:

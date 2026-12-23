@@ -598,7 +598,7 @@
   },
   {
    "id": "h04",
-   "name": "[complete] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+2 without maps)",
+   "name": "[4 pages without a screen] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+19 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -618,6 +618,28 @@
       4725,
       4726,
       4727
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Eagle Union",
+     "official_start": "2021-05-20",
+     "activities": [
+      971,
+      972,
+      973
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Silver Archives",
+     "official_start": "2021-05-20",
+     "activities": [
+      974
      ],
      "tables": {
       "shop_template": []
@@ -644,7 +666,8 @@
       998,
       4000,
       4001,
-      4002
+      4002,
+      4006
      ],
      "tables": {
       "shop_template": []
@@ -668,9 +691,116 @@
       4749
      ],
      "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Vacation Offensive!",
+     "official_start": "2021-06-17",
+     "activities": [
+      4015
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Azur Anthem",
+     "official_start": "2021-07-22",
+     "activities": [
+      4050,
+      4051,
+      4052,
+      4053,
+      4054,
+      4055,
+      4056,
+      4057,
+      4058,
+      4060,
+      4064,
+      4065
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "3rd Anniversary Invitation",
+     "official_start": "2021-08-12",
+     "activities": [
+      30471,
+      30826
+     ],
+     "tables": {
       "shop_template": [
        70588
       ]
+     }
+    },
+    {
+     "name": "Juju Wrangler",
+     "official_start": "2021-08-12",
+     "activities": [
+      4075,
+      4078
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Georgia",
+     "official_start": "2021-08-12",
+     "activities": [
+      4074
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Sengoku War-Band!",
+     "official_start": "2021-08-12",
+     "activities": [
+      4077
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Sakura Empire",
+     "official_start": "2021-09-09",
+     "activities": [
+      4097,
+      4098,
+      4099
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Azuma",
+     "official_start": "2021-09-09",
+     "activities": [
+      4095,
+      4096
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Luck of the Draw",
+     "official_start": "2021-09-16",
+     "activities": [
+      4120,
+      4121
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -692,7 +822,71 @@
       4122,
       4123,
       4125,
-      4126
+      4126,
+      4130
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Fluttering Fanfare",
+     "official_start": "2021-09-23",
+     "activities": [
+      4131,
+      4132
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Cognitive Array Support Plan",
+     "official_start": "2021-09-30",
+     "activities": [
+      4136
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Port Eating Contest",
+     "official_start": "2021-09-30",
+     "activities": [
+      4135
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Rate Up characters: Tosa, Amagi and more",
+     "official_start": "2021-10-14",
+     "activities": [
+      30829
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Popularity Poll 2021",
+     "official_start": "2021-10-14",
+     "activities": [
+      1040,
+      1049,
+      1058
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Gascogne",
+     "official_start": "2021-10-21",
+     "activities": [
+      4140
      ],
      "tables": {
       "shop_template": []
@@ -708,6 +902,16 @@
       4747,
       4748,
       7001
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Black Friday 2021",
+     "official_start": "2021-11-18",
+     "activities": [
+      100004
      ],
      "tables": {
       "shop_template": []
@@ -745,8 +949,88 @@
      }
     }
    ],
-   "pendientes": [],
+   "pendientes": [
+    {
+     "name": "Mirror Involution",
+     "official_start": "2021-05-27",
+     "activities": [
+      4005
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Manjuu Creamery",
+     "official_start": "2021-05-27",
+     "activities": [
+      984,
+      985
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Vacation Offensive!",
+     "official_start": "2021-06-17",
+     "activities": [
+      4013
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Azur Anthem",
+     "official_start": "2021-07-22",
+     "activities": [
+      4059
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Sengoku War-Band!",
+     "official_start": "2021-08-12",
+     "activities": [
+      4076
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Cup Ramen Connoisseur",
+     "official_start": "2021-09-02",
+     "activities": [
+      4093
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "PR-Catchup: Monarch",
+     "official_start": "2021-04-15",
+     "activities": [
+      950
+     ],
+     "motivo": "espera su pantalla"
+    }
+   ],
    "rules": {
+    "activity_const": [
+     {
+      "comment": "Silver Archives: NEWMEIXIV4_SKIRMISH_ID",
+      "keys": [
+       "NEWMEIXIV4_SKIRMISH_ID"
+      ],
+      "set": {
+       "act_id": 974
+      }
+     }
+    ],
+    "activity_template": [
+     {
+      "comment": "Maps whose page the client doesn't have: no tab, they open from the events bar",
+      "ids": [
+       4050
+      ],
+      "set": {
+       "is_show": 0
+      }
+     }
+    ],
     "benefit_buff_template": [
      {
       "comment": "the buildings of Manjuuland: level 1's buff names the port of another run",
@@ -1186,6 +1470,106 @@
       }
      }
     ],
+    "gameset": [
+     {
+      "comment": "Azur Anthem: the three effects of its gauge, as the game's settings had them in 2021",
+      "keys": [
+       "doa_fever_buff"
+      ],
+      "set": {
+       "description": [
+        8765,
+        8767,
+        8769
+       ]
+      }
+     },
+     {
+      "comment": "Azur Anthem: their pictures",
+      "keys": [
+       "doa_fever_strategy"
+      ],
+      "set": {
+       "description": [
+        10031,
+        10032,
+        10033
+       ]
+      }
+     }
+    ],
+    "mini_game": [
+     {
+      "comment": "Juju Wrangler (2021): its game, which the client binds to the hub of the 2024 run, with what its seven days gave",
+      "ids": [
+       28
+      ],
+      "set": {
+       "hub_id": 21,
+       "request_data": 0,
+       "simple_config_data": {
+        "drop": [
+         [
+          2,
+          54050,
+          2
+         ],
+         [
+          1,
+          1,
+          300
+         ],
+         [
+          2,
+          54051,
+          1
+         ],
+         [
+          1,
+          1,
+          300
+         ],
+         [
+          2,
+          50004,
+          5
+         ],
+         [
+          1,
+          1,
+          300
+         ],
+         [
+          14,
+          106,
+          1
+         ]
+        ],
+        "story": []
+       }
+      }
+     },
+     {
+      "comment": "Port Eating Contest (2021): its game, which the client binds to the hub of the 2022 rerun",
+      "ids": [
+       31
+      ],
+      "set": {
+       "hub_id": 24
+      }
+     }
+    ],
+    "mini_game_hub": [
+     {
+      "comment": "Juju Wrangler (2021): its hub, which the client leaves to another activity",
+      "ids": [
+       21
+      ],
+      "set": {
+       "act_id": 4078
+      }
+     }
+    ],
     "activity_event_building": [
      {
       "comment": "Floating Funland: its buildings' buffs in rows of their own",
@@ -1240,6 +1624,9 @@
       }
      }
     ]
+   },
+   "replaced": {
+    "4505": 4131
    }
   },
   {
@@ -1286,6 +1673,7 @@
       4201,
       4202,
       4203,
+      4205,
       4206,
       4207,
       4208,
@@ -1972,7 +2360,6 @@
       4502,
       4503,
       4504,
-      4505,
       4506
      ],
      "tables": {
@@ -1984,7 +2371,6 @@
      "official_start": "2022-09-15",
      "activities": [
       4507,
-      4508,
       4509,
       4510,
       4517,

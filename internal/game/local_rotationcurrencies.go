@@ -81,7 +81,7 @@ func rotationsUse(config gamedata.RotationConfig, currency uint32) bool {
 			for _, id := range event.Activities {
 				open[id] = true
 				activity := activityConfigs[id]
-				if activity.Type == activityTypePTBuff || activity.Type == activityTypePTBuffMark2 {
+				if isPTPage(activity.Type) {
 					if eventPages().pts[activity.ConfigID].Pt == currency {
 						return true
 					}

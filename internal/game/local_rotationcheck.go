@@ -160,7 +160,7 @@ var (
 	checkCountedSubTypes = map[uint32]bool{
 		2: true, 11: true, 12: true, 16: true, 18: true, 20: true, 21: true, 23: true, 24: true, 26: true, 27: true,
 		30: true, 31: true, 34: true, 36: true, 37: true, 40: true, 41: true, 42: true, 50: true, 52: true,
-		60: true, 61: true, 71: true, 80: true, 85: true, 90: true, 106: true, 107: true, 108: true, 110: true,
+		60: true, 61: true, 71: true, 80: true, 85: true, 90: true, 91: true, 106: true, 107: true, 108: true, 110: true,
 		114: true, 120: true, 121: true, 130: true, 156: true, 161: true, 170: true, 182: true, 185: true,
 		186: true, 350: true, 400: true, 402: true, 403: true, 415: true, 417: true, 421: true, 422: true, 423: true,
 		424: true, 425: true, 430: true, 431: true, 432: true, 433: true, 500: true, 502: true, 1000: true,
