@@ -69,11 +69,13 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
-			(spring.when == springCells) == (len(spring.cells) == 0) {
+			(spring.when == springCells) == (len(spring.cells) == 0) || (spring.when == springStatus) == (len(spring.statuses) == 0) ||
+			(spring.when == springStory) == (mapEvents()[spring.story] == nil || mapEvents()[spring.story].kind != eventStory) ||
+			spring.when == springMoves && spring.count == 0 {
 			t.Errorf("map_events.json, event %d: %+v", id, spring)
 		}
 	}
@@ -472,5 +474,187 @@ func TestEngine_Map_Portals(t *testing.T) {
 	})
 	if portals < 30 {
 		t.Errorf("only %d portals", portals)
+	}
+}
+
+// TestEngine_Map_ObstaclesOpen: every obstacle of every stage closes its cell
+// as the client says, has a moment to open and is open when its stage is
+// played to the end; no stage's boss is left behind one.
+func TestEngine_Map_ObstaclesOpen(t *testing.T) {
+	official(t)
+	obstacles := 0
+	eachStage(func(id uint32, loop bool, template *chapterTemplate) {
+		stage := 0
+		for _, event := range template.events {
+			if event.kind == eventObstacle {
+				stage++
+			}
+		}
+		if stage == 0 {
+			return
+		}
+		obstacles += stage
+		session := stageLaidOut(t, id, loop)
+		for _, event := range template.events {
+			if event.kind != eventObstacle {
+				continue
+			}
+			cell := session.cell(event.at[0], event.at[1])
+			if cell.GetItemType() != attachStory || cell.GetItemId() != event.id || cell.GetItemData() != eventObstacle || cell.GetItemFlag() != event.flag {
+				t.Errorf("%d loop %v: obstacle %d opens as %v", id, loop, event.id, cell)
+			}
+			if blocked := session.blocked(event.at[0], event.at[1]); blocked != (event.flag == cellFlagTriggerActive) {
+				t.Errorf("%d loop %v: obstacle %d with flag %d blocks: %v", id, loop, event.id, event.flag, blocked)
+			}
+			group := session.info.MainGroupList[0]
+			if path := session.findPath(group.GetPos().GetRow(), group.GetPos().GetColumn(), event.at[0], event.at[1]); event.flag == cellFlagTriggerActive && path != nil {
+				t.Errorf("%d loop %v: a way into obstacle %d", id, loop, event.id)
+			}
+		}
+	})
+	if obstacles < 200 {
+		t.Errorf("only %d obstacles", obstacles)
+	}
+}
+
+// TestEngine_Map_Labyrinth: the walls of Daedalian Hymn change every 3 moves,
+// the three sets in turn, and with them the status the client draws them by.
+func TestEngine_Map_Labyrinth(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 2100404, false)
+	group := session.info.MainGroupList[0]
+	up := func() []uint32 {
+		var list []uint32
+		for _, event := range session.template.events {
+			if event.kind == eventObstacle && session.blocked(event.at[0], event.at[1]) {
+				list = append(list, event.id)
+			}
+		}
+		return list
+	}
+	sets := map[uint32][]uint32{0: {442, 443, 444}, 10: {445, 446, 447}, 11: {448, 449, 450}, 9: {442, 443, 444}}
+	for move, status := range []uint32{0, 0, 0, 10, 10, 10, 11, 11, 11, 9, 9, 9, 10} {
+		if move > 0 {
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			session.endMove(group)
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+		}
+		now := uint32(0)
+		if list := session.info.GetExtraFlagList(); len(list) == 1 {
+			now = list[0]
+		}
+		if got := up(); now != status || !slices.Equal(got, sets[status]) {
+			t.Errorf("after %d moves: status %d (%d), the walls %v (%v)", move, now, status, got, sets[status])
+		}
+	}
+}
+
+// TestEngine_Map_LabyrinthHasAWay: on every stage whose walls change with the
+// moves, a single fleet of the slowest, 3 cells a move, gets to each fleet of
+// the map and then to the boss, with the walls the engine puts up at each move.
+func TestEngine_Map_LabyrinthHasAWay(t *testing.T) {
+	official(t)
+	const range3, most = 3, 200
+	stages := 0
+	eachStage(func(id uint32, loop bool, template *chapterTemplate) {
+		session := stageLaidOut(t, id, loop)
+		if !session.hasWalls() {
+			return
+		}
+		stages++
+		group := session.info.MainGroupList[0]
+		at := [2]uint32{group.GetPos().GetRow(), group.GetPos().GetColumn()}
+		enemies, boss := map[[2]uint32]bool{}, [2]uint32{}
+		for _, grid := range template.grids {
+			cell := [2]uint32{grid.row, grid.column}
+			switch {
+			case grid.kind == gridBoss:
+				boss = cell
+			case grid.kind == gridEnemy || grid.kind == gridElite || grid.kind == gridChampion || session.enemyAt(grid.row, grid.column) != nil:
+				enemies[cell] = true // any cell a fleet may come out on
+			}
+		}
+		var walls []map[[2]uint32]bool // up before each move
+		for range most {
+			up := map[[2]uint32]bool{}
+			for _, event := range template.events {
+				if event.kind == eventObstacle && session.blocked(event.at[0], event.at[1]) {
+					up[event.at] = true
+				}
+			}
+			walls = append(walls, up)
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			session.springAfterMove()
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+		}
+		// next is the nearest goal in moves from at after moves of them: the
+		// cells it can be on after each move, an enemy being where a move ends.
+		next := func(at [2]uint32, moves int, goal func([2]uint32) bool) ([2]uint32, int, bool) {
+			on := map[[2]uint32]bool{at: true}
+			for ; moves < most; moves++ {
+				after := map[[2]uint32]bool{}
+				for start := range on {
+					after[start] = true // the other fleet moves
+					steps := map[[2]uint32]int{start: 0}
+					for queue := [][2]uint32{start}; len(queue) > 0; queue = queue[1:] {
+						cell := queue[0]
+						if steps[cell] == range3 {
+							continue
+						}
+						for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+							to := [2]uint32{uint32(int(cell[0]) + delta[0]), uint32(int(cell[1]) + delta[1])}
+							if _, seen := steps[to]; seen || !session.walkableCell(to[0], to[1]) || walls[moves][to] {
+								continue
+							}
+							steps[to] = steps[cell] + 1
+							if goal(to) {
+								return to, moves + 1, true
+							}
+							if !enemies[to] {
+								after[to] = true
+								queue = append(queue, to)
+							}
+						}
+					}
+				}
+				on = after
+			}
+			return at, moves, false
+		}
+		moves, ok := 0, true
+		for len(enemies) > 0 {
+			if at, moves, ok = next(at, moves, func(cell [2]uint32) bool { return enemies[cell] }); !ok {
+				t.Fatalf("%d loop %v: no way to %v with the walls moving", id, loop, enemies)
+			}
+			delete(enemies, at)
+		}
+		if _, moves, ok = next(at, moves, func(cell [2]uint32) bool { return cell == boss }); !ok {
+			t.Fatalf("%d loop %v: no way to the boss with the walls moving", id, loop)
+		}
+		t.Logf("%d loop %v: every fleet and the boss in %d moves", id, loop, moves)
+	})
+	if stages < 4 {
+		t.Errorf("only %d stages with walls that move", stages)
+	}
+}
+
+// TestEngine_Map_Strongholds: Purity takes a quarter of T4's sea with each of
+// the four strongholds down (the statuses 25 to 29), and the seal opens with
+// the last.
+func TestEngine_Map_Strongholds(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 1590004, false)
+	group := session.info.MainGroupList[0]
+	for down, at := range [][2]uint32{{1, 2}, {5, 8}, {1, 8}, {5, 2}, {}} {
+		got := slices.DeleteFunc(slices.Clone(session.info.GetExtraFlagList()), func(status uint32) bool { return status < 25 || status > 29 })
+		if !slices.Equal(got, []uint32{25 + uint32(down)}) {
+			t.Errorf("with %d strongholds down: the statuses %v", down, got)
+		}
+		if blocked := session.blocked(2, 5); blocked != (down < 4) {
+			t.Errorf("with %d strongholds down the seal closes the way: %v", down, blocked)
+		}
+		if down < 4 {
+			beatCell(t, session, group, at[0], at[1])
+		}
 	}
 }

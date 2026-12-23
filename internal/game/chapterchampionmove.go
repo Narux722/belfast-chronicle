@@ -139,7 +139,7 @@ func (session *chapterSession) chaseCells(walkable map[[2]uint32]bool, self *pro
 func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERCELLINFO_P13) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
-		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column) // chapterevents.go
 	}
 	pass, stop := session.chaseCells(walkable, self)
 	previous := map[[2]uint32][2]uint32{from: from}

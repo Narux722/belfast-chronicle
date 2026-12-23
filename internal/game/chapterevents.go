@@ -28,6 +28,12 @@ package game
 //     doTeleportByPortal, which moves it on its side from the event's id on
 //     the cell]. Clearing Mode has none: its maps have no walls to jump.
 //
+//   - an obstacle (type 2) blocks its cell while its flag is 3 and lets
+//     through once it is 4 [client: model/vo/chapterleveldata.lua
+//     existBarrier]: the seals, the ice and the walls of the labyrinth. A
+//     story (type 1) is a cell a fleet can stop on and not go through until
+//     its scene was seen (OpStory, 10; doPlayStory).
+//
 // The client doesn't read the other effects, nor do its tables say when an event springs: that is the
 // server's. An event with a cell is on the map from the start; one without
 // it springs as the map opens, unless map_events.json gives another moment,
@@ -55,8 +61,12 @@ import (
 const (
 	attachStory = 9 // ChapterConst.AttachStory: an event's cell
 
-	eventTrigger = 3 // ChapterConst.StoryTrigger, a layer over its cell
-	eventPortal  = 4 // ChapterConst.EventTeleport
+	eventStory    = 1 // ChapterConst.Story
+	eventObstacle = 2 // ChapterConst.StoryObstacle
+	eventTrigger  = 3 // ChapterConst.StoryTrigger, a layer over its cell
+	eventPortal   = 4 // ChapterConst.EventTeleport
+
+	opStory = 10 // ChapterConst.OpStory
 
 	cellFlagTriggerActive   = 3 // ChapterConst.CellFlagTriggerActive
 	cellFlagTriggerDisabled = 4 // ChapterConst.CellFlagTriggerDisabled
@@ -108,6 +118,10 @@ const (
 	springEach    = "each"    // each time a fleet of those expeditions goes down
 	springStand   = "stand"   // when a fleet ends its move on the event's cell, once
 	springCells   = "cells"   // once the fleet of each of those cells is down
+	springBoss    = "boss"    // as the boss comes out
+	springStory   = "story"   // when a fleet reads the story of that event
+	springMoves   = "moves"   // every count moves of the player's, the first of the stage's such events whose status is on
+	springStatus  = "status"  // its cell is blocked with those statuses on (0: none of the walls'), and only then
 	springNever   = "never"   // not by the server
 )
 
@@ -115,8 +129,10 @@ const (
 type eventSpring struct {
 	when        string
 	count       uint32
-	expeditions []uint32
+	expeditions []uint32    // down, each
 	cells       [][2]uint32 // cells
+	statuses    []uint32    // status
+	story       uint32      // story
 }
 
 const mapEventsFile = "map_events.json"
@@ -129,11 +145,13 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 	}
 	var file struct {
 		Springs []struct {
-			When   string                 `json:"when"`
-			Count  uint32                 `json:"count"`
-			Events []uint32               `json:"events"`
-			Fleets map[uint32][]uint32    `json:"fleets"` // by event, the expeditions it waits for
-			Cells  map[uint32][][2]uint32 `json:"cells"`  // by event, the cells of the fleets it waits for
+			When     string                 `json:"when"`
+			Count    uint32                 `json:"count"`
+			Events   []uint32               `json:"events"`
+			Fleets   map[uint32][]uint32    `json:"fleets"`   // by event, the expeditions it waits for
+			Cells    map[uint32][][2]uint32 `json:"cells"`    // by event, the cells of the fleets it waits for
+			Statuses map[uint32][]uint32    `json:"statuses"` // by event, the statuses it blocks with
+			Stories  map[uint32]uint32      `json:"stories"`  // by event, the story it waits for
 		} `json:"springs"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
@@ -149,6 +167,12 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 		}
 		for id, cells := range row.Cells {
 			springs[id] = eventSpring{when: row.When, cells: cells}
+		}
+		for id, statuses := range row.Statuses {
+			springs[id] = eventSpring{when: row.When, statuses: statuses}
+		}
+		for id, story := range row.Stories {
+			springs[id] = eventSpring{when: row.When, story: story}
 		}
 	}
 	return springs, nil
@@ -305,6 +329,8 @@ func (session *chapterSession) openEvents() {
 		}
 	}
 	session.setMarker(markEvents, 1)
+	session.springBossOut()
+	session.turnWalls()
 	session.newCells = nil // the client is told the whole map as it opens
 }
 
@@ -313,8 +339,8 @@ func (session *chapterSession) placeEventCell(event *stageEvent) {
 	if session.eventCell(event) != nil {
 		return
 	}
-	if event.kind == eventPortal { // it is what its cell holds
-		if cell := session.cell(event.at[0], event.at[1]); cell != nil {
+	if event.kind == eventPortal || event.kind == eventObstacle || event.kind == eventStory { // it is what its cell holds
+		if cell := session.cell(event.at[0], event.at[1]); cell != nil && cell.GetItemType() == attachNone {
 			setCell(cell, attachStory, event.id, event.flag)
 			cell.ItemData = proto.Uint32(event.kind)
 		}
@@ -342,9 +368,9 @@ func (session *chapterSession) eventCell(event *stageEvent) *protobuf.CHAPTERCEL
 	return nil
 }
 
-// springEvent does what an event says: its fleets come out and its statuses
-// change. What the client has to be told is kept in session.newCells;
-// statusNews tells the statuses.
+// springEvent does what an event says: its fleets come out, its statuses
+// change and its cell goes out, or shows up if it was hidden. What the client
+// has to be told is kept in session.newCells; statusNews tells the statuses.
 func (session *chapterSession) springEvent(event *stageEvent) {
 	session.setMarker(markSprung|event.id, 1)
 	for _, fleet := range event.fleets {
@@ -358,6 +384,111 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 	for _, change := range event.status {
 		session.changeStatus(change)
 	}
+	if cell := session.eventCell(event); cell != nil && event.hasCell {
+		if cell.GetItemFlag() == cellFlagTriggerActive {
+			session.turnEventCell(cell, cellFlagTriggerDisabled)
+		} else {
+			session.turnEventCell(cell, cellFlagTriggerActive)
+		}
+	}
+}
+
+// turnEventCell gives an event's cell another flag.
+func (session *chapterSession) turnEventCell(cell *protobuf.CHAPTERCELLINFO_P13, flag uint32) {
+	if cell.GetItemFlag() == flag {
+		return
+	}
+	cell.ItemFlag = proto.Uint32(flag)
+	session.newCells = append(session.newCells, cell)
+}
+
+// springBossOut springs the events that wait for the boss, once it is on the
+// map.
+func (session *chapterSession) springBossOut() {
+	out := slices.ContainsFunc(session.info.GetCellList(), func(cell *protobuf.CHAPTERCELLINFO_P13) bool { return cell.GetItemType() == attachBoss })
+	for _, event := range session.template.events {
+		if out && event.spring.when == springBoss && !session.sprung(event) {
+			session.springEvent(event)
+		}
+	}
+}
+
+// turnWalls blocks and clears the walls that follow the sortie's status.
+func (session *chapterSession) turnWalls() {
+	now := uint32(0)
+	for _, event := range session.template.events {
+		for _, status := range event.spring.statuses {
+			if status != 0 && slices.Contains(session.info.GetExtraFlagList(), status) {
+				now = status
+			}
+		}
+	}
+	for _, event := range session.template.events {
+		if cell := session.eventCell(event); cell != nil && event.spring.when == springStatus {
+			flag := uint32(cellFlagTriggerDisabled)
+			if slices.Contains(event.spring.statuses, now) {
+				flag = cellFlagTriggerActive
+			}
+			session.turnEventCell(cell, flag)
+		}
+	}
+}
+
+// endMove does the events of a move of the player's that ended: the portal it
+// ended on, the event of the cell and the ones the moves bring.
+func (session *chapterSession) endMove(group *protobuf.GROUPINCHAPTER_P13) {
+	session.jumpPortal(group)
+	session.standOnEvent(group)
+	session.springAfterMove()
+}
+
+// springAfterMove springs the event due after a move of the player's: one
+// every count moves, the first whose status is on, or that gives the first
+// one.
+func (session *chapterSession) springAfterMove() {
+	moves := session.friendlyMoves()
+	for _, event := range session.template.events {
+		if event.spring.when != springMoves || moves == 0 || moves%max(event.spring.count, 1) != 0 {
+			continue
+		}
+		if slices.ContainsFunc(event.status, func(change statusChange) bool {
+			return change.from == 0 && !session.sprung(event) || change.from != 0 && slices.Contains(session.info.GetExtraFlagList(), change.from)
+		}) {
+			session.springEvent(event)
+			break
+		}
+	}
+	session.turnWalls()
+}
+
+// blocked is whether an obstacle keeps (row, column).
+func (session *chapterSession) blocked(row, column uint32) bool {
+	cell := session.cell(row, column)
+	return cell != nil && cell.GetItemType() == attachStory && cell.GetItemData() == eventObstacle && cell.GetItemFlag() == cellFlagTriggerActive
+}
+
+// unread is whether (row, column) has a story a fleet hasn't read: it stops
+// there and doesn't go through [client: considerAsObstacle].
+func (session *chapterSession) unread(row, column uint32) bool {
+	cell := session.cell(row, column)
+	return cell != nil && cell.GetItemType() == attachStory && cell.GetItemFlag() == cellFlagActive
+}
+
+// readStory is OpStory: the fleet read the story of its cell, which opens the
+// way it closed.
+func (session *chapterSession) readStory(groupID uint32) *protobuf.SC_13104 {
+	group := session.group(groupID)
+	if group == nil || !session.unread(group.GetPos().GetRow(), group.GetPos().GetColumn()) {
+		return opReply(errRefused)
+	}
+	cell := session.standingCell(group)
+	cell.ItemFlag = proto.Uint32(cellFlagDisabled)
+	for _, event := range session.template.events {
+		if event.spring.when == springStory && event.spring.story == cell.GetItemId() && !session.sprung(event) {
+			session.springEvent(event)
+		}
+	}
+	return opReply(nil)
 }
 
 // placeEventFleet puts an event's fleet on its cell. Inferred: with a fleet
@@ -409,6 +540,8 @@ func (session *chapterSession) springAfterBattle() {
 			}
 		}
 	}
+	session.springBossOut()
+	session.turnWalls()
 }
 
 // cellsBeaten is whether a fleet went down on each of those cells and none
@@ -480,8 +613,6 @@ func (session *chapterSession) standOnEvent(group *protobuf.GROUPINCHAPTER_P13) 
 		if cell == nil || cell.GetItemFlag() != cellFlagTriggerActive {
 			continue
 		}
-		cell.ItemFlag = proto.Uint32(cellFlagTriggerDisabled)
-		session.newCells = append(session.newCells, cell)
 		session.springEvent(event)
 	}
 }

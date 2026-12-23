@@ -456,8 +456,7 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
-			session.jumpPortal(group)   // motor: a portal takes it to the other side (chapterevents.go)
-			session.standOnEvent(group) // motor: the event of the cell it stands on (chapterevents.go)
+			session.endMove(group) // motor: the events of the cell it stands on and of the moves (chapterevents.go)
 		}
 		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)
 		// motor: the cats' preemptive strike on a non-boss enemy (fleetcatskills.go)
@@ -509,6 +508,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 	case opSubStrike: // motor: chaptersub.go
 		reply = session.subStrike(req.GetActArg_1())
+	case opStory: // motor: chapterevents.go
+		reply = session.readStory(req.GetGroupId())
 	case opPreClear: // motor: chapterevents.go
 		reply = session.clearDecoy(req.GetGroupId())
 	}
@@ -650,7 +651,7 @@ func (session *chapterSession) move(groupID, row, column uint32, odds encounterO
 func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uint32) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
-		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column) // motor: an obstacle in the way (chapterevents.go)
 	}
 	start, goal := [2]uint32{fromRow, fromColumn}, [2]uint32{toRow, toColumn}
 	if !walkable[goal] || start == goal {
@@ -668,7 +669,7 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 			}
 			return path
 		}
-		if current != start && session.enemyAt(current[0], current[1]) != nil { // motor: a Siren fleet too (chapterchampions.go)
+		if current != start && (session.enemyAt(current[0], current[1]) != nil || session.unread(current[0], current[1])) { // motor: a Siren fleet too, and a story to read (chapterchampions.go, chapterevents.go)
 			continue
 		}
 		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {

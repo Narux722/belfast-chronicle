@@ -302,7 +302,9 @@ func TestOracle_Map_FogBaseStatuses(t *testing.T) {
 // tells the battles won and whether the sortie was won.
 func playSortie(t *testing.T, session *chapterSession) (battles int, won bool) {
 	t.Helper()
+	waits := 0
 	for battles = 0; battles < 60; battles++ {
+		readStories(t, session)
 		if session.won() {
 			return battles, true
 		}
@@ -332,13 +334,49 @@ func playSortie(t *testing.T, session *chapterSession) (battles int, won bool) {
 		if session.won() {
 			return battles, true
 		}
-		if fleet == nil {
+		if fleet == nil && (!session.hasWalls() || waits > 40) {
 			return battles, false
 		}
+		if fleet == nil { // the walls are in the way of everything: a move on
+			wander(t, session)
+			waits, battles = waits+1, battles-1
+			continue
+		}
 		travel(t, session, fleet, target)
+		if fleet.GetPos().GetRow() != target[0] || fleet.GetPos().GetColumn() != target[1] {
+			waits, battles = waits+1, battles-1
+			continue
+		}
 		beatCell(t, session, fleet, target[0], target[1])
 	}
 	return battles, false
+}
+
+// readStories has the first fleet read the stories it can get to: the ones of
+// the client's that have a scene, whose seals they open.
+func readStories(t *testing.T, session *chapterSession) {
+	t.Helper()
+	group := session.info.GetMainGroupList()[0]
+	for range 10 {
+		read := false
+		for _, event := range session.template.events {
+			if event.kind != eventStory || !session.unread(event.at[0], event.at[1]) ||
+				!slices.ContainsFunc(session.template.events, func(seal *stageEvent) bool { return seal.spring.story == event.id }) {
+				continue
+			}
+			if _, far := session.reach(group); far[event.at] == 0 {
+				continue
+			}
+			travel(t, session, group, event.at)
+			if reply := session.readStory(group.GetId()); reply.GetResult() != 0 {
+				t.Fatalf("%d: story %d isn't read", session.template.id, event.id)
+			}
+			read = true
+		}
+		if !read {
+			return
+		}
+	}
 }
 
 // TestEngine_Map_GroupedStagesWon: 14-4, 16-3 and 16-4 played from the start
