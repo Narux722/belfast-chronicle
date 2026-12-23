@@ -476,7 +476,7 @@ func (game *Game) handleNewEducateSelTopic(client *connection.Client, req *proto
 		drops = ne.startReward(node, []neDrop{{neDropRes, ne.resOfType(neResFavor), neChatAffection}}, 0, nil) // motor: it gave nothing
 		return nil
 	}, func(err error) proto.Message {
-		return &protobuf.SC_29018{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
+		return &protobuf.SC_29018{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops} // motor: with the Affection it gives
 	})
 }
 

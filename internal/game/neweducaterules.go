@@ -277,7 +277,7 @@ func (state *neState) triggered(trigger uint32, ctx *neCtx) []neDrop {
 	}
 	state.benefits(ctx, func(buff uint32, effect neEffect) {
 		drops = append(drops, state.effectDrops(buff, effect, ctx)...)
-	}, triggers...)
+	}, triggers...) // motor: the passive ones too, with an activity
 	return drops
 }
 

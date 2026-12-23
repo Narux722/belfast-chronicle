@@ -196,15 +196,15 @@ func (client *Client) flushLocked() (written []byte, err error) {
 	client.pushBuffer, client.trailBuffer = client.pushBuffer[:0], client.trailBuffer[:0]
 	client.answers = client.answers[:0] // motor: (flushRequest took the request's)
 	if len(client.writeBuffer) == 0 {
-		return nil, nil
+		return nil, nil // motor: what was written, for a request that comes again (repeat.go)
 	}
-	written = client.writeBuffer
+	written = client.writeBuffer // motor: what was written, for a request that comes again (repeat.go)
 	_, err = client.conn.Write(written)
 	client.writeBuffer = client.writeBuffer[:0]
 	if err != nil {
-		client.metrics.writeErrors.Add(1)
+		client.metrics.writeErrors.Add(1) // motor: what was written goes back with it
 	}
-	return written, err
+	return written, err // motor: what was written, for a request that comes again (repeat.go)
 }
 
 func (client *Client) Close() {
