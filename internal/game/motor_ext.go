@@ -839,12 +839,6 @@ var companionTrustExt = func(activity uint32, template *chapterTemplate, expedit
 	return official
 }
 
-// battleFragmentsExt are the page fragments a campaign boss adds (default:
-// nothing).
-var battleFragmentsExt = func(template *chapterTemplate, boss bool, now time.Time) []*protobuf.DROPINFO {
-	return nil
-}
-
 // buildTimesExt may add construction times the official sources lack
 // (default: nothing).
 var buildTimesExt = func(times map[uint32]uint32) error {
@@ -926,17 +920,6 @@ var enemyShipPickExt = func(ships []dropRef, boss bool) int {
 	return -1
 }
 
-// mapBoxExt is which box a map's box cell holds, 0 for none (default: none:
-// which box comes out has no official source).
-var mapBoxExt = func(cellList, stageList []uint32) uint32 {
-	return 0
-}
-
-// mapBoxDropsExt is what a map box gives (default: nothing).
-var mapBoxDropsExt = func(box uint32) []*protobuf.DROPINFO {
-	return nil
-}
-
 // enemyAirStrikeDamageExt is the damage an enemy airstrike does to each ship
 // afloat, in fullHP units (default: 5 %, the client's damage boxes'
 // effect_id).
@@ -990,23 +973,6 @@ var battleEventPTExt = func(template *chapterTemplate, expedition uint32, boss b
 	return official
 }
 
-// frontierBubbleIngotsExt are the Ingots a frontier town's bubbles give
-// (default: none).
-var frontierBubbleIngotsExt = func(count uint32) uint32 {
-	return 0
-}
-
-// townCollectOnUpgradeExt tells whether raising a town place collects its
-// coins first (default: no).
-var townCollectOnUpgradeExt = func() bool {
-	return false
-}
-
-// townBubbleCoinsExt are the coins a town's bubbles give (default: none).
-var townBubbleCoinsExt = func(town townConfig, count uint32) uint32 {
-	return 0
-}
-
 // guildMissionDoneExt runs when the guild's weekly mission is done (default:
 // nothing more).
 var guildMissionDoneExt = func(tx *Tx, guildID uint32, logistics db.GuildLogistic, notices *guildNotices) error {
@@ -1022,12 +988,6 @@ var handbookPageRewardsExt = func(pageID, award uint32, vanilla []*protobuf.DROP
 // handbookTaskRewardsExt is what a Handbook task gives (default: its drops).
 var handbookTaskRewardsExt = func(taskID uint32, vanilla []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	return vanilla
-}
-
-// mallStaffAttrsExt may roll a Mall staff member's attributes, telling
-// whether it did (default: no).
-var mallStaffAttrsExt = func(ranges [][]uint32) ([]uint32, bool) {
-	return nil, false
 }
 
 // passPtEveryPurchaseExt tells whether every pass purchase gives its PT
@@ -1131,11 +1091,6 @@ var randomDailyPerDayExt = func(official int) int {
 	return official
 }
 
-// redPacketExtrasExt is what a red packet adds (default: nothing).
-var redPacketExtrasExt = func() []*protobuf.DROPINFO {
-	return nil
-}
-
 // buildRatesExt is a construction pool as it is drawn (default: its rates).
 var buildRatesExt = func(pool buildPool) buildPool {
 	return pool
@@ -1158,12 +1113,6 @@ var dailiesClaimedExt = func(game *Game, client *connection.Client) error {
 	return nil
 }
 
-// catchupActivityUnitsExt are the PR catch-up activity's blueprints a
-// project gives (default: none, no source gives the amount).
-var catchupActivityUnitsExt = func(config researchConfig) uint32 {
-	return 0
-}
-
 // noWorldReinforcementsExt tells whether Obscured zones send no
 // reinforcements (default: no).
 var noWorldReinforcementsExt = func() bool {
@@ -1173,12 +1122,6 @@ var noWorldReinforcementsExt = func() bool {
 // noWorldTrapsExt tells whether Operation Siren has no traps (default: no).
 var noWorldTrapsExt = func() bool {
 	return false
-}
-
-// zumaDropsExt is what a Zuma stage gives, given the official drops, nil when no
-// source has them (default: those).
-var zumaDropsExt = func(id uint32, official [][]uint32) [][]uint32 {
-	return official
 }
 
 // bannerFeaturedExt may set the featured ships of a limited banner without a

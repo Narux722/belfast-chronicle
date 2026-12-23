@@ -784,11 +784,8 @@ func TestEngine_BonusOfDailyStage(t *testing.T) {
 // Story: the next one, one per day since the start; exclusive ones: with
 // their item in the bag; endless: with the story done and a new record, it
 // gives the steps it passes; the invitation, with the story done and once.
-// What each round gives is said by the extension point: here the test sets
-// it.
 func TestEngine_Zuma(t *testing.T) {
 	official(t)
-	withVariable(t, &zumaDropsExt, func(id uint32, _ [][]uint32) [][]uint32 { return [][]uint32{{dropTypeResource, 369, 10 + id%7}} })
 	config := openFrom(t, 4990, activityTypeZuma, 3)
 	rules := zumaRulesOf(config)
 	if len(rules.story) != 7 || len(rules.exclusiveItems) != 3 || len(rules.scores) != 8 || rules.invitation == 0 {
@@ -856,7 +853,7 @@ func TestEngine_Zuma(t *testing.T) {
 	three := round(zumaRoundEndless, 3500)
 	expected := uint32(0)
 	for _, e := range rules.scores[1:4] {
-		for _, d := range zumaDropsExt(e[1], nil) {
+		for _, d := range zumaDrops()[e[1]] {
 			if d[0] == dropTypeResource && d[1] == 369 {
 				expected += d[2]
 			}
@@ -879,10 +876,9 @@ func TestEngine_Zuma(t *testing.T) {
 
 // TestEngine_Zuma_StoryRewards: the seven story rounds give what the wiki EN says
 // of each day, and their four Onsen Notes reach the resort's onsen (4981), whose
-// last four places they open. The rounds no source has give nothing.
+// last four places they open. Every other round has its drop.
 func TestEngine_Zuma_StoryRewards(t *testing.T) {
 	official(t)
-	withVariable(t, &zumaDropsExt, func(id uint32, official [][]uint32) [][]uint32 { return official })
 	config := openFrom(t, 4990, activityTypeZuma, 8)
 	onsen := openTestActivity(t, 4981, activityTypeHotSpring)
 	const talismans, notes = 369, 59486
@@ -916,8 +912,14 @@ func TestEngine_Zuma_StoryRewards(t *testing.T) {
 		t.Errorf("the onsen has %d notes, want 4", coins)
 	}
 	rules := zumaRulesOf(config)
-	if n := len(zumaDrops()); n != len(rules.story) || zumaDrops()[rules.invitation] != nil {
-		t.Errorf("%d drops with a source, want the %d of the story", n, len(rules.story))
+	given := append(slices.Clone(rules.story), rules.exclusiveDrop, rules.invitation)
+	for _, step := range rules.scores {
+		given = append(given, step[1])
+	}
+	for _, id := range given {
+		if len(zumaDrops()[id]) == 0 {
+			t.Errorf("nothing says what drop %d gives", id)
+		}
 	}
 }
 
@@ -1143,11 +1145,9 @@ func TestEngine_ChristmasUS(t *testing.T) {
 // gives Prosperity and counts for "Reach Ranch Lv. N"; raising the town asks
 // for Prosperity and gold; the pioneers give bubbles and more affection;
 // "Submit 1,000,000 ingots" spends the gold and opens again; the oil ones do
-// not. How much the bubbles give is said by the extension point: here the
-// test sets it (1425 each).
+// not. Two bubbles give 1500 and 1350 ingots.
 func TestEngine_TownOfWest(t *testing.T) {
 	official(t)
-	withVariable(t, &frontierBubbleIngotsExt, func(count uint32) uint32 { return 1425 * count })
 	const town, tasks, tasksOil, prosperityRes, ingotsRes = 5523, 5534, 5536, 65010, 65011
 	config := openTestActivity(t, town, activityTypeFrontierTown)
 	openTasks(t, tasks)

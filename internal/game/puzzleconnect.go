@@ -18,11 +18,12 @@ package game
 //   - connecting gives the request's reward (the gear show_award shows).
 // The Energy Fragments come from the event's maps (expedition_activity_template)
 // and, while it runs, "any campaign stage of chapter 3 and beyond"
-// (desc_step); how many a campaign stage gives has no source: it is the
-// layer's.
+// (desc_step; the JP wiki: normal mode only); how many a campaign stage gives
+// has no source (puzzleConnectStageFragments).
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"sync"
 	"time"
@@ -161,4 +162,50 @@ func (tx *Tx) puzzleConnectStep(config activityConfig, cmd, id uint32, now time.
 		return []*protobuf.DROPINFO{dropInfo(request.Reward[0], request.Reward[1], request.Reward[2])}, nil
 	}
 	return nil, errPuzzleConnectStep
+}
+
+// puzzleConnectStageFragments are the fragments of a campaign boss while a page
+// runs, from chapter puzzleConnectFromChapter on.
+//
+// Inferred: 40, the least the event's own maps give: a request (200) is five
+// stages.
+const (
+	puzzleConnectStageFragments = 40
+	puzzleConnectFromChapter    = 3
+)
+
+// puzzleConnectPageFragments are, for a boss beaten on a campaign stage, the
+// fragments each running page gives (the resource its requests ask for), by
+// the page's activity.
+func puzzleConnectPageFragments(template *chapterTemplate, now time.Time) map[uint32][]*protobuf.DROPINFO {
+	if template == nil || template.mapID < puzzleConnectFromChapter || chapterQuotaRules()[template.id].mapType != mapTypeScenario {
+		return nil
+	}
+	pages := map[uint32][]*protobuf.DROPINFO{}
+	var resources []uint32
+	for _, page := range openActivities(now) {
+		if page.Type != activityTypePuzzleConnect {
+			continue
+		}
+		for _, id := range gamedata.IDs(page.ConfigData) {
+			if need := puzzleConnectRequests()[id].Need; len(need) >= 3 && !slices.Contains(resources, need[1]) {
+				resources = append(resources, need[1])
+				pages[page.ID] = append(pages[page.ID], dropInfo(dropTypeResource, need[1], puzzleConnectStageFragments))
+			}
+		}
+	}
+	return pages
+}
+
+// campaignFragments are the fragments a boss beaten on a campaign stage gives.
+func campaignFragments(template *chapterTemplate, boss bool, now time.Time) []*protobuf.DROPINFO {
+	if !boss {
+		return nil
+	}
+	pages := puzzleConnectPageFragments(template, now)
+	var drops []*protobuf.DROPINFO
+	for _, activity := range slices.Sorted(maps.Keys(pages)) {
+		drops = append(drops, pages[activity]...)
+	}
+	return drops
 }

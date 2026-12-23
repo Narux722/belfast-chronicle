@@ -121,29 +121,9 @@ func TestOracle_Map_Supply(t *testing.T) {
 // boxes (or the cells it has) on its grids box cells (type 2), never on
 // another; the box is from the cell's list (box_list) or the stage's
 // (random_box_list) and of a type the engine opens. A later wave places its
-// own (6-1: box_refresh 0, 0, 1, 0, 1). Which one of the list comes out has
-// no official source: the extension point says it, which the test sets here
-// (the first one the engine opens).
+// own (6-1: box_refresh 0, 0, 1, 0, 1).
 func TestOracle_Map_BoxesByWave(t *testing.T) {
 	official(t)
-	withVariable(t, &mapBoxExt, func(cellList, stageList []uint32) uint32 {
-		list := cellList
-		if len(list) == 0 {
-			list = stageList
-		}
-		for _, id := range list {
-			if box, ok := chapterBoxes()[id]; ok && slices.Contains([]uint32{boxDrop, boxStrategy, boxSupply}, box.Type) {
-				return id
-			}
-		}
-		return 0
-	})
-	boxesByWave(t)
-}
-
-// boxesByWave is TestOracle_Map_BoxesByWave's body.
-func boxesByWave(t *testing.T) {
-	t.Helper()
 	chapters := tableClient(t, "chapter_template")
 	checked := 0
 	for _, id := range numericKeys(chapters) {
@@ -223,28 +203,11 @@ func boxesByWave(t *testing.T) {
 // TestEngine_Map_OpenBoxes: OpBox opens the box on the fleet's cell like
 // doOpenBox: the strategy one adds effect_id's effect_arg to
 // box_strategy_list (and the strategy is left to use), the ammunition one
-// min(effect_id, maximum - ammunition), a chest gives what the extension
-// point says in drop_list and to the inventory; the cell is left empty.
-// Outside a box, a refusal. What each chest gives has no official source:
-// here the test sets it (300 gold for Supply Chest 3, an item for Gear
-// Chest 102).
+// min(effect_id, maximum - ammunition), a chest gives its contents in
+// drop_list and to the inventory (300 gold for Supply Chest 3, a Tech Pack for
+// Gear Chest 102); the cell is left empty. Outside a box, a refusal.
 func TestEngine_Map_OpenBoxes(t *testing.T) {
 	official(t)
-	withVariable(t, &mapBoxDropsExt, func(box uint32) []*protobuf.DROPINFO {
-		switch box {
-		case 3:
-			return []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, 300)}
-		case 102:
-			return []*protobuf.DROPINFO{dropInfo(dropTypeItem, 30012, 1)}
-		}
-		return nil
-	})
-	openBoxes(t)
-}
-
-// openBoxes is TestEngine_Map_OpenBoxes's body.
-func openBoxes(t *testing.T) {
-	t.Helper()
 	const laffey = 101171
 	game, cid, fleet := sortieOfTest(t, 102, []uint32{laffey}, 0)
 	ctx := context.Background()

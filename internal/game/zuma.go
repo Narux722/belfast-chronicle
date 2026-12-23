@@ -21,8 +21,7 @@ package game
 // What each drop gives is the official server's (drop tables 9006xx). The wiki EN
 // has the story rounds', day by day (server/zuma_drops.json, engine data), with the
 // Onsen Notes that open the last places of the resort's onsen (hotspring.go), which
-// nothing else gives. The rest is in no source: the layer's. Without it those
-// rounds count and give nothing.
+// nothing else gives. The rest is in no source: inferred, in the same file.
 
 import (
 	"context"
@@ -155,7 +154,7 @@ func (game *Game) zumaOperation(client *connection.Client, config activityConfig
 		}
 		var drops []*protobuf.DROPINFO
 		for _, id := range given {
-			for _, drop := range zumaDropsExt(id, zumaDrops()[id]) { // motor: an extension point (motor_ext.go)
+			for _, drop := range zumaDrops()[id] {
 				drops = mergeDrop(drops, drop[0], drop[1], drop[2])
 			}
 		}

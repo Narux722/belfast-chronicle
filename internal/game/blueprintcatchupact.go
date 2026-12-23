@@ -25,8 +25,16 @@ import (
 //   - that they come with every research done, up to 30: wiki EN, Blueprint
 //     Completion Plan.
 //
-// How many a project gives has no source (the wiki gives no number):
-// the engine gives none, the layer decides.
+// How many a project gives has no source (the wiki gives no number).
+// Inferred: one per two hours of the project, at least one.
+
+const catchupActivitySeconds = 2 * 3600 // a project's time per blueprint
+
+// catchupActivityUnits is how many PR-Catchup activity blueprints a project
+// gives.
+func catchupActivityUnits(config researchConfig) uint32 {
+	return max(1, config.Time/catchupActivitySeconds)
+}
 
 const activityTypeBlueprintCatchup = 69 // ACTIVITY_TYPE_BLUEPRINT_CATCHUP
 

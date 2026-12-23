@@ -30,9 +30,8 @@ package game
 //     their clocks start again at number); cmd 5 collects a place (arg1;
 //     number {place, start}) and cmd 6 all of them (number the pairs), the
 //     coins in award_list, refused with the warehouse full.
-// What a bubble gives and what raising a place does with its uncollected
-// coins have no source: the layer's.
-// Off, bubbles give nothing and a raise drops those coins.
+// What a bubble gives (bubbleCoins) and what raising a place does with its
+// uncollected coins (cmd 2) have no source.
 
 import (
 	"context"
@@ -128,6 +127,25 @@ func (config townConfig) bubbles() (interval, most, base uint32, ratios []uint32
 		_ = json.Unmarshal(second[2], &ratios)
 	}
 	return interval, most, base, ratios
+}
+
+// bubbleCoins are the coins of count bubbles of one slot.
+//
+// Inferred: activity_town_2.bubble read literally, its base (3000) times each
+// bubble's ratio by order (100, 90, 80, 70, 70, 70 %).
+func (config townConfig) bubbleCoins(count uint32) uint32 {
+	_, _, base, ratios := config.bubbles()
+	return bubbleSum(base, ratios, count)
+}
+
+// bubbleSum is base times the ratios (in ten thousandths) of the first count
+// bubbles.
+func bubbleSum(base uint32, ratios []uint32, count uint32) uint32 {
+	sum := uint32(0)
+	for i := range min(int(count), len(ratios)) {
+		sum += base * ratios[i] / 10000
+	}
+	return sum
 }
 
 // coinItem is bubble_drop's item: the inn's coins.
@@ -418,9 +436,9 @@ func (tx *Tx) operateTown(config activityConfig, req *protobuf.CS_11202, now tim
 		if s.usable(rows) < cost(0) || uint64(s.sycee) < cost(1) {
 			return nil, nil, ErrNotEnough
 		}
-		if townCollectOnUpgradeExt() { // motor: an extension point (motor_ext.go), a raised place's coins collected first
-			drops = coins(s.produced(row.Group, town, rows, now))
-		}
+		// Inferred: a raised place's coins are collected first, rather than lost
+		// with the clock the client starts again
+		drops = coins(s.produced(row.Group, town, rows, now))
 		s.stored -= min(s.stored, cost(0))
 		s.sycee -= uint32(cost(1))
 		s.places[row.Group], s.starts[row.Group] = next, stamp
@@ -437,7 +455,7 @@ func (tx *Tx) operateTown(config activityConfig, req *protobuf.CS_11202, now tim
 				return nil, nil, errTownSlot
 			}
 			count := min(uint32(max(int64(stamp)-int64(s.clocks[slot]), 0))/interval, most)
-			total += uint64(townBubbleCoinsExt(town, count)) // motor: an extension point (motor_ext.go), what the bubbles give
+			total += uint64(town.bubbleCoins(count))
 			s.clocks[slot] = stamp
 			number = append(number, stamp)
 		}
