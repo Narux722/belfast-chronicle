@@ -41,7 +41,7 @@ func TestEngine_DropSupport(t *testing.T) {
 	if !boss.isBoss() {
 		t.Fatalf("304000 isn't 3-4's boss: %+v", boss)
 	}
-	const battles = 20000
+	const battles = 80000 // some 1 200 SRs without the plan: the ratio is out of the range below once in tens of thousands
 	srs := func(chapter uint32) (n int) {
 		for range battles {
 			for _, drop := range scenarioShipDrop(chapterTemplates[chapter], boss, scoreS) {
@@ -56,7 +56,7 @@ func TestEngine_DropSupport(t *testing.T) {
 	before, other := srs(304), srs(404)
 	openTestActivity(t, plan, 0)
 	after, otherAfter := srs(304), srs(404)
-	if ratio := float64(after) / float64(before); ratio < 1.75 || ratio > 2.1 {
+	if ratio := float64(after) / float64(before); ratio < 1.7 || ratio > 2.3 {
 		t.Errorf("3-4's SRs in %d battles: %d, and %d with the plan (x%.2f)", battles, before, after, ratio)
 	}
 	if ratio := float64(otherAfter) / float64(max(other, 1)); other > 0 && (ratio < 0.8 || ratio > 1.25) {
