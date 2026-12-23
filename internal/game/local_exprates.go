@@ -87,7 +87,7 @@ func skillBookExp(exp uint32) uint32 {
 
 // playerBattleExp is the commander exp of a battle (SC_40004 player_exp):
 // the official formula with exp_rates.json applied.
-func playerBattleExp(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
+func playerBattleExp(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps levelGaps, boost float64) uint32 {
 	config := expRates()
 	if config.ignoreLevelGap {
 		commanderLevel = min(commanderLevel, enemyLevel)
