@@ -17,10 +17,12 @@ import (
 //   - one ship of each kind locked (local_autolock.go): ships is the list
 //     the login burst sends, so it carries the new locks;
 //   - the guild bots catch up with the time the server was off
-//     (local_guildbotstick.go);
+//     (local_guildbotstick.go), except for a game that only reconnected
+//     (back): it doesn't ask for its guild again, and what they do from their
+//     last tick on is told to it at the next one;
 //   - the ships' morale raised to ship_morale in ships too
 //     (local_infiniteresources.go).
-func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []db.Ship) error {
+func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []db.Ship, back bool) error {
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
 		sent, err := newTx(ctx, queries, commanderID).mailRotationPacks()
 		if sent > 0 {
@@ -35,7 +37,9 @@ func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []
 	} else if n > 0 {
 		logger.WithFields("AutoLock", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("locked %d ships, one per kind", n))
 	}
-	game.guildBotsAtLogin(commanderID)
+	if !back {
+		game.guildBotsAtLogin(commanderID)
+	}
 	return game.moraleAtLogin(ctx, commanderID, ships)
 }
 
