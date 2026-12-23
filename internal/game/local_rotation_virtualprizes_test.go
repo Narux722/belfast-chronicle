@@ -58,8 +58,6 @@ func TestLocal_Rotation_VirtualPrizesCount(t *testing.T) {
 	linked := []uint32{13, 15, 17, 21, 22, 24, 30, 101, 103}
 	// and the ones with nothing to open: the world boss, the Handover...
 	free := []uint32{7, 14, 20, 23, 31, 32, 33, 34, 104}
-	// the ticket banners of four runs the rotations of before 2022-07 leave out
-	leftOut := []uint32{4457, 4571, 4631, 4723}
 	list := func(raw json.RawMessage) (drops [][]uint32) {
 		_ = json.Unmarshal(raw, &drops)
 		return drops
@@ -131,7 +129,7 @@ func TestLocal_Rotation_VirtualPrizesCount(t *testing.T) {
 				default:
 					ok = slices.ContainsFunc(byType[item.Kind], func(kind uint32) bool { return types[kind] })
 				}
-				if !ok && !slices.Contains(leftOut, item.Link) {
+				if !ok {
 					t.Errorf("%d gives %d (%s) with %d, kind %d and link %d: nothing the rotation opens takes it", one.page, id, item.Name, one.from, item.Kind, item.Link)
 				}
 			}
