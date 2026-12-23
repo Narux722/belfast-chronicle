@@ -155,7 +155,7 @@ var extDefaults = map[string]func() func(){
 	"skillBookExpExt":             extDefault(&skillBookExpExt, skillBookExpExt),
 	"keptCurrencyExt":             extDefault(&keptCurrencyExt, keptCurrencyExt),
 	"affinityGainExt":             extDefault(&affinityGainExt, affinityGainExt),
-	"battleTrustDropsExt":         extDefault(&battleTrustDropsExt, battleTrustDropsExt),
+	"companionTrustExt":           extDefault(&companionTrustExt, companionTrustExt),
 	"battleFragmentsExt":          extDefault(&battleFragmentsExt, battleFragmentsExt),
 	"buildTimesExt":               extDefault(&buildTimesExt, buildTimesExt),
 	"handoverPastClientExt":       extDefault(&handoverPastClientExt, handoverPastClientExt),
