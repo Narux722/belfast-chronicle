@@ -184,3 +184,22 @@ func TestEngine_Island_UrgentRequests(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_Island_RequestDifficulty: an easy request asks for 80% of what a
+// standard one does and a challenge for 150%, whatever they pay; an urgent one
+// has no difficulty.
+func TestEngine_Island_RequestDifficulty(t *testing.T) {
+	for _, c := range []struct {
+		level, tendency uint32
+		urgent          bool
+		want            uint32
+	}{
+		{1, islandTendencyCommon, false, 150}, {1, islandTendencyEasy, false, 120}, {1, islandTendencyHard, false, 225},
+		{40, islandTendencyCommon, false, 600}, {40, islandTendencyEasy, false, 480}, {40, islandTendencyHard, false, 900},
+		{40, islandTendencyHard, true, 1200},
+	} {
+		if got := orderAskValue(c.level, c.tendency, c.urgent); got != c.want {
+			t.Errorf("level %d, difficulty %d, urgent %t: asks for %d, want %d", c.level, c.tendency, c.urgent, got, c.want)
+		}
+	}
+}

@@ -548,8 +548,28 @@ func orderAskLevel(level uint32) uint32 { return min(level, 40) }
 // level that says it: island_set order_award_coefficient percent of it.
 func (state *islandState) orderAsk(level, tendency uint32, urgent bool) []*protobuf.PB_ISLAND_ITEM {
 	level = orderAskLevel(level)
-	_, funds := orderAward(level, tendency, urgent)
-	return state.orderCost(funds*islandSetInt("order_award_coefficient")/100, level)
+	return state.orderCost(orderAskValue(level, tendency, urgent), level)
+}
+
+// motor: orderAskValue is what an order asks for is worth. A difficulty changes
+// how much is asked and paid (BWIKI, the island's page): what it pays is in
+// island_order_price, and island_set oeder_difficulty_coefficient [80, 150], the
+// only other thing the tables have by difficulty, is taken as what it asks of a
+// standard one's, easy and challenge, in percent.
+func orderAskValue(level, tendency uint32, urgent bool) uint32 {
+	_, funds := orderAward(level, islandTendencyCommon, urgent)
+	value := funds * islandSetInt("order_award_coefficient") / 100
+	var by [2]uint32
+	if urgent || islandSetList("oeder_difficulty_coefficient", &by) != nil {
+		return value
+	}
+	switch tendency {
+	case islandTendencyEasy:
+		return value * by[0] / 100
+	case islandTendencyHard:
+		return value * by[1] / 100
+	}
+	return value
 }
 
 // newCommonOrder is a new order for common slot id, shown after delay.
