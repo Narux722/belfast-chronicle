@@ -68,6 +68,7 @@ func loadChapterLoopTemplates() error {
 			return err
 		}
 		template.events = stageEvents(id, true) // chapterevents.go
+		template.isAI = false                   // nothing moves in Clearing Mode (chapterchampionmove.go)
 		chapterLoopTemplates[id] = template
 	}
 	if unreadable > 0 {

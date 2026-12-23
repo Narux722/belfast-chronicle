@@ -25,6 +25,7 @@ package game
 import (
 	"encoding/json"
 	"math/rand/v2"
+	"slices"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -71,7 +72,27 @@ func (session *chapterSession) enemyAt(row, column uint32) *protobuf.CHAPTERCELL
 	return nil
 }
 
-// championsLeft counts the Siren fleets still standing.
+// fleetsOnMap are the map's cells and its AI fleets: every place an enemy
+// fleet is kept in.
+func (session *chapterSession) fleetsOnMap() []*protobuf.CHAPTERCELLINFO_P13 {
+	return slices.Concat(session.info.GetCellList(), session.info.GetAiList())
+}
+
+// fleetAt is the AI fleet standing on (row, column), or its cell.
+func (session *chapterSession) fleetAt(row, column uint32) *protobuf.CHAPTERCELLINFO_P13 {
+	if champion := session.champion(row, column); champion != nil {
+		return champion
+	}
+	return session.cell(row, column)
+}
+
+// isFleetCell is whether an entry of either list is an enemy fleet that
+// stands.
+func isFleetCell(cell *protobuf.CHAPTERCELLINFO_P13) bool {
+	return isEnemyCell(cell) || cell.GetItemType() == attachChampion && cell.GetItemFlag() != cellFlagDisabled
+}
+
+// championsLeft counts the AI fleets still standing.
 func (session *chapterSession) championsLeft() int {
 	left := 0
 	for _, champion := range session.info.GetAiList() {
@@ -97,7 +118,7 @@ func (session *chapterSession) spawnChampions(wave int, last bool) {
 			due += max(count, 0)
 		}
 	}
-	missing := due - len(session.info.GetAiList())
+	missing := due - session.sirensBrought()
 	if missing <= 0 {
 		return
 	}
@@ -109,11 +130,36 @@ func (session *chapterSession) spawnChampions(wave int, last bool) {
 	}
 	rand.Shuffle(len(free), func(i, j int) { free[i], free[j] = free[j], free[i] })
 	for _, grid := range free[:min(missing, len(free))] {
-		champion := &protobuf.CHAPTERCELLINFO_P13{Pos: cellPos(grid.row, grid.column)}
-		setCell(champion, attachChampion, template.champions[rand.IntN(len(template.champions))], cellFlagActive)
-		session.info.AiList = append(session.info.AiList, champion)
-		session.newChampions = append(session.newChampions, champion)
+		session.addChampion(grid.row, grid.column, template.champions[rand.IntN(len(template.champions))])
 	}
+	session.setMarker(markSirens, uint32(due-missing+min(missing, len(free))))
+}
+
+// addChampion puts an AI fleet on (row, column).
+func (session *chapterSession) addChampion(row, column, expedition uint32) {
+	champion := &protobuf.CHAPTERCELLINFO_P13{Pos: cellPos(row, column)}
+	setCell(champion, attachChampion, expedition, cellFlagActive)
+	session.info.AiList = append(session.info.AiList, champion)
+	session.newChampions = append(session.newChampions, champion)
+}
+
+// markSirens is [markSirens, how many of the stage's Siren fleets its waves
+// brought]: the common fleets that move share their list.
+const markSirens = markWaves + 7
+
+// sirensBrought is how many Siren fleets the waves brought; a sortie of
+// before the counter has no others in the list.
+func (session *chapterSession) sirensBrought() int {
+	if n, ok := session.marker(markSirens); ok {
+		return int(n)
+	}
+	n := 0
+	for _, champion := range session.info.GetAiList() {
+		if slices.Contains(session.template.champions, champion.GetItemId()) {
+			n++
+		}
+	}
+	return n
 }
 
 // takeNewChampions are the Siren fleets placed since the last call, as

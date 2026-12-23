@@ -1,7 +1,6 @@
 package game
 
-// The Siren fleets that chase the player's fleets on the map (motor,
-// 2026-12-07). JP wiki, event 22 (凛冽なりし冬の王冠),
+// The enemy fleets that chase the player's fleets on the map. JP wiki, event 22 (凛冽なりし冬の王冠),
 // "移動の法則": once the friendly fleet's move ends, each time the friendly
 // moves counted from the sortie reach a multiple of N, the elite fleet moves,
 // in principle, 2 cells toward the nearest friendly fleet; N is 2 for the
@@ -16,10 +15,21 @@ package game
 // the cell the boss is known to spawn on (CN wiki, 刷怪点: "精英舰队不会去真的
 // BOSS点", a fleet standing on it isn't chased; known here: the boss standing,
 // or the map's only boss cell). CN wiki: in Clearing Mode the elite fleets
-// don't chase. Only the AI fleets (ai_list) move: the
-// common enemies have ai and ai_mov too and stand still. The client plays the
+// don't chase. The client plays the
 // move from ai_act_list (ChapterAIAction: ai_pos and move_path, each cell
-// walkable) and moves the fleet's champion there (applyToChampion).
+// walkable) and moves the fleet's champion there (applyToChampion): only the
+// AI fleets (ai_list) can move.
+//
+// On some 60 stages the common fleets move too: the rows of their
+// expedition_id_weight_list and elite_expedition_list have the ai 3 the
+// Siren fleets have, with ai_mov 2 (0 on the other stages), and is_ai is 1.
+// They are the ones the wikis tell of: Tower of Transcendence [W JP,
+// セイレーン追撃: "all the mass-produced fleets move toward yours, but only 1
+// cell each time you act twice, half of what the elite ones do"] and
+// Confluence of Nothingness [W EN, Hunter's Tactic: "Mob fleets will approach
+// your closest fleet to them at a rate of 1 step per 2 turns"], and neither
+// in Clearing Mode. So a fleet that moves comes out as an AI fleet, whichever
+// wave or event brings it (putFleet).
 
 import (
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -28,8 +38,43 @@ import (
 const (
 	championChaseAI    = 3 // expedition_data_template.ai of a chasing fleet
 	championChaseSteps = 2 // cells a move goes, "原則2マス"
+	commonChaseSteps   = 1 // a common fleet's, "1マス"
 	championNoMove     = 1000
+
+	commonFleetTypes = 13 // expedition_data_template.type up to it: the common fleets
 )
+
+// fleetMoves is whether a fleet of that expedition goes about the stage's
+// map: the stage lets them (is_ai, never in Clearing Mode) and it has a pace.
+func (template *chapterTemplate) fleetMoves(expedition uint32) bool {
+	return template.isAI && championPeriod(expedition) > 0
+}
+
+// putFleet puts an enemy fleet on cell: in ai_list when it moves, else as the
+// cell's own. It is what map_update has to tell, nil when ai_list does.
+func (session *chapterSession) putFleet(cell *protobuf.CHAPTERCELLINFO_P13, expedition uint32) *protobuf.CHAPTERCELLINFO_P13 {
+	if !session.template.fleetMoves(expedition) {
+		setCell(cell, attachEnemy, expedition, cellFlagActive)
+		return cell
+	}
+	session.addChampion(cell.GetPos().GetRow(), cell.GetPos().GetColumn(), expedition)
+	return nil
+}
+
+// friendlyMoves are the moves the player's fleets have made, as one ends: the
+// map's round counts them and the enemy's turn after each [client: model/vo/
+// chapterleveldata.lua getRound, getRoundNum, IncreaseRound].
+func (session *chapterSession) friendlyMoves() uint32 {
+	return (session.info.GetRound() + 1) / 2
+}
+
+// chaseSteps is how many cells a fleet goes in a move.
+func chaseSteps(expedition uint32) int {
+	if kind := expeditionTemplates[expedition].Type; kind > 0 && kind <= commonFleetTypes {
+		return commonChaseSteps
+	}
+	return championChaseSteps
+}
 
 // championPeriod is every how many friendly moves a Siren fleet moves (0:
 // never).
@@ -88,9 +133,9 @@ func (session *chapterSession) chaseCells(walkable map[[2]uint32]bool, self *pro
 	return pass, stop
 }
 
-// chasePath is the cells a Siren fleet at from walks toward the nearest
-// fleet this move: the start of a shortest path, up to championChaseSteps
-// cells, cut back to the last one it may stop on.
+// chasePath is the cells a fleet at from walks toward the nearest of the
+// player's this move: the start of a shortest path, up to chaseSteps cells,
+// cut back to the last one it may stop on.
 func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERCELLINFO_P13) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
@@ -123,21 +168,21 @@ func (session *chapterSession) chasePath(from [2]uint32, self *protobuf.CHAPTERC
 	for at := *goal; at != from; at = previous[at] {
 		path = append([][2]uint32{at}, path...)
 	}
-	path = path[:min(len(path), championChaseSteps)]
+	path = path[:min(len(path), chaseSteps(self.GetItemId()))]
 	for len(path) > 0 && !stop(path[len(path)-1]) {
 		path = path[:len(path)-1]
 	}
 	return path
 }
 
-// chaseFleets moves, after a friendly move (reply is its SC_13104), the Siren
+// chaseFleets moves, after a friendly move (reply is its SC_13104), the enemy
 // fleets whose turn it is toward the nearest fleet, and tells the client in
 // ai_act_list.
 func (session *chapterSession) chaseFleets(reply *protobuf.SC_13104) {
-	if reply.GetResult() != 0 || session.info.GetLoopFlag() == 1 {
+	if reply.GetResult() != 0 || !session.template.isAI {
 		return
 	}
-	moves := session.info.GetRound()
+	moves := session.friendlyMoves()
 	for _, champion := range session.info.GetAiList() {
 		if champion.GetItemFlag() == cellFlagDisabled {
 			continue

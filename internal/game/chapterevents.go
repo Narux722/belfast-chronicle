@@ -364,8 +364,9 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 // or an enemy on it, it comes out on the nearest free one.
 func (session *chapterSession) placeEventFleet(fleet eventFleet) {
 	if cell := session.nearestFree(fleet.at); cell != nil {
-		setCell(cell, attachEnemy, fleet.expeditions[rand.IntN(len(fleet.expeditions))], cellFlagActive)
-		session.newCells = append(session.newCells, cell)
+		if cell := session.putFleet(cell, fleet.expeditions[rand.IntN(len(fleet.expeditions))]); cell != nil {
+			session.newCells = append(session.newCells, cell)
+		}
 	}
 }
 
@@ -430,7 +431,7 @@ func (session *chapterSession) springUpTo(event *stageEvent, n uint32) {
 // fleetsOf are how many fleets of those expeditions stand on the map and how
 // many are down.
 func (session *chapterSession) fleetsOf(expeditions []uint32) (standing, down int) {
-	for _, cell := range slices.Concat(session.info.GetCellList(), session.info.GetAiList()) {
+	for _, cell := range session.fleetsOnMap() {
 		switch {
 		case !isEnemyAttach(cell.GetItemType()) || !slices.Contains(expeditions, cell.GetItemId()):
 		case cell.GetItemFlag() == cellFlagDisabled:

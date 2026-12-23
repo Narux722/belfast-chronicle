@@ -92,11 +92,11 @@ func TestEngine_Map_EventFleets(t *testing.T) {
 		session := stageLaidOut(t, id, loop)
 		for _, event := range template.events {
 			for _, fleet := range event.fleets {
-				cell := session.cell(fleet.at[0], fleet.at[1])
+				cell := session.fleetAt(fleet.at[0], fleet.at[1])
 				if !session.walkableCell(fleet.at[0], fleet.at[1]) {
 					t.Errorf("%d loop %v: event %d's fleet on %v, which isn't walkable", id, loop, event.id, fleet.at)
 				}
-				there := cell != nil && cell.GetItemType() == attachEnemy && cell.GetItemFlag() == cellFlagActive && slices.Contains(fleet.expeditions, cell.GetItemId())
+				there := isFleetCell(cell) && slices.Contains(fleet.expeditions, cell.GetItemId())
 				if there != (event.spring.when == springOpen) {
 					t.Errorf("%d loop %v: event %d (%q), its fleet on %v: %v", id, loop, event.id, event.spring.when, fleet.at, cell)
 				}
@@ -129,6 +129,11 @@ func TestEngine_Map_SirensBeforeTheWave(t *testing.T) {
 			}
 			session := stageLaidOut(t, id, loop)
 			standing := len(escortCells(session))
+			for _, fleet := range session.info.GetAiList() { // the ones that move, but the waves' Siren fleets
+				if isFleetCell(fleet) && !slices.Contains(template.champions, fleet.GetItemId()) {
+					standing++
+				}
+			}
 			if want := sirens + template.escortsOf(0); standing != want {
 				t.Errorf("%d loop %v: opens with %d fleets (%d)", id, loop, standing, want)
 			}
@@ -154,17 +159,14 @@ func statusesAfter(t *testing.T, id uint32, loop bool, n int, first ...uint32) [
 	list := [][]uint32{slices.Clone(session.info.GetExtraFlagList())}
 	for battle := range n {
 		var at [2]uint32
-		if battle < len(first) {
-			for _, cell := range escortCells(session) {
-				if session.cell(cell[0], cell[1]).GetItemId() == first[battle] && session.broughtTo(cell) {
-					at = cell
-				}
+		for _, fleet := range session.fleetsOnMap() {
+			id := fleet.GetItemId()
+			wanted := !isDecoy(id) && !slices.Contains(session.eventExpeditions(), id)
+			if battle < len(first) {
+				wanted = id == first[battle] && session.broughtTo([2]uint32{fleet.GetPos().GetRow(), fleet.GetPos().GetColumn()})
 			}
-		} else {
-			for _, cell := range escortCells(session) {
-				if id := session.cell(cell[0], cell[1]).GetItemId(); !isDecoy(id) && !slices.Contains(session.eventExpeditions(), id) {
-					at = cell
-				}
+			if isFleetCell(fleet) && wanted {
+				at = [2]uint32{fleet.GetPos().GetRow(), fleet.GetPos().GetColumn()}
 			}
 		}
 		beatCell(t, session, session.info.MainGroupList[0], at[0], at[1])

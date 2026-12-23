@@ -91,7 +91,7 @@ func (session *chapterSession) supportGroupByID(id uint32) *protobuf.GROUPINCHAP
 
 // strikable is an enemy a strike hurts: an active non-boss enemy fleet.
 func strikable(cell *protobuf.CHAPTERCELLINFO_P13) bool {
-	return isEnemyCell(cell) && cell.GetItemType() != attachBoss && !earlierBoss(cell)
+	return isFleetCell(cell) && cell.GetItemType() != attachBoss && !earlierBoss(cell)
 }
 
 // damageEnemy takes amount ten-thousandths more of the enemy's HP, never
@@ -120,7 +120,7 @@ func (session *chapterSession) missileStrike(row, column uint32) *protobuf.SC_13
 	if damage == 0 {
 		return strikeReply(row, column, hit)
 	}
-	for _, cell := range session.info.GetCellList() {
+	for _, cell := range session.fleetsOnMap() {
 		r, c := int(cell.GetPos().GetRow()), int(cell.GetPos().GetColumn())
 		if r < int(row)-1 || r > int(row)+1 || c < int(column)-1 || c > int(column)+1 || !strikable(cell) || session.missiled(cell) {
 			continue
@@ -138,7 +138,7 @@ func (session *chapterSession) missileStrike(row, column uint32) *protobuf.SC_13
 // what the fog covers isn't reached (chapterfog.go).
 func (session *chapterSession) airSupport(row, column uint32) *protobuf.SC_13104 {
 	var hit []*protobuf.CHAPTERCELLINFO_P13
-	for _, cell := range session.info.GetCellList() {
+	for _, cell := range session.fleetsOnMap() {
 		r, c := int(cell.GetPos().GetRow()), int(cell.GetPos().GetColumn())
 		if r < int(row)-1 || r > int(row) || c < int(column)-2 || c > int(column)+2 || !session.uncovered(cell.GetPos().GetRow(), cell.GetPos().GetColumn()) {
 			continue
