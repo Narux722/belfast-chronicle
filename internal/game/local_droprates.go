@@ -3,9 +3,9 @@
 package game
 
 // More item drops in the campaign (local), asked to make farming
-// pleasant. Upstream's loot follows one capture (scenarioDrops, battle.go):
-// a common enemy fleet gives 9 coins and nothing else; a boss its Specialized
-// Cores, 44 coins, draws from each of the chapter's award pools (one of the
+// pleasant. The engine's loot (scenarioDrops, battle.go): a common enemy fleet
+// gives its coins, at times a ship and nothing else; a boss its Specialized
+// Cores, its coins, draws from each of the chapter's award pools (one of the
 // tech packs, three of the gear parts...: bossloot.go) and one ship. The same loot is
 // rolled for the Operational Handover's sorties (chapterauto.go).
 //

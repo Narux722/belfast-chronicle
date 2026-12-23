@@ -2,18 +2,16 @@
 
 package game
 
-// The campaign's ship drops without a source (local).
-// The engine caps each fleet's ship by the
-// rarity it shows and gives the boss's ship for sure with S
-// (chapterships.go); this layer:
+// More ships from the campaign (local).
+// The engine caps each fleet's ship by the rarity it shows, gives the boss's for
+// sure with S and the others' by their size (chapterships.go); this layer:
 //   - boss_ship_any_rank: the boss drops a ship whatever the score;
 //   - otherwise a boss without S drops one with boss_ship_percent, and the
-//     other fleets with common_ship_percent;
+//     other fleets with common_ship_percent, when it is more than the engine's;
 //   - which ship: a rarity drawn by its weight among the rarities the list
 //     holds (common_rarity_weights, boss_rarity_weights; 2 Common, 3 Rare, 4
 //     Elite, 5 SR), then one of that rarity at even odds.
-// Off, a ship drops only from a boss beaten with S, at even odds. Read the
-// first time a ship drop is rolled.
+// Off, the engine's. Read the first time a ship drop is rolled.
 //
 // data/<region>/server/map_ships.json:
 //
@@ -50,7 +48,7 @@ var mapShips = sync.OnceValue(func() *mapShipsConfig {
 	}
 	var config mapShipsConfig
 	if err := gamedata.DecodeStrict(raw, &config); err != nil {
-		logger.WithFields("MapShips").Warn(fmt.Sprintf("map_ships.json: %v (ships only from a boss beaten with S)", err))
+		logger.WithFields("MapShips").Warn(fmt.Sprintf("map_ships.json: %v (the ships are the engine's)", err))
 		return nil
 	}
 	logger.WithFields("MapShips").Info(fmt.Sprintf("map ship drops: %v (boss any rank %v, common %d%%, boss without S %d%%)", config.Enabled, config.BossShipAnyRank, config.CommonShipPercent, config.BossShipPercent))
@@ -60,23 +58,23 @@ var mapShips = sync.OnceValue(func() *mapShipsConfig {
 	return &config
 })
 
-// localShipDropRoll tells whether a fleet that doesn't drop a ship for sure
-// drops one, false when the option is off.
-func localShipDropRoll(boss bool) bool {
+// localShipChance is how many times in 100 a fleet that doesn't drop a ship for
+// sure drops one: the engine's when the option is off or gives less.
+func localShipChance(boss bool, chance uint32) uint32 {
 	config := mapShips()
 	switch {
 	case config == nil:
-		return false
+		return chance
 	case boss && config.BossShipAnyRank:
-		return true
+		return 100
 	case boss:
-		return rand.Uint32N(100) < config.BossShipPercent
+		return max(chance, config.BossShipPercent)
 	}
-	return rand.Uint32N(100) < config.CommonShipPercent
+	return max(chance, config.CommonShipPercent)
 }
 
 // localShipPick is the index in ships of the one dropped, -1 when the
-// option is off (the engine draws at even odds).
+// option is off (the engine draws).
 func localShipPick(ships []dropRef, boss bool) int {
 	config := mapShips()
 	if config == nil {
@@ -117,6 +115,6 @@ func localShipPick(ships []dropRef, boss bool) int {
 
 // The layer comes in through the engine's extension points.
 func init() {
-	enemyShipRollExt = localShipDropRoll
+	enemyShipChanceExt = localShipChance
 	enemyShipPickExt = localShipPick
 }

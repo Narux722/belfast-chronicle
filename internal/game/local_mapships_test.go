@@ -7,7 +7,8 @@ import (
 )
 
 // TestLocal_Map_ShipsOfLayer: with map_ships.json as it comes, the boss drops
-// a ship with any rank and the common ones near 20 %; the rarities follow
+// a ship with any rank and the common ones by the engine's, which is more than
+// its 20 %; the rarities follow
 // their weights (the SR only from the boss).
 func TestLocal_Map_ShipsOfLayer(t *testing.T) {
 	template := chapterTemplates[304]
@@ -17,8 +18,9 @@ func TestLocal_Map_ShipsOfLayer(t *testing.T) {
 		t.Errorf("boss with A: %d ships in 300 (any rank)", got)
 	}
 	n := 4000
-	if got := released(template, common, scoreS, n); got < n*15/100 || got > n*25/100 {
-		t.Errorf("common fleet: %d ships in %d (20 %%)", got, n)
+	want := int(shipChance(common, scoreS))
+	if got := released(template, common, scoreS, n); got < n*(want-5)/100 || got > n*(want+5)/100 {
+		t.Errorf("common fleet: %d ships in %d (%d %%)", got, n, want)
 	}
 	byRarity := map[uint32]int{}
 	for range n {
