@@ -57,6 +57,7 @@ This file becomes the next version's when it is released.
 - **Operation Siren's compass** counts the enemies beaten in the zone after logging in, not the ones of every zone.
 - **The missions on the level and stars of a ship an event lends** started at 0 the day she came, and only counted her as she is from the next login on.
 - **Exercises stored EXP on ships at their level cap**, which the game doesn't show until the next login. They give none past it, as in the official game: only sorties do.
+- **A ship that fought at morale 0 only lost affinity when the battle was won.** A defeat takes it too, as in the official game.
 
 ## Upgrading
 
