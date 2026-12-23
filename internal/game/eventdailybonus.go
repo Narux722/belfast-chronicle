@@ -140,6 +140,24 @@ func eventMapPTDrop(template *chapterTemplate, now time.Time) (kind, id uint32) 
 	return 0, 0
 }
 
+// bossPTDrop is the PT the map's boss pays, for the maps of the older events, whose
+// activity doesn't name one the client's tables still have: the game shows their
+// bonus all the same.
+func bossPTDrop(template *chapterTemplate, now time.Time) (kind, id uint32) {
+	for _, boss := range template.bosses {
+		for _, entry := range eventPTTables()[boss] {
+			if _, open := openActivity(entry[0], now); !open {
+				continue
+			}
+			if len(entry) == 3 {
+				return dropTypeResource, entry[1]
+			}
+			return entry[1], entry[2]
+		}
+	}
+	return 0, 0
+}
+
 // eventDailyBonusDrops multiplies the map's PT in a won boss battle's drops
 // by the day's bonus while the chapter has one left.
 func (game *Game) eventDailyBonusDrops(ctx context.Context, commanderID uint32, template *chapterTemplate, boss bool, now time.Time, drops []*protobuf.DROPINFO) ([]*protobuf.DROPINFO, error) {
@@ -161,7 +179,9 @@ func (game *Game) eventDailyBonusDrops(ctx context.Context, commanderID uint32, 
 func applyDailyBonus(drops []*protobuf.DROPINFO, template *chapterTemplate, rate uint32, now time.Time) []*protobuf.DROPINFO {
 	kind, id := eventMapPTDrop(template, now)
 	if id == 0 {
-		return drops
+		if kind, id = bossPTDrop(template, now); id == 0 {
+			return drops
+		}
 	}
 	out := make([]*protobuf.DROPINFO, len(drops))
 	for i, drop := range drops {

@@ -96,6 +96,23 @@ func TestOracle_Events_BonusOfDay(t *testing.T) {
 	t.Logf("%d chapters with a bonus, %d cases", withBonus, cases)
 }
 
+// TestEngine_Events_BonusOfOlderMaps: the maps whose activity names no PT that the
+// client still has pay the bonus on what their boss gives. The game shows theirs.
+func TestEngine_Events_BonusOfOlderMaps(t *testing.T) {
+	const activity, boss = 990100, 990101
+	activityConfigs[activity] = activityConfig{ID: activity, Time: gamedata.Window{Always: true}}
+	tables := eventPTTables()
+	tables[boss] = [][]uint32{{activity + 1, 700, 9}, {activity, 121, 20}}
+	eventDailyBonuses()[boss] = eventDailyBonus{times: 1}
+	t.Cleanup(func() { delete(activityConfigs, activity); delete(tables, boss); delete(eventDailyBonuses(), boss) })
+	template := &chapterTemplate{id: 990102, mapID: 990103, bosses: []uint32{boss}}
+	rest, rate := chapterDailyBonus(template, 0)
+	got := applyDailyBonus([]*protobuf.DROPINFO{dropInfo(dropTypeResource, 121, 20), dropInfo(dropTypeResource, 700, 9)}, template, rate, time.Now())
+	if rest != 1 || got[0].GetNumber() != 100 || got[1].GetNumber() != 9 {
+		t.Errorf("%d wins with the bonus x%d: the map's PT %d (want 100), another's %d (want 9)", rest, rate, got[0].GetNumber(), got[1].GetNumber())
+	}
+}
+
 // TestEngine_Events_BonusOfDay: on the day's first win against the boss of
 // an open event map, only the map's PT (the one the bonus icon shows) is
 // multiplied; with today's wins used up, nothing. And today's wins go back

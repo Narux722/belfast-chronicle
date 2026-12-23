@@ -181,6 +181,7 @@ This file becomes the next version's when it is released.
 - **The Siren fleets that move** (the event maps from 2018 on) moved on the server and stood still on the screen: the game was told of the move without one of its fields and dropped it in silence. They were no longer where they were seen until the next login.
 - **Connection.** A part of the new day that fails doesn't cut the connection nor stop the rest; a midnight is told again to a game that came back and dropped once more before hearing it; and a game that closes its connection on Windows isn't logged as an error.
 - **A ship an event lends** stayed for good if the commander built another of hers meanwhile. She leaves as her event ends, unless the event gives her.
+- **The first win of the day** gives its bonus also on the maps of the older events (Ink-Stained Steel Sakura, Fallen Wings and Empyreal Tragicomedy). The game showed it and only the points of the ordinary win came.
 
 ## Upgrading
 
