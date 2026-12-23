@@ -548,17 +548,37 @@ func orderAskLevel(level uint32) uint32 { return min(level, 40) }
 // level that says it: island_set order_award_coefficient percent of it.
 func (state *islandState) orderAsk(level, tendency uint32, urgent bool) []*protobuf.PB_ISLAND_ITEM {
 	level = orderAskLevel(level)
-	return state.orderCost(orderAskValue(level, tendency, urgent), level)
+	return state.orderCost(orderAskValue(level, tendency, urgent)) // motor: by its worth alone
+}
+
+// motor: orderWorth is what a standard order of an order level asks for is worth,
+// a step at each level where what it pays changes in island_order_price (10, 20,
+// 30). No table has it. Recordings of the official game ask for 96 at level 7, for
+// 195 and 196 at one that pays what level 10 does and for 770 at level 39, and the
+// challenges from level 42 on for 1,155 to 1,200, 150% of 800 (orderAskValue):
+// whole items make up a little less than the worth. The ones of the first two
+// steps are of October 2025. no source: the 400 of levels 20 to 29, twice the step
+// before as the others are.
+func orderWorth(level uint32) uint32 {
+	switch {
+	case level < 10:
+		return 100
+	case level < 20:
+		return 200
+	case level < 30:
+		return 400
+	}
+	return 800
 }
 
 // motor: orderAskValue is what an order asks for is worth. A difficulty changes
 // how much is asked and paid (BWIKI, the island's page): what it pays is in
-// island_order_price, and island_set oeder_difficulty_coefficient [80, 150], the
-// only other thing the tables have by difficulty, is taken as what it asks of a
-// standard one's, easy and challenge, in percent.
+// island_order_price, and what it asks of a standard one's in island_set
+// oeder_difficulty_coefficient [80, 150], easy and challenge, in percent (orderWorth
+// for the challenge). An urgent one asks for as much as a standard one: 96, the
+// one of the recording at level 7.
 func orderAskValue(level, tendency uint32, urgent bool) uint32 {
-	_, funds := orderAward(level, islandTendencyCommon, urgent)
-	value := funds * islandSetInt("order_award_coefficient") / 100
+	value := orderWorth(level)
 	var by [2]uint32
 	if urgent || islandSetList("oeder_difficulty_coefficient", &by) != nil {
 		return value
@@ -675,28 +695,74 @@ func (state *islandState) orderItemPool() (owned, all []uint32) {
 }
 
 // orderCost draws what an order of an order level asks for: no source one to
-// three kinds of items (more as the level rises), worth value together,
-// rather ones the island holds.
-func (state *islandState) orderCost(value, level uint32) []*protobuf.PB_ISLAND_ITEM {
+// three kinds of items, worth value together, rather ones the island holds.
+// motor: one to three at any level, each at least a fifth of the worth and the
+// rest at random, in whole items that don't go past it: a level 7 request asks
+// for 6 Coal and 2 Raw Timber, half and half are 8 Raw Timber and 9 Grass, and the
+// transport jobs of level 40 go from 12 Saltwater Fish Meat, 4,800 of 4,800, to
+// 45 Citrus Fruit, 17 Strawberries and 9 Copper Ore, 4,743 (recordings of the
+// official game). None of the recorded ones is worth less than 93% of it, so what
+// falls short is drawn again.
+func (state *islandState) orderCost(value uint32) []*protobuf.PB_ISLAND_ITEM {
 	owned, all := state.orderItemPool()
 	if len(all) == 0 {
 		return nil
 	}
-	kinds := 1 + rand.IntN(min(3, 1+int(level)/10))
-	share := max(value/uint32(kinds), 1)
+	var best []*protobuf.PB_ISLAND_ITEM
+	most := uint32(0)
+	for range 30 {
+		cost, worth := drawOrderCost(owned, all, value)
+		if best == nil || worth <= value && (worth > most || most > value) {
+			best, most = cost, worth
+		}
+		if most <= value && most*100 >= value*93 {
+			break
+		}
+	}
+	return best
+}
+
+// motor: drawOrderCost draws items worth value or a little less, and what they are
+// worth.
+func drawOrderCost(owned, all []uint32, value uint32) ([]*protobuf.PB_ISLAND_ITEM, uint32) {
+	worth := uint32(0)
+	// motor: the percent of the worth of each kind
+	shares := orderShares(1 + rand.IntN(3))
 	var cost []*protobuf.PB_ISLAND_ITEM
 	taken := map[uint32]bool{}
-	for range kinds {
+	left := value // motor: the last kind makes up what the whole items before it left
+	for i, percent := range shares {
+		share := max(value*percent/100, 1)
+		if i == len(shares)-1 {
+			share = max(left, 1)
+		}
 		id, ok := pickOrderItem(owned, all, share, taken)
 		if !ok {
 			break
 		}
 		taken[id] = true
 		price := islandOrderItems[id].OrderPrice
-		count := min(max((share+price/2)/price, 1), 999)
+		count := min(max(share/price, 1), 999) // motor: not past its share
+		left -= min(price*count, left)
+		worth += price * count
 		cost = append(cost, &protobuf.PB_ISLAND_ITEM{Id: proto.Uint32(id), Num: proto.Uint32(count)})
 	}
-	return cost
+	return cost, worth
+}
+
+// motor: orderShares splits a worth among kinds of items, in percent: a fifth of
+// it each and the rest at random.
+func orderShares(kinds int) []uint32 {
+	shares, rest := make([]uint32, kinds), 100-20*kinds
+	for i := range shares {
+		extra := rest
+		if i < kinds-1 {
+			extra = rand.IntN(rest + 1)
+		}
+		shares[i], rest = uint32(20+extra), rest-extra
+	}
+	rand.Shuffle(kinds, func(i, j int) { shares[i], shares[j] = shares[j], shares[i] })
+	return shares
 }
 
 // pickOrderItem draws an item worth at most share if it can, among those

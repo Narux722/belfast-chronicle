@@ -84,13 +84,11 @@ func TestEngine_Island_RequestsFrom41(t *testing.T) {
 			}
 			return most
 		}
-		// amounts are rounded to whole items, so what is asked goes a little
-		// past what is paid
-		if got, limit := worth(100), at40*3/2; got > limit {
-			t.Errorf("a level 100 request asks for %d, a level 40 one pays %d", got, at40)
+		if got := worth(100); got > orderWorth(40) || got < orderWorth(40)*93/100 {
+			t.Errorf("a level 100 request asks for up to %d, a level 40 one for %d", got, orderWorth(40))
 		}
-		if value, level := state.shipOrderValue(); value != at40 || level != 40 {
-			t.Errorf("a transport job at level 100 is worth %d of level %d, want %d of 40", value, level, at40)
+		if value := state.shipOrderValue(); value != 6*orderWorth(40) {
+			t.Errorf("a transport job at level 100 is worth %d, want %d", value, 6*orderWorth(40))
 		}
 		return nil
 	})
@@ -187,19 +185,142 @@ func TestEngine_Island_UrgentRequests(t *testing.T) {
 
 // TestEngine_Island_RequestDifficulty: an easy request asks for 80% of what a
 // standard one does and a challenge for 150%, whatever they pay; an urgent one
-// has no difficulty.
+// has no difficulty and asks for what a standard one does.
 func TestEngine_Island_RequestDifficulty(t *testing.T) {
 	for _, c := range []struct {
 		level, tendency uint32
 		urgent          bool
 		want            uint32
 	}{
-		{1, islandTendencyCommon, false, 150}, {1, islandTendencyEasy, false, 120}, {1, islandTendencyHard, false, 225},
-		{40, islandTendencyCommon, false, 600}, {40, islandTendencyEasy, false, 480}, {40, islandTendencyHard, false, 900},
-		{40, islandTendencyHard, true, 1200},
+		{1, islandTendencyCommon, false, 100}, {1, islandTendencyEasy, false, 80}, {1, islandTendencyHard, false, 150},
+		{19, islandTendencyCommon, false, 200}, {20, islandTendencyCommon, false, 400}, {30, islandTendencyCommon, false, 800},
+		{40, islandTendencyCommon, false, 800}, {40, islandTendencyEasy, false, 640}, {40, islandTendencyHard, false, 1200},
+		{40, islandTendencyHard, true, 800},
 	} {
 		if got := orderAskValue(c.level, c.tendency, c.urgent); got != c.want {
 			t.Errorf("level %d, difficulty %d, urgent %t: asks for %d, want %d", c.level, c.tendency, c.urgent, got, c.want)
 		}
+	}
+}
+
+// TestEngine_Island_TransportWorth: a transport job is worth what the recordings of
+// the official game show at each level, it sails that many seconds and pays a
+// quarter of it as it is loaded; no request nor job goes past its worth, and they
+// ask for one, two and three kinds of items.
+func TestEngine_Island_TransportWorth(t *testing.T) {
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now()).ID
+	inTx(t, game, commander, func(tx *Tx) error {
+		state, err := tx.island()
+		if err != nil {
+			return err
+		}
+		worth := func(items []*protobuf.PB_ISLAND_ITEM) uint32 {
+			value := uint32(0)
+			for _, item := range items {
+				value += islandOrderItems[item.GetId()].OrderPrice * item.GetNum()
+			}
+			return value
+		}
+		for level, want := range map[uint32]uint32{4: 400, 8: 400, 19: 1200, 39: 4800, 45: 4800} {
+			state.public().Level = proto.Uint32(level)
+			kinds := map[int]int{}
+			for range 400 {
+				cost, reward := state.newShipGoods()
+				kinds[len(cost)]++
+				for _, goods := range [][]*protobuf.PB_ISLAND_ITEM{cost, reward} {
+					if got := worth(goods); got > want || got < want*9/10 {
+						t.Fatalf("level %d: a job of %d, want up to %d: %v", level, got, want, goods)
+					}
+				}
+				if got := state.shipLoadTime(cost); got != worth(cost) {
+					t.Fatalf("level %d: a job of %d sails %d s", level, worth(cost), got)
+				}
+			}
+			if len(kinds) != 3 {
+				t.Errorf("level %d: jobs of %v kinds of items", level, kinds)
+			}
+		}
+		return nil
+	})
+	for range 200 {
+		for kinds := 1; kinds <= 3; kinds++ {
+			sum := uint32(0)
+			for _, share := range orderShares(kinds) {
+				if share < 20 {
+					t.Fatalf("a share of %d%% among %d", share, kinds)
+				}
+				sum += share
+			}
+			if sum != 100 {
+				t.Fatalf("shares of %d%% among %d", sum, kinds)
+			}
+		}
+	}
+}
+
+// TestEngine_Island_RequestsUnderWay: a request, an offer and the transport jobs
+// asked for before their worth changed end as they were: what they ask for, how
+// long they take and what they bring.
+func TestEngine_Island_RequestsUnderWay(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now()).ID
+	now := serverNow()
+	const at, sailing = 301, 302
+	items := func(id, num uint32) []*protobuf.PB_ISLAND_ITEM {
+		return []*protobuf.PB_ISLAND_ITEM{{Id: proto.Uint32(id), Num: proto.Uint32(num)}}
+	}
+	inTx(t, game, commander, func(tx *Tx) error {
+		state, err := tx.ownIslandOrders(now)
+		if err != nil {
+			return err
+		}
+		state.public().Level = proto.Uint32(40)
+		state.addIslandItem(2601, 99)
+		state.addIslandItem(2800, 99)
+		orders := state.orders()
+		request := state.orderSlot(101)
+		request.Cost, request.OrderLv, request.SubmitTime = items(2601, 11), proto.Uint32(40), proto.Uint32(uint32(now.Unix())-60)
+		load := func(state uint32) []*protobuf.PB_ISLAND_ORDER_SHIP_LOAD {
+			return []*protobuf.PB_ISLAND_ORDER_SHIP_LOAD{{Id: proto.Uint32(2800), Num: proto.Uint32(50), State: proto.Uint32(state)}}
+		}
+		orders.ShipSlotList = []*protobuf.PB_ISLAND_ORDER_SHIP_SLOT{
+			{Id: proto.Uint32(at), State: proto.Uint32(islandShipSlotWaiting), GetTime: proto.Uint32(0), Cost: load(0), Reward: items(2601, 10), LoadTime: proto.Uint32(1800), FinishNum: proto.Uint32(0), AutoTime: proto.Uint32(0)},
+			{Id: proto.Uint32(sailing), State: proto.Uint32(islandShipSlotSubmited), GetTime: proto.Uint32(uint32(now.Unix()) - 5), Cost: load(islandShipLoaded), Reward: items(2601, 7), LoadTime: proto.Uint32(1800), FinishNum: proto.Uint32(0), AutoTime: proto.Uint32(0)},
+		}
+		return nil
+	})
+	inTx(t, game, commander, func(tx *Tx) error {
+		state, err := tx.ownIslandOrders(now)
+		if err != nil {
+			return err
+		}
+		if cost := state.orderSlot(101).Cost; len(cost) != 1 || cost[0].GetId() != 2601 || cost[0].GetNum() != 11 {
+			t.Errorf("the request asks for %v now", cost)
+		}
+		if slot := state.shipSlot(at); len(slot.Cost) != 1 || slot.Cost[0].GetNum() != 50 || slot.GetLoadTime() != 1800 {
+			t.Errorf("the job waiting is %v now", slot)
+		}
+		return nil
+	})
+	client := fakeClient(commander)
+	if err := game.handleIslandShipOrderLoad(client, &protobuf.CS_21416{ShipSlotId: proto.Uint32(at), ItemId: []uint32{2800}}); err != nil {
+		t.Fatal(err)
+	}
+	loaded := firstOne[*protobuf.SC_21417](t, client, 21417)
+	if funds := uint32(50 * 12 * 25 / 100); loaded.GetResult() != 0 || len(loaded.DropList) != 1 || loaded.DropList[0].GetNumber() != funds {
+		t.Errorf("loading it: %v, want %d funds", loaded, funds)
+	}
+	if sails := loaded.GetGetTime() - uint32(now.Unix()); sails < 1800 || sails > 1810 {
+		t.Errorf("it sails %d s, want 1800", sails)
+	}
+	client = fakeClient(commander)
+	if err := game.handleIslandShipOrderOp(client, &protobuf.CS_21408{ShipSlotId: proto.Uint32(sailing), Type: proto.Uint32(islandShipOpGetAward)}); err != nil {
+		t.Fatal(err)
+	}
+	back := firstOne[*protobuf.SC_21409](t, client, 21409)
+	if back.GetResult() != 0 || len(back.DropList) != 1 || back.DropList[0].GetId() != 2601 || back.DropList[0].GetNumber() != 7 {
+		t.Errorf("the job at sea brings %v, want 7 of 2601", back)
 	}
 }
