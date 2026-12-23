@@ -57,6 +57,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 		case isIslandDrop(kind):
 			// the island's own rewards (addIslandDrops)
 			island = append(island, entry)
+		case kind == dropTypeResource && materialResources()[id] != 0:
+			// motor: a building's material, kept with its page (buildingbuff.go)
+			if err := tx.addMaterialResource(id, count, time.Now()); err != nil {
+				return err
+			}
 		case kind == dropTypeResource:
 			if err := tx.AddResource(id, count); err != nil {
 				return err
