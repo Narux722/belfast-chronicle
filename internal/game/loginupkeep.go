@@ -46,6 +46,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 	if err := game.monthCardLogin(ctx, commander, now); err != nil {
 		return err
 	}
+	// motor: Akashi's gifts for the affection reached before they were sent (akashigifts.go)
+	if err := game.akashiGiftsLogin(ctx, commander.ID); err != nil {
+		return err
+	}
 	// motor: the main secretary's affinity for the time gone by (affinity.go)
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error { return newTx(ctx, queries, commander.ID).secretaryAffinity(now) }); err != nil {
 		return err
