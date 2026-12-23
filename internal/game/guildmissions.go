@@ -1,8 +1,10 @@
 package game
 
 import (
+	"context"
 	"database/sql"
 	"errors"
+	"maps"
 	"math"
 	"slices"
 	"time"
@@ -73,7 +75,11 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 				SkinID: ship.SkinID, Level: ship.Level, DispatchedAt: at,
 			})
 		}
-		rows[0].Efficiency = guildFleetEfficiency(guildBaseEvents[mission.EventID], rows)
+		weighed, err := weighShips(ctx, tx.Queries, client.CommanderID, ids) // motor: shippower.go
+		if err != nil {
+			return err
+		}
+		rows[0].Efficiency = guildFleetEfficiency(guildBaseEvents[mission.EventID], rows, weighed)
 		if mission.StartTime == 0 {
 			mission.StartTime, mission.UpdatedAt = at, at
 		}
@@ -102,18 +108,23 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 // guildFleetEfficiency is a dispatched fleet's efficiency as the client
 // shows it (GuildMission.CalcMyEffect): (20 + total level^0.7) x
 // (1 + power / (power + 12500)), the power being each ship's combat power
-// (Ship:getShipCombatPower) from its level's attributes, without gear.
+// (Ship:getShipCombatPower): the one of weighed, or, for a ship that isn't
+// there, from its level's attributes, without gear.
 // motor: with what the client's "Efficiency Increased" adds to it
 // (GuildMissionFormationPage:CalcEffectAddition): each ship of a type the
 // mission recommends (ship_type_effect, "CL, CA increased efficiency"), and
 // twice the whole for a fleet with enough ships of an elite mission's class
 // (extra_squadron, "3 Brooklyn-class CL or more").
-func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationShip) uint32 {
+func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationShip, weighed map[uint32]weighedShip) uint32 {
 	levels, power := 0.0, 0.0
 	kinds, squadron := uint32(0), uint32(0)
 	for _, ship := range ships {
 		levels += float64(ship.Level)
-		power += shipCombatPower(ship)
+		if own, ok := weighed[ship.ShipID]; ok {
+			power += own.power
+		} else {
+			power += shipCombatPower(ship)
+		}
 		stats := guildShipAttrs[ship.TemplateID]
 		kinds += guildShipEffect(event.ShipType, stats.Type)
 		if slices.Contains(stats.TagList, event.ExtraSquadron) {
@@ -125,6 +136,39 @@ func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationS
 		efficiency = efficiency * event.ExtraSquadronPct / 100
 	}
 	return efficiency
+}
+
+// weigh reads the members' ships on the running missions with attribute
+// targets, which the client counts with all a ship has
+// (GuildMissionFormationPage:CalcScoreAddition).
+func (state *guildOperationState) weigh(ctx context.Context, queries *db.Queries) error {
+	targets := false
+	for _, mission := range state.missions {
+		event := guildBaseEvents[mission.EventID]
+		targets = targets || mission.StartTime != 0 && mission.FinishedAt == 0 && len(event.AttrAcc)+len(event.AttrCount) > 0
+	}
+	if !targets {
+		return nil
+	}
+	owned, err := queries.ListGuildMissionOwnShips(ctx, state.op.ID)
+	if err != nil {
+		return err
+	}
+	byOwner := map[uint32][]uint32{}
+	for _, ship := range owned {
+		if mission := state.mission(ship.EventID); mission != nil && mission.FinishedAt == 0 {
+			byOwner[ship.CommanderID] = append(byOwner[ship.CommanderID], ship.ShipID)
+		}
+	}
+	state.weighed = map[uint32]weighedShip{}
+	for owner, ids := range byOwner {
+		ships, err := weighShips(ctx, queries, owner, ids)
+		if err != nil {
+			return err
+		}
+		maps.Copy(state.weighed, ships)
+	}
+	return nil
 }
 
 // guildMissionElite is guild_base_event type 2 (GuildMission:IsEliteType).

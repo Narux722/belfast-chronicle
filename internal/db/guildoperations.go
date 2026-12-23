@@ -1,8 +1,36 @@
 package db
 
-// Hand-written queries of the guild boss's bar (game/guildbosspoints.go).
+// Hand-written queries of the guild operations: the boss's bar
+// (game/guildbosspoints.go) and the members' ships on the missions
+// (game/guildmissions.go).
 
 import "context"
+
+// GuildMissionOwnShip is a ship a member sent to a mission and still has.
+type GuildMissionOwnShip struct {
+	EventID, CommanderID, ShipID uint32
+}
+
+// ListGuildMissionOwnShips are an operation's ships on its missions that are
+// in their owner's dock.
+func (q *Queries) ListGuildMissionOwnShips(ctx context.Context, operationID uint32) ([]GuildMissionOwnShip, error) {
+	rows, err := q.db.QueryContext(ctx, `SELECT o.event_id, o.commander_id, o.ship_id FROM guild_operation_ships o
+JOIN ships s ON s.id = o.ship_id AND s.commander_id = o.commander_id
+WHERE o.operation_id = ? ORDER BY o.event_id, o.commander_id, o.fleet, o.slot`, operationID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ships []GuildMissionOwnShip
+	for rows.Next() {
+		var ship GuildMissionOwnShip
+		if err := rows.Scan(&ship.EventID, &ship.CommanderID, &ship.ShipID); err != nil {
+			return nil, err
+		}
+		ships = append(ships, ship)
+	}
+	return ships, rows.Err()
+}
 
 // SetGuildBossBarParams are the bar of an operation's boss and what is off it.
 type SetGuildBossBarParams struct {

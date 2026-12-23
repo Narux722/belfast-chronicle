@@ -62,6 +62,9 @@ type guildOperationState struct {
 	missions []db.GuildOperationMission
 	nodes    []db.GuildOperationNode
 	ships    []db.GuildOperationShip
+	// motor: the members' own ships on running missions with attribute
+	// targets, as they are now, by ship id (shippower.go)
+	weighed map[uint32]weighedShip
 }
 
 // openGuildOperation loads the guild's operation running at now, ok false
@@ -82,6 +85,9 @@ func openGuildOperation(ctx context.Context, queries *db.Queries, guildID uint32
 		return nil, false, err
 	}
 	if state.ships, err = queries.ListGuildMissionShips(ctx, op.ID); err != nil {
+		return nil, false, err
+	}
+	if err := state.weigh(ctx, queries); err != nil { // motor: guildmissions.go, the attribute targets
 		return nil, false, err
 	}
 	return state, true, nil
@@ -212,7 +218,13 @@ func guildShipAttr(ship db.GuildOperationShip, attr uint32) float64 {
 // guildMissionAttrs are a mission's attribute targets as they stand: the
 // totals of event_attr_acc_effect and the ship counts of
 // event_attr_count_effect, by attribute, and the score the met ones add.
-func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip) (acc, count map[uint32]uint32, score uint32) {
+func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip, weighed map[uint32]weighedShip) (acc, count map[uint32]uint32, score uint32) {
+	value := func(ship db.GuildOperationShip, attr uint32) float64 { // motor: the ship's own, with all it has (shippower.go)
+		if own, ok := weighed[ship.ShipID]; ok && attr >= 1 && int(attr) <= len(own.attrs) {
+			return own.attrs[attr-1]
+		}
+		return guildShipAttr(ship, attr)
+	}
 	acc, count = map[uint32]uint32{}, map[uint32]uint32{}
 	for _, effect := range event.AttrAcc {
 		if len(effect) < 4 {
@@ -220,7 +232,7 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 		}
 		total := 0.0
 		for _, ship := range ships {
-			total += guildShipAttr(ship, effect[0])
+			total += value(ship, effect[0])
 		}
 		acc[effect[0]] = uint32(total)
 		if met := uint32(total) >= effect[2]; met && effect[1] == 1 || effect[1] == 2 && uint32(total) <= effect[2] { // motor: op 1 at least, 2 at most
@@ -233,7 +245,7 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 		}
 		n := uint32(0)
 		for _, ship := range ships {
-			if guildShipAttr(ship, effect[0]) >= float64(effect[1]) {
+			if value(ship, effect[0]) >= float64(effect[1]) {
 				n++
 			}
 		}
@@ -252,14 +264,14 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 // (ship_camp_effect, "Eagle Union Operation Rating Bonus"), the "Rating
 // Increased" the client shows before sending a fleet
 // (GuildMissionFormationPage:CalcScoreAddition).
-func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip) uint32 {
+func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip, weighed map[uint32]weighedShip) uint32 {
 	fleets := map[[2]uint32]bool{}
 	camp := uint32(0) // motor: the recommended nationalities
 	for _, ship := range ships {
 		fleets[[2]uint32{ship.CommanderID, ship.Fleet}] = true
 		camp += guildShipEffect(event.ShipCamp, guildShipAttrs[ship.TemplateID].Nationality)
 	}
-	_, _, bonus := guildMissionAttrs(event, ships)
+	_, _, bonus := guildMissionAttrs(event, ships, weighed)
 	bonus += camp
 	points := event.BasePoint*uint32(len(fleets)) + bonus
 	switch {
@@ -296,7 +308,7 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 		}
 		mission.UpdatedAt = end
 		ships := state.missionShips(mission.EventID)
-		score := guildMissionScore(event, ships)
+		score := guildMissionScore(event, ships, state.weighed)
 		for j := range state.nodes {
 			node := &state.nodes[j]
 			if node.EventID != mission.EventID || node.Status != guildNodeAhead ||
@@ -416,7 +428,7 @@ func (state *guildOperationState) eventBase(mission db.GuildOperationMission, co
 		}
 		page.ShipIds = append(page.ShipIds, ship.ShipID)
 	}
-	acc, count, _ := guildMissionAttrs(event, ships)
+	acc, count, _ := guildMissionAttrs(event, ships, state.weighed)
 	for _, effect := range event.AttrAcc {
 		if len(effect) > 0 {
 			base.AttrAccList = append(base.AttrAccList, keyValueP61(effect[0], acc[effect[0]]))

@@ -151,6 +151,25 @@ func meowfficerAttrBonus(cats []db.Meowfficer, template shipTemplate, attr strin
 // else the bonuses' total (TechnologyNationProxy getShipAddition,
 // getSetableAttrAdditionValueByTypeAttr).
 func fleetTechAdditions(ctx context.Context, queries *db.Queries, commanderID uint32) (map[uint32]map[uint32]uint32, error) {
+	additions, err := fleetTechMost(ctx, queries, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	sets, err := queries.ListFleetTechAttrs(ctx, commanderID)
+	if err != nil {
+		return nil, err
+	}
+	for _, set := range sets {
+		if _, ok := additions[set.ShipType][set.AttrType]; ok {
+			additions[set.ShipType][set.AttrType] = set.SetValue
+		}
+	}
+	return additions, nil
+}
+
+// fleetTechMost are the same bonuses' totals, whatever the commander set
+// (getTechNationMaxAddition).
+func fleetTechMost(ctx context.Context, queries *db.Queries, commanderID uint32) (map[uint32]map[uint32]uint32, error) {
 	groups, err := queries.ListShipGroups(ctx, commanderID)
 	if err != nil {
 		return nil, err
@@ -167,17 +186,7 @@ func fleetTechAdditions(ctx context.Context, queries *db.Queries, commanderID ui
 	for _, row := range rows {
 		techs[row.GroupID] = row
 	}
-	additions := fleetTechMaxBonuses(owned, techs)
-	sets, err := queries.ListFleetTechAttrs(ctx, commanderID)
-	if err != nil {
-		return nil, err
-	}
-	for _, set := range sets {
-		if _, ok := additions[set.ShipType][set.AttrType]; ok {
-			additions[set.ShipType][set.AttrType] = set.SetValue
-		}
-	}
-	return additions, nil
+	return fleetTechMaxBonuses(owned, techs), nil
 }
 
 // reconShip is what getProperties reads of one ship.
