@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -323,5 +324,92 @@ func TestEngine_AlbumMedal_CountsStickers(t *testing.T) {
 	}
 	if got := progress(); got != 2 {
 		t.Errorf("progress %d at login, want 2", got)
+	}
+}
+
+// resourceHeld is how much of a resource a commander has.
+func resourceHeld(t *testing.T, game *Game, commander, resource uint32) uint32 {
+	t.Helper()
+	rows, err := game.DB.ListResources(context.Background(), commander)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.ResourceID == resource {
+			return row.Amount
+		}
+	}
+	return 0
+}
+
+// A currency that a claim counted by the virtual item that shows it (the auction's
+// points, 970002), which nothing reads, is given at login, once.
+func TestEngine_MysteryDrops_CurrencyKeptByItsFace(t *testing.T) {
+	const points = 970002
+	kind, resource := placeholderDrop(dropTypeVItem, points)
+	if !currencyFaces()[points] || kind != dropTypeResource {
+		t.Fatalf("%d is no currency's face", points)
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddVirtualItem(points, 500) })
+	for login := 1; login <= 2; login++ {
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			_, err := tx.convertMysteryItems()
+			return err
+		})
+		if amount := resourceHeld(t, game, c.ID, resource); amount != 500 {
+			t.Errorf("login %d: %d points, want 500", login, amount)
+		}
+	}
+}
+
+// The dice of a castle that is closed stay in the bag until it opens, and the ones
+// kept aside as a virtual item go to it then.
+func TestEngine_MysteryDrops_DiceWaitForTheirCastle(t *testing.T) {
+	var die, castle uint32
+	for die, castle = range castleDice() {
+		break
+	}
+	if die == 0 {
+		t.Fatal("no castle has dice")
+	}
+	old := activityConfigs[castle]
+	t.Cleanup(func() { activityConfigs[castle] = old })
+	open := func(is bool) {
+		config := old
+		config.Time = gamedata.Window{Always: is}
+		if !is {
+			config.Time = gamedata.Window{Start: time.Unix(1, 0), End: time.Unix(2, 0)}
+		}
+		activityConfigs[castle] = config
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	login := func() uint32 {
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			_, err := tx.convertMysteryItems()
+			return err
+		})
+		state, err := activityState(context.Background(), game.DB.Queries, c.ID, activityConfigs[castle])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return state.Data2
+	}
+	open(true)
+	before := login()
+	if err := game.DB.AddItem(context.Background(), db.AddItemParams{CommanderID: c.ID, ItemID: die, Count: 7}); err != nil {
+		t.Fatal(err)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddVirtualItem(die, 2) })
+	open(false)
+	login()
+	open(true)
+	if after := login(); after != before+9 {
+		t.Errorf("the castle has %d dice, want the %d of before and 9 more", after, before)
+	}
+	if after := login(); after != before+9 {
+		t.Errorf("the next login left it with %d dice, want %d", after, before+9)
 	}
 }

@@ -153,6 +153,7 @@ var extDefaults = map[string]func() func(){
 	"playerBattleExpExt":          extDefault(&playerBattleExpExt, playerBattleExpExt),
 	"shipExpRateExt":              extDefault(&shipExpRateExt, shipExpRateExt),
 	"skillBookExpExt":             extDefault(&skillBookExpExt, skillBookExpExt),
+	"keptCurrencyExt":             extDefault(&keptCurrencyExt, keptCurrencyExt),
 	"affinityGainExt":             extDefault(&affinityGainExt, affinityGainExt),
 	"battleTrustDropsExt":         extDefault(&battleTrustDropsExt, battleTrustDropsExt),
 	"battleFragmentsExt":          extDefault(&battleFragmentsExt, battleFragmentsExt),
