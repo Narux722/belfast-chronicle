@@ -131,6 +131,9 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 			if err := tx.SpendResource(ResourceOil, start); err != nil {
 				return err
 			}
+			if err := tx.handoverBattleBegins(scenario, time.Now()); err != nil { // motor: handovertime.go
+				return err
+			}
 		}
 		for _, id := range req.GetShipIdList() {
 			ship, ok := byID[id]
@@ -388,6 +391,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		queries := tx.Queries
 		tx.newShipsAfterReply = true
 		tx.event(events...)
+		if err := tx.handoverBattleEnds(session, req.GetTotalTime(), time.Now()); err != nil { // motor: handovertime.go
+			return err
+		}
 		if techLevel {
 			tx.techPointsChanged()
 		}
