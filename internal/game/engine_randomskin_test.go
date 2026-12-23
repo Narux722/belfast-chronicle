@@ -60,3 +60,55 @@ func TestEngine_RandomSkin(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_RandomSkin_ListedInTheText: the boxes without a pool in the tables
+// have it in their text: 69903's nine skins with their odds, 86212's 77 that
+// draw only among the ones the commander lacks and give 680 gems when none is
+// left. A "Mystery" book or tech pack can come by mail too.
+func TestEngine_RandomSkin_ListedInTheText(t *testing.T) {
+	official(t)
+	total := uint32(0)
+	for _, option := range randomSkinBoxes()[69903] {
+		total += option.weight
+	}
+	if n := len(randomSkinBoxes()[69903]); n != 9 || total != 100*100 {
+		t.Errorf("69903: %d skins that add up to %d (9, 10000)", n, total)
+	}
+	for _, box := range []uint32{69904, 69905, 69908, 69909, 69911, 69912, 69913, 69915, 69916, 69917, 69954, 69955, 69960, 69961, 69962, 69963, 69964, 69965, 69968, 69969, 69970, 69972, 69973, 69974, 69975, 69978, 69979, 86212, 86215, 86219, 86226, 86407, 86420, 86426, 86427} {
+		if !mailStorable(dropTypeVItem, box) || len(randomSkinBoxes()[box]) < 4 {
+			t.Errorf("%d: %d skins", box, len(randomSkinBoxes()[box]))
+		}
+	}
+	for _, box := range []uint32{54006, 54035, 54039} {
+		if !mailStorable(dropTypeItem, box) {
+			t.Errorf("a mail can't carry the mystery box %d", box)
+		}
+	}
+	const box = 86212
+	pool := randomSkinBoxes()[box]
+	if len(pool) != 77 || randomSkinAllOwned()[box] != 680 || randomSkinAllOwned()[86407] != 1080 || randomSkinAllOwned()[86226] != 680 {
+		t.Fatalf("%d skins, %d gems", len(pool), randomSkinAllOwned()[box])
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		won, err := tx.openRandomSkins([]*protobuf.DROPINFO{dropInfo(dropTypeVItem, box, 78)})
+		if err != nil {
+			return err
+		}
+		skins := map[uint32]bool{}
+		gems := uint32(0)
+		for _, drop := range won {
+			switch drop.GetType() {
+			case dropTypeSkin:
+				skins[drop.GetId()] = true
+			case dropTypeResource:
+				gems += drop.GetNumber()
+			}
+		}
+		if len(skins) != 77 || gems != 680 {
+			t.Errorf("78 boxes gave %d skins and %d gems", len(skins), gems)
+		}
+		return nil
+	})
+}
