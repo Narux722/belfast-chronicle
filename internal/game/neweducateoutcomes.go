@@ -362,7 +362,8 @@ func (ne *neGame) shipVisit(id uint32) []neDrop {
 // her side [wiki EN: Project Identity: Oceana § Shipgirls; wiki CN: the
 // Explorer page (medium)], by the drop node that ends the talk. The other
 // choice, to leave her be, gives only her part of the visit [wiki JP: TB育成,
-// 艦船交流 (medium)]: it is the second drop node of every scene.
+// 艦船交流 (medium)]. The options come in pairs, one of each, two pairs on a first
+// visit (by what the game has done before).
 func shipTalks(char uint32) map[uint32]neDrop {
 	var personality uint32
 	for id, attr := range neAttrs {
@@ -377,8 +378,11 @@ func shipTalks(char uint32) map[uint32]neDrop {
 			delta = -delta
 		}
 		for _, level := range neShipGroups[group] {
-			for i, node := range neDropNodes(neShips[level].Node) {
-				if i != 1 {
+			for i, option := range neNextNodes(neNodes[neShips[level].Node]) {
+				if i%2 != 0 { // the options come in pairs, to talk to her and not to
+					continue
+				}
+				for _, node := range neDropNodes(option) {
 					talks[node] = neDrop{neDropAttr, personality, delta}
 				}
 			}

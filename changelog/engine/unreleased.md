@@ -173,6 +173,7 @@ This file becomes the next version's when it is released.
 - **The boss of a guild operation has the bar of its operation**: 700 points for each member who took part in the fourth, 425 in the third and fewer in the first two. A bar for few members was shorter than in the official game and one for many much longer, 60,000 points for 60 members and 42,000 now. A boss already up with the million of a battle goes on in proportion.
 - **The guild operations are as long as in the official game**: 5, 7, 8 and 10 main missions before the boss, for the four of them. All had 5. One already started keeps its missions.
 - **The nodes of a guild mission are drawn**, with a better chance the more ships the guild has on it, 95 % at most, as in the official game. They went by the mission's grade: a guild of one failed them all and never saw their materials.
+- **Going to have a look at a shipgirl on her first visit**, without talking to her, gave Explorer the personality that talking gives.
 
 ## Upgrading
 
