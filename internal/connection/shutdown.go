@@ -10,6 +10,10 @@ import (
 // An orderly stop: the server takes no new connection, lets the requests
 // being handled finish, and then tells every client and closes it.
 
+// lastWrite is what a game has to read what is on its way to it, and the
+// notice, once everyone is disconnected.
+const lastWrite = time.Second
+
 // shutdownState is what Server keeps for it.
 type shutdownState struct {
 	stopping   atomic.Bool
@@ -49,8 +53,8 @@ func (server *Server) idle(deadline time.Time) bool {
 // Shutdown stops the server in order. It closes the listener (Run returns
 // nil), waits for the requests being handled, sends SC_10999 with reason to
 // every client and closes it, and waits again for a request that began
-// meanwhile: a closed client starts no other. All of it takes wait at most;
-// unfinished tells that a request was still being handled by then.
+// meanwhile: a closed client starts no other. All of it takes wait at most,
+// and lastWrite more if a game stopped reading; unfinished tells that a request was still being handled by then.
 func (server *Server) Shutdown(reason uint8, wait time.Duration) (unfinished bool) {
 	deadline := time.Now().Add(wait)
 	server.stopping.Store(true)
