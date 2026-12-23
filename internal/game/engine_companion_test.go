@@ -102,8 +102,9 @@ func firstStageOf(activity uint32) uint32 {
 // SC_40004 says, and the last reward can be claimed. They stayed at 0.
 func TestEngine_Companion_BossesFillThePage(t *testing.T) {
 	official(t)
-	if len(companionStages) != len(companionPages()) {
-		t.Errorf("%d pages checked of %d", len(companionStages), len(companionPages()))
+	counted := slices.DeleteFunc(slices.Clone(companionPages()), func(page companionPage) bool { return page.Drop != nil }) // Operation Valentine's: engine_loveletterup_test.go
+	if len(companionStages) != len(counted) {
+		t.Errorf("%d pages checked of %d", len(companionStages), len(counted))
 	}
 	for _, test := range companionStages {
 		t.Run(strconv.FormatUint(uint64(test.page), 10), func(t *testing.T) {
@@ -156,7 +157,7 @@ func TestEngine_Companion_WhatPays(t *testing.T) {
 			t.Fatalf("no stage %d", stage)
 		}
 		total := uint32(0)
-		for _, drop := range companionTrustDrops(template, template.bosses[0], boss, nil, nil, now) {
+		for _, drop := range companionTrustDrops(template, template.bosses[0], boss, companionFleet{}, now) {
 			total += drop.GetNumber()
 		}
 		return total
@@ -186,7 +187,7 @@ func TestEngine_Companion_WhatPays(t *testing.T) {
 	template := chapterTemplates[301]
 	for hp, want := range map[uint32]uint32{fullHP: 14, 0: 7} {
 		stats := []*protobuf.STATISTICSINFO{{ShipId: proto.Uint32(1), HpRest: proto.Uint32(hp)}}
-		drops := companionTrustDrops(template, template.bosses[0], true, stats, map[uint32]db.Ship{1: {ID: 1, TemplateID: ship*10 + 1}}, now)
+		drops := companionTrustDrops(template, template.bosses[0], true, companionFleet{stats: stats, byID: map[uint32]db.Ship{1: {ID: 1, TemplateID: ship*10 + 1}}}, now)
 		if len(drops) != 1 || drops[0].GetNumber() != want {
 			t.Errorf("with her at %d of HP it gives %v, want %d", hp, drops, want)
 		}

@@ -1,0 +1,13 @@
+{
+  "_comment": "Engine data: the missions whose award in the client's table (task_data_template award_display) isn't the one the official server gave, by mission, with its source. No 'enabled': it is the official game.",
+  "missions": [
+    {
+      "awards": {
+        "90309": [[8, 120002, 500]],
+        "90310": [[8, 120002, 800]],
+        "90311": [[8, 120002, 1500]]
+      },
+      "_source": "Operation Valentine, its three daily rewards of Sweet Memories: the client's own page says 500, 800 and 1500 before giving them (gametip loveactivity_ui_4_1 to loveactivity_ui_4_3), and so do the EN, CN and JP wikis. The table says 100 for the three, during the event too"
+    }
+  ]
+}

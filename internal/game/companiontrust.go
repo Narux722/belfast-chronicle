@@ -7,7 +7,10 @@ package game
 // the Boss of a stage that grants Trust, you will gain twice as much Trust."
 // [wiki EN, Recent News; the same words for each of them]. The story pages of
 // "Memories in Echo" and "A Note Through the Firmament - Final" are earned
-// the same way, without a ship.
+// the same way, without a ship. So are the Sweet Memories of Operation Valentine
+// (loveletterup.go), with what is its own: they are an item, a campaign boss gives
+// twice as many, the hard maps count too, and the ship that doubles them is the one
+// chosen on the page [wiki EN, CN and JP, each in the file].
 //
 // How much, on the campaign: chapter N's boss gives N+4, from 3 to 16, on
 // every page [wiki EN, the table of each event]. The client has those amounts
@@ -47,6 +50,19 @@ type companionPage struct {
 	// ShipGroup: the lent ship, which doubles the points when it is afloat;
 	// 0 for a page without one.
 	ShipGroup uint32 `json:"ship_group"`
+	// ChosenShip: it is the character chosen on the page, in any of the forms
+	// that share its medal (chosenCompanions).
+	ChosenShip bool `json:"chosen_ship"`
+	// Drop is what the points come as, [type, id]; without it, the resource the
+	// page counts.
+	Drop []uint32 `json:"drop"`
+	// CampaignTimes is how many times the campaign's amount a boss gives, once
+	// without it; HardMaps, whether the hard maps' give their chapter's too.
+	CampaignTimes uint32 `json:"campaign_times"`
+	HardMaps      bool   `json:"hard_maps"`
+	// EventBosses are the stages of the boss battle events that pay, by
+	// expedition (activitybossbattle.go).
+	EventBosses map[uint32]uint32 `json:"event_bosses"`
 	// EventMaps are the map activities whose stages pay, besides the campaign,
 	// and EventStages how much: by the stage's name (SP1), else by its letter
 	// (A for A1). A stage that isn't there gives nothing (EX).
@@ -80,6 +96,21 @@ var companionCampaignTrust = sync.OnceValue(func() map[uint32]uint32 {
 		for _, entry := range entries {
 			if len(entry) == 3 && entry[0] == companionCampaignActivity && entry[1] == companionCampaignResource {
 				trust[expedition] = entry[2]
+			}
+		}
+	}
+	return trust
+})
+
+// companionHardTrust is what a boss of each hard map gives, by map: the amount
+// of its chapter's normal one (map 200 + N is chapter N's).
+var companionHardTrust = sync.OnceValue(func() map[uint32]uint32 {
+	const hardMaps = 200
+	trust := map[uint32]uint32{}
+	for _, template := range chapterTemplates {
+		for _, boss := range template.bosses {
+			if amount := companionCampaignTrust()[boss]; amount != 0 {
+				trust[hardMaps+template.mapID] = amount
 			}
 		}
 	}
@@ -126,7 +157,11 @@ func stageLetter(name string) string {
 func (page companionPage) officialTrust(template *chapterTemplate, expedition uint32, now time.Time) uint32 {
 	activity, eventMap := eventMapActivities()[template.mapID]
 	if !eventMap {
-		return companionCampaignTrust()[expedition]
+		amount := companionCampaignTrust()[expedition]
+		if amount == 0 && page.HardMaps {
+			amount = companionHardTrust()[template.mapID]
+		}
+		return amount * max(page.CampaignTimes, 1)
 	}
 	label := chapterLabels()[template.id]
 	if label.model == chapterModelExtra || !slices.Contains(page.EventMaps, activity) {
@@ -144,50 +179,89 @@ func (page companionPage) officialTrust(template *chapterTemplate, expedition ui
 // companionPageTrust is what beating expedition, a boss of the chapter, gives
 // the page while it runs, without its double; nil for nothing.
 func companionPageTrust(page companionPage, template *chapterTemplate, expedition uint32, now time.Time) *protobuf.DROPINFO {
-	config, open := openActivity(page.Activity, now)
-	if !open || template == nil {
+	if _, open := openActivity(page.Activity, now); !open || template == nil {
 		return nil
+	}
+	return page.points(companionTrustExt(page.Activity, template, expedition, page.officialTrust(template, expedition, now), now)) // motor: an extension point (motor_ext.go)
+}
+
+// points are amount of what the page counts, nil for none.
+func (page companionPage) points(amount uint32) *protobuf.DROPINFO {
+	if amount == 0 {
+		return nil
+	}
+	if len(page.Drop) == 2 {
+		return dropInfo(page.Drop[0], page.Drop[1], amount)
 	}
 	tables := eventPages()
 	if tables == nil {
 		return nil
 	}
-	row, ok := tables.pts[config.ConfigID]
+	row, ok := tables.pts[activityConfigs[page.Activity].ConfigID]
 	if !ok || row.Pt == 0 {
-		return nil
-	}
-	amount := companionTrustExt(page.Activity, template, expedition, page.officialTrust(template, expedition, now), now) // motor: an extension point (motor_ext.go)
-	if amount == 0 {
 		return nil
 	}
 	return dropInfo(dropTypeResource, row.Pt, amount)
 }
 
+// companionFleet is the fleet of a won battle and the characters the commander
+// chose on the pages that let choose one (chosenCompanions).
+type companionFleet struct {
+	stats  []*protobuf.STATISTICSINFO
+	byID   map[uint32]db.Ship
+	chosen map[uint32]uint32
+}
+
+// doubled is a page's drop, twice when its ship is afloat.
+func (fleet companionFleet) doubled(page companionPage, drop *protobuf.DROPINFO) *protobuf.DROPINFO {
+	afloat := page.ShipGroup != 0 && shipAfloat(fleet.stats, fleet.byID, func(group uint32) bool { return group == page.ShipGroup })
+	if chosen := fleet.chosen[page.Activity]; page.ChosenShip && chosen != 0 {
+		afloat = shipAfloat(fleet.stats, fleet.byID, func(group uint32) bool {
+			character, ok := letterCharacter(group)
+			return ok && character == chosen
+		})
+	}
+	if afloat {
+		return dropInfo(drop.GetType(), drop.GetId(), 2*drop.GetNumber())
+	}
+	return drop
+}
+
 // companionTrustDrops are what a won battle gives the companion pages: a
 // boss's points, twice when the page's ship is afloat.
-func companionTrustDrops(template *chapterTemplate, expedition uint32, boss bool, stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, now time.Time) []*protobuf.DROPINFO {
+func companionTrustDrops(template *chapterTemplate, expedition uint32, boss bool, fleet companionFleet, now time.Time) []*protobuf.DROPINFO {
 	if !boss {
 		return nil
 	}
 	var drops []*protobuf.DROPINFO
 	for _, page := range companionPages() {
-		drop := companionPageTrust(page, template, expedition, now)
-		if drop == nil {
-			continue
+		if drop := companionPageTrust(page, template, expedition, now); drop != nil {
+			drops = append(drops, fleet.doubled(page, drop))
 		}
-		if page.ShipGroup != 0 && shipGroupAfloat(page.ShipGroup, stats, byID) {
-			drop = dropInfo(drop.GetType(), drop.GetId(), 2*drop.GetNumber())
-		}
-		drops = append(drops, drop)
 	}
 	return drops
 }
 
-// shipGroupAfloat is whether a ship of group is in the battle's statistics
-// with hp left (the fleet that beat the boss).
-func shipGroupAfloat(group uint32, stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship) bool {
+// companionBossDrops are what a won battle of a boss battle event's stage gives
+// the companion pages.
+func companionBossDrops(stage uint32, fleet companionFleet, now time.Time) []*protobuf.DROPINFO {
+	var drops []*protobuf.DROPINFO
+	for _, page := range companionPages() {
+		if _, open := openActivity(page.Activity, now); !open {
+			continue
+		}
+		if drop := page.points(page.EventBosses[stage]); drop != nil {
+			drops = append(drops, fleet.doubled(page, drop))
+		}
+	}
+	return drops
+}
+
+// shipAfloat is whether a ship of a group that counts is in the battle's
+// statistics with hp left (the fleet that beat the boss).
+func shipAfloat(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, counts func(group uint32) bool) bool {
 	for _, stat := range stats {
-		if ship, ok := byID[stat.GetShipId()]; ok && ship.TemplateID/10 == group && stat.GetHpRest() > 0 {
+		if ship, ok := byID[stat.GetShipId()]; ok && counts(shipGroup(ship.TemplateID)) && stat.GetHpRest() > 0 {
 			return true
 		}
 	}
