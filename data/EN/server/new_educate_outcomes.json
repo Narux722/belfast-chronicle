@@ -1,0 +1,32 @@
+{
+ "_comment": "Engine data: what the random events of Project Identity give where child2_benefit_list's own numbering (the n-th ending of event E gives the buff E*10+n) leaves it out, and the rounds of the two series of events that lead to an ending. No 'enabled': it is the official game.",
+ "outcomes": [
+  {"events": [4101, 4103, 4104, 4105], "outcome": 1, "gives": [[[4, 40011, 1]], [[4, 40012, 1]], [[4, 40013, 1]], [[4, 40014, 1]], [[4, 40015, 1]]], "_source": "Random Exploration. Their numbered rows are marked as not to be there, and these five are numbered right after the last event's (the hidden rows' names are a running number). JP wiki: the envelope and the street art give Explorer's Grace, the fifth; EN wiki: the bakery does. That each is as likely is inferred."},
+  {"events": [4201, 4203, 4204, 4205], "outcome": 1, "gives": [[[4, 40021, 1]], [[4, 40022, 1]], [[4, 40023, 1]], [[4, 40024, 1]], [[4, 40025, 1]]], "_source": "As the first phase's."},
+  {"events": [4301, 4303, 4304, 4305], "outcome": 1, "gives": [[[4, 40031, 1]], [[4, 40032, 1]], [[4, 40033, 1]], [[4, 40034, 1]], [[4, 40035, 1]]], "_source": "As the first phase's."},
+  {"events": [4401, 4403, 4404, 4405], "outcome": 1, "gives": [[[4, 40041, 1]], [[4, 40042, 1]], [[4, 40043, 1]], [[4, 40044, 1]], [[4, 40045, 1]]], "_source": "As the first phase's."},
+  {"events": [4111, 4211, 4311, 4411], "outcome": 5, "gives": [[[4, 40001, 1]]], "_source": "Mysterious Adventure, the answer 42. Its numbered row is marked as not to be there, and the running number the hidden rows have for a name puts 40001 in its place, between 41114 and 41121."},
+  {"events": [4146], "outcome": 3, "gives": [[[4, 41467, 1]], [[4, 41468, 1]], [[4, 41469, 1]], [[4, 41470, 1]]], "_source": "Dodge the Ace, an ace drawn: 'time for a punishment', and the four rows are the Ace Penalty of each attribute. That each is as likely is inferred."},
+  {"events": [4246], "outcome": 3, "gives": [[[4, 42467, 1]], [[4, 42468, 1]], [[4, 42469, 1]], [[4, 42470, 1]]], "_source": "As the first phase's."},
+  {"events": [4346], "outcome": 3, "gives": [[[4, 43467, 1]], [[4, 43468, 1]], [[4, 43469, 1]], [[4, 43470, 1]]], "_source": "As the first phase's."},
+  {"events": [4446], "outcome": 3, "gives": [[[4, 44467, 1]], [[4, 44468, 1]], [[4, 44469, 1]], [[4, 44470, 1]]], "_source": "As the first phase's."}
+ ],
+ "_gains": "What some buffs give is only a number, which child2_benefit_list lacks: read from their description. 41xx04 to 41xx07 are the four Ace Penalties of the next round; 30092 and 3830039, the 25 of every attribute that the blessings of Anchorage and Noshiro give when the Mood is 70 or more.",
+ "gains": {
+  "414604": [[[4, 41471, 1]]], "414605": [[[4, 41472, 1]]], "414606": [[[4, 41473, 1]]], "414607": [[[4, 41474, 1]]],
+  "424604": [[[4, 42471, 1]]], "424605": [[[4, 42472, 1]]], "424606": [[[4, 42473, 1]]], "424607": [[[4, 42474, 1]]],
+  "434604": [[[4, 43471, 1]]], "434605": [[[4, 43472, 1]]], "434606": [[[4, 43473, 1]]], "434607": [[[4, 43474, 1]]],
+  "444604": [[[4, 44471, 1]]], "444605": [[[4, 44472, 1]]], "444606": [[[4, 44473, 1]]], "444607": [[[4, 44474, 1]]],
+  "30092": [[[1, 101, 25], [1, 102, 25], [1, 103, 25], [1, 104, 25]]],
+  "3830039": [[[1, 301, 25], [1, 302, 25], [1, 303, 25], [1, 304, 25]]]
+ },
+ "_schedule": "EN wiki, Project Identity: Oceana, Endings: three events in a row on rounds 10 to 12 for one ending and 16 to 18 for the other. The client's own text for 4105 names rounds 10 and 16, and what each event gives is what its copy for the phase of that round does.",
+ "schedule": [
+  {"event": 4139, "round": 10},
+  {"event": 4140, "round": 11, "after": 4139},
+  {"event": 4141, "round": 12, "after": 4140},
+  {"event": 4142, "round": 16},
+  {"event": 4143, "round": 17, "after": 4142},
+  {"event": 4144, "round": 18, "after": 4143}
+ ]
+}

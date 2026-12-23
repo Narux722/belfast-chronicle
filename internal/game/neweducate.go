@@ -137,6 +137,8 @@ type neState struct {
 	Chose      bool              `json:"chose,omitempty"`         // the round's tarot choice was offered
 	ExtraDone  bool              `json:"extra_done,omitempty"`    // the schedule's end effects were given
 	ShipLevels map[uint32]uint32 `json:"ship_levels"`             // shipgirl group -> current level id
+	Ships      []uint32          `json:"ships,omitempty"`         // motor: the groups staying on the map
+	ShipsStay  uint32            `json:"ships_stay,omitempty"`    // motor: and which stretch of rounds they stay for
 	SeenChats  []uint32          `json:"seen_chats,omitempty"`
 }
 
