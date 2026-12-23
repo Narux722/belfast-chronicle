@@ -922,10 +922,10 @@ var pageShipKeptExt = func(tx *Tx, templateID uint32) (bool, error) {
 	return false, nil
 }
 
-// enemyShipRollExt tells whether a battle without a sure ship drops one anyway
-// (default: no, only the sure ones).
-var enemyShipRollExt = func(boss bool) bool {
-	return false
+// enemyShipChanceExt is how many times in 100 a battle without a sure ship drops
+// one (default: chance, the engine's).
+var enemyShipChanceExt = func(boss bool, chance uint32) uint32 {
+	return chance
 }
 
 // enemyShipPickExt may pick which of a pool's ships drops, -1 to let the

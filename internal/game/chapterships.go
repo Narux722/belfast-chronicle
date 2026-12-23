@@ -23,10 +23,15 @@ import (
 //   - When: a boss beaten with S always drops one [W EN: Combat §
 //     End-of-Battle Screen, "S-Rank guaranteeing a ship drop from certain
 //     nodes, such as the boss node"; W CN: "BOSS战S评价必掉落一艘船";
-//     medium]. Any other chance has no source: the local layer gives it
-// else none.
-//   - Which one: no source either; the layer's rarity weights, else even
-//     odds over the list.
+//     medium]. The other fleets, by their size: 30 to 33% a small one, 50 to
+//     52% a medium one, 72 to 74% a large one and 73% an event's elite [W CN:
+//     出击常去关卡收益分析, from the drop reports of LmeSzinc's bot; measured
+//     apart in 炼金收益量化: 45 to 47% a common battle in 197 sortie of four, 47%
+//     in 2-4 and 61 to 65% in 1050 battles of 7-2]. A boss beaten with less than
+//     S may drop none [W JP: よくある質問] and nobody says how often: the local
+//     layer does, else none.
+//   - Which one: Common 80, Rare 16, Elite 4 and SR 1.5 in the Main Campaign, 1
+//     in the events, and even odds among the ones of a rarity [the same pages].
 
 // item_virtual_data_statistics "Mystery Ship" items capping a fleet's drop
 // by rarity (ship_data_statistics rarity: 2 Common … 5 SR)
@@ -61,6 +66,76 @@ func stageShips(template *chapterTemplate, top uint32) []dropRef {
 	return ships
 }
 
+const (
+	shipChanceElite = 73 // of an event's elite, in 100
+	shipChanceOther = 32 // of a fleet of no size that shows a ship: a small one's
+)
+
+// shipChances are a common fleet's, by its size.
+var shipChances = [commonFleetSizes]uint32{32, 51, 73}
+
+// shipRarityWeights are the weights of the rarities a stage's ship is drawn by
+// (ship_data_statistics rarity).
+func shipRarityWeights(template *chapterTemplate) map[uint32]uint32 {
+	weights := map[uint32]uint32{2: 160, 3: 32, 4: 8, 5: 2}
+	if kind := chapterQuotaRules()[template.id].mapType; kind == mapTypeScenario || kind == mapTypeElite {
+		weights[5] = 3
+	}
+	return weights
+}
+
+// shipChance is how many times in 100 a fleet beaten drops a ship.
+func shipChance(expedition expeditionTemplate, score uint32) uint32 {
+	switch {
+	case expedition.isBoss() && score >= scoreS:
+		return 100
+	case expedition.isBoss():
+		return 0
+	case expedition.Type == expeditionTypeElite || expedition.Type == expeditionTypeEliteEvent:
+		return shipChanceElite
+	}
+	if size, common := fleetSize(expedition.Type); common {
+		return shipChances[size]
+	}
+	return shipChanceOther
+}
+
+// pickShip draws one of ships, a rarity by its weight and then any of it.
+func pickShip(ships []dropRef, weights map[uint32]uint32) int {
+	byRarity := map[uint32]uint32{}
+	for _, ref := range ships {
+		byRarity[shipTemplateOf(ref.id).Rarity]++
+	}
+	const whole = 1 << 12 // what a rarity's weight is split in among its ships
+	total := uint32(0)
+	shares := make([]uint32, len(ships))
+	for i, ref := range ships {
+		rarity := shipTemplateOf(ref.id).Rarity
+		shares[i] = weights[rarity] * whole / byRarity[rarity]
+		total += shares[i]
+	}
+	if total == 0 {
+		return rand.IntN(len(ships))
+	}
+	roll := rand.Uint32N(total)
+	for i, share := range shares {
+		if roll < share {
+			return i
+		}
+		roll -= share
+	}
+	return len(ships) - 1
+}
+
+// anyEnemy is one of the stage's common fleets, as its waves draw them.
+func (template *chapterTemplate) anyEnemy() expeditionTemplate {
+	pick := weightedPick(rand.Uint32N, template.enemies, func(enemy weightedExpedition) uint32 { return enemy.weight })
+	if pick < 0 {
+		return expeditionTemplate{}
+	}
+	return expeditionTemplates[template.enemies[pick].id]
+}
+
 // scenarioShipDrop is the ship a won battle of score against expedition
 // drops, if any.
 func scenarioShipDrop(template *chapterTemplate, expedition expeditionTemplate, score uint32) []*protobuf.DROPINFO {
@@ -68,15 +143,18 @@ func scenarioShipDrop(template *chapterTemplate, expedition expeditionTemplate, 
 	if len(ships) == 0 {
 		return nil
 	}
-	sure := expedition.isBoss() && score >= scoreS
-	if !sure && !enemyShipRollExt(expedition.isBoss()) { // motor: an extension point (motor_ext.go)
+	chance := shipChance(expedition, score)
+	if chance < 100 {
+		chance = enemyShipChanceExt(expedition.isBoss(), chance) // motor: an extension point (motor_ext.go)
+	}
+	if rand.Uint32N(100) >= chance {
 		return nil
 	}
 	draw := func() int {
 		if pick := enemyShipPickExt(ships, expedition.isBoss()); pick >= 0 { // motor: an extension point (motor_ext.go)
 			return pick
 		}
-		return rand.IntN(len(ships))
+		return pickShip(ships, shipRarityWeights(template))
 	}
 	pick := draw()
 	if expedition.isBoss() && shipTemplateOf(ships[pick].id).Rarity < rarityOfSR && dropSupported(template.id, time.Now()) {

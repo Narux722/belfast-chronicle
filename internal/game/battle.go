@@ -37,11 +37,12 @@ const (
 	// 65 had the new commanders' double EXP on (shipBattleExp).
 	scenarioPlayerExp = 32
 	// scenarioGold / scenarioBossGold are the coins (Coins, 59001 in the
-	// award lists) a won normal / boss battle dropped in the capture; the
-	// amount isn't in the client data (the cargo and elite fleets':
-	// battlegold.go).
-	scenarioGold     = 9
-	scenarioBossGold = 44
+	// award lists) a won normal / boss battle drops on average; the amount
+	// isn't in the client data.
+	// motor: by the players' measures (battlegold.go, by the fleet too); the
+	// capture's one sortie to 1-1 had 9 and 44
+	scenarioGold     = 18
+	scenarioBossGold = 65
 	// a boss battle's draws from the chapter's award pools (capture: one tech
 	// pack, three gear parts, one ship)
 	bossTechPacks = 1
