@@ -345,6 +345,27 @@ func TestEngine_NPC_CopyFromBefore(t *testing.T) {
 	}
 }
 
+// TestEngine_NPC_CopyBuiltApart: a copy the commander gets by itself while the ship
+// is lent doesn't make the lent one its own: she leaves as her event ends.
+func TestEngine_NPC_CopyBuiltApart(t *testing.T) {
+	config := loanOfTest(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	if err := game.syncNpcLoans(t.Context(), c.ID, time.Now().Add(-time.Hour)); err != nil { // an earlier login
+		t.Fatal(err)
+	}
+	_, ship := loan(t, game, c.ID)
+	inTx(t, game, c.ID, func(tx *Tx) error { _, err := tx.AddShip(305171); return err })
+	npcLoans.Clear()
+	activityConfigs[config.ID] = activityConfig{ID: config.ID, Type: config.Type, ConfigID: config.ConfigID, Time: gamedata.Window{Start: time.Unix(1, 0), End: time.Unix(2, 0)}}
+	if err := game.syncNpcLoans(t.Context(), c.ID, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if ships := shipsOf(t, game, c.ID, 305171); len(ships) != 1 || ships[0].ID == ship.GetId() {
+		t.Errorf("%d ships stay, want the built one alone (the lent one is %d)", len(ships), ship.GetId())
+	}
+}
+
 // TestEngine_NPC_LoanMovesItsMissions: the missions of the event on the lent
 // ship's level and stars ("Get Musashi-chan to Level 10") count the ship as
 // it comes, as the next login does: the game showed them at 0 until then.
