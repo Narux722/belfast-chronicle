@@ -49,7 +49,7 @@ func TestEngine_Map_OpeningBossSunk(t *testing.T) {
 		support bool
 		score   uint32
 		battles int
-	}{{true, scoreS, 5}, {true, scoreS - 1, 6}, {false, scoreC, 6}} {
+	}{{true, scoreS, 5}, {true, scoreS - 1, 6}, {false, scoreC, 6}, {false, scoreS, 6}} {
 		session := stageLaidOut(t, 1601, false)
 		if opening.support {
 			session.info.SupportGroupList = []*protobuf.GROUPINCHAPTER_P13{newGroup(&protobuf.TEAM_INFO{ShipList: []uint32{3}}, supportGroupID, cellPos(0, 0), 0)}

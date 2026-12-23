@@ -514,3 +514,67 @@ func TestEngine_Map_FogSortie(t *testing.T) {
 		})
 	}
 }
+
+// TestEngine_Map_FogCells: a fleet uncovers the cells of its visibility
+// around it and no other of its row or its column.
+func TestEngine_Map_FogCells(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 1603, false)
+	for _, group := range session.info.MainGroupList {
+		group.Pos, group.VisionLv = cellPos(3, 3), proto.Uint32(1) // itself and the cells at its sides
+	}
+	for at, want := range map[[2]uint32]bool{
+		{3, 2}: true, {3, 3}: true, {3, 4}: true,
+		{3, 1}: false, {3, 5}: false, {2, 3}: false, {4, 3}: false, {1, 1}: false, {2, 2}: false, {4, 4}: false,
+	} {
+		if got := session.uncovered(at[0], at[1]); got != want {
+			t.Errorf("%v uncovered from (3, 3): %v", at, got)
+		}
+	}
+}
+
+// TestEngine_Map_FogOtherStatuses: a land base that goes down changes the
+// status of the bases and leaves the sortie's others, which the client is not
+// told to drop.
+func TestEngine_Map_FogOtherStatuses(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 1603, false)
+	session.info.ExtraFlagList = append(session.info.ExtraFlagList, flagOpeningDone)
+	group := session.info.MainGroupList[0]
+	group.Pos, group.VisionLv = cellPos(1, 4), proto.Uint32(1) // uncovers the base on (1, 3)
+	reply := session.airSupport(1, 4)
+	if !slices.Equal(reply.GetAddFlagList(), []uint32{122}) || !slices.Equal(reply.GetDelFlagList(), []uint32{121}) {
+		t.Errorf("a base down: the client hears +%v -%v (+[122] -[121])", reply.GetAddFlagList(), reply.GetDelFlagList())
+	}
+	if kept := session.info.GetExtraFlagList(); len(kept) != 2 || !slices.Contains(kept, 122) || !slices.Contains(kept, flagOpeningDone) {
+		t.Errorf("a base down: the sortie keeps %v", kept)
+	}
+}
+
+// TestEngine_Map_FogAugmentAttributes: of an augment only what it adds to
+// aviation counts, with what it rolled, in whichever of its two attributes.
+func TestEngine_Map_FogAugmentAttributes(t *testing.T) {
+	const roll1, roll2 = 7, 11
+	seen := map[string]bool{}
+	for id, config := range spweapons {
+		want, kind := 0.0, "neither"
+		if config.Attribute1 == attributeAir {
+			want, kind = config.Value1+roll1, "the first"
+		}
+		if config.Attribute2 == attributeAir {
+			want, kind = config.Value2+roll2, "the second"
+		}
+		if config.Attribute1 == attributeAir && config.Attribute2 == attributeAir {
+			want, kind = config.Value1+roll1+config.Value2+roll2, "both"
+		}
+		seen[kind] = true
+		if got := spweaponAttr(db.Spweapon{TemplateID: id, Attr1: roll1, Attr2: roll2}, attributeAir); got != math.Floor(want) {
+			t.Errorf("augment %d, aviation in %s: %v (%v)", id, kind, got, math.Floor(want))
+		}
+	}
+	for _, kind := range []string{"neither", "the first", "the second"} {
+		if !seen[kind] {
+			t.Errorf("no augment with aviation in %s", kind)
+		}
+	}
+}

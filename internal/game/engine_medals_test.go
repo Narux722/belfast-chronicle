@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
@@ -370,5 +371,81 @@ func TestEngine_Medals_ExpByLevel(t *testing.T) {
 	}
 	if got := progressMedal(t, game, commander.ID, levels[1][1]); got != 300 {
 		t.Errorf("EXP of the second level: %d, wanted 300", got)
+	}
+}
+
+// TestEngine_Medals_BooksAndGifts: EXP Data Packs used on a ship (CS_22011) and a
+// gift given to it (CS_15002) raise its entry of the Archive, and the medals
+// counted from it come with the answer.
+func TestEngine_Medals_BooksAndGifts(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	at := slices.IndexFunc(nationTrophies, func(n nationTrophy) bool { return n.nationality == 2 })
+	if at < 0 {
+		t.Fatal("no faction medal for nationality 2")
+	}
+	nation := nationTrophies[at]
+	var ship db.Ship
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		info, err := tx.AddShip(shipsOfNation(t, 2, 1)[0]*10 + 1)
+		if err != nil {
+			return err
+		}
+		if ship, err = tx.GetShip(tx.ctx, db.GetShipParams{ID: info.GetId(), CommanderID: c.ID}); err != nil {
+			return err
+		}
+		curve := shipLevelExp
+		if shipLevelings[ship.TemplateID].ur {
+			curve = shipLevelExpUR
+		}
+		// one book and one gift short
+		ship.Level, ship.MaxLevel, ship.Exp, ship.Intimacy = nation.level-1, nation.level+5, curve[nation.level-2]-1, maxIntimacy-1
+		if err := tx.saveShipGrowth(ship); err != nil {
+			return err
+		}
+		return tx.saveDormShip(ship)
+	})
+	medals := func(client *connection.Client) map[uint32]uint32 {
+		progress := map[uint32]uint32{}
+		for _, sent := range sentPackets(t, client) {
+			if message, ok := sent.Msg.(*protobuf.SC_17002); ok {
+				for _, info := range message.GetProgressList() {
+					progress[info.GetId()] = info.GetProgress()
+				}
+			}
+		}
+		return progress
+	}
+
+	book := sortedKeys(shipExpBooks)[0]
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddItem(book, 1) })
+	client := fakeClient(c.ID)
+	if err := game.handleUseShipExpBooks(client, &protobuf.CS_22011{ShipId: proto.Uint32(ship.ID), Books: []*protobuf.ITEM_INFO{{Id: proto.Uint32(book), Num: proto.Uint32(1)}}}); err != nil {
+		t.Fatal(err)
+	}
+	if result := firstOne[*protobuf.SC_22012](t, client, 22012).GetResult(); result != 0 {
+		t.Fatalf("the book: result %d", result)
+	}
+	if got := medals(client); got[nation.level120] != 1 {
+		t.Errorf("a book up to level %d: told %v", nation.level, got)
+	}
+
+	gift := uint32(0)
+	for id, use := range itemUses {
+		if use.usage == usageShipGift && use.affection > 0 && !slices.Contains(giftDislikes[ship.TemplateID], id) && (gift == 0 || id < gift) {
+			gift = id
+		}
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error { return tx.AddItem(gift, 1) })
+	client = fakeClient(c.ID)
+	if err := game.handleUseItem(client, &protobuf.CS_15002{Id: proto.Uint32(gift), Count: proto.Uint32(1), Arg: []uint32{ship.ID}}); err != nil {
+		t.Fatal(err)
+	}
+	if result := firstOne[*protobuf.SC_15003](t, client, 15003).GetResult(); result != 0 {
+		t.Fatalf("the gift: result %d", result)
+	}
+	if got := medals(client); got[medalAffinity] != 1 {
+		t.Errorf("a gift up to affinity 100: told %v", got)
 	}
 }

@@ -59,6 +59,13 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 		}
 		return nil
 	}
+	winBattle(session, group, cell)
+	return session.advance()
+}
+
+// winBattle leaves a battle won by group against cell as handleFinishStage does,
+// before the client asks for what it brings.
+func winBattle(session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, cell *protobuf.CHAPTERCELLINFO_P13) {
 	session.mapFleetBattleWon(cell)
 	session.gainVisibility(group, cell)
 	if cell.GetItemType() == attachAmbush {
@@ -68,7 +75,6 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 	}
 	group.KillCount = proto.Uint32(group.GetKillCount() + 1)
 	session.info.KillCount = proto.Uint32(session.info.GetKillCount() + 1)
-	return session.advance()
 }
 
 // reach is what a fleet can go and fight from where it stands, nearest
