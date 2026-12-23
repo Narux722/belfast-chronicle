@@ -168,7 +168,7 @@ func (game *Game) handleEducateTaskProgress(client *connection.Client, req *prot
 // handleEducateUpgradeFavor answers EducateUpgradeFavorCommand (CS_27006,
 // EducateScene's heart bubble): TB's favor level goes up once its exp
 // reaches favor_exp[level], below favor_level. The exp left is what
-// EducateChar:UpgradeFavor computes (the new level's favor_exp taken off).
+// EducateChar:UpgradeFavor computes (the favor_exp of the level left taken off).
 // What a level gives (child_data trigger_drop) is server content: belfast
 // gives the status of that id when it is one (child_buff), a guess.
 func (game *Game) handleEducateUpgradeFavor(client *connection.Client, req *protobuf.CS_27006) error {
@@ -179,11 +179,7 @@ func (game *Game) handleEducateUpgradeFavor(client *connection.Client, req *prot
 			return errRefused
 		}
 		state.FavorLv++
-		need := uint32(999999)
-		if int(state.FavorLv) <= len(educateTB.FavorExp) {
-			need = educateTB.FavorExp[state.FavorLv-1]
-		}
-		state.FavorExp -= min(need, state.FavorExp)
+		state.FavorExp -= educateTB.FavorExp[level-1] // motor: the level left, as the client takes; it was the new one's
 		if int(level) <= len(educateTB.TriggerDrop) {
 			if buff := educateTB.TriggerDrop[level-1]; educateBuffs[buff].During > 0 {
 				drops = append(drops, childDrop(childDropBuff, buff, 1))
