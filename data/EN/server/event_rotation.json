@@ -221,6 +221,200 @@
       }
      }
     ],
+    "benefit_buff_template": [
+     {
+      "comment": "the shops of Manjuu Plaza: level 1's buff names the port of another run",
+      "ids": [
+       13
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         19,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 2's buff names the port of another run",
+      "ids": [
+       14
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         19,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 3's buff names the port of another run",
+      "ids": [
+       15
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         19,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 1's buff names the port of another run",
+      "ids": [
+       16
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         20,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 2's buff names the port of another run",
+      "ids": [
+       17
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         20,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 3's buff names the port of another run",
+      "ids": [
+       18
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         20,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 1's buff names the port of another run",
+      "ids": [
+       19
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         21,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 2's buff names the port of another run",
+      "ids": [
+       20
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         21,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 3's buff names the port of another run",
+      "ids": [
+       21
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         21,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 1's buff names the port of another run",
+      "ids": [
+       22
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         22,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 2's buff names the port of another run",
+      "ids": [
+       23
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         22,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the shops of Manjuu Plaza: level 3's buff names the port of another run",
+      "ids": [
+       24
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        30412,
+        [
+         22,
+         3
+        ]
+       ]
+      }
+     }
+    ],
     "activity_template": [
      {
       "comment": "HMS Hunter's page: a points page, the only form the client's class reads now; the same seven rewards as its missions",
@@ -551,7 +745,502 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "benefit_buff_template": [
+     {
+      "comment": "the buildings of Manjuuland: level 1's buff names the port of another run",
+      "ids": [
+       13
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         19,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 2's buff names the port of another run",
+      "ids": [
+       14
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         19,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 3's buff names the port of another run",
+      "ids": [
+       15
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         19,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 1's buff names the port of another run",
+      "ids": [
+       16
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         20,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 2's buff names the port of another run",
+      "ids": [
+       17
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         20,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 3's buff names the port of another run",
+      "ids": [
+       18
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         20,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 1's buff names the port of another run",
+      "ids": [
+       19
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         21,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 2's buff names the port of another run",
+      "ids": [
+       20
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         21,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 3's buff names the port of another run",
+      "ids": [
+       21
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         21,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 1's buff names the port of another run",
+      "ids": [
+       22
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         22,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 2's buff names the port of another run",
+      "ids": [
+       23
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         22,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the buildings of Manjuuland: level 3's buff names the port of another run",
+      "ids": [
+       24
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        992,
+        [
+         22,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Floating Funland: the buffs of its buildings, copies of the ones it shares with Manjuuland",
+      "add": {
+       "4113013": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          13,
+          1
+         ]
+        ],
+        "benefit_effect": "3",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 3.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 4113013,
+        "max_time": 0,
+        "name": "Combat Insight I",
+        "type_priority": 0
+       },
+       "4113014": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          13,
+          2
+         ]
+        ],
+        "benefit_effect": "4",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 4.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 4113014,
+        "max_time": 0,
+        "name": "Combat Insight II",
+        "type_priority": 0
+       },
+       "4113015": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          13,
+          3
+         ]
+        ],
+        "benefit_effect": "5",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 5.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 4113015,
+        "max_time": 0,
+        "name": "Combat Insight III",
+        "type_priority": 0
+       },
+       "4113016": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          14,
+          1
+         ]
+        ],
+        "benefit_effect": "500",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 1.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 4113016,
+        "max_time": 0,
+        "name": "Battle Acumen I",
+        "type_priority": 0
+       },
+       "4113017": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          14,
+          2
+         ]
+        ],
+        "benefit_effect": "502",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 2.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 4113017,
+        "max_time": 0,
+        "name": "Battle Acumen II",
+        "type_priority": 0
+       },
+       "4113018": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          14,
+          3
+         ]
+        ],
+        "benefit_effect": "504",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 3.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 4113018,
+        "max_time": 0,
+        "name": "Battle Acumen III",
+        "type_priority": 0
+       },
+       "4113019": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          15,
+          1
+         ]
+        ],
+        "benefit_effect": "300",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 3.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 4113019,
+        "max_time": 0,
+        "name": "Efficient Education I",
+        "type_priority": 0
+       },
+       "4113020": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          15,
+          2
+         ]
+        ],
+        "benefit_effect": "400",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 4.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 4113020,
+        "max_time": 0,
+        "name": "Efficient Education II",
+        "type_priority": 0
+       },
+       "4113021": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          15,
+          3
+         ]
+        ],
+        "benefit_effect": "500",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 5.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 4113021,
+        "max_time": 0,
+        "name": "Efficient Education III",
+        "type_priority": 0
+       },
+       "4113022": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          16,
+          1
+         ]
+        ],
+        "benefit_effect": "3",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 3.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 4113022,
+        "max_time": 0,
+        "name": "Leisurely Learning I",
+        "type_priority": 0
+       },
+       "4113023": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          16,
+          2
+         ]
+        ],
+        "benefit_effect": "4",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 4.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 4113023,
+        "max_time": 0,
+        "name": "Leisurely Learning II",
+        "type_priority": 0
+       },
+       "4113024": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         4113,
+         [
+          16,
+          3
+         ]
+        ],
+        "benefit_effect": "5",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 5.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 4113024,
+        "max_time": 0,
+        "name": "Leisurely Learning III",
+        "type_priority": 0
+       }
+      }
+     }
+    ],
+    "activity_event_building": [
+     {
+      "comment": "Floating Funland: its buildings' buffs in rows of their own",
+      "ids": [
+       13
+      ],
+      "set": {
+       "buff": [
+        4113013,
+        4113014,
+        4113015
+       ]
+      }
+     },
+     {
+      "comment": "Floating Funland: its buildings' buffs in rows of their own",
+      "ids": [
+       14
+      ],
+      "set": {
+       "buff": [
+        4113016,
+        4113017,
+        4113018
+       ]
+      }
+     },
+     {
+      "comment": "Floating Funland: its buildings' buffs in rows of their own",
+      "ids": [
+       15
+      ],
+      "set": {
+       "buff": [
+        4113019,
+        4113020,
+        4113021
+       ]
+      }
+     },
+     {
+      "comment": "Floating Funland: its buildings' buffs in rows of their own",
+      "ids": [
+       16
+      ],
+      "set": {
+       "buff": [
+        4113022,
+        4113023,
+        4113024
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "h05",
@@ -744,6 +1433,180 @@
       ],
       "set": {
        "hub_id": 27
+      }
+     },
+     {
+      "comment": "The shrine of 2022: the game of its ships, which today's screen asks for, as the later shrines name it",
+      "ids": [
+       34
+      ],
+      "set": {
+       "simple_config_data": {
+        "shipGameID": 35,
+        "target": 100000
+       }
+      }
+     }
+    ],
+    "benefit_buff_template": [
+     {
+      "comment": "the two shops of New Year's Port: level 1's buff says its level, as today's client reads it",
+      "ids": [
+       49
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         17,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 2's buff says its level, as today's client reads it",
+      "ids": [
+       50
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         17,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 3's buff says its level, as today's client reads it",
+      "ids": [
+       51
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         17,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 4's buff says its level, as today's client reads it",
+      "ids": [
+       52
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         17,
+         4
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 5's buff says its level, as today's client reads it",
+      "ids": [
+       53
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         17,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 1's buff says its level, as today's client reads it",
+      "ids": [
+       54
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         18,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 2's buff says its level, as today's client reads it",
+      "ids": [
+       55
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         18,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 3's buff says its level, as today's client reads it",
+      "ids": [
+       56
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         18,
+         3
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 4's buff says its level, as today's client reads it",
+      "ids": [
+       57
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         18,
+         4
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "the two shops of New Year's Port: level 5's buff says its level, as today's client reads it",
+      "ids": [
+       58
+      ],
+      "set": {
+       "benefit_condition": [
+        "activity",
+        4202,
+        [
+         18,
+         5
+        ]
+       ]
       }
      }
     ],
