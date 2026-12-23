@@ -104,6 +104,10 @@ type RotationEntry struct {
 	// MainEvent names the event Campaign leads to when it isn't the default
 	// one; the game package reads it
 	MainEvent string `json:"main_event,omitempty"`
+	// Replaced are the activities the rotation opened before with the ones that stand
+	// in for them: the same page of another run of the event, open twice. What a
+	// commander did in the old one goes to the new one (game/local_rotationreplaced.go)
+	Replaced map[string]uint32 `json:"replaced,omitempty"`
 	// Pending are notes of what the rotation still lacks, kept by whoever
 	// writes the file; not read
 	Pending json.RawMessage `json:"pendientes,omitempty"`

@@ -292,7 +292,11 @@ func (game *Game) rotationSwitch() error {
 	}
 	ctx := context.Background()
 	err = game.DB.InTx(ctx, func(queries *db.Queries) error {
-		return switchRotation(ctx, queries, config, time.Now())
+		now := time.Now()
+		if err := switchRotation(ctx, queries, config, now); err != nil {
+			return err
+		}
+		return mergeReplaced(ctx, queries, config, now) // local_rotationreplaced.go
 	})
 	if err != nil {
 		logger.WithFields("Rotation").Warn("ROTATION SWITCH FAILED, the base was left as it was: " + err.Error())
@@ -482,6 +486,10 @@ func slotInt(value any) int64 {
 		return n
 	case float64:
 		return int64(v)
+	case bool: // a BOOLEAN column
+		if v {
+			return 1
+		}
 	}
 	return 0
 }

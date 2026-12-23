@@ -19,7 +19,7 @@
  "rotations": [
   {
    "id": "h01",
-   "name": "[2 pages without a screen] 2018-09 to 2018-12: Visitors Dyed in Red, Operation Divergent Chessboard",
+   "name": "[complete] 2018-09 to 2018-12: Visitors Dyed in Red, Operation Divergent Chessboard",
    "events": [
     {
      "name": "Visitors Dyed in Red",
@@ -27,7 +27,8 @@
      "activities": [
       30012,
       30013,
-      30015
+      30015,
+      30014
      ],
      "tables": {
       "shop_template": []
@@ -41,7 +42,10 @@
       30252,
       30253,
       30255,
-      30257
+      30257,
+      30256,
+      30254,
+      30258
      ],
      "tables": {
       "shop_template": [
@@ -55,11 +59,24 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "activity_template": [
+     {
+      "comment": "Visitors Dyed in Red's maps: no page to show, they open from the events bar",
+      "ids": [
+       30012
+      ],
+      "set": {
+       "is_show": 0
+      }
+     }
+    ]
+   }
   },
   {
    "id": "h02",
-   "name": "[3 pages without a screen] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+1 without maps)",
+   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+1 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -83,7 +100,8 @@
      "name": "Akashi's Fanbook",
      "official_start": "2019-05-20",
      "activities": [
-      4574
+      4574,
+      4575
      ],
      "tables": {
       "shop_template": []
@@ -103,7 +121,10 @@
       30409,
       30410,
       30412,
-      30413
+      30413,
+      30408,
+      30405,
+      30411
      ],
      "tables": {
       "shop_template": []
@@ -116,17 +137,17 @@
       4445,
       4447,
       4448,
+      4449,
+      4450,
       4451,
       4452,
       4453,
       4454,
-      4456,
-      4458,
-      4459,
-      4450,
-      4449,
       4455,
-      4457
+      4456,
+      4457,
+      4458,
+      4459
      ],
      "tables": {
       "shop_template": []
@@ -157,7 +178,8 @@
       50814,
       50815,
       50816,
-      50817
+      50817,
+      4777
      ],
      "tables": {
       "shop_template": [
@@ -181,18 +203,19 @@
       4560,
       4561,
       4562,
+      4563,
+      4564,
       4565,
       4566,
       4567,
       4568,
+      4569,
       4570,
+      4571,
       4572,
       4573,
       8029,
-      4564,
-      4563,
-      4569,
-      4571
+      8030
      ],
      "tables": {
       "shop_template": []
@@ -204,17 +227,17 @@
      "activities": [
       4622,
       4623,
+      4624,
+      4625,
       4626,
       4627,
       4628,
       4629,
+      4630,
+      4631,
       4632,
       4633,
-      4634,
-      4625,
-      4624,
-      4630,
-      4631
+      4634
      ],
      "tables": {
       "shop_template": []
@@ -225,7 +248,7 @@
   },
   {
    "id": "h04",
-   "name": "[complete] 2021-04 to 2022-06: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, The Flame-Touched Dagger, World-Spanning Arclight (+4 without maps)",
+   "name": "[complete] 2021-04 to 2022-06: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, The Flame-Touched Dagger, World-Spanning Arclight (+5 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -234,17 +257,17 @@
       4712,
       4713,
       4715,
+      4716,
+      4717,
       4718,
       4719,
       4720,
       4721,
+      4722,
+      4723,
       4725,
       4726,
-      4717,
-      4727,
-      4716,
-      4722,
-      4723
+      4727
      ],
      "tables": {
       "shop_template": []
@@ -277,7 +300,9 @@
      "activities": [
       4744,
       4745,
+      4746,
       4747,
+      4748,
       7001
      ],
      "tables": {
@@ -326,9 +351,23 @@
      "official_start": "2022-04-28",
      "activities": [
       4785,
+      4786,
       4787,
       4788,
-      4786
+      4789
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "A Cookie For Mew!",
+     "official_start": "2022-05-26",
+     "activities": [
+      5296,
+      5297,
+      5298,
+      5299
      ],
      "tables": {
       "shop_template": []
@@ -350,7 +389,7 @@
   },
   {
    "id": "r01",
-   "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+14 without maps)",
+   "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+16 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + PR-Catchup: Mainz + Splendorous Invitation",
@@ -382,14 +421,16 @@
       4470,
       4471,
       4472,
+      4473,
       4474,
+      4475,
       4476,
+      4477,
       4478,
       4479,
       4480,
       4481,
-      7006,
-      4473
+      7006
      ],
      "tables": {
       "shop_template": []
@@ -430,6 +471,16 @@
      }
     },
     {
+     "name": "Manjuu Ice Cream",
+     "official_start": "2022-08-18",
+     "activities": [
+      4495
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Operation Convergence",
      "official_start": "2022-08-18",
      "activities": [
@@ -462,8 +513,8 @@
      "official_start": "2022-09-01",
      "activities": [
       4499,
-      4501,
-      4500
+      4500,
+      4501
      ],
      "tables": {
       "shop_template": []
@@ -491,7 +542,9 @@
       4508,
       4509,
       4510,
+      4517,
       4518,
+      4519,
       4520,
       4521,
       4522,
@@ -501,9 +554,18 @@
       4527,
       4530,
       4531,
-      4532,
+      4532
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Rapid Training Campaign (2022-09)",
+     "official_start": "2022-09-15",
+     "activities": [
       8019,
-      4517
+      8020
      ],
      "tables": {
       "shop_template": []
@@ -549,11 +611,11 @@
      "name": "Rising of the Ship Heroes!",
      "official_start": "2022-10-13",
      "activities": [
+      4543,
       4544,
       4545,
-      4547,
-      4543,
-      4546
+      4546,
+      4547
      ],
      "tables": {
       "shop_template": []
@@ -576,10 +638,12 @@
      "activities": [
       4551,
       4552,
+      4553,
       4554,
       4555,
       4556,
       4557,
+      4558,
       4559
      ],
      "tables": {
@@ -608,7 +672,7 @@
   },
   {
    "id": "r02",
-   "name": "[2 pages without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+18 without maps)",
+   "name": "[1 page without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+20 without maps)",
    "events": [
     {
      "name": "Rows of 2022-11-24",
@@ -637,7 +701,8 @@
       50053,
       50055,
       50064,
-      50043
+      50043,
+      4588
      ],
      "tables": {
       "shop_template": [
@@ -656,6 +721,7 @@
      "official_start": "2022-12-15",
      "activities": [
       4596,
+      4597,
       4598,
       4601
      ],
@@ -708,8 +774,7 @@
       4616,
       4617,
       4618,
-      4619,
-      4621
+      4619
      ],
      "tables": {
       "shop_template": []
@@ -736,7 +801,9 @@
       4659,
       4660,
       4661,
+      4662,
       4663,
+      4664,
       4665,
       4666,
       4667,
@@ -744,15 +811,15 @@
       4670,
       4671,
       4672,
+      4673,
       4674,
+      4675,
       4676,
       4677,
       4678,
       4679,
       4680,
-      4681,
-      4662,
-      4664
+      4681
      ],
      "tables": {
       "shop_template": []
@@ -773,6 +840,7 @@
      "name": "Sweet Workshop",
      "official_start": "2023-02-09",
      "activities": [
+      4685,
       4686
      ],
      "tables": {
@@ -804,8 +872,6 @@
      "name": "Revelations of Dust",
      "official_start": "2023-02-23",
      "activities": [
-      5850,
-      5852,
       5853,
       5854,
       5855,
@@ -821,8 +887,7 @@
       5866,
       5867,
       5868,
-      5869,
-      5870
+      5869
      ],
      "tables": {
       "shop_template": [
@@ -848,6 +913,16 @@
        90193,
        90194
       ]
+     }
+    },
+    {
+     "name": "Emergency Module Development (2023-03)",
+     "official_start": "2023-03-16",
+     "activities": [
+      4728
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -907,6 +982,17 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2023-04)",
+     "official_start": "2023-04-06",
+     "activities": [
+      30867,
+      30868
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Construction rate-up: Rate UP for Le Terrible, Richelieu, Algérie and others! ",
      "official_start": "2023-04-20",
      "activities": [
@@ -944,6 +1030,7 @@
      "official_start": "2023-05-18",
      "activities": [
       4791,
+      4792,
       4793,
       4794
      ],
@@ -982,12 +1069,37 @@
        "act_id": 4671
       }
      }
+    ],
+    "mini_game": [
+     {
+      "comment": "Sweet Workshop (2023): its game, which the client binds to the hub of the 2025 run",
+      "ids": [
+       50
+      ],
+      "set": {
+       "hub_id": 42
+      }
+     }
+    ],
+    "mini_game_hub": [
+     {
+      "comment": "Sweet Workshop (2023): its hub, which the client leaves to the Lantern Festival's activity",
+      "ids": [
+       42
+      ],
+      "set": {
+       "act_id": 4685
+      }
+     }
     ]
+   },
+   "replaced": {
+    "50000": 4792
    }
   },
   {
    "id": "r03",
-   "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+11 without maps)",
+   "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+13 without maps)",
    "events": [
     {
      "name": "Unnamed activities of 2023-05-25 (types 14)",
@@ -1013,7 +1125,6 @@
       5997,
       5998,
       5999,
-      50000,
       50001,
       50002,
       50003,
@@ -1055,7 +1166,6 @@
       4869,
       4870,
       4871,
-      4873,
       4874,
       4878,
       4879,
@@ -1069,7 +1179,8 @@
      "name": "Rows of 2023-06-01",
      "official_start": "2023-06-01",
      "activities": [
-      4882
+      4882,
+      4883
      ],
      "tables": {
       "shop_template": []
@@ -1093,7 +1204,6 @@
      "name": "Passionate Confession Practice",
      "official_start": "2023-06-01",
      "activities": [
-      5993,
       5994,
       5995
      ],
@@ -1162,10 +1272,19 @@
      }
     },
     {
+     "name": "May Life Soar Anew",
+     "official_start": "2023-08-10",
+     "activities": [
+      4621
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Skins/tasks: SaDingFramePage, AugustTecCatchupPage",
      "official_start": "2023-08-10",
      "activities": [
-      4948,
       4949,
       4950,
       4951
@@ -1212,6 +1331,16 @@
      }
     },
     {
+     "name": "Víla of the Crystal Lake",
+     "official_start": "2023-08-17",
+     "activities": [
+      4960
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Activities: CardPuzzlePage, BulvxieerSPSkinPage",
      "official_start": "2023-08-31",
      "activities": [
@@ -1239,11 +1368,28 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "replaced": {
+    "4948": 50161,
+    "50231": 4974
+   },
+   "rules": {
+    "activity_template": [
+     {
+      "comment": "The Fool's Scales: its own tab title, the client reuses the one of an event the rotation also has",
+      "ids": [
+       50166
+      ],
+      "set": {
+       "title_res_tag": "fools_scales_main"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r04",
-   "name": "[complete] 2023-09 to 2023-12: Effulgence Before Eclipse, Tempesta and the Fountain of Youth, The Ninja Scrolls: Azur Flash (+9 without maps)",
+   "name": "[complete] 2023-09 to 2023-12: Effulgence Before Eclipse, Tempesta and the Fountain of Youth, The Ninja Scrolls: Azur Flash (+12 without maps)",
    "events": [
     {
      "name": "Effulgence Before Eclipse",
@@ -1259,7 +1405,6 @@
       50227,
       50228,
       50230,
-      50231,
       50232,
       50233,
       50236,
@@ -1273,7 +1418,8 @@
       5008,
       5009,
       5010,
-      7013
+      7013,
+      5012
      ],
      "tables": {
       "shop_template": [
@@ -1385,6 +1531,27 @@
      }
     },
     {
+     "name": "Rows of 2023-11-16",
+     "official_start": "2023-11-16",
+     "activities": [
+      5083
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Rapid Training Campaign (2023-11)",
+     "official_start": "2023-11-23",
+     "activities": [
+      8050,
+      8051
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "The Ninja Scrolls: Azur Flash",
      "official_start": "2023-11-23",
      "activities": [
@@ -1414,6 +1581,23 @@
        70933,
        70934
       ]
+     }
+    },
+    {
+     "name": "Popularity Poll 2023",
+     "official_start": "2023-12-07",
+     "activities": [
+      1068,
+      1069,
+      1071,
+      1079,
+      1086,
+      1087,
+      1090,
+      1091
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -1453,13 +1637,25 @@
       "set": {
        "act_id": 5023
       }
+     },
+     {
+      "comment": "Popularity Poll 2023: VOTE_ENTRANCE_ACT_ID",
+      "keys": [
+       "VOTE_ENTRANCE_ACT_ID"
+      ],
+      "set": {
+       "act_id": 1068
+      }
      }
     ]
+   },
+   "replaced": {
+    "50323": 5105
    }
   },
   {
    "id": "r05",
-   "name": "[complete] 2023-12 to 2024-05: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony (+12 without maps)",
+   "name": "[complete] 2023-12 to 2024-05: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony (+14 without maps)",
    "events": [
     {
      "name": "Light-Chasing Sea of Stars",
@@ -1467,7 +1663,6 @@
      "activities": [
       50321,
       50322,
-      50323,
       50324,
       50325,
       50326,
@@ -1605,7 +1800,6 @@
      "name": "Snowrealm Peregrination",
      "official_start": "2024-02-29",
      "activities": [
-      50448,
       50461,
       50462,
       50463,
@@ -1692,6 +1886,16 @@
      }
     },
     {
+     "name": "Popularity Poll Special Vote Awards",
+     "official_start": "2024-04-11",
+     "activities": [
+      5295
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Spider Lily's Redolence",
      "official_start": "2024-04-18",
      "activities": [
@@ -1719,8 +1923,7 @@
       5314,
       5315,
       5316,
-      5317,
-      30885
+      5317
      ],
      "tables": {
       "shop_template": [
@@ -1733,6 +1936,17 @@
        90271,
        90272
       ]
+     }
+    },
+    {
+     "name": "Rapid Training Campaign (2024-04)",
+     "official_start": "2024-04-25",
+     "activities": [
+      8062,
+      8063
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -1811,7 +2025,7 @@
   },
   {
    "id": "r06",
-   "name": "[complete] 2024-05 to 2024-08: Light of the Martyrium, Interlude of Illusions, Windborne Steel Wings (+6 without maps)",
+   "name": "[complete] 2024-05 to 2024-08: Light of the Martyrium, Interlude of Illusions, Windborne Steel Wings (+7 without maps)",
    "events": [
     {
      "name": "Light of the Martyrium",
@@ -1843,7 +2057,8 @@
       5348,
       5350,
       5355,
-      7017
+      7017,
+      5347
      ],
      "tables": {
       "shop_template": [
@@ -1968,9 +2183,17 @@
      "official_start": "2024-08-08",
      "activities": [
       5511,
-      5512,
-      5513,
       5514
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Voltage Rising",
+     "official_start": "2024-08-15",
+     "activities": [
+      5537
      ],
      "tables": {
       "shop_template": []
@@ -2000,7 +2223,9 @@
       5536,
       30886,
       30888,
-      30889
+      30889,
+      5529,
+      5527
      ],
      "tables": {
       "shop_template": [
@@ -2015,11 +2240,15 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "replaced": {
+    "5512": 1000009,
+    "5513": 1000008
+   }
   },
   {
    "id": "r07",
-   "name": "[complete] 2024-08 to 2024-10: Whence Flowers Bear No Fruit, Ode of Everblooming Crimson, Tempesta and the Sleeping Sea (+3 without maps)",
+   "name": "[complete] 2024-08 to 2024-11: Whence Flowers Bear No Fruit, Ode of Everblooming Crimson, Tempesta and the Sleeping Sea (+5 without maps)",
    "events": [
     {
      "name": "Whence Flowers Bear No Fruit",
@@ -2032,6 +2261,16 @@
       5545,
       5546,
       7018
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Emergency Module Development (2024-09)",
+     "official_start": "2024-09-05",
+     "activities": [
+      5547
      ],
      "tables": {
       "shop_template": []
@@ -2060,7 +2299,10 @@
       5560,
       5561,
       5564,
-      5569
+      5569,
+      5577,
+      5565,
+      5578
      ],
      "tables": {
       "shop_template": [
@@ -2141,6 +2383,21 @@
        90293
       ]
      }
+    },
+    {
+     "name": "Black Friday 2024",
+     "official_start": "2024-11-14",
+     "activities": [
+      5650,
+      5651,
+      5652,
+      5653,
+      5654,
+      5655
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
@@ -2160,7 +2417,7 @@
   },
   {
    "id": "r08",
-   "name": "[complete] 2024-11 to 2025-04: Dangerous Inventions Incoming!, Substellar Crepuscule, Paradiso of Shackled Light (+14 without maps)",
+   "name": "[complete] 2024-11 to 2025-04: Dangerous Inventions Incoming!, Substellar Crepuscule, Paradiso of Shackled Light (+16 without maps)",
    "events": [
     {
      "name": "Dangerous Inventions Incoming!",
@@ -2182,7 +2439,6 @@
       5692,
       5693,
       5694,
-      8090,
       7020
      ],
      "tables": {
@@ -2203,6 +2459,17 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2024-11)",
+     "official_start": "2024-11-21",
+     "activities": [
+      8089,
+      8090
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Activities: SurveyPage",
      "official_start": "2024-12-05",
      "activities": [
@@ -2217,8 +2484,6 @@
      "official_start": "2024-12-12",
      "activities": [
       5698,
-      5699,
-      5700,
       5701
      ],
      "tables": {
@@ -2251,7 +2516,9 @@
       5717,
       5720,
       5721,
-      5734
+      5734,
+      5715,
+      1000058
      ],
      "tables": {
       "shop_template": [
@@ -2392,8 +2659,6 @@
      "official_start": "2025-02-20",
      "activities": [
       5808,
-      5809,
-      5810,
       5811
      ],
      "tables": {
@@ -2418,7 +2683,9 @@
       1000072,
       1000075,
       5826,
-      5830
+      5830,
+      5825,
+      1000076
      ],
      "tables": {
       "shop_template": [
@@ -2437,6 +2704,18 @@
      "official_start": "2025-03-13",
      "activities": [
       5848
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "School Girl Series Rerun Campaign",
+     "official_start": "2025-03-20",
+     "activities": [
+      5850,
+      5852,
+      5870
      ],
      "tables": {
       "shop_template": []
@@ -2479,12 +2758,29 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "replaced": {
+    "5699": 1000049,
+    "5700": 1000048,
+    "5809": 1000069,
+    "5810": 1000068
+   }
   },
   {
    "id": "r09",
-   "name": "[complete] 2025-04 to 2025-08: Toward Tulipa's Seas, A Rose on the High Tower, The Alchemist and the Tower of Horizons (+6 without maps)",
+   "name": "[complete] 2025-04 to 2025-08: Toward Tulipa's Seas, A Rose on the High Tower, The Alchemist and the Tower of Horizons (+8 without maps)",
    "events": [
+    {
+     "name": "Rapid Training Campaign (2025-04)",
+     "official_start": "2025-04-24",
+     "activities": [
+      8100,
+      8101
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Toward Tulipa's Seas",
      "official_start": "2025-04-24",
@@ -2499,10 +2795,6 @@
       50828,
       50829,
       50831,
-      50832,
-      50833,
-      50834,
-      50835,
       50837,
       5907,
       5909,
@@ -2533,8 +2825,6 @@
      "activities": [
       5921,
       5922,
-      5923,
-      5924,
       5925,
       5926
      ],
@@ -2575,7 +2865,10 @@
       5969,
       5971,
       5974,
-      5976
+      5976,
+      5954,
+      5959,
+      5973
      ],
      "tables": {
       "shop_template": [
@@ -2599,8 +2892,7 @@
       5980,
       5981,
       5982,
-      5983,
-      50139
+      5983
      ],
      "tables": {
       "shop_template": [
@@ -2629,6 +2921,16 @@
        71148,
        71149
       ]
+     }
+    },
+    {
+     "name": "Emergency Module Development (2025-06)",
+     "official_start": "2025-06-12",
+     "activities": [
+      5993
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -2712,11 +3014,16 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "replaced": {
+    "5923": 1000088,
+    "5924": 1000089,
+    "1000108": 50068
+   }
   },
   {
    "id": "r10",
-   "name": "[complete] 2025-08 to 2025-12: Secrets of the Abyss, A Dance for Amahara Above, Tempesta and Islas de Libertád (+8 without maps)",
+   "name": "[complete] 2025-08 to 2025-12: Secrets of the Abyss, A Dance for Amahara Above, Tempesta and Islas de Libertád (+12 without maps)",
    "events": [
     {
      "name": "Secrets of the Abyss",
@@ -2729,7 +3036,6 @@
       1000105,
       1000106,
       1000107,
-      1000108,
       1000109,
       1000110,
       1000140,
@@ -2739,7 +3045,10 @@
       30895,
       50083,
       50084,
-      50086
+      50086,
+      50089,
+      1000111,
+      1000112
      ],
      "tables": {
       "shop_template": [
@@ -2769,9 +3078,7 @@
      "activities": [
       50100,
       50101,
-      50102,
-      50103,
-      50104
+      50103
      ],
      "tables": {
       "shop_template": []
@@ -2798,10 +3105,16 @@
       1000135,
       1000136,
       1000137,
+      50139,
       50116,
       50132,
       50133,
-      50134
+      50134,
+      50119,
+      50122,
+      50117,
+      1000138,
+      50137
      ],
      "tables": {
       "shop_template": [
@@ -2914,7 +3227,6 @@
      "name": "DATE A LANE",
      "official_start": "2025-11-20",
      "activities": [
-      8112,
       50245,
       50246,
       50247,
@@ -2946,6 +3258,55 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2025-11)",
+     "official_start": "2025-11-20",
+     "activities": [
+      8111,
+      8112
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Emergency Module Development (2025-12)",
+     "official_start": "2025-12-04",
+     "activities": [
+      50260
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Memories in Echo",
+     "official_start": "2025-12-04",
+     "activities": [
+      50261,
+      50262
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Popularity Poll 2025",
+     "official_start": "2025-12-04",
+     "activities": [
+      1092,
+      1093,
+      1095,
+      1103,
+      1110,
+      1111,
+      1114,
+      1115
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Skins/tasks: XingdengbaoTecCatchupPage, HelenaFramePage",
      "official_start": "2025-12-11",
      "activities": [
@@ -2958,18 +3319,34 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "replaced": {
+    "50102": 1000128,
+    "50104": 1000129
+   },
+   "rules": {
+    "activity_template": [
+     {
+      "comment": "The JP 8th anniversary's login: a page of its own, the client lacks the event screen it belonged to",
+      "ids": [
+       50117
+      ],
+      "set": {
+       "page_core": "",
+       "title_res_tag": "japan_eighth_login"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r11",
-   "name": "[complete] 2025-12 to 2026-04: A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan (+6 without maps)",
+   "name": "[complete] 2025-12 to 2026-04: A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan (+11 without maps)",
    "events": [
     {
      "name": "A Note Through the Firmament",
      "official_start": "2025-12-18",
      "activities": [
-      1094,
-      1104,
       50280,
       50281,
       50282,
@@ -3068,6 +3445,16 @@
      }
     },
     {
+     "name": "Emergency Module Development (2026-02)",
+     "official_start": "2026-02-05",
+     "activities": [
+      50385
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Spring Auction Adventure",
      "official_start": "2026-02-12",
      "activities": [
@@ -3106,6 +3493,16 @@
      }
     },
     {
+     "name": "New Year's Warmth",
+     "official_start": "2026-02-17",
+     "activities": [
+      6024
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Springtide Inn Online",
      "official_start": "2026-02-26",
      "activities": [
@@ -3135,6 +3532,28 @@
        90445,
        90446
       ]
+     }
+    },
+    {
+     "name": "Emergency Module Development (2026-03)",
+     "official_start": "2026-03-12",
+     "activities": [
+      50448
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Party Dress Series Rerun Campaign",
+     "official_start": "2026-03-19",
+     "activities": [
+      50479,
+      50480,
+      50500
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -3169,8 +3588,19 @@
      "name": "Activities: VotingResulitAward2Page",
      "official_start": "2026-04-09",
      "activities": [
-      6040,
-      990014
+      6040
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Tactical Simulation",
+     "official_start": "2026-04-09",
+     "activities": [
+      990013,
+      990014,
+      990015
      ],
      "tables": {
       "shop_template": []
@@ -3181,8 +3611,19 @@
   },
   {
    "id": "r12",
-   "name": "[complete] 2026-04 to 2026-08: Vacation Lane - Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight (+6 without maps)",
+   "name": "[complete] 2026-04 to 2026-08: Vacation Lane - Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight (+8 without maps)",
    "events": [
+    {
+     "name": "Rapid Training Campaign (2026-04)",
+     "official_start": "2026-04-17",
+     "activities": [
+      8125,
+      8126
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Vacation Lane - Beachside Brilliance",
      "official_start": "2026-04-17",
@@ -3202,7 +3643,6 @@
       6037,
       6038,
       6041,
-      8126,
       50503,
       7028
      ],
@@ -3222,6 +3662,19 @@
        71331,
        90462
       ]
+     }
+    },
+    {
+     "name": "The Budding Guardian",
+     "official_start": "2026-04-30",
+     "activities": [
+      50832,
+      50833,
+      50834,
+      50835
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -3418,7 +3871,7 @@
   },
   {
    "id": "r13",
-   "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+10 without maps)",
+   "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+11 without maps)",
    "events": [
     {
      "name": "Depths of the Astrarium",
@@ -3571,6 +4024,17 @@
      "official_start": "2026-09-24",
      "activities": [
       7507
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Systems open today: cruise pass (7031) and Bayard research catch-up (51688)",
+     "official_start": "2026-10-01",
+     "activities": [
+      7031,
+      51688
      ],
      "tables": {
       "shop_template": []
@@ -4005,6 +4469,17 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2026-11)",
+     "official_start": "2026-11-24",
+     "activities": [
+      8140,
+      8141
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "The Transfer Student of Veritas Academy",
      "official_start": "2026-11-24",
      "activities": [
@@ -4046,17 +4521,6 @@
        90568,
        90569
       ]
-     }
-    },
-    {
-     "name": "Systems open today: cruise pass (7031) and Bayard research catch-up (51688)",
-     "official_start": "2026-10-01",
-     "activities": [
-      7031,
-      51688
-     ],
-     "tables": {
-      "shop_template": []
      }
     }
    ],
