@@ -4,6 +4,7 @@ package game
 // the operation, not at the next login.
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -502,5 +503,80 @@ func TestEngine_LiveEvents_SaleTiersOnce(t *testing.T) {
 	}
 	if claimed := loginInfo(t, game, c.ID, page).GetData1List(); len(claimed) != 6 {
 		t.Errorf("claimed at the login: %v", claimed)
+	}
+}
+
+// TestEngine_LiveEvents_StartedToldWhole: an event the commander starts, from the
+// War Archives or the mini-events (CS_11206) and a rerun picked in its period
+// (CS_11214), comes in the request as the login lists it from then on.
+func TestEngine_LiveEvents_StartedToldWhole(t *testing.T) {
+	game := newGame(t)
+	compare := func(name string, commanderID uint32, client *connection.Client) (told int) {
+		t.Helper()
+		for _, sent := range sentPackets(t, client) {
+			message, ok := sent.Msg.(*protobuf.SC_11201)
+			if !ok {
+				continue
+			}
+			told++
+			got := message.GetActivityInfo()
+			if want := loginInfo(t, game, commanderID, got.GetId()); !proto.Equal(got, want) {
+				t.Errorf("%s: told  %v\nthe login says %v", name, got, want)
+			}
+		}
+		return told
+	}
+
+	started := 0
+	for _, id := range sortedKeys(activityConfigs) {
+		if permanentType(id) == 0 {
+			continue
+		}
+		c := newTestCommander(t, game.DB, time.Now())
+		client := fakeClient(c.ID)
+		if err := game.handlePermanentStart(client, &protobuf.CS_11206{ActivityId: proto.Uint32(id)}); err != nil {
+			t.Fatal(err)
+		}
+		if result := firstOne[*protobuf.SC_11207](t, client, 11207).GetResult(); result != 0 {
+			t.Errorf("%d not started: result %d", id, result)
+			continue
+		}
+		started++
+		if told := compare(fmt.Sprint(id), c.ID, client); told != 1 {
+			t.Errorf("%d started and %d activities told", id, told)
+		}
+	}
+	if started < 5 {
+		t.Errorf("only %d events to start", started)
+	}
+
+	now := time.Now()
+	for id, timer := range rerunTimers {
+		old := timer
+		timer.Timer = gamedata.Window{Start: now.Add(-time.Hour), End: now.AddDate(0, 0, 7)}
+		rerunTimers[id] = timer
+		t.Cleanup(func() { rerunTimers[id] = old })
+	}
+	reruns := 0
+	for _, id := range sortedKeys(rerunConfigs) {
+		if !slices.ContainsFunc(rerunConfigs[id].ActID, func(act uint32) bool { return activityConfigs[act].ID == act }) {
+			continue
+		}
+		c := newTestCommander(t, game.DB, time.Now())
+		client := fakeClient(c.ID)
+		if err := game.handleRerunActivate(client, &protobuf.CS_11214{ActivityReId: proto.Uint32(id)}); err != nil {
+			t.Fatal(err)
+		}
+		if result := firstOne[*protobuf.SC_11215](t, client, 11215).GetResult(); result != 0 {
+			t.Errorf("rerun %d not started: result %d", id, result)
+			continue
+		}
+		if compare(fmt.Sprint("rerun ", id), c.ID, client) == 0 {
+			t.Errorf("rerun %d started and nothing told", id)
+		}
+		reruns++
+	}
+	if reruns == 0 {
+		t.Error("no rerun to start")
 	}
 }

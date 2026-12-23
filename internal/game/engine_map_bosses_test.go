@@ -318,3 +318,89 @@ func TestEngine_Map_WavesPastEnemyRefresh(t *testing.T) {
 		t.Error("no boss after the three")
 	}
 }
+
+// TestEngine_Map_StageBossStanding: while a boss stands, winning other battles
+// brings neither the fleets it leaves nor the next one; they come as it falls,
+// on the enemies' cells.
+func TestEngine_Map_StageBossStanding(t *testing.T) {
+	official(t)
+	for id, next := range map[uint32]int{1503: 2, 1504: 2} {
+		session := stageLaidOut(t, id, false)
+		group := session.info.MainGroupList[0]
+		escort := func() [2]uint32 {
+			t.Helper()
+			for _, at := range escortCells(session) {
+				if !earlierBoss(session.cell(at[0], at[1])) {
+					return at
+				}
+			}
+			t.Fatalf("%d: no escort left", id)
+			return [2]uint32{}
+		}
+		for range 3 {
+			at := escort()
+			beatCell(t, session, group, at[0], at[1])
+		}
+		boss, there := session.bossCell()
+		if !there {
+			t.Fatalf("%d: no boss after 3 battles", id)
+		}
+		at, before := escort(), len(escortCells(session))
+		if came := beatCell(t, session, group, at[0], at[1]); len(came) != 0 || len(escortCells(session)) != before-1 {
+			t.Errorf("%d: with the first boss standing, another battle brought %v", id, came)
+		}
+		came := beatCell(t, session, group, boss[0], boss[1])
+		if len(came) != next {
+			t.Errorf("%d: the first boss left %d fleets (%d)", id, len(came), next)
+		}
+		for _, cell := range came {
+			for _, grid := range session.template.grids {
+				if grid.row == cell.GetPos().GetRow() && grid.column == cell.GetPos().GetColumn() && grid.kind != gridEnemy {
+					t.Errorf("%d: a fleet on (%d, %d), which isn't an enemy's cell but of kind %d", id, grid.row, grid.column, grid.kind)
+				}
+			}
+		}
+	}
+}
+
+// TestEngine_Map_NearestFree: what comes out next to its cell takes the
+// nearest one a fleet can sail to with nobody and nothing on it; a sunk
+// enemy's is free.
+func TestEngine_Map_NearestFree(t *testing.T) {
+	const enemy = 1
+	session := &chapterSession{template: &chapterTemplate{}, info: &protobuf.CURRENTCHAPTERINFO{}}
+	for row := uint32(1); row <= 5; row++ {
+		for column := uint32(1); column <= 5; column++ {
+			session.template.grids = append(session.template.grids, chapterGrid{row: row, column: column, walkable: row != 2 || column != 3})
+			cell := &protobuf.CHAPTERCELLINFO_P13{Pos: cellPos(row, column)}
+			setCell(cell, attachNone, 0, cellFlagActive)
+			session.info.CellList = append(session.info.CellList, cell)
+		}
+	}
+	at := [2]uint32{3, 3}
+	nearest := func(want [2]uint32, why string) {
+		t.Helper()
+		pos := session.nearestFree(at).GetPos()
+		if got := [2]uint32{pos.GetRow(), pos.GetColumn()}; got != want {
+			t.Errorf("%s: %v (%v)", why, got, want)
+		}
+	}
+	nearest(at, "nobody there")
+	// (2, 3) is land; the others beside it, the player's, a Siren fleet's, an
+	// enemy's and a box's
+	session.info.MainGroupList = []*protobuf.GROUPINCHAPTER_P13{{Id: proto.Uint32(1), Pos: cellPos(3, 3)}, {Id: proto.Uint32(2), Pos: cellPos(3, 2)}}
+	siren := &protobuf.CHAPTERCELLINFO_P13{Pos: cellPos(3, 4)}
+	setCell(siren, attachChampion, enemy, cellFlagActive)
+	session.info.AiList = []*protobuf.CHAPTERCELLINFO_P13{siren}
+	setCell(session.cell(4, 3), attachEnemy, enemy, cellFlagActive)
+	pos := session.nearestFree(at).GetPos()
+	if absDiff(pos.GetRow(), 3)+absDiff(pos.GetColumn(), 3) != 2 {
+		t.Errorf("with the cells beside it taken: (%d, %d)", pos.GetRow(), pos.GetColumn())
+	}
+	setCell(session.cell(4, 3), attachEnemy, enemy, cellFlagDisabled)
+	nearest([2]uint32{4, 3}, "a sunk enemy's cell beside it")
+	setCell(session.cell(4, 3), attachBox, enemy, cellFlagActive)
+	if session.nearestFree(at) == session.cell(4, 3) {
+		t.Error("on the cell of a box")
+	}
+}
