@@ -22,9 +22,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -90,6 +92,32 @@ type worldBossBotRank struct {
 
 var worldBossPlus worldBossPlusConfig
 
+// worldBossSeasons are the seasonal bosses' windows in the client's own table:
+// a rule of table_overrides.json may keep the last season open past its end,
+// and the rotation starts at that end all the same.
+var worldBossSeasons map[uint32]gamedata.Window
+
+func readWorldBossSeasons() error {
+	rows, err := gamedata.ClientRows("world_joint_boss_template")
+	if err != nil {
+		return err
+	}
+	worldBossSeasons = map[uint32]gamedata.Window{}
+	for id, config := range worldBossTemplates {
+		if config.State.Always {
+			continue
+		}
+		season := config.State
+		if raw, ok := rows[strconv.FormatUint(uint64(id), 10)]["state"]; ok {
+			if err := json.Unmarshal(raw, &season); err != nil {
+				return fmt.Errorf("world_joint_boss_template %d: %w", id, err)
+			}
+		}
+		worldBossSeasons[id] = season
+	}
+	return nil
+}
+
 var worldBossFallbackBotNames = []string{
 	"Enterprise", "Belfast", "Bismarck", "Shinano", "New Jersey",
 	"Musashi", "Helena", "Friedrich", "Akagi", "Richelieu",
@@ -142,6 +170,9 @@ func loadWorldBossPlus() error {
 	if cfg.MetaTactics.MetaBookExpMultiplier <= 0 {
 		cfg.MetaTactics.MetaBookExpMultiplier = 1.0
 	}
+	if err := readWorldBossSeasons(); err != nil {
+		return err
+	}
 	worldBossPlus = cfg
 	logger.LogEvent("WorldBossPlus", "Load", "single-player World Boss / META balance enabled", logger.LOG_LEVEL_INFO)
 	warnWorldBossSeasons(time.Now())
@@ -183,7 +214,9 @@ func worldBossSeasonResolved(now time.Time, open uint32) uint32 {
 			return id
 		}
 	}
-	if open != 0 {
+	// one a rule keeps open past its end gives way to the rotation
+	season, official := worldBossSeasons[open]
+	if _, rotates := worldBossRotation(); open != 0 && (!official || !rotates || season.Open(now)) {
 		return open
 	}
 	seasonal := make([]uint32, 0, len(worldBossTemplates))
@@ -233,7 +266,7 @@ func worldBossRotation() (worldBossSeasonRotation, bool) {
 	last := seasonal[len(seasonal)-1]
 	var lastEnd time.Time
 	for _, id := range seasonal {
-		if end := worldBossTemplates[id].State.End; end.After(lastEnd) {
+		if end := worldBossSeasons[id].End; end.After(lastEnd) {
 			lastEnd, last = end, id
 		}
 	}

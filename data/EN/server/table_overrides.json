@@ -4068,6 +4068,13 @@
       }
     }
   ],
+  "world_joint_boss_template": [
+    {
+      "comment": "META Showdown's last season of this client (Le Terrible META) ends on 2027-03-10 and no later one exists: after that day the game closes META Showdown, the Dossier of the past seasons with it. It stays open; when a client brings the next season, remove this rule. The seasons a redesign rotates (world_boss.json season_rotation_days) still start when the official one ends.",
+      "ids": [25],
+      "set": {"state": [[[2026, 12, 10], [0, 0, 0]], [[2037, 12, 31], [23, 59, 59]]]}
+    }
+  ],
   "island_season": [
     {
       "comment": "The island's last season of this client (V, Winter Wanderlust) ends on 2027-02-01 and no later one exists: after that day the island would have no season, so its points, tasks and shops would stop. It stays open; when a client brings the next season, remove these rules.",
