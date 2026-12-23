@@ -323,6 +323,20 @@ var friendRequestExt = func(game *Game, client *connection.Client, req *protobuf
 	return false, nil
 }
 
+// blockPlayerExt may put a player who isn't a commander on the asking
+// commander's blacklist or take it off, telling whether it did (default: no).
+var blockPlayerExt = func(tx *Tx, id uint32, blocked bool) (bool, error) { return false, nil }
+
+// blacklistExt are the players who aren't commanders on a commander's
+// blacklist (default: none).
+var blacklistExt = func(ctx context.Context, queries *db.Queries, commanderID uint32) ([]*protobuf.PLAYER_INFO_P50, error) {
+	return nil, nil
+}
+
+// otherPlayersExt are the players among ids who aren't commanders (default:
+// none).
+var otherPlayersExt = func(ids []uint32, now time.Time) []*protobuf.FRIEND_INFO { return nil }
+
 // searchPlayerExt answers a player search (default: the official handler).
 var searchPlayerExt = (*Game).handleSearchPlayer
 

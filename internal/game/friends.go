@@ -244,6 +244,8 @@ func (game *Game) handleBatchGetPlayers(client *connection.Client, req *protobuf
 		for _, commander := range commanders {
 			reply.UserList = append(reply.UserList, game.friendInfo(commander))
 		}
+		// motor: an extension point (motor_ext.go)
+		reply.UserList = append(reply.UserList, otherPlayersExt(ids, serverNow())...)
 	}
 	return client.Send(reply)
 }
@@ -458,6 +460,12 @@ func (game *Game) handleBlacklist(client *connection.Client, req *protobuf.CS_50
 	for _, row := range blocked {
 		reply.BlackList = append(reply.BlackList, game.playerInfoP50(row.Commander))
 	}
+	// motor: an extension point (motor_ext.go)
+	others, err := blacklistExt(context.Background(), game.DB.Queries, client.CommanderID)
+	if err != nil {
+		return err
+	}
+	reply.BlackList = append(reply.BlackList, others...)
 	return client.Send(reply)
 }
 
@@ -471,7 +479,13 @@ func (game *Game) handleBlockPlayer(client *connection.Client, req *protobuf.CS_
 		if req.GetId() == client.CommanderID {
 			return errRefused
 		}
-		if _, err := commanderByID(ctx, tx.Queries, req.GetId()); err != nil {
+		_, err := commanderByID(ctx, tx.Queries, req.GetId())
+		if errors.Is(err, errNoPlayer) { // motor: an extension point (motor_ext.go)
+			if blocked, extErr := blockPlayerExt(tx, req.GetId(), true); blocked || extErr != nil {
+				return extErr
+			}
+		}
+		if err != nil {
 			return err
 		}
 		friend, err := tx.CountFriend(ctx, db.CountFriendParams{CommanderID: client.CommanderID, FriendID: req.GetId()})
@@ -505,7 +519,16 @@ func (game *Game) handleUnblockPlayer(client *connection.Client, req *protobuf.C
 		return err
 	}
 	if removed == 0 {
-		err = errRefused
+		err = game.tx(context.Background(), client, func(tx *Tx) error { // motor: an extension point (motor_ext.go)
+			unblocked, err := blockPlayerExt(tx, req.GetId(), false)
+			if err == nil && !unblocked {
+				err = errRefused
+			}
+			return err
+		})
+		if err != nil && !refused(err) {
+			return err
+		}
 	}
 	return client.Send(&protobuf.SC_50108{Result: result(err)})
 }
