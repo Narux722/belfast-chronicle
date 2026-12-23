@@ -35,9 +35,10 @@ const shipRarityUR = 6
 type battleExpRates struct {
 	ship   map[uint32]float64 // ship exp by battle score
 	energy map[uint32]float64 // ship exp by energy_template id, x1 when absent
-	// commander exp: the A-rank exp by ships sortied, the rate by score, by
-	// level gap above a bound (rank ignored there)
+	// commander exp: the A-rank exp by ships sortied, the rate by score and
+	// by the level gap above a bound
 	playerByShips map[uint32]float64
+	playerRaid    float64 // a daily raid's, whatever the fleet's size
 	playerRank    map[uint32]float64
 	playerGaps    []levelGapRate
 	fromFile      bool
@@ -101,6 +102,7 @@ func loadBattleExp() error {
 		Energy map[string]any `json:"ship_energy_rates"`
 		Player struct {
 			ByShips map[string]any `json:"by_ships"`
+			Raid    float64        `json:"daily_raid"`
 			Rank    map[string]any `json:"rank_rates"`
 			Gaps    []levelGapRate `json:"level_gaps"`
 		} `json:"player_exp"`
@@ -112,6 +114,7 @@ func loadBattleExp() error {
 		ship:          rateTable(file.Ship, scoreKey),
 		energy:        rateTable(file.Energy, numberKey),
 		playerByShips: rateTable(file.Player.ByShips, numberKey),
+		playerRaid:    file.Player.Raid,
 		playerRank:    rateTable(file.Player.Rank, scoreKey),
 		playerGaps:    file.Player.Gaps,
 		fromFile:      true,
@@ -156,16 +159,22 @@ func energyState(energy uint32) uint32 {
 }
 
 // shipBattleExp is the exp a ship gets for a battle: expedition exp x rank
-// x the system's rate x morale, x mvp_exp_percent for the MVP and
-// x flagship_exp_percent for the flagship, floored (a campaign battle,
-// scenarioExpRate: the capture's 230 = 80 x 1.2 x 2 x 1.2). A score without
-// a rate gives none.
-func shipBattleExp(expedition expeditionTemplate, systemRate float64, score uint32, ship db.Ship, flagship, mvp bool) uint32 {
+// x morale, x mvp_exp_percent for the MVP and x flagship_exp_percent for the
+// flagship, x boost, truncated. boost is what else multiplies it: the
+// operation item's chapter_up, the buffs running (1 for none).
+//
+// The three wikis list every campaign stage at the expedition's exp (EN,
+// Experience: rank A) and at x 1.2 of it (CN, 推图经验值, and JP, 経験値表:
+// rank S). The official capture gave twice that, 230 = 80 x 1.2 x 1.2 (its
+// morale) x 2, because of the event running then: "Double XP", 8 September to
+// 31 October 2026, for commanders under level 80 (rookie_battle_exp,
+// benefitbuffs.go). It isn't a rate of the campaign.
+func shipBattleExp(expedition expeditionTemplate, boost float64, score uint32, ship db.Ship, flagship, mvp bool) uint32 {
 	rate, known := battleExp.ship[score]
 	if !known {
 		return 0
 	}
-	exp := float64(expedition.Exp) * rate * systemRate
+	exp := float64(expedition.Exp) * rate * boost * shipExpRateExt() // motor: an extension point (motor_ext.go)
 	if energyRate, ok := battleExp.energy[energyState(ship.Energy)]; ok {
 		exp *= energyRate
 	}
@@ -178,19 +187,44 @@ func shipBattleExp(expedition expeditionTemplate, systemRate float64, score uint
 	if buff := shipExpBuffNow(shipGroup(ship.TemplateID)); buff > 0 { // motor: shipexpbuff.go
 		exp = exp * float64(10000+buff) / 10000
 	}
-	return uint32(math.Floor(exp))
+	return wholeExp(exp)
 }
 
-// playerBattleExpBase is the commander exp of a campaign battle (SC_40004
-// player_exp): the A-rank exp of the fleet's size, x the rank's rate when the
-// commander is at most 20 levels above the enemy, the level gap's otherwise,
-// x scenarioExpRate, rounded (the capture's 65 = 27 x 1.2 x 2). Sizes the
-// wiki doesn't list take the nearest one, logged.
+// wholeExp drops the fraction of an exp, as the wikis have it (CN, 公式合集:
+// 计算结果去尾), not the unit a product of rates like 1.2 falls short of.
+func wholeExp(exp float64) uint32 {
+	return uint32(math.Min(math.Floor(exp+1e-6), math.MaxUint32))
+}
+
+// battleExpOfFleet is the A-rank commander exp of a fleet's size (a campaign
+// battle's, playerBattleExpBase). Sizes the wiki doesn't list take the nearest
+// one, logged.
+func battleExpOfFleet(ships uint32) float64 {
+	base, ok := battleExp.playerByShips[ships]
+	if ok || !battleExp.fromFile {
+		return base
+	}
+	nearest := uint32(0)
+	for size := range battleExp.playerByShips {
+		if nearest == 0 || absDiff(size, ships) < absDiff(nearest, ships) {
+			nearest = size
+		}
+	}
+	logger.WithFields("Battle", logger.FieldValue("ships", ships), logger.FieldValue("as", nearest)).Warn("no commander exp for this fleet size, using the nearest listed")
+	return battleExp.playerByShips[nearest]
+}
+
+// playerBattleExpBase is the commander exp of a battle (SC_40004 player_exp):
+// base, the A-rank exp (battleExpOfFleet, or a daily raid's), x the rank's
+// rate, x the one of the first of gaps the commander's level is past over the
+// enemy's (battleExp.playerGaps, the widest first: 40 and 20), x boost
+// (chapter_up and rookie_battle_exp, 1 for none), truncated (CN wiki,
+// 公式合集: 指挥官经验 = 基础经验 × 胜利加成 × 等级差加成, 去尾).
 // motor: the official commander EXP of a battle (playerBattleExpExt gives it by default)
-func playerBattleExpBase(expedition expeditionTemplate, score, ships, commanderLevel uint32) uint32 {
+func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
 	if !battleExp.fromFile {
 		if score > scoreC {
-			return scenarioPlayerExp
+			return wholeExp(scenarioPlayerExp * boost)
 		}
 		return 0
 	}
@@ -204,24 +238,13 @@ func playerBattleExpBase(expedition expeditionTemplate, score, ships, commanderL
 		logger.WithFields("Battle", logger.FieldValue("score", score)).Warn("no commander exp rate for this score, the commander gets no exp")
 		return 0
 	}
-	for _, gap := range battleExp.playerGaps {
-		if commanderLevel > expedition.Level+gap.Over {
-			rate = gap.Rate
+	for _, gap := range gaps {
+		if commanderLevel > enemyLevel+gap.Over {
+			rate *= gap.Rate
 			break
 		}
 	}
-	base, ok := battleExp.playerByShips[ships]
-	if !ok {
-		nearest := uint32(0)
-		for size := range battleExp.playerByShips {
-			if nearest == 0 || absDiff(size, ships) < absDiff(nearest, ships) {
-				nearest = size
-			}
-		}
-		base = battleExp.playerByShips[nearest]
-		logger.WithFields("Battle", logger.FieldValue("ships", ships), logger.FieldValue("as", nearest)).Warn("no commander exp for this fleet size, using the nearest listed")
-	}
-	return uint32(math.Round(base * rate * scenarioExpRate))
+	return wholeExp(base * rate * boost)
 }
 
 func absDiff(a, b uint32) uint32 {

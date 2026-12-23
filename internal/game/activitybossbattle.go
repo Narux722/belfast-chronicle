@@ -239,12 +239,18 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 		if system == systemHPShareActBoss {
 			expScore = scoreS // the wiki: "EX Mode is a guaranteed S-rank for purposes of XP"
 		}
+		// the new commander's double EXP, which the client shows in these
+		// battles too (NewBattleResultDataExtender.GetExpBuffs)
+		rookie, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitRookieBattleExp, 0, time.Now())
+		if err != nil {
+			return err
+		}
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-			return shipBattleExp(expedition, scenarioExpRate, expScore, ship, ship.ID == flagship, ship.ID == mvp)
+			return shipBattleExp(expedition, 1+rookie/100, expScore, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, flagship, mvp)
 		reply.Mvp = proto.Uint32(mvp)
 		reply.ShipExpList = ships.exps
-		reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, expScore, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
+		reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, expScore, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1+rookie/100)) // motor: an extension point (motor_ext.go)
 	}
 	var spScore uint32
 	err = game.tx(ctx, client, func(tx *Tx) error {

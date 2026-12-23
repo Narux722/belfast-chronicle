@@ -1,5 +1,5 @@
 {
-  "_source": "Server-side battle exp rates, in no client table or Lua. Wiki-derived (wiki.biligame.com/blhx 战斗评分 and 升级经验, read through a summarising fetch; azurlane.koumakan.jp Morale through a search summary) and checked against the official capture (.cache/captures/official-avrora-*: two S-rank 3-ship campaign battles, commander exp 65, happy-morale ship exp = expedition exp x 1.2 x 2 x 1.2). Scores are ys.Battle.BattleConst.BattleScore letters (D 0, C 1, B 2, A 3, S 4).",
+  "_source": "Server-side battle exp rates, in no client table or Lua. Wiki-derived (wiki.biligame.com/blhx 战斗评分 and 升级经验, read through a summarising fetch; azurlane.koumakan.jp Morale through a search summary) and checked against the official capture (.cache/captures/official-avrora-*: two S-rank 3-ship campaign battles with the Double XP event for commanders under level 80 on, 8 September to 31 October 2026: commander exp 65, happy-morale ship exp = expedition exp x 1.2 x 1.2, both x2). Scores are ys.Battle.BattleConst.BattleScore letters (D 0, C 1, B 2, A 3, S 4).",
   "ship_rank_rates": {
     "_source": "BWIKI 战斗评分: A is the base, S x1.2, A x1.0, B x0.8, C or D x0.1",
     "S": 1.2,
@@ -14,10 +14,10 @@
     "4": 1.2
   },
   "player_exp": {
-    "_source": "BWIKI 升级经验: commander exp depends only on the commander - enemy level gap, the ships sortied and the rank. by_ships: A rank, gap <= 20, x1 row (2-9 ships; the page lists no 1-ship value); S = A x1.2, B = S x2/3; gap 21-40 x0.6 and gap >= 41 x0.12 of the A row whatever the rank; the page has no C/D value",
+    "_source": "BWIKI 升级经验: commander exp depends only on the commander - enemy level gap, the ships sortied and the rank. by_ships: A rank, gap <= 20, x1 row (2-9 ships; the page lists no 1-ship value); S = A x1.2, B = S x2/3, the result truncated (公式合集). 3 ships is 27.1 and not the 27 listed: its S x2 row gives 65, as the capture. level_gaps multiply the rank's rate: half over 20 levels, a tenth over 40 (公式合集, EN Experience, JP 経験値表; the page's x0.6 and x0.12 rows are the S rank's). daily_raid: 60 with an S for any fleet (EN Experience; JP 指揮官: the fleet's size doesn't change it, the level gap does). No page has a C/D value",
     "by_ships": {
       "2": 20,
-      "3": 27,
+      "3": 27.1,
       "4": 35,
       "5": 42.5,
       "6": 49.5,
@@ -25,14 +25,15 @@
       "8": 65,
       "9": 72.5
     },
+    "daily_raid": 50,
     "rank_rates": {
       "S": 1.2,
       "A": 1.0,
       "B": 0.8
     },
     "level_gaps": [
-      {"over": 40, "rate": 0.12},
-      {"over": 20, "rate": 0.6}
+      {"over": 40, "rate": 0.1},
+      {"over": 20, "rate": 0.5}
     ]
   }
 }

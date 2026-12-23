@@ -8,8 +8,8 @@ import (
 
 // TestEngine_DailyRaids_Awards: a raid stage gives the coins the wiki
 // lists for its level, a tenth either way (Escort Mission at level 95:
-// 1170 to 1430), and a won raid gives the commander the EXP of a campaign
-// battle of the stage.
+// 1170 to 1430), and a won raid gives the commander its EXP (60 with an S:
+// oracle_battleexp_test.go).
 func TestEngine_DailyRaids_Awards(t *testing.T) {
 	stage := dailyStages[2010]
 	if stage == nil {
@@ -35,9 +35,9 @@ func TestEngine_DailyRaids_Awards(t *testing.T) {
 	c := newTestCommander(t, game.DB, dayShop)
 	reply := &protobuf.SC_40004{}
 	inTx(t, game, c.ID, func(tx *Tx) error {
-		return tx.dailyRaidCommanderExp(reply, expedition, scoreS, 6, 0)
+		return tx.dailyRaidCommanderExp(reply, expedition, scoreS, 0)
 	})
-	if want := playerBattleExpExt(expedition, scoreS, 6, c.Level); want == 0 || reply.GetPlayerExp() != want {
-		t.Errorf("player_exp %d, a campaign battle gives %d", reply.GetPlayerExp(), want)
+	if want := playerBattleExpExt(expedition.Level, scoreS, battleExp.playerRaid, c.Level, battleExp.playerGaps, 1); want == 0 || reply.GetPlayerExp() != want {
+		t.Errorf("player_exp %d, the raid gives %d", reply.GetPlayerExp(), want)
 	}
 }

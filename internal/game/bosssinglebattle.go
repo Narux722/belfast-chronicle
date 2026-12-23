@@ -250,11 +250,17 @@ func (game *Game) finishBossSingle(client *connection.Client, req *protobuf.CS_4
 	if len(statShips) > 0 {
 		flagship = statShips[0]
 	}
+	// the new commander's double EXP, which the client shows in these battles
+	// too (NewBattleResultDataExtender.GetExpBuffs)
+	rookie, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitRookieBattleExp, 0, time.Now())
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-		return shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)
+		return shipBattleExp(expedition, 1+rookie/100, score, ship, ship.ID == flagship, ship.ID == mvp)
 	}, win, flagship, mvp)
 	reply := &protobuf.SC_40004{Result: result(nil), Mvp: proto.Uint32(mvp), ShipExpList: ships.exps}
-	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, score, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
+	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1+rookie/100)) // motor: an extension point (motor_ext.go)
 	if win {
 		reply.DropInfo = bossSingleDrops(req.GetData())
 	}

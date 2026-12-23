@@ -150,6 +150,7 @@ var extDefaults = map[string]func() func(){
 	"guildShownJoinsExt":          extDefault(&guildShownJoinsExt, guildShownJoinsExt),
 	"guildJoinsCapExt":            extDefault(&guildJoinsCapExt, guildJoinsCapExt),
 	"playerBattleExpExt":          extDefault(&playerBattleExpExt, playerBattleExpExt),
+	"shipExpRateExt":              extDefault(&shipExpRateExt, shipExpRateExt),
 	"skillBookExpExt":             extDefault(&skillBookExpExt, skillBookExpExt),
 	"affinityGainExt":             extDefault(&affinityGainExt, affinityGainExt),
 	"battleTrustDropsExt":         extDefault(&battleTrustDropsExt, battleTrustDropsExt),

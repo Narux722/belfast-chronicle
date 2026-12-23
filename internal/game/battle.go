@@ -31,15 +31,11 @@ const (
 // GeneralPlayerCosume) and no table has the rates, which are server-side
 // (battleExp, server/battle_exp.json).
 const (
-	// scenarioExpRate: the capture's ship exp is expedition exp x rank x morale
-	// x 2 (x flagship / mvp), its commander exp the wiki's A-rank exp x rank
-	// x 2 ("2x" rows); the client data doesn't say where the 2 comes from.
-	scenarioExpRate = 2
-	maxIntimacy     = 10000
-	// scenarioPlayerExp is the commander exp of a won campaign battle in the
-	// capture (3 ships, a level 1 and a level 2 stage), what a win gives
-	// without server/battle_exp.json.
-	scenarioPlayerExp = 65
+	maxIntimacy = 10000
+	// scenarioPlayerExp is the commander exp of a won campaign battle with 3
+	// ships, what a win gives without server/battle_exp.json. The capture's
+	// 65 had the new commanders' double EXP on (shipBattleExp).
+	scenarioPlayerExp = 32
 	// scenarioGold / scenarioBossGold are the coins (Coins, 59001 in the
 	// award lists) a won normal / boss battle dropped in the capture; the
 	// amount isn't in the client data (the cargo and elite fleets':
@@ -315,7 +311,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if extraStage {
 			return 0 // motor: (above)
 		}
-		return uint32(float64(shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)) * chapterUpRate(session) * (1 + (expBuff+rookieBuff)/100)) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
+		return shipBattleExp(expedition, chapterUpRate(session)*(1+(expBuff+rookieBuff)/100), score, ship, ship.ID == flagship, ship.ID == mvp) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, win, flagship, mvp)
 	intimacyBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleIntimacy, session.info.GetId(), time.Now())
 	if err != nil {
@@ -334,8 +330,8 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err := game.useUnrestrictedSupport(ctx, client.CommanderID, session, group.GetPos(), aiding); err != nil {
 		return err
 	}
-	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                       // motor: the aiding submarines' hp and ammo (chapterfleets.go)
-	reply.PlayerExp = proto.Uint32(uint32(float64(playerBattleExpExt(expedition, score, uint32(len(updated)), commander.Level)) * chapterUpRate(session) * (1 + rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
+	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                                               // motor: the aiding submarines' hp and ammo (chapterfleets.go)
+	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(updated))), commander.Level, battleExp.playerGaps, chapterUpRate(session)*(1+rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
 
 	if extraStage { // motor: nor for the commander
 		reply.PlayerExp = proto.Uint32(0)

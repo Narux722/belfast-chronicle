@@ -21,8 +21,9 @@ package game
 //     Normal stages, Hard stages, Event stages, War Archives stages and
 //     daily missions when you are lower than lv. 80" (ids 4 and 101, the
 //     new commanders' activities; benefit_condition ["lv", "<", 80 or 100]);
-//     the client only shows it in the battle result
-//     (NewBattleResultDataExtender.GetExpBuffs).
+//     the client only shows it in the battle result, the first it finds
+//     (NewBattleResultDataExtender.GetExpBuffs): an event's and the
+//     newcomers' at once are the same double, not more.
 // A buff is active as the client has it (BuffHelper.GetBenefitTypeBuffs):
 // the player's until their timestamp and those of the running activities
 // (activityBuffIDs) whose benefit_condition holds (benefitConditionHolds),
@@ -49,17 +50,24 @@ const (
 
 // benefitSum is Σ benefit_effect of the commander's buffs of kind active now,
 // in a battle of chapter (0: outside a chapter, whose "chapter" buffs don't
-// count).
+// count); the most of them for rookie_battle_exp, which counts once.
 func benefitSum(ctx context.Context, queries *db.Queries, commanderID uint32, kind string, chapter uint32, now time.Time) (float64, error) {
 	all := benefitBuffs()
 	sum := 0.0
+	add := func(effect float64) {
+		if kind == benefitRookieBattleExp {
+			sum = max(sum, effect)
+			return
+		}
+		sum += effect
+	}
 	stored, err := queries.ActivityKeyList(ctx, commanderID, playerBuffStore, playerBuffList)
 	if err != nil {
 		return 0, err
 	}
 	for _, id := range slices.Sorted(maps.Keys(stored)) {
 		if buff := all[id]; buff.kind == kind && int64(stored[id]) > now.Unix() && benefitInChapter(buff.condition, chapter) {
-			sum += buff.effect
+			add(buff.effect)
 		}
 	}
 	commander, err := queries.GetCommander(ctx, commanderID)
@@ -96,7 +104,7 @@ func benefitSum(ctx context.Context, queries *db.Queries, commanderID uint32, ki
 		for _, id := range activityBuffIDs(config, lists[config.ID], now) {
 			buff := all[id]
 			if buff.kind == kind && benefitConditionHolds(buff.condition, config, commander, running, resources) && benefitInChapter(buff.condition, chapter) {
-				sum += buff.effect
+				add(buff.effect)
 			}
 		}
 	}
