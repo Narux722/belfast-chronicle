@@ -313,6 +313,20 @@ func islandStartingSites(state *islandState) {
 	}
 }
 
+// motor: islandEarned gives an island what it earned and doesn't have: the
+// assistant posts of its restaurants' ranks. An island from before the engine gave
+// them gets them here, once: it runs before the island is sent, without telling
+// the client.
+func islandEarned(state *islandState) {
+	for _, trade := range state.public().GetTradeSys().GetTradeList() {
+		for rank := uint32(1); rank <= trade.GetLv(); rank++ {
+			if post := islandManageRanks[rank].postAbility(trade.GetId()); post != 0 {
+				state.gainAbility(post)
+			}
+		}
+	}
+}
+
 // readIsland loads a commander's island; nil when it has none yet.
 func readIsland(ctx context.Context, queries *db.Queries, commanderID uint32) (*islandState, error) {
 	row, err := queries.GetIsland(ctx, commanderID)
@@ -333,6 +347,7 @@ func readIsland(ctx context.Context, queries *db.Queries, commanderID uint32) (*
 	islandFishingDefaults(state)
 	// also on an island made before belfast opened them
 	islandStartingSites(state)
+	islandEarned(state) // motor: and what it earned before belfast gave it
 	for _, build := range state.public().BuildList {
 		repairIslandBuilding(build)
 	}

@@ -181,3 +181,53 @@ func TestEngine_Island_RestaurantEvents(t *testing.T) {
 		return nil
 	})
 }
+
+// TestEngine_Island_RestaurantRankPost: a restaurant that reaches gold gets its
+// second assistant post with the sales that took it there, and one that was gold
+// before gets it when the island is read.
+func TestEngine_Island_RestaurantRankPost(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now()).ID
+	now := serverNow()
+	inTx(t, game, commander, func(tx *Tx) error {
+		state := withRestaurants(t, tx, 2, now)
+		trade := state.restaurant(testRestaurant)
+		if len(trade.PostList) != 1 {
+			t.Fatalf("%d posts at silver", len(trade.PostList))
+		}
+		trade.TotalSell = proto.Uint32(99000)
+		trade.EndTime = proto.Uint32(uint32(now.Unix()) - 10)
+		trade.SellList = []*protobuf.PB_TRADE_SELL_FOOD{{FoodId: proto.Uint32(testRestaurantDish), Num: proto.Uint32(5), SellMoney: proto.Uint32(2000)}}
+		return nil
+	})
+	client := fakeClient(commander)
+	if err := game.handleIslandRestaurantClose(client, &protobuf.CS_21420{TradeId: proto.Uint32(testRestaurant)}); err != nil {
+		t.Fatal(err)
+	}
+	reply := firstOne[*protobuf.SC_21421](t, client, 21421)
+	if !slices.ContainsFunc(reply.DropList, func(drop *protobuf.DROPINFO) bool {
+		return drop.GetType() == dropTypeIslandAbility && drop.GetId() == 18006
+	}) {
+		t.Errorf("the reply gives %v, without the post", reply.DropList)
+	}
+	posts := func(after string) {
+		t.Helper()
+		inTx(t, game, commander, func(tx *Tx) error {
+			state, err := tx.ownIslandOrders(now)
+			if err != nil {
+				return err
+			}
+			trade := state.restaurant(testRestaurant)
+			if trade.GetLv() != 3 || len(trade.PostList) != 2 {
+				t.Errorf("%s: rank %d with %d posts", after, trade.GetLv(), len(trade.PostList))
+			}
+			// as an island that got there before the post was given
+			trade.PostList = trade.PostList[:1]
+			state.public().AbilityList = slices.DeleteFunc(state.public().AbilityList, func(id uint32) bool { return id == 18006 })
+			return nil
+		})
+	}
+	posts("with the sales")
+	posts("an island of before")
+}

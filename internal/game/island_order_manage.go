@@ -57,6 +57,19 @@ type islandManageRankConfig struct {
 	// can vary by (island_manage_sales.go)
 	BonusCoefficient uint32 `json:"bonus_coefficient"`
 	RandomRange      []int  `json:"random_range"`
+	// motor: the ability of the assistant post the rank opens, by restaurant
+	AssistantUnlock [][]uint32 `json:"assistant_unlock"`
+}
+
+// motor: postAbility is the ability of the assistant post restaurant id gets at
+// the rank, 0 for none.
+func (rank islandManageRankConfig) postAbility(id uint32) uint32 {
+	for _, unlock := range rank.AssistantUnlock {
+		if len(unlock) >= 2 && unlock[0] == id {
+			return unlock[1]
+		}
+	}
+	return 0
 }
 
 // islandAssistantConfig is an island_manage_assistant row: a restaurant's
@@ -408,6 +421,14 @@ func (game *Game) handleIslandRestaurantClose(client *connection.Client, req *pr
 					trade.Lv = proto.Uint32(trade.GetLv() + 1)
 				}
 			}
+		}
+		// motor: the new rank's assistant post, which the client adds from the drop
+		if post := islandManageRanks[trade.GetLv()].postAbility(id); post != 0 && !state.productionHasAbility(post) {
+			drop := []*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeIslandAbility), Id: proto.Uint32(post), Number: proto.Uint32(1)}}
+			if err := tx.grantDrops(drop); err != nil {
+				return err
+			}
+			reply.DropList = append(reply.DropList, drop...)
 		}
 		trade.SellList, trade.RestList = nil, nil
 		for _, post := range trade.PostList {
