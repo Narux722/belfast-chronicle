@@ -157,6 +157,7 @@ This file becomes the next version's when it is released.
 - **The story of Operation Siren pays its missions**: 100 to 1,500 Operation Supply Coins each, Special Item Tokens and repair packs, as the game shows, and the last one the commemorative medal; the research facilities, 100 coins. Since v2026.12.7 they gave some 20 coins. What a commander is owed for the missions already done comes by itself the next time Operation Siren is opened, once, with a mail. The fleets of the story's maps give what they do in the official game too, more in each chapter.
 - **META Showdown's Dossier can be played.** Its coordinates come along with the META Coordinates, wherever Operation Siren gives them, up to 200 a day and 1,400 kept. Nothing gave them, and Dossier Analysis stayed at 0 of 100: the META ships of past seasons could not be fought or finished.
 - **Destroying a Siren Data Logging Tower gives its loot**: Operation Supply Coins, Special Item Tokens and, one time out of four, an Action Point refill. So does the valuable one of the drifting supplies, with its META Coordinates. Both gave nothing.
+- **Regroup and Rest brings its supplies**: three Energy Storage Devices and a Full Complete Repair Pack. It repaired the fleets and nothing else came for its 50 action points.
 
 ## Upgrading
 
