@@ -157,9 +157,7 @@ func (tx *Tx) addIslandDrops(drops []*protobuf.DROPINFO) error {
 			state.addIslandOverflow(id, count)
 		case dropTypeIslandAbility:
 			if !slices.Contains(public.AbilityList, id) {
-				public.AbilityList = append(public.AbilityList, id)
-				islandFishingAbility(state, id)
-				if err := tx.islandAbilityGained(state, id); err != nil {
+				if err := tx.islandAbilityGained(state, id); err != nil { // motor: which has the island gain it
 					return err
 				}
 			}

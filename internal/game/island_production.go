@@ -410,10 +410,25 @@ func repairIslandBuilding(build *protobuf.PB_ISLAND_BUILD) {
 // - a faster regrowth of the woods' / mine's nodes (TYPE_RECOVER_CAMP /
 // ORE): they are back by that time of the day at the latest.
 func (tx *Tx) islandAbilityGained(state *islandState, id uint32) error {
+	site := state.gainAbility(id) // motor: apart, for the ones gained before the island is sent
 	// order slots, restaurants and assistant posts (island_order_manage.go)
 	if err := tx.islandOrderAbilityGained(state, id); err != nil {
 		return err
 	}
+	if site != nil {
+		tx.push(&protobuf.SC_21519{Build: proto.Clone(site).(*protobuf.PB_ISLAND_BUILD)})
+	}
+	return nil
+}
+
+// motor: gainAbility has the island gain an ability it doesn't have, with what
+// it opens (islandAbilityGained); the site, when it opened one.
+func (state *islandState) gainAbility(id uint32) *protobuf.PB_ISLAND_BUILD {
+	if slices.Contains(state.public().AbilityList, id) {
+		return nil
+	}
+	state.public().AbilityList = append(state.public().AbilityList, id)
+	islandFishingAbility(state, id)
 	ability, ok := productionAbilities[id]
 	if !ok {
 		return nil
@@ -426,7 +441,7 @@ func (tx *Tx) islandAbilityGained(state *islandState, id uint32) error {
 		build := islandNewBuilding(ability.Effect)
 		public := state.public()
 		public.BuildList = append(public.BuildList, build)
-		tx.push(&protobuf.SC_21519{Build: proto.Clone(build).(*protobuf.PB_ISLAND_BUILD)})
+		return build // motor: told by islandAbilityGained
 	case islandAbilitySlot:
 		slot, ok := productionSlots[ability.Effect]
 		build := state.building(slot.Place)
