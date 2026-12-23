@@ -299,8 +299,9 @@ func (tx *Tx) lentByMission(templateID uint32) (bool, error) {
 
 // npcCopyGiven tells whether the commander got a copy of its own of a lent
 // ship after the loan began: its event's prize, from before lentShipDrop, when
-// it was given apart.
-func (tx *Tx) npcCopyGiven(shipID uint32) (bool, error) {
+// it was given apart. One it got since then (since) is from somewhere else, a
+// construction, and the loan ends as any other.
+func (tx *Tx) npcCopyGiven(shipID uint32, since int64) (bool, error) {
 	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
 	if err != nil {
 		return false, err
@@ -311,7 +312,7 @@ func (tx *Tx) npcCopyGiven(shipID uint32) (bool, error) {
 	}
 	group := shipGroup(ships[i].TemplateID)
 	return slices.ContainsFunc(ships, func(ship db.Ship) bool {
-		return ship.ID > shipID && shipGroup(ship.TemplateID) == group && npcLoanOf(tx.commanderID, ship.ID) == 0
+		return ship.ID > shipID && ship.CreatedAt <= since && shipGroup(ship.TemplateID) == group && npcLoanOf(tx.commanderID, ship.ID) == 0
 	}), nil
 }
 
@@ -386,6 +387,10 @@ func (game *Game) syncNpcLoans(ctx context.Context, commanderID uint32, now time
 		if err != nil {
 			return err
 		}
+		since, err := queries.LentCopiesSince(ctx, commanderID, now.Unix())
+		if err != nil {
+			return err
+		}
 		var own map[uint32]uint32
 		for activity, keyed := range lists {
 			for _, entry := range keyed[npcLoanList] {
@@ -393,7 +398,7 @@ func (game *Game) syncNpcLoans(ctx context.Context, commanderID uint32, now time
 					continue
 				}
 				shipID := entry.GetKey()
-				if given, err := tx.npcCopyGiven(shipID); err != nil {
+				if given, err := tx.npcCopyGiven(shipID, since); err != nil {
 					return err
 				} else if given {
 					if err := tx.endNpcLoan(activity, shipID); err != nil {
