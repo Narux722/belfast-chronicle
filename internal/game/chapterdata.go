@@ -106,6 +106,8 @@ type chapterTemplate struct {
 	groupWaves [][]spawnGroup
 	// motor: the stage's events (chapterevents.go)
 	events []*stageEvent
+	// motor: what its gathering site gives (chaptergathering.go)
+	materials []uint32
 	// motor: the bosses of a stage with several (chapterbosses.go)
 	stageBosses []stageBoss
 	// motor: the night and the sea fog (weather_grids; chapterweather.go)
@@ -421,6 +423,10 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 		template.winConditions = append(template.winConditions, win)
 	}
 	for _, award := range row.Awards {
+		if award[0] == dropTypeRyza { // motor: the materials of the map's gathering site (chaptergathering.go)
+			template.materials = append(template.materials, award[1])
+			continue
+		}
 		template.awards = append(template.awards, award[1])
 	}
 	template.fleetType, template.formation = row.Type, row.Formation

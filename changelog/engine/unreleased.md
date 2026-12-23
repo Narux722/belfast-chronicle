@@ -24,6 +24,7 @@ This file becomes the next version's when it is released.
 - **The missiles of Tower of Transcendence** land: every three moves, on the 3x3 around the enemy fleet they are aimed at, for 10% of the HP of every fleet there but the boss. Yours too on the first clear, and only the enemy's in Clearing Mode.
 - **The Siren jamming of Rondo at Rainbow's End** changes with every move.
 - **The Ally Support of World-Spanning Arclight's SP** is one pilot and one Kaiju, drawn for the sortie, and not all five at once.
+- **The gathering sites of The Archipelago of Secrets** (TH1 to TH5) appear with the boss and give the materials of Synthesis, the rarest one with the tool of that map. There was no way to get them on the maps.
 - **The bosses of 15-3 and 15-4 never came.** They come one after another, and every stage of chapter 15 opens with the fleets of its own, which make the first clear harder: the Special Aviation Fleets, with enemy air support while one stands, and the ones that guard the way.
 - **The opening submarine battle of 16-1 and 16-2** came again and again with a support submarine fleet. It is fought once, and sinking its boss takes one battle off the ones the stage's boss asks for.
 - **The night of chapters 14 and 16** and the sea fog of 14-4 are on the map, as in the official game.

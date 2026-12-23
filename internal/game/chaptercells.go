@@ -228,6 +228,9 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 	case boxDrop:
 		drops := puzzleClueDrops(cell.GetItemId()) // motor: a puzzle's clue box (puzzleclues.go)
 		if drops == nil {
+			drops = session.gatheringDrops(cell.GetItemId()) // motor: a gathering site (chaptergathering.go)
+		}
+		if drops == nil {
 			drops = mapBoxDropsExt(cell.GetItemId()) // motor: an extension point (motor_ext.go)
 		}
 		if len(drops) > 0 {

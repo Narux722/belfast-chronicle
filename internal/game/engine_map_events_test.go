@@ -9,6 +9,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -69,13 +70,13 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps, springTool, springSite}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
 			(spring.when == springCells) == (len(spring.cells) == 0) || (spring.when == springStatus) == (len(spring.statuses) == 0) ||
 			(spring.when == springStory) == (mapEvents()[spring.story] == nil || mapEvents()[spring.story].kind != eventStory) ||
-			(spring.when == springMoves || spring.when == springSteps) && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) {
+			(spring.when == springMoves || spring.when == springSteps) && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) || (spring.when == springTool) == (spring.tool == 0) {
 			t.Errorf("map_events.json, event %d: %+v", id, spring)
 		}
 	}
@@ -733,6 +734,72 @@ func TestEngine_Map_Jamming(t *testing.T) {
 		}
 		if got := session.info.GetExtraFlagList(); !slices.Equal(got, []uint32{status}) {
 			t.Errorf("after %d moves: the statuses %v (%d)", move, got, status)
+		}
+	}
+}
+
+// TestEngine_Map_GatheringSites: each TH map of The Archipelago of Secrets
+// brings one site with its boss and it gives the map's three materials, the
+// rarest only with the map's tool; the amounts are the wikis'.
+func TestEngine_Map_GatheringSites(t *testing.T) {
+	official(t)
+	ctx := context.Background()
+	game := newGame(t)
+	for id, want := range map[uint32]struct {
+		tool, status uint32
+		sites        [2][2]uint32 // without the tool, with it
+	}{
+		1690021: {4, 50, [2][2]uint32{{0, 5}, {0, 8}}}, 1690022: {3, 51, [2][2]uint32{{6, 4}, {1, 4}}}, 1690023: {2, 52, [2][2]uint32{{5, 4}, {3, 4}}},
+		1690024: {1, 53, [2][2]uint32{{4, 6}, {1, 8}}}, 1690025: {5, 54, [2][2]uint32{{4, 6}, {5, 5}}},
+	} {
+		for with, loop := range []bool{false, true} {
+			cmd := newTestCommander(t, game.DB, time.Now()).ID
+			if with == 1 {
+				if err := game.DB.Queries.AddAtelierItem(ctx, db.AddAtelierItemParams{CommanderID: cmd, ItemID: want.tool, Count: 1}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			session := stageLaidOut(t, id, loop)
+			if err := session.giveTools(ctx, game.DB.Queries, cmd); err != nil {
+				t.Fatal(err)
+			}
+			if got := slices.Contains(session.info.GetExtraFlagList(), want.status); got != (with == 1) {
+				t.Errorf("%d: the status of the tool %v, with the tool %v", id, got, with == 1)
+			}
+			var site *protobuf.CHAPTERCELLINFO_P13
+			for battle := 0; site == nil && battle < 20; battle++ {
+				var at [2]uint32
+				for _, fleet := range session.fleetsOnMap() {
+					if isFleetCell(fleet) {
+						at = [2]uint32{fleet.GetPos().GetRow(), fleet.GetPos().GetColumn()}
+					}
+				}
+				if _, boss := session.bossCell(); boss {
+					t.Fatalf("%d: the boss came without a site", id)
+				}
+				for _, cell := range beatCell(t, session, session.info.MainGroupList[0], at[0], at[1]) {
+					if cell.GetItemType() == attachBox && cell.GetItemId() >= 10135 && cell.GetItemId() <= 10144 {
+						site = cell
+					}
+				}
+			}
+			if site == nil || [2]uint32{site.GetPos().GetRow(), site.GetPos().GetColumn()} != want.sites[with] {
+				t.Fatalf("%d, with the tool %v: the site %v (%v)", id, with == 1, site, want.sites[with])
+			}
+			if _, boss := session.bossCell(); !boss {
+				t.Errorf("%d: a site without the boss", id)
+			}
+			for range 50 {
+				drops := session.gatheringDrops(site.GetItemId())
+				if len(drops) != 2+with {
+					t.Fatalf("%d, with the tool %v: it gives %v", id, with == 1, drops)
+				}
+				for rank, limits := range [][2]uint32{{2, 4}, {1, 3}, {1, 1}}[:len(drops)] {
+					if drops[rank].GetType() != dropTypeRyza || drops[rank].GetId() != session.template.materials[rank] || drops[rank].GetNumber() < limits[0] || drops[rank].GetNumber() > limits[1] {
+						t.Errorf("%d: the material of rank %d: %v", id, rank+1, drops[rank])
+					}
+				}
+			}
 		}
 	}
 }

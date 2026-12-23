@@ -367,7 +367,10 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 	loop = loop || oldEventBossLoopExt(template, time.Now()) // motor: an extension point (motor_ext.go), an old event's boss whose pre-combat screen hangs the client
 	session := &chapterSession{template: chapterTemplateFor(template.id, loop)}
 	session.info = newChapter(session.template, fleets, uint32(time.Now().Unix()))
-	session.startWaves() // motor: wave 0 is on the map (chapterwaves.go)
+	session.startWaves()                                                                // motor: wave 0 is on the map (chapterwaves.go)
+	if err := session.giveTools(ctx, game.DB.Queries, client.CommanderID); err != nil { // motor: the tool of a gathering map (chaptergathering.go)
+		return err
+	}
 	setLoopMode(session.info, req, loop)
 	if err := placePuzzleClues(ctx, game.DB.Queries, client.CommanderID, session, time.Now()); err != nil { // motor: an open puzzle's clue box (puzzleclues.go)
 		return err
