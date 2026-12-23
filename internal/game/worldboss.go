@@ -166,7 +166,9 @@ func (tx *Tx) addWorldBossSummonPt(item, count uint32) error {
 		return err
 	}
 	boss.addSummonPt(item, count)
-	tx.event(manualEvent(taskSubManualMetaCoords, 0, count)) // motor: manualsteps.go, the Manual's META Coordinates
+	if item == vitemWorldBossPt { // motor: not the Dossier's, which come with them (worldloot.go)
+		tx.event(manualEvent(taskSubManualMetaCoords, 0, count)) // motor: manualsteps.go, the Manual's META Coordinates
+	}
 	return boss.save(tx.ctx, tx.Queries)
 }
 

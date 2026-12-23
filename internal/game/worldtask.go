@@ -567,7 +567,7 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 		// the research facilities') pays nothing when it is handed in: the
 		// event that closed it did (worldstorypay.go)
 		if config.Drop != 0 {
-			reply.Drops = configDrops(config.Show)
+			reply.Drops = withDossierCoordinates(configDrops(config.Show)) // motor: worldloot.go
 		}
 		reply.Exp = proto.Uint32(config.Exp)
 		reply.Intimacy = proto.Uint32(config.Intimacy)

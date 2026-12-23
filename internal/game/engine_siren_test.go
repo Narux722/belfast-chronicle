@@ -1593,6 +1593,9 @@ func TestEngine_Siren_LootAsShowsClient(t *testing.T) {
 				if len(item) >= 2 {
 					shown[[2]uint32{item[0], item[1]}] = true
 				}
+				if len(item) >= 2 && item[0] == dropTypeVItem && item[1] == vitemMetaCoords { // the Dossier's come along, unannounced
+					shown[[2]uint32{dropTypeVItem, vitemWorldBossPastPt}] = true
+				}
 			}
 		}
 		if len(shown) == 0 {
