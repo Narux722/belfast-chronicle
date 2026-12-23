@@ -159,6 +159,9 @@ func mailStorable(kind, id uint32) bool {
 	case dropTypeIslandDress:
 		_, ok := islandDresses[id]
 		return ok
+	// motor: the other prizes of an island draw that ended (settleIslandDraws)
+	case dropTypeIslandInvitation, dropTypeIslandFurniture, dropTypeIslandSkin, dropTypeIslandAction:
+		return islandDraw.prizes[[2]uint32{kind, id}]
 	case dropTypeLoveLetter: // motor: a Valentine gift (valentinemail.go)
 		_, ok := itemUses[id]
 		return ok

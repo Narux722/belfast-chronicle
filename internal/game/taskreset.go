@@ -230,6 +230,10 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 	if err := game.pushExerciseSeason(ctx, client, day); err != nil {
 		return err
 	}
+	// motor: the tickets left of an island draw that ended (island_draw.go)
+	if err := game.tx(ctx, client, func(tx *Tx) error { return tx.settleIslandDraws(day) }); err != nil {
+		return err
+	}
 	return client.Push(&protobuf.SC_20015{Time: proto.Uint32(uint32(day.Unix()))})
 }
 
