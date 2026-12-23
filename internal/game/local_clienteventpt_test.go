@@ -79,6 +79,20 @@ func rotationIDs(t *testing.T) []string {
 	return ids
 }
 
+// rotationEntry is a rotation of the data, with the file.
+func rotationEntry(t *testing.T, id string) (gamedata.RotationConfig, gamedata.RotationEntry) {
+	t.Helper()
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		t.Skip("no rotations in this data", err)
+	}
+	rotation, found := config.Find(id)
+	if !found {
+		t.Fatalf("no rotation %s", id)
+	}
+	return config, rotation
+}
+
 // TestLocal_ClientEventPT_BossSaysWhatItPays: in every rotation, what the game
 // lists for a boss before the battle is what the server pays for it, and once
 // each thing: the game shows a single entry of each.

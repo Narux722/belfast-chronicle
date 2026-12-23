@@ -44,17 +44,11 @@
       30255,
       30257,
       30256,
-      30254,
-      30258
+      30254
      ],
      "tables": {
       "shop_template": [
-       999003,
-       999023,
-       999024,
-       999025,
-       999026,
-       999027
+       999003
       ]
      }
     }
@@ -76,7 +70,7 @@
   },
   {
    "id": "h02",
-   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+1 without maps)",
+   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -125,6 +119,22 @@
       30408,
       30405,
       30411
+     ],
+     "tables": {
+      "shop_template": [
+       999023,
+       999024,
+       999025,
+       999026,
+       999027
+      ]
+     }
+    },
+    {
+     "name": "Best Wishes to Azur Lane!",
+     "official_start": "2019-11-07",
+     "activities": [
+      30258
      ],
      "tables": {
       "shop_template": []
@@ -189,10 +199,7 @@
        70448,
        70449,
        70450,
-       70451,
-       70838,
-       70839,
-       70840
+       70451
       ]
      }
     },
@@ -213,9 +220,7 @@
       4570,
       4571,
       4572,
-      4573,
-      8029,
-      8030
+      4573
      ],
      "tables": {
       "shop_template": []
@@ -291,7 +296,9 @@
       4749
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       70588
+      ]
      }
     },
     {
@@ -336,13 +343,7 @@
        70619,
        70620,
        70621,
-       70622,
-       70868,
-       70869,
-       70870,
-       70871,
-       70872,
-       70873
+       70622
       ]
      }
     },
@@ -377,8 +378,8 @@
      "name": "Commission Exchange Plan",
      "official_start": "2022-06-16",
      "activities": [
-      4729,
-      4730
+      4433,
+      4434
      ],
      "tables": {
       "shop_template": []
@@ -389,7 +390,7 @@
   },
   {
    "id": "r01",
-   "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+16 without maps)",
+   "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+17 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + PR-Catchup: Mainz + Splendorous Invitation",
@@ -497,15 +498,7 @@
       5802
      ],
      "tables": {
-      "shop_template": [
-       60589,
-       60590,
-       60591,
-       60592,
-       90156,
-       90157,
-       90158
-      ]
+      "shop_template": []
      }
     },
     {
@@ -651,6 +644,17 @@
      }
     },
     {
+     "name": "Rapid Training Campaign (2022-11)",
+     "official_start": "2022-11-10",
+     "activities": [
+      8029,
+      8030
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Black Friday 2022",
      "official_start": "2022-11-17",
      "activities": [
@@ -662,8 +666,7 @@
      ],
      "tables": {
       "shop_template": [
-       70479,
-       70588
+       70479
       ]
      }
     }
@@ -672,7 +675,7 @@
   },
   {
    "id": "r02",
-   "name": "[1 page without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+20 without maps)",
+   "name": "[1 page without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+21 without maps)",
    "events": [
     {
      "name": "Rows of 2022-11-24",
@@ -710,9 +713,7 @@
        70769,
        70770,
        70771,
-       70772,
-       71163,
-       71164
+       70772
       ]
      }
     },
@@ -750,15 +751,7 @@
       5759
      ],
      "tables": {
-      "shop_template": [
-       60575,
-       60576,
-       60577,
-       60578,
-       90312,
-       90313,
-       90314
-      ]
+      "shop_template": []
      }
     },
     {
@@ -890,15 +883,7 @@
       5869
      ],
      "tables": {
-      "shop_template": [
-       60601,
-       60602,
-       60603,
-       60604,
-       90188,
-       90189,
-       90190
-      ]
+      "shop_template": []
      }
     },
     {
@@ -913,6 +898,17 @@
        90193,
        90194
       ]
+     }
+    },
+    {
+     "name": "Commission Exchange Plan II",
+     "official_start": "2023-03-16",
+     "activities": [
+      4729,
+      4730
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -963,11 +959,7 @@
       5896
      ],
      "tables": {
-      "shop_template": [
-       90195,
-       90196,
-       90197
-      ]
+      "shop_template": []
      }
     },
     {
@@ -1011,7 +1003,11 @@
       5886
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       70838,
+       70839,
+       70840
+      ]
      }
     },
     {
@@ -1138,15 +1134,7 @@
       50011
      ],
      "tables": {
-      "shop_template": [
-       60640,
-       60641,
-       60642,
-       60643,
-       90354,
-       90355,
-       90356
-      ]
+      "shop_template": []
      }
     },
     {
@@ -1250,6 +1238,12 @@
      ],
      "tables": {
       "shop_template": [
+       70868,
+       70869,
+       70870,
+       70871,
+       70872,
+       70873,
        90213,
        90214,
        90215
@@ -1686,15 +1680,7 @@
       50336
      ],
      "tables": {
-      "shop_template": [
-       60717,
-       60718,
-       60719,
-       60720,
-       90420,
-       90421,
-       90422
-      ]
+      "shop_template": []
      }
     },
     {
@@ -1821,14 +1807,7 @@
        60470,
        60471,
        60472,
-       60473,
-       60751,
-       60752,
-       60753,
-       60754,
-       90450,
-       90451,
-       90452
+       60473
       ]
      }
     },
@@ -1846,11 +1825,6 @@
      "name": "Activities: MonopolyPtPage",
      "official_start": "2024-03-21",
      "activities": [
-      5244,
-      5245,
-      5246,
-      5247,
-      5248,
       5249
      ],
      "tables": {
@@ -2021,7 +1995,14 @@
       }
      }
     ]
-   }
+   },
+   "dropped": [
+    5244,
+    5245,
+    5246,
+    5247,
+    5248
+   ]
   },
   {
    "id": "r06",
@@ -2065,14 +2046,7 @@
        60496,
        60497,
        60498,
-       60499,
-       60810,
-       60811,
-       60812,
-       60813,
-       90500,
-       90501,
-       90502
+       60499
       ]
      }
     },
@@ -2126,7 +2100,8 @@
       5406,
       5407,
       5408,
-      5409
+      5409,
+      5410
      ],
      "tables": {
       "shop_template": [
@@ -2396,7 +2371,10 @@
       5655
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60548,
+       60549
+      ]
      }
     }
    ],
@@ -2443,8 +2421,6 @@
      ],
      "tables": {
       "shop_template": [
-       60548,
-       60549,
        60560,
        60561,
        60562,
@@ -2578,7 +2554,15 @@
       5737
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60575,
+       60576,
+       60577,
+       60578,
+       90312,
+       90313,
+       90314
+      ]
      }
     },
     {
@@ -2628,6 +2612,13 @@
      ],
      "tables": {
       "shop_template": [
+       60589,
+       60590,
+       60591,
+       60592,
+       90156,
+       90157,
+       90158,
        90321,
        90322,
        90323
@@ -2718,7 +2709,15 @@
       5870
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60601,
+       60602,
+       60603,
+       60604,
+       90188,
+       90189,
+       90190
+      ]
      }
     },
     {
@@ -2754,7 +2753,11 @@
       5879
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       90195,
+       90196,
+       90197
+      ]
      }
     }
    ],
@@ -2808,14 +2811,7 @@
        60617,
        60618,
        60619,
-       60628,
-       60781,
-       60782,
-       60783,
-       60784,
-       90479,
-       90480,
-       90481
+       60628
       ]
      }
     },
@@ -2930,7 +2926,15 @@
       5993
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60640,
+       60641,
+       60642,
+       60643,
+       90354,
+       90355,
+       90356
+      ]
      }
     },
     {
@@ -2997,7 +3001,9 @@
        71158,
        71159,
        71160,
-       71161
+       71161,
+       71163,
+       71164
       ]
      }
     },
@@ -3407,7 +3413,15 @@
       50343
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60717,
+       60718,
+       60719,
+       60720,
+       90420,
+       90421,
+       90422
+      ]
      }
     },
     {
@@ -3541,7 +3555,15 @@
       50448
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60751,
+       60752,
+       60753,
+       60754,
+       90450,
+       90451,
+       90452
+      ]
      }
     },
     {
@@ -3674,7 +3696,15 @@
       50835
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       60781,
+       60782,
+       60783,
+       60784,
+       90479,
+       90480,
+       90481
+      ]
      }
     },
     {
@@ -3763,7 +3793,14 @@
      ],
      "tables": {
       "shop_template": [
-       71356
+       60810,
+       60811,
+       60812,
+       60813,
+       71356,
+       90500,
+       90501,
+       90502
       ]
      }
     },
@@ -3831,7 +3868,6 @@
       51072,
       51073,
       51074,
-      51075,
       51076,
       51077,
       51078,
@@ -3867,7 +3903,10 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "dropped": [
+    51075
+   ]
   },
   {
    "id": "r13",
@@ -4488,7 +4527,6 @@
       51403,
       51404,
       51405,
-      51406,
       51407,
       51408,
       51409,
@@ -4524,7 +4562,10 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "dropped": [
+    51406
+   ]
   },
   {
    "id": "r14",

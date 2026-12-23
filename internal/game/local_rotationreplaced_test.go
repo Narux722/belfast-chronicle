@@ -298,3 +298,129 @@ func TestLocal_Rotation_SlotTablesHaveWholeKeys(t *testing.T) {
 		}
 	}
 }
+
+// TestLocal_Rotation_GameOfTwoRotationsStays: r02 and r08 play Sweet Workshop (game
+// 50), r02 in a hub of its own by a rule, and what was done in one isn't taken to the
+// other.
+func TestLocal_Rotation_GameOfTwoRotationsStays(t *testing.T) {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		t.Skip("no rotations in this data", err)
+	}
+	const game = 50
+	for _, id := range []string{"r02", "r08"} {
+		rotation, _ := config.Find(id)
+		if scope := rotationScopeOf(rotation, config.Rotations); !slices.Contains(scope.Games, game) {
+			t.Fatalf("%s doesn't play the game %d: %v", id, game, scope.Games)
+		}
+	}
+	store := newBase(t)
+	commander := int64(newTestCommander(t, store, time.Now()).ID)
+	start := func(id string) {
+		t.Helper()
+		config.Active = id
+		if err := store.InTx(context.Background(), func(q *db.Queries) error {
+			if err := switchRotation(context.Background(), q, config, time.Now()); err != nil {
+				return err
+			}
+			return mergeReplaced(context.Background(), q, config, time.Now())
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start("r08")
+	seed(t, store, "commander_minigame_data", db.SlotRow{"commander_id": commander, "game_id": int64(game), "datas": "[8]", "count": int64(8), "count_day": int64(0), "gold": int64(0)})
+	start("r02")
+	if rows := rowsOf(t, store, "commander_minigame_data", "game_id", game); len(rows) != 0 {
+		t.Errorf("r02 starts with what was done in r08: %v", rows)
+	}
+	start("r08")
+	if rows := rowsOf(t, store, "commander_minigame_data", "game_id", game); len(rows) != 1 || slotInt(rows[0]["count"]) != 8 {
+		t.Errorf("r08 comes back with %v", rows)
+	}
+}
+
+// TestLocal_Rotation_DroppedPagesAreSetAside: what was done in the pages r05 opened
+// before and doesn't any more (the second run of Rising of the Ship Heroes!) leaves the
+// live tables once and stays in the settings, whether it comes from r05's slot or r05 is
+// the one that was being played; the first run's, in r01, and r05's own stay.
+func TestLocal_Rotation_DroppedPagesAreSetAside(t *testing.T) {
+	after, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		t.Skip("no rotations in this data", err)
+	}
+	r05, _ := after.Find("r05")
+	if !slices.Contains(r05.Dropped, 5247) {
+		t.Fatalf("r05 drops %v", r05.Dropped)
+	}
+	before := after // the file as it was: r05 with its second board
+	before.Rotations = slices.Clone(after.Rotations)
+	for i := range before.Rotations {
+		if rotation := &before.Rotations[i]; rotation.ID == "r05" {
+			rotation.Events = append(slices.Clone(rotation.Events), gamedata.RotationEvent{Name: "again", Activities: rotation.Dropped})
+			rotation.Dropped = nil
+		}
+	}
+	own := r05.Events[0].Activities[0]
+	with := func(config gamedata.RotationConfig, active string) gamedata.RotationConfig {
+		config.Active = active
+		return config
+	}
+	const board, points, shop, first = 5248, 5247, 5245, 4545
+	for name, leave := range map[string]bool{"from its slot": true, "while it is played": false} {
+		t.Run(name, func(t *testing.T) {
+			store := newBase(t)
+			commander := int64(newTestCommander(t, store, time.Now()).ID)
+			at := time.Unix(1_800_000_000, 0)
+			start := func(config gamedata.RotationConfig) {
+				t.Helper()
+				if err := store.InTx(context.Background(), func(q *db.Queries) error {
+					if err := switchRotation(context.Background(), q, config, at); err != nil {
+						return err
+					}
+					return mergeReplaced(context.Background(), q, config, at)
+				}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			activity := func(id, value uint32) db.SlotRow {
+				return db.SlotRow{"commander_id": commander, "activity_id": int64(id), "data1": int64(value), "data2": int64(0), "data3": int64(0), "data4": int64(0), "data1_list": "[]", "str_data1": ""}
+			}
+			start(with(before, "r05"))
+			seed(t, store, "commander_activities", activity(points, 12550), activity(own, 3))
+			seed(t, store, "commander_activity_key_values", db.SlotRow{"commander_id": commander, "activity_id": int64(shop), "list_key": int64(1), "item_key": int64(2468), "value": int64(10)})
+			seed(t, store, "commander_activity_tasks", db.SlotRow{"commander_id": commander, "act_id": int64(board), "task_id": int64(19851), "progress": int64(7), "finished": int64(1)})
+			if leave {
+				start(with(before, "r08"))
+			}
+			for range 2 {
+				start(with(after, "r05"))
+				if rows := rowsOf(t, store, "commander_activities", "activity_id", points, own); len(rows) != 1 || slotInt(rows[0]["activity_id"]) != int64(own) || slotInt(rows[0]["data1"]) != 3 {
+					t.Errorf("r05 is left with %v", rows)
+				}
+				if rows := rowsOf(t, store, "commander_activity_key_values", "activity_id", shop); len(rows) != 0 {
+					t.Errorf("the shop's purchases are still live: %v", rows)
+				}
+				if rows := rowsOf(t, store, "commander_activity_tasks", "act_id", board); len(rows) != 0 {
+					t.Errorf("the board's missions are still live: %v", rows)
+				}
+			}
+			start(with(after, "r01"))
+			seed(t, store, "commander_activities", activity(first, 40))
+			start(with(after, "r05"))
+			start(with(after, "r01"))
+			if rows := rowsOf(t, store, "commander_activities", "activity_id", first); len(rows) != 1 || slotInt(rows[0]["data1"]) != 40 {
+				t.Errorf("the first run's page is %v", rows)
+			}
+			raw, err := store.GetLocalSetting(t.Context(), rotationSlotKey(rotationOldSlotPrefix+at.Format("20060102-150405")+"/", after.Generation, "r05/dropped"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, kept := range []string{"12550", "19851", "2468"} {
+				if !strings.Contains(string(raw), kept) {
+					t.Errorf("%s isn't in what is set aside: %.200s", kept, raw)
+				}
+			}
+		})
+	}
+}

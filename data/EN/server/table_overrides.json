@@ -1824,6 +1824,17 @@
           "exchange_available_times": 4
         }
       }
+    },
+    {
+      "comment": "Violet Tempest, Blooming Lycoris (4527, r01): the same, for Musashi. Official notice of 2022-09-15: 'After every 200 event construction attempts, an additional copy of Musashi can be obtained (limit of 4 times)'.",
+      "add": {
+        "4527": {
+          "id": 4527,
+          "exchange_ship_id": [305101],
+          "exchange_request": 200,
+          "exchange_available_times": 4
+        }
+      }
     }
   ],
   "gameset": [

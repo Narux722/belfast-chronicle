@@ -176,7 +176,7 @@ func rotationTaskUniverse() map[uint32]bool {
 	return out
 }
 
-// rotationScopeOf is the scope of a rotation as the tables have it now.
+// rotationScopeOf is the scope of a rotation, with the tables as it has them.
 func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEntry) rotationScope {
 	var scope rotationScope
 	own := map[uint32]bool{}
@@ -188,9 +188,11 @@ func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEnt
 			}
 		}
 	}
-	games, _ := gamedata.Table[struct {
+	// by its own rules, not the active rotation's: r02 plays Sweet Workshop (game 50)
+	// in another hub than r08, and what each has of it is its own
+	games, _ := gamedata.RotationTable[struct {
 		HubID uint32 `json:"hub_id"`
-	}]("mini_game")
+	}](rotation, "mini_game")
 	// the tasks of activities no rotation lists stay out of every scope
 	listed := map[uint32]bool{}
 	for _, other := range all {

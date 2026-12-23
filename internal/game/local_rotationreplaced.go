@@ -44,6 +44,9 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		}
 	}
 	slices.Sort(gone)
+	if err := setAsideDropped(ctx, queries, config, rotation, now); err != nil {
+		return err
+	}
 	if err := takeMovedRows(ctx, queries, config, rotation, gone); err != nil {
 		return err
 	}
@@ -63,6 +66,45 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		}
 		logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: what was done in %d is in %d, the page that stands in for it", rotation.ID, from, to))
 	}
+	return nil
+}
+
+// setAsideDropped keeps apart what was done in the activities rotation opened before and
+// doesn't any more (Dropped): its rows would stay live for good, of a page nobody sees.
+func setAsideDropped(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, rotation gamedata.RotationEntry, now time.Time) error {
+	opened := map[uint32]bool{} // by any of them, with their tasks
+	for _, other := range config.Rotations {
+		for _, event := range other.Events {
+			for _, id := range event.Activities {
+				opened[id] = true
+				for _, task := range rotationTasksOf(activityConfigs[id]) {
+					opened[task] = true
+				}
+			}
+		}
+	}
+	var scope rotationScope
+	for _, id := range rotation.Dropped {
+		if opened[id] {
+			continue
+		}
+		scope.Activities = append(scope.Activities, id)
+		for _, task := range rotationTasksOf(activityConfigs[id]) {
+			if !opened[task] {
+				scope.Tasks = append(scope.Tasks, task)
+			}
+		}
+	}
+	slot, err := takeRotationRows(ctx, queries, scope)
+	if err != nil || len(slot.Tables) == 0 {
+		return err
+	}
+	slot.SavedAt = now.Format(time.RFC3339)
+	key := rotationSlotKey(rotationOldSlotPrefix+now.Format("20060102-150405")+"/", config.Generation, rotation.ID+"/dropped")
+	if err := writeSlotJSON(ctx, queries, key, slot); err != nil {
+		return err
+	}
+	logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: what was done in %v, which it no longer opens, is set aside", rotation.ID, scope.Activities))
 	return nil
 }
 
