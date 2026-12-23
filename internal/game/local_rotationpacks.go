@@ -128,9 +128,20 @@ func rotationPacks(rotation gamedata.RotationEntry) (rotationPackList, error) {
 			}
 		}
 	}
+	// a row of the shop carries the date the rotation's window opened, or, of a
+	// rotation that isn't on, the one of a later run: a pack that came out that
+	// day is of another rotation
+	config, _, _, err := gamedata.ReadRotation()
+	if err != nil {
+		return list, err
+	}
+	first, end, dated := gamedata.RotationPeriod(config, rotation)
 	for key, row := range pay {
 		id, err := strconv.ParseUint(key, 10, 32)
 		if err != nil || !starts[tableStart(row.Time)] {
+			continue
+		}
+		if start, ok := tableWindowStart(row.Time); ok && dated && (start.Before(first) || !start.Before(end)) {
 			continue
 		}
 		list.pay = append(list.pay, rotationPack{id: uint32(id), name: strings.TrimSpace(row.Name), sold: slices.Contains(extra.Pay, uint32(id))})

@@ -26,6 +26,7 @@ This file becomes the next version's when it is released.
 - **The guild's bots take part in the missions of an operation**, not only in its boss. They looked for a mission under way every five minutes, and with fast timers one lasts seconds, so the commander always did them alone. They join the operation as it starts and send a fleet to a mission together with the commander's, one more in each dispatch window; they still start none. **The missions pay more for it**, as in the official game: with the guild's ships they end as a Flawless Operation, which has a reward of its own, and their nodes succeed. The commander alone got neither.
 - **The META bosses the bots share** (`world_boss.json`, `bot_bosses`) were told to the game only at the login: the ones that came while playing never showed, and one already fought, which the game takes off its list, was back at the next login. They come as they appear, and a fought one doesn't come back. After a long absence the list is full instead of holding a single boss.
 - **Claiming some of the free packs left a notice that no button closed.** The game draws a pack's box in "Purchase complete", and the Lucky Bags of 2018 to early 2023 have none it can draw. The notice shows what their card shows.
+- **A pack of another time in a rotation's shop**: it also sold whatever came out on the date its window opens, such as a Tempesta Building Pack of October 2026 in r02. Each pack is sold in the rotation it came out in.
 
 ## Engine
 

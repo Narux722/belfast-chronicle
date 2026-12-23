@@ -74,6 +74,35 @@ func shopOfEachRotation(t *testing.T, check func(rotation gamedata.RotationEntry
 	}
 }
 
+// TestLocal_ShopScheme_PacksInTime: the packs with real money a rotation
+// sells came out in its time, but the ones always on sale and its passes'.
+func TestLocal_ShopScheme_PacksInTime(t *testing.T) {
+	sold := map[uint32]string{}
+	shopOfEachRotation(t, func(rotation gamedata.RotationEntry, state *shopSchemeState) {
+		passes := rotationPassPacks(rotation, passPacks())
+		for _, id := range state.pay {
+			row := state.rows[id]
+			start, dated := tableWindowStart(row.Time)
+			if !dated || slices.Contains(passes, id) {
+				continue
+			}
+			if start.Before(state.period[0]) || !start.Before(state.period[1]) {
+				t.Errorf("%s sells pack %d (%s), of %s", rotation.ID, id, row.Name, start.Format(time.DateOnly))
+			}
+			if other := sold[id]; other != "" {
+				t.Errorf("pack %d (%s) is sold in %s and %s", id, row.Name, other, rotation.ID)
+			}
+			sold[id] = rotation.ID
+		}
+	})
+	// of 2025, the dates of the shop rows of r02's events, which ran again then
+	for _, id := range []uint32{90, 2041, 2048} {
+		if sold[id] != "r08" {
+			t.Errorf("pack %d is sold in %q", id, sold[id])
+		}
+	}
+}
+
 // TestLocal_ShopScheme_PacksShown: every pack a rotation sells, in each of
 // them, names only things the client has: the purchase notice (drop_item),
 // the card (display) and what is inside.
