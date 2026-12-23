@@ -34,6 +34,7 @@ import (
 const (
 	markWaves    = 1 << 16 // [markWaves, waves placed]
 	markBattles  = markWaves + 1
+	markAmbushes = markWaves + 10 // [markAmbushes, ambushes won]
 	markMissiled = 1 << 17 // [markMissiled | row, column]: a fleet the missile hit
 )
 
@@ -81,9 +82,24 @@ func (session *chapterSession) mapFleetBattles() uint32 {
 	return n
 }
 
+// battlesForBoss are the battles won that count for the boss to come out: all
+// but the ambushes' [W EN: Combat § Encounters: they contribute neither to the
+// star of sinking fleets nor to "the required fleets to spawn the boss"].
+// kill_count has them too, as the client's own count does (writeBack,
+// defeatEnemies).
+func (session *chapterSession) battlesForBoss() uint32 {
+	ambushes, _ := session.marker(markAmbushes)
+	return session.info.GetKillCount() - min(ambushes, session.info.GetKillCount())
+}
+
 // mapFleetBattleWon counts a won battle on cell for the waves: an escort, an
 // elite or a Siren fleet, not an ambush nor a boss.
 func (session *chapterSession) mapFleetBattleWon(cell *protobuf.CHAPTERCELLINFO_P13) {
+	if cell.GetItemType() == attachAmbush {
+		ambushes, _ := session.marker(markAmbushes)
+		session.setMarker(markAmbushes, ambushes+1)
+		return
+	}
 	if cell.GetItemType() != attachEnemy && cell.GetItemType() != attachChampion || earlierBoss(cell) {
 		return
 	}

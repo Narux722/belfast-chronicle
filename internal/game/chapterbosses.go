@@ -99,7 +99,7 @@ func (session *chapterSession) followingBoss() []*protobuf.CHAPTERCELLINFO_P13 {
 		return nil // its fleets came already
 	}
 	session.setMarker(markFallen, uint32(out))
-	session.setMarker(markFallenAt, session.info.GetKillCount())
+	session.setMarker(markFallenAt, session.battlesForBoss())
 	var cells [][2]uint32
 	for _, grid := range session.template.grids {
 		if grid.kind == gridEnemy {
@@ -118,7 +118,7 @@ func (session *chapterSession) spawnStageBoss() *protobuf.CHAPTERCELLINFO_P13 {
 	if standing || out >= len(bosses) || fallen != uint32(out) {
 		return nil
 	}
-	if since, _ := session.marker(markFallenAt); session.info.GetKillCount() < since+bosses[out].battles {
+	if since, _ := session.marker(markFallenAt); session.battlesForBoss() < since+bosses[out].battles {
 		return nil
 	}
 	cell := session.nearestFree(bosses[out].cell)
