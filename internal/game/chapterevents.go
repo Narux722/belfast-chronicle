@@ -107,6 +107,7 @@ type stageEvent struct {
 	draws          []statusDraw
 	jump, jumpSub  *[2]uint32 // where a portal leads a fleet and a submarine fleet
 	fire           bool       // a missile lands (chaptermissiles.go)
+	boxes          []eventBox // boxes it puts on the map (chaptergathering.go)
 	spring         eventSpring
 }
 
@@ -137,6 +138,7 @@ type eventSpring struct {
 	statuses    []uint32    // status
 	story       uint32      // story
 	after       uint32      // after
+	tool        uint32      // tool (chaptergathering.go)
 }
 
 const mapEventsFile = "map_events.json"
@@ -157,6 +159,7 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 			Statuses map[uint32][]uint32    `json:"statuses"` // by event, the statuses it blocks with
 			Stories  map[uint32]uint32      `json:"stories"`  // by event, the story it waits for
 			After    map[uint32]uint32      `json:"after"`    // by event, the one it follows
+			Tools    map[uint32]uint32      `json:"tools"`    // by event, the Atelier's tool it asks for
 		} `json:"springs"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
@@ -175,6 +178,9 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 		}
 		for id, statuses := range row.Statuses {
 			springs[id] = eventSpring{when: row.When, statuses: statuses}
+		}
+		for id, tool := range row.Tools {
+			springs[id] = eventSpring{when: row.When, tool: tool}
 		}
 		for id, after := range row.After {
 			springs[id] = eventSpring{when: row.When, after: after}
@@ -247,6 +253,17 @@ func (event *stageEvent) readEffects(raw json.RawMessage) {
 					draw.options = append(draw.options, weightedExpedition{id: option[0], weight: option[1]})
 				}
 				event.draws = append(event.draws, draw)
+			}
+		case "box":
+			var boxes [][]json.RawMessage
+			if len(parts) != 3 || json.Unmarshal(parts[2], &boxes) != nil {
+				continue
+			}
+			for _, entry := range boxes {
+				var box eventBox
+				if len(entry) == 2 && json.Unmarshal(entry[0], &box.id) == nil && json.Unmarshal(entry[1], &box.at) == nil {
+					event.boxes = append(event.boxes, box)
+				}
 			}
 		case "fire":
 			event.fire = true
@@ -392,6 +409,12 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 	if event.fire {
 		session.fireMissile()
 	}
+	for _, box := range event.boxes {
+		if cell := session.nearestFree(box.at); cell != nil {
+			setCell(cell, attachBox, box.id, cellFlagActive)
+			session.newCells = append(session.newCells, cell)
+		}
+	}
 	for _, draw := range event.draws {
 		if pick := weightedPick(rand.Uint32N, draw.options, func(option weightedExpedition) uint32 { return option.weight }); pick >= 0 {
 			session.changeStatus(statusChange{from: draw.from, to: draw.options[pick].id})
@@ -431,6 +454,9 @@ func (session *chapterSession) springBossOut() {
 		if out && event.spring.when == springBoss && !session.sprung(event) {
 			session.springEvent(event)
 		}
+	}
+	if out {
+		session.openSite() // chaptergathering.go
 	}
 }
 
