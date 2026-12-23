@@ -255,6 +255,9 @@ func drawCommissions(ctx context.Context, queries *db.Queries, commanderID, leve
 			candidates = append(candidates, id)
 		}
 	}
+	if slices.Contains(kinds, commissionTypeMajor) { // motor: the tier of the level (highestMajors)
+		candidates = highestMajors(candidates) // motor: idem
+	} // motor: idem
 	slices.Sort(candidates) // motor: the draw starts from the ids' order, not a map's
 	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
 	var offered []*protobuf.COLLECTIONINFO
@@ -265,6 +268,28 @@ func drawCommissions(ctx context.Context, queries *db.Queries, commanderID, leve
 		offered = append(offered, commissionInfo(db.CommanderCommission{CollectionID: id, OverTime: over}, nil))
 	}
 	return offered, nil
+}
+
+// motor: majorOffered tells whether one of the commissions is a major one, still
+// on offer or running at unix.
+func majorOffered(rows []db.CommanderCommission, unix uint32) bool {
+	return slices.ContainsFunc(rows, func(row db.CommanderCommission) bool {
+		return commissionConfigs[row.CollectionID].Type == commissionTypeMajor && (row.FinishTime != 0 || row.OverTime == 0 || row.OverTime > unix)
+	})
+}
+
+// motor: highestMajors keeps, of the major commissions open at a level, those of the
+// highest tier (I from level 1, II from 25, III from 50): "almost always one of
+// the highest available for the player level" [W EN: Commissions, Major
+// commissions; W JP: Commissions, the long ones, the tier "practically fixed" by
+// the level]. Both say a lower one comes now and then, neither how often: here
+// none does.
+func highestMajors(majors []uint32) []uint32 {
+	top := uint32(0)
+	for _, id := range majors {
+		top = max(top, commissionConfigs[id].Lv)
+	}
+	return slices.DeleteFunc(majors, func(id uint32) bool { return commissionConfigs[id].Lv < top })
 }
 
 // drawDailyCommissions offers n daily-slot commissions (not except): Daily
@@ -364,12 +389,10 @@ func refreshCommissions(ctx context.Context, queries *db.Queries, commanderID, l
 	}
 	// motor: "Exactly one of these commissions is available (or in
 	// progress) at any given time" (the EN wiki's Commissions page, the
-	// major ones of type 3): the new commander's draw may hold none, and a
-	// finished one is only replaced by another, so one is offered when
-	// there is none
-	if !slices.ContainsFunc(rows, func(row db.CommanderCommission) bool {
-		return commissionConfigs[row.CollectionID].Type == commissionTypeMajor && (row.FinishTime != 0 || row.OverTime == 0 || row.OverTime > unix)
-	}) {
+	// major ones of type 3): the first draw of an earlier version may have
+	// held none, and a finished one is only replaced by another, so one is
+	// offered when there is none
+	if !majorOffered(rows, unix) {
 		offered, err := drawCommissions(ctx, queries, commanderID, level, []uint32{commissionTypeMajor}, 1, 0, 0)
 		if err != nil {
 			return nil, err
@@ -555,6 +578,13 @@ func (game *Game) handleFinishCommission(client *connection.Client, req *protobu
 				return err
 			}
 		default:
+			rows, err := tx.ListCommissions(tx.ctx, tx.commanderID) // motor: one at a time, for a commander given several at first
+			if err != nil {                                         // motor: idem
+				return err // motor: idem
+			} // motor: idem
+			if majorOffered(rows, uint32(now.Unix())) { // motor: idem
+				break // motor: idem
+			} // motor: idem
 			if offered, err = drawCommissions(tx.ctx, tx.Queries, tx.commanderID, commander.Level, []uint32{config.Type}, 1, 0, req.GetId()); err != nil {
 				return err
 			}

@@ -75,19 +75,27 @@ func loadCommissionData() error {
 }
 
 // grantCommissionsStarter offers a new commander new_commander.json's count
-// of commissions, drawn at random from the collection_template rows open at
-// their level that are neither activity nor night ones nor the urgent ones
-// with a time limit (pushed after battles, SC_13011). The capture drew 30103,
-// 30108, 30107, 30105, 20110 out of these 26 at level 1.
+// of commissions open at their level: Daily Resource Extraction ones and a
+// major one, as the capture's 30103, 30108, 30107, 30105 and 20110 at level 1
+// ("the first ten of the day" are the former, and there is exactly one of the
+// latter: EN wiki, Commissions).
 func grantCommissionsStarter(ctx context.Context, queries *db.Queries, commander db.Commander) error {
-	var candidates []uint32
+	var candidates, majors []uint32 // motor: the major ones apart, one of them
 	for id, config := range commissionConfigs {
-		if config.Lv <= commander.Level && config.Time == 0 && config.Type != commissionTypeActivity && config.Type != commissionTypeNight {
+		switch { // motor: idem
+		case config.Lv > commander.Level: // motor: idem
+		case config.Type == commissionTypeDaily: // motor: idem
 			candidates = append(candidates, id)
+		case config.Type == commissionTypeMajor: // motor: idem
+			majors = append(majors, id) // motor: idem
 		}
 	}
 	slices.Sort(candidates) // motor: the draw starts from the ids' order, not a map's
 	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
+	if majors = highestMajors(majors); len(majors) > 0 { // motor: idem
+		slices.Sort(majors)                                                       // motor: idem
+		candidates = slices.Insert(candidates, 0, majors[rand.IntN(len(majors))]) // motor: idem
+	} // motor: idem
 	for _, id := range candidates[:min(newCommander.Commissions, len(candidates))] {
 		if err := queries.AddCommission(ctx, db.AddCommissionParams{CommanderID: commander.ID, CollectionID: id}); err != nil {
 			return err
