@@ -308,6 +308,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// the commander level rewards (levelaward.go)
 	case kind == activityTypeLevelAward:
 		return (*Game).levelAwardOperation
+	// motor: the stage rewards (stageaward.go)
+	case kind == activityTypeStageAward:
+		return (*Game).stageAwardOperation
 	// the research catch-up's series (teccatchup.go)
 	case kind == activityTypeTecCatchup:
 		return (*Game).tecCatchupOperation
