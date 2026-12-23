@@ -206,6 +206,7 @@ var extDefaults = map[string]func() func(){
 	"taskLimitBreaksCountExt":     extDefault(&taskLimitBreaksCountExt, taskLimitBreaksCountExt),
 	"randomDailyPerDayExt":        extDefault(&randomDailyPerDayExt, randomDailyPerDayExt),
 	"buildRatesExt":               extDefault(&buildRatesExt, buildRatesExt),
+	"noticeShipsExt":              extDefault(&noticeShipsExt, noticeShipsExt),
 	"lessonBooksReadExt":          extDefault(&lessonBooksReadExt, lessonBooksReadExt),
 	"singleEventsPerDayExt":       extDefault(&singleEventsPerDayExt, singleEventsPerDayExt),
 	"dailiesClaimedExt":           extDefault(&dailiesClaimedExt, dailiesClaimedExt),

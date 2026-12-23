@@ -1096,6 +1096,12 @@ var buildRatesExt = func(pool buildPool) buildPool {
 	return pool
 }
 
+// noticeShipsExt is the ships the notice of a permanent pool says it has
+// (default: none, the pool's own are the ones that can be built).
+var noticeShipsExt = func(notice string) []string {
+	return nil
+}
+
 // lessonBooksReadExt runs on the item table when it is read (default:
 // nothing).
 var lessonBooksReadExt = func(items map[uint32]itemConfig) {

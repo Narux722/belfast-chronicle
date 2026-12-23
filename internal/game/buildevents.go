@@ -119,6 +119,7 @@ type buildActivityConfig struct {
 type buildActivityClient struct {
 	ID      uint32   `json:"id"`
 	RateTip []string `json:"rate_tip"`
+	Tip     string   `json:"buildship_tip"` // motor: the notice's text, for noticeShipsExt
 }
 
 // name_code row: what a "{namecode:N}" in a name stands for
@@ -204,6 +205,27 @@ func rateTipTemplate(names map[string][]uint32, ship rateTipShip, codes map[uint
 	found = prefer(found, func(id uint32) bool { _, timed := buildTimes[id]; return timed })
 	found = prefer(found, func(id uint32) bool { return archiveGroups[shipTemplates[id].GroupType] })
 	return slices.Min(found), true
+}
+
+// withShips is a pool's candidates with the named ships it lacks, nil when it
+// lacks none that can be built.
+func withShips(candidates map[uint32][]uint32, named []string, names map[string][]uint32, codes map[uint32]nameCodeConfig) map[uint32][]uint32 {
+	var more map[uint32][]uint32
+	for _, name := range named {
+		template, ok := rateTipTemplate(names, rateTipShip{name: name}, codes)
+		if _, timed := buildTimes[template]; !ok || !timed {
+			continue
+		}
+		rarity := shipTemplates[template].Rarity
+		if slices.Contains(candidates[rarity], template) || slices.Contains(more[rarity], template) {
+			continue
+		}
+		if more == nil {
+			more = maps.Clone(candidates)
+		}
+		more[rarity] = append(slices.Clone(more[rarity]), template)
+	}
+	return more
 }
 
 // loadBuildBanners builds buildBanners, freeBuilds and buildTickets from the
@@ -318,11 +340,15 @@ func loadBuildBanners(activities map[uint32]buildActivityConfig, materials map[u
 			}
 			_, lines := readRateTip(client.RateTip)
 			featured := featuredShips(lines, nil)
-			if len(featured) == 0 {
+			candidates := withShips(permanent.candidates, noticeShipsExt(client.Tip), names, codes) // motor: an extension point (motor_ext.go)
+			if len(featured) == 0 && len(candidates) == 0 {
 				continue
 			}
+			if len(candidates) == 0 {
+				candidates = permanent.candidates
+			}
 			tipRates, _ := readRateTip(permanent.RateTip)
-			pool := newBuildPool(permanent, tipRates, permanent.candidates, featured)
+			pool := newBuildPool(permanent, tipRates, candidates, featured)
 			buildBanners[client.ID] = append(buildBanners[client.ID], buildBanner{activity: id, pool: pool})
 		case activityTypeBuildFree:
 			for _, poolID := range gamedata.IDs(activity.ConfigData) {
