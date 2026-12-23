@@ -159,6 +159,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 			sub.Bullet--
 		}
 		difficulty := worldTemplates[m.TemplateID].Difficulty
+		enemyLevel := worldEnemyLevel(worldTemplates[m.TemplateID], expedition) // motor: worldcommanderexp.go
 		rng := rand.New(rand.NewPCG(uint64(now.UnixNano()), uint64(client.CommanderID)))
 		if enemy.Type == worldAttachBoss {
 			// the boss's hp lasts: what the battle left of it (boss_hp, its
@@ -218,12 +219,12 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		reply.ShipExpList = ships.exps
 		reply.PlayerExp = proto.Uint32(0)
 		if win {
-			reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1)) // motor: an extension point (motor_ext.go)
+			reply.PlayerExp = proto.Uint32(worldCommanderExp(enemy.ID, enemyLevel, score, uint32(len(ships.updated)), commander.Level)) // motor: worldcommanderexp.go
 		}
 		tx.newShipsAfterReply = true
 		tx.event(ships.events...)
 		// motor: Operation Siren's wins and kills, for the META missions (metatasks.go)
-		tx.event(sirenMetaEvents(win, len(req.GetKillIdList()), expedition.Level, statShips)...)
+		tx.event(sirenMetaEvents(win, len(req.GetKillIdList()), enemyLevel, statShips)...)
 		if win {
 			tx.event(TaskEvent{SubType: TaskSubWin, Count: 1})
 			if expedition.isBoss() {

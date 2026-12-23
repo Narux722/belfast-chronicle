@@ -180,6 +180,8 @@ type expeditionTemplate struct {
 	Exp   uint32 `json:"exp"`   // base ship exp
 	Level uint32 `json:"level"` // the enemy's level
 	Type  uint32 `json:"type"`
+	// motor: the battle's rules, 4 for Operation Siren's own (worldcommanderexp.go)
+	Difficulty uint32 `json:"difficulty"`
 	// motor: what the fleet shows it can drop, [[type, id(, count)]] or "" (chapterships.go)
 	AwardDisplay json.RawMessage `json:"award_display"`
 	// motor: how an AI fleet chases on the map (chapterchampionmove.go)

@@ -34,6 +34,11 @@
     "level_gaps": [
       {"over": 40, "rate": 0.1},
       {"over": 20, "rate": 0.5}
+    ],
+    "_siren_source": "Operation Siren cuts at 30 and 60 levels instead of 20 and 40 (BWIKI 升级经验, since 2020-12-25; EN Experience, 31-60 and 61+), by the same rates (BWIKI: each step is the campaign's, x0.8). The x0.8, the x1 of the humanoid Sirens and the 0 of the reinforcements are world_expedition_data exp_player",
+    "siren_level_gaps": [
+      {"over": 60, "rate": 0.1},
+      {"over": 30, "rate": 0.5}
     ]
   }
 }
