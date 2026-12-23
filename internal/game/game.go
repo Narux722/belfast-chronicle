@@ -626,6 +626,7 @@ type login struct {
 	commander db.Commander
 	ships     []db.Ship
 	now       time.Time
+	kind      loginKind // motor: what the game it goes to has already (reconnect.go)
 }
 
 // loginPush builds one push of the login burst.
@@ -659,7 +660,11 @@ var loginBurst = []loginPush{
 		return navalAcademy(l.ctx, l.queries, l.commander, l.now)
 	},
 	func(game *Game, l *login) (proto.Message, error) {
-		return gameRoomInfo(l.ctx, l.queries, l.commander.ID, l.now)
+		msg, err := gameRoomInfo(l.ctx, l.queries, l.commander.ID, l.now)
+		if err == nil && l.kind != loginNew { // motor: the game adds them to the ones it has (reconnect.go)
+			msg.Rooms = nil
+		}
+		return msg, err
 	},
 	// CommanderProxy: the meowfficers, cat boxes and saved pairs
 	func(game *Game, l *login) (proto.Message, error) {
@@ -708,16 +713,25 @@ var loginBurst = []loginPush{
 			return nil, err
 		}
 		// motor: the chapters' daily counts, only at login (dailyquotas.go)
-		return msg, fillDailyQuotas(l.ctx, l.queries, l.commander.ID, msg, true)
+		return msg, fillDailyQuotas(l.ctx, l.queries, l.commander.ID, msg, l.kind == loginNew)
 	},
 	// ShopsProxy: the monthly shops
 	func(game *Game, l *login) (proto.Message, error) {
 		return monthShopInfo(l.ctx, l.queries, l.commander.ID, l.now)
 	},
 	// WorldProxy: Operation Siren's base state
-	func(game *Game, l *login) (proto.Message, error) { return worldLoginState(l) },
 	func(game *Game, l *login) (proto.Message, error) {
-		return equipmentDepot(l.ctx, l.queries, l.commander.ID)
+		if l.kind == loginResumed { // motor: it takes the game out of the zone it is in, and only a game that asks for its data asks for the zone again (reconnect.go)
+			return nil, nil
+		}
+		return worldLoginState(l)
+	},
+	func(game *Game, l *login) (proto.Message, error) {
+		msg, err := equipmentDepot(l.ctx, l.queries, l.commander.ID)
+		if err == nil && l.kind != loginNew { // motor: the game adds the room to the one it has (reconnect.go)
+			msg.SpweaponBagSize = proto.Uint32(0)
+		}
+		return msg, err
 	},
 	// EquipmentProxy: the gear skin box
 	func(game *Game, l *login) (proto.Message, error) {
@@ -738,7 +752,11 @@ var loginBurst = []loginPush{
 	func(game *Game, l *login) (proto.Message, error) { return energyTick(l.commander, l.now.Unix()), nil },
 	// ApartmentProxy / Dorm3dInsProxy: the Private Quarters
 	func(game *Game, l *login) (proto.Message, error) {
-		return apartmentLogin(l.ctx, l.queries, l.commander.ID, l.now)
+		msg, err := apartmentLogin(l.ctx, l.queries, l.commander.ID, l.now)
+		if err == nil && l.kind != loginNew { // motor: the game adds the chats to the ones it has (reconnect.go)
+			msg.Ins = nil
+		}
+		return msg, err
 	},
 	func(game *Game, l *login) (proto.Message, error) {
 		return mailCounts(l.ctx, l.queries, l.commander.ID)
@@ -768,6 +786,9 @@ var loginBurst = []loginPush{
 	func(game *Game, l *login) (proto.Message, error) { return boardNotices(l.ctx, l.queries) },
 	// PlayerProxy: everything is loaded, starts the proxies
 	func(game *Game, l *login) (proto.Message, error) {
+		if l.kind == loginResumed { // motor: the answer to a request that was not made (reconnect.go)
+			return nil, nil
+		}
 		return &protobuf.SC_11002{
 			Timestamp:               proto.Uint32(uint32(l.now.Unix())),
 			Monday_0OclockTimestamp: proto.Uint32(uint32(mondayReference())),
@@ -782,17 +803,28 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 	if client.CommanderID == 0 {
 		return fmt.Errorf("CS_11001 without a commander")
 	}
+	// motor: what the game has already decides what it is sent (reconnect.go)
+	if req.GetTimestamp() != 0 {
+		return game.load(client, loginAgain)
+	}
+	return game.load(client, loginNew)
+}
+
+// motor: load brings the commander up to now and sends its game the login
+// burst, whole or what a game that comes back needs of it (reconnect.go).
+func (game *Game) load(client *connection.Client, kind loginKind) error {
 	ctx := context.Background()
 	commander, err := game.DB.GetCommander(ctx, client.CommanderID)
 	if err != nil {
 		return err
 	}
 	now := time.Now()
-	if req.GetTimestamp() == 0 {
+	if kind == loginNew {
 		// a login, not a reconnect (timestamp 1): the secondary password
 		// is asked again
 		game.setSecondaryUnlocked(commander.ID, false)
 	}
+	back := game.online.comeBack(commander, kind, now) // motor: (reconnect.go)
 	if err := expireSkins(ctx, game.DB, commander.ID, now); err != nil {
 		return err
 	}
@@ -818,13 +850,23 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 	if err != nil {
 		return err
 	}
-	if err := loginExt(game, ctx, commander.ID, ships); err != nil { // motor: an extension point (motor_ext.go)
+	if err := loginExt(game, ctx, commander.ID, ships, kind != loginNew); err != nil { // motor: an extension point (motor_ext.go)
 		return err
 	}
 	if err := game.startRefluxIfReturning(ctx, commander, len(ships), now); err != nil {
 		return err
 	}
-	l := &login{ctx: ctx, queries: game.DB.Queries, commander: commander, ships: ships, now: now}
+	l := &login{ctx: ctx, queries: game.DB.Queries, commander: commander, ships: ships, now: now, kind: kind}
+	// motor: behind the answer of the request that brought a resumed game (reconnect.go)
+	send := client.Send
+	if kind == loginResumed {
+		send = client.PushAfterReply
+	}
+	if back.missedDay {
+		if err := game.missedDay(l, send); err != nil {
+			return err
+		}
+	}
 	for _, build := range loginBurst {
 		push, err := build(game, l)
 		if err != nil {
@@ -833,11 +875,18 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 		if push == nil {
 			continue
 		}
-		if err := client.Send(push); err != nil {
+		if err := send(push); err != nil {
 			return err
 		}
 	}
+	client.Loaded = true // motor: (reconnect.go)
 	game.watchDays(client)
 	game.watchFields(client, commander.RegisteredAt) // motor: the fields' ticks pushed (fieldwatch.go)
-	return game.connect(ctx, client)
+	if err := game.connect(ctx, client); err != nil {
+		return err
+	}
+	if kind == loginNew {
+		return nil
+	}
+	return game.tellReturning(client, l, back) // motor: (reconnect.go)
 }

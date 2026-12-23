@@ -130,7 +130,8 @@ func serve(dbPath string, opts serveOptions) {
 	}
 
 	warnBeyondLoopback("Server", "the game server", opts.listen) // motor: a warning beyond the loopback (listenaddr.go)
-	server := connection.NewServer(opts.listen, packets.Dispatch)
+	// motor: a game that comes back without asking for its data (game/reconnect.go)
+	server := connection.NewServer(opts.listen, gameServer.Resuming(packets.Dispatch))
 	server.HTTPResponse = gateway.ProbeResponse
 
 	restoreConsole := logger.NoConsoleSelection() // motor: a click in the console's window doesn't stop the server (logger/console.go)

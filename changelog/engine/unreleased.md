@@ -113,6 +113,8 @@ This file becomes the next version's when it is released.
 - **The difficulty of the island's requests** changes what they ask for by the game's own table: an easy one 80% of a standard one's worth and a challenge 150%. It followed what each pays, 67% and 133%.
 - **The Affection of Navi and Lora** (Project Identity: Oceana and Explorer) never went up. Each round's topic on the main screen gives 10, so their Affection levels can be reached, with the Mood each one gives. The amount is documented for Navi; Lora's is inferred from hers.
 - **A request the game sent twice was done twice.** When an answer takes more than 6 seconds the game sends the same request again, with the same number: a construction, a purchase or a claim was paid and given both times, and the game counted one. The second is answered and not done. Two taps on a button are two numbers, and both count.
+- **After losing the connection and coming back without logging in**, the augment depot grew by its whole size each time, the chats of the Private Quarters came twice, and the standings of the Exercises and what the guild's members do stopped arriving. A daily mission claimed before a midnight that went by meanwhile stayed claimed. The game gets what it needs to be as after a login.
+- **A game that waited half a minute for an answer** comes back without asking for its data, and got nothing more on its own: no change of day, no resources, no chat. It gets its data behind the first answer.
 
 ## Upgrading
 

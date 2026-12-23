@@ -45,6 +45,7 @@ type Client struct {
 	// handlers, which run one at a time per client.
 	AccountID   uint32
 	CommanderID uint32 // 0 until the account has a commander
+	Loaded      bool   // motor: the commander's data went out on this connection (CS_11001), and the pushes reach it from then on
 
 	conn   net.Conn
 	server *Server
@@ -258,6 +259,11 @@ func (client *Client) Run(fn func(client *Client) error) error {
 	client.packetQueue.Add(fn)
 	client.queueCond.Signal()
 	return nil
+}
+
+// motor: Requests is how many requests the client has made on this connection.
+func (client *Client) Requests() uint64 {
+	return client.metrics.packets.Load()
 }
 
 func (client *Client) isClosed() bool {

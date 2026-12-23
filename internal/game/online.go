@@ -20,6 +20,7 @@ import (
 type online struct {
 	mu      sync.Mutex
 	clients map[uint32]*connection.Client // by commander
+	games   map[uint32]*returning         // motor: what each commander's game has, for its next connection (reconnect.go)
 }
 
 // connect marks the client's commander online once the client can take
@@ -59,6 +60,7 @@ func (game *Game) disconnect(client *connection.Client, id uint32) {
 	game.online.mu.Unlock()
 	game.Live.Publish(live.Event{Kind: live.Online})
 	ctx := context.Background()
+	game.leftBehind(ctx, client, id) // motor: (reconnect.go)
 	if err := game.DB.SetLastOnline(ctx, db.SetLastOnlineParams{LastOnline: time.Now().Unix(), ID: id}); err != nil {
 		logger.WithFields("Friend", logger.FieldValue("commander", id), logger.FieldValue("error", err)).Warn("last online not saved")
 	}
