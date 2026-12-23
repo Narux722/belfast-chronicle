@@ -89,8 +89,8 @@ var strayPrize = func(itemID, count uint32) {
 }
 
 // waitsForItsEvent tells whether a virtual item is of no use now and will be
-// when its event is on again: a permit that expired with it and the extra rolls
-// of a closed board.
+// when its event is on again: a permit that expired with it, the extra rolls of
+// a closed board and the dice of a closed castle.
 func waitsForItsEvent(kind, id uint32, now time.Time) bool {
 	if kind != dropTypeVItem {
 		return false
@@ -98,11 +98,20 @@ func waitsForItsEvent(kind, id uint32, now time.Time) bool {
 	if permit := chapterTicketItems[id]; permit.kind != 0 {
 		return chapterTicketExpiry(permit.dropArg, now) < now.Unix()
 	}
-	if board := boardDice()[id]; board != 0 {
-		_, open := openActivity(board, now)
+	if event := diceEvent(id); event != 0 {
+		_, open := openActivity(event, now)
 		return !open
 	}
 	return false
+}
+
+// diceEvent is the event a virtual item is the rolls of, a board or a castle; 0
+// for any other.
+func diceEvent(id uint32) uint32 {
+	if board := boardDice()[id]; board != 0 {
+		return board
+	}
+	return castleDice()[id]
 }
 
 // convertMysteryItems turns the placeholders in the commander's bag into what
@@ -141,15 +150,27 @@ func (tx *Tx) convertMysteryItems() (uint32, error) {
 		if delegation := loveLetterExpItems()[row.ItemID]; delegation != 0 {
 			_, envelope = openActivity(delegation, time.Now())
 		}
-		if row.Amount == 0 || !envelope && !mysteryPlaceholder(row.ItemID) {
+		// and the rolls kept while their board or their castle was closed
+		if event := diceEvent(row.ItemID); event != 0 {
+			_, envelope = openActivity(event, time.Now())
+		}
+		// a currency that was counted by its face, which nothing reads
+		currency := currencyFaces()[row.ItemID]
+		if row.Amount == 0 || !envelope && !currency && !mysteryPlaceholder(row.ItemID) {
 			continue
 		}
 		if _, err := tx.Queries.SpendVirtualItem(tx.ctx, db.SpendVirtualItemParams{CommanderID: tx.commanderID, ItemID: row.ItemID, Count: row.Amount}); err != nil {
 			return converted, err
 		}
-		drops := resolveContent(nil, dropTypeItem, row.ItemID, row.Amount)
-		if envelope {
+		var drops []*protobuf.DROPINFO
+		switch {
+		case currency:
+			kind, id := placeholderDrop(dropTypeVItem, keptCurrencyExt(row.ItemID)) // motor: an extension point (motor_ext.go)
+			drops = []*protobuf.DROPINFO{dropInfo(kind, id, row.Amount)}
+		case envelope:
 			drops = []*protobuf.DROPINFO{dropInfo(dropTypeVItem, row.ItemID, row.Amount)}
+		default:
+			drops = resolveContent(nil, dropTypeItem, row.ItemID, row.Amount)
 		}
 		if err := tx.grantDrops(drops); err != nil {
 			return converted, err
