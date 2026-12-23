@@ -1813,6 +1813,13 @@
     {"comment": "The coloring book of 2022-11 (4574, h02: Akashi's Fanbook, the rerun): as 4499. Its pictures (82 to 84) are those of 2019-05 (30133: 27 to 29), whose screen carries this run's own dates (11/17 to 11/30).", "ids": [4574], "set": {"config_client": {"ui": "ColoringMingUI"}}},
     {"comment": "Its mission list names 211006 where 21106 belongs (21105 leads to 21106, and 21106 to 21107): the mission couldn't be shown or done, and the game warned of it on every entry. Every region's data has the same slip.", "ids": [5751], "set": {"config_data": [21090, 21091, 21092, 21093, 21094, 21095, 21096, 21097, 21098, 21099, 21100, 21101, 21102, 21103, 21104, 21105, 21106, 21107, 21108, 21109]}}
   ],
+  "activity_7_day_sign": [
+    {
+      "comment": "Best Wishes to Azur Lane! (30258, h02): the page shows one prize a day, the first of the ones it gives (login_awards.json). The client's row, which nothing else uses, has the ones of another campaign.",
+      "ids": [13],
+      "set": {"front_drops": [[4, 107061, 1], [2, 16003, 2], [2, 16023, 2], [4, 100011, 1]]}
+    }
+  ],
   "ship_data_create_exchange": [
     {
       "comment": "Dreamwaker's Butterfly (4455, h02): the client has no exchange row for its banner. EN wiki: 'Every 200 limited builds (up to four times), a guaranteed Shinano will be given to the player'.",
