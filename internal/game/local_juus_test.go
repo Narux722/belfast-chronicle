@@ -91,6 +91,11 @@ func TestLocal_Juus_FeedOfTheRotation(t *testing.T) {
 // TestLocal_Juus_LastRotationAndCalendar: with the last rotation, or with the
 // official calendar, every post is there.
 func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
+	// as with a newer client, whose last posts the server doesn't have yet
+	const newest = 688
+	held := juusPosts[newest]
+	delete(juusPosts, newest)
+	t.Cleanup(func() { juusPosts[newest] = held })
 	for name, start := range map[string]time.Time{"the last rotation": date(2026, 8, 13, 0, 0), "the calendar": {}} {
 		withJuusPeriod(t, start, time.Time{})
 		shown, news := 0, 0
@@ -109,7 +114,7 @@ func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
 			t.Errorf("%s: %d posts, %d new", name, shown, news)
 		}
 		// of the posts the game asks for when their time comes, only the ones
-		// the server has: it showed "Invalid Input" at every login for 684
+		// the server has: it showed "Invalid Input" at every login
 		waits := map[string]bool{}
 		clientJuus(func(table, key, field string, value any) {
 			waits[key] = waits[key] || table == "activity_ins_template" && field == "time"
@@ -127,8 +132,8 @@ func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
 				t.Errorf("%s: post %d, known %v, waits %v", name, id, known, !known)
 			}
 		}
-		if asked == 0 {
-			t.Errorf("%s: the game asks for no post", name)
+		if asked != 23 {
+			t.Errorf("%s: the game asks for %d posts, expected 23", name, asked)
 		}
 	}
 }
