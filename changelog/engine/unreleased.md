@@ -118,4 +118,4 @@ This file becomes the next version's when it is released.
 
 ## Upgrading
 
-Replace the binary; the database needs no migration. A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4 by an earlier version still can't be won: retreat and sortie again.
+Replace the binary; the database needs no migration. A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4, or in four stages of older events, by an earlier version still can't be won: retreat and sortie again.
