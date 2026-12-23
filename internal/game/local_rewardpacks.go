@@ -33,6 +33,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -376,15 +377,11 @@ func raidRewardPacks(set func(table, key, field string, value any), id func(uint
 			continue // nothing past the official: the game keeps its own list
 		}
 		var contents [][]uint32
-		for _, award := range stage.awards {
+		for _, award := range dailyStageList(stage) {
 			if isCoinsAward(award.kind, award.id) {
 				continue // shown on the card
 			}
-			count := max(award.max, 1)
-			if award.chance > 0 {
-				count = 1
-			}
-			contents = append(contents, []uint32{award.kind, award.id, count * mult})
+			contents = append(contents, []uint32{award.kind, award.id, award.max * mult})
 			if award.kind == dropTypeItem {
 				if members := randomBoxMembers(award.id, items); members != nil {
 					packs.group(members, items) // the server opens it: its pieces stack
@@ -423,6 +420,37 @@ func raidRewardPacks(set func(table, key, field string, value any), id func(uint
 		}
 		set("expedition_data_template", id(sid), "award_display", list)
 	}
+}
+
+// dailyStageList is what a clear of stage with an S gives, for its pack's
+// list: each award up to its most and, of the units drawn one by one
+// (dailyPick), about how many come of each placeholder (one at least).
+func dailyStageList(stage *dailyStage) []dailyAward {
+	list := slices.DeleteFunc(slices.Clone(stage.awards), func(award dailyAward) bool { return award.max == 0 })
+	for _, pick := range stage.picks {
+		count := pick.count
+		if ranked, ok := pick.rankCounts[scoreS]; ok {
+			count = ranked
+		}
+		for _, award := range stage.awards {
+			if pick.within == award.id {
+				count -= min(count, award.min)
+			}
+		}
+		drawn := len(list)
+		var chances []float64
+		for _, tier := range pick.tiers {
+			i := slices.IndexFunc(list[drawn:], func(award dailyAward) bool { return award.id == tier.id })
+			if i < 0 {
+				i = len(chances)
+				chances = append(chances, 0)
+				list = append(list, dailyAward{kind: tier.kind, id: tier.id})
+			}
+			chances[i] += tier.chance
+			list[drawn+i].max = max(uint32(math.Round(chances[i]*float64(count)/100)), 1)
+		}
+	}
+	return list
 }
 
 // multipliedEntry is an award_display entry with its count (a number, or a
