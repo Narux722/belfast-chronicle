@@ -152,3 +152,35 @@ func TestEngine_MiniGamesOf2021(t *testing.T) {
 		t.Error("the fourteen profiles give no trophy")
 	}
 }
+
+// always is a table read once that says the same each time.
+func always[T any](value T) func() T { return func() T { return value } }
+
+// TestEngine_AzurAnthem_EyesOnMe: with the game's settings of 2021, a full gauge puts
+// one of the three effects of Azur Anthem, any of them, once a sortie.
+func TestEngine_AzurAnthem_EyesOnMe(t *testing.T) {
+	template := chapterTemplates[1540001]
+	if template == nil {
+		t.Fatal("no chapter 1540001")
+	}
+	old := feverRules
+	t.Cleanup(func() { feverRules = old })
+	rules := old()
+	rules.buffs = []uint32{8765, 8767, 8769}
+	feverRules = always(rules)
+	came := map[uint32]int{}
+	for range 200 {
+		info := newChapter(template, sortieFleets{}, uint32(time.Now().Unix()))
+		info.KillCount = proto.Uint32(rules.count)
+		session := &chapterSession{template: template, info: info}
+		if !session.startFever() || session.startFever() || len(info.GetBuffList()) != 1 {
+			t.Fatalf("the gauge full: %v", info.GetBuffList())
+		}
+		came[buffWinEvents(session)[0].Target]++
+	}
+	for _, buff := range rules.buffs {
+		if came[buff] < 30 {
+			t.Errorf("effect %d came %d times of 200", buff, came[buff])
+		}
+	}
+}

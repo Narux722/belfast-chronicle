@@ -21,10 +21,16 @@ package game
 // a battle won with a buff of the chapter's buff_list on counts for task
 // sub_type 13 with that buff as its target ("Win 60 battles while in Fever
 // Mode", target_id 8761: 18481, 25408, 25518).
+// The Idolmaster collab (Azur Anthem, July 2021; its maps are the same model, with a
+// gauge of their own, levelstageimasfeverpanel.lua) had three, 8765, 8767 and 8769, one
+// of them each time: "This can randomly have one of the following three effects"
+// [wiki EN, Azur Anthem, "New Mechanics"; gameset doa_fever_buff of then, whose
+// order the gauge's banner still follows]. Today's gameset only names the DOA's.
 // SSSS's "Achieve 60 victories with the Ally Support Gauge maxed" (18981)
 // counts the same way, with chapterssss.go's flags.
 
 import (
+	"math/rand/v2"
 	"slices"
 	"sync"
 
@@ -62,15 +68,16 @@ var feverRules = sync.OnceValue(func() (rules struct {
 	return rules
 })
 
-// startFever adds the Fever buff to a DOA chapter's buff_list once its
-// gauge is full; it tells whether it did.
+// startFever adds the Fever buff, one of them, to a chapter's buff_list once
+// its gauge is full; it tells whether it did.
 func (session *chapterSession) startFever() bool {
 	rules := feverRules()
 	if !rules.chapters[session.template.id] || rules.count == 0 || len(rules.buffs) == 0 ||
-		session.info.GetKillCount() < rules.count || slices.Contains(session.info.GetBuffList(), rules.buffs[0]) {
+		session.info.GetKillCount() < rules.count ||
+		slices.ContainsFunc(session.info.GetBuffList(), func(buff uint32) bool { return slices.Contains(rules.buffs, buff) }) {
 		return false
 	}
-	session.info.BuffList = append(session.info.BuffList, rules.buffs[0])
+	session.info.BuffList = append(session.info.BuffList, rules.buffs[rand.IntN(len(rules.buffs))])
 	return true
 }
 
