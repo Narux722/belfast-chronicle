@@ -227,6 +227,9 @@ func (game *Game) collabBossRushSettle(client *connection.Client, config activit
 		if run.mode == bossRushMultiple {
 			awards = bossRushAwards(series.ExtraAwards, awards)
 		}
+		// twice the trust with Kurumi afloat, in the last fleet when there are
+		// several (JP notice of 2025-11-20; eventshipbonus.go)
+		awards = fleetTrust(awards, run.battles[len(run.battles)-1].fleet, now)
 		if err := tx.grantDrops(awards); err != nil {
 			return err
 		}
