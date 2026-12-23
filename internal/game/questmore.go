@@ -10,6 +10,12 @@ package game
 //   - 33 "Limit Break Little Prinz Eugen to 3 Stars", "Fully Limit Break
 //     Asuka" (target_id a ship group, target_num the star): the best star of
 //     the group, its archive's or an owned ship's (ship_data_template star);
+//   - 35 "Fully Limit Break Zuikaku" (target_id the template of her last
+//     limit break, or a list of them: Unicorn's and her retrofit's): done with
+//     a ship of the group at that template's stars. It is the sixth step of 68
+//     of the 127 secretaries' stories, which stopped there; as the next one
+//     and the affinity before it, a ship already there does it at once (JP
+//     wiki, the character stories' page);
 //   - 63 TASK_SUB_TYPE_COLLECT_FURNITURE (const.lua) "Collecting furniture:
 //     ...", "Obtain the commemorative event medal" (target_id a furniture):
 //     the furniture owned;
@@ -78,6 +84,7 @@ import (
 
 const (
 	taskSubLimitBreak       = 33   // the stars of ship group target_id
+	taskSubFullyBroken      = 35   // a ship at the last limit break of template target_id
 	taskSubOwnFurniture     = 63   // TASK_SUB_TYPE_COLLECT_FURNITURE: furniture target_id owned
 	taskSubTurntableDays    = 99   // missives done on turntable target_id
 	taskSubStickers         = 131  // stickers of medal group target_id held
@@ -133,6 +140,8 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 	switch config.SubType {
 	case taskSubLimitBreak:
 		return s.bestStar(target)
+	case taskSubFullyBroken:
+		return s.fullyBroken(ids)
 	case taskSubOwnFurniture:
 		rows, err := s.queries.ListFurniture(s.ctx, s.commanderID)
 		for _, row := range rows {
@@ -354,10 +363,29 @@ func (s *questState) bestStar(group uint32) (uint32, bool, error) {
 	ships, err := s.loadShips()
 	for _, ship := range ships {
 		if shipGroup(ship.TemplateID) == group {
-			best = max(best, shipTemplates[ship.TemplateID].Star)
+			best = max(best, ownableShips[ship.TemplateID].Star)
 		}
 	}
 	return best, true, err
+}
+
+// fullyBroken is 1 when the group of one of templates, each the last limit
+// break of its ship, has reached its stars (bestStar).
+func (s *questState) fullyBroken(templates []uint32) (uint32, bool, error) {
+	for _, id := range templates {
+		template, known := ownableShips[id]
+		if !known {
+			continue
+		}
+		star, _, err := s.bestStar(shipGroup(id))
+		if err != nil {
+			return 0, true, err
+		}
+		if star >= template.Star {
+			return 1, true, nil
+		}
+	}
+	return 0, true, nil
 }
 
 // lalaRequest is 1 when the request at place (1-based) of an open "Help me,
