@@ -400,16 +400,19 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 			{dropTypeVItem, vitemSpecializedCore, worldCoresCrate, worldCoresCrate, 0}, // motor: worldCoresCrate
 		})
 	case worldBranchRareCrate, worldBranchRare:
-		loot := []worldLoot{ // motor: apart, for the crate's cores
+		loot := []worldLoot{ // motor: the crate's cores and the T4 parts apart, below
 			{dropTypeWorldItem, worldItemTokens, 5 * h, 10 * h, 0},
-			{dropTypeWorldItem, worldItemT4Part, 1, 2, 0},
 			{dropTypeWorldItem, worldItemSRPlans, 1, 1, 30},
 			{dropTypeWorldItem, worldItemLogger + min(max(h, 2), 6), 1, 1, 10},
-		} // motor: idem
+		}
 		if source.branch == worldBranchRareCrate { // motor: worldCoresCrate
 			loot = append(loot, worldLoot{dropTypeVItem, vitemSpecializedCore, worldCoresCrate, worldCoresCrate, 0}) // motor: idem
 		} // motor: idem
-		return rollWorldLoot(rng, loot) // motor: idem
+		// motor: the T4 parts by corrosion
+		if chance := worldRareT4Chance(source.branch, h); chance > 0 {
+			loot = append(loot, worldLoot{dropTypeWorldItem, worldItemT4Part, 1, 1, chance})
+		}
+		return rollWorldLoot(rng, loot)
 	case worldBranchContainer:
 		return rollWorldLoot(rng, []worldLoot{coins, {dropTypeWorldItem, worldItemTokens, 2 * h, 4 * h, 0}})
 	case worldBranchStronghold, worldBranchReinforce, worldBranchFinal, worldBranchRetake:
