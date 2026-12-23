@@ -91,11 +91,24 @@ type enemyDurabilityConfig struct {
 const (
 	guildMissionMaxFleets = 4 // GuildConst.MISSION_MAX_FLEET_CNT
 	guildMissionMaxShips  = 4 // GuildConst.MISSION_MAX_SHIP_CNT
-	// guildOperationPositions is how many main missions an operation's
-	// tree has before its boss. The client takes the tree from the server
-	// and no table gives a count: 5 is belfast's choice.
-	guildOperationPositions = 5
 )
+
+// motor: guildOperationPositions is how many main missions the tree of an
+// operation has before its boss. The client takes the tree from the server and
+// no table gives a count. The game writes the operation's progress over them and
+// the boss: "2/6" in the first one (JP wiki's comments, December 2020), whose
+// five a recording of that month shows. One of the fourth shows a ninth and that
+// they go on, and the JP wiki has a guild of one take two weeks to it: ten. The
+// second and the third, without a source, are between them.
+var guildOperationPositions = map[uint32]uint32{1: 5, 2: 7, 3: 8, 4: 10}
+
+// guildPositions is how many main missions an operation has, 5 for one not known.
+func guildPositions(operationID uint32) uint32 {
+	if n := guildOperationPositions[operationID]; n > 0 {
+		return n
+	}
+	return 5
+}
 
 var (
 	guildOperations      map[uint32]guildOperationConfig
@@ -113,6 +126,7 @@ var (
 	guildBossOil                                                                         uint32 // use_oil
 	guildDamageResource                                                                  uint32 // guild_damage_resource: the Damage Rating resource
 	guildReportMax                                                                       uint32 // operation_report_max
+	guildNodeRatioMax                                                                    uint32 // motor: node_ratio_max (guildnodes.go)
 	guildDispatchResets                                                                  []uint32
 )
 
@@ -145,6 +159,7 @@ func loadGuildEventData() error {
 		"guild_damage_resource":        &guildDamageResource,
 		"use_oil":                      &guildBossOil,
 		"operation_report_max":         &guildReportMax,
+		"node_ratio_max":               &guildNodeRatioMax, // motor: guildnodes.go
 	} {
 		if err := guildSetting(key, value); err != nil {
 			return err
