@@ -58,18 +58,16 @@ type dailyStage struct {
 	level  *dailyLevel
 	minLvl uint32 // the commander level it needs
 	awards []dailyAward
-	// server/daily_awards.json: the units its chance entries give when they
-	// are tiers (1 without), and the counts of its items by battle score
-	tierCount  uint32
+	picks  []dailyPick // motor: what its chance entries give, unit by unit (dailyraidpicks.go)
+	// server/daily_awards.json: the counts of its items by battle score
 	rankCounts map[uint32]map[uint32]uint32
 }
 
-// dailyAward is an award_display entry of a daily stage: count from min to
-// max, or, with chance (a percentage), one unit at that chance.
+// dailyAward is an award_display entry of a daily stage with an amount:
+// count from min to max.
 type dailyAward struct {
 	kind, id uint32
-	min, max uint32
-	chance   uint32
+	min, max uint32 // motor: a chance is a pick's (dailyraidpicks.go)
 }
 
 // dailyLevels are the daily challenges by id, dailyStages their stages by
@@ -93,21 +91,31 @@ type expeditionAwardsConfig struct {
 // own). Containers and "Mystery" placeholders are drawn like a pack's
 // content (resolveContent). Entries whose amount is only a word ("Few",
 // "Numerous") have no amount in the client data: the coins take the wiki's
-// (dailyStageCoins), the rest are left out. server/daily_awards.json (loadDailyAwards) adds what
-// only the wiki gives: how many tier picks a clear makes, counts by rank.
+// (dailyStageCoins). server/daily_awards.json (loadDailyAwards) adds what
+// only the wikis give: how many units a clear draws, counts by rank and
+// what the other words stand for. An entry nobody gives an amount to is
+// left out, with a warning.
 func loadDailyLevels() error {
 	var levels map[uint32]dailyLevelConfig
 	var expeditions map[uint32]expeditionAwardsConfig
+	var items map[uint32]struct { // motor: the rarity a Mystery Design's tiers go by (dailyraidpicks.go)
+		Rarity uint32 `json:"rarity"`
+	}
 	err := gamedata.LoadAll(
+		gamedata.Load("item_data_statistics", &items), // motor: (dailyraidpicks.go)
 		gamedata.Load("expedition_daily_template", &levels),
 		gamedata.Load("expedition_data_template", &expeditions),
 	)
 	if err != nil {
 		return err
 	}
+	dailyItemRarity = make(map[uint32]uint32, len(items)) // motor: idem
+	for id, item := range items {                         // motor: idem
+		dailyItemRarity[id] = item.Rarity // motor: idem
+	}
 	dailyLevels = make(map[uint32]*dailyLevel, len(levels))
 	dailyStages = map[uint32]*dailyStage{}
-	vague := 0
+	shown := map[uint32]*dailyShown{} // motor: the entries still to settle, by stage (dailyraidpicks.go)
 	for id, row := range levels {
 		level := &dailyLevel{id: id, limit: row.LimitTime, limitType: row.LimitType, weekdays: row.Weekday}
 		if len(row.LimitPeriod) > 0 && row.LimitPeriod[0] == '[' {
@@ -119,67 +127,78 @@ func loadDailyLevels() error {
 		}
 		dailyLevels[id] = level
 		for _, entry := range row.Stages {
-			stage := &dailyStage{id: entry[0], level: level, minLvl: entry[1], tierCount: 1}
+			stage := &dailyStage{id: entry[0], level: level, minLvl: entry[1]} // motor: (dailyraidpicks.go)
+			left := &dailyShown{}                                              // motor: idem
 			for _, award := range expeditions[entry[0]].AwardDisplay {
 				parsed, ok := parseDailyAward(award)
 				if !ok {
 					parsed, ok = dailyStageCoins(id, entry[1], award) // motor: the coins the wiki gives (dailyraidawards.go)
 				}
 				if !ok {
-					vague++
+					left.add(award) // motor: a chance, or an amount that is only a word (dailyraidpicks.go)
 					continue
 				}
 				stage.awards = append(stage.awards, parsed)
 			}
 			dailyStages[entry[0]] = stage
+			shown[entry[0]] = left // motor: (dailyraidpicks.go)
 		}
 	}
-	if vague > 0 {
-		logger.WithFields("DailyLevel", logger.FieldValue("entries", vague)).Warn("daily stage awards without an amount (coins...) are not given")
-	}
-	return loadDailyAwards()
-}
-
-// loadDailyAwards reads server/daily_awards.json ({"stages": {"<stage>":
-// {"tier_count": n, "rank_counts": {"<item>": {"S": n, ...}}}}}), wiki
-// numbers the client data doesn't have. A tier count only applies to a
-// stage whose chance entries add up to 100, a rank count only to an item of
-// the stage's award_display and within its range (the client data wins);
-// others are logged and left out. Without the file a clear gives one unit
-// of its tiers and the award_display range whatever the rank.
-func loadDailyAwards() error {
-	raw, err := gamedata.ServerFile("daily_awards.json")
+	// motor: (dailyraidpicks.go)
+	tierCounts, err := loadDailyAwards(shown)
 	if err != nil {
 		return err
 	}
+	settleDailyPicks(shown, tierCounts) // motor: (dailyraidpicks.go)
+	return nil
+}
+
+// loadDailyAwards reads server/daily_awards.json ({"stages": {"<stage>":
+// {"tier_count": n, "rank_counts": {"<item>": {"S": n, ...}}, "gives": ...,
+// "picks": ...}}}), wiki numbers the client data doesn't have. A tier count
+// only applies to a stage whose chance entries add up to 100, a rank count
+// only to an item of the stage's award_display and within its range (the
+// client data wins); others are logged and left out. gives and picks are
+// dailyraidpicks.go's. Without the file a clear gives one unit of its tiers
+// and the award_display range whatever the rank. It returns the tier counts.
+func loadDailyAwards(shown map[uint32]*dailyShown) (map[uint32]uint32, error) { // motor: (dailyraidpicks.go)
+	raw, err := gamedata.ServerFile("daily_awards.json")
+	if err != nil {
+		return nil, err // motor: idem
+	}
 	if raw == nil {
 		logger.WithFields("DailyLevel").Warn("no server/daily_awards.json: daily stages give one unit of their tiers")
-		return nil
+		return nil, nil // motor: idem
 	}
 	var file struct {
 		Stages map[uint32]struct {
 			TierCount  uint32                       `json:"tier_count"`
 			RankCounts map[uint32]map[string]uint32 `json:"rank_counts"`
+			dailyGives                              // motor: (dailyraidpicks.go)
 		} `json:"stages"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
-		return fmt.Errorf("daily_awards.json: %w", err)
+		return nil, fmt.Errorf("daily_awards.json: %w", err) // motor: idem
 	}
+	tierCounts := map[uint32]uint32{} // motor: (dailyraidpicks.go)
 	for id, row := range file.Stages {
 		stage := dailyStages[id]
 		if stage == nil {
 			logger.WithFields("DailyLevel", logger.FieldValue("stage", id)).Warn("daily_awards.json: not a daily stage")
 			continue
 		}
+		if err := stage.settleGives(row.dailyGives, shown[id]); err != nil { // motor: (dailyraidpicks.go)
+			return nil, fmt.Errorf("daily_awards.json: stage %d: %w", id, err)
+		}
 		if row.TierCount > 0 {
-			if stage.tierChances() == 100 {
-				stage.tierCount = row.TierCount
+			if shown[id].chances() == 100 { // motor: idem
+				tierCounts[id] = row.TierCount // motor: idem
 			} else {
 				logger.WithFields("DailyLevel", logger.FieldValue("stage", id)).Warn("daily_awards.json: tier_count for a stage without tiers adding up to 100%")
 			}
 		}
 		for item, ranks := range row.RankCounts {
-			i := slices.IndexFunc(stage.awards, func(award dailyAward) bool { return award.id == item && award.chance == 0 })
+			i := slices.IndexFunc(stage.awards, func(award dailyAward) bool { return award.id == item }) // motor: idem
 			for letter, count := range ranks {
 				score, ok := scoreLetters[letter]
 				if i < 0 || !ok || score <= scoreC || count < stage.awards[i].min || count > stage.awards[i].max {
@@ -196,16 +215,7 @@ func loadDailyAwards() error {
 			}
 		}
 	}
-	return nil
-}
-
-// tierChances is what the stage's chance entries add up to.
-func (stage *dailyStage) tierChances() uint32 {
-	total := uint32(0)
-	for _, award := range stage.awards {
-		total += award.chance
-	}
-	return total
+	return tierCounts, nil // motor: idem
 }
 
 // parseDailyAward reads an award_display [type, id, count] entry; false when
@@ -224,11 +234,7 @@ func parseDailyAward(entry []json.RawMessage) (dailyAward, bool) {
 	if json.Unmarshal(entry[2], &text) != nil {
 		return award, false
 	}
-	if percent, ok := strings.CutSuffix(text, "%chance"); ok {
-		chance, err := strconv.ParseUint(percent, 10, 32)
-		award.chance = uint32(chance)
-		return award, err == nil && chance > 0
-	}
+	// motor: a chance isn't an amount (dailyraidpicks.go)
 	low, high, isRange := strings.Cut(text, "~")
 	if !isRange {
 		high = low
@@ -243,38 +249,23 @@ func parseDailyAward(entry []json.RawMessage) (dailyAward, bool) {
 }
 
 // roll draws the drops of one clear with score (an S for a quick battle),
-// keeping what grantDrops can store: tiers adding up to 100% are picked
-// tierCount times, an item with a count for the rank gets it.
+// keeping what grantDrops can store: an item with a count for the rank gets
+// it, and each pick draws its units (dailyraidpicks.go).
 func (stage *dailyStage) roll(score uint32) []*protobuf.DROPINFO {
 	var drops []*protobuf.DROPINFO
-	var chances []dailyAward
-	total := uint32(0)
-	for _, award := range stage.awards {
-		if award.chance > 0 {
-			chances = append(chances, award)
-			total += award.chance
-			continue
-		}
+	given := map[uint32]uint32{}         // motor: (dailyraidpicks.go)
+	for _, award := range stage.awards { // motor: the chances are picks (dailyraidpicks.go)
 		count := award.min + rand.Uint32N(award.max-award.min+1)
 		if ranked, ok := stage.rankCounts[award.id][score]; ok {
 			count = ranked
 		}
+		given[award.id] = count // motor: idem
 		if count > 0 {
 			drops = resolveContent(drops, award.kind, award.id, count)
 		}
 	}
-	if total == 100 {
-		for range stage.tierCount {
-			if i := weightedPick(rand.Uint32N, chances, func(award dailyAward) uint32 { return award.chance }); i >= 0 {
-				drops = resolveContent(drops, chances[i].kind, chances[i].id, 1)
-			}
-		}
-	} else {
-		for _, award := range chances {
-			if rand.Uint32N(100) < award.chance {
-				drops = resolveContent(drops, award.kind, award.id, 1)
-			}
-		}
+	for _, pick := range stage.picks { // motor: (dailyraidpicks.go)
+		drops = pick.draw(drops, score, given)
 	}
 	drops = dailyStageBonus(stage.level.id, drops, time.Now())                                                                                           // motor: the limited bonus of a running bonus activity (dailystagebonus.go)
 	return dailyRaidDropsExt(stage, slices.DeleteFunc(drops, func(drop *protobuf.DROPINFO) bool { return !storableDrop(drop.GetType(), drop.GetId()) })) // motor: an extension point (motor_ext.go)
