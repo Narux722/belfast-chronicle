@@ -98,6 +98,7 @@ func TestEngine_Boss_GuaranteeWithS(t *testing.T) {
 	if !inProcessApart(t, map[string]*string{"map_ships.json": text(`{"enabled": false}`)}) {
 		return
 	}
+	closeTestActivity(t, 7000) // the plan that doubles 3-4's SRs, while its rotation runs
 	template := chapterTemplates[304]
 	boss := expeditionTemplates[template.bosses[0]]
 	common := expeditionTemplates[template.enemies[0].id]
