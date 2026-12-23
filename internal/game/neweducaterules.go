@@ -85,7 +85,8 @@ func neCompare(a int64, op string, b int64) bool {
 // condition evaluates a child2_condition. Types 1 to 5 are the client's
 // (NewEducateChar:IsMatchCondition); the others are server-side and guessed
 // from the buffs using them: 6 a chance in 10000, 8 the plan performed is
-// one of a list, 12 always met, 15 the schedule holds plans of a list, 16
+// one of a list, 12 the plan performed is in a slot of the schedule, 15 the
+// schedule holds plans of a list (the plan performed, while one is), 16
 // every n rounds, 17 like 1, 21 owning buffs of a list; the rest (counters
 // of what happened during the round) are never met.
 func (state *neState) condition(id uint32, ctx *neCtx) bool {
@@ -138,10 +139,16 @@ func (state *neState) condition(id uint32, ctx *neCtx) bool {
 			count = 1
 		}
 		return neCompare(count, str(1), num(2))
-	case 12:
-		return true
+	case 12: // motor: "you gain +50% more stats from the 1st activity slot"; it was always met
+		return ctx != nil && ctx.slot != 0 && num(0) == int64(ctx.slot)
 	case 15:
 		var count int64
+		if ctx != nil && ctx.plan != 0 { // motor: "when performing a Fitness activity, Mood +2", a row a slot
+			if slices.Contains(ids(0), ctx.plan) {
+				count = 1
+			}
+			return neCompare(count, str(1), num(2))
+		}
 		for _, kv := range state.PlanList {
 			if slices.Contains(ids(0), kv[1]) {
 				count++
@@ -260,12 +267,17 @@ func (state *neState) bonus(drops []neDrop, ctx *neCtx) []neDrop {
 }
 
 // triggered are the drops the active buffs give on a trigger (effects 1, 2,
-// 5, 6 and 14).
+// 5, 6 and 14). The ones of Oceana's statuses that give something with an
+// activity are passive.
 func (state *neState) triggered(trigger uint32, ctx *neCtx) []neDrop {
 	var drops []neDrop
+	triggers := []uint32{trigger}
+	if trigger == neTrigPlan {
+		triggers = append(triggers, neTrigPassive) // motor: they gave nothing
+	}
 	state.benefits(ctx, func(buff uint32, effect neEffect) {
 		drops = append(drops, state.effectDrops(buff, effect, ctx)...)
-	}, trigger)
+	}, triggers...)
 	return drops
 }
 
@@ -484,11 +496,12 @@ func neDiscount(cost neDrop, effects []neEffect) neDrop {
 // planCost is what a plan costs (NewEducatePlan:GetCostWithBenefit with
 // NewEducateBenefit:GetPlanDiscountInfos: the REDUCE_PLAN_COST effects of
 // every buff whose condition names the plan, the conditions themselves
-// unchecked as in the client).
+// unchecked as in the client). It counts the rows of show_content, one where
+// content has one a slot of the schedule (NewEducateBuff:GetBenefitIdsByEffectType).
 func (state *neState) planCost(plan uint32) []neDrop {
 	var effects []neEffect
 	for _, buff := range state.Buffs {
-		for _, id := range neBuffs[buff.ID].content {
+		for _, id := range neBuffs[buff.ID].shown { // motor: it was content, five times the reduction
 			benefit := neBenefits[id]
 			var reduce []neEffect
 			for _, effect := range benefit.effects {

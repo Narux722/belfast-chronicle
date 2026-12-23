@@ -94,7 +94,9 @@ type neBuffConfig struct {
 	TarotTag   uint32          `json:"tarot_tag"`
 	BenefitLvl uint32          `json:"benefit_level"`
 	Icon       string          `json:"item_icon"`
+	RawShow    json.RawMessage `json:"show_content"` // motor: what the client counts of content, see planCost
 	content    []uint32
+	shown      []uint32
 	visible    bool
 	// a tarot reading (see loadNewEducateData), and the tarot_tag of the
 	// card it reads (0: a reading of every card)
@@ -316,6 +318,7 @@ func loadNewEducateData() error {
 	}
 	for id, buff := range neBuffs {
 		buff.content = gamedata.IDs(buff.RawContent)
+		buff.shown = gamedata.IDs(buff.RawShow)
 		buff.visible = buff.Hidden != 1 && buff.Show != 0
 		neBuffs[id] = buff
 	}
