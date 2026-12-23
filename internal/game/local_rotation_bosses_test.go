@@ -112,19 +112,20 @@ func TestEngine_EventBossBattles(t *testing.T) {
 	if r, _ := fight(systemHPShareActBoss, config.ExExpedition, scoreS); r.GetResult() == 0 {
 		t.Error("the EX started without tickets")
 	}
-	// the challenge: score and mission
-	r, msgs := fight(systemActBossSP, config.ExExpedition+1, scoreS)
+	// the challenge: score and mission (bosschallenge.go)
+	challenge := bossChallenges()[config.ExtraChallenge]
+	r, msgs := fight(systemActBossSP, challenge.Stage, scoreS)
 	if r.GetResult() != 0 {
 		t.Fatalf("challenge: %d", r.GetResult())
 	}
 	theScore := false
 	for _, m := range msgs {
-		if p, ok := m.Msg.(*protobuf.SC_26033); ok && p.GetPoint() == 3000 {
+		if p, ok := m.Msg.(*protobuf.SC_26033); ok && p.GetPoint() == challenge.score(0, 0, nil) {
 			theScore = true
 		}
 	}
 	if !theScore {
-		t.Error("the challenge did not send SC_26033 with the damage done")
+		t.Error("the challenge did not send SC_26033 with its score")
 	}
 }
 
