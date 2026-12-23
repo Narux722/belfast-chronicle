@@ -208,3 +208,31 @@ func TestEngine_CruiseSeason_Storable(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_MergeDrops_MetaApart: two of a META ship go in two lines, as the
+// client turns one duplicate a line into crystals; an ordinary ship and an
+// item add up.
+func TestEngine_MergeDrops_MetaApart(t *testing.T) {
+	newBase(t)
+	meta := uint32(0)
+	for id := range metaBreakouts {
+		meta = max(meta, id)
+	}
+	if meta == 0 {
+		t.Fatal("no META ship")
+	}
+	got := mergeDrops([]*protobuf.DROPINFO{
+		dropInfo(dropTypeShip, meta, 1), dropInfo(dropTypeItem, 20001, 2), dropInfo(dropTypeShip, meta, 2), dropInfo(dropTypeItem, 20001, 3),
+		dropInfo(dropTypeShip, 101031, 1), dropInfo(dropTypeShip, 101031, 1),
+	})
+	var lines [][3]uint32
+	for _, drop := range got {
+		lines = append(lines, [3]uint32{drop.GetType(), drop.GetId(), drop.GetNumber()})
+	}
+	want := [][3]uint32{
+		{dropTypeShip, meta, 1}, {dropTypeItem, 20001, 5}, {dropTypeShip, meta, 1}, {dropTypeShip, meta, 1}, {dropTypeShip, 101031, 2},
+	}
+	if !slices.Equal(lines, want) {
+		t.Errorf("lines = %v, want %v", lines, want)
+	}
+}

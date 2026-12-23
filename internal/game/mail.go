@@ -707,12 +707,20 @@ func (tx *Tx) storeResources() (map[uint32]uint32, error) {
 
 // mergeDrops adds up the drops of the same kind and id, in first-seen order
 // (PlayerConst.MergeSameDrops; an operation's number isn't an amount: each
-// stays apart, as there).
+// stays apart, as there). A META ship goes one to a line too: of a line the
+// client turns a single duplicate into crystals (Drop.DropTrans), whatever
+// its number, and the others' were missing in the game until the next login.
 func mergeDrops(drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
 	var merged []*protobuf.DROPINFO
 	index := map[[2]uint32]int{}
 	for _, drop := range drops {
 		key := [2]uint32{drop.GetType(), drop.GetId()}
+		if _, meta := metaBreakouts[key[1]]; meta && key[0] == dropTypeShip { // motor: a META ship apart
+			for range drop.GetNumber() {
+				merged = append(merged, dropInfo(key[0], key[1], 1))
+			}
+			continue
+		}
 		if i, ok := index[key]; ok && key[0] != dropTypeOperation { // motor: an operation apart
 			merged[i].Number = proto.Uint32(merged[i].GetNumber() + drop.GetNumber())
 			continue
