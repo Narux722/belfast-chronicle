@@ -390,6 +390,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the Sweet Memories delegation (loveletterup.go)
 	case activityTypeLoveLetterUp:
 		return (*Game).loveLetterUpOperation
+	// motor: the New Year's gift of the secretary (newyeargift.go)
+	case activityTypeLoveLetterMail:
+		return (*Game).newYearGiftOperation
 	// motor: the holiday villa (holidayvilla.go)
 	case activityTypeHolidayVilla:
 		return (*Game).villaOperation

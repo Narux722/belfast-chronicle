@@ -31,7 +31,8 @@ package game
 // inferred: the wiki speaks of the moment it opens.
 //
 // The Valentine's mails aren't here: type 29 (2019 to 2025) is
-// valentinemail.go, its letters' text love_letters.json; type 134 isn't done.
+// valentinemail.go, its letters' text love_letters.json; the New Year's gift, type
+// 134, is newyeargift.go.
 
 import (
 	"context"
@@ -109,16 +110,24 @@ func loveLetterDefault(ctx context.Context, queries *db.Queries, commanderID uin
 	if err != nil {
 		return 0, err
 	}
-	group := shipGroup(ship.TemplateID)
+	if character, ok := letterCharacter(shipGroup(ship.TemplateID)); ok {
+		return character, nil
+	}
+	return loveLetterAkashi, nil
+}
+
+// letterCharacter is the character with a love letter medal a ship group is, its
+// own or its standard form's.
+func letterCharacter(group uint32) (uint32, bool) {
 	if loverCharacters[group].ExpUp > 0 {
-		return group, nil
+		return group, true
 	}
 	for standard, character := range loverCharacters { // a group is related to one at most
 		if character.ExpUp > 0 && slices.Contains(character.RelateGroupID, group) {
-			return standard, nil
+			return standard, true
 		}
 	}
-	return loveLetterAkashi, nil
+	return 0, false
 }
 
 // loveLetterTarget is a delegation's state with a character chosen: the one it
