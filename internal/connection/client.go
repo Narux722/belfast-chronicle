@@ -193,9 +193,11 @@ func (client *Client) flushRequest() error {
 	last := &client.last
 	client.answers, last.answers = last.answers[:0], client.answers
 	written, err := client.flushLocked()
-	last.done, last.lost = true, err != nil
+	last.done, last.lost, last.at = true, err != nil, time.Now()
 	if len(written) > 0 {
 		last.sent, client.writeBuffer = written, last.sent[:0]
+	} else {
+		last.sent = last.sent[:0] // not what went out for the one before
 	}
 	return err
 }

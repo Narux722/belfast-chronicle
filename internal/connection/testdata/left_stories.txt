@@ -1,0 +1,276 @@
+# What the game sends after its connection broke around a request: its own
+# network code (mgr/connectionmgr.lua and support/network/sendwindow.lua), run
+# with a clock and a network that lose, delay and cut one message after another.
+#
+# A line is what the server saw between two requests that say the same, with
+# no other between them. First, what the second one was: the "same" one, sent
+# again; a "new" one, the player's; or "either": the game did both with this very
+# story. Then each connection: the seconds from the first one's answer to its
+# start, CS_11001 (L) if it came and the second request (R), with their numbers
+# counted from the first one's.
+same	@-1.9 R+0
+same	@3 L+0 R+1
+same	@3.1 L+0 R+0
+same	@36.1 L+0 R+0
+same	@60.2 L+0 R+1
+same	@78.2 R+0
+same	@-1.9 | @1.1 R+0
+same	@-1.9 | @4.1 L+0 R+1
+same	@3.1 L+0 | @27.2 R+0
+same	@3.1 L+0 | @27.3 R+1
+same	@3.1 L+0 | @4.2 L+1 R+2
+same	@3.1 L+0 | @4.3 L+2 R+3
+same	@3.1 L+0 | @9.2 L+0 R+1
+same	@30.1 | @36.2 L+0 R+0
+same	@36.1 L+0 | @37.3 L+2 R+3
+same	@36.1 L+0 | @42.2 L+0 R+1
+same	@36.1 L+0 | @42.3 L+1 R+2
+same	@36.1 L+0 | @54.2 R+0
+same	@36.1 L+0 | @54.3 R+1
+same	@54.1 | @60.2 L+0 R+1
+same	@54.1 | @78.2 R+0
+same	@6.1 L+0 | @12.2 L+0 R+0
+same	@6.1 L+0 | @12.3 L+1 R+1
+same	@6.1 L+0 | @31.3 R+2
+same	@6.1 L+0 | @7.1 L+1 R+1
+same	@6.1 L+0 | @7.1 L+2 R+2
+same	@6.1 L+0 | @7.1 R+2
+same	@6.1 L+0 | @7.3 L+2 R+2
+same	@6.1 | @7.1 L+0 R+0
+same	@30.1 | @36.2 L+0 | @37.4 L+2 R+3
+same	@30.1 | @36.2 L+0 | @42.3 L+0 R+1
+same	@30.1 | @36.2 L+0 | @42.4 L+1 R+2
+same	@30.1 | @36.2 L+0 | @54.3 R+0
+same	@30.1 | @36.2 L+0 | @54.4 R+1
+same	@30.1 | @54.2 | @60.3 L+0 R+1
+same	@30.1 | @54.2 | @78.3 R+0
+same	@4.1 L+0 | @10.2 | @16.2 L+0 R+1
+same	@4.1 | @10.1 | @16.2 L+0 R+1
+same	@6.1 L+0 | @12.2 L+0 | @13.2 L+1 R+2
+same	@6.1 L+0 | @12.2 L+0 | @13.2 L+2 R+3
+same	@6.1 L+0 | @12.2 L+0 | @13.4 L+2 R+3
+same	@6.1 L+0 | @12.2 L+0 | @18.3 L+0 R+1
+same	@6.1 L+0 | @12.2 L+0 | @18.4 L+1 R+2
+same	@6.1 L+0 | @12.2 L+0 | @30.3 R+0
+same	@6.1 L+0 | @12.2 L+0 | @30.4 R+1
+same	@6.1 L+0 | @12.2 | @30.2 R+0
+same	@6.1 L+0 | @12.3 L+1 | @13.5 L+3 R+4
+same	@6.1 L+0 | @12.3 L+1 | @18.4 L+1 R+2
+same	@6.1 L+0 | @12.3 L+1 | @18.5 L+2 R+3
+same	@6.1 L+0 | @12.3 L+1 | @30.4 R+1
+same	@6.1 L+0 | @12.3 L+1 | @30.5 R+2
+same	@6.1 L+0 | @30.2 | @36.3 L+0 R+1
+same	@6.1 L+0 | @30.2 | @54.3 R+0
+same	@6.1 L+0 | @30.3 | @31.4 L+2 R+3
+same	@6.1 L+0 | @30.3 | @36.4 L+1 R+2
+same	@6.1 L+0 | @30.3 | @54.4 R+1
+same	@6.1 L+0 | @7.1 L+1 | @13.2 L+1 R+2
+same	@6.1 L+0 | @7.1 L+1 | @31.2 R+1
+same	@6.1 L+0 | @7.1 L+1 | @31.3 R+2
+same	@6.1 L+0 | @7.1 L+1 | @8.3 L+2 R+3
+same	@6.1 L+0 | @7.1 L+1 | @8.3 L+3 R+4
+same	@6.1 L+0 | @7.1 L+2 | @13.2 L+2 R+3
+same	@6.1 L+0 | @7.1 L+2 | @31.2 R+2
+same	@6.1 L+0 | @7.1 L+2 | @31.3 R+3
+same	@6.1 L+0 | @7.1 L+2 | @7.3 L+3 R+4
+same	@6.1 L+0 | @7.1 L+2 | @8.3 L+4 R+5
+same	@6.1 L+0 | @7.1 | @31.2 R+1
+same	@6.1 L+0 | @7.1 | @31.2 R+2
+same	@6.1 L+0 | @7.1 | @7.2 L+1 R+2
+same	@6.1 L+0 | @7.1 | @7.2 L+2 R+3
+same	@6.1 L+0 | @7.1 | @7.3 L+3 R+4
+same	@6.1 L+0 | @7.3 L+2 | @13.4 L+2 R+3
+same	@6.1 L+0 | @7.3 L+2 | @13.5 L+3 R+4
+same	@6.1 L+0 | @7.3 L+2 | @31.4 R+2
+same	@6.1 L+0 | @7.3 L+2 | @31.5 R+3
+same	@6.1 L+0 | @7.3 L+2 | @8.5 L+4 R+5
+same	@6.1 L+0 | @7.3 | @31.4 R+2
+same	@6.1 L+0 | @7.3 | @8.4 L+3 R+4
+same	@6.1 | @7.1 L+0 | @13.2 L+0 R+1
+same	@6.1 | @7.1 L+0 | @31.2 R+0
+same	@6.1 | @7.1 L+0 | @31.3 R+1
+same	@6.1 | @7.1 L+0 | @8.3 L+1 R+2
+same	@6.1 | @7.1 L+0 | @8.3 L+2 R+3
+same	@6.1 | @7.1 | @31.2 R+0
+new	@0.8 L+2 R+3
+new	@0.9 L+2 R+2
+new	@0.9 R+2
+new	@37.2 L+2 R+3
+new	@55.2 R+2
+new	@7.2 L+2 R+2
+new	@0.9 L+2 | @1.2 L+3 R+4
+new	@0.9 L+2 | @1.2 L+4 R+5
+new	@0.9 L+2 | @25 R+2
+new	@0.9 L+2 | @25.1 R+3
+new	@0.9 L+2 | @7 L+2 R+3
+new	@0.9 | @1.2 L+3 R+4
+new	@1.2 L+2 | @2.3 L+3 R+3
+new	@1.2 L+2 | @2.4 L+4 R+4
+new	@1.2 L+2 | @2.4 R+4
+new	@1.2 L+2 | @32.4 R+4
+new	@1.2 L+2 | @7.3 L+2 R+2
+new	@1.2 L+2 | @7.4 L+3 R+3
+new	@1.2 | @2.3 L+3 R+3
+new	@1.2 | @2.3 R+3
+new	@1.2 | @32.3 R+3
+new	@31.2 | @32.3 L+3 R+4
+new	@7.2 L+2 | @13.3 L+2 R+3
+new	@7.2 L+2 | @13.4 L+3 R+4
+new	@7.2 L+2 | @31.3 R+2
+new	@7.2 L+2 | @31.4 R+3
+new	@7.2 L+2 | @8.4 L+4 R+5
+new	@1.2 L+2 | @2.3 L+3 | @3.5 L+4 R+5
+new	@1.2 L+2 | @2.3 L+3 | @3.5 L+5 R+6
+new	@1.2 L+2 | @2.3 L+3 | @32.4 R+3
+new	@1.2 L+2 | @2.3 L+3 | @32.5 R+4
+new	@1.2 L+2 | @2.3 L+3 | @8.4 L+3 R+4
+new	@1.2 L+2 | @2.3 | @3.4 L+3 R+4
+new	@1.2 L+2 | @2.3 | @3.4 L+4 R+5
+new	@1.2 L+2 | @2.3 | @32.4 R+3
+new	@1.2 L+2 | @2.4 L+4 | @3.5 L+5 R+6
+new	@1.2 L+2 | @2.4 L+4 | @3.6 L+6 R+7
+new	@1.2 L+2 | @2.4 L+4 | @32.5 R+4
+new	@1.2 L+2 | @2.4 L+4 | @32.6 R+5
+new	@1.2 L+2 | @2.4 L+4 | @8.5 L+4 R+5
+new	@1.2 L+2 | @2.4 L+4 | @8.6 L+5 R+6
+new	@1.2 L+2 | @2.4 | @3.5 L+5 R+6
+new	@1.2 L+2 | @2.4 | @32.4 R+4
+new	@1.2 L+2 | @2.4 | @32.5 R+4
+new	@1.2 L+2 | @31.3 | @37.4 L+2 R+3
+new	@1.2 L+2 | @31.3 | @55.4 R+2
+new	@1.2 L+2 | @31.4 | @32.5 L+4 R+5
+new	@1.2 L+2 | @31.4 | @37.5 L+3 R+4
+new	@1.2 L+2 | @31.4 | @55.5 R+3
+new	@1.2 L+2 | @7.3 L+2 | @13.4 L+2 R+3
+new	@1.2 L+2 | @7.3 L+2 | @13.5 L+3 R+4
+new	@1.2 L+2 | @7.3 L+2 | @31.4 R+2
+new	@1.2 L+2 | @7.3 L+2 | @31.5 R+3
+new	@1.2 L+2 | @7.3 L+2 | @8.3 L+3 R+4
+new	@1.2 L+2 | @7.3 L+2 | @8.3 L+4 R+5
+new	@1.2 L+2 | @7.3 L+2 | @8.5 L+4 R+5
+new	@1.2 L+2 | @7.3 | @31.3 R+2
+new	@1.2 L+2 | @7.3 | @8.3 L+2 R+3
+new	@1.2 L+2 | @7.4 L+3 | @13.5 L+3 R+4
+new	@1.2 L+2 | @7.4 L+3 | @13.6 L+4 R+5
+new	@1.2 L+2 | @7.4 L+3 | @31.5 R+3
+new	@1.2 L+2 | @7.4 L+3 | @31.6 R+4
+new	@1.2 L+2 | @7.4 L+3 | @8.6 L+5 R+6
+new	@1.2 | @2.3 L+3 | @3.4 L+4 R+5
+new	@1.2 | @2.3 L+3 | @3.5 L+5 R+6
+new	@1.2 | @2.3 L+3 | @32.4 R+3
+new	@1.2 | @2.3 L+3 | @32.5 R+4
+new	@1.2 | @2.3 L+3 | @8.4 L+3 R+4
+new	@1.2 | @2.3 L+3 | @8.5 L+4 R+5
+new	@1.2 | @2.3 | @3.4 L+4 R+5
+new	@1.2 | @2.3 | @32.3 R+3
+new	@1.2 | @2.3 | @32.4 R+3
+either	@0.1 L+1 R+2
+either	@0.4 L+1 R+1
+either	@0.4 R+1
+either	@36.7 L+1 R+1
+either	@67.2 L+1 R+2
+either	@85.2 R+1
+either	@-1.9 | @1.2 L+1 R+2
+either	@0.4 L+1 | @1.1 L+2 R+3
+either	@0.4 L+1 | @1.1 L+3 R+4
+either	@0.4 L+1 | @30.5 R+1
+either	@0.4 L+1 | @30.6 R+2
+either	@0.4 L+1 | @6.5 L+1 R+2
+either	@0.4 | @1.1 L+2 R+3
+either	@0.4 | @30.4 R+1
+either	@0.7 L+1 | @1.2 L+2 R+2
+either	@0.7 L+1 | @1.2 L+3 R+3
+either	@0.7 L+1 | @1.2 R+3
+either	@0.7 L+1 | @6.8 L+1 R+1
+either	@0.7 | @1.2 L+1 R+1
+either	@0.7 | @1.2 L+2 R+2
+either	@0.7 | @1.2 R+2
+either	@30.7 | @31.8 L+2 R+2
+either	@30.7 | @36.8 L+1 R+1
+either	@31.2 | @55.3 R+2
+either	@36.7 L+1 | @37.9 L+3 R+4
+either	@36.7 L+1 | @42.8 L+1 R+2
+either	@36.7 L+1 | @42.9 L+2 R+3
+either	@36.7 L+1 | @54.8 R+1
+either	@36.7 L+1 | @54.9 R+2
+either	@6.2 L+1 | @12.3 L+1 R+1
+either	@6.2 L+1 | @12.4 L+2 R+2
+either	@6.2 L+1 | @31.4 R+3
+either	@6.2 L+1 | @7.4 L+3 R+3
+either	@61.2 | @62.3 L+2 R+3
+either	@61.2 | @67.3 L+1 R+2
+either	@61.2 | @85.3 R+1
+either	@0.7 L+1 | @1.2 L+2 | @1.8 L+3 R+4
+either	@0.7 L+1 | @1.2 L+2 | @1.8 L+4 R+5
+either	@0.7 L+1 | @1.2 L+2 | @31.3 R+2
+either	@0.7 L+1 | @1.2 L+2 | @31.4 R+3
+either	@0.7 L+1 | @1.2 L+2 | @7.3 L+2 R+3
+either	@0.7 L+1 | @1.2 L+3 | @1.9 L+4 R+5
+either	@0.7 L+1 | @1.2 L+3 | @1.9 L+5 R+6
+either	@0.7 L+1 | @1.2 L+3 | @31.3 R+3
+either	@0.7 L+1 | @1.2 L+3 | @31.4 R+4
+either	@0.7 L+1 | @1.2 L+3 | @7.3 L+3 R+4
+either	@0.7 L+1 | @1.2 | @1.8 L+2 R+3
+either	@0.7 L+1 | @1.2 | @1.8 L+3 R+4
+either	@0.7 L+1 | @1.2 | @1.9 L+4 R+5
+either	@0.7 L+1 | @1.2 | @31.2 R+2
+either	@0.7 L+1 | @1.2 | @31.2 R+3
+either	@0.7 L+1 | @6.8 L+1 | @12.9 L+1 R+2
+either	@0.7 L+1 | @6.8 L+1 | @30.9 R+1
+either	@0.7 L+1 | @6.8 L+1 | @31 R+2
+either	@0.7 L+1 | @6.8 L+1 | @7.2 L+2 R+3
+either	@0.7 L+1 | @6.8 L+1 | @7.2 L+3 R+4
+either	@0.7 L+1 | @6.8 | @30.8 R+1
+either	@0.7 L+1 | @6.8 | @7.2 L+1 R+2
+either	@0.7 | @1.2 L+1 | @1.7 L+2 R+3
+either	@0.7 | @1.2 L+1 | @1.7 L+3 R+4
+either	@0.7 | @1.2 L+1 | @31.3 R+1
+either	@0.7 | @1.2 L+1 | @31.4 R+2
+either	@0.7 | @1.2 L+1 | @7.3 L+1 R+2
+either	@0.7 | @1.2 L+2 | @1.8 L+3 R+4
+either	@0.7 | @1.2 L+2 | @1.8 L+4 R+5
+either	@0.7 | @1.2 L+2 | @31.3 R+2
+either	@0.7 | @1.2 L+2 | @31.4 R+3
+either	@0.7 | @1.2 L+2 | @7.3 L+2 R+3
+either	@0.7 | @1.2 | @1.7 L+1 R+2
+either	@0.7 | @1.2 | @1.7 L+2 R+3
+either	@0.7 | @1.2 | @1.8 L+3 R+4
+either	@0.7 | @1.2 | @31.2 R+1
+either	@0.7 | @1.2 | @31.2 R+2
+either	@30.7 | @31.8 L+2 | @33 L+4 R+5
+either	@30.7 | @31.8 L+2 | @37.9 L+2 R+3
+either	@30.7 | @31.8 L+2 | @38 L+3 R+4
+either	@30.7 | @31.8 L+2 | @55.9 R+2
+either	@30.7 | @31.8 L+2 | @56 R+3
+either	@30.7 | @31.8 | @32.9 L+3 R+4
+either	@30.7 | @31.8 | @55.9 R+2
+either	@30.7 | @36.8 L+1 | @38 L+3 R+4
+either	@30.7 | @36.8 L+1 | @42.9 L+1 R+2
+either	@30.7 | @36.8 L+1 | @43 L+2 R+3
+either	@30.7 | @36.8 L+1 | @54.9 R+1
+either	@30.7 | @36.8 L+1 | @55 R+2
+either	@30.7 | @54.8 | @55.9 L+2 R+3
+either	@30.7 | @54.8 | @78.9 R+1
+either	@31.2 L+1 | @37.3 | @43.3 L+1 R+2
+either	@31.2 | @37.2 | @43.2 L+1 R+2
+either	@6.2 L+1 | @12.3 L+1 | @13.5 L+3 R+4
+either	@6.2 L+1 | @12.3 L+1 | @18.4 L+1 R+2
+either	@6.2 L+1 | @12.3 L+1 | @18.5 L+2 R+3
+either	@6.2 L+1 | @12.3 L+1 | @30.4 R+1
+either	@6.2 L+1 | @12.3 L+1 | @30.5 R+2
+either	@6.2 L+1 | @12.4 L+2 | @13.6 L+4 R+5
+either	@6.2 L+1 | @12.4 L+2 | @18.5 L+2 R+3
+either	@6.2 L+1 | @12.4 L+2 | @18.6 L+3 R+4
+either	@6.2 L+1 | @12.4 L+2 | @30.5 R+2
+either	@6.2 L+1 | @12.4 L+2 | @30.6 R+3
+either	@6.2 L+1 | @30.3 | @54.4 R+1
+either	@6.2 L+1 | @30.4 | @31.5 L+3 R+4
+either	@6.2 L+1 | @30.4 | @36.5 L+2 R+3
+either	@6.2 L+1 | @30.4 | @54.5 R+2
+either	@6.2 L+1 | @7.4 L+3 | @13.5 L+3 R+4
+either	@6.2 L+1 | @7.4 L+3 | @13.6 L+4 R+5
+either	@6.2 L+1 | @7.4 L+3 | @31.5 R+3
+either	@6.2 L+1 | @7.4 L+3 | @31.6 R+4
+either	@6.2 L+1 | @7.4 L+3 | @8.6 L+5 R+6
+either	@6.2 L+1 | @7.4 | @31.5 R+3
+either	@6.2 L+1 | @7.4 | @8.5 L+4 R+5

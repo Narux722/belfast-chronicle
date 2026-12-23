@@ -2,6 +2,7 @@ package connection
 
 import (
 	"bytes"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/logger"
 )
@@ -19,11 +20,12 @@ import (
 // lastRequest is the last request a client sent and what went out for it.
 // Only touched by the client's dispatcher.
 type lastRequest struct {
-	frame   []byte // the whole frame, number included; empty for one without a number
-	sent    []byte // its answer, among the pushes that went with it
-	answers []span // where in sent the answer is
-	done    bool   // it was handled to its end
-	lost    bool   // what went out for it could not be written
+	frame   []byte    // the whole frame, number included; empty for one without a number
+	sent    []byte    // its answer, among the pushes that went with it
+	answers []span    // where in sent the answer is
+	at      time.Time // when it was over
+	done    bool      // it was handled to its end
+	lost    bool      // what went out for it could not be written
 }
 
 // span is a stretch of a buffer.
