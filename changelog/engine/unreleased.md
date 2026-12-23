@@ -126,6 +126,7 @@ This file becomes the next version's when it is released.
 - **Stage Reward**: the page that gives a +6 gear and a skillbook for each of twelve stages cleared, 1-2 to 6-4, could not be claimed.
 - **The Research Academy** kept offering the Targeted projects (D) of ships already developed. While a ship is left to finish only the unfinished ones' come; the blueprints in the depot count.
 - **The major commission** came from any of its three tiers. It is of the highest one the commander's level opens: III from level 50. And there is one at a time: a new commander could start with several and keep them for ever.
+- **Missions of Hard Mode stages and daily challenges** that open during the day count the ones already cleared that day, as the official game does since November 2026.
 
 ## Upgrading
 
