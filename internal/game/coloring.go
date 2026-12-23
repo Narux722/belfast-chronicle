@@ -51,7 +51,7 @@ func (group coloringGroupConfig) customised() bool { return group.Blank == 1 }
 // coloringAward is a server/coloring_awards.json entry: fixed drops, and
 // random ones drawn uniformly from a pool once per unit.
 type coloringAward struct {
-	Drops  [][3]uint32 `json:"drops"`
+	Drops  [][]uint32 `json:"drops"` // motor: as configDrops takes them
 	Random []struct {
 		Count uint32      `json:"count"`
 		Pool  [][2]uint32 `json:"pool"`
@@ -89,8 +89,8 @@ func loadColoringData() error {
 // draw is what an award gives.
 func (award coloringAward) draw() []*protobuf.DROPINFO {
 	var drops []*protobuf.DROPINFO
-	for _, drop := range award.Drops {
-		drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+	for _, drop := range configDrops(award.Drops) { // motor: with the items that stand for something else resolved (eventpt.go)
+		drops = mergeDrop(drops, drop.GetType(), drop.GetId(), drop.GetNumber())
 	}
 	for _, random := range award.Random {
 		if len(random.Pool) == 0 {
