@@ -8,6 +8,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Timeline
 
+- **Not released yet** ([unreleased](changelog/engine/unreleased.md)) — Chapters 14 to 16 and dozens of event and SP stages that couldn't be won have their enemies, their obstacles and their boss. What the server gives, spends or renews shows in the game as it happens instead of at the next login, and a request the game repeats after a lost connection isn't done twice. A battle gives the official game's EXP (it gave twice as much), coins, ships and Specialized Cores. The island's technologies, requests, daily plan, fishing and restaurants work whole; Lora's and Navi's rounds, outings and endings too. The guild operations have their length, their missions' efficiency and their boss's bar; Operation Siren's story, META coordinates and Cores are paid. Daily missions already claimed no longer come back after logging in again.
 - **2026-12-20** ([`core-v2026.12.10`](changelog/engine/core-v2026.12.10.md)) — An extension point that runs after a commander is sent its exercise season.
 - **2026-12-20** ([`core-v2026.12.9`](changelog/engine/core-v2026.12.9.md)) — Fixes players reported. The ships a stage has dropped stay known after another is cleared; the guild shop has its stock within a minute of joining a guild; a click on the server's window no longer freezes it. The rounds of an event's minigame give the UR vouchers its exchange page promises, Le Fantasque's four hidden paws give their reward, no Operation Siren device or node is left on top of an island, and the guild's funds log goes in order. A request with task events reads the dock once. New extension points for exercises and guilds.
 - **2026-12-19** ([`core-v2026.12.8`](changelog/engine/core-v2026.12.8.md)) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships. Security updates: Go 1.27.5 and the admin panel's build tools.
@@ -34,6 +35,8 @@ This file says what the server does today, by subject. What each release changed
 
 ### Server
 
+- What a request changes is told to the game in its answer or right after it, whatever the claim: nothing waits for the next login. A midnight, a new Exercise season, a new month or a new day of the island reach a game left open.
+- A request the game sends again, because an answer was slow or the connection broke before it, is answered and not done twice.
 - Gold, oil and the Supply Shop Vouchers stop at their top when a reward adds some, as the game does (`Player:addResources`): past the top, the game showed the top and the server kept more.
 - A message too large for a frame even compressed is refused with an error instead of being sent with a wrong size, which broke the connection.
 - Names follow the client's own rule (spaces allowed, minimum and maximum width).
@@ -62,8 +65,10 @@ This file says what the server does today, by subject. What each release changed
 
 - A ship listed in the game settings' `favorability_special_character` is obtained with its own affinity instead of 50.00: Le Fantasque, the ship To You, My Hero lends from its first day, at 81.00.
 - Research Academy projects give what players measured over 56,000 projects instead of amounts guessed from their time: the cube projects give more blueprints (an H-0.5 about 6) and 6 to 13 Cognitive Chips per cube, the targeted ones up to 9 of their ship, the others far fewer; the series' research designs are a chance (2 % to 34 %) instead of one every time; a random blueprint is three times as likely a priority ship's as a decisive one's; catch-up adds 1 to 3 blueprints; a purple project's random T2 design can be Super Rare.
-- Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time.
-- Morale recovers while the player is away.
+- Affinity follows morale and reaches 200 after an oath: 3 to 9 hundredths a won battle and twice as much for the MVP; the secretary gains affinity over time, also while playing.
+- Morale recovers every six minutes, whether the player is there or not.
+- The skills that give EXP (First-Generation Carrier, Prototype Destroyer...) raise the EXP of their type of ship in the fleet.
+- A ship an event lends becomes the commander's once the event gives her, with everything put into her; until then she leaves when the event ends.
 - "Automatically Lock New Characters" works.
 - Chat stickers and event sticker albums are earned and shown.
 - The avatar and chat frames that last 30 days (Returnee, Leader) end when they should, and getting one again adds to its time; they were kept for good.
@@ -83,6 +88,7 @@ This file says what the server does today, by subject. What each release changed
 ### Missions
 
 - The two random weekly missions no longer include "Complete 1 Research Project", which isn't among the nine the official game draws.
+- A daily mission already claimed stays claimed after logging in again.
 - Many missions that stayed at 0 now advance: stars, levels, affinity, skills, purchases, event counters, the points of an event that only its ranking counts.
 - Daily missions renew at every day change.
 - Random daily event missions are handed out.
@@ -122,8 +128,13 @@ This file says what the server does today, by subject. What each release changed
 - The hidden tasks that start the island's TB, Navi and Lora chains ("Finish the character's growth process 1 time") count a finished nurture game, also one finished before.
 - Commissions run as many at once as the official game allows: two when they open, a third once 2-4 is cleared and a fourth once 3-4 is. The commander's level used to add teams, up to eight.
 - A major commission is always offered or running, as in the game: a new account's first draw could hold none, and then the player never saw one.
-- The guild boss shows up without restarting the game, and guild supplies are counted as the game does.
+- The guild operations are as long as in the official game: 5, 7, 8 and 10 missions before the boss. A mission weighs the fleets sent, with their gear, affinity and the ships it recommends, ends sooner the more ships there are, and its nodes are drawn with a better chance for a bigger guild.
+- The boss of an operation has a bar in points by the members who took part, 700 each in the fourth operation, and a battle takes 150 to 301 off it. It shows up without restarting the game.
+- Guild supplies are counted as the game does.
 - The guild shop is empty outside a guild, as on the official server, and has its stock within a minute of creating or joining one. The guild's funds log lists its lines in the order things happened.
+- The 203 Island Technologies give what they say: slots, fields, recipes, restaurants, transport jobs, rods.
+- The island's daily plan has seven tasks and the weekly one five. Requests, transport jobs, restaurants, the mine, the woods, the seasonal specialties and each fishing point follow what recordings of the official game and the wikis show.
+- The Tactical Simulation's tavern works, two commanders at the same table included.
 - The island reports market prices and visiting characters while the player is there.
 - A fish the Island caught can be unlocked in its illustrated book, as the client marks it; the server asked for the book condition too and refused it.
 - The Island's wild resources keep a visitor's mark when the island is loaded again, as the mark's push sent it.
@@ -131,7 +142,11 @@ This file says what the server does today, by subject. What each release changed
 ### Campaign maps
 
 - An event's EX stage gives no loot and no EXP, as in the official game, where it is a challenge with its own score: it gave a boss's Specialized Core, coins and commander EXP. The mission for clearing it (500 Cognitive Chips) is as it was.
-- Cargo fleets drop the coins players measured, 35, 38 or 39 and 42 by size (they drop no ships), and elite fleets about 13; the other fleets keep their 9 and the boss its 44.
+- Every campaign battle gives the EXP the wikis list for its stage; the Double XP event for new commanders doubles it once.
+- A common fleet gives 14 to 21 coins by its size, an elite 25 and the flagship 65; a cargo fleet, 35 to 42. Common fleets drop ships too, about one time in three to three in four by their size, drawn by rarity.
+- Specialized Cores come 1 to 11 a boss by chapter, 5 to 10 in Hard Mode and 2 to 10 in the events' stages. The 3x Core Data and Drop Support campaigns work while they are open.
+- Every stage of chapters 14 to 16 can be won, with its night, fog, lighthouses, land bases and bosses that come one after another; so can the events' SP stages.
+- The obstacles of the event maps work: portals, ice, seals, walls that change, harbours to defend, missiles, hazardous zones and Siren jamming. Enemy and Siren fleets that go after yours move on the first clear.
 - Daily Raids give their coins (the client only names them, "Few" to "Numerous"): about 800 to 1300 in Escort, Advance and Fierce Assault by level, 100 to 350 in Supply Line Disruption, 300 and 350 in Tactical Training, 170 and 350 in Module Development, Quick Battles included. A won raid gives commander EXP, as a campaign battle of the stage.
 - A War Archives D map's boss in Clearing Mode gives a clear bonus, as chapters 9 to 16 do: 600–700 coins on the first D map, 900–1000 on the second and 1050–1150 on the third, with 3 to 7, 8 or 9 T2 and T3 upgrade parts.
 - Hard maps and SP stages have their daily quota.
@@ -154,7 +169,8 @@ This file says what the server does today, by subject. What each release changed
 - Map stars are judged and shown as in the game. The ships a stage has dropped stay known for the session, whatever other stages are cleared.
 - Chapters 9 to 16 give their clear bonus.
 - Enemy waves arrive as battles are won.
-- Siren fleets appear on event maps, chase the fleet and count for the boss.
+- Siren fleets appear on event maps, chase the fleet and count for the boss; an ambush doesn't count.
+- In Ink-Stained Steel Sakura a Siren transport may come out once the flagship goes down (Grand Capture), with a modified game: the official 9.4.85 freezes on it.
 - Meowfficer map skills take effect.
 
 ### Operation Siren
@@ -163,13 +179,14 @@ This file says what the server does today, by subject. What each release changed
 - The daily missions come from a weekly deck: each of the 37 once a week, five a day and six at the weekend. A story, research facility or collection mission already turned in is never given again; the dailies and the Arbiter's are.
 - The Operation Siren story advances chapter by chapter, tutorial included.
 - An operation starts with 2,000 Operation Supply Coins, and only the Arbiters and the Abyssal Sirens give loot for the parts of their health they lose (the tutorial's Siren fleet gave an Abyssal Siren's).
-- A mission without a drop table of its own (the story chapters', the Research Facilities') pays nothing when delivered, as in the official game. A resource node gives 20 coins at corrosion 1 and 45 at corrosion 2, and a story or map crate with no table of its own an Emergency Repair Pack and 1.4 times a node's coins, as the official game's tutorial does.
+- The story's missions pay 100 to 1,500 Operation Supply Coins each and the Research Facilities 100; what a commander was owed for the ones already done comes once, by mail. A resource node gives 20 coins at corrosion 1 and 45 at corrosion 2, and a story or map crate with no table of its own an Emergency Repair Pack and 1.4 times a node's coins, as the official game's tutorial does.
 - The Operation Siren story goes on past each chapter: its end takes the fleets to the next sector (Liverpool after Chapter 1, and the same after 2 and 3), Dakar has the events of Chapter 4-3, and the fleets come in on a story map where its story begins, by the official game's own cells on the maps where they are known. It can be played from the prologue to the Arbiters. Worlds that had stopped on the way go on.
 - The fleets come in on an Abyssal Zone before its gate and on a Siren Stronghold beside its two allied nodes, two and two, not on the edge of the map, where its walls closed them in. Each Blockade Device of a Stronghold goes off when the Siren control falls under what it says (80 %, 60 % or 50 %): one of the layouts could not be finished.
 - All twelve "Investigate Siren Research Facility" missions can be finished, and their zones secured after them: switches, currents, towers, corrosion, pillars, ice that comes back, portals and tiles, with the other fleets waiting out of the way; in the first ones the defense fleet takes the place of the device that led out. A mission's device doesn't stay under an island, and comes back while the mission isn't done.
 - A whirlwind throws a fleet over what is on the way, and no weather leaves one over something to reach: a Promoted "Pawn" under it could not be fought, and Auto Search went back to it without end.
 - A Weather Anomaly Node is reconnoitred by moving a fleet onto it, and goes away: with two in a zone, Auto Search never ended.
-- The Sirens the game shows in their own window keep the health the last battle left them.
+- The Sirens the game shows in their own window keep the health the last battle left them, and the ones of the Abyssal Zones show their weakness after the first.
+- Securing a sector gives 10 Specialized Cores, and META Coordinates bring the Dossier's along, up to 200 a day: the META ships of past seasons can be fought. Data Logging Towers, Regroup and Rest and the repair ship give what they say.
 - Story stages open in order and survive the monthly reset.
 - Operation Siren zones no longer wall in enemies or rewards behind islands, nor behind the currents that a Weather Anomaly Node brings, and nothing that has to be reached is left on top of an island: the devices that lead to a facility, the resource nodes and the hidden rewards go to the nearest open sea.
 - Weather and fog zones can be secured.
@@ -182,6 +199,11 @@ This file says what the server does today, by subject. What each release changed
 - Zone records and achievements are kept.
 - A fleet slides over ice when it steps onto it from the next cell too, so the ice puzzles of the Siren Research Facilities work as puzzles.
 - META Showdown: an expired boss with a kill still to claim, or with a Dossier auto-deploy running, is kept until it is settled instead of being replaced or given up; an auto-deploy starts only if it ends before the boss expires; a Dossier whose META already reached the last Sync Point target can't be picked again.
+
+### Project Identity
+
+- Navi's rounds, outings, statuses and shop (Oceana) and Lora's cards, readings, talents and 95 events (Explorer) do what they say, with the endings that take a series of events, the shipgirls' blessings and both Assessments' prizes. Where no source gives an amount, the code says it is deduced.
+- The Affection of TB, Navi and Lora goes up and keeps what is left over.
 
 ### Juustagram
 
@@ -208,7 +230,8 @@ This file says what the server does today, by subject. What each release changed
 - The War Archives keep the progress of a boss rush archive when another one is started: switching between them waited for an answer the server never gave.
 - Picture puzzles and their map clues work.
 - The easter egg of the Depot in Veritas Academy gives the toy it finds; without a prize the screen stayed loading for good.
-- Event boss battles and boss stages are playable, with their rewards.
+- Event boss battles and boss stages are playable, with their rewards: the Custom Challenge keeps its best score, worked out as the official one, and gives its 33 prizes; an EX stage keeps its record and its ranking.
+- The companion ships' Trust (Shinano-chan, Little Spee, Taihou-chan and the others) comes from the bosses of the campaign from chapter 3 on and of the event, double with her afloat.
 - Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma and other event mini-games are playable and give their rewards. The seven rounds of a minigame give 15 UR vouchers each when the event's UR exchange page lists it as one of their sources.
 - Event hubs are playable: buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
 - More event pages work: the Wishing Well, votes, event commissions, lent ships, skin stories, red envelopes, lotteries, the Ninjutsu Dojo and Valentine letters.
