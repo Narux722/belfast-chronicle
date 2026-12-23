@@ -785,7 +785,11 @@ func groupEvasion(ctx context.Context, queries *db.Queries, commanderID uint32, 
 			if err != nil {
 				return fleetEvasion{}, err
 			}
-			sum += shipReconProperty(reconShip{ship: ship, retrofits: retrofits, slots: slots, meta: meta}, cats, tech, reconDodge) // motor: getProperties, the Fleet Technology bonus too (chapterrecon.go)
+			s := reconShip{ship: ship, retrofits: retrofits, slots: slots, meta: meta} // motor: idem
+			if err := s.develop(ctx, queries); err != nil {                            // motor: a research ship's development (shippower.go)
+				return fleetEvasion{}, err // motor: idem
+			} // motor: idem
+			sum += shipReconProperty(s, cats, tech, reconDodge) // motor: getProperties, the Fleet Technology bonus too (chapterrecon.go)
 		}
 	}
 	return fleetEvasion{dodgeSums: math.Pow(sum, 2.0/3), equipRateUp: avoidExtra / 10000}, nil
@@ -959,7 +963,7 @@ func (session *chapterSession) spawnWave() []*protobuf.CHAPTERCELLINFO_P13 {
 		if session.eventFleetsLeft() {      // motor: the stage's events still have fleets (chapterevents.go)
 			return nil
 		}
-		return refillWaveExt(session) // motor: an extension point (motor_ext.go), the enemies the boss still lacks once every wave is down
+		return nil
 	}
 	var cells []*protobuf.CHAPTERCELLINFO_P13
 	for wave := placed; wave < due; wave++ { // motor: every wave due by now (chapterwaves.go)

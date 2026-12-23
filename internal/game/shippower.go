@@ -154,6 +154,25 @@ func blueprintAdditions(config blueprintConfig, progress blueprintProgress) map[
 	return out
 }
 
+// develop gives a research ship what her development adds (Ship:getShipProperties,
+// isBluePrintShip). It is added before the affinity, as a META ship's repairs
+// are; she has no enhancement: her strengths are her development.
+func (s *reconShip) develop(ctx context.Context, queries *db.Queries) error {
+	config, ok := blueprintConfigs[shipGroup(s.ship.TemplateID)]
+	if !ok {
+		return nil
+	}
+	progress, err := shipBlueprintProgress(ctx, queries, config, s.ship.ID)
+	if err != nil {
+		return err
+	}
+	s.strengths, s.meta = nil, blueprintAdditions(config, progress)
+	for name, value := range s.meta {
+		s.meta[name] = calcFloor(value)
+	}
+	return nil
+}
+
 // weighShips are the commander's ships of those ids as the client has them,
 // without the ones that aren't there any more.
 func weighShips(ctx context.Context, queries *db.Queries, commanderID uint32, ids []uint32) (map[uint32]weighedShip, error) {
@@ -185,17 +204,8 @@ func weighShips(ctx context.Context, queries *db.Queries, commanderID uint32, id
 		if s.meta, err = metaAttrAdditions(ctx, queries, ship); err != nil {
 			return nil, err
 		}
-		if config, ok := blueprintConfigs[shipGroup(ship.TemplateID)]; ok {
-			progress, err := shipBlueprintProgress(ctx, queries, config, id)
-			if err != nil {
-				return nil, err
-			}
-			// both are added before the affinity, as a META ship's; a research
-			// ship has no enhancement: its strengths are its development
-			s.strengths, s.meta = nil, blueprintAdditions(config, progress)
-			for name, value := range s.meta {
-				s.meta[name] = calcFloor(value)
-			}
+		if err := s.develop(ctx, queries); err != nil {
+			return nil, err
 		}
 		rows, err := queries.ListShipEquipments(ctx, id)
 		if err != nil {

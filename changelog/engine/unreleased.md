@@ -152,6 +152,8 @@ This file becomes the next version's when it is released.
 - **The major commission** came from any of its three tiers. It is of the highest one the commander's level opens: III from level 50. And there is one at a time: a new commander could start with several and keep them for ever.
 - **Missions of Hard Mode stages and daily challenges** that open during the day count the ones already cleared that day, as the official game does since November 2026.
 - **Operation Siren gave no Specialized Cores**: 10 for each sector secured, 20 in each reward box of an Obscured Zone and 40 from a Siren Stronghold's final boss.
+- **A companion page's ship came twice** when its last reward was claimed: the ship its mission hands over is the one that reward makes yours for good. A setting of the single-player layer decided it.
+- **Research ships on the campaign's maps** count what their development adds. A fleet with them entered the fog of 16-3 and 16-4 a level below what its formation says, met more ambushes and had less air control.
 
 ## Upgrading
 
