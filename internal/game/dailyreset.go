@@ -28,6 +28,8 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
@@ -113,6 +115,19 @@ func renewDailies(ctx context.Context, queries *db.Queries, commanderID uint32, 
 	added, err := acceptTasks(ctx, queries, commanderID, renew, uint32(now.Unix()))
 	if err != nil {
 		return nil, err
+	}
+	if allClaimed {
+		// the day is the same one: from zero, and not from the clears the ones
+		// just claimed were done with (taskdaycounts.go)
+		for _, task := range added.GetInfo() {
+			if task.GetProgress() == 0 || !countedByDay(taskConfigs[task.GetId()].SubType) {
+				continue
+			}
+			if err := queries.SetTaskProgress(ctx, db.SetTaskProgressParams{Progress: 0, CommanderID: commanderID, TaskID: task.GetId()}); err != nil {
+				return nil, err
+			}
+			task.Progress = proto.Uint32(0)
+		}
 	}
 	return &dailyRenewal{removed: renew, added: added}, nil
 }

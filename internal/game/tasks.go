@@ -513,6 +513,11 @@ func acceptTasks(ctx context.Context, queries *db.Queries, commanderID uint32, i
 			continue
 		}
 		progress := initialProgress(config, counters)
+		today, err := taskDayProgress(ctx, queries, commanderID, config, time.Unix(int64(now), 0)) // motor: the day's Hard Mode and daily challenge clears (taskdaycounts.go)
+		if err != nil {                                                                            // motor: idem
+			return nil, err // motor: idem
+		} // motor: idem
+		progress = max(progress, today)                       // motor: idem
 		progress = quests.questListProgress(config, progress) // motor: questprogress.go
 		progress = researchTaskProgressExt(id, progress)      // motor: an extension point (motor_ext.go)
 		created, err := queries.CreateTask(ctx, db.CreateTaskParams{CommanderID: commanderID, TaskID: id, Progress: progress, AcceptTime: now})
@@ -581,6 +586,9 @@ func (game *Game) applyTaskEvents(ctx context.Context, queries *db.Queries, comm
 			level = event.Count
 		}
 	}
+	if err := countTaskDay(ctx, queries, commanderID, events, time.Now()); err != nil { // motor: the day's, for the missions still to open (taskdaycounts.go)
+		return nil, err // motor: idem
+	} // motor: idem
 	for key := range changed {
 		if err := queries.SetTaskCounter(ctx, db.SetTaskCounterParams{CommanderID: commanderID, SubType: key.subType, Target: key.target, Value: counters[key]}); err != nil {
 			return nil, err
