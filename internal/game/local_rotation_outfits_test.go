@@ -106,5 +106,5 @@ func TestLocal_Rotation_RentsOutfits_Past(t *testing.T) {
 	if !withRotationActive(t, rotationWith(t, 5688)) {
 		return
 	}
-	rentWithItsVouchers(t, 20894, 21)
+	rentWithItsVouchers(t, 20894, 33) // the ones the client dates in its period
 }

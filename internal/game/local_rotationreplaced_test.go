@@ -226,3 +226,75 @@ func TestLocal_Rotation_ReplacedPageOfAnotherSlot(t *testing.T) {
 		t.Errorf("the slot of the other rotation gave back %v, want only %d", rows, neighbour)
 	}
 }
+
+// TestLocal_Rotation_ActivityTakesItsStateAlong: an activity that is in another rotation
+// now, one that was split or one that was in the wrong season, has there what was done
+// in it, with its mini-game, and what the other rotation keeps stays in its slot.
+func TestLocal_Rotation_ActivityTakesItsStateAlong(t *testing.T) {
+	const moved, stays, hub = 5047, 5321, 50 // a mini-game and its hub, and a page of the other rotation
+	if activityConfigs[moved].ConfigID != hub {
+		t.Skipf("activity %d has hub %d", moved, activityConfigs[moved].ConfigID)
+	}
+	before := gamedata.RotationConfig{Active: "rB", Generation: "test", Rotations: []gamedata.RotationEntry{
+		{ID: "rA"}, {ID: "rB", Events: []gamedata.RotationEvent{{Name: "b", Activities: []uint32{moved, stays}}}},
+	}}
+	after := gamedata.RotationConfig{Active: "rA", Generation: "test", Rotations: []gamedata.RotationEntry{
+		{ID: "rA", Events: []gamedata.RotationEvent{{Name: "a", Activities: []uint32{moved}}}},
+		{ID: "rB", Events: []gamedata.RotationEvent{{Name: "b", Activities: []uint32{stays}}}},
+	}}
+	store := newBase(t)
+	commander := int64(newTestCommander(t, store, time.Now()).ID)
+	change(t, store, before)
+	for _, id := range []int64{moved, stays} {
+		seed(t, store, "commander_activities", db.SlotRow{"commander_id": commander, "activity_id": id, "data1": int64(7), "data2": int64(0), "data3": int64(0), "data4": int64(0), "data1_list": "[]", "str_data1": ""})
+	}
+	seed(t, store, "commander_minigame_hubs", db.SlotRow{"commander_id": commander, "hub_id": int64(hub), "used_cnt": int64(3), "ultimate": int64(0), "opened_at": int64(0)})
+	for range 2 {
+		err := store.InTx(context.Background(), func(q *db.Queries) error {
+			if err := switchRotation(context.Background(), q, after, time.Now()); err != nil {
+				return err
+			}
+			return mergeReplaced(context.Background(), q, after, time.Now())
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rows := rowsOf(t, store, "commander_activities", "activity_id", moved, stays); len(rows) != 1 || slotInt(rows[0]["activity_id"]) != moved || slotInt(rows[0]["data1"]) != 7 {
+			t.Errorf("the rotation that has the activity now sees %v", rows)
+		}
+		if rows := rowsOf(t, store, "commander_minigame_hubs", "hub_id", hub); len(rows) != 1 || slotInt(rows[0]["used_cnt"]) != 3 {
+			t.Errorf("its mini-game is %v", rows)
+		}
+	}
+	after.Active = "rB"
+	change(t, store, after)
+	if rows := rowsOf(t, store, "commander_activities", "activity_id", moved, stays); len(rows) != 1 || slotInt(rows[0]["activity_id"]) != stays {
+		t.Errorf("the other rotation comes back with %v, want its own page", rows)
+	}
+}
+
+// TestLocal_Rotation_SlotTablesHaveWholeKeys: two rows are the same thing by the
+// table's key, which mergeRows reads as numbers.
+func TestLocal_Rotation_SlotTablesHaveWholeKeys(t *testing.T) {
+	store := newBase(t)
+	for _, entry := range rotationSlotTables {
+		var keys []string
+		err := store.InTx(context.Background(), func(q *db.Queries) error {
+			var err error
+			keys, err = q.KeyColumns(context.Background(), entry.table)
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		// the auction's is one row a commander, and one rotation has it
+		if !slices.Contains(keys, entry.column) && entry.table != "commander_auction" {
+			t.Errorf("%s: its key %v has no %s", entry.table, keys, entry.column)
+		}
+		for _, key := range keys {
+			if strings.HasSuffix(key, "name") || strings.HasPrefix(key, "str_") {
+				t.Errorf("%s: %s isn't a number", entry.table, key)
+			}
+		}
+	}
+}

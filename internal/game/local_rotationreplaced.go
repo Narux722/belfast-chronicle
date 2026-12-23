@@ -9,11 +9,15 @@ package game
 //
 // What a commander did in the one that leaves goes to the one that stays, once, at the
 // first start with the rotation active (after its slot is back, for one that was
-// played and left), wherever it was done, another rotation's slot too: each mission keeps the greater progress of the two, and one
-// claimed in either stays claimed, so nothing is lost and nothing is paid again. Both
-// pages have the same missions in the same order (the client's rows), a list of
-// missions by place and a frame by the number of the task. The rows of the page that
-// leaves are kept apart in the settings, like those of a rotation started over.
+// played and left), wherever it was done, another rotation's slot too: each mission
+// keeps the greater progress of the two, and one claimed in either stays claimed, so
+// nothing is lost and nothing is paid again. Both pages have the same missions in the
+// same order (the client's rows), a list of missions by place and a frame by the
+// number of the task. The rows of the page that leaves are kept apart in the settings,
+// like those of a rotation started over.
+//
+// An event that is in another rotation now (one that was split, or one that was out of
+// its time) takes its state along the same way: takeMovedRows.
 
 import (
 	"context"
@@ -33,18 +37,18 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 	if !found {
 		return nil
 	}
-	var gone []uint32
+	var gone []uint32 // the pages that leave
 	for id := range rotation.Replaced {
 		if n, err := strconv.ParseUint(id, 10, 32); err == nil {
 			gone = append(gone, uint32(n))
 		}
 	}
 	slices.Sort(gone)
+	if err := takeMovedRows(ctx, queries, config, rotation, gone); err != nil {
+		return err
+	}
 	for _, from := range gone {
 		to := rotation.Replaced[strconv.FormatUint(uint64(from), 10)]
-		if err := takeFromSlots(ctx, queries, config, activityConfigs[from]); err != nil {
-			return fmt.Errorf("activity %d in the slots: %w", from, err)
-		}
 		moved, err := mergeActivity(ctx, queries, activityConfigs[from], activityConfigs[to])
 		if err != nil {
 			return fmt.Errorf("activity %d to %d: %w", from, to, err)
@@ -62,27 +66,20 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 	return nil
 }
 
-// takeFromSlots brings back what was done in a page that leaves when another rotation
-// holds it: a page two rotations in a row had is saved with the one it was played in,
-// and the page that stays would pay again what was claimed there. The rows leave that
-// slot, whose rotation no longer opens the page, and are joined to the live ones.
-func takeFromSlots(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, from activityConfig) error {
-	tasks := map[int64]bool{}
-	for _, task := range checkIDs(from.ConfigData) {
-		tasks[int64(task)] = true
-	}
-	tables := []struct {
-		table, column string
-		mine          func(int64) bool
-		key, fields   []string
-	}{
-		{"commander_activity_tasks", "act_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "act_id", "task_id"}, []string{"progress", "finished"}},
-		{"commander_activities", "activity_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "activity_id"}, []string{"data1", "data2", "data3", "data4"}},
-		{"commander_activity_key_values", "activity_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "activity_id", "list_key", "item_key"}, []string{"value"}},
-		{"commander_tasks", "task_id", func(id int64) bool { return tasks[id] }, []string{"commander_id", "task_id"}, []string{"progress", "submit_time"}},
+// takeMovedRows brings back what the slots of other rotations hold of the active one:
+// an activity that changed rotation takes with it what was done in it, wherever it was
+// played, and so does a page that leaves for the one that stands in for it (gone). What
+// both rotations open is each one's own and stays. The rows leave that slot and are
+// joined to the live ones: the greater progress where both have a row, the live row in
+// the tables that hold no progress.
+func takeMovedRows(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, active gamedata.RotationEntry, gone []uint32) error {
+	scope := rotationScopeOf(active, config.Rotations)
+	for _, id := range gone {
+		scope.Activities = append(scope.Activities, id)
+		scope.Tasks = append(scope.Tasks, checkIDs(activityConfigs[id].ConfigData)...)
 	}
 	for _, other := range config.Rotations {
-		if other.ID == config.Active {
+		if other.ID == active.ID {
 			continue
 		}
 		key := rotationSlotKey(rotationSlotPrefix, config.Generation, other.ID)
@@ -91,45 +88,72 @@ func takeFromSlots(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		if err != nil {
 			return err
 		}
-		if !found || slot.Tables == nil {
+		if !found || len(slot.Tables) == 0 {
 			continue
 		}
-		taken := false
-		for _, one := range tables {
+		theirs := rotationScopeOf(other, config.Rotations)
+		moved := 0
+		// a parent before the tables that reference it, as a slot is put back
+		for i := len(rotationSlotTables) - 1; i >= 0; i-- {
+			entry := rotationSlotTables[i]
 			var out []db.SlotRow
-			slot.Tables[one.table] = slices.DeleteFunc(slot.Tables[one.table], func(row db.SlotRow) bool {
-				if !one.mine(slotInt(row[one.column])) {
+			slot.Tables[entry.table] = slices.DeleteFunc(slot.Tables[entry.table], func(row db.SlotRow) bool {
+				id := uint32(slotInt(row[entry.column]))
+				if !slices.Contains(scope.ids(entry.kind), id) || slices.Contains(theirs.ids(entry.kind), id) {
 					return false
 				}
 				out = append(out, row)
 				return true
 			})
-			if len(slot.Tables[one.table]) == 0 {
-				delete(slot.Tables, one.table)
+			if len(slot.Tables[entry.table]) == 0 {
+				delete(slot.Tables, entry.table)
 			}
 			if len(out) == 0 {
 				continue
 			}
-			taken = true
-			ids := []uint32{from.ID}
-			if one.table == "commander_tasks" {
-				ids = checkIDs(from.ConfigData)
+			if has, err := queries.HasTable(ctx, entry.table); err != nil {
+				return err
+			} else if !has {
+				continue
 			}
-			live, err := queries.TakeRows(ctx, one.table, one.column, ids, nil)
+			keys, err := queries.KeyColumns(ctx, entry.table)
 			if err != nil {
 				return err
 			}
-			if err := queries.PutRows(ctx, one.table, mergeRows(out, live, one.key, one.fields, nil)); err != nil {
+			var ids []uint32
+			for _, row := range out {
+				ids = append(ids, uint32(slotInt(row[entry.column])))
+			}
+			slices.Sort(ids)
+			live, err := queries.TakeRows(ctx, entry.table, entry.column, slices.Compact(ids), nil)
+			if err != nil {
 				return err
 			}
-		}
-		if taken {
-			if err := writeSlotJSON(ctx, queries, key, slot); err != nil {
+			if err := queries.PutRows(ctx, entry.table, mergeRows(out, live, keys, progressFields[entry.table], nil)); err != nil {
 				return err
 			}
+			moved += len(out)
 		}
+		if moved == 0 {
+			continue
+		}
+		if err := writeSlotJSON(ctx, queries, key, slot); err != nil {
+			return err
+		}
+		logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: %d rows of its activities were saved with %s, which had them before", active.ID, moved, other.ID))
 	}
 	return nil
+}
+
+// progressFields are the fields of each table that only grow: of two rows of the same
+// thing, the greater of each.
+var progressFields = map[string][]string{
+	"commander_activities":          {"data1", "data2", "data3", "data4"},
+	"commander_activity_key_values": {"value"},
+	"commander_activity_tasks":      {"progress", "finished"},
+	"commander_minigame_hubs":       {"used_cnt", "ultimate"},
+	"commander_minigame_scores":     {"score"},
+	"commander_tasks":               {"progress", "submit_time"},
 }
 
 // mergeActivity takes the rows of from and leaves in those of to the greater of the

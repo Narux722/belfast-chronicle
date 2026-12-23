@@ -39,6 +39,24 @@ func (q *Queries) HasTable(ctx context.Context, table string) (bool, error) {
 	return err == nil, err
 }
 
+// KeyColumns are the columns of the table's primary key.
+func (q *Queries) KeyColumns(ctx context.Context, table string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, `SELECT name FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk`, table)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var names []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		names = append(names, name)
+	}
+	return names, rows.Err()
+}
+
 // TakeRows reads the rows of table whose column is one of ids (and that pass
 // keep, when given) and deletes them: they leave the live tables for a slot.
 func (q *Queries) TakeRows(ctx context.Context, table, column string, ids []uint32, skip func(SlotRow) bool) ([]SlotRow, error) {
