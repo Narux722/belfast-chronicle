@@ -60,6 +60,7 @@ This file becomes the next version's when it is released.
 - **A ship that fought at morale 0 only lost affinity when the battle was won.** A defeat takes it too, as in the official game.
 - **The campaign and the events gave twice the EXP they should**, to the ships and to the commander. The official recording these rates came from was made during the Double XP event for commanders under level 80 (8 September to 31 October 2026), and the double was taken for the campaign's own. A new commander with that event on got it twice, four times the EXP. Every campaign battle gives now what the English, Chinese and Japanese wikis list for its stage (96 to a ship in 1-1 with an S; 59 to the commander with six ships), and the event doubles it once, event bosses included, also with two such events open.
 - **The commander's EXP** drops its fraction instead of rounding, is cut to a half and a tenth of what the rank gives when the commander is more than 20 and 40 levels above the enemy (an A or a B were cut less than they should), and a won Daily Raid gives 60 with an S whatever the fleet's size.
+- **A request with nothing in it cut the connection.** The game sends some with an empty list, such as disassembling gear with none chosen: the server couldn't read it, and the game reconnected, asked again every six seconds and stayed loading. Every request made of lists alone is read when it comes empty, and answered.
 
 ## Upgrading
 
