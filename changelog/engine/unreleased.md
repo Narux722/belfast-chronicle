@@ -127,6 +127,7 @@ This file becomes the next version's when it is released.
 - **The Research Academy** kept offering the Targeted projects (D) of ships already developed. While a ship is left to finish only the unfinished ones' come; the blueprints in the depot count.
 - **The major commission** came from any of its three tiers. It is of the highest one the commander's level opens: III from level 50. And there is one at a time: a new commander could start with several and keep them for ever.
 - **Missions of Hard Mode stages and daily challenges** that open during the day count the ones already cleared that day, as the official game does since November 2026.
+- **Operation Siren gave no Specialized Cores**: 10 for each sector secured, 20 in each reward box of an Obscured Zone and 40 from a Siren Stronghold's final boss.
 
 ## Upgrading
 
