@@ -25,6 +25,19 @@ import (
 // the rest (chances, the Promoted "Pawns"' extras) is a guess in their
 // spirit.
 
+// motor: the Specialized Cores: 10 with a secured sector's Zone Control
+// Reward, 20 in each reward box an Obscured Zone leaves, 40 from a Siren
+// Stronghold's final boss [W EN: Shops, Specialized Core Collection Plan; W CN:
+// Prototype Shop, "some of Operation Siren's boxes and bosses"]. The client shows
+// the item on that boss, and on the research facilities' Defense Fleets
+// (award_display_world), of which no source gives the number: none here. The
+// boxes are taken to be the Resource Crates (events 1009004, 1009006, 1009007).
+const (
+	worldCoresControl    = 10
+	worldCoresCrate      = 20
+	worldCoresStronghold = 40
+)
+
 // worldLoot is an entry of a loot table: count lo to hi of an item, with
 // chance (in 1/100; 0 is always).
 type worldLoot struct {
@@ -349,6 +362,7 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 			{dropTypeWorldItem, worldItemCoins, 4 * lo, 4 * hi, 0},
 			{dropTypeWorldItem, worldItemTokens, 5 * h, 10 * h, 0},
 			{dropTypeItem, worldContainer(h), 1, 2, 0},
+			{dropTypeVItem, vitemSpecializedCore, worldCoresControl, worldCoresControl, 0}, // motor: worldCoresControl
 		})
 	case worldBranchRally:
 		return rollWorldLoot(rng, []worldLoot{
@@ -360,14 +374,19 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 		return rollWorldLoot(rng, []worldLoot{
 			{dropTypeWorldItem, worldItemCoins, 2 * lo, 2 * hi, 0},
 			{dropTypeItem, worldContainer(h), 1, 1, 50},
+			{dropTypeVItem, vitemSpecializedCore, worldCoresCrate, worldCoresCrate, 0}, // motor: worldCoresCrate
 		})
 	case worldBranchRareCrate, worldBranchRare:
-		return rollWorldLoot(rng, []worldLoot{
+		loot := []worldLoot{ // motor: apart, for the crate's cores
 			{dropTypeWorldItem, worldItemTokens, 5 * h, 10 * h, 0},
 			{dropTypeWorldItem, worldItemT4Part, 1, 2, 0},
 			{dropTypeWorldItem, worldItemSRPlans, 1, 1, 30},
 			{dropTypeWorldItem, worldItemLogger + min(max(h, 2), 6), 1, 1, 10},
-		})
+		} // motor: idem
+		if source.branch == worldBranchRareCrate { // motor: worldCoresCrate
+			loot = append(loot, worldLoot{dropTypeVItem, vitemSpecializedCore, worldCoresCrate, worldCoresCrate, 0}) // motor: idem
+		} // motor: idem
+		return rollWorldLoot(rng, loot) // motor: idem
 	case worldBranchContainer:
 		return rollWorldLoot(rng, []worldLoot{coins, {dropTypeWorldItem, worldItemTokens, 2 * h, 4 * h, 0}})
 	case worldBranchStronghold, worldBranchReinforce, worldBranchFinal, worldBranchRetake:
@@ -416,6 +435,7 @@ var worldStrongholdLoot = map[uint32][]worldLoot{
 		{dropTypeWorldItem, worldItemCoins, 4221, 7893, 0},
 		{dropTypeWorldItem, worldItemTokens, 44, 79, 0},
 		{dropTypeItem, itemT4MysteryPart, 6, 6, 0},
+		{dropTypeVItem, vitemSpecializedCore, worldCoresStronghold, worldCoresStronghold, 0}, // motor: worldCoresStronghold
 		{dropTypeItem, vitemT1Container + 2, 6, 6, 0},
 		{dropTypeItem, itemSRPlans, 0, 1, 0},
 	},
