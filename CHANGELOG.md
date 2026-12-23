@@ -256,6 +256,7 @@ What each single-player release changed, with the engine it is built on and its 
 
 ### Timeline
 
+- **Not released yet** ([unreleased](changelog/single-player/unreleased.md)) — Nineteen rotations: the historical one of 2021 and 2022 is two (`h04`, `h05`), and ten events more came back to their time, among them Visitors from Another Dimension, Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End and Pledge of the Radiant Court. Each rotation has every page, banner, pack, outfit and campaign of its dates. The guild's bots fight the operations with you. The client pack repairs some forty errors of the official 9.4.85, the battles that never ended among them.
 - **2026-12-20** ([`v2026.12.10`](changelog/single-player/v2026.12.10.md), with the client pack of the same tag) — The engine of `core-v2026.12.10`. The static bots have 1,229 fleets, a set of their own each: the stronger ones are what players play, from the exercises of each year to the fleets recommended by role and faction, measured in the game's own combat. The exercise page follows the standings while you play. A mini-event of the gallery stays on the panel until you confirm it is over, and a run of repeated sorties no longer stops at 10.
 - **2026-12-20** ([`v2026.12.9`](changelog/single-player/v2026.12.9.md), with the client pack of the same tag) — The engine of `core-v2026.12.9`. Static bots: 450 made-up commanders who play an exercise season of their own, fill the guild with members who lend ships for its boss, own the META Showdown bosses of others and have twelve guilds on the join page; all of it off until a profile turns it on. Every button of an event's page in a rotation leads to that event, and `r05` gets back its challenge missions. In the client pack, the Guild tab of the shop says why it is closed, the boss of a guild operation shows up as soon as it can be fought, and the dock, the login and the way back from a menu take less.
 - **2026-12-19** ([`v2026.12.8`](changelog/single-player/v2026.12.8.md), with the client pack of the same tag) — The engine of `core-v2026.12.8`, on the EN client 9.4.85 (the same game, 9.4.3): the server, its data and the client pack go together. A new last rotation, `r14` (December 2026): To You, My Hero with the prelude of Black Sun, Le Fantasque's Romantic Journey and the Admiral Nakhimov blueprint catch-up (the three leave `r13`, whose events stay as they were), and the cruise pass of December and January. A real-money pack that gives a CG illustration stores it at once. Juustagram follows the new client: the posts it now keeps use its own texts, and its six new posts wait until a source has them. In the client pack, the coloring books of past events open their own screen, `r08`'s Commission Exchange shows its Plan IV, every card of the Events bar has its event's art, and an event's locked maps say which stage to clear.
@@ -286,7 +287,8 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Event rotations
 
-- Past events can be played again in rotations, several at once, each rotation keeping its own progress.
+- Past events can be played again in rotations, several at once, each rotation keeping its own progress: fourteen from July 2022 on and five for the years before.
+- A rotation has everything that came out in its dates and nothing else: maps, pages, banners with the ships and rates of their time, packs, outfits on sale and for rent, polls, and the campaigns that ran beside the events (3x Core Data, Rapid Training, Emergency Module Development). An event whose run and rerun would show twice opens once.
 - The buttons of an event's page (maps, shop, construction, outfits) lead to that event, also when several run at once; the rounds of a minigame give the UR vouchers the rotation's open shop takes.
 - A rotation's War Archives hold what they held in its time: the entries added after its period starts are closed (in r06, 24 of 55), so an event is never live and in the Archive at once.
 - `belfast events list|show|check|use|official` manages the rotations.
@@ -328,7 +330,8 @@ What follows says what each feature does when it is on. A new installation plays
 
 ### Campaign maps
 
-- Map boxes, chests, missile damage and enemy ship drops have values.
+- Missile damage and enemy airstrikes have values of their own (`map_strikes.json`), and enemy ship drops too (`map_ships.json`).
+- `ship_exp_multiplier` in `exp_rates.json` sets the ships' EXP, 1 by default.
 - Three stars on every won map, no daily quotas, map cutscenes skipped.
 - Clearing Mode, its auto search and repeated sorties on a stage below 100 %, in every stage that has the mode (1,018 of 1,161: EX stages, escorts and some SP don't), whose progress goes up as usual. For testing.
 
@@ -344,7 +347,7 @@ What follows says what each feature does when it is on. A new installation plays
 
 - A census of 450 made-up commanders (`bot_census.json`), each with a name, a level and two to four of 1,229 fleets measured in the game's own combat, plays the part of other players. No two bots have the same fleet, and the stronger ones play what players do: the fleets that led the exercises of each year, and the ones recommended by role and by faction. They are fixed, and each system that uses them has its own file and switch.
 - Exercises (`exercise_bots.json`): the census plays a season among itself, worked out from the clock and never stored. Bots win and lose, change fleets at every refill and end as high as their fleets allow. A commander's win counts for up to two attempts that ran out unused (`unused_attempts`). The page of a commander who is playing follows the standings as they move. Rivals can also be written in the file, with a fixed score.
-- The guild (`guild_bots.json`): virtual members that donate, chat, do missions and join operations, named by the census, each lending two ships for the guild's boss. They follow the commander to a new guild.
+- The guild (`guild_bots.json`): virtual members that donate, chat, do missions and join operations, named by the census. They send a fleet to an operation's mission together with the commander's, fight its boss battle by battle, leaving the last one, and lend two ships each for it. They follow the commander to a new guild, right after it is made.
 - Guilds of bots (`bot_guilds.json`): twelve on the join page and in its search. They take applications and answer none, and refuse one within a day of leaving another guild.
 
 ### Operation Siren and META
@@ -358,7 +361,7 @@ What follows says what each feature does when it is on. A new installation plays
 - Research can cost less and give more, and shipyard tasks need less grinding.
 - The shipyard tasks a factor lowers (`blueprint_tasks.json`) show their lowered target in the game, which counts, shows and claims against the same number as the server; the tasks that ask for items or coins ask for the lowered amount too.
 - The guild operation's daily fights and monthly joins that `guild_boss.json` changes reach the game with the server's tables, and it gets the real counts: an unlimited month is 99 joins on both sides. `client_limit` is read and ignored.
-- A campaign boss lists before the battle the Puzzle Connect fragments it pays while the page runs (`puzzle_connect.json`).
+- A campaign boss lists before the battle the Puzzle Connect fragments it pays while the page runs.
 - The file of the server's table changes is made again on each new server day (and after `$ day`): what the server derives for the game from what is open, such as a banner's rates or the event points a stage shows, is that day's.
 - A banner the server features its own limited UR on gets its rates text in the game even with the game's own construction rates, so the help window names the ship the server draws.
 - The dorm holds more ships and trains on both floors.
@@ -377,6 +380,8 @@ What follows says what each feature does when it is on. A new installation plays
 - The client pack carries the game's icons as it ships them (25,558 bundles, 392 MB), served through `client_files`: most come only inside the game's OBB, so the admin panel of an installation without it had no pictures, and one a later version of the game drops stays available.
 - The client pack repairs what the EN client ships broken since 9.4.82: 19 bundles whose materials, animations or pictures came out empty, and the errors of Private Quarters' own scripts (the camera's filter icons, the gift window, the phone's missing backgrounds, the mini-games' timing, a shipgirl that didn't answer on entering three of the rooms).
 - The client pack repairs the screens of past events whose scripts fail since 9.4.82: the pirates' shipyard of Tempesta and the Fountain of Youth and the ghost stories of Tempesta and the Sleeping Sea froze the game, the card battles of 2023-08 never started (the client dropped the shells, barrages and torpedoes some cards fire), the story page of An Encounter Beneath Clear Skies didn't open, nor did leaving the Spring Festival banquet after cooking. The coloring books of past events open their own screen: the client sends every one of them to the one of 2026.
+- The client pack repairs the errors of the official 9.4.85's scripts that froze the game or a battle (a boss sunk by its own damage, a ship going back into the smoke, an order that ends during Auto Search, screens left while loading, four chats of Private Quarters) or showed something wrong until it was opened again.
+- With the client pack, the minigames answer an emulator's W, A, S and D as keys, and each event button of the main screen has the picture and the destination of its event.
 - With the client pack, a run of repeated sorties goes up to the server's count (`multiple_sorties` in `client_options.json`), past the 10 the game kept to.
 - The client pack makes the game's own menus lighter: a list of icons keeps its speed in a long session, gear transformation opens without a freeze, the rewards of several sorties show at once, logging in and leaving a scene freeze the game for less time.
 - With the client pack, the Guild tab of the shop has the lock of the other closed shops while there is no guild and says so, and opens as soon as there is one; the boss of a guild operation shows up when its last mission ends, without leaving the page; a ship in a Tactical Class comes back if her card doesn't load.
