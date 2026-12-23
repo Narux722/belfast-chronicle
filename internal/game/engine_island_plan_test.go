@@ -251,3 +251,36 @@ func TestEngine_Island_PlanUnderWay(t *testing.T) {
 		return nil
 	})
 }
+
+// TestEngine_Island_PlanNotOpenYet: an island of before that hadn't opened the
+// plans has no tasks until it does, and then the beginner's at once.
+func TestEngine_Island_PlanNotOpenYet(t *testing.T) {
+	game := newGame(t)
+	commander := newTestCommander(t, game.DB, time.Now()).ID
+	now := serverNow()
+	inTx(t, game, commander, func(tx *Tx) error {
+		state, err := tx.island()
+		if err != nil {
+			return err
+		}
+		if err := state.setExtra("tasks", islandTaskExtra{DailyRefresh: startOfDay(now).Unix(), WeeklyRefresh: periodStart(now, week).Unix()}); err != nil {
+			return err
+		}
+		if _, _, err := refreshIslandTasks(state, now); err != nil {
+			return err
+		}
+		if ids, _, _, _ := islandPlan(state, islandTaskDaily); len(ids) != 0 {
+			t.Fatalf("the plans aren't open and have %v", ids)
+		}
+		openIslandPlans(state)
+		if err := tx.islandPlanSubmitted(state, 10001160, now); err != nil {
+			return err
+		}
+		ids, _, _, counted := islandPlan(state, islandTaskDaily)
+		weekly, _, _, _ := islandPlan(state, islandTaskWeekly)
+		if !slices.Contains(ids, 30000001) || counted != 7 || len(weekly) != 6 {
+			t.Errorf("just opened: %v (%d count) and %d of the week, want the beginner's and 6", ids, counted, len(weekly))
+		}
+		return nil
+	})
+}
