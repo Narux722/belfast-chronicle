@@ -319,7 +319,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			return 0 // motor: (above)
 		}
 		return shipBattleExp(expedition, chapterUpRate(session)*(1+(expBuff+rookieBuff+skillExp(ship))/100), score, ship, ship.ID == flagship, ship.ID == mvp) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
-	}, win, flagship, mvp)
+	}, win, mvp)
 	intimacyBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleIntimacy, session.info.GetId(), time.Now())
 	if err != nil {
 		return err
@@ -515,7 +515,7 @@ type battleShips struct {
 // byID) their exp (FinishStageCommand.addShipsExp: exp of each, added by
 // the client with accumulate) and, on a win, affinity (intimacy 10000 +
 // affinity gained).
-func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, exp func(db.Ship) uint32, win bool, flagship, mvp uint32) battleShips {
+func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship, exp func(db.Ship) uint32, win bool, mvp uint32) battleShips {
 	var result battleShips
 	for _, stat := range stats {
 		ship, ok := byID[stat.GetShipId()]
@@ -526,7 +526,7 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 		result.events = append(result.events, TaskEvent{SubType: TaskSubSortieExp, Count: gained, Nation: shipTemplateOf(ship.TemplateID).Nationality}) // motor: (trophycounts.go)
 		shipExp := &protobuf.SHIP_EXP{ShipId: proto.Uint32(ship.ID), Exp: proto.Uint32(gained)}
 		// motor: affinity by morale, up to the oathed cap, and the morale a sunk ship loses (affinity.go)
-		settleBattleAffinity(&ship, shipExp, stat, win, battleAffinity(ship.ID == flagship, ship.ID == mvp))
+		settleBattleAffinity(&ship, shipExp, stat, win, battleAffinity(ship.ID == mvp))
 		result.exps = append(result.exps, shipExp)
 		before := ship.Level
 		addShipExp(&ship, gained)
@@ -539,19 +539,27 @@ func settleBattleShips(stats []*protobuf.STATISTICSINFO, byID map[uint32]db.Ship
 	return result
 }
 
-// battleAffinity is the affinity (intimacy, 1/100) a win gives. It is random
-// server-side; the ranges cover what the capture's two battles gave (4-5 for
-// any ship, 4-9 for the flagship, 8-14 for the MVP).
-func battleAffinity(flagship, mvp bool) uint32 {
-	gain := 4 + rand.Uint32N(2)
-	if flagship {
-		gain += rand.Uint32N(6)
-	}
+// battleAffinity is the affinity (intimacy, 1/100) a win gives: 0.0625 or so
+// and twice that for the MVP (EN wiki, Affinity; JP wiki, 好感度について, which
+// counts 176 wins from 50 to 61; CN wiki, 好感度: 0.06 or 0.07, some 16 sorties
+// a point, 双倍 the MVP). It is random server-side, measured from 3 to 9 (EN
+// wiki, Talk:Affinity). motor: none of them gives the flagship more; the
+// capture's two battles, 4-5 for any ship, 4-9 for the flagship and 8-14 for
+// the MVP, are that same roll.
+func battleAffinity(mvp bool) uint32 {
+	gain := battleAffinityLeast + rand.Uint32N(battleAffinityMost-battleAffinityLeast+1)
 	if mvp {
-		gain += 4 + rand.Uint32N(6)
+		gain *= 2
 	}
 	return gain
 }
+
+// motor: the least and the most affinity (1/100) a win gives a ship that isn't
+// the MVP.
+const (
+	battleAffinityLeast = 3
+	battleAffinityMost  = 9
+)
 
 func saveShipBattleState(tx *Tx, ship db.Ship) error {
 	// motor: the archives keep the level and the affinity the battle left,

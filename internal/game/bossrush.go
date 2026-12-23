@@ -472,7 +472,7 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 		}
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 			return shipBattleExp(expedition, 1+skillExp(ship)/100, score, ship, ship.ID == flagship, ship.ID == mvp)
-		}, win, flagship, mvp)
+		}, win, mvp)
 		events = append(events, ships.events...)
 		outcome.ShipExpList = ships.exps
 		outcome.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1)) // motor: an extension point (motor_ext.go)
