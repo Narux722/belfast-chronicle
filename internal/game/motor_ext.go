@@ -792,10 +792,16 @@ var guildJoinsCapExt = func() uint32 {
 	return guildJoinsPerMonth
 }
 
-// playerBattleExpExt is the commander EXP of a won battle (default: the
-// official one, playerBattleExpBase).
-var playerBattleExpExt = func(expedition expeditionTemplate, score, ships, commanderLevel uint32) uint32 {
-	return playerBattleExpBase(expedition, score, ships, commanderLevel)
+// playerBattleExpExt is the commander EXP of a battle from its A-rank EXP,
+// base, the cuts by level gap, and what else multiplies it, boost (default:
+// the official one, playerBattleExpBase).
+var playerBattleExpExt = func(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
+	return playerBattleExpBase(enemyLevel, score, base, commanderLevel, gaps, boost)
+}
+
+// shipExpRateExt multiplies the EXP a battle gives the ships (default: 1).
+var shipExpRateExt = func() float64 {
+	return 1
 }
 
 // skillBookExpExt is the EXP a skill book gives a lesson (default: its own).

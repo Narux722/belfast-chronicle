@@ -431,8 +431,8 @@ func battleEndOil(ships map[uint32]db.Ship) uint32 {
 // ready (DailyLevelProxy:AddQuickStage). A win drops the stage's awards
 // (dailyStage.roll), counts for the daily challenge and enemy sunk tasks,
 // and gives the ships expedition exp x rank x morale (x MVP / flagship) and
-// affinity, as a campaign battle without its x2 (scenarioExpRate): the
-// wiki's S-rank EXP of every daily stage it lists is the stage's exp x 1.2.
+// affinity, as a campaign battle: the wiki's S-rank EXP of every daily stage
+// it lists is the stage's exp x 1.2.
 // A loss gives nothing (the wiki: no exp). A win gives commander exp
 // (dailyraidawards.go), not meowfficer exp (the client's Exit never reads
 // commander_exp).
@@ -481,7 +481,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 		return err
 	}
 	ships := settleBattleShips(stats, byID, func(ship db.Ship) uint32 {
-		return uint32(float64(shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)) * (1 + (expBuff+rookieBuff)/100)) // motor: ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
+		return shipBattleExp(expedition, 1+(expBuff+rookieBuff)/100, score, ship, ship.ID == flagship, ship.ID == mvp) // motor: ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, true, flagship, mvp)
 	reply.ShipExpList = ships.exps
 	err = game.tx(ctx, client, func(tx *Tx) error {
@@ -523,7 +523,7 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 				return err
 			}
 		}
-		if err := tx.dailyRaidCommanderExp(reply, expedition, score, uint32(len(ships.updated)), rookieBuff); err != nil { // motor: battle_cost_template[2] gives commander EXP (dailyraidawards.go)
+		if err := tx.dailyRaidCommanderExp(reply, expedition, score, rookieBuff); err != nil { // motor: battle_cost_template[2] gives commander EXP (dailyraidawards.go)
 			return err
 		}
 		reply.DropInfo = stage.roll(score)

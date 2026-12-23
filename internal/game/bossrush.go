@@ -466,11 +466,11 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 	var ships battleShips
 	if bossRushPaysCosts(req.GetSystem()) { // motor: and the collab's system 18 (collabbossrush.go)
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
-			return shipBattleExp(expedition, scenarioExpRate, score, ship, ship.ID == flagship, ship.ID == mvp)
+			return shipBattleExp(expedition, 1, score, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, flagship, mvp)
 		events = append(events, ships.events...)
 		outcome.ShipExpList = ships.exps
-		outcome.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, score, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
+		outcome.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1)) // motor: an extension point (motor_ext.go)
 		if win {
 			outcome.DropInfo = bossRushDrops(tables.drops[req.GetData()], expedition)
 		}

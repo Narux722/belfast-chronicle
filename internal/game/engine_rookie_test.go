@@ -17,11 +17,31 @@ func setCommanderLevel(t *testing.T, game *Game, commanderID, level uint32) {
 	}
 }
 
+// closeRookieEvents closes every activity that brings rookie_battle_exp, the
+// ones of the rotation on included, for the test.
+func closeRookieEvents(t *testing.T) {
+	t.Helper()
+	now := time.Now()
+	for id, config := range activityConfigs {
+		if config.Type != activityTypeBuff {
+			continue
+		}
+		for _, buff := range activityBuffIDs(config, nil, now) {
+			if benefitBuffs()[buff].kind == benefitRookieBattleExp {
+				old := config
+				t.Cleanup(func() { activityConfigs[id] = old })
+				config.Time = gamedata.Window{Start: now.Add(-2 * day), End: now.Add(-day)}
+				activityConfigs[id] = config
+				break
+			}
+		}
+	}
+}
+
 // TestEngine_Buffs_RookieBattleExp: the new commander's rookie_battle_exp
-// (benefit_buff_template 4, +100 % below level 80) adds up like the other
-// activities' buffs while the activity that brings it runs, with its own
-// level condition; without that activity it is not there. The sums are
-// compared with the activity open and closed, whatever else runs.
+// (benefit_buff_template 4, +100 % below level 80) is there while the activity
+// that brings it runs, with its own level condition, and once when two
+// activities do; without them it is not there.
 func TestEngine_Buffs_RookieBattleExp(t *testing.T) {
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
@@ -33,6 +53,7 @@ func TestEngine_Buffs_RookieBattleExp(t *testing.T) {
 		t.Fatalf("%d: %+v, the client says type 30 with buff 4", act, old)
 	}
 	t.Cleanup(func() { activityConfigs[act] = old })
+	closeRookieEvents(t)
 	sum := func(kind string, open bool) float64 {
 		t.Helper()
 		config := old
@@ -55,6 +76,15 @@ func TestEngine_Buffs_RookieBattleExp(t *testing.T) {
 	if got := sum(benefitShipBattleExp, true) - sum(benefitShipBattleExp, false); got != 0 {
 		t.Fatalf("another kind: the activity adds %v", got)
 	}
+	const another = 51161 // the one of a later event
+	other := activityConfigs[another]
+	both := other
+	both.Time = gamedata.Window{Start: now.Add(-day), End: now.Add(day)}
+	activityConfigs[another] = both
+	if got := sum(benefitRookieBattleExp, true); got != 100 {
+		t.Fatalf("level 50, two activities: %v, 100 was expected", got)
+	}
+	activityConfigs[another] = other
 	setCommanderLevel(t, game, c.ID, 80)
 	if got := sum(benefitRookieBattleExp, true) - sum(benefitRookieBattleExp, false); got != 0 {
 		t.Fatalf("level 80: the activity adds %v, the buff's condition is lv < 80", got)

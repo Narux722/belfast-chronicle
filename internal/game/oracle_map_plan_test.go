@@ -71,11 +71,11 @@ func TestEngine_Plan_Rewards(t *testing.T) {
 		t.Fatalf("ship_exp_list: %d y %d", len(without.GetShipExpList()), len(with.GetShipExpList()))
 	}
 	for i := range without.GetShipExpList() {
-		if a, b := without.GetShipExpList()[i].GetExp(), with.GetShipExpList()[i].GetExp(); b != 2*a {
+		if a, b := without.GetShipExpList()[i].GetExp(), with.GetShipExpList()[i].GetExp(); b != 2*a && b != 2*a+1 { // the fraction is dropped at the end
 			t.Errorf("ship %d's EXP: %d without the plan, %d with it (double)", i, a, b)
 		}
 	}
-	if a, b := without.GetPlayerExp(), with.GetPlayerExp(); b != 2*a {
+	if a, b := without.GetPlayerExp(), with.GetPlayerExp(); b != 2*a && b != 2*a+1 {
 		t.Errorf("the captain's EXP: %d without the plan, %d with it (double)", a, b)
 	}
 	if len(without.GetExtraDropInfo()) != 0 {

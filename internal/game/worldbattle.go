@@ -215,7 +215,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		reply.ShipExpList = ships.exps
 		reply.PlayerExp = proto.Uint32(0)
 		if win {
-			reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition, score, uint32(len(ships.updated)), commander.Level)) // motor: an extension point (motor_ext.go)
+			reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1)) // motor: an extension point (motor_ext.go)
 		}
 		tx.newShipsAfterReply = true
 		tx.event(ships.events...)

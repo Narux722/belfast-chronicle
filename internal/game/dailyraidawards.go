@@ -22,9 +22,10 @@ import (
 // receive per run".
 //
 // Commander EXP: battle_cost_template[2] (the daily system) has
-// user_exp_award 1, so a won raid gives the commander EXP; how much no
-// source says, so it is a campaign battle's of the stage and rank
-// (playerBattleExpExt). The CN and JP wikis: a Quick Battle gives none.
+// user_exp_award 1, so a won raid gives the commander EXP: 60 with an S for
+// a fleet of any size (EN wiki, Experience; JP wiki, 指揮官), the rank and the
+// level gap counting as in a campaign battle (playerBattleExpExt). The CN and
+// JP wikis: a Quick Battle gives none.
 
 // itemCoinsDisplay is the "Coins" placeholder of award_display
 // (item_virtual_data_statistics 59001).
@@ -57,13 +58,15 @@ func dailyStageCoins(raid, level uint32, entry []json.RawMessage) (dailyAward, b
 }
 
 // dailyRaidCommanderExp gives a won raid's commander EXP, with the new
-// commander's rookie_battle_exp (percent).
-func (tx *Tx) dailyRaidCommanderExp(reply *protobuf.SC_40004, expedition expeditionTemplate, score, ships uint32, rookieBuff float64) error {
+// commander's rookie_battle_exp (percent). It is the same for any fleet, 60
+// with an S (EN wiki, Experience), and falls with the level gap (JP wiki,
+// 指揮官: 編成人数を増やしても増加しません).
+func (tx *Tx) dailyRaidCommanderExp(reply *protobuf.SC_40004, expedition expeditionTemplate, score uint32, rookieBuff float64) error {
 	commander, err := tx.GetCommander(tx.ctx, tx.commanderID)
 	if err != nil {
 		return err
 	}
-	exp := uint32(float64(playerBattleExpExt(expedition, score, ships, commander.Level)) * (1 + rookieBuff/100))
+	exp := playerBattleExpExt(expedition.Level, score, battleExp.playerRaid, commander.Level, battleExp.playerGaps, 1+rookieBuff/100)
 	if exp == 0 {
 		return nil
 	}
