@@ -183,8 +183,15 @@ func inn(t *testing.T, goldOfThreeBubbles uint32) {
 	}
 
 	// "Collect Old Coins" is always lit: with nothing to collect, an empty answer
-	if r := operateInn(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(6)}); r.GetResult() != 0 || len(r.GetNumber()) != 0 || len(r.GetAwardList()) != 0 {
-		t.Errorf("nothing to collect: %v", r)
+	// (it makes 100 a second: what a second gave meanwhile is taken first)
+	var empty *protobuf.SC_11203
+	for range 5 {
+		if empty = operateInn(t, game, c.ID, &protobuf.CS_11202{Cmd: proto.Uint32(6)}); len(empty.GetAwardList()) == 0 {
+			break
+		}
+	}
+	if empty.GetResult() != 0 || len(empty.GetNumber()) != 0 || len(empty.GetAwardList()) != 0 {
+		t.Errorf("nothing to collect: %v", empty)
 	}
 
 	// two hours of production: 100 per second
