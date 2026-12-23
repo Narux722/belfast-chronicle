@@ -65,7 +65,7 @@ func (session *chapterSession) localRefillWave() []*protobuf.CHAPTERCELLINFO_P13
 		return nil
 	}
 	template := session.template
-	kills := session.info.GetKillCount()
+	kills := session.battlesForBoss()
 	if len(template.bosses) == 0 || len(template.enemies) == 0 || kills+uint32(session.championsLeft()) >= template.bossRefresh {
 		return nil
 	}

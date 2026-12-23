@@ -40,8 +40,13 @@ func TestLocal_SPWavesUntilBoss(t *testing.T) {
 		t.Fatalf("the first wave placed %d enemies, 6 expected", len(first))
 	}
 	defeat(first)
+	// an ambush won on the way is neither the seventh nor one less to come back
+	ambush := &protobuf.CHAPTERCELLINFO_P13{}
+	setCell(ambush, attachAmbush, 0, cellFlagActive)
+	session.mapFleetBattleWon(ambush)
+	info.KillCount = proto.Uint32(info.GetKillCount() + 1)
 	if session.spawnBoss() != nil {
-		t.Fatal("the boss appeared with 6 wins")
+		t.Fatal("the boss appeared with 6 wins and an ambush")
 	}
 	other := session.spawnWave()
 	if len(other) != 1 || other[0].GetItemType() != attachEnemy || other[0].GetItemFlag() != cellFlagActive || other[0].GetItemId() == 0 {
