@@ -55,6 +55,7 @@ The daily missions already claimed no longer come back after logging in again ([
 - `map_boxes.json`, `puzzle_connect.json`, `town.json`, `mall.json`, `zuma.json`, `red_packets.json` and `research_catchup_activity.json` are gone: what they set is the engine's now, with the same amounts and without a switch. A profile that still has them can delete them.
 - Four banners of r01, r02 and r04 announced the ships of another one (Azuchi, I-14, Victorious META, Hasty) in the construction screen's help, and drew their own: the help says now what they draw. The notices that only add ships to a permanent pool show that pool's rates.
 - Helping with another commander's META boss takes at least 2 % of its HP off it, however the battle goes: the official game guarantees it, and the game's table holds the figure.
+- The maid cafe's cakes (r05) and the curling game (r08) show the UR voucher they pay, the open shop's, and not the one of their event's other run.
 
 ## Upgrading
 

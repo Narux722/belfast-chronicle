@@ -4147,5 +4147,9 @@
   ],
   "item_virtual_data_statistics": [
     {"comment": "The box with the coupon of Akashi's Fire Sale of 2023: its own text and the EN notice say 10 Wisdom Cubes, and what it shows, 5.", "ids": [58992], "set": {"display_icon": [[2, 59502, 1], [2, 20001, 10]]}}
+  ],
+  "mini_game": [
+    {"comment": "The maid cafe's cakes (r05): the prize the game shows is the UR voucher of the rotation's open shop (resource 608), which is what each round pays, and not the one of the game's first event.", "ids": [60], "set": {"simple_config_data": {"drop_ids": [[2, 65797, 15], [2, 65797, 15], [5, 306109, 1], [2, 65797, 25], [2, 65797, 25], [2, 65797, 25], [5, 306113, 1]]}}},
+    {"comment": "The curling game (r08): the same, the voucher of the open shop (221006).", "ids": [72], "set": {"simple_config_data": {"drop": [[8, 221006, 15], [8, 221006, 15], [5, 317304, 1], [8, 221006, 25], [8, 221006, 25], [8, 221006, 25], [5, 317107, 1]]}}}
   ]
 }
