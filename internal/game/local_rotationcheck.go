@@ -106,9 +106,7 @@ var (
 		// CS_20205 (tasks.go taskActivityTypes) [client: totaltaskproxy.lua]
 		121: true,
 	}
-	// 10 (the UR ship's refetch once its banner ended) never applies in a
-	// rotation: the banner and it open and close together; 115 (the UR
-	// exchange page) doesn't operate: its exchange is a purchase in its shop
+	// 115 (the UR exchange page) doesn't operate: its exchange is a purchase in its shop
 	// (type 14) [client: config_client.shopId, ON_ACT_SHOPPING]. Pages
 	// that only read their activity [client: activityproxy.lua, activity.lua
 	// and their pages]: 38 the player summary, 101 the survey, 108 the gift
@@ -116,7 +114,7 @@ var (
 	// activityconst.lua; 23 has no ActivityConst at all. 107 (TRAIN) is the
 	// Ninjutsu Dojo, operated by SenrankaguraTrainCommand (train.go).
 	checkPassiveTypes = map[uint32]bool{
-		0: true, 10: true, 23: true, 30: true, 36: true, 38: true, 41: true, 58: true, 101: true,
+		0: true, 23: true, 30: true, 36: true, 38: true, 41: true, 58: true, 101: true,
 		108: true, 115: true, 128: true,
 		// local: 70 (CLIENT_DISPLAY) only shows links to shops
 		// [client: activity.lua isShow, display_link]
