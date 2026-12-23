@@ -36,6 +36,8 @@ package game
 import (
 	"slices"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -70,6 +72,19 @@ func (session *chapterSession) putFleet(cell *protobuf.CHAPTERCELLINFO_P13, expe
 // chapterleveldata.lua getRound, getRoundNum, IncreaseRound].
 func (session *chapterSession) friendlyMoves() uint32 {
 	return (session.info.GetRound() + 1) / 2
+}
+
+// nameStrategies gives every act its strategy, 0 for none. The client compares it
+// without looking whether it came [client: view/level/chapteractions/
+// chapteraiaction.lua: stgId > 0], and its release keeps the error quiet: it leaves
+// the acts there, and a fleet the server moved stays where it was on the screen
+// until the next login.
+func nameStrategies(reply *protobuf.SC_13104) {
+	for _, act := range reply.GetAiActList() {
+		if act.StrategyId == nil {
+			act.StrategyId = proto.Uint32(0)
+		}
+	}
 }
 
 // chaseSteps is how many cells a fleet goes in a move.

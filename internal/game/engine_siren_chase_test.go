@@ -1,6 +1,7 @@
 package game
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
@@ -198,5 +199,48 @@ func TestEngine_Map_CommonFleetsMove(t *testing.T) {
 	})
 	if moving < 40 {
 		t.Errorf("only %d stages whose common fleets move", moving)
+	}
+}
+
+// TestEngine_Map_ActsNameTheirStrategy: every act a move brings has its strategy, 0
+// for none. The client compares it as it comes, and what doesn't come is nothing to
+// it: the fleets the server moved stood still on the screen.
+func TestEngine_Map_ActsNameTheirStrategy(t *testing.T) {
+	official(t)
+	game, cid, fleet := sortieOfTest(t, 101, []uint32{101171, 102051}, 0)
+	laid, err := loadChapter(context.Background(), game.DB.Queries, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// on a map whose Siren fleets chase, wherever it is open now
+	session := stageLaidOut(t, 1750001, false)
+	group, at := laid.info.GetMainGroupList()[0], session.info.GetMainGroupList()[0].GetPos()
+	group.Pos = proto.CloneOf(at)
+	session.info.MainGroupList = []*protobuf.GROUPINCHAPTER_P13{group}
+	if err := session.save(context.Background(), game.DB.Queries, cid); err != nil {
+		t.Fatal(err)
+	}
+	acts := 0
+	for turn := 0; turn < 40 && acts < 3; turn++ {
+		session, err := loadChapter(context.Background(), game.DB.Queries, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := session.info.GetMainGroupList()[0].GetPos()
+		ways := slices.DeleteFunc(session.wayOut([2]uint32{at.GetRow(), at.GetColumn()}), func(way [2]uint32) bool { return session.enemyAt(way[0], way[1]) != nil })
+		if len(ways) == 0 {
+			t.Fatalf("no way out of %v", at)
+		}
+		to := ways[turn%len(ways)]
+		reply := operation(t, game, cid, &protobuf.CS_13103{Act: proto.Uint32(opMove), GroupId: proto.Uint32(session.info.GetMainGroupList()[0].GetId()), ActArg_1: proto.Uint32(to[0]), ActArg_2: proto.Uint32(to[1])})
+		for _, act := range reply.GetAiActList() {
+			if acts++; act.StrategyId == nil {
+				t.Fatalf("an act from %v without its strategy: %v", act.GetAiPos(), act)
+			}
+		}
+		operation(t, game, cid, &protobuf.CS_13103{Act: proto.Uint32(opEnemyRound), GroupId: proto.Uint32(session.info.GetMainGroupList()[0].GetId())})
+	}
+	if acts == 0 {
+		t.Errorf("no fleet moved in 40 turns (the sortie of ships %v)", fleet)
 	}
 }

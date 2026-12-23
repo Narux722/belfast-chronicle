@@ -537,6 +537,7 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 			return err
 		}
 	}
+	nameStrategies(reply) // motor: the client takes a field that isn't there as nothing (chapterchampionmove.go)
 	return client.Send(reply)
 }
 
