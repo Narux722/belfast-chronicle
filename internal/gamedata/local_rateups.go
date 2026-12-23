@@ -19,7 +19,9 @@ package gamedata
 // The rotation leaves one notice open a pool: the latest by its official
 // start, with its own background, the ships of all of them in its rate_tip
 // and their texts in its notice. What the screen says is what the pool draws,
-// and no ship of the period loses its rate-up. The others stay closed.
+// and no ship of the period loses its rate-up. The others stay closed. Each
+// notice counted on its rarity's rate for its own ships: when together they
+// add up to more, they share it, and the rate_tip gives each its part.
 //
 // The notices share three backgrounds (loadingbg/bg_build_N_act) and the
 // client keeps in each the one of the last notice that used it. An older
@@ -30,8 +32,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -46,8 +50,8 @@ var rateUpSlot = regexp.MustCompile(`^loadingbg/bg_build_\d+_act$`)
 // rateUpLine is a rate_tip line that gives a rate: a rarity's
 // ("<color=#ffde38>Super Rare</color>: 7%", "Common：30%") or a ship's
 // ("<color=#ffde38>Howe</color>: 2.0%<color=#92FC63>(up!)</color>").
-// Groups: the color, the colored label, the uncolored label.
-var rateUpLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*[0-9.]+%`)
+// Groups: the color, the colored label, the uncolored label, the rate.
+var rateUpLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*([0-9.]+)%`)
 
 // rateUpShip is a ship line of a rate_tip.
 type rateUpShip struct {
@@ -74,6 +78,56 @@ func rateUpShips(tip []string) (ships []rateUpShip, rated bool) {
 		ships = append(ships, rateUpShip{name: strings.ToLower(strings.TrimSpace(match[2] + match[3])), line: line})
 	}
 	return ships, rated
+}
+
+// shareRateUps gives the ships of a rarity what the draws give them when their
+// rates add up to more than the rarity's: its rate, shared in proportion to
+// theirs. Any other line stays as it was.
+func shareRateUps(tip []string) []string {
+	type rarity struct{ rate, ships float64 }
+	rarities := map[string]*rarity{}
+	read := func(line string) (color string, rate float64, at []int) {
+		at = rateUpLine.FindStringSubmatchIndex(line)
+		if at == nil {
+			return "", 0, nil
+		}
+		if at[2] >= 0 {
+			color = strings.ToLower(line[at[2]:at[3]])
+		}
+		rate, err := strconv.ParseFloat(line[at[8]:at[9]], 64)
+		if err != nil {
+			return "", 0, nil
+		}
+		return color, rate, at[8:10]
+	}
+	for _, line := range tip {
+		color, rate, at := read(line)
+		if at == nil {
+			continue
+		}
+		if own, ok := rarities[color]; ok {
+			own.ships += rate
+		} else {
+			rarities[color] = &rarity{rate: rate}
+		}
+	}
+	shared := slices.Clone(tip)
+	first := map[string]bool{}
+	for i, line := range tip {
+		color, rate, at := read(line)
+		if at == nil {
+			continue
+		}
+		if !first[color] {
+			first[color] = true
+			continue
+		}
+		if own := rarities[color]; own.ships > own.rate {
+			part := strconv.FormatFloat(math.Round(rate*own.rate/own.ships*100)/100, 'f', -1, 64)
+			shared[i] = line[:at[0]] + part + line[at[1]:]
+		}
+	}
+	return shared
 }
 
 // rateUpNotice is a rate-up notice of a rotation.
@@ -185,7 +239,7 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 			}
 		}
 		client, _ := background(kept, pool)
-		client["rate_tip"], _ = json.Marshal(tip)
+		client["rate_tip"], _ = json.Marshal(shareRateUps(tip))
 		client["buildship_tip"], _ = json.Marshal(strings.Join(texts, " / "))
 		value, _ := json.Marshal(client)
 		rules = append(rules, Rule{

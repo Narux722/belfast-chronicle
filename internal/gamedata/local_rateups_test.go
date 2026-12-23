@@ -4,7 +4,10 @@ package gamedata
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -87,6 +90,42 @@ func TestLocal_Rotation_ARateUpByPool(t *testing.T) {
 	}
 }
 
+// TestLocal_Rotation_RateUpsShareTheirRarity: the ships of the notices put
+// together that add up to more than their rarity's rate share it, and the
+// rate_tip says so; a rarity they fit in keeps its lines as they were.
+func TestLocal_Rotation_RateUpsShareTheirRarity(t *testing.T) {
+	t.Setenv("BELFAST_DATA", t.TempDir())
+	official := map[uint32]activityRow{}
+	fields := map[uint32]map[string]json.RawMessage{}
+	official[30852], fields[30852] = rateUp(t, "2022-10-13", `{"id": 2, "buildship_tip": "a",
+		"rate_tip": ["<color=#ffde38>Super Rare</color>：7%", "<color=#d797ff>Elite</color>：12%", "Common：30%",
+		"<color=#ffde38>Howe</color>：2.0%(<color=#92fc63>up!</color>)", " ", "<color=#ffde38>Perseus</color>：2.0%",
+		"<color=#ffde38>Hermione</color>：0.5%", "<color=#d797ff>Icarus</color>：2.5%"]}`)
+	official[30853], fields[30853] = rateUp(t, "2022-11-17", `{"id": 2, "buildship_tip": "b",
+		"rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "Common: 30%",
+		"<color=#ffde38>Reno</color>: 2.0%<color=#92FC63>(up!)</color>", "<color=#ffde38>Marblehead</color>: 2.0%",
+		"<color=#ffde38>Ting An</color>: 2.0%", "<color=#ffde38>San Juan</color>: 2.0%"]}`)
+	rotation := RotationEntry{ID: "r01", Events: []RotationEvent{{Activities: []uint32{30852, 30853}}}}
+
+	_, rules := mergedRateUps(rotation, official, fields, func(uint32) bool { return true })
+	var client struct {
+		Tip []string `json:"rate_tip"`
+	}
+	if err := json.Unmarshal(rules[0].Set["config_client"], &client); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "Common: 30%",
+		"<color=#ffde38>Reno</color>: 1.12%<color=#92FC63>(up!)</color>", "<color=#ffde38>Marblehead</color>: 1.12%",
+		"<color=#ffde38>Ting An</color>: 1.12%", "<color=#ffde38>San Juan</color>: 1.12%",
+		"<color=#ffde38>Howe</color>：1.12%(<color=#92fc63>up!</color>)", "<color=#ffde38>Perseus</color>：1.12%",
+		"<color=#ffde38>Hermione</color>：0.28%", "<color=#d797ff>Icarus</color>：2.5%",
+	}
+	if !slices.Equal(client.Tip, want) {
+		t.Errorf("rate_tip:\n  %q\nwanted\n  %q", client.Tip, want)
+	}
+}
+
 // TestLocal_Rotation_RateUpsOfSameDay: of two that start together the one
 // with the higher id stays, and if it lacks the rates by rarity they come
 // from the other.
@@ -149,5 +188,66 @@ func TestLocal_Rotation_RateUpBackgrounds(t *testing.T) {
 	}
 	if got := background(4679); got != "" {
 		t.Errorf("a notice with its own background: changed to %q", got)
+	}
+}
+
+// TestLocal_Rotation_EveryRateUpFitsItsRarity: in every rotation, the ships a
+// notice put together announces add up to no more than their rarity's rate,
+// which is what the pool draws.
+func TestLocal_Rotation_EveryRateUpFitsItsRarity(t *testing.T) {
+	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
+	config, _, ok, err := ReadRotation()
+	if err != nil || !ok {
+		t.Skip("no event_rotation.json")
+	}
+	joined := 0
+	for _, rotation := range config.Rotations {
+		raw, err := tableWithRuns("activity_template")
+		if err != nil {
+			t.Fatal(err)
+		}
+		official, err := decodeWindows(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fields, err := rows[map[string]json.RawMessage](raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		closed, rules := mergedRateUps(rotation, official, fields, func(uint32) bool { return true })
+		joined += len(closed)
+		for _, rule := range rules {
+			var client struct {
+				Tip []string `json:"rate_tip"`
+			}
+			if err := json.Unmarshal(rule.Set["config_client"], &client); err != nil {
+				t.Fatal(err)
+			}
+			rates, sums := map[string]float64{}, map[string]float64{}
+			for _, line := range client.Tip {
+				match := rateUpLine.FindStringSubmatch(line)
+				if match == nil {
+					continue
+				}
+				color := strings.ToLower(match[1])
+				rate, err := strconv.ParseFloat(match[4], 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, seen := rates[color]; !seen {
+					rates[color] = rate
+				} else {
+					sums[color] += rate
+				}
+			}
+			for color, sum := range sums {
+				if sum > rates[color]+0.05 { // what rounding to two decimals adds
+					t.Errorf("%s, %v: ships of #%s add up to %.2f%%, their rarity is %.2f%%", rotation.ID, rule.IDs, color, sum, rates[color])
+				}
+			}
+		}
+	}
+	if joined == 0 {
+		t.Error("no rotation joins two notices: nothing was checked")
 	}
 }

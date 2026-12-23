@@ -136,9 +136,11 @@ func ClientDerived(now time.Time) map[string]map[string]map[string]any {
 	return out
 }
 
-// noticeRates are the rates of the open notices (type 26) that add ships to a
-// permanent pool without raising any: the help window shows the notice's
-// rate_tip, and the draws are the pool's.
+// noticeRates are the rates of the open notices (type 26) of a permanent pool:
+// the help window shows the notice's rate_tip, and the draws are the pool's.
+// One that adds ships without raising any gets the pool's; one that raises
+// some keeps its text unless it gives the rarities other rates than the draws
+// (those from before the pools had Ultra Rares).
 func noticeRates(set func(table string, id uint32, field string, value any), now time.Time) {
 	var notices []uint32
 	for _, config := range openActivities(now) {
@@ -160,10 +162,21 @@ func noticeRates(set func(table string, id uint32, field string, value any), now
 			continue
 		}
 		pool, ok := buildPools[client.ID]
-		raises := slices.ContainsFunc(buildBanners[client.ID], func(banner buildBanner) bool { return banner.activity == id })
-		if ok && !raises {
-			set("activity_template", id, "config_client.rate_tip", rateTipText(pool, names))
+		if !ok {
+			continue
 		}
+		if i := slices.IndexFunc(buildBanners[client.ID], func(banner buildBanner) bool { return banner.activity == id }); i >= 0 {
+			pool = buildBanners[client.ID][i].pool
+			said, _ := readRateTip(client.RateTip)
+			drawn := map[uint32]float64{}
+			for _, r := range pool.rates {
+				drawn[r.rarity] = r.rate
+			}
+			if maps.EqualFunc(said, drawn, func(a, b float64) bool { return percent(a) == percent(b) }) {
+				continue
+			}
+		}
+		set("activity_template", id, "config_client.rate_tip", rateTipText(pool, names))
 	}
 }
 
