@@ -309,12 +309,16 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	skillExp, err := battleExpSkills(ctx, game.DB.Queries, client.CommanderID, byID) // motor: the EXP skills of the ships that fought (expskills.go)
+	if err != nil {
+		return err
+	}
 	extraStage := chapterOilRules()[session.template.id].extra // motor: an event's EX stage, which gives no EXP [wiki EN: Crimson Echoes, Iris of Light and Dark (strong)]
 	ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 		if extraStage {
 			return 0 // motor: (above)
 		}
-		return shipBattleExp(expedition, chapterUpRate(session)*(1+(expBuff+rookieBuff)/100), score, ship, ship.ID == flagship, ship.ID == mvp) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
+		return shipBattleExp(expedition, chapterUpRate(session)*(1+(expBuff+rookieBuff+skillExp(ship))/100), score, ship, ship.ID == flagship, ship.ID == mvp) // motor: chapter_up (chapteroperation.go), ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, win, flagship, mvp)
 	intimacyBuff, err := benefitSum(ctx, game.DB.Queries, client.CommanderID, benefitShipBattleIntimacy, session.info.GetId(), time.Now())
 	if err != nil {

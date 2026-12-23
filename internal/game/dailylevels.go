@@ -471,8 +471,12 @@ func (game *Game) finishDaily(client *connection.Client, req *protobuf.CS_40003)
 	if err != nil {
 		return err
 	}
+	skillExp, err := battleExpSkills(ctx, game.DB.Queries, client.CommanderID, byID) // motor: the EXP skills of the ships that fought (expskills.go)
+	if err != nil {
+		return err
+	}
 	ships := settleBattleShips(stats, byID, func(ship db.Ship) uint32 {
-		return shipBattleExp(expedition, 1+(expBuff+rookieBuff)/100, score, ship, ship.ID == flagship, ship.ID == mvp) // motor: ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
+		return shipBattleExp(expedition, 1+(expBuff+rookieBuff+skillExp(ship))/100, score, ship, ship.ID == flagship, ship.ID == mvp) // motor: ship_battle_exp and rookie_battle_exp (benefitbuffs.go)
 	}, true, flagship, mvp)
 	reply.ShipExpList = ships.exps
 	err = game.tx(ctx, client, func(tx *Tx) error {
