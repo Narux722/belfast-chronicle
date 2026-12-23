@@ -27,8 +27,11 @@ type sessions struct {
 }
 
 // takeOverTimeout is how long a login waits for the session it replaces to
-// finish the request it is on.
-const takeOverTimeout = 5 * time.Second
+// finish the request it is on. The game takes no answer to its login after 6
+// seconds, and then asks for nothing more [client: support/network/
+// sendwindow.lua]; a request still running is waited for later, when the game
+// sends it again (connection/left.go).
+const takeOverTimeout = 3 * time.Second
 
 // takeOver makes client the only session of account. The one it replaces is
 // told it was logged in on another device, which takes the game back to its
