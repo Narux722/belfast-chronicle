@@ -300,11 +300,14 @@ func chapterAutoRunning(ctx context.Context, queries *db.Queries, commanderID ui
 // seconds since the sortie started, kept when it beats the stage's record.
 // The client takes the reply's auto_battle_time_update as the new record
 // (ChapterLevelData:retreat, ChapterAutoProxy:UpdateRecord), keeping the
-// best too. The client's own measure leaves out the main fleet's volleys;
-// the server only sees the sortie's start and end.
+// best too. motor: without what the battles' clock leaves out (handovertime.go).
 func recordChapterAuto(tx *Tx, session *chapterSession, now time.Time) (uint32, error) {
-	seconds := uint32(max(now.Unix()-int64(session.info.GetStartTime()), 1))
-	err := tx.SaveChapterAutoRecord(tx.ctx, db.SaveChapterAutoRecordParams{
+	left, err := tx.handoverLeftOut(session) // motor: handovertime.go
+	if err != nil {
+		return 0, err
+	}
+	seconds := uint32(max(now.Unix()-int64(session.info.GetStartTime())-left, 1))
+	err = tx.SaveChapterAutoRecord(tx.ctx, db.SaveChapterAutoRecordParams{
 		CommanderID: tx.commanderID, Type: chapterAutoCampaign, ChapterID: session.template.id, Seconds: seconds,
 	})
 	return seconds, err
