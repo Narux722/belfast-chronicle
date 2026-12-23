@@ -28,6 +28,13 @@ package game
 //     new one will spawn to replace it"). The client plays it from an act of
 //     the harbour's cell on the fleet's [client: view/level/chapteractions/
 //     chapteraiaction.lua applyToHarbor: hp_del, RemoveChampion, map_update];
+//   - the air squadrons go two cells at a time and the other fleets one [W JP:
+//     悲歎せし焔海の詩, 防衛戦: "it moves as much as 2 cells in a turn"; and a
+//     recording of the official game];
+//   - Illustrious, on the map of A2 and C2, can't be attacked: "she is there for
+//     the squadrons to come out" [the same page]. Every ai_mov friendly moves, 2,
+//     she brings one of ai_expedition_list's to a cell next to hers, with the
+//     boss on the map too; the recording has them after the moves 2, 4 and 6;
 //   - a gun shoots down an air squadron (type 13) that gets in its range,
 //     function_args' first, and then needs as many turns as the second one
 //     [client: view/level/cell/attachmentlbantiaircell.lua, item_data twice
@@ -56,11 +63,13 @@ import (
 
 const (
 	harbourAI = 8 // expedition_data_template.ai of a fleet that goes to the harbour
+	lairAI    = 6 // ChapterConst.ExpeditionAILair: one that brings others
 
 	landBaseHarbour = 2 // land_based_template.type, ChapterConst.LBHarbor
 	landBaseAntiAir = 4 // ChapterConst.LBAntiAir
 
-	expeditionTypeAir = 13 // expedition_data_template.type of an air squadron
+	expeditionTypeAir         = 13 // expedition_data_template.type of an air squadron
+	expeditionTypeUntouchable = 97 // ChapterConst.ExpeditionTypeUnTouchable
 
 	// [markHarbour, 1]: the harbour was hit, so an HP of 0 is a lost one
 	markHarbour = markWaves + 8
@@ -173,6 +182,28 @@ func (session *chapterSession) reinforce(expedition uint32) *protobuf.CHAPTERCEL
 		}
 	}
 	return nil
+}
+
+// launch has a fleet that brings others (lairAI) bring one: its act, nil with no
+// room next to it.
+func (session *chapterSession) launch(lair *protobuf.CHAPTERCELLINFO_P13) *protobuf.AI_ACT_P13 {
+	if len(session.template.champions) == 0 {
+		return nil
+	}
+	at := [2]uint32{lair.GetPos().GetRow(), lair.GetPos().GetColumn()}
+	free := slices.DeleteFunc(session.wayOut(at), func(way [2]uint32) bool {
+		return session.enemyAt(way[0], way[1]) != nil || session.blocked(way[0], way[1])
+	})
+	if len(free) == 0 {
+		return nil
+	}
+	to := free[rand.IntN(len(free))]
+	session.addChampion(to[0], to[1], session.template.champions[rand.IntN(len(session.template.champions))])
+	session.newChampions = session.newChampions[:len(session.newChampions)-1] // told by the act
+	return &protobuf.AI_ACT_P13{
+		AiPos:     cellPos(at[0], at[1]),
+		MapUpdate: []*protobuf.CHAPTERCELLINFO_P13{proto.CloneOf(session.info.AiList[len(session.info.AiList)-1])},
+	}
 }
 
 // removeChampion takes an AI fleet off the map, as the client's

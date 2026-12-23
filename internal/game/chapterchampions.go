@@ -92,11 +92,18 @@ func isFleetCell(cell *protobuf.CHAPTERCELLINFO_P13) bool {
 	return isEnemyCell(cell) || cell.GetItemType() == attachChampion && cell.GetItemFlag() != cellFlagDisabled
 }
 
-// championsLeft counts the AI fleets still standing.
+// untouchable is whether an AI fleet is one that can't be attacked: a wall for
+// every fleet [client: ChapterConst.ExpeditionTypeUnTouchable, existBarrier].
+func untouchable(champion *protobuf.CHAPTERCELLINFO_P13) bool {
+	return champion.GetItemType() == attachChampion && expeditionTemplates[champion.GetItemId()].Type == expeditionTypeUntouchable
+}
+
+// championsLeft counts the AI fleets still standing, but for the ones nobody can
+// sink.
 func (session *chapterSession) championsLeft() int {
 	left := 0
 	for _, champion := range session.info.GetAiList() {
-		if champion.GetItemFlag() != cellFlagDisabled {
+		if champion.GetItemFlag() != cellFlagDisabled && !untouchable(champion) {
 			left++
 		}
 	}
