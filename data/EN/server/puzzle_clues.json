@@ -35,6 +35,10 @@
       ],
       "complete": [[7, 100002, 1]]
     },
+    "4058": {
+      "_comment": "The fourteen idol profiles of Azur Anthem (July 2021). Reward: the furniture 765 Production Trophy (EN wiki, Azur Anthem, 'Special furniture reward for gathering all merchandise')",
+      "complete": [[5, 203, 1]]
+    },
     "51413": {
       "_comment": "Le Fantasque's four hidden paws (2026-11-24 to 2027-01-06: Veritas Academy and To You, My Hero). Reward: the auxiliary Guardian's Heart, equipment 91420 (EN wiki 'To You, My Hero', Le Fantasque's Romantic Journey: claiming all four Secret Notes; and the page draws that equipment's picture over its button). The Depot's egg (68772) gives an item and the screen scrolls to it; the other three show nothing. Its story (caidan1) offers 'the kids' endless fun meal' with a toy, and the item 81471 'Kids' Meal Toy' ('a bonus toy that was included with the meal she prepared herself') is named nowhere else in the client (inferred, medium)",
       "pickup": {"68772": [[2, 81471, 1]]},
