@@ -73,8 +73,16 @@ func loginProgress(t *testing.T, game *Game, commanderID, id uint32) int {
 	return -1
 }
 
+// asSecretary leaves a ship as the commander's only secretary.
+func asSecretary(tx *Tx, ship uint32) error {
+	if err := tx.DeleteSecretaries(tx.ctx, tx.commanderID); err != nil {
+		return err
+	}
+	return tx.SetSecretary(tx.ctx, db.SetSecretaryParams{CommanderID: tx.commanderID, Position: 1, ShipID: ship})
+}
+
 // TestEngine_FullyBroken_MovesWithTheLimitBreak: the last limit break of the
-// ship moves her story with the game open, and not the one before it. The
+// secretary moves her story with the game open, and not the one before it. The
 // story then goes on to its next step.
 func TestEngine_FullyBroken_MovesWithTheLimitBreak(t *testing.T) {
 	game := newGame(t)
@@ -86,8 +94,10 @@ func TestEngine_FullyBroken_MovesWithTheLimitBreak(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		ship, err = tx.GetShip(tx.ctx, db.GetShipParams{ID: added.GetId(), CommanderID: c.ID})
-		return err
+		if ship, err = tx.GetShip(tx.ctx, db.GetShipParams{ID: added.GetId(), CommanderID: c.ID}); err != nil {
+			return err
+		}
+		return asSecretary(tx, ship.ID)
 	})
 	for _, step := range []struct {
 		template uint32
@@ -121,9 +131,9 @@ func TestEngine_FullyBroken_MovesWithTheLimitBreak(t *testing.T) {
 }
 
 // TestEngine_FullyBroken_AlreadyThere: a commander whose story stopped with
-// the ship already at her last limit break finds the step done at the login;
-// so does one that gets to it with her so, or who retired her since. Another
-// ship at hers doesn't count.
+// the secretary already at her last limit break finds the step done at the
+// login; so does one that gets to it with her so. Another ship at hers doesn't
+// count, nor does one the archives keep but isn't the secretary.
 func TestEngine_FullyBroken_AlreadyThere(t *testing.T) {
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
@@ -136,14 +146,32 @@ func TestEngine_FullyBroken_AlreadyThere(t *testing.T) {
 	if got := loginProgress(t, game, c.ID, zuikakuStoryBreak); got != 0 {
 		t.Errorf("another ship fully limit broken: the login says %d, 0 was expected", got)
 	}
-	// kept from before, with no request that moves the missions
+	// kept from before, with no request that moves the missions: the archives'
+	// entry first, then the ship
 	if _, err := game.DB.AddShipGroup(ctx, db.AddShipGroupParams{CommanderID: c.ID, GroupID: zuikakuGroup, Star: ownableShips[zuikakuGroup*10+4].Star}); err != nil {
 		t.Fatal(err)
 	}
+	if got := loginProgress(t, game, c.ID, zuikakuStoryBreak); got != 0 {
+		t.Errorf("only in the archives: the login says %d, 0 was expected", got)
+	}
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		added, err := tx.AddShip(zuikakuGroup*10 + 4)
+		if err != nil {
+			return err
+		}
+		return asSecretary(tx, added.GetId())
+	})
 	if got := loginProgress(t, game, c.ID, zuikakuStoryBreak); got != 1 {
 		t.Errorf("the ship already at her last limit break: the login says %d, 1 was expected", got)
 	}
 	// 5096, Akagi's
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		added, err := tx.AddShip(307014)
+		if err != nil {
+			return err
+		}
+		return asSecretary(tx, added.GetId())
+	})
 	added, err := acceptTasks(ctx, game.DB.Queries, c.ID, []uint32{5096}, uint32(time.Now().Unix()))
 	if err != nil {
 		t.Fatal(err)
@@ -174,6 +202,9 @@ func TestEngine_FullyBroken_EveryMission(t *testing.T) {
 		if len(config.target.ids) == 0 || config.TargetNum != 1 {
 			t.Errorf("%d: targets %v, target_num %d", id, config.target.ids, config.TargetNum)
 			continue
+		}
+		if config.Type == taskTypeHidden {
+			continue // by the secretary: TestEngine_SecretaryStory_OnlyHerCopy
 		}
 		group := shipGroup(config.target.ids[0])
 		star := ownableShips[config.target.ids[0]].Star
