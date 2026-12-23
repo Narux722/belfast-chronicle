@@ -83,6 +83,7 @@ This file becomes the next version's when it is released.
 - **The mine and the woods of the island** grow back at 03:00, and at 18:00 too with their technology, as in the official game: nine points a site, once or twice a day. They came back three hours after the first one was taken.
 - **Each fish of the island has its water.** The sea's bite in the harbor, the Yellowfin Tuna and the Sea Cucumber only at the far pier, and the fresh water's in the Windswept Plains and the Plantation; any of them bit anywhere. A catch no longer leaves a fish in the warehouse that only showed after going into the island again: as in the official game, it goes to the Fish Book and opens its fry.
 - **The island's daily plan has its 7 tasks**, 500 EXP and 4,000 funds a day, as in the official game: five that are there every day, one of the dishes and one of the interactions. There were 3 at random, so the weekly "Working Hard Every Day", 25 daily tasks, could not be finished, and the deliveries in two steps never got to the second one, the one that pays. The weekly plan always has its five fixed tasks. The plans open as soon as the task that opens them is done, with the beginner's tasks once.
+- **The Stellar Prize Draw of the island ends as its rules say**: the Stellar Tickets left are used for the prizes left and, once there are none, converted to Gems at their price, all by mail. They were kept with no use.
 
 ## Upgrading
 

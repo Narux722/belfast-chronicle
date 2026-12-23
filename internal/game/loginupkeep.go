@@ -75,6 +75,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 	}); err != nil {
 		return err
 	}
+	// motor: the tickets left of an island draw that ended (island_draw.go)
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error { return newTx(ctx, queries, commander.ID).settleIslandDraws(now) }); err != nil {
+		return err
+	}
 	return game.DB.InTx(ctx, func(queries *db.Queries) error {
 		if _, err := renewDailiesForDay(ctx, queries, commander.ID, now); err != nil {
 			return err
