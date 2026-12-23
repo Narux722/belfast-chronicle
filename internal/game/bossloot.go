@@ -16,7 +16,9 @@ package game
 //
 // The list's plain items: a Hard stage's Core Data, 4 in the first Hard
 // chapter, 8 in the second and 2 more a chapter, 32 in the fourteenth ("Core
-// Data is awarded on clear", EN wiki: Combat § Hard Mode); its META
+// Data is awarded on clear", EN wiki: Combat § Hard Mode), three times that
+// while the 3x Core Data campaign is on ("clear Hard Mode maps daily to earn
+// triple the Core Data", official notes, EN and JP); its META
 // material (a plain material, type 4), one (the wiki doesn't give it). Coins
 // are the boss's gold; other plain items aren't given.
 
@@ -25,6 +27,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -57,6 +60,11 @@ const (
 	bossMetaMaterial  = 1
 	itemCoreData      = 59900
 	itemCoins         = 59001 // the coins' display item, which gives gold
+
+	// ActivityConst.ELITE_AWARD_ACTIVITY_ID: while it is open the client marks
+	// the Hard Mode button (LevelScene:updateDifficultyBtns)
+	coreDataCampaign     = 30117
+	coreDataCampaignRate = 3
 )
 
 // itemTypes are item_data_statistics' types, by item.
@@ -105,6 +113,14 @@ var hardChapters = sync.OnceValue(func() map[uint32]uint32 {
 	}
 	return out
 })
+
+// campaignCoreData is hardCoreData with the 3x campaign, if it is on at now.
+func campaignCoreData(chapter uint32, now time.Time) uint32 {
+	if _, open := openActivity(coreDataCampaign, now); open {
+		return hardCoreData(chapter) * coreDataCampaignRate
+	}
+	return hardCoreData(chapter)
+}
 
 // hardCoreData is the Core Data of a Hard chapter's boss.
 func hardCoreData(chapter uint32) uint32 {
@@ -168,7 +184,7 @@ func bossAwardDrops(template *chapterTemplate, score uint32, drops []*protobuf.D
 		switch {
 		case len(dropPools[award]) > 0 || award == itemCoins:
 		case award == itemCoreData && chapter > 0:
-			drops = mergeDrop(drops, dropTypeItem, award, hardCoreData(chapter))
+			drops = mergeDrop(drops, dropTypeItem, award, campaignCoreData(chapter, time.Now()))
 		case itemTypes()[award] == itemTypeGearPart:
 			drops = mergeDrop(drops, dropTypeItem, award, bossMetaMaterial)
 		}

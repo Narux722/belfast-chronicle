@@ -69,6 +69,23 @@ func TestEngine_BossLoot_EveryPool(t *testing.T) {
 	}
 }
 
+// TestEngine_BossLoot_CoreDataCampaign: the 3x Core Data campaign triples a
+// Hard boss's, and only that.
+func TestEngine_BossLoot_CoreDataCampaign(t *testing.T) {
+	loot := func(id uint32) []*protobuf.DROPINFO { return bossAwardDrops(chapterTemplates[id], scoreS, nil) }
+	closeTestActivity(t, coreDataCampaign)
+	if n := lootOf(loot(11304), itemCoreData); n != 30 {
+		t.Errorf("Core Data in chapter 13 with the campaign over: %d", n)
+	}
+	openTestActivity(t, coreDataCampaign, 0)
+	if n := lootOf(loot(11304), itemCoreData); n != 90 {
+		t.Errorf("Core Data in chapter 13 with the campaign on: %d", n)
+	}
+	if n := lootOf(loot(1304), itemCoreData); n != 0 {
+		t.Errorf("Core Data on a normal stage: %d", n)
+	}
+}
+
 // TestEngine_BossLoot_CoreDataByChapter: the Hard chapters' Core Data, 4,
 // 8, then 2 more a chapter up to 32 (EN wiki: Combat § Hard Mode).
 func TestEngine_BossLoot_CoreDataByChapter(t *testing.T) {
