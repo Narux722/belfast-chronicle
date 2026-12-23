@@ -18,18 +18,23 @@ package game
 //     story is done and with a new threshold reached: data2 keeps the best);
 //   - cmd 2 takes the invitation once the story rounds are all done (data3).
 //
-// What each drop gives is the official server's (drop tables 9006xx) and no
-// source has it: the layer's. Without it the rounds count and
-// give nothing.
+// What each drop gives is the official server's (drop tables 9006xx). The wiki EN
+// has the story rounds', day by day (server/zuma_drops.json, engine data), with the
+// Onsen Notes that open the last places of the resort's onsen (hotspring.go), which
+// nothing else gives. The rest is in no source: the layer's. Without it those
+// rounds count and give nothing.
 
 import (
 	"context"
 	"encoding/json"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -54,6 +59,23 @@ type zumaRules struct {
 	scores         [][]uint32 // {score, drop}...
 	invitation     uint32
 }
+
+// zumaDrops are what the rounds with a source give, by drop
+// (server/zuma_drops.json).
+var zumaDrops = sync.OnceValue(func() map[uint32][][]uint32 {
+	const name = "zuma_drops.json"
+	var file struct {
+		Drops map[uint32][][]uint32 `json:"drops"`
+	}
+	raw, err := gamedata.ServerFile(name)
+	if err == nil && raw != nil {
+		err = json.Unmarshal(raw, &file)
+	}
+	if err != nil {
+		logger.WithFields("Zuma").Warn(name + ": " + err.Error())
+	}
+	return file.Drops
+})
 
 func zumaRulesOf(config activityConfig) zumaRules {
 	var data []json.RawMessage
@@ -133,7 +155,7 @@ func (game *Game) zumaOperation(client *connection.Client, config activityConfig
 		}
 		var drops []*protobuf.DROPINFO
 		for _, id := range given {
-			for _, drop := range zumaDropsExt(id) { // motor: an extension point (motor_ext.go)
+			for _, drop := range zumaDropsExt(id, zumaDrops()[id]) { // motor: an extension point (motor_ext.go)
 				drops = mergeDrop(drops, drop[0], drop[1], drop[2])
 			}
 		}

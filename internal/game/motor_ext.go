@@ -1183,9 +1183,10 @@ var noWorldTrapsExt = func() bool {
 	return false
 }
 
-// zumaDropsExt is what a Zuma stage gives (default: nothing).
-var zumaDropsExt = func(id uint32) [][]uint32 {
-	return nil
+// zumaDropsExt is what a Zuma stage gives, given the official drops, nil when no
+// source has them (default: those).
+var zumaDropsExt = func(id uint32, official [][]uint32) [][]uint32 {
+	return official
 }
 
 // bannerFeaturedExt may set the featured ships of a limited banner without a
