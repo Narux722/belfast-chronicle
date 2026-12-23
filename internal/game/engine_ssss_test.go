@@ -11,7 +11,8 @@ import (
 // TestEngine_SSSS_SupportGauges: on T2 (Rikka and the first Kaiju) the
 // squad flag comes with the fourth defeated enemy and the Kaiju flag with
 // the tenth move; in Clearing Mode both from the start; on a TSS map its
-// own flags from the start; a map without a gauge gets nothing.
+// own flags from the start; a map without a gauge gets nothing. SP draws one
+// of its three pilots and one of its two Kaiju, and keeps them.
 func TestEngine_SSSS_SupportGauges(t *testing.T) {
 	session := func(id uint32, loop bool, kills, steps uint32) *chapterSession {
 		info := &protobuf.CURRENTCHAPTERINFO{KillCount: proto.Uint32(kills), MoveStepCount: proto.Uint32(steps)}
@@ -32,7 +33,6 @@ func TestEngine_SSSS_SupportGauges(t *testing.T) {
 		{"T2 both full", 1590002, false, 4, 10, []uint32{9401, 9461}},
 		{"T4 clearing mode", 1590004, true, 0, 0, []uint32{9441, 9481}},
 		{"TSS1 own flags", 1590021, false, 0, 0, []uint32{9441, 9481}},
-		{"SP squad full", 1590041, false, 4, 0, []uint32{9401, 9421, 9441}},
 		{"T1 no gauge", 1590001, true, 9, 99, nil},
 	}
 	for _, c := range cases {
@@ -43,6 +43,26 @@ func TestEngine_SSSS_SupportGauges(t *testing.T) {
 		if !slices.Equal(got, c.want) {
 			t.Errorf("%s: buff_list %v, expected %v", c.name, got, c.want)
 		}
+	}
+	pilots, kaiju := map[uint32]bool{}, map[uint32]bool{}
+	for range 200 {
+		sp := session(1590041, false, 4, 9)
+		sp.fillSupportGauges()
+		if got := sp.info.GetBuffList(); len(got) != 1 || !slices.Contains([]uint32{9401, 9421, 9441}, got[0]) {
+			t.Fatalf("SP squad full: buff_list %v", got)
+		}
+		sp.info.MoveStepCount = proto.Uint32(10)
+		for range 3 {
+			sp.fillSupportGauges()
+		}
+		got := sp.info.GetBuffList()
+		if len(got) != 2 || !slices.Contains([]uint32{9461, 9481}, got[1]) {
+			t.Fatalf("SP both full: buff_list %v", got)
+		}
+		pilots[got[0]], kaiju[got[1]] = true, true
+	}
+	if len(pilots) != 3 || len(kaiju) != 2 {
+		t.Errorf("SP draws %d pilots and %d Kaiju", len(pilots), len(kaiju))
 	}
 	won := session(1590002, true, 0, 0)
 	won.fillSupportGauges()

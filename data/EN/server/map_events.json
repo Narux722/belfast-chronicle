@@ -1,5 +1,5 @@
 {
- "_comment": "Engine data: when each event of map_event_template springs, which the client's tables don't say. An event with a cell is on the map from the start, and its cell goes out as it springs, or shows up if it was hidden; and one without it springs as the map opens; the rest are here. when: battles, after count battles won against the map's fleets, as a wave; battle, after each battle won; down, once the fleets of those expeditions are down, and each, every time one goes down (fleets: by event, its expeditions); stand, when a fleet ends its move on the event's cell, once; cells, once the fleets that stood on those cells are down; boss, as the boss comes out; story, when a fleet reads the story of that event; moves, every count moves of the player's, the first of the stage's whose status is on; after, right after that event; status, not an event that springs but a wall, up with those statuses on (0: none of the walls') and down with the others; never, not sprung. No 'enabled': it is the official game.",
+ "_comment": "Engine data: when each event of map_event_template springs, which the client's tables don't say. An event with a cell is on the map from the start, and its cell goes out as it springs, or shows up if it was hidden; and one without it springs as the map opens; the rest are here. when: battles, after count battles won against the map's fleets, as a wave; battle, after each battle won; down, once the fleets of those expeditions are down, and each, every time one goes down (fleets: by event, its expeditions); stand, when a fleet ends its move on the event's cell, once; cells, once the fleets that stood on those cells are down; boss, as the boss comes out; story, when a fleet reads the story of that event; moves, every count moves of the player's, the first of the stage's whose status is on; steps, once the player's fleets have gone count cells; after, right after that event; status, not an event that springs but a wall, up with those statuses on (0: none of the walls') and down with the others; never, not sprung. No 'enabled': it is the official game.",
  "springs": [
   {
    "_source": "The community's spawn maps of 16-3 and 16-4 (Suchiguma, Chapter 16 Mechanics, updated on 2026-03-27) mark each fleet with the battles it comes after, 0, 1 or 2, and its cell, kind and size: the three events of each stage, fleet by fleet. Footage of the official game shows the same (medium).",
@@ -147,9 +147,21 @@
    "events": [710, 711, 712]
   },
   {
-   "_source": "Not sprung yet: World-Spanning Arclight's supports (chapterssss.go does them), the hazardous zone of Tower of Transcendence and the tools and gathering sites of The Archipelago of Secrets.",
+   "_source": "The client's gauges of World-Spanning Arclight (LevelStageSSSSFeverPanel: 4 defeated enemies fill the squad's, 10 moves the Kaiju's); wiki EN, Ally Support: 'Defeat 4 nodes', 'Move 10 spaces' (medium). In Clearing Mode both are full from the start.",
+   "when": "battles",
+   "count": 4,
+   "events": [571, 575, 579, 583]
+  },
+  {
+   "_source": "As the one before.",
+   "when": "steps",
+   "count": 10,
+   "events": [573, 577, 581, 585]
+  },
+  {
+   "_source": "Not sprung yet: the hazardous zone of Tower of Transcendence and the tools and gathering sites of The Archipelago of Secrets.",
    "when": "never",
-   "events": [570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 568, 569, 596, 597, 598, 599, 600, 601, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 622]
+   "events": [785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 622]
   }
  ]
 }

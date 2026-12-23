@@ -22,10 +22,15 @@ package game
 // the start in Clearing Mode, or when its strategy holds the flag itself),
 // which also counts the wins for "Achieve 60 victories with the Ally
 // Support Gauge maxed" (18981: sub_type 13, target the five flags,
-// buffWinEvents). Deduced: on SP, the three squad flags with the squad
-// gauge and the two Kaiju flags with the Kaiju one.
+// buffWinEvents). On SP the strategies hold all five, and its events
+// (map_event_template 583, 585, 568 and 569) draw one of the three pilots and
+// one of the two Kaiju for the sortie.
+//
+// The events of the maps also give the statuses the client explains it with
+// (22 "Mecha support gauge is full!", 24 the Kaiju's; chapterevents.go).
 
 import (
+	"math/rand/v2"
 	"slices"
 	"sync"
 
@@ -94,6 +99,13 @@ func (session *chapterSession) fillSupportGauges() bool {
 	added := false
 	add := func(groups [][]uint32, full bool) {
 		flags, own := ssssFlags(strategy, groups)
+		if len(flags) > 1 { // SP's: one of them for the whole sortie
+			if !full || slices.ContainsFunc(flags, func(flag uint32) bool { return slices.Contains(session.info.GetBuffList(), flag) }) {
+				return
+			}
+			at := rand.IntN(len(flags))
+			flags, own = flags[at:at+1], own[at:at+1]
+		}
 		for i, flag := range flags {
 			if (full || own[i]) && !slices.Contains(session.info.GetBuffList(), flag) {
 				session.info.BuffList = append(session.info.BuffList, flag)
