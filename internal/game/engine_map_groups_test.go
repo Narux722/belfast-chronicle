@@ -77,7 +77,7 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemies [][2]uint32, cells map[[2]uint32]int) {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
-		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column)
 	}
 	start := [2]uint32{group.GetPos().GetRow(), group.GetPos().GetColumn()}
 	cells = map[[2]uint32]int{start: 0}
@@ -88,6 +88,9 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 			if at != start {
 				continue
 			}
+		}
+		if at != start && session.unread(at[0], at[1]) {
+			continue
 		}
 		var next [][2]uint32
 		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
@@ -107,6 +110,7 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 }
 
 // travel takes a fleet to a cell it can reach, through the portals on the way.
+// A wall that turns up in it (the labyrinth's) ends the trip there.
 func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, target [2]uint32) {
 	t.Helper()
 	for range 20 {
@@ -125,6 +129,9 @@ func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTE
 					goal, least = event.at, far[target]
 				}
 			}
+			if _, far := session.reach(group); least < 0 && far[target] == 0 && session.hasWalls() {
+				return
+			}
 			if least < 0 {
 				t.Fatalf("%d: no way from %v to %v", session.template.id, group.GetPos(), target)
 			}
@@ -132,7 +139,8 @@ func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTE
 		if reply := session.move(group.GetId(), goal[0], goal[1], encounterOdds{}); reply.GetResult() != 0 {
 			t.Fatalf("%d: the move to %v was refused", session.template.id, goal)
 		}
-		session.jumpPortal(group)
+		session.endMove(group)
+		session.info.Round = proto.Uint32(session.info.GetRound() + 1) // the enemy's turn
 	}
 	t.Fatalf("%d: %v never got to %v", session.template.id, group.GetPos(), target)
 }
@@ -342,4 +350,65 @@ func battlesToBossCell(session *chapterSession) int {
 		level = next
 	}
 	return battles[boss]
+}
+
+// hasWalls is whether the stage's walls change with the moves.
+func (session *chapterSession) hasWalls() bool {
+	return slices.ContainsFunc(session.template.events, func(event *stageEvent) bool { return event.spring.when == springMoves })
+}
+
+// wander makes a move while the walls are in the way of everything: the first
+// fleet goes on toward the nearest enemy, as far as the wall that stops it,
+// and waits there while another moves.
+func wander(t *testing.T, session *chapterSession) {
+	t.Helper()
+	groups := session.info.GetMainGroupList()
+	far := -1
+	way := session.wayPastWalls(groups[0])
+	for i, at := range way {
+		if session.blocked(at[0], at[1]) {
+			break
+		}
+		if !session.occupied(at[0], at[1]) {
+			far = i
+		}
+	}
+	if far >= 0 {
+		travel(t, session, groups[0], way[far])
+		return
+	}
+	for _, group := range slices.Backward(groups) {
+		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			row, column := uint32(int(group.GetPos().GetRow())+delta[0]), uint32(int(group.GetPos().GetColumn())+delta[1])
+			if session.walkableCell(row, column) && !session.blocked(row, column) && session.enemyAt(row, column) == nil && !session.occupied(row, column) {
+				travel(t, session, group, [2]uint32{row, column})
+				return
+			}
+		}
+	}
+}
+
+// wayPastWalls is the way of a fleet to beside the nearest enemy if no wall
+// were up.
+func (session *chapterSession) wayPastWalls(group *protobuf.GROUPINCHAPTER_P13) [][2]uint32 {
+	start := [2]uint32{group.GetPos().GetRow(), group.GetPos().GetColumn()}
+	from := map[[2]uint32][2]uint32{start: start}
+	for queue := [][2]uint32{start}; len(queue) > 0; queue = queue[1:] {
+		at := queue[0]
+		if at != start && session.enemyAt(at[0], at[1]) != nil {
+			var way [][2]uint32
+			for at = from[at]; at != start; at = from[at] {
+				way = append([][2]uint32{at}, way...)
+			}
+			return way
+		}
+		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			next := [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])}
+			if _, seen := from[next]; !seen && session.walkableCell(next[0], next[1]) {
+				from[next] = at
+				queue = append(queue, next)
+			}
+		}
+	}
+	return nil
 }
