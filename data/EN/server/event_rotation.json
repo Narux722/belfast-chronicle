@@ -598,7 +598,7 @@
   },
   {
    "id": "h04",
-   "name": "[4 pages without a screen] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+19 without maps)",
+   "name": "[1 page without a screen] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+22 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -618,6 +618,16 @@
       4725,
       4726,
       4727
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Monarch",
+     "official_start": "2021-04-15",
+     "activities": [
+      950
      ],
      "tables": {
       "shop_template": []
@@ -646,6 +656,17 @@
      }
     },
     {
+     "name": "Manjuu Creamery",
+     "official_start": "2021-05-27",
+     "activities": [
+      984,
+      985
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Mirror Involution",
      "official_start": "2021-05-27",
      "activities": [
@@ -667,6 +688,7 @@
       4000,
       4001,
       4002,
+      4005,
       4006
      ],
      "tables": {
@@ -698,6 +720,7 @@
      "name": "Vacation Offensive!",
      "official_start": "2021-06-17",
      "activities": [
+      4013,
       4015
      ],
      "tables": {
@@ -733,9 +756,7 @@
       30826
      ],
      "tables": {
-      "shop_template": [
-       70588
-      ]
+      "shop_template": []
      }
     },
     {
@@ -763,10 +784,23 @@
      "name": "Sengoku War-Band!",
      "official_start": "2021-08-12",
      "activities": [
+      4076,
       4077
      ],
      "tables": {
       "shop_template": []
+     }
+    },
+    {
+     "name": "Cup Ramen Connoisseur",
+     "official_start": "2021-09-02",
+     "activities": [
+      4093
+     ],
+     "tables": {
+      "shop_template": [
+       70588
+      ]
      }
     },
     {
@@ -951,59 +985,10 @@
    ],
    "pendientes": [
     {
-     "name": "Mirror Involution",
-     "official_start": "2021-05-27",
-     "activities": [
-      4005
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "Manjuu Creamery",
-     "official_start": "2021-05-27",
-     "activities": [
-      984,
-      985
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "Vacation Offensive!",
-     "official_start": "2021-06-17",
-     "activities": [
-      4013
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
      "name": "Azur Anthem",
      "official_start": "2021-07-22",
      "activities": [
       4059
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "Sengoku War-Band!",
-     "official_start": "2021-08-12",
-     "activities": [
-      4076
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "Cup Ramen Connoisseur",
-     "official_start": "2021-09-02",
-     "activities": [
-      4093
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "PR-Catchup: Monarch",
-     "official_start": "2021-04-15",
-     "activities": [
-      950
      ],
      "motivo": "espera su pantalla"
     }
@@ -1028,6 +1013,149 @@
       ],
       "set": {
        "is_show": 0
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       950
+      ],
+      "set": {
+       "title_res_tag": "plan_monarch"
+      }
+     },
+     {
+      "comment": "The 3rd anniversary's invitation: its own tab title, the one it names is another invitation of the rotation",
+      "ids": [
+       30826
+      ],
+      "set": {
+       "title_res_tag": "invitation_3rd"
+      }
+     },
+     {
+      "comment": "The commander's summary of 2021: its row, from before today's screen, has neither the portrait frames nor the Archive's total the screen reads, and it failed to open. They are the ones of 2022, of which only the commander's own are shown",
+      "ids": [
+       30471
+      ],
+      "set": {
+       "config_client": [
+        [
+         [
+          302,
+          0.78
+         ],
+         [
+          303,
+          0.75
+         ],
+         [
+          304,
+          0.9
+         ],
+         [
+          305,
+          1
+         ],
+         [
+          306,
+          1
+         ],
+         [
+          307,
+          1
+         ],
+         [
+          308,
+          0.9
+         ],
+         [
+          309,
+          0.8
+         ],
+         [
+          311,
+          0.9
+         ],
+         [
+          312,
+          0.8
+         ],
+         [
+          313,
+          1
+         ],
+         [
+          314,
+          0.9
+         ],
+         [
+          315,
+          0.85
+         ],
+         [
+          316,
+          0.85
+         ],
+         [
+          317,
+          0.85
+         ],
+         [
+          318,
+          0.85
+         ],
+         [
+          319,
+          0.85
+         ],
+         [
+          320,
+          0.85
+         ],
+         [
+          321,
+          0.85
+         ]
+        ],
+        618
+       ]
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4074
+      ],
+      "set": {
+       "title_res_tag": "plan_georgia"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4096
+      ],
+      "set": {
+       "title_res_tag": "plan_azuma"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4140
+      ],
+      "set": {
+       "title_res_tag": "plan_gascogne"
+      }
+     },
+     {
+      "comment": "The page of the first cruise pass (October 2021): the EN client had its tab and dropped it with its screen, which a modded game has back",
+      "ids": [
+       7001
+      ],
+      "set": {
+       "is_show": 14
       }
      }
     ],
@@ -2006,6 +2134,62 @@
     "4785": 4425
    },
    "rules": {
+    "activity_template": [
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4187
+      ],
+      "set": {
+       "title_res_tag": "plan_kitakaze"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4259
+      ],
+      "set": {
+       "title_res_tag": "plan_seattle"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4314
+      ],
+      "set": {
+       "title_res_tag": "plan_odin"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has two Calls to Arms: Iron Blood",
+      "ids": [
+       4316
+      ],
+      "set": {
+       "title_res_tag": "dexiv4_frame"
+      }
+     },
+     {
+      "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
+      "ids": [
+       4337
+      ],
+      "set": {
+       "title_res_tag": "plan_drake"
+      }
+     },
+     {
+      "comment": "Special Support Plan: Augment Modules: its own tab title, the one it names reads as another support plan",
+      "ids": [
+       4426
+      ],
+      "set": {
+       "title_res_tag": "specialweaponact"
+      }
+     }
+    ],
     "mini_game": [
      {
       "comment": "Manjuu Curling (2021): its game, which the client binds to the hub of the 2022 run",
@@ -2212,17 +2396,6 @@
         60235,
         1
        ]
-      }
-     }
-    ],
-    "activity_template": [
-     {
-      "comment": "Special Support Plan: Augment Modules: its own tab title, the one it names reads as another support plan",
-      "ids": [
-       4426
-      ],
-      "set": {
-       "title_res_tag": "specialweaponact"
       }
      }
     ]
@@ -2571,8 +2744,7 @@
      "activities": [
       4596,
       4597,
-      4598,
-      4601
+      4598
      ],
      "tables": {
       "shop_template": []
@@ -3507,6 +3679,17 @@
       ],
       "set": {
        "act_id": 1068
+      }
+     }
+    ],
+    "activity_template": [
+     {
+      "comment": "The Special Invitation page of September 2023: the EN client kept it without a tab while the event ran, with its art in Chinese. Its minigame opens from the event bar",
+      "ids": [
+       4990
+      ],
+      "set": {
+       "is_show": 0
       }
      }
     ]
