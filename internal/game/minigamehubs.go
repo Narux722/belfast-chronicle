@@ -148,6 +148,7 @@ type miniGameHubState struct {
 	row    db.CommanderMinigameHub
 	open   bool
 	start  time.Time // when its tickets started
+	keys   uint32    // motor: the tickets its event's missions gave (miniGameKeyItems)
 }
 
 // tickets are the hub's available_cnt at now.
@@ -156,7 +157,7 @@ func (hub miniGameHubState) tickets(now time.Time) uint32 {
 		return 0
 	}
 	days := uint32(startOfDay(now).Sub(startOfDay(hub.start)).Hours()/24) + 1
-	given := min(days*hub.config.RebornTimes, hub.config.RewardNeed)
+	given := min(days*hub.config.RebornTimes+hub.keys, hub.config.RewardNeed) // motor: and the ones of its missions
 	if given <= hub.row.UsedCnt {
 		return 0
 	}
@@ -233,7 +234,14 @@ func miniGameHubStates(ctx context.Context, queries *db.Queries, commanderID uin
 			}
 		}
 		if open || played {
-			states[id] = miniGameHubState{config: config, row: row, open: open, start: start}
+			state := miniGameHubState{config: config, row: row, open: open, start: start}
+			// motor: a hub without daily tickets counts its key item
+			if item := miniGameKeyItems()[config.ActID]; item != 0 && config.RebornTimes == 0 {
+				if state.keys, err = virtualItemAmount(ctx, queries, commanderID, item); err != nil {
+					return nil, err
+				}
+			}
+			states[id] = state
 		}
 	}
 	return states, nil

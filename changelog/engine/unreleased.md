@@ -100,6 +100,7 @@ The longest list of fixes so far. What a player notices first:
 - **A ship lent by an event is yours once the event gives it**, as in the official game: the lent one stays, with everything put into it, in the Archive and free to use at once, and only the event's further prizes are copies. Before, the first prize was a second copy at level 1 and the lent ship left when the event ended. The same for the ships of the companion pages. A commander who already has the two keeps both.
 - **A ship an event lends** stayed for good if the commander built another of hers meanwhile. She leaves as her event ends, unless the event gives her.
 - **The coloring books give the reward of each picture**, which only the official server knew: Dreams of Love and Peace gives Little Illustrious, Akashi's Fanbook her outfit, Fanclub Sleepover Jupiter's and three vouchers to rent one, and the books of the Lunar New Year of 2022 and 2023 their Red Envelopes and An Shan. Their pictures were finished for nothing.
+- **Darkness Within Dawn** (February 2022): its decoding game had no way to open a grid. Each Info Pt of its missions opens one, every ten give their reward, and the sixty of them the Intel Report - Expedition Log.
 
 ## Rewards, missions and the depot
 
