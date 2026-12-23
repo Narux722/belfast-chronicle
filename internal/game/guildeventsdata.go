@@ -34,6 +34,15 @@ type guildBaseEventConfig struct {
 	AwardListReport [][]uint32 `json:"award_list_report"`
 	AttrAcc         [][]uint32 `json:"event_attr_acc_effect"`
 	AttrCount       [][]uint32 `json:"event_attr_count_effect"`
+	// motor: the ships it recommends (guildFleetEfficiency, guildMissionScore):
+	// [type, efficiency] and [nationality, rating], each ship of one; and an
+	// elite one's class (tag_list), how many of a fleet have to be of it, and
+	// what that fleet's efficiency is worth then, in percent
+	ShipType         [][2]uint32 `json:"ship_type_effect"`
+	ShipCamp         [][2]uint32 `json:"ship_camp_effect"`
+	ExtraSquadron    string      `json:"extra_squadron"`
+	ExtraSquadronNum uint32      `json:"extra_squadron_num"`
+	ExtraSquadronPct uint32      `json:"extra_squedron_ratio"`
 }
 
 // guild_event_node row: what a node gives (GuildMissionNode); item

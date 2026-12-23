@@ -73,7 +73,7 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 				SkinID: ship.SkinID, Level: ship.Level, DispatchedAt: at,
 			})
 		}
-		rows[0].Efficiency = guildFleetEfficiency(rows)
+		rows[0].Efficiency = guildFleetEfficiency(guildBaseEvents[mission.EventID], rows)
 		if mission.StartTime == 0 {
 			mission.StartTime, mission.UpdatedAt = at, at
 		}
@@ -103,13 +103,42 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 // shows it (GuildMission.CalcMyEffect): (20 + total level^0.7) x
 // (1 + power / (power + 12500)), the power being each ship's combat power
 // (Ship:getShipCombatPower) from its level's attributes, without gear.
-func guildFleetEfficiency(ships []db.GuildOperationShip) uint32 {
+// motor: with what the client's "Efficiency Increased" adds to it
+// (GuildMissionFormationPage:CalcEffectAddition): each ship of a type the
+// mission recommends (ship_type_effect, "CL, CA increased efficiency"), and
+// twice the whole for a fleet with enough ships of an elite mission's class
+// (extra_squadron, "3 Brooklyn-class CL or more").
+func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationShip) uint32 {
 	levels, power := 0.0, 0.0
+	kinds, squadron := uint32(0), uint32(0)
 	for _, ship := range ships {
 		levels += float64(ship.Level)
 		power += shipCombatPower(ship)
+		stats := guildShipAttrs[ship.TemplateID]
+		kinds += guildShipEffect(event.ShipType, stats.Type)
+		if slices.Contains(stats.TagList, event.ExtraSquadron) {
+			squadron++
+		}
 	}
-	return uint32(math.Floor((20 + math.Pow(levels, 0.7)) * (1 + power/(power+12500))))
+	efficiency := uint32(math.Floor((20+math.Pow(levels, 0.7))*(1+power/(power+12500)))) + kinds
+	if event.Type == guildMissionElite && squadron >= event.ExtraSquadronNum && event.ExtraSquadronPct > 0 {
+		efficiency = efficiency * event.ExtraSquadronPct / 100
+	}
+	return efficiency
+}
+
+// guildMissionElite is guild_base_event type 2 (GuildMission:IsEliteType).
+const guildMissionElite = 2
+
+// guildShipEffect is what a mission gives for one ship of that type or
+// nationality: the first of its [value, amount] pairs that names it.
+func guildShipEffect(effects [][2]uint32, value uint32) uint32 {
+	for _, effect := range effects {
+		if effect[0] == value {
+			return effect[1]
+		}
+	}
+	return 0
 }
 
 // shipCombatPower is a ship's combat power (Ship:getShipCombatPower) from
