@@ -69,13 +69,13 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
 			(spring.when == springCells) == (len(spring.cells) == 0) || (spring.when == springStatus) == (len(spring.statuses) == 0) ||
 			(spring.when == springStory) == (mapEvents()[spring.story] == nil || mapEvents()[spring.story].kind != eventStory) ||
-			spring.when == springMoves && spring.count == 0 {
+			spring.when == springMoves && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) {
 			t.Errorf("map_events.json, event %d: %+v", id, spring)
 		}
 	}
@@ -537,6 +537,7 @@ func TestEngine_Map_Labyrinth(t *testing.T) {
 		if move > 0 {
 			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
 			session.endMove(group)
+			session.springAfterMove()
 			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
 		}
 		now := uint32(0)
@@ -655,6 +656,83 @@ func TestEngine_Map_Strongholds(t *testing.T) {
 		}
 		if down < 4 {
 			beatCell(t, session, group, at[0], at[1])
+		}
+	}
+}
+
+// TestEngine_Map_Missiles: on Tower of Transcendence's A2 a fleet of the
+// enemy's is aimed at as the map opens; every third move the missile lands on
+// the 3×3 around where it stood, 10% to every fleet there but the boss, the
+// player's too, and another is aimed at. In Clearing Mode only the enemy's
+// are hurt.
+func TestEngine_Map_Missiles(t *testing.T) {
+	official(t)
+	for _, loop := range []bool{false, true} {
+		session := stageLaidOut(t, 2100422, loop)
+		clock := map[bool][]uint32{false: {33, 31, 32, 30, 31, 32, 30}, true: {37, 35, 36, 34, 35, 36, 34}}[loop]
+		group := session.info.MainGroupList[0]
+		for move, status := range clock {
+			aimed := session.aimedAt()
+			if len(aimed) != 1 {
+				t.Fatalf("loop %v, after %d moves: %d cells aimed at", loop, move, len(aimed))
+			}
+			if got := session.info.GetExtraFlagList(); !slices.Equal(got, []uint32{status}) {
+				t.Errorf("loop %v, after %d moves: the statuses %v (%d)", loop, move, got, status)
+			}
+			if move == len(clock)-1 {
+				break
+			}
+			at := [2]uint32{aimed[0].GetPos().GetRow(), aimed[0].GetPos().GetColumn()}
+			group.Pos = cellPos(at[0], at[1]) // a fleet of the player's right under it
+			for _, ship := range group.GetShipList() {
+				ship.HpRant = proto.Uint32(fullHP)
+			}
+			hurt := map[*protobuf.CHAPTERCELLINFO_P13]uint32{}
+			for _, fleet := range session.fleetsOnMap() {
+				hurt[fleet] = fleet.GetItemData()
+			}
+			session.newActs = nil
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			session.springAfterMove()
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			lands := (move+1)%3 == 0
+			if (len(session.newActs) == 1) != lands {
+				t.Fatalf("loop %v, move %d: %d impacts", loop, move+1, len(session.newActs))
+			}
+			for fleet, before := range hurt {
+				near := absDiff(fleet.GetPos().GetRow(), at[0]) <= 1 && absDiff(fleet.GetPos().GetColumn(), at[1]) <= 1
+				if want := map[bool]uint32{true: 1000, false: 0}[lands && near && strikable(fleet)]; fleet.GetItemData()-before != want {
+					t.Errorf("loop %v, move %d: the fleet on %v loses %d (%d)", loop, move+1, fleet.GetPos(), fleet.GetItemData()-before, want)
+				}
+			}
+			for _, ship := range group.GetShipList() {
+				if want := map[bool]uint32{true: 9000, false: fullHP}[lands && !loop]; ship.GetHpRant() != want {
+					t.Errorf("loop %v, move %d: a ship under it with %d HP (%d)", loop, move+1, ship.GetHpRant(), want)
+				}
+			}
+			if lands {
+				act := session.newActs[0]
+				if act.GetActType() != 3 || len(act.GetCellFlagList()) != 2 || slices.Contains(act.GetCellFlagList()[0].GetFlagList(), flagAimed) || !slices.Contains(act.GetCellFlagList()[1].GetFlagList(), flagAimed) {
+					t.Errorf("loop %v, move %d: the act %v", loop, move+1, act)
+				}
+			}
+		}
+	}
+}
+
+// TestEngine_Map_Jamming: B3 of Rondo at Rainbow's End goes from one jamming
+// to the next with each move.
+func TestEngine_Map_Jamming(t *testing.T) {
+	official(t)
+	session := stageLaidOut(t, 2100506, false)
+	for move, status := range []uint32{39, 40, 41, 39, 40} {
+		if move > 0 {
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			session.springAfterMove()
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+		}
+		if got := session.info.GetExtraFlagList(); !slices.Equal(got, []uint32{status}) {
+			t.Errorf("after %d moves: the statuses %v (%d)", move, got, status)
 		}
 	}
 }

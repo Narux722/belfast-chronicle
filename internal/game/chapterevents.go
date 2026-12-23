@@ -106,6 +106,7 @@ type stageEvent struct {
 	status         []statusChange
 	draws          []statusDraw
 	jump, jumpSub  *[2]uint32 // where a portal leads a fleet and a submarine fleet
+	fire           bool       // a missile lands (chaptermissiles.go)
 	spring         eventSpring
 }
 
@@ -121,6 +122,7 @@ const (
 	springBoss    = "boss"    // as the boss comes out
 	springStory   = "story"   // when a fleet reads the story of that event
 	springMoves   = "moves"   // every count moves of the player's, the first of the stage's such events whose status is on
+	springAfter   = "after"   // right after that event
 	springStatus  = "status"  // its cell is blocked with those statuses on (0: none of the walls'), and only then
 	springNever   = "never"   // not by the server
 )
@@ -133,6 +135,7 @@ type eventSpring struct {
 	cells       [][2]uint32 // cells
 	statuses    []uint32    // status
 	story       uint32      // story
+	after       uint32      // after
 }
 
 const mapEventsFile = "map_events.json"
@@ -152,6 +155,7 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 			Cells    map[uint32][][2]uint32 `json:"cells"`    // by event, the cells of the fleets it waits for
 			Statuses map[uint32][]uint32    `json:"statuses"` // by event, the statuses it blocks with
 			Stories  map[uint32]uint32      `json:"stories"`  // by event, the story it waits for
+			After    map[uint32]uint32      `json:"after"`    // by event, the one it follows
 		} `json:"springs"`
 	}
 	if err := json.Unmarshal(raw, &file); err != nil {
@@ -170,6 +174,9 @@ func mapEventSprings() (map[uint32]eventSpring, error) {
 		}
 		for id, statuses := range row.Statuses {
 			springs[id] = eventSpring{when: row.When, statuses: statuses}
+		}
+		for id, after := range row.After {
+			springs[id] = eventSpring{when: row.When, after: after}
 		}
 		for id, story := range row.Stories {
 			springs[id] = eventSpring{when: row.When, story: story}
@@ -240,6 +247,8 @@ func (event *stageEvent) readEffects(raw json.RawMessage) {
 				}
 				event.draws = append(event.draws, draw)
 			}
+		case "fire":
+			event.fire = true
 		case "jump", "jumpsub":
 			var to [2]uint32
 			if len(parts) == 3 && json.Unmarshal(parts[1], &to[0]) == nil && json.Unmarshal(parts[2], &to[1]) == nil {
@@ -329,6 +338,9 @@ func (session *chapterSession) openEvents() {
 		}
 	}
 	session.setMarker(markEvents, 1)
+	if session.template.hasMissiles() && len(session.aimedAt()) == 0 {
+		session.aim()
+	}
 	session.springBossOut()
 	session.turnWalls()
 	session.newCells = nil // the client is told the whole map as it opens
@@ -376,6 +388,9 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 	for _, fleet := range event.fleets {
 		session.placeEventFleet(fleet)
 	}
+	if event.fire {
+		session.fireMissile()
+	}
 	for _, draw := range event.draws {
 		if pick := weightedPick(rand.Uint32N, draw.options, func(option weightedExpedition) uint32 { return option.weight }); pick >= 0 {
 			session.changeStatus(statusChange{from: draw.from, to: draw.options[pick].id})
@@ -389,6 +404,11 @@ func (session *chapterSession) springEvent(event *stageEvent) {
 			session.turnEventCell(cell, cellFlagTriggerDisabled)
 		} else {
 			session.turnEventCell(cell, cellFlagTriggerActive)
+		}
+	}
+	for _, next := range session.template.events {
+		if next.spring.when == springAfter && next.spring.after == event.id {
+			session.springEvent(next)
 		}
 	}
 }
@@ -434,12 +454,11 @@ func (session *chapterSession) turnWalls() {
 	}
 }
 
-// endMove does the events of a move of the player's that ended: the portal it
-// ended on, the event of the cell and the ones the moves bring.
+// endMove does the events of the cell a move of the player's ended on: a
+// portal and the one that springs there.
 func (session *chapterSession) endMove(group *protobuf.GROUPINCHAPTER_P13) {
 	session.jumpPortal(group)
 	session.standOnEvent(group)
-	session.springAfterMove()
 }
 
 // springAfterMove springs the event due after a move of the player's: one

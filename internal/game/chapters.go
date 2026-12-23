@@ -69,7 +69,8 @@ type chapterSession struct {
 	// motor: the cells the events changed and the statuses the client knows (chapterevents.go)
 	newCells   []*protobuf.CHAPTERCELLINFO_P13
 	toldStatus []uint32
-	mended     bool // motor: the sortie was completed as it was loaded: the login keeps it (chapterevents.go)
+	newActs    []*protobuf.AI_ACT_P13 // motor: what the events did to the fleets (chaptermissiles.go)
+	mended     bool                   // motor: the sortie was completed as it was loaded: the login keeps it (chapterevents.go)
 }
 
 // loadChapter returns the commander's active chapter, nil if there is none.
@@ -456,9 +457,14 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
-			session.endMove(group) // motor: the events of the cell it stands on and of the moves (chapterevents.go)
+			session.endMove(group) // motor: the events of the cell it stands on (chapterevents.go)
 		}
 		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)
+		if reply.GetResult() == 0 {
+			session.springAfterMove() // motor: the events the moves bring (chapterevents.go)
+			reply.AiActList = append(reply.AiActList, session.newActs...)
+			reply.CellFlagList = session.takeNewWeather() // motor: (chapterweather.go, chaptermissiles.go)
+		}
 		// motor: the cats' preemptive strike on a non-boss enemy (fleetcatskills.go)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
 			cats, err := readFleetCats(ctx, game.DB.Queries, client.CommanderID, group, false)

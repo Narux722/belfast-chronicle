@@ -140,6 +140,7 @@ func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTE
 			t.Fatalf("%d: the move to %v was refused", session.template.id, goal)
 		}
 		session.endMove(group)
+		session.springAfterMove()
 		session.info.Round = proto.Uint32(session.info.GetRound() + 1) // the enemy's turn
 	}
 	t.Fatalf("%d: %v never got to %v", session.template.id, group.GetPos(), target)
