@@ -18,7 +18,8 @@ func TestLocal_BannerOwnUR_GameToldRateTip(t *testing.T) {
 	var open []uint32
 	for _, banners := range buildBanners {
 		for _, banner := range banners {
-			if _, ok := openActivity(banner.activity, now); ok {
+			// a notice of a permanent pool gets the pool's rates anyway (noticeRates)
+			if config, ok := openActivity(banner.activity, now); ok && config.Type != activityTypeBuildRateUp {
 				open = append(open, banner.activity)
 			}
 		}
