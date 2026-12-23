@@ -332,6 +332,19 @@ var (
 // claimPass claims levels of a pass (cmd, arg1 as CS_11202 sends them) and
 // gives their rewards, merged as one list.
 func (tx *Tx) claimPass(config activityConfig, cmd, target uint32) ([]*protobuf.DROPINFO, error) {
+	drops, err := tx.takePass(config, cmd, target)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.grantDrops(drops); err != nil {
+		return nil, err
+	}
+	return drops, nil
+}
+
+// takePass marks levels of a pass claimed, as claimPass, and returns their
+// rewards without giving them.
+func (tx *Tx) takePass(config activityConfig, cmd, target uint32) ([]*protobuf.DROPINFO, error) {
 	pass, kind, ok := passOf(config)
 	if !ok {
 		return nil, errRefused
@@ -401,11 +414,7 @@ func (tx *Tx) claimPass(config activityConfig, cmd, target uint32) ([]*protobuf.
 			return nil, err
 		}
 	}
-	drops = resolveMysteryDrops(drops) // motor: mysterydrops.go
-	if err := tx.grantDrops(drops); err != nil {
-		return nil, err
-	}
-	return drops, nil
+	return resolveMysteryDrops(drops), nil // motor: mysterydrops.go
 }
 
 // runningPass is the pass whose pt are item, running at now.
