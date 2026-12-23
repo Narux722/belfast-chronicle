@@ -55,23 +55,19 @@ func TestEngine_LanternQuiz_RewardsPerDay(t *testing.T) {
 	}
 }
 
-// TestEngine_MinigameManjuuCampus: Manjuu Campus's minigame (game 31, hub
-// 35, r01) did not have rewards either; now it gives the EN wiki's 7, with
-// the Mystery ones resolved.
+// TestEngine_MinigameManjuuCampus: Manjuu Campus's game is 42 (hub 34), and its seven
+// prizes are the client's. The rerun of Port Eating Contest that ran with it (game 31,
+// hub 35) gives its meat, one a day: it gave Manjuu Campus's prizes over again, the two
+// pieces of furniture among them.
 func TestEngine_MinigameManjuuCampus(t *testing.T) {
-	hub, ok := miniGameHub[35]
-	if !ok {
-		t.Fatal("no hub 35")
+	campus, contest := miniGameHub[34], miniGameHub[35]
+	if stages := miniGameStages(campus, nil); len(stages) != 7 || stages[2][1] != 94304 || stages[6][1] != 94113 {
+		t.Errorf("Manjuu Campus's prizes: %v", stages)
 	}
 	for day := range uint32(7) {
-		drops, ok := miniGameServerStage(hub, day)
-		if !ok || len(drops) == 0 {
-			t.Fatalf("day %d without a reward", day+1)
-		}
-		for _, d := range drops {
-			if d.GetType() == 2 && (d.GetId() == 54034 || d.GetId() == 54051 || d.GetId() == 54006) {
-				t.Errorf("day %d: Mystery %d was left unresolved", day+1, d.GetId())
-			}
+		drops, _ := miniGameServerStage(contest, day)
+		if len(drops) != 1 || givenOf(drops, dropTypeVItem, 59847) != 1 {
+			t.Errorf("day %d of the contest: %v", day+1, drops)
 		}
 	}
 }

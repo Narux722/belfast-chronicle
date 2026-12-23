@@ -128,3 +128,27 @@ func TestEngine_LuckOfTheDraw(t *testing.T) {
 		t.Errorf("%d draws left, want 1", info.GetData1())
 	}
 }
+
+// TestEngine_MiniGamesOf2021: what a day of each gives, over what a later run of the
+// same game gave, and the piece of Azur Anthem's collection only its game has.
+func TestEngine_MiniGamesOf2021(t *testing.T) {
+	give := func(hub uint32) (all []*protobuf.DROPINFO) {
+		for stage := range miniGameHub[hub].RewardNeed {
+			drops, _ := miniGameServerStage(miniGameHub[hub], stage)
+			all = append(all, drops...)
+		}
+		return all
+	}
+	if got := givenOf(give(19), dropTypeVItem, 70092); got != 1 {
+		t.Errorf("Manjuu Meet n' Greet gives %d profiles of Mami Futami", got)
+	}
+	if got := givenOf(give(24), dropTypeVItem, 59842); got != 7 {
+		t.Errorf("Port Eating Contest gives %d pieces of meat", got)
+	}
+	if ramen := give(22); givenOf(ramen, dropTypeFurniture, 205) != 1 || givenOf(ramen, dropTypeFurniture, 206) != 0 {
+		t.Errorf("Cup Ramen Connoisseur's days: %v (its table is the final prize)", ramen)
+	}
+	if row := puzzleClueRows()[4058]; len(row.Complete) != 1 || row.Complete[0][0] != dropTypeFurniture {
+		t.Error("the fourteen profiles give no trophy")
+	}
+}
