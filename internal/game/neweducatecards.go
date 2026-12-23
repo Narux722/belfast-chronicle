@@ -332,6 +332,20 @@ func (game *neGame) settled(drops []neDrop) []neDrop {
 	return all
 }
 
+// endings are what the buffs that ended as the round started turn into: the
+// "alternating" ones of Oceana's shop, more of a stat one turn and less the
+// next, for good.
+func (state *neState) endings() []neDrop {
+	var drops []neDrop
+	for _, id := range state.ended {
+		if next, ok := neEnds[id]; ok {
+			drops = append(drops, neDrop{neDropBuff, next, 1})
+		}
+	}
+	state.ended = nil
+	return drops
+}
+
 // starts notes where a buff that measures since it is held begins.
 func (state *neState) starts(buff *neBuff) {
 	if neSinceHeld[buff.ID] {

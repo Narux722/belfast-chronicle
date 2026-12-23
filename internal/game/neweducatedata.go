@@ -140,6 +140,7 @@ type neTargetConfig struct {
 
 // child2_shop row
 type neGoodsConfig struct {
+	Name      string          `json:"name"` // motor: a "+" at its end, by how strong it is
 	Goods     uint32          `json:"goods_id"`
 	GoodsList json.RawMessage `json:"goods_id_list"`
 	Num       int64           `json:"goods_num"`

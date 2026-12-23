@@ -80,6 +80,16 @@ func (game *Game) handleNewEducateSchedule(client *connection.Client, req *proto
 		slices.SortFunc(list, func(a, b [2]uint32) int { return int(a[0]) - int(b[0]) })
 		ne.System = neSysPlan
 		ne.PlanSet, ne.PlanCur, ne.PlanList = true, 0, list
+		ne.PlanMood = nil // motor: a plan's bonus counts the Mood the ones before it leave
+		for _, kv := range list {
+			var mood int64
+			for _, cost := range ne.planCost(kv[1]) {
+				if cost.Type == neDropRes && cost.ID == ne.resOfType(neResMood) {
+					mood += cost.Number
+				}
+			}
+			ne.PlanMood = append(ne.PlanMood, mood)
+		}
 		drops = ne.give(nil, ne.triggered(neTrigSchedule, nil))
 		return nil
 	}, func(err error) proto.Message {
@@ -105,6 +115,22 @@ func (state *neState) nextPlan() (slot, plan uint32) {
 	return 0, 0
 }
 
+// moodOf is the Mood of the plans from a slot on, already paid with the
+// schedule as the client does. The Mood a plan's bonus counts is the one the
+// plans before it leave [wiki CN: "an activity's bonus is worked out with the
+// Mood after the ones before it", with 62 and four that cost 1 the first three
+// get the 40%; wiki JP: the screen shows it all taken, but it goes down as each
+// one is done (medium)].
+func (state *neState) moodOf(slot uint32) int64 {
+	var mood int64
+	for i, kv := range state.PlanList {
+		if kv[0] >= slot && i < len(state.PlanMood) {
+			mood += state.PlanMood[i]
+		}
+	}
+	return mood
+}
+
 // handleNewEducateNextPlan answers NewEducateNextPlanCommand: the next plan
 // of the schedule plays its chain (child2_plan result_node), whose drop
 // node gives its result_display with the gain bonuses and the activity
@@ -119,7 +145,9 @@ func (game *Game) handleNewEducateNextPlan(client *connection.Client, req *proto
 		slot, plan := ne.nextPlan()
 		config := nePlans[plan]
 		node = config.Node
+		ne.moodAhead = ne.moodOf(slot) // motor
 		drops = ne.startReward(node, neDropsOf(config.Result), neTrigPlan, &neCtx{plan: plan, slot: slot})
+		ne.moodAhead = 0
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29043{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
@@ -138,7 +166,9 @@ func (game *Game) handleNewEducateScheduleSkip(client *connection.Client, req *p
 		attrs, res := maps.Clone(ne.Attrs), maps.Clone(ne.Res) // motor: settled below, in the client's order
 		for !ne.planDone() {
 			slot, plan := ne.nextPlan()
+			ne.moodAhead = ne.moodOf(slot) // motor
 			got := ne.reward(neDropsOf(nePlans[plan].Result), neTrigPlan, &neCtx{plan: plan, slot: slot})
+			ne.moodAhead = 0
 			drops.BaseDrop = append(drops.BaseDrop, got.BaseDrop...)
 			drops.BenefitDrop = append(drops.BenefitDrop, got.BenefitDrop...)
 		}
@@ -255,7 +285,7 @@ func (game *Game) handleNewEducateChangePhase(client *connection.Client, req *pr
 		ne.nextRound()
 		node = ne.roundConfig().StageNode
 		ne.startChain(node, nil, nil)
-		drops = ne.give(nil, ne.triggered(neTrigTurn, nil))
+		drops = ne.give(nil, append(ne.endings(), ne.triggered(neTrigTurn, nil)...)) // motor: with what the buffs that ended turn into
 		return nil
 	}, func(err error) proto.Message {
 		return &protobuf.SC_29026{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
