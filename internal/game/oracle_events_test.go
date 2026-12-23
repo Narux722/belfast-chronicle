@@ -170,8 +170,8 @@ func TestEngine_Events_BonusOfDay(t *testing.T) {
 // TestEngine_Events_PTWithoutClient: the rotations' events whose expeditions
 // have no pt_drop_display in the client (2024's fireworks, among others,
 // which the client pruned) give the PT of server/event_pt_drops.json, by
-// activity: only the activities the client's row does not have (the client's
-// table wins in the ones it has).
+// activity: only the activities the client's row does not pay (the client's
+// table wins in the ones it has with an amount).
 func TestEngine_Events_PTWithoutClient(t *testing.T) {
 	file := eventPTDropsWithoutClient()
 	if len(file) < 42+66 {
@@ -192,13 +192,13 @@ func TestEngine_Events_PTWithoutClient(t *testing.T) {
 		for _, e := range logins {
 			switch e := e.(type) {
 			case []any:
-				if len(e) > 0 {
+				if len(e) > 2 { // without an amount the client only shows its icon
 					if a, ok := e[0].(float64); ok {
 						acts[uint32(a)] = true
 					}
 				}
 			case map[string]any:
-				if a, ok := e["1"].(float64); ok {
+				if a, ok := e["1"].(float64); ok && e["3"] != nil {
 					acts[uint32(a)] = true
 				}
 			}
