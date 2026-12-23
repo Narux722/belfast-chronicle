@@ -249,6 +249,54 @@ func (tx *Tx) npcLoanOfShip(templateID uint32) (uint32, uint32, error) {
 	return 0, 0, nil
 }
 
+// lentMissions are the missions that hand an event's ship over at the main
+// screen (npcTask), by the ship's group: [activity, mission].
+var lentMissions = sync.OnceValue(func() map[uint32][][2]uint32 {
+	missions := map[uint32][][2]uint32{}
+	for activity := range activityClients() {
+		task := npcTask(activity)
+		if task == 0 {
+			continue
+		}
+		for _, award := range taskConfigs[task].awards {
+			if len(award) >= 2 && award[0] == dropTypeShip {
+				group := shipGroup(award[1])
+				missions[group] = append(missions[group], [2]uint32{activity, task})
+			}
+		}
+	}
+	return missions
+})
+
+// lentByMission tells whether a ship a page gives is the one a mission of its
+// event lent, still with the commander. The first is a loan and the page's last
+// reward makes her permanent, not a second one [W EN: Big Lessons for the Little
+// Lady, "if Little Formidable does not permanently join your fleet by the time the
+// event ends, she leaves your fleet"; Recent News 2024, "complete them all to have
+// Shinano-chan permanently join your fleet"]. The ships lent by a mission stay
+// here from the start, so the reward has nothing to add.
+func (tx *Tx) lentByMission(templateID uint32) (bool, error) {
+	group := shipGroup(templateID)
+	missions := lentMissions()[group]
+	if len(missions) == 0 {
+		return false, nil
+	}
+	tasks, err := tx.ListActivityTasks(tx.ctx, tx.commanderID)
+	if err != nil {
+		return false, err
+	}
+	if !slices.ContainsFunc(tasks, func(task db.ListActivityTasksRow) bool {
+		return task.Finished && slices.Contains(missions, [2]uint32{task.ActID, task.TaskID})
+	}) {
+		return false, nil
+	}
+	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(ships, func(ship db.Ship) bool { return shipGroup(ship.TemplateID) == group }), nil
+}
+
 // npcCopyGiven tells whether the commander got a copy of its own of a lent
 // ship after the loan began: its event's prize, from before lentShipDrop, when
 // it was given apart.

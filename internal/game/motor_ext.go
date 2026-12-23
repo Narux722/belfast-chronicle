@@ -879,12 +879,6 @@ var oldEventBossForceLoopExt = func(template *chapterTemplate, info *protobuf.CU
 
 }
 
-// refillWaveExt are the enemies a map brings once every wave is down and the
-// boss is still due (default: none).
-var refillWaveExt = func(session *chapterSession) []*protobuf.CHAPTERCELLINFO_P13 {
-	return nil
-}
-
 // allStarsExt tells whether a won sortie meets every star (default: no, each
 // by its rule).
 var allStarsExt = func(rules [3][2]uint32, counters [3]*uint32) bool {
@@ -914,12 +908,6 @@ var mapQuotaCountsExt = func(elite uint32, chapters []*protobuf.EXPEDITION_DAILY
 // (default: no).
 var mapQuotasLiftedExt = func() bool {
 	return false
-}
-
-// pageShipKeptExt tells whether a page reward ship is skipped because the
-// commander already keeps it (default: no).
-var pageShipKeptExt = func(tx *Tx, templateID uint32) (bool, error) {
-	return false, nil
 }
 
 // transportDrawnExt tells whether the game can show a Grand Capture's transport

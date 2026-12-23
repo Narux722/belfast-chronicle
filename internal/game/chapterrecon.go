@@ -452,6 +452,9 @@ func readGroupRecon(ctx context.Context, queries *db.Queries, commanderID uint32
 		if s.meta, err = metaAttrAdditions(ctx, queries, ship); err != nil { // motor: a META ship's additions
 			return groupRecon{}, err
 		}
+		if err := s.develop(ctx, queries); err != nil { // motor: a research ship's (shippower.go)
+			return groupRecon{}, err
+		}
 		if s.retrofits, err = queries.ListShipTransforms(ctx, ship.ID); err != nil {
 			return groupRecon{}, err
 		}

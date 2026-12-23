@@ -1137,8 +1137,7 @@ func (tx *Tx) ptOperation(config activityConfig, cmd, arg1, arg2 uint32, now tim
 		if i < len(row.DropClient) && len(row.DropClient[i]) >= 3 {
 			drop := row.DropClient[i]
 			if drop[0] == dropTypeShip {
-				// motor: an extension point (motor_ext.go), the lent ship's "joins your fleet"
-				skip, err := pageShipKeptExt(tx, drop[1])
+				skip, err := tx.lentByMission(drop[1]) // motor: the lent ship's "joins your fleet" (npcloans.go)
 				if err != nil {
 					giveErr = err
 				}
