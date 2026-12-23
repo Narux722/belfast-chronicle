@@ -4,8 +4,8 @@ package game
 
 // More item drops in the campaign (local), asked to make farming
 // pleasant. Upstream's loot follows one capture (scenarioDrops, battle.go):
-// a common enemy fleet gives 9 coins and nothing else; a boss a Specialized
-// Core, 44 coins, draws from each of the chapter's award pools (one of the
+// a common enemy fleet gives 9 coins and nothing else; a boss its Specialized
+// Cores, 44 coins, draws from each of the chapter's award pools (one of the
 // tech packs, three of the gear parts...: bossloot.go) and one ship. The same loot is
 // rolled for the Operational Handover's sorties (chapterauto.go).
 //
@@ -69,9 +69,9 @@ func bossItemDraws(base int) int {
 	return base * dropRates().itemMultiplier
 }
 
-// bossCores is the Specialized Cores a boss gives.
-func bossCores() uint32 {
-	return uint32(dropRates().itemMultiplier)
+// localBossCores is the Specialized Cores a boss gives.
+func localBossCores(official uint32) uint32 {
+	return official * uint32(dropRates().itemMultiplier)
 }
 
 // enemyItemDrops adds a common enemy fleet's item draws to its loot.
@@ -100,6 +100,6 @@ func localEnemyItemDrops(template *chapterTemplate, drops []*protobuf.DROPINFO) 
 // The layer comes in through the engine's extension points.
 func init() {
 	enemyItemDropsExt = localEnemyItemDrops
-	bossCoresExt = bossCores
+	bossCoresExt = localBossCores
 	bossItemDrawsExt = bossItemDraws
 }
