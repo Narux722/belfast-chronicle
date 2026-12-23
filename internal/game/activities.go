@@ -372,6 +372,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: World Within the Painting, tiles and landmarks (worldinpicture.go)
 	case activityTypeWorldInPicture:
 		return (*Game).worldPictureOperation
+	// motor: the April Fools' page of the Bulins (aprilreward.go)
+	case activityTypeAprilReward:
+		return (*Game).aprilRewardOperation
 	// motor: the castle investigation and its dice (castle.go)
 	case activityTypeCastle:
 		return (*Game).castleOperation

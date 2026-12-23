@@ -102,6 +102,7 @@ The longest list of fixes so far. What a player notices first:
 - **The coloring books give the reward of each picture**, which only the official server knew: Dreams of Love and Peace gives Little Illustrious, Akashi's Fanbook her outfit, Fanclub Sleepover Jupiter's and three vouchers to rent one, and the books of the Lunar New Year of 2022 and 2023 their Red Envelopes and An Shan. Their pictures were finished for nothing.
 - **Darkness Within Dawn** (February 2022): its decoding game had no way to open a grid. Each Info Pt of its missions opens one, every ten give their reward, and the sixty of them the Intel Report - Expedition Log.
 - **The Lunar New Year of 2022**: its Red Envelopes come from every part of it (the coin run, the drawing book, the chests of the World Within the Painting and Ying Swei's Spring Travels) and the 25th gives U-73's New Year's Chemistry; the painting gives Hai Chi and Hai Tien, the 35th walk Ying Swei's Snowy Pine's Warmth, and the battles of its boss, Bristol, the contribution points and the materials of the others of the series.
+- **Band of Bulins** (April Fools of 2022): the page lights its three stars, opens its battle and gives the Oath of the Bulins.
 
 ## Rewards, missions and the depot
 
