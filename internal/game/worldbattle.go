@@ -218,7 +218,7 @@ func (game *Game) finishWorld(client *connection.Client, req *protobuf.CS_40003)
 		}
 		ships := settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 			return shipBattleExp(world, 1+skillExp(ship)/100, score, ship, ship.ID == flagship, ship.ID == mvp)
-		}, win, flagship, mvp)
+		}, win, mvp)
 		ships.keepAffinityAndMorale(byID) // motor: Operation Siren gives no affinity and costs no morale (affinity.go)
 		reply.ShipExpList = ships.exps
 		reply.PlayerExp = proto.Uint32(0)

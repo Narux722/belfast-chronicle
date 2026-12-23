@@ -189,7 +189,7 @@ func TestEngine_Medals_ExpOfAnyStar(t *testing.T) {
 	}
 	ship := db.Ship{ID: 7, TemplateID: other, Level: 10, MaxLevel: 70, Energy: 150}
 	stats := []*protobuf.STATISTICSINFO{{ShipId: proto.Uint32(7)}}
-	got := settleBattleShips(stats, map[uint32]db.Ship{7: ship}, func(db.Ship) uint32 { return 120 }, true, 7, 7)
+	got := settleBattleShips(stats, map[uint32]db.Ship{7: ship}, func(db.Ship) uint32 { return 120 }, true, 7)
 	if len(got.events) != 1 || got.events[0].SubType != TaskSubSortieExp || got.events[0].Count != 120 || got.events[0].Nation != 2 {
 		t.Fatalf("EXP event of template %d: %+v", other, got.events)
 	}
