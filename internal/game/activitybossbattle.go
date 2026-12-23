@@ -320,6 +320,11 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 			// motor: the stage's per-enemy event PT (eventpt.go), like a map's
 			// (the 2024 Joint Operation gave the fireworks' stars, wiki CN)
 			reply.DropInfo = append(reply.DropInfo, eventPTBattleDrops(nil, req.GetData(), false, now)...)
+			chosen, err := chosenCompanions(tx.ctx, tx.Queries, tx.commanderID, now)
+			if err != nil {
+				return err
+			}
+			reply.DropInfo = append(reply.DropInfo, companionBossDrops(req.GetData(), companionFleet{req.GetStatistics(), byID, chosen}, now)...) // a companion page's (companiontrust.go)
 		}
 		for _, event := range bossRushWinEvents(req, expedition, max(score, scoreC+1), 0) {
 			tx.event(event)

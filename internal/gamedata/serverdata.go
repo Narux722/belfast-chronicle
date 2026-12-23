@@ -44,6 +44,7 @@ var serverContent = []string{
 	"pay_data_display.json",
 	"puzzle_clues.json",
 	"single_event_awards.json",
+	"task_awards.json",
 	"world_port_pools.json",
 	"world_record_files.json",
 }

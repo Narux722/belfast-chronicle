@@ -165,6 +165,9 @@ func loadTaskData() error {
 			delete(taskConfigs, id)
 			continue
 		}
+		if awards, ok := officialTaskAwards()[id]; ok { // motor: what the official server gave (taskawards.go)
+			config.awards = awards
+		}
 		config.target = parseTaskTarget(config.TargetID)
 		config.target = bossAfloatTarget(id, config) // motor: bossafloat.go (sub_type 16 counts by task id)
 		config.target = clueTaskTarget(id, config)   // motor: bosssinglevariable.go (sub_type 9006 counts by task id)

@@ -17,6 +17,10 @@ package game
 //     counts (data2 is what counted so far); the other items have no such
 //     limit. The medal levels up with its own request (CS_12408,
 //     loveletters.go);
+//   - the limited one is what bosses give (companion_trust.json), twice with the
+//     character chosen afloat; the other, the three missions of its days, 500, 800
+//     and 1500 as the page says before giving them (loveactivity_ui_4_1 to _3),
+//     where their award_display says 100 (task_awards.json);
 //   - its scene reads the medal of the character chosen as it opens
 //     (LoveLetterActivityScene, LoveLetterProxy:GetGroupData): with none, data1
 //     0, it stays loading and there is no way out of it.
@@ -114,6 +118,33 @@ func loveLetterDefault(ctx context.Context, queries *db.Queries, commanderID uin
 		return character, nil
 	}
 	return loveLetterAkashi, nil
+}
+
+// chosenCompanions are the characters chosen on the running pages whose ship is
+// the commander's choice (companiontrust.go), by page.
+func chosenCompanions(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (map[uint32]uint32, error) {
+	var chosen map[uint32]uint32
+	for _, page := range companionPages() {
+		config, open := openActivity(page.Activity, now)
+		if !page.ChosenShip || !open {
+			continue
+		}
+		state, err := activityState(ctx, queries, commanderID, config)
+		if err != nil {
+			return nil, err
+		}
+		character := state.Data1
+		if character == 0 { // the one it opens with (loveLetterTarget)
+			if character, err = loveLetterDefault(ctx, queries, commanderID); err != nil {
+				return nil, err
+			}
+		}
+		if chosen == nil {
+			chosen = map[uint32]uint32{}
+		}
+		chosen[page.Activity] = character
+	}
+	return chosen, nil
 }
 
 // letterCharacter is the character with a love letter medal a ship group is, its

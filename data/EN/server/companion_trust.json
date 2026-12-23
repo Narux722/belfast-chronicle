@@ -91,6 +91,20 @@
     {
       "activity": 50341,
       "_source": "A Note Through the Firmament - Final: wiki EN, Recent News of 2026-01-15, the same rule with the event's stages, which the client's own rows pay ([50341, 610, n]); the campaign's amounts, those of the other pages (deduced)"
+    },
+    {
+      "activity": 50400,
+      "chosen_ship": true,
+      "drop": [8, 120001],
+      "campaign_times": 2,
+      "hard_maps": true,
+      "event_bosses": {
+        "1999901": 2,
+        "1999902": 4,
+        "1999903": 6,
+        "1999904": 8
+      },
+      "_source": "Operation Valentine, Sweet Memories: wiki EN, its drops by chapter, 3 = 14 to 16 = 40, twice with the chosen ship in the fleet that beats the boss. Wiki JP: 14 (28) on chapter 3 and 32 (64) on 12, the ship has to be afloat, the hard maps count. The boss battle that ran with it, Spring Auction Adventure: 2, 4, 6 and 8 for Easy, Normal, Hard and EX (wiki CN and JP; the Custom Challenge isn't known). The stages of other events aren't known either: none ran those days. At most 400 a day, from the page's config_data. Inferred: that a hard map gives what its chapter does"
     }
   ]
 }
