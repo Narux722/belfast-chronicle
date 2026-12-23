@@ -33,6 +33,8 @@ type taskConfig struct {
 	awards [][]uint32 // award_display
 	target taskTarget // target_id
 	next   []uint32   // next_task
+	// motor: what an auction has to be worth (TaskSubAuctionLotTotal, auction.go)
+	worth uint32
 }
 
 // weekly_task_template row (WeekPtTask)
@@ -167,6 +169,9 @@ func loadTaskData() error {
 		config.target = bossAfloatTarget(id, config) // motor: bossafloat.go (sub_type 16 counts by task id)
 		config.target = clueTaskTarget(id, config)   // motor: bosssinglevariable.go (sub_type 9006 counts by task id)
 		config.next = gamedata.IDs(config.NextTask)
+		if config.SubType == TaskSubAuctionLotTotal { // motor: done at 1 (auction.go)
+			config.worth, config.TargetNum = config.TargetNum, 1
+		}
 		taskConfigs[id] = config
 		taskIDsBySubType[config.SubType] = append(taskIDsBySubType[config.SubType], id)
 	}

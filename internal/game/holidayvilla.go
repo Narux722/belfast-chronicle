@@ -57,6 +57,11 @@ const (
 
 	taskSubVitems          = 1007 // TASK_SUB_TYPE_VITEMS: an activity's items handed in
 	taskTypeActivityRepeat = 16   // Task.TYPE_ACTIVITY_REPEAT: open again once claimed
+	// taskTypeRepeatable is Task.TYPE_REPEATABLE, the Auction's two ("Win items
+	// worth a total of at least 2,000,000 Bid Coins in a single auction",
+	// marked as repeatable on its page): claimed, the client keeps it as it is
+	// (SubmitTaskCommand.CheckTaskType) and waits for its progress.
+	taskTypeRepeatable = 20
 	// TaskSubVillaRecord is task_data_template sub type 421: the villa's sites
 	// seen, target_id the sites ("Collect all records of the residential
 	// area").
@@ -370,6 +375,24 @@ func (tx *Tx) finishActivityTasksHandingIn(actID uint32, tasks []activityTask) (
 	return append(drops, extra...), removed, bags, nil
 }
 
+// reopenRepeatables opens again the repeatable tasks kept as finished by an
+// earlier version, which claimed them once for ever.
+func (tx *Tx) reopenRepeatables() error {
+	rows, err := tx.ListActivityTasks(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if !row.Finished || taskConfigs[row.TaskID].Type != taskTypeRepeatable {
+			continue
+		}
+		if err := tx.AdminActivityDeleteTask(tx.ctx, db.AdminActivityDeleteTaskParams{CommanderID: tx.commanderID, ActID: row.ActID, TaskID: row.TaskID}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // pushHandedIn tells the client, after a claim's reply, the bags the claim
 // took items from (the client takes none itself, and the reply's drops it
 // adds on its own) and the tasks that are open again.
@@ -377,9 +400,19 @@ func (game *Game) pushHandedIn(client *connection.Client, actID uint32, tasks []
 	ctx := context.Background()
 	now := time.Now()
 	again := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(actID)}
+	fromZero := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(actID)}
 	for _, task := range tasks {
+		list := again
+		if taskConfigs[task.taskID].Type == taskTypeRepeatable {
+			list = fromZero // the client still has it
+		}
 		if taskRepeats(taskConfigs[task.taskID]) {
-			again.Tasks = append(again.Tasks, &protobuf.ACT_TASK{Id: proto.Uint32(task.taskID), Progress: proto.Uint32(0)})
+			list.Tasks = append(list.Tasks, &protobuf.ACT_TASK{Id: proto.Uint32(task.taskID), Progress: proto.Uint32(0)})
+		}
+	}
+	if len(fromZero.Tasks) > 0 {
+		if err := client.Push(&protobuf.SC_20202{Info: []*protobuf.ACT_TASK_LIST{fromZero}}); err != nil {
+			return err
 		}
 	}
 	if len(again.Tasks) > 0 {
