@@ -353,6 +353,22 @@ func rotationRules() (map[string][]Rule, error) {
 	if len(permits) > 0 {
 		rules["item_virtual_data_statistics"] = append(rules["item_virtual_data_statistics"], permits...)
 	}
+	// what its pages ask for in tables with dates of their own (local_rotationborrowed.go)
+	borrowed := voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays))
+	raids, err := raidRules(rotation.ID, openIDs, fields, borrowed)
+	if err != nil {
+		return nil, err
+	}
+	if len(raids) > 0 {
+		rules["expedition_daily_template"] = append(rules["expedition_daily_template"], raids...)
+	}
+	island, err := islandTaskRules(rotation.ID, openIDs, fields, borrowed)
+	if err != nil {
+		return nil, err
+	}
+	if len(island) > 0 {
+		rules["island_task"] = append(rules["island_task"], island...)
+	}
 	rules["activity_template"] = append(rules["activity_template"], pageDates(rotation.ID, openIDs, fields, rotationEndFor(endFrom, config.DurationDays))...)
 	// the open vote activities' stages vote and show in the rotation's window:
 	// their activity_vote rows keep their own official dates (VoteGroup:GetStage
