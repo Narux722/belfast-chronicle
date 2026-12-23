@@ -25,6 +25,7 @@ import (
 type spweaponConfig struct {
 	Type      uint32   `json:"type"`
 	Rarity    uint32   `json:"rarity"`
+	Level     uint32   `json:"level"` // motor: 1 for +0 (questmore.go)
 	Next      uint32   `json:"next"`
 	Prev      uint32   `json:"prev"`
 	UpgradeID uint32   `json:"upgrade_id"`
@@ -410,6 +411,7 @@ func (game *Game) handleUpgradeSpWeapon(client *connection.Client, req *protobuf
 			return err
 		}
 		row.TemplateID, row.Pt = id, pt
+		tx.questStateChanged() // motor: "Upgrade any Augment Module ... to +10" (questmore.go)
 		return tx.saveSpWeapon(row)
 	})
 	if err != nil && !refused(err) {
@@ -459,6 +461,7 @@ func (game *Game) handleReforgeSpWeapon(client *connection.Client, req *protobuf
 		if err := tx.paySpWeapon(0, config.upgrade().ResetItems); err != nil {
 			return err
 		}
+		tx.event(TaskEvent{SubType: taskSubAugmentConverted, Target: config.Rarity, Count: 1}) // motor: "Convert any Augment Module of Elite or higher rarity" (questmore.go)
 		row.AttrTemp1, row.AttrTemp2 = rollSpWeapon(config, 1)
 		reply.AttrTemp_1, reply.AttrTemp_2 = proto.Uint32(row.AttrTemp1), proto.Uint32(row.AttrTemp2)
 		return tx.saveSpWeapon(row)

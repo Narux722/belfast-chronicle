@@ -375,6 +375,7 @@ func (tx *Tx) developBlueprint(shipID, count uint32, fateNeed bool, pay func(con
 	if err := pay(config); err != nil {
 		return err
 	}
+	tx.event(TaskEvent{SubType: taskSubBlueprintDevelop, Count: 1}) // motor: "Enhance any blueprint ship in the Shipyard 7 times" (questmore.go)
 	var effects []blueprintLevel
 	if after.level > before.level {
 		effects = append(effects, config.levels[before.level:after.level]...)

@@ -600,6 +600,7 @@ func (op *worldOp) pressing(randomID uint32) error {
 	}
 	op.state.CleanChapters = append(op.state.CleanChapters, randomID)
 	op.happened.Pressed = append(op.happened.Pressed, randomID)
+	op.tx.event(TaskEvent{SubType: taskSubZoneSecured, Count: 1}) // motor: "Sortie and secure any Zone in Operation Siren" (questmore.go)
 	op.securedEvents()
 	for i := range op.state.ChapterAwards {
 		award := &op.state.ChapterAwards[i]

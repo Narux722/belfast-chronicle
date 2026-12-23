@@ -135,8 +135,12 @@ func monthShopInfo(ctx context.Context, queries *db.Queries, commanderID uint32,
 func (game *Game) handleMonthShopping(client *connection.Client, req *protobuf.CS_16201) error {
 	var drops []*protobuf.DROPINFO
 	err := game.tx(context.Background(), client, func(tx *Tx) (err error) {
-		tx.event(manualEvent(taskSubManualCoreShop, 0, 1)) // motor: manualsteps.go, the Manual's "buy in the Core Shop (Mo.)"
 		drops, err = tx.buyMonthShopGoods(req.GetType(), req.GetId(), req.GetCount(), time.Now())
+		for _, drop := range drops {
+			// motor: manualsteps.go, the Manual's "buy in the Core Shop (Mo.)", and
+			// the mission that names what to buy, "one Type 1 AP Shell"
+			tx.event(manualEvent(taskSubManualCoreShop, drop.GetId(), 1))
+		}
 		return err
 	})
 	if err != nil && !refused(err) {

@@ -69,10 +69,31 @@ package game
 //     final reward, AnniversaryNineInvitationPage reads it): the targets
 //     claimed (submit_time). The activities' tasks keep theirs
 //     (activityTaskProgress).
+//
+// The third, the missions of the returning player campaign (type 15,
+// reflux.go): nine of its thirty never moved, and its last seven milestones
+// ask for the points of them all. Those that are a state:
+//   - 45 "Upgrade the Type 1 AP Shell to +11" (target_id its templates from
+//     +11 up): that gear owned, as 1060;
+//   - 152 "Buy one Type 1 AP Shell from the Core Shop" (target_id its drops):
+//     bought, or already owned, whatever its enhancement (the notes of
+//     November 2022: the ones who had bought it could not complete it, fixed);
+//     the Manual's, with no target, any purchase (manualsteps.go);
+//   - 201 "Upgrade any Augment Module of Elite or higher rarity to +10"
+//     (target_id the rarity, target_id_2 the +N): that augment owned;
+//   - 1045 "Raise the Level Cap of Unicorn to 105 or higher" (target_id a
+//     ship group): the highest cap of its ships.
+//
+// And those that happen: 191 a research ship developed (developBlueprint),
+// 202 an augment's attributes converted (handleReforgeSpWeapon, target its
+// rarity), 310 a zone of Operation Siren secured (worldOp.pressing). 35, 44
+// and 151, the other three, are also other missions'.
+//
 // None of these states comes with a task event of its own: the requests
 // that change them call questStateChanged, so the tasks go up at once.
 
 import (
+	"encoding/json"
 	"slices"
 	"sync"
 	"time"
@@ -102,6 +123,13 @@ const (
 	taskSubPacmanLevels  = 436  // Reverse Pac-Man levels of target_id passed
 	taskSubGearOwned     = 1060 // gear of the templates of target_id owned
 	taskSubMonopolyLaps  = 109  // laps around the open Monopoly board
+
+	taskSubGearUpgraded     = 45   // gear of the templates of target_id owned
+	taskSubBlueprintDevelop = 191  // a research ship developed
+	taskSubAugmentUpgraded  = 201  // an augment of rarity target_id at +target_id_2 owned
+	taskSubAugmentConverted = 202  // an augment's attributes rerolled (target: its rarity)
+	taskSubZoneSecured      = 310  // a zone of Operation Siren secured
+	taskSubLevelCap         = 1045 // the level cap of ship group target_id
 
 	medalTypeActivity = 2 // Task.MEDAL_TYPE_ACT: album_config {2, activity_medal_template id}
 )
@@ -187,6 +215,21 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 		return s.campProgress(config.SubType, ids, time.Now())
 	case taskSubPacmanHired, taskSubPacmanLevels:
 		return s.pacmanProgress(config.SubType, ids)
+	case taskSubGearUpgraded:
+		return s.gearOwned(ids)
+	case taskSubManualCoreShop:
+		return s.coreShopGearOwned(config)
+	case taskSubAugmentUpgraded:
+		return s.augmentsAt(target, gamedata.IDs(config.TargetID2))
+	case taskSubLevelCap:
+		ships, err := s.loadShips()
+		best := uint32(0)
+		for _, ship := range ships {
+			if shipGroup(ship.TemplateID) == target {
+				best = max(best, ship.MaxLevel)
+			}
+		}
+		return best, true, err
 	case taskSubGearOwned:
 		if len(ids) == 0 {
 			return 0, false, nil
@@ -310,6 +353,56 @@ func (s *questState) gearOwned(ids []uint32) (uint32, bool, error) {
 	equipped, err := s.queries.ListShipEquipmentsByCommander(s.ctx, s.commanderID)
 	for _, row := range equipped {
 		if slices.Contains(ids, row.EquipID) {
+			owned++
+		}
+	}
+	return owned, true, err
+}
+
+// coreShopGearOwned is, for a mission that names the gear to buy in the Core
+// Shop ([type, id] drops), how many pieces of it the commander has at any
+// enhancement. The ones that name nothing count the purchases alone.
+func (s *questState) coreShopGearOwned(config taskConfig) (uint32, bool, error) {
+	var templates []uint32
+	for _, id := range dropTargets(config.TargetID, dropTypeEquip) {
+		for id != 0 && !slices.Contains(templates, id) {
+			templates = append(templates, id)
+			id = equipUpgrades[id].Next
+		}
+	}
+	if len(templates) == 0 {
+		return 0, false, nil
+	}
+	return s.gearOwned(templates)
+}
+
+// dropTargets are the ids of the drops of dropType a target_id names as
+// [type, id] pairs.
+func dropTargets(raw json.RawMessage, dropType uint32) []uint32 {
+	var drops [][]uint32
+	if json.Unmarshal(raw, &drops) != nil {
+		return nil
+	}
+	var ids []uint32
+	for _, drop := range drops {
+		if len(drop) == 2 && drop[0] == dropType {
+			ids = append(ids, drop[1])
+		}
+	}
+	return ids
+}
+
+// augmentsAt is how many augments of rarity or more the commander has at
+// +level[0] or more, in the bag or on a ship. Their level is one more than
+// the +N the game shows (SpWeaponInfoLayer: GetLevel() - 1).
+func (s *questState) augmentsAt(rarity uint32, level []uint32) (uint32, bool, error) {
+	if len(level) == 0 {
+		return 0, true, nil
+	}
+	rows, err := s.queries.AdminListSpWeapons(s.ctx, s.commanderID)
+	owned := uint32(0)
+	for _, row := range rows {
+		if config := spweapons[row.TemplateID]; config.Rarity >= rarity && config.Level > level[0] {
 			owned++
 		}
 	}
