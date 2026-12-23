@@ -106,7 +106,7 @@ func bossHpRate(hp, damage uint32) uint32 {
 func bossPtActivities(id uint32) []uint32 {
 	var linked []uint32
 	for _, config := range activityConfigs {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+		if !isPTPage(config.Type) { // motor: every page of points (ptpicks.go)
 			continue
 		}
 		if pt, ok := eventPtConfigs[config.ConfigID]; ok && pt.LinkID == id {

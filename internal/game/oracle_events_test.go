@@ -270,6 +270,8 @@ func TestEngine_Events_PTWithoutClient(t *testing.T) {
 // TestEngine_Events_PTFollowsARotation: each drop of event_pt_drops.json is
 // paid by an activity of some rotation, and only while it runs. The rotations
 // are the layer's: which ones its active one opens, TestLocal_Events_PTOfTheActiveRotation.
+// The activities that wait for their screen, out of the rotation meanwhile, are in
+// its "pendientes".
 func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 	raw, err := gamedata.ServerFile("event_rotation.json")
 	if err != nil || raw == nil {
@@ -281,13 +283,22 @@ func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 			Events []struct {
 				Activities []uint32 `json:"activities"`
 			} `json:"events"`
+			Waiting []struct {
+				Activities []uint32 `json:"activities"`
+			} `json:"pendientes"`
 		} `json:"rotations"`
 	}
 	if err := json.Unmarshal(raw, &rot); err != nil {
 		t.Fatal(err)
 	}
 	ofRotation := map[uint32][]string{}
+	waiting := map[uint32]bool{}
 	for _, r := range rot.Rotations {
+		for _, ev := range r.Waiting {
+			for _, a := range ev.Activities {
+				waiting[a] = true
+			}
+		}
 		for _, ev := range r.Events {
 			for _, a := range ev.Activities {
 				ofRotation[a] = append(ofRotation[a], r.ID)
@@ -303,7 +314,9 @@ func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 			}
 			views[a] = true
 			if len(ofRotation[a]) == 0 {
-				t.Errorf("activity %d of event_pt_drops.json is in no rotation", a)
+				if !waiting[a] {
+					t.Errorf("activity %d of event_pt_drops.json is in no rotation", a)
+				}
 				continue
 			}
 			t.Run(strconv.FormatUint(uint64(a), 10), func(t *testing.T) {

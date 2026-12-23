@@ -185,7 +185,7 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 	now := time.Now()
 	paged := false // a page counts it: the rankings read its total
 	for _, config := range openActivities(now) {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+		if !isPTPage(config.Type) {
 			continue
 		}
 		row, ok := tables.pts[config.ConfigID]
@@ -429,7 +429,7 @@ func (tx *Tx) creditBattlePT(kills uint32, now time.Time) error {
 		return nil
 	}
 	for _, config := range openActivities(now) {
-		if config.Type != activityTypePTBuff && config.Type != activityTypePTBuffMark2 {
+		if !isPTPage(config.Type) {
 			continue
 		}
 		row, ok := tables.pts[config.ConfigID]
