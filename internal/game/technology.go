@@ -330,11 +330,17 @@ func (tx *Tx) rollResearch(level uint32) error {
 		rand.Shuffle(len(ids), func(i, j int) { ids[i], ids[j] = ids[j], ids[i] })
 	}
 	var picks []uint32
+	developed, err := tx.developedShips() // motor: whose Targeted projects aren't offered (researchtargets.go)
+	if err != nil {                       // motor: idem
+		return err // motor: idem
+	} // motor: idem
 	if state.Focus != 0 {
-		researchShuffleExt(focused) // motor: an extension point (motor_ext.go)
+		researchShuffleExt(focused)                // motor: an extension point (motor_ext.go)
+		focused = offerTargets(focused, developed) // motor: (researchtargets.go)
 		picks = append(picks, focused[:min(researchFocusOffersExt(), len(focused))]...)
 	}
-	researchShuffleExt(all) // motor: an extension point (motor_ext.go)
+	researchShuffleExt(all)            // motor: an extension point (motor_ext.go)
+	all = offerTargets(all, developed) // motor: (researchtargets.go)
 	for _, id := range all {
 		if len(picks) >= researchOffers {
 			break
