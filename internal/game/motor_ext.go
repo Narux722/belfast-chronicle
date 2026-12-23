@@ -813,7 +813,7 @@ var guildJoinsCapExt = func() uint32 {
 // playerBattleExpExt is the commander EXP of a battle from its A-rank EXP,
 // base, the cuts by level gap, and what else multiplies it, boost (default:
 // the official one, playerBattleExpBase).
-var playerBattleExpExt = func(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
+var playerBattleExpExt = func(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps levelGaps, boost float64) uint32 {
 	return playerBattleExpBase(enemyLevel, score, base, commanderLevel, gaps, boost)
 }
 

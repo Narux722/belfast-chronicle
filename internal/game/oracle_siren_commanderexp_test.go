@@ -45,12 +45,14 @@ func TestOracle_Siren_EnemyLevel(t *testing.T) {
 // TestOracle_Siren_CommanderExp: the EXP of a battle won with 6 ships and an
 // S, 59 in the campaign: 0.8 of it from a common fleet, all of it from a
 // humanoid one, none from a reinforcement; half of it over 30 levels and a
-// tenth over 60 (CN wiki, 升级经验; EN wiki, Experience).
+// tenth over 60 (CN wiki, 升级经验; EN wiki, Experience). The 48 and the 24 of
+// a common fleet, and the boss's 59, are those of a recording of the official
+// game: 47.52, 23.76 and 59.4 to the nearest whole number.
 func TestOracle_Siren_CommanderExp(t *testing.T) {
 	official(t)
 	for _, c := range []struct{ enemy, over, want uint32 }{
-		{sirenCommon, 0, 47}, {sirenCommon, 30, 47}, {sirenCommon, 31, 23}, {sirenCommon, 60, 23}, {sirenCommon, 61, 4},
-		{sirenHumanoid, 0, 59}, {sirenHumanoid, 30, 59}, {sirenHumanoid, 31, 29}, {sirenHumanoid, 60, 29}, {sirenHumanoid, 61, 5},
+		{sirenCommon, 0, 48}, {sirenCommon, 30, 48}, {sirenCommon, 31, 24}, {sirenCommon, 60, 24}, {sirenCommon, 61, 5},
+		{sirenHumanoid, 0, 59}, {sirenHumanoid, 30, 59}, {sirenHumanoid, 31, 30}, {sirenHumanoid, 60, 30}, {sirenHumanoid, 61, 6},
 		{sirenReinforce, 0, 0}, {sirenReinforce, 61, 0},
 	} {
 		if got := worldCommanderExp(c.enemy, 80, scoreS, 6, 80+c.over); got != c.want {
