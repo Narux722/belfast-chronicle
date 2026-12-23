@@ -179,3 +179,50 @@ func TestLocal_Rotation_ReplacedPageKeepsWhatWasDone(t *testing.T) {
 		t.Errorf("the rows of the page that leaves were not kept apart (%v)", err)
 	}
 }
+
+// TestLocal_Rotation_ReplacedPageOfAnotherSlot: a page two rotations had, done in one
+// and saved with it: the one that stays has it claimed even if the other rotation is
+// not played again, and that slot no longer holds it.
+func TestLocal_Rotation_ReplacedPageOfAnotherSlot(t *testing.T) {
+	const gone, stays, neighbour = 50323, 5105, 5047 // Beneath Clear, Starry Skies, and a page of the other rotation
+	old, own := checkIDs(activityConfigs[gone].ConfigData), checkIDs(activityConfigs[stays].ConfigData)
+	if len(old) == 0 || len(old) != len(own) {
+		t.Skip("the data has no Beneath Clear, Starry Skies")
+	}
+	before := gamedata.RotationConfig{Active: "rB", Generation: "test", Rotations: []gamedata.RotationEntry{
+		{ID: "rA", Events: []gamedata.RotationEvent{{Name: "a", Activities: []uint32{stays}}}},
+		{ID: "rB", Events: []gamedata.RotationEvent{{Name: "b", Activities: []uint32{gone, neighbour}}}},
+	}}
+	after := before
+	after.Active = "rA"
+	after.Rotations = []gamedata.RotationEntry{
+		{ID: "rA", Events: before.Rotations[0].Events, Replaced: map[string]uint32{strconv.Itoa(gone): stays}},
+		{ID: "rB", Events: []gamedata.RotationEvent{{Name: "b", Activities: []uint32{neighbour}}}},
+	}
+	store := newBase(t)
+	commander := int64(newTestCommander(t, store, time.Now()).ID)
+	change(t, store, before)
+	seed(t, store, "commander_tasks", db.SlotRow{"commander_id": commander, "task_id": int64(old[0]), "progress": int64(10), "accept_time": int64(5), "submit_time": int64(77)})
+	for _, id := range []int64{gone, neighbour} {
+		seed(t, store, "commander_activities", db.SlotRow{"commander_id": commander, "activity_id": id, "data1": int64(9), "data2": int64(0), "data3": int64(7), "data4": int64(0), "data1_list": "[]", "str_data1": ""})
+	}
+	for range 2 {
+		err := store.InTx(context.Background(), func(q *db.Queries) error {
+			if err := switchRotation(context.Background(), q, after, time.Now()); err != nil {
+				return err
+			}
+			return mergeReplaced(context.Background(), q, after, time.Now())
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows := rowsOf(t, store, "commander_tasks", "task_id", old[0], own[0])
+		if len(rows) != 1 || slotInt(rows[0]["task_id"]) != int64(own[0]) || slotInt(rows[0]["submit_time"]) != 77 {
+			t.Errorf("the mission claimed in the other rotation is %v, want %d claimed", rows, own[0])
+		}
+	}
+	change(t, store, before) // the other rotation again, with the file of before: what is left in its slot
+	if rows := rowsOf(t, store, "commander_activities", "activity_id", gone, neighbour); len(rows) != 1 || slotInt(rows[0]["activity_id"]) != neighbour {
+		t.Errorf("the slot of the other rotation gave back %v, want only %d", rows, neighbour)
+	}
+}

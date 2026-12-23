@@ -9,7 +9,7 @@ package game
 //
 // What a commander did in the one that leaves goes to the one that stays, once, at the
 // first start with the rotation active (after its slot is back, for one that was
-// played and left): each mission keeps the greater progress of the two, and one
+// played and left), wherever it was done, another rotation's slot too: each mission keeps the greater progress of the two, and one
 // claimed in either stays claimed, so nothing is lost and nothing is paid again. Both
 // pages have the same missions in the same order (the client's rows), a list of
 // missions by place and a frame by the number of the task. The rows of the page that
@@ -27,14 +27,6 @@ import (
 	"github.com/ggmolly/belfast/internal/logger"
 )
 
-// replacedTables are the tables with what a commander did in a page that can be
-// replaced, with the column of its activity (commander_tasks goes by mission).
-var replacedTables = []struct{ table, column string }{
-	{"commander_activities", "activity_id"},
-	{"commander_activity_key_values", "activity_id"},
-	{"commander_activity_tasks", "act_id"},
-}
-
 // mergeReplaced moves what was done in the active rotation's replaced pages.
 func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, now time.Time) error {
 	rotation, found := config.Find(config.Active)
@@ -50,6 +42,9 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 	slices.Sort(gone)
 	for _, from := range gone {
 		to := rotation.Replaced[strconv.FormatUint(uint64(from), 10)]
+		if err := takeFromSlots(ctx, queries, config, activityConfigs[from]); err != nil {
+			return fmt.Errorf("activity %d in the slots: %w", from, err)
+		}
 		moved, err := mergeActivity(ctx, queries, activityConfigs[from], activityConfigs[to])
 		if err != nil {
 			return fmt.Errorf("activity %d to %d: %w", from, to, err)
@@ -63,6 +58,76 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 			return err
 		}
 		logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: what was done in %d is in %d, the page that stands in for it", rotation.ID, from, to))
+	}
+	return nil
+}
+
+// takeFromSlots brings back what was done in a page that leaves when another rotation
+// holds it: a page two rotations in a row had is saved with the one it was played in,
+// and the page that stays would pay again what was claimed there. The rows leave that
+// slot, whose rotation no longer opens the page, and are joined to the live ones.
+func takeFromSlots(ctx context.Context, queries *db.Queries, config gamedata.RotationConfig, from activityConfig) error {
+	tasks := map[int64]bool{}
+	for _, task := range checkIDs(from.ConfigData) {
+		tasks[int64(task)] = true
+	}
+	tables := []struct {
+		table, column string
+		mine          func(int64) bool
+		key, fields   []string
+	}{
+		{"commander_activity_tasks", "act_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "act_id", "task_id"}, []string{"progress", "finished"}},
+		{"commander_activities", "activity_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "activity_id"}, []string{"data1", "data2", "data3", "data4"}},
+		{"commander_activity_key_values", "activity_id", func(id int64) bool { return id == int64(from.ID) }, []string{"commander_id", "activity_id", "list_key", "item_key"}, []string{"value"}},
+		{"commander_tasks", "task_id", func(id int64) bool { return tasks[id] }, []string{"commander_id", "task_id"}, []string{"progress", "submit_time"}},
+	}
+	for _, other := range config.Rotations {
+		if other.ID == config.Active {
+			continue
+		}
+		key := rotationSlotKey(rotationSlotPrefix, config.Generation, other.ID)
+		var slot rotationSlot
+		found, err := readSlotJSON(ctx, queries, key, &slot)
+		if err != nil {
+			return err
+		}
+		if !found || slot.Tables == nil {
+			continue
+		}
+		taken := false
+		for _, one := range tables {
+			var out []db.SlotRow
+			slot.Tables[one.table] = slices.DeleteFunc(slot.Tables[one.table], func(row db.SlotRow) bool {
+				if !one.mine(slotInt(row[one.column])) {
+					return false
+				}
+				out = append(out, row)
+				return true
+			})
+			if len(slot.Tables[one.table]) == 0 {
+				delete(slot.Tables, one.table)
+			}
+			if len(out) == 0 {
+				continue
+			}
+			taken = true
+			ids := []uint32{from.ID}
+			if one.table == "commander_tasks" {
+				ids = checkIDs(from.ConfigData)
+			}
+			live, err := queries.TakeRows(ctx, one.table, one.column, ids, nil)
+			if err != nil {
+				return err
+			}
+			if err := queries.PutRows(ctx, one.table, mergeRows(out, live, one.key, one.fields, nil)); err != nil {
+				return err
+			}
+		}
+		if taken {
+			if err := writeSlotJSON(ctx, queries, key, slot); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
