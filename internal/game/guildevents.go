@@ -284,9 +284,9 @@ func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip
 }
 
 // settle brings the operation up to now: missions progress, the nodes
-// their progress passed succeed (the mission grading A or better then) or
-// fail, finished missions leave their report, and the boss appears once
-// the last main mission is done. Progress stops at the operation's end.
+// their progress passed succeed or fail, finished missions leave their
+// report, and the boss appears once the last main mission is done. Progress
+// stops at the operation's end.
 // motor: the speed counts from the mission's start, not from the fleet that
 // raised it (EN wiki, Guild: "The speed bonus is retroactive", with a mission
 // at half its time completed at once by reaching 7000 efficiency; the client
@@ -316,7 +316,7 @@ func (state *guildOperationState) settle(ctx context.Context, queries *db.Querie
 				continue
 			}
 			node.Status = guildNodeFailure
-			if score <= guildScoreA {
+			if guildNodeRoll(guildNodeChance(len(ships))) { // motor: guildnodes.go, drawn by the ships sent
 				node.Status = guildNodeSuccess
 			}
 			if err := queries.SetGuildMissionNodeStatus(ctx, db.SetGuildMissionNodeStatusParams{
@@ -633,8 +633,8 @@ func (game *Game) handleActivateGuildOperation(client *connection.Client, req *p
 	return nil
 }
 
-// createGuildOperation draws an operation's tree: guildOperationPositions
-// main missions, common ones at odd positions and elite ones at even ones,
+// createGuildOperation draws an operation's tree: its main missions
+// (guildPositions), common ones at odd positions and elite ones at even ones,
 // a side mission at half of the positions after the first, each mission's
 // nodes (at its node_position) from the operation's tier of
 // guild_event_node, and one of its bosses. The official server's draw isn't
@@ -686,7 +686,7 @@ func createGuildOperation(ctx context.Context, queries *db.Queries, guildID, ope
 		}
 		return nil
 	}
-	for position := uint32(1); position <= guildOperationPositions; position++ {
+	for position := uint32(1); position <= guildPositions(operationID); position++ { // motor: each operation's own
 		pools := [][]uint32{content.common, content.elite}
 		if position%2 == 0 {
 			pools = [][]uint32{content.elite, content.common}
