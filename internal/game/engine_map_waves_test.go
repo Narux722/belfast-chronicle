@@ -185,6 +185,16 @@ func TestEngine_Map_AmbushNotCounted(t *testing.T) {
 		}
 		return session
 	}
+	freeCells := func(session *chapterSession) [][2]uint32 {
+		at := session.info.GetMainGroupList()[0].GetPos()
+		return slices.DeleteFunc(session.wayOut([2]uint32{at.GetRow(), at.GetColumn()}), func(way [2]uint32) bool { return session.enemyAt(way[0], way[1]) != nil })
+	}
+	for try := 0; len(freeCells(load())) == 0; try++ { // the draw may leave the fleet with an enemy at every side
+		if try == 20 {
+			t.Fatal("no free cell next to the fleet in 20 sorties")
+		}
+		game, cid, fleet = sortieOfTest(t, 304, []uint32{101171, 102051}, 0)
+	}
 	enemies := func() uint32 {
 		progress, err := chapterProgress(ctx, game.DB.Queries, cid, 304)
 		if err != nil {
@@ -194,9 +204,7 @@ func TestEngine_Map_AmbushNotCounted(t *testing.T) {
 	}
 	for ambush := uint32(1); ambush <= 2; ambush++ {
 		session := load()
-		at := session.info.GetMainGroupList()[0].GetPos()
-		free := session.wayOut([2]uint32{at.GetRow(), at.GetColumn()})
-		free = slices.DeleteFunc(free, func(way [2]uint32) bool { return session.enemyAt(way[0], way[1]) != nil })
+		free := freeCells(session)
 		if len(free) == 0 {
 			t.Fatal("no free cell next to the fleet")
 		}
