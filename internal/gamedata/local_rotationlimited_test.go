@@ -27,9 +27,21 @@ func TestLocal_Rotation_LimitedOutfits(t *testing.T) {
 		return RotationEvent{Tables: map[string][]uint32{"shop_template": shop}}
 	}
 	// 4 has no dates in the client, so it isn't among the outfits
-	got := limitedOutfits(RotationEntry{Events: []RotationEvent{event(2, 1, 3, 4, 5), event(2), event(sale...), {}}}, outfits)
+	got := limitedOutfits(RotationConfig{}, RotationEntry{Events: []RotationEvent{event(2, 1, 3, 4, 5), event(2), event(sale...), {}}}, outfits, nil)
 	if want := []uint32{1, 2, 5, 2000}; !slices.Equal(got, want) {
 		t.Errorf("limited outfits %v, want %v", got, want)
+	}
+	// with their releases: 1 came out in the rotation's time and no event names it, 2
+	// before it, and of 2000 nothing is known
+	at := func(date string) time.Time { return day(t, date) }
+	own, next := event(2, 2000), event()
+	own.OfficialStart, next.OfficialStart = "2022-07-21", "2022-11-24"
+	config := RotationConfig{Rotations: []RotationEntry{{ID: "r01", Events: []RotationEvent{own}}, {ID: "r02", Events: []RotationEvent{next}}}}
+	releases := map[uint32]time.Time{1: at("2022-09-15"), 2: at("2020-08-27"), 1000: at("2022-11-24")}
+	for i, want := range [][]uint32{{1, 2000}, {1000}} {
+		if got := limitedOutfits(config, config.Rotations[i], outfits, releases); !slices.Equal(got, want) {
+			t.Errorf("%s: limited outfits %v, want %v", config.Rotations[i].ID, got, want)
+		}
 	}
 }
 
@@ -45,7 +57,8 @@ func TestLocal_Rotation_WindowOver(t *testing.T) {
 }
 
 // TestLocal_Rotation_EachLimitsItsOutfits: with the data of the repo, the outfits
-// each rotation has for a limited time are its events' own.
+// each rotation has for a limited time are the ones that came out in its time: in
+// r09 the two of Atelier Yumia that r02 had for its rerun's sake.
 func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
 	config, _, ok, err := ReadRotation()
@@ -59,13 +72,20 @@ func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 	if got := outfits[newestRental(outfits)].Ticket; got != 794 {
 		t.Errorf("the voucher of the newest outfit for rent: %d", got)
 	}
-	want := map[string]int{"h03": 10, "h04": 13, "r01": 2, "r02": 7, "r04": 7, "r06": 1, "r08": 6, "r09": 6, "r10": 8, "r12": 23,
-		"r13": 44, // Black Friday brought about three hundred back: only its three new ones
+	// the outfits of its time, and r14's three for rent, which cost today's voucher
+	want := map[string]int{"h01": 20, "h02": 280, "h03": 75, "h04": 188, "r01": 54, "r02": 63, "r03": 41, "r04": 33, "r05": 58,
+		"r06": 50, "r07": 27, "r08": 54, "r09": 38, "r10": 56, "r11": 64, "r12": 34,
+		"r13": 50, // Black Friday brought about three hundred back: only its new ones
 		"r14": 10}
 	for _, rotation := range config.Rotations {
-		limited := limitedOutfits(rotation, outfits)
+		limited := limitedOutfits(config, rotation, outfits, outfitReleases())
 		if len(limited) != want[rotation.ID] {
 			t.Errorf("%s: %d limited outfits, want %d", rotation.ID, len(limited), want[rotation.ID])
+		}
+		for row, own := range map[uint32]string{71163: "r09", 71164: "r09"} {
+			if slices.Contains(limited, row) != (rotation.ID == own) {
+				t.Errorf("%s: the outfit %d is of %s", rotation.ID, row, own)
+			}
 		}
 		if rotation.ID == "r14" && !slices.Equal(limited, []uint32{71431, 71432, 71433, 71434, 71435, 71436, 71437, 90573, 90574, 90575}) {
 			t.Errorf("r14: %v", limited)

@@ -108,6 +108,9 @@ type RotationEntry struct {
 	// in for them: the same page of another run of the event, open twice. What a
 	// commander did in the old one goes to the new one (game/local_rotationreplaced.go)
 	Replaced map[string]uint32 `json:"replaced,omitempty"`
+	// Dropped are the ones it opened before and doesn't any more, with nothing in
+	// their place: what a commander did there is kept apart in the settings
+	Dropped []uint32 `json:"dropped,omitempty"`
 	// Pending are notes of what the rotation still lacks, kept by whoever
 	// writes the file; not read
 	Pending json.RawMessage `json:"pendientes,omitempty"`
@@ -126,6 +129,21 @@ type RotationEvent struct {
 // RotationPath is the rotation file's path for the current region.
 func RotationPath() string {
 	return ServerFilePath(RotationFile)
+}
+
+// RotationTable is a table as it is with rotation active: the client's with its own
+// rules (RotationEntry.Rules), whichever is the active one.
+func RotationTable[T any](rotation RotationEntry, name string) (map[uint32]T, error) {
+	raw, err := tableWithRuns(name)
+	if err != nil {
+		return nil, err
+	}
+	if list := rotation.Rules[name]; len(list) > 0 {
+		if raw, _, _, err = applyRules(name, raw, list); err != nil {
+			return nil, err
+		}
+	}
+	return rows[T](raw)
 }
 
 // ReadRotation reads the rotation file; ok is false when there is none.
@@ -319,14 +337,14 @@ func rotationRules() (map[string][]Rule, error) {
 			Set:     map[string]json.RawMessage{"time": voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays))},
 		})
 	}
-	// and the outfits its events came with (local_rotationlimited.go)
+	// and the outfits that came out in its time (local_rotationlimited.go)
 	outfits, err := shopOutfits()
 	if err != nil {
 		return nil, err
 	}
-	if limited, end := limitedOutfits(rotation, outfits), rotationEndFor(endFrom, config.DurationDays); len(limited) > 0 && !windowOver(end, now) {
+	if limited, end := limitedOutfits(config, rotation, outfits, outfitReleases()), rotationEndFor(endFrom, config.DurationDays); len(limited) > 0 && !windowOver(end, now) {
 		rules["shop_template"] = append(rules["shop_template"], Rule{
-			Comment: "rotation " + rotation.ID + ": the outfits of its events",
+			Comment: "rotation " + rotation.ID + ": the outfits of its time",
 			IDs:     limited,
 			Set:     map[string]json.RawMessage{"time": voteWindowJSON(start, end)},
 		})
@@ -337,7 +355,7 @@ func rotationRules() (map[string][]Rule, error) {
 			}
 			rules["activity_banner"] = append(rules["activity_banner"], entrance...)
 		}
-		logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits of its events in its window", rotation.ID, len(limited)), logger.LOG_LEVEL_INFO)
+		logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits of its time in its window", rotation.ID, len(limited)), logger.LOG_LEVEL_INFO)
 	}
 	// the outfits for rent and the voucher they cost (local_rotationrentals.go)
 	rent, err := rentalRules(config, rotation, openIDs, fields, outfits, voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays)), now)
