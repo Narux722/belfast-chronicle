@@ -15,7 +15,8 @@ package gamedata
 //
 // The game counts and spends one voucher, the current one (gameset skin_ticket
 // [client: model/vo/player.lua getSkinTicket]): the rotation's outfits cost that
-// one, and the tasks of its open activities that gave another give it.
+// one, and the tasks of its open activities that gave another give it
+// (local_rotationcurrencies.go).
 
 import (
 	"cmp"
@@ -177,54 +178,6 @@ func numbersIn(raw json.RawMessage) map[uint32]bool {
 	return found
 }
 
-// ticketTaskRules make the tasks of the open activities that give a voucher of
-// another run give the one the game counts.
-func ticketTaskRules(rotation string, open []uint32, activities map[uint32]map[string]json.RawMessage, rentals map[uint32]shopOutfit, ticket uint32) ([]Rule, error) {
-	old := map[int]bool{}
-	for _, row := range rentals {
-		old[int(row.Ticket)] = row.Ticket != ticket
-	}
-	raw, err := tableWithRuns("task_data_template")
-	if err != nil {
-		return nil, err
-	}
-	tasks, err := rows[struct {
-		Awards [][]int `json:"award_display"`
-	}](raw)
-	if err != nil {
-		return nil, err
-	}
-	const resource = 1 // DROP_TYPE_RESOURCE
-	changed := map[uint32]bool{}
-	var rules []Rule
-	for _, activity := range open {
-		for id := range numbersIn(activities[activity]["config_data"]) {
-			if changed[id] {
-				continue
-			}
-			for _, award := range tasks[id].Awards {
-				if len(award) >= 3 && award[0] == resource && old[award[1]] {
-					award[1] = int(ticket)
-					changed[id] = true
-				}
-			}
-			if changed[id] {
-				awards, err := json.Marshal(tasks[id].Awards)
-				if err != nil {
-					return nil, err
-				}
-				rules = append(rules, Rule{
-					Comment: "rotation " + rotation + ": the outfit rental voucher the game counts",
-					IDs:     []uint32{id},
-					Set:     map[string]json.RawMessage{"award_display": awards},
-				})
-			}
-		}
-	}
-	slices.SortFunc(rules, func(a, b Rule) int { return cmp.Compare(a.IDs[0], b.IDs[0]) })
-	return rules, nil
-}
-
 // rentalRules are the rules, by table, of the rotation's outfits for rent: the
 // outfits, the tasks that give their voucher and their entrance. window is the
 // rotation's.
@@ -289,11 +242,11 @@ func rentalRules(config RotationConfig, rotation RotationEntry, open []uint32, a
 		}
 		rules["activity_banner"] = entrance
 	}
-	tasks, err := ticketTaskRules(rotation.ID, open, activities, rentals, ticket)
+	tasks, err := currencyTaskRules(rotation.ID, open, activities, ticket) // local_rotationcurrencies.go
 	if err != nil {
 		return nil, err
 	}
 	rules["task_data_template"] = tasks
-	logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits for rent, %d tasks giving the voucher %d they cost, %d official ones closed", rotation.ID, len(rented), len(tasks), ticket, len(closed)), logger.LOG_LEVEL_INFO)
+	logOverride("Rotation", fmt.Sprintf("rotation %s: %d outfits for rent, the voucher they cost %d, %d tasks paying what the game counts, %d official ones closed", rotation.ID, len(rented), ticket, len(tasks), len(closed)), logger.LOG_LEVEL_INFO)
 	return rules, nil
 }

@@ -169,7 +169,7 @@ func TestLocal_Rotation_EachRentsOutfits(t *testing.T) {
 		for _, event := range rotation.Events {
 			open = append(open, event.Activities...)
 		}
-		tasks, err := ticketTaskRules(rotation.ID, open, activities, rentals, ticket)
+		tasks, err := currencyTaskRules(rotation.ID, open, activities, ticket)
 		if err != nil {
 			t.Fatal(err)
 		}

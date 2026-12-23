@@ -17,6 +17,8 @@ import (
 //     (local_rotationpacks.go);
 //   - the lucky bags bought before their page counted them, counted
 //     (local_outfitbags.go);
+//   - what it holds in a currency nothing reads any more, given as the one that
+//     is (local_rotationcurrencies.go);
 //   - one ship of each kind locked (local_autolock.go): ships is the list
 //     the login burst sends, so it carries the new locks;
 //   - the guild bots catch up with the time the server was off
@@ -31,6 +33,10 @@ func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []
 		if sent > 0 {
 			logger.WithFields("RotationPacks", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("%d packs of the active rotation mailed", sent))
 		}
+		if err != nil {
+			return err
+		}
+		_, err = newTx(ctx, queries, commanderID).exchangeHeld(rotationHeld())
 		return err
 	}); err != nil {
 		return err
