@@ -143,6 +143,9 @@ func mailStorable(kind, id uint32) bool {
 	if isRandomSkinBox(kind, id) { // motor: randomskins.go, opened when claimed
 		return true
 	}
+	if (kind == dropTypeItem || kind == dropTypeVItem) && mysteryPlaceholder(id) { // motor: mysterydrops.go, drawn when claimed
+		return true
+	}
 	switch kind {
 	case dropTypeResource:
 		_, ok := resourceIDs[id]
@@ -605,8 +608,9 @@ func (tx *Tx) claimMails(commander db.Commander, mails []db.Mail) ([]*protobuf.D
 	if len(drops) == 0 {
 		return nil, nil
 	}
-	// motor: randomskins.go, a random skin box opens into a skin (or gems)
-	drops, err := tx.openRandomSkins(drops)
+	// motor: randomskins.go, a random skin box opens into a skin (or gems), and
+	// mysterydrops.go, a "Mystery" book or pack is drawn
+	drops, err := tx.openRandomSkins(resolveMysteryDrops(drops))
 	if err != nil {
 		return nil, err
 	}
