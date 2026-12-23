@@ -603,6 +603,7 @@ func (op *worldOp) pressing(randomID uint32) error {
 	op.happened.Pressed = append(op.happened.Pressed, randomID)
 	op.tx.event(TaskEvent{SubType: taskSubZoneSecured, Count: 1}) // motor: "Sortie and secure any Zone in Operation Siren" (questmore.go)
 	op.securedEvents()
+	op.repairShipCheck() // motor: worldrepairship.go
 	for i := range op.state.ChapterAwards {
 		award := &op.state.ChapterAwards[i]
 		if worldColormasks[award.ID].Chapter != randomID || award.Flag != 1 {
