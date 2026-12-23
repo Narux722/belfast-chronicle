@@ -274,6 +274,49 @@ func (m *fleetMap) targets() []*protobuf.CHAPTERCELLINFO_P13 {
 	return append(bosses, others...)
 }
 
+// fleetGrids are the walkable cells of each chapter (chapter_template grids:
+// row, column, walkable, what it holds).
+var fleetGrids map[string]struct {
+	Grids [][]any `json:"grids"`
+}
+
+// reaches is whether group has a way to target that no enemy closes: the game
+// doesn't offer a move without one, and the server refuses it.
+func (m *fleetMap) reaches(groupID uint32, target *protobuf.CHAPTERCELLINFO_P13) bool {
+	m.t.Helper()
+	if fleetGrids == nil {
+		fleetLoadJSON(m.t, "sharecfgdata/chapter_template.json", &fleetGrids)
+	}
+	type spot [2]uint32
+	open := map[spot]bool{}
+	for _, grid := range fleetGrids[fmt.Sprint(m.info.GetId())].Grids {
+		if len(grid) < 3 || grid[2] != true && grid[2] != 1.0 {
+			continue
+		}
+		row, _ := grid[0].(float64)
+		column, _ := grid[1].(float64)
+		open[spot{uint32(row), uint32(column)}] = !fleetIsEnemy(m.cell(uint32(row), uint32(column)))
+	}
+	goal := spot{target.GetPos().GetRow(), target.GetPos().GetColumn()}
+	open[goal] = true
+	from := m.group(groupID).GetPos()
+	queue := []spot{{from.GetRow(), from.GetColumn()}}
+	for len(queue) > 0 {
+		at := queue[0]
+		queue = queue[1:]
+		if at == goal {
+			return true
+		}
+		for _, next := range []spot{{at[0] - 1, at[1]}, {at[0] + 1, at[1]}, {at[0], at[1] - 1}, {at[0], at[1] + 1}} {
+			if open[next] {
+				open[next] = false
+				queue = append(queue, next)
+			}
+		}
+	}
+	return false
+}
+
 func (m *fleetMap) cellStr(cell *protobuf.CHAPTERCELLINFO_P13) string {
 	return fmt.Sprintf("(%d,%d) type=%d id=%d flag=%d", cell.GetPos().GetRow(), cell.GetPos().GetColumn(), cell.GetItemType(), cell.GetItemId(), cell.GetItemFlag())
 }
@@ -410,6 +453,9 @@ func (m *fleetMap) clear(groupID uint32, maxBattles int) {
 		}
 		moved := false
 		for _, target := range targets {
+			if !m.reaches(groupID, target) {
+				continue
+			}
 			reply := m.moveTo(groupID, target.GetPos().GetRow(), target.GetPos().GetColumn())
 			if reply.GetResult() != 0 {
 				continue
