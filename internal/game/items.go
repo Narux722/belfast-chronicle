@@ -418,6 +418,9 @@ func storableDrop(kind, id uint32) bool {
 	case dropTypeMeowfficer:
 		_, ok := meowfficerTemplates[id]
 		return ok
+	case dropTypeSpWeapon: // motor: an augment module (a Daily Raid's), kept by grantDrops
+		_, ok := spweapons[id]
+		return ok
 	}
 	return false
 }
