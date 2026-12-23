@@ -28,7 +28,10 @@ func (game *Game) handleChangeChatRoom(client *connection.Client, req *protobuf.
 		if err != nil {
 			return err
 		}
-		return client.Send(&protobuf.SC_11402{Result: result(nil), RoomId: proto.Uint32(commander.ChatRoomID)})
+		if err := client.Send(&protobuf.SC_11402{Result: result(nil), RoomId: proto.Uint32(commander.ChatRoomID)}); err != nil {
+			return err
+		}
+		return game.tellPlayerAgain(ctx, client, commander) // motor: (reconnect.go)
 	}
 	if err := game.DB.SetChatRoom(ctx, db.SetChatRoomParams{ChatRoomID: room, ID: client.CommanderID}); err != nil {
 		return err

@@ -238,6 +238,7 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 	if err := game.tx(ctx, client, func(tx *Tx) error { return tx.settleIslandDraws(day) }); err != nil {
 		return err
 	}
+	game.online.toldDay(client) // motor: for its next connection (reconnect.go)
 	return client.Push(&protobuf.SC_20015{Time: proto.Uint32(uint32(day.Unix()))})
 }
 

@@ -1090,9 +1090,9 @@ var serverStartExt = func(game *Game) {
 
 }
 
-// loginExt runs at a commander's login, before the login packets (default:
-// nothing).
-var loginExt = func(game *Game, ctx context.Context, commanderID uint32, ships []db.Ship) error {
+// loginExt runs at a commander's login, before the login packets; back tells
+// that its game only reconnected (default: nothing).
+var loginExt = func(game *Game, ctx context.Context, commanderID uint32, ships []db.Ship, back bool) error {
 	return nil
 }
 

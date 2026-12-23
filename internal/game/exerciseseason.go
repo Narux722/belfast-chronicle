@@ -54,23 +54,31 @@ func (game *Game) pushExerciseSeason(ctx context.Context, client *connection.Cli
 			return err
 		}
 	}
-	push := &protobuf.SC_18005{}
-	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
-		state, err := loadExercise(ctx, queries, client.CommanderID, day)
-		if err != nil {
-			return err
-		}
-		standings, err := listExerciseStandings(ctx, queries, day)
-		if err != nil {
-			return err
-		}
-		if push.TargetList, err = game.rivalList(ctx, queries, &state, standings, false, day); err != nil {
-			return err
-		}
-		push.Score, push.Rank = proto.Uint32(state.Score), proto.Uint32(standings.rank(client.CommanderID))
-		return saveExercise(ctx, queries, state)
-	}); err != nil {
+	push, err := game.exerciseStanding(ctx, client.CommanderID, day)
+	if err != nil {
 		return err
 	}
 	return client.Push(push)
+}
+
+// exerciseStanding is the commander's score, standing and rivals at now, the
+// ones it lacks drawn.
+func (game *Game) exerciseStanding(ctx context.Context, commanderID uint32, now time.Time) (*protobuf.SC_18005, error) {
+	standing := &protobuf.SC_18005{}
+	err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		state, err := loadExercise(ctx, queries, commanderID, now)
+		if err != nil {
+			return err
+		}
+		standings, err := listExerciseStandings(ctx, queries, now)
+		if err != nil {
+			return err
+		}
+		if standing.TargetList, err = game.rivalList(ctx, queries, &state, standings, false, now); err != nil {
+			return err
+		}
+		standing.Score, standing.Rank = proto.Uint32(state.Score), proto.Uint32(standings.rank(commanderID))
+		return saveExercise(ctx, queries, state)
+	})
+	return standing, err
 }
