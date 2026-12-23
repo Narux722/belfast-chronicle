@@ -296,11 +296,15 @@ func (w *wire) send(id, number int, msg proto.Message) {
 	}
 }
 
-// gets is the ids of what comes until nothing more does for a while.
-func (w *wire) gets() (ids []int) {
+// gets is the ids of what comes up to the message last, however slow the
+// machine, and what else does in a moment.
+func (w *wire) gets(last int) (ids []int) {
 	w.t.Helper()
-	wait := 20 * time.Second // the first one: the server may be slow
 	for {
+		wait := 500 * time.Millisecond
+		if !slices.Contains(ids, last) {
+			wait = time.Minute
+		}
 		w.conn.SetReadDeadline(time.Now().Add(wait))
 		frame, err := protocol.ReadFrame(w.conn)
 		if errors.Is(err, os.ErrDeadlineExceeded) {
@@ -310,7 +314,6 @@ func (w *wire) gets() (ids []int) {
 			w.t.Fatalf("after %v: %v", ids, err)
 		}
 		ids = append(ids, protocol.ParseHeader(frame).ID)
-		wait = time.Second
 	}
 }
 
@@ -361,7 +364,7 @@ func TestEngine_Reconnect_WithoutAskingForItsData(t *testing.T) {
 	login := dial()
 	login.send(11001, 1, &protobuf.CS_11001{Timestamp: proto.Uint32(0)})
 	login.send(10100, 0, &protobuf.CS_10100{})
-	burst := login.gets()
+	burst := login.gets(10101)
 	if burst[0] != 10023 || burst[len(burst)-1] != 10101 || timesTold(burst, 12001) != 1 || timesTold(burst, 11002) != 1 {
 		t.Fatalf("a login gets %v", burst)
 	}
@@ -369,11 +372,11 @@ func TestEngine_Reconnect_WithoutAskingForItsData(t *testing.T) {
 	<-clients
 
 	back := dial()
-	if got := back.gets(); !slices.Equal(got, []int{10023}) {
+	if got := back.gets(10023); !slices.Equal(got, []int{10023}) {
 		t.Fatalf("entering again gets %v", got)
 	}
 	back.send(10100, 0, &protobuf.CS_10100{})
-	got := back.gets()
+	got := back.gets(11300) // the last of the burst
 	if got[0] != 10101 || timesTold(got, 12001) != 1 || timesTold(got, 11003) != 1 {
 		t.Fatalf("the first request of a game that came back gets %v", got)
 	}
@@ -384,8 +387,85 @@ func TestEngine_Reconnect_WithoutAskingForItsData(t *testing.T) {
 		t.Fatal("the pushes do not go to the new connection")
 	}
 	back.send(10100, 0, &protobuf.CS_10100{})
-	if got := back.gets(); !slices.Equal(got, []int{10101}) {
+	if got := back.gets(10101); !slices.Equal(got, []int{10101}) {
 		t.Fatalf("the next request gets %v", got)
+	}
+}
+
+// TestEngine_Reconnect_PendingRequest: the connection broke with the answer to
+// a request on its way. The game asks for its data and sends it again: it is
+// answered, not done twice, over what the game had when it made it, and the
+// data goes behind.
+func TestEngine_Reconnect_PendingRequest(t *testing.T) {
+	official(t)
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	done := 0
+	before := make(chan *connection.Client, 1)
+	before <- nil
+	server := connection.NewServer("127.0.0.1:0", game.Resuming(func(client *connection.Client, id int, payload []byte) error {
+		switch id {
+		case 10022:
+			if previous := <-before; previous != nil {
+				previous.Close()
+				client.Carry(previous.Left())
+			}
+			before <- client
+			client.CommanderID, client.AccountID = c.ID, c.AccountID
+			return client.Send(&protobuf.SC_10023{})
+		case 11001:
+			req := &protobuf.CS_11001{}
+			if err := proto.Unmarshal(payload, req); err != nil {
+				return err
+			}
+			return game.handleLoadPlayerData(client, req)
+		}
+		done++ // the account has one connection at a time
+		return client.Send(&protobuf.SC_12003{})
+	}))
+	end := make(chan error, 1)
+	go func() { end <- server.Run() }()
+	for server.Addr() == nil {
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Cleanup(func() { server.Shutdown(0, 10*time.Second); <-end })
+	var w *wire
+	enter := func(number int, timestamp uint32, bursts int) {
+		t.Helper()
+		conn, err := net.Dial("tcp", server.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { conn.Close() })
+		w = &wire{t: t, conn: conn}
+		w.send(10022, 0, &protobuf.CS_10022{})
+		w.send(11001, number, &protobuf.CS_11001{Timestamp: proto.Uint32(timestamp)})
+		if got := w.gets(11002); timesTold(got, 11003) != bursts || timesTold(got, 11002) != 1 {
+			t.Fatalf("entering gets %v, want the data %d times", got, bursts)
+		}
+	}
+	build := &protobuf.CS_12002{Id: proto.Uint32(1), Count: proto.Uint32(1)}
+	enter(1, 0, 1)
+	w.send(12002, 2, build)
+	w.gets(12003)
+	w.conn.Close()
+	enter(2, 1, 0)
+	w.send(12002, 3, build)
+	if got := w.gets(11300); got[0] != 12003 || timesTold(got, 12003) != 1 || timesTold(got, 12024) != 1 || timesTold(got, 11003) != 1 {
+		t.Fatalf("the pending request gets %v: its answer and the commander's data behind it were expected", got)
+	}
+	w.send(12002, 4, build)
+	if got := w.gets(12003); !slices.Equal(got, []int{12003}) {
+		t.Fatalf("the next one gets %v", got)
+	}
+	// nothing says whether that one is pending: its data comes on its own
+	w.conn.Close()
+	enter(5, 1, 0)
+	if got := w.gets(11300); timesTold(got, 11003) != 1 || timesTold(got, 11002) != 0 {
+		t.Fatalf("with nothing pending after all, the game gets %v", got)
+	}
+	if w.conn.Close(); done != 2 {
+		t.Fatalf("%d builds done, want 2: the one that was pending, once, and the next", done)
 	}
 }
 

@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"maps"
 	"sync"
 	"time"
 
@@ -20,6 +21,9 @@ import (
 type sessions struct {
 	mu        sync.Mutex
 	byAccount map[uint32]*connection.Client
+	// left is the last request of the accounts whose connection closed, for
+	// the game that comes back and sends it again (connection/left.go).
+	left map[uint32]*connection.Left
 }
 
 // takeOverTimeout is how long a login waits for the session it replaces to
@@ -43,15 +47,23 @@ func (gateway *Gateway) takeOver(client *connection.Client, account uint32) {
 		open.byAccount = make(map[uint32]*connection.Client)
 	}
 	open.byAccount[account] = client
+	left := open.left[account]
+	delete(open.left, account)
 	open.mu.Unlock()
 	client.OnClose(func() {
 		open.mu.Lock()
 		defer open.mu.Unlock()
 		if open.byAccount[account] == client {
 			delete(open.byAccount, account)
+			if open.left == nil {
+				open.left = make(map[uint32]*connection.Left)
+			}
+			maps.DeleteFunc(open.left, func(_ uint32, left *connection.Left) bool { return left.Expired() })
+			open.left[account] = client.Left()
 		}
 	})
 	if previous == nil {
+		client.Carry(left)
 		return
 	}
 
@@ -68,4 +80,5 @@ func (gateway *Gateway) takeOver(client *connection.Client, account uint32) {
 		previous.Close()
 		log.Warn("logged in again: the previous session did not finish its request in time and was cut")
 	}
+	client.Carry(previous.Left())
 }

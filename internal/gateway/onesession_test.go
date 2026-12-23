@@ -51,6 +51,9 @@ func newSessionServer(t *testing.T) *sessionServer {
 			}
 			return s.gateway.handleServerLogin(client, req)
 		case 10100:
+			if again, waiting := client.AnsweredBefore(id, payload); again || waiting {
+				return nil
+			}
 			s.slow()
 			return client.Send(&protobuf.SC_10101{State: proto.Uint32(0)})
 		}
@@ -353,5 +356,50 @@ func TestEngine_OneSession_ManyAtOnce(t *testing.T) {
 	}
 	if left != 1 {
 		t.Fatalf("%d devices of one account left connected, want 1", left)
+	}
+}
+
+// TestEngine_OneSession_LeavesItsRequest: a game that comes back, whether the
+// server had noticed its connection was gone or not, sends the request it was
+// on again (the ping stands for one here). It is answered and not done twice;
+// another account's never is the same.
+func TestEngine_OneSession_LeavesItsRequest(t *testing.T) {
+	s := newSessionServer(t)
+	var done atomic.Int32
+	s.slow = func() { done.Add(1) }
+	comeBack := func(d *device, name string) *device {
+		t.Helper()
+		if _, err := d.play(1, "", name); err != nil {
+			t.Fatal(err)
+		}
+		d.playing(t)
+		return d
+	}
+	first := comeBack(s.device(t), "guest")
+	second := comeBack(s.device(t), "guest") // the first is still open
+	if n := done.Load(); n != 1 {
+		t.Fatalf("with the previous connection open, done %d times", n)
+	}
+	first.conn.Close()
+	second.conn.Close()
+	for i := 0; ; i++ { // until the server notices
+		s.gateway.sessions.mu.Lock()
+		open := len(s.gateway.sessions.byAccount)
+		s.gateway.sessions.mu.Unlock()
+		if open == 0 {
+			break
+		}
+		if i > 400 {
+			t.Fatal("the closed session stays")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	comeBack(s.device(t), "guest")
+	if n := done.Load(); n != 1 {
+		t.Fatalf("with the previous connection gone, done %d times", n)
+	}
+	comeBack(s.device(t), "other")
+	if n := done.Load(); n != 2 {
+		t.Fatalf("another account's request was taken for the first one's: done %d times", n)
 	}
 }

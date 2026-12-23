@@ -22,6 +22,8 @@ type lastRequest struct {
 	frame   []byte // the whole frame, number included; empty for one without a number
 	sent    []byte // its answer, among the pushes that went with it
 	answers []span // where in sent the answer is
+	done    bool   // it was handled to its end
+	lost    bool   // what went out for it could not be written
 }
 
 // span is a stretch of a buffer.
@@ -36,6 +38,7 @@ func (last *lastRequest) repeats(packet []byte) bool {
 
 // remember makes packet, with its number, the last request.
 func (last *lastRequest) remember(packet []byte, number int) {
+	last.done = false
 	last.frame = last.frame[:0]
 	if number != 0 {
 		last.frame = append(last.frame, packet...)

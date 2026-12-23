@@ -44,6 +44,8 @@ func (client *Client) handle(item any) (err error) {
 	switch item := item.(type) {
 	case []byte:
 		client.metrics.packets.Add(1)
+		client.busy.Lock() // for what the connection leaves to the next one (left.go)
+		defer client.busy.Unlock()
 		err = client.handlePacket(item)
 		client.releasePacketBuffer(item)
 	case func(*Client) error:

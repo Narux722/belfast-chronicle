@@ -6,6 +6,7 @@ import (
 	"net"
 	"sync"
 	"sync/atomic"
+	"time" // motor: (left.go)
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -63,6 +64,14 @@ type Client struct {
 	answers []span      // motor: where in writeBuffer the request's answer is (repeat.go)
 	last    lastRequest // motor: for the request the game sends again (repeat.go)
 
+	// motor: what the account's previous connection left (left.go)
+	busy     sync.Mutex // held while a request is handled
+	carried  *Left
+	loadedAt int       // the number CS_11001 came with on this connection, 0 before it
+	entered  time.Time // when it was given carried
+	perhaps  *Left     // the request being handled may be this one again
+	refused  bool      // the request being handled was refused
+
 	packetQueue  *queue.Queue
 	queueMu      sync.Mutex
 	queueCond    *sync.Cond
@@ -107,6 +116,7 @@ func (client *Client) logRefusal(msg proto.Message) {
 	if field == nil || field.Kind() != protoreflect.Uint32Kind || reflect.Get(field).Uint() == 0 {
 		return
 	}
+	client.refused = true // motor: (left.go)
 	id, _ := protocol.ServerPacketID(msg)
 	logger.WithFields("Client",
 		logger.FieldValue("request", client.requestID), // motor: which CS was refused (0 for a push of no request)
@@ -183,6 +193,7 @@ func (client *Client) flushRequest() error {
 	last := &client.last
 	client.answers, last.answers = last.answers[:0], client.answers
 	written, err := client.flushLocked()
+	last.done, last.lost = true, err != nil
 	if len(written) > 0 {
 		last.sent, client.writeBuffer = written, last.sent[:0]
 	}

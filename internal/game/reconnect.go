@@ -157,13 +157,26 @@ func (o *online) comeBack(commander db.Commander, kind loginKind, now time.Time)
 	return back
 }
 
-// Resuming is next plus the login burst for a game that came back without
-// asking for its data: behind the answer to its first request, whichever it
-// is (a ping, when nothing else was going on).
+// Resuming is next plus what a game that comes back needs:
+//   - the login burst when it didn't ask for its data, behind the answer to
+//     its first request, whichever it is (a ping, when nothing else was going
+//     on);
+//   - the request it was waiting for when its connection broke, if the server
+//     had done it, answered and not done again (connection/left.go).
 func (game *Game) Resuming(next connection.Dispatcher) connection.Dispatcher {
 	return func(client *connection.Client, id int, payload []byte) error {
-		if err := next(client, id, payload); err != nil {
-			return err
+		if slices.Contains(ofItsConnection, id) {
+			client.Carry(nil)
+		}
+		again, waiting := client.AnsweredBefore(id, payload)
+		if waiting {
+			return nil
+		}
+		if !again {
+			if err := next(client, id, payload); err != nil {
+				return err
+			}
+			client.RefusedNow()
 		}
 		if client.Loaded || client.CommanderID == 0 || slices.Contains(beforeLoading, id) {
 			return nil
@@ -172,9 +185,49 @@ func (game *Game) Resuming(next connection.Dispatcher) connection.Dispatcher {
 	}
 }
 
-// beforeLoading are the requests of a login that give the connection its
-// commander, ahead of CS_11001: the ticket's and the new commander's.
-var beforeLoading = []int{10022, 10024}
+// loadLater answers a game that asks for its data with a request pending from
+// its last connection, which it sends right behind. It gets the answer first,
+// over what it had when it made the request, as it would have had it: over data
+// that has it already it would count twice, or take away what is gone. The
+// data goes behind that answer (Resuming), or on its own in a moment when
+// nothing was pending after all.
+func (game *Game) loadLater(client *connection.Client) error {
+	asked := client.Requests()
+	time.AfterFunc(loadLaterWait, func() {
+		_ = client.Run(func(client *connection.Client) error { // it fails for a client that is gone
+			if client.Loaded || client.Requests() != asked {
+				return nil
+			}
+			return game.load(client, loginResumed)
+		})
+	})
+	ships, err := game.DB.ListShipsByCommander(context.Background(), client.CommanderID)
+	if err != nil {
+		return err
+	}
+	return client.Send(loaded(time.Now(), len(ships)))
+}
+
+// loadLaterWait is how long a request that may be pending is waited for. The
+// game sends it as soon as it gets SC_11002.
+const loadLaterWait = 3 * time.Second
+
+// loaded is SC_11002, the answer to CS_11001: everything is there.
+func loaded(now time.Time, ships int) *protobuf.SC_11002 {
+	return &protobuf.SC_11002{
+		Timestamp:               proto.Uint32(uint32(now.Unix())),
+		Monday_0OclockTimestamp: proto.Uint32(uint32(mondayReference())),
+		ShipCount:               proto.Uint32(uint32(ships)),
+	}
+}
+
+// ofItsConnection are the requests that put the commander somewhere for as
+// long as its connection lasts, an island: on another one they are done.
+var ofItsConnection = []int{21202, 21208, 21230}
+
+// beforeLoading are the requests of a login: the ones that give the connection
+// its commander, the ticket's and the new commander's, and CS_11001.
+var beforeLoading = []int{10022, 10024, 11001}
 
 // missedDay tells a game of a midnight it wasn't there for (newDay): the
 // missions that start over with a day or a week are taken from it, finished

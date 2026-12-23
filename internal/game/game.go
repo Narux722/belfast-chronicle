@@ -720,7 +720,7 @@ var loginBurst = []loginPush{
 		return monthShopInfo(l.ctx, l.queries, l.commander.ID, l.now)
 	},
 	// WorldProxy: Operation Siren's base state
-	func(game *Game, l *login) (proto.Message, error) {
+	func(game *Game, l *login) (proto.Message, error) { // motor: (reconnect.go)
 		if l.kind == loginResumed { // motor: it takes the game out of the zone it is in, and only a game that asks for its data asks for the zone again (reconnect.go)
 			return nil, nil
 		}
@@ -789,11 +789,7 @@ var loginBurst = []loginPush{
 		if l.kind == loginResumed { // motor: the answer to a request that was not made (reconnect.go)
 			return nil, nil
 		}
-		return &protobuf.SC_11002{
-			Timestamp:               proto.Uint32(uint32(l.now.Unix())),
-			Monday_0OclockTimestamp: proto.Uint32(uint32(mondayReference())),
-			ShipCount:               proto.Uint32(uint32(len(l.ships))),
-		}, nil
+		return loaded(l.now, len(l.ships)), nil // motor: (reconnect.go)
 	},
 }
 
@@ -805,8 +801,12 @@ func (game *Game) handleLoadPlayerData(client *connection.Client, req *protobuf.
 	}
 	// motor: what the game has already decides what it is sent (reconnect.go)
 	if req.GetTimestamp() != 0 {
+		if client.Pending() {
+			return game.loadLater(client)
+		}
 		return game.load(client, loginAgain)
 	}
+	client.Carry(nil) // motor: it starts over: nothing is pending from before (connection/left.go)
 	return game.load(client, loginNew)
 }
 
@@ -819,7 +819,7 @@ func (game *Game) load(client *connection.Client, kind loginKind) error {
 		return err
 	}
 	now := time.Now()
-	if kind == loginNew {
+	if kind == loginNew { // motor: (reconnect.go)
 		// a login, not a reconnect (timestamp 1): the secondary password
 		// is asked again
 		game.setSecondaryUnlocked(commander.ID, false)
@@ -875,7 +875,7 @@ func (game *Game) load(client *connection.Client, kind loginKind) error {
 		if push == nil {
 			continue
 		}
-		if err := send(push); err != nil {
+		if err := send(push); err != nil { // motor: (reconnect.go)
 			return err
 		}
 	}
