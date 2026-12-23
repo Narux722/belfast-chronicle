@@ -38,6 +38,7 @@ This file becomes the next version's when it is released.
 - **A pack of another time in a rotation's shop**: it also sold whatever came out on the date its window opens, such as a Tempesta Building Pack of October 2026 in r02. Each pack is sold in the rotation it came out in.
 - **The guild's bots fight the operation's boss as soon as it appears** and leave it one battle from the end, any battle, now that its bar is counted in points and grows with everyone who took part (`boss_leave_hp_percent` in `guild_bots.json`: that percentage, and never more than any battle takes).
 - **META Showdown stays open after 2027-03-10**, when the last season of this client ends (`table_overrides.json`). With no season running the game closes it, and the Dossier of the past ones with it. Le Terrible META stays until a client brings the next one. With `world_boss.json` on, its bosses rotate from that day as before.
+- **A guild bot can be blocked** like any other player, from its profile or from the island, and taken off the list later. From the profile it said "Player Does Not Exist."; from the island it said yes and the list showed nobody.
 
 ## Engine
 
