@@ -257,7 +257,7 @@ More solid than the aids above, and meant to grow into real features, but still 
   - **Your guild** (`guild_bots.json`): up to 59 members with names of their own that donate, chat, do missions, join operations and lend two ships each for the guild's boss. They join the guild you create.
   - **Guilds to see** (`bot_guilds.json`): twelve guilds of bots on the join page and in its search. They don't answer applications.
   - **META Showdown alone** (`world_boss.json`): bosses of other commanders to assist on, some of them of your own guild's members, and support from the bots of whoever is asked.
-- **Values where the game's data has none**: what map boxes and chests give, missile and air raid damage, Monopoly boards, Puzzle Connect fragments, the inn and the Mall, event commissions (`map_boxes.json`, `map_strikes.json`, `monopoly.json`, `puzzle_connect.json`, `town.json`, `mall.json`…).
+- **Values where the game's data has none**: missile and air raid damage, Monopoly boards, event commissions (`map_strikes.json`, `monopoly.json`…). What map boxes and chests give, Puzzle Connect's fragments, the inn's bubbles and the Mall's staff are the engine's own estimates now, on for everyone.
 
 ## Infrastructure
 

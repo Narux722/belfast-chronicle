@@ -42,7 +42,8 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 		_, open := openActivity(page.Activity, now)
 		return !open
 	})
-	if !eventPTChangesPay() && len(companions) == 0 && puzzleConnectLayer() == nil {
+	puzzle := slices.ContainsFunc(openActivities(now), func(page activityConfig) bool { return page.Type == activityTypePuzzleConnect })
+	if !eventPTChangesPay() && len(companions) == 0 && !puzzle {
 		return
 	}
 	known := expeditionActivityRows()
@@ -98,7 +99,7 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 					pay([]*protobuf.DROPINFO{drop}, page.Activity)
 				}
 			}
-			// the Puzzle Connect fragments of a campaign boss (local_puzzleconnect.go)
+			// the Puzzle Connect fragments of a campaign boss (puzzleconnect.go)
 			// in activity order: the row lists its entries as added
 			fragments := puzzleConnectPageFragments(template, now)
 			for _, activity := range slices.Sorted(maps.Keys(fragments)) {

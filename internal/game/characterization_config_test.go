@@ -156,14 +156,10 @@ var readOnce = []struct {
 	{"chapter_stars.json", func() bool { return allStarsOnWin() }},
 	// The other option of the same file
 	{"chapter_stars.json", func() bool { return deployedShipsCountSubmarines() }},
-	{"map_boxes.json", func() bool { return mapBoxes() != nil }},
 	{"map_strikes.json", func() bool { return mapStrikes().Enabled }},
 	{"map_ships.json", func() bool { return mapShips() != nil }},
 	{"chapter_handover.json", func() bool { return handoverAtMostClient() }},
 	{"monopoly.json", func() bool { return monopolyLayer() != nil }},
-	{"puzzle_connect.json", func() bool { return puzzleConnectLayer() != nil }},
-	{"town.json", func() bool { return townLayer() != nil }},
-	{"mall.json", func() bool { return mallLayer() }},
 	// quests.json only turns on the layer's part (manual_autocomplete); the live
 	// counters and the computed progress are the engine's, always on
 	{"quests.json", func() bool { return questSettings().manualAuto }},

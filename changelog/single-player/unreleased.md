@@ -52,6 +52,7 @@ This file becomes the next version's when it is released.
 ## Engine
 
 The daily missions already claimed no longer come back after logging in again ([#4](https://github.com/Narux722/belfast-chronicle/issues/4)), a commander plays from one place at a time, the stages of chapters 14 to 16 that could not be won have their enemies, their bosses and their night, and the prizes that stayed useless in the depot are given as what they are: [unreleased](../engine/unreleased.md).
+- `map_boxes.json`, `puzzle_connect.json`, `town.json`, `mall.json`, `zuma.json`, `red_packets.json` and `research_catchup_activity.json` are gone: what they set is the engine's now, with the same amounts and without a switch. A profile that still has them can delete them.
 
 ## Upgrading
 
