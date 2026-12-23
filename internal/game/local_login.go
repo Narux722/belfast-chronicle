@@ -5,6 +5,7 @@ package game
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -14,6 +15,8 @@ import (
 // (handleLoadPlayerData's hook, once its ships are read):
 //   - the active rotation's packs mailed once per activation
 //     (local_rotationpacks.go);
+//   - the lucky bags bought before their page counted them, counted
+//     (local_outfitbags.go);
 //   - one ship of each kind locked (local_autolock.go): ships is the list
 //     the login burst sends, so it carries the new locks;
 //   - the guild bots catch up with the time the server was off
@@ -29,6 +32,11 @@ func (game *Game) localOnLogin(ctx context.Context, commanderID uint32, ships []
 			logger.WithFields("RotationPacks", logger.FieldValue("commander", commanderID)).Info(fmt.Sprintf("%d packs of the active rotation mailed", sent))
 		}
 		return err
+	}); err != nil {
+		return err
+	}
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		return newTx(ctx, queries, commanderID).countBagsBoughtBefore(time.Now())
 	}); err != nil {
 		return err
 	}

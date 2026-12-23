@@ -4122,5 +4122,12 @@
       "ids": [10008, 20008, 30008],
       "set": {"expiration_time": [[2037, 12, 31], [23, 59, 59]]}
     }
+  ],
+  "activity_event_pt": [
+    {"comment": "Black Friday Akashi's Fire Sale of 2022 (30853, r01): the client's row was changed on 2023-12-21, for a later run: its fifth reward was 2 T4 Offensive Skill Books and no longer says which bag counts. The row of the event, from the public EN data history (AzurLaneData 227563c5, 2022-11-24).", "ids": [30853], "set": {"drop_client": [[5, 238, 1], [2, 54018, 5], [2, 20001, 10], [2, 20013, 2], [2, 16004, 2], [2, 15006, 1]], "convert_pay": [[139, 1]]}},
+    {"comment": "Black Friday Akashi's Fire Sale of 2023 (5081, r04): the client's row was changed on 2023-12-21, for a later run, with other rewards from the second to the fifth, and the 300-gem coupon that its page 5080 spends was gone with them. The row of the event, from the public EN data history (AzurLaneData 0dfd4dfb, 2023-12-07); the EN notice of 2023-11-16 says the same.", "ids": [5081], "set": {"drop_client": [[2, 42050, 10], [2, 54018, 5], [2, 58992, 1], [2, 20013, 2], [2, 16004, 2], [2, 15006, 1]], "convert_pay": [[145, 1]]}}
+  ],
+  "item_virtual_data_statistics": [
+    {"comment": "The box with the coupon of Akashi's Fire Sale of 2023: its own text and the EN notice say 10 Wisdom Cubes, and what it shows, 5.", "ids": [58992], "set": {"display_icon": [[2, 59502, 1], [2, 20001, 10]]}}
   ]
 }
