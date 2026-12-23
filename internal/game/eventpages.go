@@ -1364,6 +1364,12 @@ func wholeActivityInfo(ctx context.Context, queries *db.Queries, commanderID uin
 		state.Data1, stopTime = exerciseSeasonTimes(now) // (exerciseseason.go)
 	case activityTypeMonthSign:
 		state = monthSignState(state, now)
+	case activityTypeGrafting: // its construction's builds and claims (activitybuild.go)
+		build, err := activityState(ctx, queries, commanderID, activityConfigs[config.ConfigID])
+		if err != nil {
+			return nil, err
+		}
+		state.Data1, state.Data2 = build.Data1, build.Data2
 	case activityTypeLoveLetterUp: // the character it opens with (loveletterup.go)
 		if state, err = loveLetterTarget(ctx, queries, commanderID, state); err != nil {
 			return nil, err

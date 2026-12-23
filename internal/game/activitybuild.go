@@ -29,6 +29,28 @@ func isActivityBuild(activityType uint32) bool {
 	return activityType == activityTypeBuildShip || activityType == activityTypeNewUserBuild
 }
 
+// activityTypeGrafting is ActivityConst.ACTIVITY_TYPE_GRAFTING: the week a
+// limited construction's ships can still be claimed in, once it ended.
+// config_id is the construction's activity.
+const activityTypeGrafting = 10
+
+// graftingOperation answers GraftingActivityOpCommand (CS_11202 cmd 2): the
+// home screen offers the ship of a construction that ended with its builds
+// reached and not claimed (MainUrShipReFetchSequence), and comes back to the
+// same window until none is left. The counters are the construction's own, as
+// the client copies them while it runs (SynGraftingActivityCommand); it
+// doesn't ask before it ends.
+func (game *Game) graftingOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
+	build, running, err := game.commanderActivity(context.Background(), client.CommanderID, config.ConfigID, time.Now())
+	if err != nil {
+		return err
+	}
+	if running || req.GetCmd() != 2 || !isActivityBuild(build.Type) {
+		return game.refuseActivityOperation(client, req, config, true, errRefused)
+	}
+	return game.activityBuildExchange(client, build)
+}
+
 // activityBuild answers a limited construction's CS_11202 cmd 1.
 func (game *Game) activityBuild(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
 	ctx := context.Background()

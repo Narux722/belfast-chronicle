@@ -302,6 +302,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// a limited construction's builds (activitybuild.go)
 	case isActivityBuild(kind):
 		return (*Game).activityBuild
+	// motor: the ships left to claim once it ended (activitybuild.go)
+	case kind == activityTypeGrafting:
+		return (*Game).graftingOperation
 	// the commander level rewards (levelaward.go)
 	case kind == activityTypeLevelAward:
 		return (*Game).levelAwardOperation
