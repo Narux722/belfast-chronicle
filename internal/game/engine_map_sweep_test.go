@@ -12,10 +12,6 @@ import (
 var stagesNotWon = func() map[uint32]string {
 	list := map[uint32]string{}
 	for reason, ids := range map[string][]uint32{
-		"the boss's part of the map isn't joined to the fleets'": {
-			1410002, 1410003, 1410004, 1410005, 1410022, 1410023, 1410024, 1410025,
-			2100322, 2100323, 2100324, 2100325, 2100332, 2100333, 2100334, 2100335,
-		},
 		"the escort missions' win condition (3, the convoy's), which isn't played as a sortie": {
 			20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010, 20011, 20012, 20013, 20014, 20015,
 		},

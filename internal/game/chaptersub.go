@@ -151,6 +151,9 @@ func (game *Game) subTeleport(ctx context.Context, client *connection.Client, se
 	} else if err != nil {
 		return nil, err
 	}
+	if event := session.portal(to[0], to[1]); event != nil && event.jumpSub != nil { // a portal takes it further (chapterevents.go)
+		to = *event.jumpSub
+	}
 	group.Pos = cellPos(to[0], to[1])
 	group.StartPos = cellPos(to[0], to[1])
 	return opReply(nil), nil

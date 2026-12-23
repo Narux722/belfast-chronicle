@@ -434,3 +434,41 @@ func TestEngine_Map_BossComesOut(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_Map_Portals: each portal of the maps stands on its cell as the
+// client reads it and takes a fleet that ends its move on it to the other
+// side, a cell it can stand on, unless another fleet is there; the submarine
+// fleet sent to one goes through too. One it only passes over doesn't.
+func TestEngine_Map_Portals(t *testing.T) {
+	official(t)
+	portals := 0
+	eachStage(func(id uint32, loop bool, template *chapterTemplate) {
+		for _, event := range template.events {
+			if event.kind != eventPortal || !event.hasCell { // the zones of a map are of the kind too, without a cell
+				continue
+			}
+			portals++
+			session := stageLaidOut(t, id, loop)
+			cell := session.cell(event.at[0], event.at[1])
+			if cell.GetItemType() != attachStory || cell.GetItemId() != event.id || cell.GetItemData() != eventPortal || cell.GetItemFlag() != cellFlagTriggerActive {
+				t.Fatalf("%d: portal %d on the map as %v", id, event.id, cell)
+			}
+			if event.jump == nil || event.jumpSub == nil || !session.walkableCell(event.jump[0], event.jump[1]) || !session.walkableCell(event.at[0], event.at[1]) {
+				t.Fatalf("%d: portal %d leads to %v", id, event.id, event.jump)
+			}
+			group, other := session.info.MainGroupList[0], session.info.MainGroupList[1]
+			group.Pos = cellPos(event.at[0], event.at[1])
+			other.Pos = cellPos(event.jump[0], event.jump[1])
+			if session.jumpPortal(group); group.GetPos().GetRow() != event.at[0] || group.GetPos().GetColumn() != event.at[1] {
+				t.Errorf("%d: portal %d takes a fleet onto another", id, event.id)
+			}
+			other.Pos = cellPos(event.at[0], event.at[1])
+			if session.jumpPortal(group); group.GetPos().GetRow() != event.jump[0] || group.GetPos().GetColumn() != event.jump[1] {
+				t.Errorf("%d: portal %d leaves a fleet on %v", id, event.id, group.GetPos())
+			}
+		}
+	})
+	if portals < 30 {
+		t.Errorf("only %d portals", portals)
+	}
+}

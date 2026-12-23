@@ -72,7 +72,8 @@ func beatCell(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAP
 }
 
 // reach is what a fleet can go and fight from where it stands, nearest
-// first: enemies are fought where the walk ends, not walked through.
+// first: enemies are fought where the walk ends, not walked through. A portal
+// leads to its other side.
 func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemies [][2]uint32, cells map[[2]uint32]int) {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
@@ -88,8 +89,14 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 				continue
 			}
 		}
+		var next [][2]uint32
 		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			next := [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])}
+			next = append(next, [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])})
+		}
+		if portal := session.portal(at[0], at[1]); portal != nil && portal.jump != nil {
+			next = append(next, *portal.jump)
+		}
+		for _, next := range next {
 			if _, seen := cells[next]; !seen && walkable[next] {
 				cells[next] = cells[at] + 1
 				queue = append(queue, next)
@@ -97,6 +104,37 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 		}
 	}
 	return enemies, cells
+}
+
+// travel takes a fleet to a cell it can reach, through the portals on the way.
+func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, target [2]uint32) {
+	t.Helper()
+	for range 20 {
+		if group.GetPos().GetRow() == target[0] && group.GetPos().GetColumn() == target[1] {
+			return
+		}
+		goal, least := target, -1
+		if session.findPath(group.GetPos().GetRow(), group.GetPos().GetColumn(), target[0], target[1]) == nil {
+			// the portal it can walk to from whose other side the target is nearest
+			for _, event := range session.template.events {
+				if event.jump == nil || session.findPath(group.GetPos().GetRow(), group.GetPos().GetColumn(), event.at[0], event.at[1]) == nil {
+					continue
+				}
+				beyond := &protobuf.GROUPINCHAPTER_P13{Pos: cellPos(event.jump[0], event.jump[1])}
+				if _, far := session.reach(beyond); far[target] > 0 && (least < 0 || far[target] < least) {
+					goal, least = event.at, far[target]
+				}
+			}
+			if least < 0 {
+				t.Fatalf("%d: no way from %v to %v", session.template.id, group.GetPos(), target)
+			}
+		}
+		if reply := session.move(group.GetId(), goal[0], goal[1], encounterOdds{}); reply.GetResult() != 0 {
+			t.Fatalf("%d: the move to %v was refused", session.template.id, goal)
+		}
+		session.jumpPortal(group)
+	}
+	t.Fatalf("%d: %v never got to %v", session.template.id, group.GetPos(), target)
 }
 
 // bossCell is where a boss stands, if one came.

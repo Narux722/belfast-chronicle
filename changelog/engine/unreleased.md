@@ -17,6 +17,7 @@ This file becomes the next version's when it is released.
 - **The lighthouses of 14-1, 14-3 and 14-4**, normal and hard: a fleet takes one by moving to it, and from then on it lights up the enemy in every battle of the sortie. They did nothing.
 - **What a sortie's map gives in battle** is on, and changes as you play: the Floating Fortress of Inverted Orthant and the Land Pulse Devices of The Ninja Scrolls change sides, the corrosion of Confluence of Nothingness goes up with each battle, the bombardment of Khorovod of Dawn's Rime lasts three, and the barrages of Upon the Shimmering Blue become yours once their ship is sunk.
 - **The boss comes out with a fleet waiting on its cell**, or where another enemy was sunk. It did not come at all.
+- **The portals of Dreamwaker's Butterfly** did nothing, and T2 to T5 and HT2 to HT5 could not be won, in the event and in War Archives. A fleet that ends its move on one comes out on the other side.
 - **The bosses of 15-3 and 15-4 never came.** They come one after another, and every stage of chapter 15 opens with the fleets of its own, which make the first clear harder: the Special Aviation Fleets, with enemy air support while one stands, and the ones that guard the way.
 - **The opening submarine battle of 16-1 and 16-2** came again and again with a support submarine fleet. It is fought once, and sinking its boss takes one battle off the ones the stage's boss asks for.
 - **The night of chapters 14 and 16** and the sea fog of 14-4 are on the map, as in the official game.
