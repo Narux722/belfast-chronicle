@@ -1244,7 +1244,7 @@
   },
   {
    "id": "h05",
-   "name": "[2 pages without a screen] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+19 without maps)",
+   "name": "[complete] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+19 without maps)",
    "events": [
     {
      "name": "Construction rate-up: Rate UP for Bismarck, U-96, King George V, and more!",
@@ -1373,7 +1373,9 @@
       4259,
       4260,
       4261,
-      4262
+      4262,
+      4263,
+      4264
      ],
      "tables": {
       "shop_template": []
