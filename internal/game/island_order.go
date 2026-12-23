@@ -221,6 +221,7 @@ type islandOrderExtra struct {
 	EventDay    int64    `json:"event_day"`    // the day the restaurants' event was drawn
 	FirmGiven   []uint32 `json:"firm_given"`   // the fixed non-activity orders handed out
 	NextAppoint uint32   `json:"next_appoint"` // the last transport offer id
+	Replaced    uint32   `json:"replaced"`     // motor: the orders swapped today (orderReplaceWait)
 }
 
 const islandOrderExtraKey = "order"
@@ -292,7 +293,7 @@ func islandOrdersUpdate(state *islandState, now time.Time) (*islandOrderChanges,
 			orders.DailySlotNum = proto.Uint32(0)
 			state.public().TradeSys.TodayNum = nil
 		}
-		extra.Day = day
+		extra.Day, extra.Replaced = day, 0
 	}
 	if weekStart := periodStart(now, week).Unix(); extra.Week != weekStart {
 		if extra.Week != 0 {
@@ -537,6 +538,19 @@ func orderAward(level, tendency uint32, urgent bool) (exp, funds uint32) {
 	return award[0], award[1]
 }
 
+// motor: orderAskLevel is the level that says what an order of level asks for:
+// from 41 on, an order and a transport job ask for the kinds, the amounts and
+// the worth of a level 40 one, and only pay more (BWIKI, the island's page).
+func orderAskLevel(level uint32) uint32 { return min(level, 40) }
+
+// orderAsk draws what an order of level asks for, by what it would pay at the
+// level that says it: island_set order_award_coefficient percent of it.
+func (state *islandState) orderAsk(level, tendency uint32, urgent bool) []*protobuf.PB_ISLAND_ITEM {
+	level = orderAskLevel(level)
+	_, funds := orderAward(level, tendency, urgent)
+	return state.orderCost(funds*islandSetInt("order_award_coefficient")/100, level)
+}
+
 // newCommonOrder is a new order for common slot id, shown after delay.
 // no source: it asks for items worth (island_item_data_template order_price)
 // the Development Funds it pays times island_set order_award_coefficient
@@ -547,7 +561,6 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 	orders := state.orders()
 	level := state.orderLevel()
 	tendency := orders.GetDailySelect()
-	_, funds := orderAward(level, tendency, false)
 	start, submit, flag := now, now.Add(delay), uint32(0)
 	if orders.GetDailySlotNum() >= state.dailyOrderLimit() {
 		submit, flag = nextDay(now), islandOrderTomorrow
@@ -556,7 +569,7 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 		Id: proto.Uint32(id), Type: proto.Uint32(islandOrderNormal), CurSelect: proto.Uint32(tendency),
 		StartTime: proto.Uint32(uint32(start.Unix())), SubmitTime: proto.Uint32(uint32(submit.Unix())),
 		Position: proto.Uint32(state.orderPosition()), DialogId: proto.Uint32(randomOrderDialog()),
-		Cost:    state.orderCost(funds*islandSetInt("order_award_coefficient")/100, level),
+		Cost:    state.orderAsk(level, tendency, false),
 		OrderLv: proto.Uint32(level), ViewFlag: proto.Uint32(flag),
 	})
 }
@@ -566,13 +579,12 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 // order_special_duration.
 func (state *islandState) newUrgentOrder(id uint32, now time.Time) *protobuf.PB_ISLAND_ORDER_SLOT {
 	level := state.orderLevel()
-	_, funds := orderAward(level, 0, true)
 	return protocol.FillRequired(&protobuf.PB_ISLAND_ORDER_SLOT{
 		Id: proto.Uint32(id), Type: proto.Uint32(islandOrderUrgent), CurSelect: proto.Uint32(0),
 		StartTime:  proto.Uint32(uint32(now.Unix())),
 		SubmitTime: proto.Uint32(uint32(now.Unix()) + islandSetInt("order_special_duration")),
 		Position:   proto.Uint32(state.orderPosition()), DialogId: proto.Uint32(randomOrderDialog()),
-		Cost:    state.orderCost(funds*islandSetInt("order_award_coefficient")/100, level),
+		Cost:    state.orderAsk(level, 0, true),
 		OrderLv: proto.Uint32(level), ViewFlag: proto.Uint32(0),
 	})
 }
@@ -688,23 +700,44 @@ func pickOrderItem(owned, all []uint32, share uint32, taken map[uint32]bool) (ui
 	return 0, false
 }
 
-// orderDelay draws how long a slot's next order takes to come:
-// island_set order_change_time [[after a replacement], [after a delivery],
-// _]. no source: in minutes (the speed-up tickets go by the minute).
-func orderDelay(replaced bool) time.Duration {
+// motor: orderReplaceMinutes is how many minutes the order that replaces the
+// nth swapped of the day takes to come, island_set order_change_time [[5, 10],
+// [1, 10], 100]: 10 the first 5 times, 10 more each time after, 100 at most
+// (BWIKI, the island's page, the wait of each rejection from the 1st to the
+// 14th). no source: that the count starts over each day.
+func orderReplaceMinutes(n uint32) uint32 {
 	var config []json.RawMessage
-	var span []uint32
-	if islandSetList("order_change_time", &config) != nil || len(config) < 2 {
+	var first, step [2]uint32
+	var most uint32
+	if islandSetList("order_change_time", &config) != nil || len(config) < 3 || json.Unmarshal(config[0], &first) != nil ||
+		json.Unmarshal(config[1], &step) != nil || json.Unmarshal(config[2], &most) != nil {
 		return 0
 	}
-	index := 1
-	if replaced {
-		index = 0
+	if n <= first[0] {
+		return first[1]
 	}
-	if json.Unmarshal(config[index], &span) != nil || len(span) < 2 || span[1] < span[0] {
-		return 0
+	return min(first[1]+(n-first[0]+step[0]-1)/max(step[0], 1)*step[1], most)
+}
+
+// motor: orderReplaceWait counts one more order swapped today and is how long
+// the next takes to come.
+func (state *islandState) orderReplaceWait() (time.Duration, error) {
+	extra := islandOrderExtra{}
+	if _, err := state.getExtra(islandOrderExtraKey, &extra); err != nil {
+		return 0, err
 	}
-	return waitDuration(timerIslandOrder, time.Duration(span[0]+rand.Uint32N(span[1]-span[0]+1))*time.Minute) // motor: a wait a build may shorten (timerExt, motor_ext.go)
+	extra.Replaced++
+	if err := state.setExtra(islandOrderExtraKey, extra); err != nil {
+		return 0, err
+	}
+	return waitDuration(timerIslandOrder, time.Duration(orderReplaceMinutes(extra.Replaced))*time.Minute), nil // motor: a wait a build may shorten (timerExt, motor_ext.go)
+}
+
+// motor: orderDeliveredWait is how long the order after a delivered one takes
+// to come: order_complete_refresh_time seconds, what the client makes its owner
+// wait to deliver again (IslandOrderAgency:RecordNextCanSubmitTime).
+func orderDeliveredWait() time.Duration {
+	return waitDuration(timerIslandOrder, time.Duration(islandSetInt("order_complete_refresh_time"))*time.Second) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 }
 
 // payOrder takes what an order asks for from the warehouse; ErrNotEnough
@@ -793,7 +826,7 @@ func (tx *Tx) finishOrder(listType uint32, keys ...uint32) error {
 // order (CS_21401): the items go, the order pays its island_order_price
 // rewards at its level and difficulty (Development Funds in drop_list, island
 // exp), counts for the day and the order level, and the slot gets its next
-// order (slot), on its way for a while (orderDelay). no source: an order past the
+// order (slot, orderDeliveredWait). no source: an order past the
 // day's limit is refused, and when the limit is reached the other common
 // slots' orders move to the next day (SC_21407). It may bring an urgent
 // order (maybeUrgentOrder).
@@ -823,7 +856,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 		state.addOrderExp()
 		orders.DailySlotNum = proto.Uint32(orders.GetDailySlotNum() + 1)
 		state.clearSpeedUp(slot.GetId())
-		next := state.newCommonOrder(slot.GetId(), now, orderDelay(false))
+		next := state.newCommonOrder(slot.GetId(), now, orderDeliveredWait())
 		state.setOrderSlot(next)
 		if orders.GetDailySlotNum() >= state.dailyOrderLimit() {
 			for _, other := range slices.Clone(orders.SlotList) {
@@ -835,7 +868,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 				}
 			}
 		}
-		if err := state.maybeUrgentOrder(tx, now); err != nil {
+		if err := state.maybeUrgentOrder(tx, now, urgentOrderDelivered); err != nil {
 			return err
 		}
 		if err := tx.finishOrder(islandOrderListCommon); err != nil {
@@ -852,20 +885,35 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 	return client.Send(islandStamped(reply))
 }
 
-// maybeUrgentOrder may bring an urgent order (SC_21407) after a common one
-// was delivered ("completing Requests can also occasionally spawn Urgent
-// requests", Island Planner), while fewer than order_special_limit_num were
-// done this week (the "weekly urgent requests limit", Recent News/2025).
-// wiki EN, weak: island_set order_special_probability[1] percent of the time, in the
-// urgent slots the island has (their TYPE_ORDER ability) with no urgent order
-// on.
-func (state *islandState) maybeUrgentOrder(tx *Tx, now time.Time) error {
+// motor: what may bring an urgent order (BWIKI, the island's page: playing on
+// the island for a while, delivering a common order, loading a transport job),
+// with its place in island_set order_special_probability, [20, 5] percent.
+// no source: which is which. The first is taken as a delivery's and as
+// each order_special_refresh_time (900 s) on the island's, the second as each
+// load's, of which a job has several.
+const (
+	urgentOrderDelivered = 0
+	urgentOrderTime      = 0
+	urgentOrderLoad      = 1
+)
+
+// maybeUrgentOrder may bring an urgent order (SC_21407), while fewer than
+// order_special_limit_num were done this week (the "weekly urgent requests
+// limit", Recent News/2025), in the urgent slots the island has (their
+// TYPE_ORDER ability) with no urgent order on.
+func (state *islandState) maybeUrgentOrder(tx *Tx, now time.Time, from int) error {
 	orders := state.orders()
-	if orders.GetTimeSlotNum() >= islandSetInt("order_special_limit_num") {
+	here := uint32(0) // motor: the ones waiting count too, and one that left doesn't (BWIKI)
+	for _, slot := range orders.GetSlotList() {
+		if slot.GetType() == islandOrderUrgent && state.orderVisible(slot, now) {
+			here++
+		}
+	}
+	if orders.GetTimeSlotNum()+here >= islandSetInt("order_special_limit_num") {
 		return nil
 	}
 	var probability []uint32
-	if islandSetList("order_special_probability", &probability) != nil || len(probability) == 0 || rand.Uint32N(100) >= probability[0] {
+	if islandSetList("order_special_probability", &probability) != nil || len(probability) <= from || rand.Uint32N(100) >= probability[from] {
 		return nil
 	}
 	for _, id := range slices.Sorted(maps.Keys(islandOrderSlots)) {
@@ -1001,7 +1049,7 @@ func (game *Game) handleIslandOrderSubmitFirm(client *connection.Client, req *pr
 
 // handleIslandOrderReplace answers IslandReplaceOrderCommand (CS_21403): a
 // common order that is there (IslandOrder.CanReplace) is swapped for a new
-// one on its way for a while (orderDelay), in slot.
+// one on its way for a while (orderReplaceWait), in slot.
 func (game *Game) handleIslandOrderReplace(client *connection.Client, req *protobuf.CS_21403) error {
 	reply := &protobuf.SC_21404{Result: result(errRefused)}
 	err := game.tx(context.Background(), client, func(tx *Tx) error {
@@ -1014,8 +1062,12 @@ func (game *Game) handleIslandOrderReplace(client *connection.Client, req *proto
 		if slot == nil || slot.GetType() != islandOrderNormal || !state.orderVisible(slot, now) || slot.GetViewFlag() == islandOrderTomorrow {
 			return nil
 		}
+		wait, err := state.orderReplaceWait()
+		if err != nil {
+			return err
+		}
 		state.clearSpeedUp(slot.GetId())
-		next := state.newCommonOrder(slot.GetId(), now, orderDelay(true))
+		next := state.newCommonOrder(slot.GetId(), now, wait)
 		state.setOrderSlot(next)
 		reply.Result = proto.Uint32(0)
 		reply.Slot = next
