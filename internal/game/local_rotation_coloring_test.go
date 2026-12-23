@@ -70,3 +70,41 @@ func TestLocal_Rotation_ColoringNamesItsScreen(t *testing.T) {
 		}
 	}
 }
+
+// TestLocal_Rotation_ColoringPicturesPay: every picture of the coloring books a rotation
+// opens gives something when it is finished. The tables pair each with an award only the
+// official server knew, and those of h02, h05, r01, r02 and r03 had none here: Dreams of
+// Love and Peace didn't give Little Illustrious.
+func TestLocal_Rotation_ColoringPicturesPay(t *testing.T) {
+	books, rotations := 0, openedByRotations(t)
+	for id, rotation := range rotations {
+		config := activityConfigs[id]
+		if config.Type != activityTypeColoring {
+			continue
+		}
+		books++
+		var pairs [][]uint32
+		if err := json.Unmarshal(config.ConfigData, &pairs); err != nil {
+			t.Fatalf("%d: %v", id, err)
+		}
+		for n, pair := range pairs {
+			if len(pair) < 2 || pair[1] == 0 { // the blank page of the old books has no award
+				continue
+			}
+			if len(coloringAwards[pair[1]].draw()) == 0 {
+				t.Errorf("%d (%s): picture %d (%d) gives nothing", id, rotation, n+1, pair[1])
+			}
+		}
+	}
+	if books < 8 {
+		t.Errorf("only %d coloring books in the rotations", books)
+	}
+	// a voucher to rent an outfit is the one in use
+	settings, err := gamedata.Gameset()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if drops := coloringAwards[99932].draw(); len(drops) != 1 || drops[0].GetType() != dropTypeResource || drops[0].GetId() != settings["skin_ticket"] {
+		t.Errorf("the first picture of Fanclub Sleepover: %v", drops)
+	}
+}

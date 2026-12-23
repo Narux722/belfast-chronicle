@@ -173,9 +173,9 @@ var (
 		// (84, 211, 1027 questprogress.go; 418 singleevents.go; 180 and 306 META;
 		// 3001-3007 the auction) and the new ones (14 and 82 on passing, 122 the
 		// gold spent, 123 what an activity spent, questmore.go the others)
-		84: true, 211: true, 1027: true, 418: true, 180: true, 306: true,
+		84: true, 211: true, 304: true, 1027: true, 418: true, 180: true, 306: true,
 		3001: true, 3002: true, 3003: true, 3004: true, 3005: true, 3006: true, 3007: true,
-		14: true, 33: true, 63: true, 82: true, 99: true, 122: true, 123: true, 131: true,
+		14: true, 33: true, 35: true, 45: true, 63: true, 82: true, 99: true, 122: true, 123: true, 131: true,
 		9005: true, 9007: true, 9008: true, 9009: true,
 		// A DATE A LANE sector seized (clienttaskprogress.go, collabbossrush.go)
 		426: true,

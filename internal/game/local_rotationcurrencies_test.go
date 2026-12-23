@@ -213,9 +213,9 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 					}
 				case activityTypeMiniGameHub:
 					if hub, ok := miniGameHub[config.ConfigID]; ok {
-						for _, game := range hub.games {
-							for _, stage := range miniGameStageDrops()[game] {
-								list(config.ID, stage)
+						for stage := range uint32(max(int(hub.RewardNeed), 7)) {
+							if drops, ok := miniGameServerStage(hub, stage); ok {
+								give(config.ID, drops...)
 							}
 						}
 					}
