@@ -98,6 +98,32 @@ type payRow struct {
 	ExtraGem       uint32          `json:"extra_gem"`
 	FirstPayDouble uint32          `json:"first_pay_double"`
 	Items          json.RawMessage `json:"extra_service_item"`
+	Display        json.RawMessage `json:"display"`   // what its card shows inside
+	DropItem       json.RawMessage `json:"drop_item"` // what the purchase notice shows
+}
+
+// noticeDrops is what the purchase notice of a pack shows, nil for what the
+// table says already. The table says the pack's box. The packs from before the
+// notice have none, and three lucky bags (139, 140 and 141) one the client no
+// longer has: the notice fails on them and no button closes it [client:
+// ChargeTipWindow UpdateGiftPackage, ChargeCommodity:GetDropItem,
+// Drop:InitConfig]. Those show what their card shows.
+func (row payRow) noticeDrops() [][]uint32 {
+	var box, display [][]uint32
+	if row.Service != payServiceItem || json.Unmarshal(row.Display, &display) != nil || len(display) == 0 {
+		return nil
+	}
+	if json.Unmarshal(row.DropItem, &box) != nil || len(box) == 0 { // {} or "" without any
+		return display
+	}
+	for _, drop := range box {
+		if len(drop) > 1 && drop[0] == dropTypeItem {
+			if _, known := itemNames()[drop[1]]; !known {
+				return display
+			}
+		}
+	}
+	return nil
 }
 
 // pay_data_display extra_service (Goods.GEM, MONTH_CARD, ITEM_BOX,
@@ -502,6 +528,9 @@ func (state *shopSchemeState) clientRows(set func(table string, id uint32, field
 		}
 		if config.MoneyFree {
 			set("pay_data_display", id, "discount", 100)
+		}
+		if drops := state.rows[id].noticeDrops(); drops != nil {
+			set("pay_data_display", id, "drop_item", drops)
 		}
 	}
 	for id, rank := range state.rankPay {
