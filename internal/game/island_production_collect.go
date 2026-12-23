@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"slices"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -35,8 +36,8 @@ type productionAutoCost struct {
 
 var (
 	productionAutoCosts map[uint32]productionAutoCost
-	// island_set mining_recovery_tim_new: how long the nodes take to grow
-	// back after the first is taken
+	// motor: island_set mining_recovery_tim_new: the time of day the nodes
+	// grow back at, in seconds, 03:00 (nodesBack)
 	productionNodeRecovery uint32
 )
 
@@ -68,24 +69,40 @@ func nodeReady(collect *protobuf.PB_ISLAND_BUILD_COLLECT, id uint32) bool {
 	return index >= 0 && uint32(index) < uint32(len(queue))-min(collect.GetGetNum(), uint32(len(queue)))
 }
 
+// motor: nodesBack is when a site's nodes taken at now grow back: at 03:00
+// (BWIKI, the island's page, the mine and the woods; mining_recovery_tim_new),
+// and at 18:00 too with the technology of the site (its TYPE_RECOVER_CAMP /
+// ORE ability, whose effect is that hour).
+func (state *islandState) nodesBack(place, now uint32) uint32 {
+	kind := uint32(islandAbilityRecoverCamp)
+	if place == productionPlaceMine {
+		kind = islandAbilityRecoverOre
+	}
+	at := []uint32{productionNodeRecovery}
+	for _, id := range state.public().GetAbilityList() {
+		if ability := productionAbilities[id]; ability.Type == kind {
+			at = append(at, ability.Effect)
+		}
+	}
+	today := startOfDay(time.Unix(int64(now), 0))
+	back := uint32(0)
+	for _, seconds := range at {
+		next := uint32(today.Unix()) + seconds
+		if next <= now {
+			next = uint32(today.AddDate(0, 0, 1).Unix()) + seconds
+		}
+		if back == 0 || next < back {
+			back = next
+		}
+	}
+	return back
+}
+
 // takeNodes counts taken nodes: the first taken after the nodes are back
-// starts their regrowth (no source: mining_recovery_tim_new from then, sooner
-// with a TYPE_RECOVER_CAMP / ORE ability: by its time of day).
+// starts their regrowth (nodesBack).
 func (state *islandState) takeNodes(place uint32, collect *protobuf.PB_ISLAND_BUILD_COLLECT, taken, now uint32) {
 	if collect.GetGetNum() == 0 {
-		refresh := now + waitTime(timerIslandGather, productionNodeRecovery) // motor: a wait a build may shorten (timerExt, motor_ext.go)
-		kind := uint32(islandAbilityRecoverCamp)
-		if place == productionPlaceMine {
-			kind = islandAbilityRecoverOre
-		}
-		for _, id := range state.public().GetAbilityList() {
-			if ability := productionAbilities[id]; ability.Type == kind {
-				if by := uint32(startOfDay(serverNow()).Unix()) + ability.Effect; by > now && by < refresh {
-					refresh = by
-				}
-			}
-		}
-		collect.RefreshTime = proto.Uint32(refresh)
+		collect.RefreshTime = proto.Uint32(now + waitTime(timerIslandGather, state.nodesBack(place, now)-now)) // motor: a wait a build may shorten (timerExt, motor_ext.go)
 	}
 	collect.GetNum = proto.Uint32(min(collect.GetGetNum()+taken, uint32(len(nodeQueue(collect)))))
 }
