@@ -178,6 +178,7 @@ var extDefaults = map[string]func() func(){
 	"mapQuotasLiftedExt":          extDefault(&mapQuotasLiftedExt, mapQuotasLiftedExt),
 	"pageShipKeptExt":             extDefault(&pageShipKeptExt, pageShipKeptExt),
 	"enemyShipChanceExt":          extDefault(&enemyShipChanceExt, enemyShipChanceExt),
+	"transportDrawnExt":           extDefault(&transportDrawnExt, transportDrawnExt),
 	"enemyShipPickExt":            extDefault(&enemyShipPickExt, enemyShipPickExt),
 	"mapBoxExt":                   extDefault(&mapBoxExt, mapBoxExt),
 	"mapBoxDropsExt":              extDefault(&mapBoxDropsExt, mapBoxDropsExt),

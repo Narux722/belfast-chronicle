@@ -36,6 +36,13 @@ package game
 //     recordings it goes straight away from the fleet next to it, past the exits
 //     that are nearer.
 //
+// Client 9.4.85 can't show it, five years after the last of these events: the
+// cell it draws the transport with has no SetPoolType (view/level/levelgrid.lua
+// InitChampion, view/level/cell/onicellview.lua), and the tutorial of the first
+// one (NG0010) looks for a button by its old path and never ends. The map stays
+// frozen, and again after a login. So it only comes with a game that has the two
+// mended (transportDrawnExt).
+//
 // Inferred: that minimum_guarantee is after how many of that stage's flagships at
 // the latest it comes, and that ai_arg's three pairs [chance of 10000, cells] are
 // for none, one and two fleets nearby. With none it moves half of the times,
@@ -118,7 +125,7 @@ var captureRoll = func() uint32 { return rand.Uint32N(captureOdds) }
 // rollCapture draws whether the flagship just beaten brings the transport.
 func (tx *Tx) rollCapture(session *chapterSession) error {
 	stage, ok := captureStages()[session.template.id]
-	if !ok || len(stage.Units) == 0 || len(stage.Born) == 0 {
+	if !ok || len(stage.Units) == 0 || len(stage.Born) == 0 || !transportDrawnExt() {
 		return nil
 	}
 	missed, err := tx.Queries.CaptureMisses(tx.ctx, tx.commanderID)

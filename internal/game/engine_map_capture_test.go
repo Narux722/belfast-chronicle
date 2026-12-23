@@ -28,6 +28,7 @@ func beatFlagship(t *testing.T, stage, roll uint32) (*Game, uint32, []uint32, *p
 	official(t)
 	openTestActivity(t, captureActivity, 12)
 	withVariable(t, &captureRoll, func() uint32 { return roll })
+	withVariable(t, &transportDrawnExt, func() bool { return true })
 	game, cid, fleet := sortieOfTest(t, stage, []uint32{101171, 102051}, 0)
 	return game, cid, fleet, flagshipDown(t, game, cid, fleet)
 }
@@ -196,13 +197,18 @@ func TestEngine_Map_CaptureChance(t *testing.T) {
 	}
 }
 
-// TestEngine_Map_CaptureNoOtherStage: no other stage draws one.
+// TestEngine_Map_CaptureNoOtherStage: no other stage draws one, and none does
+// with a game that can't show it.
 func TestEngine_Map_CaptureNoOtherStage(t *testing.T) {
 	official(t)
+	openTestActivity(t, captureActivity, 12)
 	withVariable(t, &captureRoll, func() uint32 { return 0 })
-	game, cid, fleet := sortieOfTest(t, 102, []uint32{101171, 102051}, 0)
-	if reply := flagshipDown(t, game, cid, fleet); bringsTransport(reply) {
-		t.Errorf("1-2: %v", reply)
+	for stage, drawn := range map[uint32]bool{102: true, captureA1: false} {
+		transportDrawnExt = func() bool { return drawn }
+		game, cid, fleet := sortieOfTest(t, stage, []uint32{101171, 102051}, 0)
+		if reply := flagshipDown(t, game, cid, fleet); bringsTransport(reply) {
+			t.Errorf("%d: %v", stage, reply)
+		}
 	}
 }
 
