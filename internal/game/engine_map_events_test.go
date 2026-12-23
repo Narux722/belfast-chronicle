@@ -70,13 +70,13 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps, springTool, springSite}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps, springTool, springSite, springMove}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
 			(spring.when == springCells) == (len(spring.cells) == 0) || (spring.when == springStatus) == (len(spring.statuses) == 0) ||
 			(spring.when == springStory) == (mapEvents()[spring.story] == nil || mapEvents()[spring.story].kind != eventStory) ||
-			(spring.when == springMoves || spring.when == springSteps) && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) || (spring.when == springTool) == (spring.tool == 0) {
+			(spring.when == springMoves || spring.when == springSteps || spring.when == springMove) && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) || (spring.when == springTool) == (spring.tool == 0) {
 			t.Errorf("map_events.json, event %d: %+v", id, spring)
 		}
 	}
@@ -798,6 +798,58 @@ func TestEngine_Map_GatheringSites(t *testing.T) {
 					if drops[rank].GetType() != dropTypeRyza || drops[rank].GetId() != session.template.materials[rank] || drops[rank].GetNumber() < limits[0] || drops[rank].GetNumber() > limits[1] {
 						t.Errorf("%d: the material of rank %d: %v", id, rank+1, drops[rank])
 					}
+				}
+			}
+		}
+	}
+}
+
+// TestEngine_Map_Hazard: on B3 of Tower of Transcendence a column from the left
+// comes with the 3rd move and with every other one after it, the move after the
+// client's notice, and a fleet in the zone as a move ends loses HP, told as the
+// client reads it; none is sunk by it, and in Clearing Mode there is no zone.
+func TestEngine_Map_Hazard(t *testing.T) {
+	official(t)
+	for _, loop := range []bool{false, true} {
+		session := stageLaidOut(t, 2100427, loop)
+		in, out := session.info.MainGroupList[0], session.info.MainGroupList[1]
+		in.Pos, out.Pos = cellPos(0, 0), cellPos(0, 11)
+		hp := uint32(fullHP)
+		for move := uint32(1); move <= 26; move++ {
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			session.springAfterMove()
+			acts := session.hurtInHazard()
+			session.info.Round = proto.Uint32(session.info.GetRound() + 1)
+			columns := uint32(0)
+			for column := range uint32(12) {
+				if session.inHazard(5, column) {
+					columns++
+				}
+			}
+			want := uint32(0)
+			if move >= 3 && !loop {
+				want = min((move-1)/2, 12)
+			}
+			if columns != want || session.inHazard(0, 0) != (want > 0) {
+				t.Fatalf("loop %v, after %d moves: %d columns (%d)", loop, move, columns, want)
+			}
+			if want == 0 {
+				if len(acts) > 0 {
+					t.Fatalf("loop %v, after %d moves: harm without a zone", loop, move)
+				}
+				continue
+			}
+			if hurt := 1 + want/12; uint32(len(acts)) != hurt {
+				t.Fatalf("after %d moves: %d fleets hurt (%d)", move, len(acts), hurt)
+			}
+			hp = max(hp, hazardDamage+1) - hazardDamage
+			act := acts[0]
+			if act.GetActType() != actTypeHazard || act.GetTargetPos() == nil || !proto.Equal(act.GetAiPos(), in.GetPos()) || len(act.GetShipUpdate()) != len(in.GetShipList()) {
+				t.Errorf("after %d moves: the act %v", move, act)
+			}
+			for _, ship := range in.GetShipList() {
+				if ship.GetHpRant() != hp || hp == 0 {
+					t.Errorf("after %d moves: a ship with %d HP (%d)", move, ship.GetHpRant(), hp)
 				}
 			}
 		}
