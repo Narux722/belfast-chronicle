@@ -23,7 +23,7 @@ package game
 //     (ActivityBossNormalUpdateCommand);
 //   - data1_list are the stages won (AddStage): their oil cap applies
 //     (IsOilLimit); data1 the custom challenge's best score, pushed as
-//     SC_26033 point;
+//     SC_26033 point (bosschallenge.go);
 //   - the contribution points (damage_resource) are a drop: the result page
 //     reads them from the drops.
 // What a battle gives: activity_boss_drops.json (wiki EN). The wiki also
@@ -143,9 +143,8 @@ func findActBossStage(system, stage uint32, now time.Time) (actBossStage, bool) 
 				return found, true
 			}
 		case systemActBossSP:
-			// the custom challenge's stage (1789005 for 1789004's boss): the
-			// stages' expeditions after the EX's
-			if stage > config.ExExpedition && stage-config.ExExpedition < 10 {
+			// the custom challenge's stage (1789005 for 1789004's boss)
+			if challenge, has := bossChallenges()[config.ExtraChallenge]; has && stage == challenge.Stage {
 				return found, true
 			}
 		}
@@ -174,9 +173,8 @@ func (game *Game) beginActBoss(client *connection.Client, req *protobuf.CS_40001
 			}
 		}
 		if req.GetSystem() == systemActBossSP {
-			// battle_cost_template[15]: no oil, no morale; the buffs chosen
-			// are the page's history (UpdateHistoryBuffs: data2_list)
-			return nil
+			// battle_cost_template[15]: no oil, no morale
+			return tx.keepChallengeBuffs(boss, req.GetData2())
 		}
 		if err := tx.SpendResource(ResourceOil, battleStartOil(byID)); err != nil {
 			return err
@@ -214,10 +212,8 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 	score := min(req.GetScore(), scoreS)
 	win := score > scoreC
 	statShips := make([]uint32, len(req.GetStatistics()))
-	damage := uint32(0)
 	for i, stat := range req.GetStatistics() {
 		statShips[i] = stat.GetShipId()
-		damage += stat.GetDamageCaused()
 	}
 	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, statShips)
 	if err != nil {
@@ -275,18 +271,9 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 			if !win {
 				return nil
 			}
-			// the custom challenge's score (26033): the damage dealt (the
-			// client's own scoring isn't in the Lua; weak)
-			spScore = damage
-			state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, boss.page)
-			if err != nil {
+			var err error
+			if spScore, reply.DropInfo, err = tx.settleChallenge(boss, req); err != nil {
 				return err
-			}
-			if spScore > state.Data1 {
-				state.Data1 = spScore
-				if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
-					return err
-				}
 			}
 			tx.event(TaskEvent{SubType: TaskSubWin, Target: req.GetData(), Count: 1})
 			return nil
@@ -410,8 +397,10 @@ func (tx *Tx) saveActBossTaken(boss actBossStage, taken map[uint32]uint32, now t
 	return nil
 }
 
-// actBossInfo resets list 1 at a new day (activityInfo fills it as stored).
+// actBossInfo resets list 1 at a new day (activityInfo fills it as stored) and
+// puts the custom challenge's score and abilities.
 func actBossInfo(info *protobuf.ACTIVITYINFO, lists map[uint32][]*protobuf.KEYVALUE_P11, now time.Time) {
+	challengeInfo(info, lists)
 	taken, _ := actBossBonusToday(lists, now)
 	for _, list := range info.Date1KeyValueList {
 		if list.GetKey() != actBossBonusTaken {

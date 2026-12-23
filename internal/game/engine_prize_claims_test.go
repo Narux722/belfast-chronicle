@@ -300,6 +300,7 @@ var prizeTables = map[string]string{
 	"chapter_defense":                     "none yet: only the harbour's HP is read (chapterharbour.go)",
 	"commander_home":                      "its own list (meowfficerdata.go)",
 	"expedition_data_template":            "only shows them: the server draws a battle's",
+	"extraenemy_challenge_template":       "resolveMysteryDrops (bosschallenge.go)",
 	"gameset":                             "configDrops (weekly.go); the rest only shows them",
 	"guild_base_event":                    "configDrops (guildevents.go)",
 	"guild_boss_event":                    "configDrops (guildevents.go)",
