@@ -100,6 +100,75 @@ func (tx *Tx) addBuildingMaterial(id, count uint32, now time.Time) error {
 	return tx.AddVirtualItem(id, count)
 }
 
+// materialResources are the building materials that have a resource of their own, by
+// resource. DATE A LANE's missions pay the "Fraxinus AL Improvement Data" as one ([1,
+// 589, 1]), and its upgrades take the item it shows (65742) from their activity, where
+// the client counts it [client: BossRushDALUpgradeView.RES_ID,
+// BuildingBuffActivity:GetMaterialCount]: kept as a resource, no upgrade was ever
+// affordable.
+var materialResources = sync.OnceValue(func() map[uint32]uint32 {
+	materials := map[uint32]uint32{}
+	rows, err := gamedata.Table[struct {
+		ItemID uint32 `json:"itemid"`
+	}]("player_resource")
+	if err != nil {
+		return materials
+	}
+	for id, row := range rows {
+		if buildingMaterials()[row.ItemID] {
+			materials[id] = row.ItemID
+		}
+	}
+	return materials
+})
+
+// addMaterialResource adds a building material paid as its resource, and tells the
+// client the page that has it: the client only adds the resource.
+func (tx *Tx) addMaterialResource(resource, count uint32, now time.Time) error {
+	if err := tx.addBuildingMaterial(materialResources()[resource], count, now); err != nil {
+		return err
+	}
+	for _, config := range openActivities(now) {
+		if config.Type != activityTypeBuildingBuff {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		return tx.tellActivity(config, state, now)
+	}
+	return nil
+}
+
+// settleMaterialResources gives the building page that is open the materials that were
+// kept as a resource, at login.
+func (tx *Tx) settleMaterialResources(now time.Time) error {
+	open := false
+	for _, config := range openActivities(now) {
+		open = open || config.Type == activityTypeBuildingBuff
+	}
+	if !open {
+		return nil
+	}
+	held, err := tx.ListResources(tx.ctx, tx.commanderID)
+	if err != nil {
+		return err
+	}
+	for _, row := range held {
+		if materialResources()[row.ResourceID] == 0 || row.Amount == 0 {
+			continue
+		}
+		if err := tx.SpendResource(row.ResourceID, row.Amount); err != nil {
+			return err
+		}
+		if err := tx.addBuildingMaterial(materialResources()[row.ResourceID], row.Amount, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // buildingBuffOperation is the building page's CS_11202: cmd 1 raises a
 // building.
 func (game *Game) buildingBuffOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {

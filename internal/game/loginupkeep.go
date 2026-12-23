@@ -13,6 +13,8 @@ import (
 //   - the research catch-up tasks worked out from the commander's state
 //     (teccatchup.go);
 //   - the Mystery placeholders in the bag drawn (mysterydrops.go);
+//   - the materials of an open building page kept as a resource, given to it
+//     (buildingbuff.go);
 //   - motor: the dojo's Teachings held as a bag item moved to the dojo
 //     (train.go, convertTrainItems);
 //   - what the events' collection pages say, kept as counted (eventpages.go,
@@ -70,6 +72,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 			return err
 		}
 		if _, err := newTx(ctx, queries, commander.ID).convertMysteryItems(); err != nil {
+			return err
+		}
+		// motor: the materials of a building page kept as a resource (buildingbuff.go)
+		if err := newTx(ctx, queries, commander.ID).settleMaterialResources(now); err != nil {
 			return err
 		}
 		if err := newTx(ctx, queries, commander.ID).reopenRepeatables(); err != nil {
