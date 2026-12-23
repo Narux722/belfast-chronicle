@@ -210,6 +210,7 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 		return op.teleport(ev, params)
 	case worldEffectDrop:
 		op.dropAwards(params)
+		op.deviceAwards(ev, first()) // motor: worlddevices.go, a drop of the battles' branches without a battle
 	case worldEffectDropTreasure:
 		state.Count.Treasure++
 		op.dropAwards(params)
