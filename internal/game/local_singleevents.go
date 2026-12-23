@@ -4,9 +4,8 @@ package game
 
 // Daily orders of the one-battle events (type 112): how many a day (layer).
 //
-// The client doesn't say how many orders the official server offers a day;
-// the engine (singleevents.go) offers them all. With this feature on,
-// per_day at random among the event's.
+// The engine (singleevents.go) offers the official 3, at random among the
+// event's. With this feature on, per_day of them (the client has 14).
 //
 // server/single_events.json: {"enabled": true, "per_day": 3}
 // Read the first time the game asks for the day's orders.
@@ -30,7 +29,7 @@ var singleEventsPerDay = sync.OnceValue(func() int {
 		PerDay  int  `json:"per_day"`
 	}{}
 	if err := gamedata.DecodeStrict(raw, &file); err != nil {
-		logger.WithFields("SingleEvents").Warn(fmt.Sprintf("single_events.json: %v (every request is offered each day)", err))
+		logger.WithFields("SingleEvents").Warn(fmt.Sprintf("single_events.json: %v (the official number stays)", err))
 		return 0
 	}
 	if !file.Enabled || file.PerDay <= 0 {
@@ -41,10 +40,10 @@ var singleEventsPerDay = sync.OnceValue(func() int {
 })
 
 // localSingleEventsPerDay is how many orders a day offers: per_day with the
-// feature on, all of them (official) off.
+// feature on, the official number off.
 func localSingleEventsPerDay(official int) int {
 	if n := singleEventsPerDay(); n > 0 {
-		return min(n, official)
+		return n
 	}
 	return official
 }
