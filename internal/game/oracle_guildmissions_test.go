@@ -56,13 +56,13 @@ func TestOracle_Guild_MissionRecommendedShips(t *testing.T) {
 				!slices.Contains(stats.TagList, event.ExtraSquadron)
 		}
 		ships := guildFleetOf(t, 1, 1, 4, liked)
-		if got, want := guildFleetEfficiency(event, ships), plainEfficiency(ships)+16; got != want {
+		if got, want := guildFleetEfficiency(event, ships, nil), plainEfficiency(ships)+16; got != want {
 			t.Errorf("mission %d, four ships of its types: %d, want %d", id, got, want)
 		}
 		others := guildFleetOf(t, 1, 1, 4, func(stats shipStatisticsConfig) bool {
 			return !slices.ContainsFunc(event.ShipType, func(e [2]uint32) bool { return e[0] == stats.Type }) && !slices.Contains(stats.TagList, event.ExtraSquadron)
 		})
-		if got, want := guildFleetEfficiency(event, others), plainEfficiency(others); got != want {
+		if got, want := guildFleetEfficiency(event, others, nil), plainEfficiency(others); got != want {
 			t.Errorf("mission %d, four ships of other types: %d, want %d", id, got, want)
 		}
 		if event.Type != guildMissionElite {
@@ -76,10 +76,10 @@ func TestOracle_Guild_MissionRecommendedShips(t *testing.T) {
 		for _, ship := range class {
 			kinds += guildShipEffect(event.ShipType, guildShipAttrs[ship.TemplateID].Type)
 		}
-		if got, want := guildFleetEfficiency(event, class), 2*(plainEfficiency(class)+kinds); got != want {
+		if got, want := guildFleetEfficiency(event, class, nil), 2*(plainEfficiency(class)+kinds); got != want {
 			t.Errorf("mission %d, %d ships of the %s: %d, want %d", id, len(class), event.ExtraSquadron, got, want)
 		}
-		if got, want := guildFleetEfficiency(event, class[1:]), plainEfficiency(class[1:]); got > want+8 {
+		if got, want := guildFleetEfficiency(event, class[1:], nil), plainEfficiency(class[1:]); got > want+8 {
 			t.Errorf("mission %d, one ship short of the %s: %d, want about %d", id, event.ExtraSquadron, got, want)
 		}
 	}
@@ -102,10 +102,10 @@ func TestOracle_Guild_MissionRating(t *testing.T) {
 		}
 		return ships
 	}
-	if got := guildMissionScore(event, fleets(false)); got != guildScoreA {
+	if got := guildMissionScore(event, fleets(false), nil); got != guildScoreA {
 		t.Errorf("four fleets of other nationalities: grade %d, want %d", got, guildScoreA)
 	}
-	if got := guildMissionScore(event, fleets(true)); got != guildScoreS {
+	if got := guildMissionScore(event, fleets(true), nil); got != guildScoreS {
 		t.Errorf("four fleets of the Eagle Union: grade %d, want %d", got, guildScoreS)
 	}
 }

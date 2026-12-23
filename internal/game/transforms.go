@@ -33,6 +33,8 @@ type transformConfig struct {
 	UseGold     uint32               `json:"use_gold"`
 	UseItem     [][][]uint32         `json:"use_item"`
 	UseShip     uint32               `json:"use_ship"`
+	// motor: what each level adds to the ship's combat power (getTransGearScore; shippower.go)
+	GearScore []float64 `json:"gear_score"`
 }
 
 // ship_data_trans row: a ship group's retrofit tree, transform_list rows of
