@@ -9,8 +9,8 @@ import (
 )
 
 // TestEngine_Shrine_SecretaryBlessing: while the shrine's blessing for it lasts
-// the main secretary gains a point more each time, playing or not. It did
-// nothing.
+// the main secretary gains 1.00 more every 10 hours, playing or not, and it
+// doesn't stop at 90.00 as her own does, but at 100.00, or 200.00 oathed.
 func TestEngine_Shrine_SecretaryBlessing(t *testing.T) {
 	official(t)
 	const romantic = 145 // the 2025 shrine's; "Fruitful Courtship", 12, the others'
@@ -19,14 +19,22 @@ func TestEngine_Shrine_SecretaryBlessing(t *testing.T) {
 		name  string
 		buff  uint32
 		until int64 // from now, in seconds
+		has   uint32
+		oath  bool
 		want  uint32
 	}{
-		{"none", 0, 0, 200},
-		{"on both times", 12, 3600, 400},
-		{"on both times, 2025's", romantic, 3600, 400},
-		{"over after the first", 12, -secretaryAffinityEvery / 2, 300},
-		{"over before", 12, -3 * secretaryAffinityEvery, 200},
-		{"another blessing", 10, 3600, 200},
+		{"none", 0, 0, 5000, false, 200},
+		{"on both times", 12, 3600, 5000, false, 300},
+		{"on both times, 2025's", romantic, 3600, 5000, false, 300},
+		{"over after the first", 12, -secretaryAffinityEvery / 2, 5000, false, 275},
+		{"given after the first", 12, 86400 - secretaryAffinityEvery/2, 5000, false, 224},
+		{"over before", 12, -3 * secretaryAffinityEvery, 5000, false, 200},
+		{"another blessing", 10, 3600, 5000, false, 200},
+		{"none, over 90", 0, 0, 9500, false, 0},
+		{"over 90", 12, 3600, 9500, false, 100},
+		{"reaching 90", 12, 3600, 8900, false, 200},
+		{"at her cap", 12, 3600, 9950, false, 50},
+		{"oathed", 12, 3600, 10500, true, 100},
 	} {
 		game := newGame(t)
 		c := newTestCommander(t, game.DB, time.Now())
@@ -41,6 +49,18 @@ func TestEngine_Shrine_SecretaryBlessing(t *testing.T) {
 			}
 			return ship.Intimacy
 		}
+		inTx(t, game, c.ID, func(tx *Tx) error {
+			if tc.oath {
+				if err := tx.ProposeShip(tx.ctx, db.ProposeShipParams{Propose: 1, ID: secretaries[0].ShipID, CommanderID: c.ID}); err != nil {
+					return err
+				}
+			}
+			ship, err := tx.GetShip(tx.ctx, db.GetShipParams{ID: secretaries[0].ShipID, CommanderID: c.ID})
+			if err != nil {
+				return err
+			}
+			return tx.UpdateShipBattleState(tx.ctx, db.UpdateShipBattleStateParams{Level: ship.Level, Exp: ship.Exp, Intimacy: tc.has, Energy: ship.Energy, ID: ship.ID, CommanderID: c.ID})
+		})
 		now := time.Now().Unix()
 		if err := game.DB.SetActivityKeyValue(ctx, c.ID, secretaryStore, secretaryList, 0, uint32(now-2*secretaryAffinityEvery-60)); err != nil {
 			t.Fatal(err)
