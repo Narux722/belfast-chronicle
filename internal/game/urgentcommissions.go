@@ -18,8 +18,14 @@ package game
 //     ahead of the reply.
 //
 // The chances are the CN wiki's (委托机制及利用方法 § 紧急委托掉率, a players'
-// study; weak): 0.5 % on entering a Main Campaign map, 3 % a won battle
-// against a common fleet and 7.5 % against the boss, none in chapter 1. No
+// study the page says its own practice bears out in chapter 2 and in the
+// events' A maps): 0.5 % on entering a Main Campaign map and 0.25 % an event's,
+// 3 % a won battle against a common fleet and 7.5 % against the boss, none in
+// chapter 1. The Handover's official notes (August 2026) say it of any stage
+// handed over with a permit, and it takes the campaign's, the events' and the
+// War Archives' (EN wiki, Combat): the archives' maps are taken as an event's.
+// The escort maps, an event's EX stage, which gives nothing, the exercises and
+// the daily raids offer none. No
 // source gives how many can wait at once or how one is picked:
 // urgentCommissionMax is no source, and one is picked evenly among those
 // open at the commander's level not on the list.
@@ -39,9 +45,10 @@ const (
 	// with a time limit offered after battles
 	commissionTypeUrgent = 2
 	// the chances one is offered, in hundredths of a percent: entering a Main
-	// Campaign map, winning against a common fleet, against the boss (also a
-	// stage handed over with a permit)
+	// Campaign map or an event's, winning against a common fleet, against the
+	// boss (also a stage handed over with a permit)
 	urgentChanceEnter  = 50
+	urgentChanceEvent  = 25
 	urgentChanceCommon = 300
 	urgentChanceBoss   = 750
 	// urgentCommissionMax is how many urgent commissions can be on the list
@@ -53,21 +60,32 @@ const (
 // offers an urgent commission (the tests make it certain).
 var urgentCommissionRoll = func(chance uint32) bool { return rand.Uint32N(10000) < chance }
 
-// urgentCampaignChapter tells the Main Campaign's chapters that can offer
-// one: every one but chapter 1, normal or Hard.
-func urgentCampaignChapter(chapterID uint32) bool {
-	return mainCampaignMap(chapterID) && (chapterID%10000)/100 != 1
-}
-
-// mainCampaignMap tells the Main Campaign's chapters, normal (Map.SCENARIO)
-// and Hard (Map.ELITE), from the others (events, War Archives, the boss rush).
-func mainCampaignMap(chapterID uint32) bool {
+// urgentEnterChance is the chance entering a chapter offers one, 0 for the
+// chapters that never do, in battle neither: chapter 1, normal or Hard, an EX
+// stage and what isn't the campaign's, an event's or the War Archives' (their
+// maps are Map.EVENT, ACTIVITY_EASY, ACTIVITY_HARD and ACT_EXTRA).
+func urgentEnterChance(chapterID uint32) uint32 {
 	switch chapterQuotaRules()[chapterID].mapType {
 	case mapTypeScenario, mapTypeElite:
-		return true
+		if (chapterID%10000)/100 != 1 {
+			return urgentChanceEnter
+		}
+	case mapTypeEvent, mapTypeEventEasy, mapTypeEventHard, mapTypeEventExtra:
+		if !chapterOilRules()[chapterID].extra {
+			return urgentChanceEvent
+		}
 	}
-	return false
+	return 0
 }
+
+// expedition_data_by_map type of the events' maps and of the War Archives'
+// (model/vo/map.lua).
+const (
+	mapTypeEvent      = 3 // Map.EVENT
+	mapTypeEventEasy  = 4 // Map.ACTIVITY_EASY
+	mapTypeEventHard  = 5 // Map.ACTIVITY_HARD
+	mapTypeEventExtra = 8 // Map.ACT_EXTRA
+)
 
 // offerUrgentCommissions rolls each of chances (hundredths of a percent),
 // one urgent commission at most each, offers those that come up (each for

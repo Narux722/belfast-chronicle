@@ -72,32 +72,27 @@ func TestEngine_UrgentCommissions(t *testing.T) {
 	if got := offer(1); got != nil {
 		t.Errorf("past the cap %d more were offered", len(got))
 	}
-
-	// only the main campaign (normal and hard maps)
-	var normal, hard, other bool
-	for id, rule := range chapterQuotaRules() {
-		switch rule.mapType {
-		case mapTypeScenario:
-			normal = normal || mainCampaignMap(id)
-		case mapTypeElite:
-			hard = hard || mainCampaignMap(id)
-		default:
-			other = other || mainCampaignMap(id)
-		}
-	}
-	if !normal || !hard || other {
-		t.Errorf("campaign maps: normal %v, hard %v, others %v", normal, hard, other)
-	}
 }
 
-// TestEngine_UrgentCommissions_Chances: chapter 1 offers none, the others
-// do; a boss's chance is higher than a common fleet's.
+// TestEngine_UrgentCommissions_Chances: chapter 1 offers none, normal or Hard;
+// the others of the campaign do on entering, and an event's and the War
+// Archives' maps half as often, but for the EX stages; an escort map never
+// does. A boss's chance is higher than a common fleet's.
 func TestEngine_UrgentCommissions_Chances(t *testing.T) {
-	if urgentCampaignChapter(101) || urgentCampaignChapter(104) {
-		t.Error("chapter 1 offers urgent commissions")
-	}
-	if !urgentCampaignChapter(201) || !urgentCampaignChapter(1304) {
-		t.Error("chapters 2 and 13 offer none")
+	const (
+		eventA1, archivesD3 = 1880001, 1040016 // one of an event and one of the War Archives
+		escort, extraStage  = 20001, 1240021
+	)
+	for chapter, want := range map[uint32]uint32{
+		101: 0, 104: 0, 10101: 0, 201: 50, 1304: 50, 10201: 50,
+		eventA1: 25, archivesD3: 25, escort: 0, extraStage: 0,
+	} {
+		if chapterQuotaRules()[chapter].mapType == 0 {
+			t.Fatalf("no chapter %d in the client", chapter)
+		}
+		if got := urgentEnterChance(chapter); got != want {
+			t.Errorf("entering %d: %d hundredths of a percent, %d was expected", chapter, got, want)
+		}
 	}
 	if urgentChanceBoss <= urgentChanceCommon || urgentChanceEnter >= urgentChanceCommon {
 		t.Errorf("chances: enter %d, common %d, boss %d", urgentChanceEnter, urgentChanceCommon, urgentChanceBoss)
