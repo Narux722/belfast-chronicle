@@ -15,7 +15,18 @@ package game
 //   - up to bot_bosses.count bosses of the current season stand at a time; a
 //     new one comes every refresh_minutes once one is gone; each lives
 //     joint_boss_bonus_time seconds and its owner and other bots wear it down
-//     by hp_loss_percent_per_hour of its hp an hour;
+//     by hp_loss_percent_per_hour of its hp an hour. The ones of the time
+//     nobody was playing come at once, up to count: what a commander with
+//     friends and a guild that play would find. Never more than the client
+//     lists (gameset boss_cnt_limit);
+//   - the client asks for no list: the bosses standing are told at the login
+//     and the ones that come later while the commander plays, as the official
+//     server tells of a request for support (botBossesLoop);
+//   - after a battle, or on leaving it, the client takes the boss off its
+//     list and closes its line in the chat (WorldBossBattleQuitCommand), until
+//     it is told of it again: a bot asks for support once, so it isn't. No
+//     source tells whether the official server lets a commander fight the same
+//     boss twice when its owner asks again: here nothing refuses it;
 //   - they come as "world" bosses (WorldBoss.BOSS_TYPE_WORLD): the friends'
 //     and guild's lists ask CS_33503, which this server doesn't have;
 //   - a battle against one spends one of the day's assists (result 6, the
@@ -87,10 +98,11 @@ type botBoss struct {
 	Level      uint32             `json:"level"`
 	HP         uint32             `json:"hp"`
 	MaxHP      uint32             `json:"max_hp"`
-	Last       int64              `json:"last"`    // when it leaves
-	Updated    int64              `json:"updated"` // the bots' last attack
-	Damage     uint32             `json:"damage"`  // the commander's
-	Ranks      []worldBossBotRank `json:"ranks"`   // the bots', the owner first
+	Last       int64              `json:"last"`             // when it leaves
+	Updated    int64              `json:"updated"`          // the bots' last attack
+	Damage     uint32             `json:"damage"`           // the commander's
+	Fought     bool               `json:"fought,omitempty"` // the commander had its battle
+	Ranks      []worldBossBotRank `json:"ranks"`            // the bots', the owner first
 	// its owner when it is a bot member of the commander's guild: its member
 	// id and commander level (0: a bot of the world, under the boss's own id)
 	OwnerID    uint32 `json:"owner_id,omitempty"`
@@ -120,6 +132,18 @@ var worldBossGameset = sync.OnceValues(func() (uint32, int64) {
 		life = 86400
 	}
 	return assists, int64(life)
+})
+
+// worldBossListed is gameset boss_cnt_limit: how many of others' bosses the
+// client lists, in all and of the world, the guild and the friends
+// (WorldBossProxy:BalanceMaxBossCnt drops the ones past it).
+var worldBossListed = sync.OnceValue(func() [4]int {
+	limits := [4]int{30, 10, 10, 10}
+	var described []int
+	if err := gamedata.GamesetDescription("boss_cnt_limit", &described); err == nil {
+		copy(limits[:], described)
+	}
+	return limits
 })
 
 func botBossesOn() bool {
@@ -189,7 +213,9 @@ func (state *botBossState) refresh(now time.Time) {
 	if season == 0 || len(worldBossBotPool()) == 0 {
 		return
 	}
-	// the guild's first, then the world's: each kind up to its count
+	// the guild's first, then the world's: each kind up to its count, and the
+	// client's
+	count := min(config.Count, worldBossListed()[1])
 	guild := 0
 	for _, boss := range state.Bosses {
 		if boss.OwnerID != 0 {
@@ -198,9 +224,10 @@ func (state *botBossState) refresh(now time.Time) {
 	}
 	wanted := 0
 	if len(worldBossGuildBots()) > 0 {
-		wanted = max(config.GuildCount, 0)
+		wanted = min(max(config.GuildCount, 0), worldBossListed()[2])
 	}
-	for (guild < wanted || len(state.Bosses)-guild < config.Count) && unix >= state.Next {
+	every := max(config.RefreshMinutes, 1) * 60
+	for (guild < wanted || len(state.Bosses)-guild < count) && unix >= state.Next {
 		state.Seq++
 		boss := newBotBoss(state.Seq, season, unix, guild < wanted)
 		if boss.OwnerID != 0 {
@@ -208,12 +235,13 @@ func (state *botBossState) refresh(now time.Time) {
 		}
 		state.Bosses = append(state.Bosses, boss)
 		if state.Next != 0 {
-			state.Next = unix + max(config.RefreshMinutes, 1)*60
+			state.Next += every // from when it was due: a long absence fills the list
 		}
 	}
 	if state.Next == 0 {
-		state.Next = unix + max(config.RefreshMinutes, 1)*60
+		state.Next = unix + every
 	}
+	state.Next = max(state.Next, unix) // with the list full, no turns pile up
 }
 
 // newBotBoss is a bot's boss of the season, some way into its life: of a bot
@@ -362,19 +390,76 @@ func localBotBossAssists(ctx context.Context, queries *db.Queries, commanderID u
 	return spent
 }
 
+// botBossesEvery is how often a commander playing is told of the bot bosses
+// that came since.
+const botBossesEvery = 5 * time.Minute
+
+// botBossesTold are the bot bosses each commander's game was told of since it
+// loaded the META Showdown: of a login, by commander.
+var botBossesTold = struct {
+	mu   sync.Mutex
+	byID map[uint32]map[uint32]bool
+}{byID: map[uint32]map[uint32]bool{}}
+
+// botBossesLoop tells the commanders playing of the bot bosses that come
+// meanwhile, while the server runs. Before, they showed at the next login.
+func (game *Game) botBossesLoop() {
+	if !botBossesOn() {
+		return
+	}
+	ticker := time.NewTicker(botBossesEvery)
+	defer ticker.Stop()
+	for range ticker.C {
+		for _, id := range game.onlineCommanders() {
+			client := game.onlineClient(id)
+			if client == nil {
+				continue
+			}
+			// closed or busy: the next tick, or its login, tells them
+			_ = client.Run(func(client *connection.Client) error {
+				if err := game.tellBotBosses(context.Background(), client, false); err != nil {
+					logger.WithFields("WorldBossPlus", logger.FieldValue("commander", client.CommanderID)).Warn("bot bosses not told: " + err.Error())
+				}
+				return nil
+			})
+		}
+	}
+}
+
 // localPushBotBosses announces the bot bosses standing after SC_34502
 // (handleWorldBoss's hook), as other players' come: SC_34507, "world".
-func localPushBotBosses(ctx context.Context, queries *db.Queries, client *connection.Client, err error) error {
+func localPushBotBosses(game *Game, ctx context.Context, client *connection.Client, err error) error {
 	if err != nil || !botBossesOn() {
 		return err
 	}
-	var pushes []*protobuf.SC_34507
-	if err := updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
-		for i := range state.Bosses {
-			boss := &state.Bosses[i]
-			pushes = append(pushes, &protobuf.SC_34507{BossInfo: boss.info(), UserInfo: boss.owner(), Type: proto.Uint32(boss.kind())})
-		}
+	return game.tellBotBosses(ctx, client, true)
+}
+
+// tellBotBosses pushes the bot bosses the commander can still fight, all of
+// them (the game just loaded the META Showdown) or the ones not told yet, if
+// it did load it.
+func (game *Game) tellBotBosses(ctx context.Context, client *connection.Client, all bool) error {
+	botBossesTold.mu.Lock()
+	defer botBossesTold.mu.Unlock()
+	told := botBossesTold.byID[client.CommanderID]
+	if all {
+		told = map[uint32]bool{}
+		botBossesTold.byID[client.CommanderID] = told
+	}
+	if told == nil {
 		return nil
+	}
+	var pushes []*protobuf.SC_34507
+	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
+		pushes = nil
+		return updateBotBosses(ctx, queries, client.CommanderID, serverNow(), func(state *botBossState) error {
+			for i := range state.Bosses {
+				if boss := &state.Bosses[i]; !boss.Fought && !told[boss.ID] {
+					pushes = append(pushes, &protobuf.SC_34507{BossInfo: boss.info(), UserInfo: boss.owner(), Type: proto.Uint32(boss.kind())})
+				}
+			}
+			return nil
+		})
 	}); err != nil {
 		return err
 	}
@@ -382,6 +467,7 @@ func localPushBotBosses(ctx context.Context, queries *db.Queries, client *connec
 		if err := client.PushAfterReply(push); err != nil {
 			return err
 		}
+		told[push.GetBossInfo().GetId()] = true
 	}
 	return nil
 }
@@ -509,13 +595,15 @@ func (game *Game) localBeginBotBoss(client *connection.Client, req *protobuf.CS_
 		}
 		assists, _ := worldBossGameset()
 		return updateBotBosses(ctx, tx.Queries, client.CommanderID, serverNow(), func(state *botBossState) error {
-			if state.boss(req.GetData()) == nil {
+			boss := state.boss(req.GetData())
+			if boss == nil {
 				return worldBossNone
 			}
 			if state.Assists >= assists {
 				return errNoAssists
 			}
 			state.Assists++
+			boss.Fought = true
 			return nil
 		})
 	})

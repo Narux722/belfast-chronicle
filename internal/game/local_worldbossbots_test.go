@@ -4,8 +4,14 @@ package game
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
+
+	"google.golang.org/protobuf/proto"
+
+	"github.com/ggmolly/belfast/internal/connection"
+	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
 // TestLocal_BossesOfBots_AppearAlone: with the layer on, the commander sees
@@ -75,6 +81,178 @@ func TestLocal_BossesOfBots_AppearAlone(t *testing.T) {
 	}
 	if _, assists := howMany(now.Add(25 * time.Hour)); assists != 0 {
 		t.Errorf("on the next day %d assists are left spent", assists)
+	}
+}
+
+// bossesTold are the ids of the bosses the client was told of (SC_34507).
+func bossesTold(t *testing.T, client *connection.Client) []uint32 {
+	t.Helper()
+	var ids []uint32
+	for _, packet := range sentPackets(t, client) {
+		if told, ok := packet.Msg.(*protobuf.SC_34507); ok {
+			ids = append(ids, told.GetBossInfo().GetId())
+		}
+	}
+	return ids
+}
+
+// TestLocal_BossesOfBots_ToldWhilePlaying: the bosses standing are told when
+// the game loads the META Showdown and the ones that come later meanwhile,
+// each once; before the game loads it, none.
+func TestLocal_BossesOfBots_ToldWhilePlaying(t *testing.T) {
+	if !botBossesOn() || currentWorldBoss(serverNow()) == 0 {
+		t.Skip("bot bosses layer off, or no META Showdown season")
+	}
+	game := newGame(t)
+	ctx := context.Background()
+	c := newTestCommander(t, game.DB, time.Now())
+	told := func(all bool) []uint32 {
+		client := fakeClient(c.ID)
+		var err error
+		if all {
+			err = game.handleWorldBoss(client, &protobuf.CS_34501{Type: proto.Uint32(0)})
+		} else {
+			err = game.tellBotBosses(ctx, client, false)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return bossesTold(t, client)
+	}
+	if got := told(false); len(got) != 0 {
+		t.Errorf("before the game loads the META Showdown it is told of %v", got)
+	}
+	first := told(true)
+	if len(first) != worldBossPlus.BotBosses.Count {
+		t.Fatalf("at the login: %v, %d were expected", first, worldBossPlus.BotBosses.Count)
+	}
+	if got := told(false); len(got) != 0 {
+		t.Errorf("told already: %v", got)
+	}
+	// one is beaten and another commander's turn comes
+	if err := updateBotBosses(ctx, game.DB.Queries, c.ID, serverNow(), func(state *botBossState) error {
+		state.Bosses[0].HP, state.Next = 0, serverNow().Unix()-1
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	came := told(false)
+	if len(came) != 1 || came[0] != first[len(first)-1]+1 {
+		t.Errorf("meanwhile: %v, the one after %v was expected", came, first)
+	}
+	if got := told(false); len(got) != 0 {
+		t.Errorf("told twice: %v", got)
+	}
+	if got := told(true); len(got) != len(first) {
+		t.Errorf("at the next login: %v, %d were expected", got, len(first))
+	}
+}
+
+// TestLocal_BossesOfBots_FoughtNotToldAgain: a battle takes the boss off the
+// list of the client (WorldBossBattleQuitCommand), which only puts back what
+// it is told of: the next login doesn't tell of it. The assist is spent.
+func TestLocal_BossesOfBots_FoughtNotToldAgain(t *testing.T) {
+	if !botBossesOn() || currentWorldBoss(serverNow()) == 0 {
+		t.Skip("bot bosses layer off, or no META Showdown season")
+	}
+	game := newGame(t)
+	ctx := context.Background()
+	c := newTestCommander(t, game.DB, time.Now())
+	ships, err := game.DB.ListShipsByCommander(ctx, c.ID)
+	if err != nil || len(ships) == 0 {
+		t.Fatalf("%d ships: %v", len(ships), err)
+	}
+	login := func() []uint32 {
+		client := fakeClient(c.ID)
+		if err := game.handleWorldBoss(client, &protobuf.CS_34501{Type: proto.Uint32(0)}); err != nil {
+			t.Fatal(err)
+		}
+		return bossesTold(t, client)
+	}
+	bosses := login()
+	if len(bosses) < 2 {
+		t.Fatalf("bosses: %v", bosses)
+	}
+	client := fakeClient(c.ID)
+	if err := game.beginWorldBoss(client, &protobuf.CS_40001{System: proto.Uint32(systemWorldBoss), Data: proto.Uint32(bosses[0]), ShipIdList: []uint32{ships[0].ID}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := firstOne[*protobuf.SC_40002](t, client, 40002).GetResult(); got != 0 {
+		t.Fatalf("the battle is answered %d", got)
+	}
+	if left := login(); !slices.Equal(left, bosses[1:]) {
+		t.Errorf("at the next login: %v, %v without the first was expected", left, bosses)
+	}
+	if spent := localBotBossAssists(ctx, game.DB.Queries, c.ID); spent != 1 {
+		t.Errorf("%d assists spent", spent)
+	}
+}
+
+// TestLocal_BossesOfBots_NoMoreThanListed: a count past what the client lists
+// (gameset boss_cnt_limit) stops there, and none that left is told.
+func TestLocal_BossesOfBots_NoMoreThanListed(t *testing.T) {
+	if !botBossesOn() || currentWorldBoss(serverNow()) == 0 {
+		t.Skip("bot bosses layer off, or no META Showdown season")
+	}
+	count := worldBossPlus.BotBosses.Count
+	worldBossPlus.BotBosses.Count = 50
+	t.Cleanup(func() { worldBossPlus.BotBosses.Count = count })
+	store := newBase(t)
+	c := newTestCommander(t, store, time.Now())
+	now := serverNow()
+	for _, when := range []time.Time{now, now.Add(100 * time.Hour)} {
+		if err := updateBotBosses(context.Background(), store.Queries, c.ID, when, func(state *botBossState) error {
+			if len(state.Bosses) != worldBossListed()[1] {
+				t.Errorf("%d bosses stand, the client lists %d", len(state.Bosses), worldBossListed()[1])
+			}
+			for _, boss := range state.Bosses {
+				if boss.Last <= when.Unix() || boss.HP == 0 {
+					t.Errorf("boss %d has left already: %+v", boss.ID, boss)
+				}
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestLocal_BossesOfBots_AfterAnAbsence: the turns of the time nobody played
+// fill the list at once, and with it full none pile up.
+func TestLocal_BossesOfBots_AfterAnAbsence(t *testing.T) {
+	if !botBossesOn() || currentWorldBoss(serverNow()) == 0 {
+		t.Skip("bot bosses layer off, or no META Showdown season")
+	}
+	store := newBase(t)
+	c := newTestCommander(t, store, time.Now())
+	ctx, now := context.Background(), serverNow()
+	stand := func(when time.Time, fn func(*botBossState)) int {
+		n := 0
+		if err := updateBotBosses(ctx, store.Queries, c.ID, when, func(state *botBossState) error {
+			n = len(state.Bosses)
+			if fn != nil {
+				fn(state)
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	gone := func(state *botBossState) {
+		for i := range state.Bosses {
+			state.Bosses[i].HP = 0
+		}
+	}
+	full := stand(now, gone)
+	later := now.Add(7 * time.Hour)
+	if n := stand(later, nil); n != full {
+		t.Errorf("seven hours later %d bosses stand, %d were expected", n, full)
+	}
+	// all leave at once from a full list: one comes, not all
+	stand(later.Add(time.Minute), gone)
+	if n := stand(later.Add(2*time.Minute), nil); n != 1 {
+		t.Errorf("right after a full list empties %d come, 1 was expected", n)
 	}
 }
 
