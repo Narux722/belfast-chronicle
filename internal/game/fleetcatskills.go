@@ -234,8 +234,8 @@ func (session *chapterSession) catTriggered(fleet fleetCats, skill fleetCatSkill
 				types = []uint32{uint32(catNumber(cond[2]))}
 			}
 			found := false
-			for _, cell := range session.info.GetCellList() {
-				if !isEnemyCell(cell) || !near(cell.GetPos().GetRow(), cell.GetPos().GetColumn(), catNumber(cond[1])) {
+			for _, cell := range session.fleetsOnMap() { // motor: the AI fleets too (chapterchampions.go)
+				if !isFleetCell(cell) || !near(cell.GetPos().GetRow(), cell.GetPos().GetColumn(), catNumber(cond[1])) {
 					continue
 				}
 				for _, t := range types {
@@ -330,7 +330,7 @@ func (session *chapterSession) catBest(fleet fleetCats, kind string) float64 {
 // on a non-boss enemy: the first that comes up hits it, as a fleet act.
 func (session *chapterSession) catPreemptiveStrike(fleet fleetCats, reply *protobuf.SC_13104, roll func() float64) {
 	pos := fleet.group.GetPos()
-	cell := session.cell(pos.GetRow(), pos.GetColumn())
+	cell := session.enemyAt(pos.GetRow(), pos.GetColumn()) // motor: an AI fleet too (chapterchampions.go)
 	if cell == nil || !strikable(cell) {
 		return
 	}

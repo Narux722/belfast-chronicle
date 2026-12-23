@@ -112,7 +112,13 @@ func TestEngine_FleetsSiren_OnStartInAllMaps(t *testing.T) {
 		}
 		session := &chapterSession{template: template}
 		session.info = newChapter(template, sortieFleets{}, uint32(time.Now().Unix()))
-		if got, want := len(session.info.GetAiList()), min(template.aiRefresh[0], cells); got != want {
+		got, want := 0, min(template.aiRefresh[0], cells)
+		for _, fleet := range session.info.GetAiList() { // the common fleets that move are there too (chapterchampionmove.go)
+			if slices.Contains(template.champions, fleet.GetItemId()) {
+				got++
+			}
+		}
+		if got != want {
 			t.Errorf("%d: %d Siren fleets at the start, ai_refresh[1] says %d (enemy_refresh %v)", id, got, want, template.enemyRefresh)
 		}
 		checked++

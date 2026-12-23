@@ -120,9 +120,9 @@ func subHuntable(cell *protobuf.CHAPTERCELLINFO_P13) bool {
 // subOverlaps is whether a submarine on cell at would stand on a wreck, an
 // enemy it attacked or a surface fleet.
 func (session *chapterSession) subOverlaps(at [2]uint32) bool {
-	if cell := session.cell(at[0], at[1]); cell != nil {
+	if cell := session.fleetAt(at[0], at[1]); cell != nil {
 		switch cell.GetItemType() {
-		case attachEnemy, attachElite, attachBoss, attachAmbush:
+		case attachEnemy, attachElite, attachBoss, attachAmbush, attachChampion:
 			if cell.GetItemFlag() == cellFlagDisabled || (strikable(cell) && cell.GetItemData() > 0) {
 				return true
 			}
@@ -188,7 +188,7 @@ func (session *chapterSession) subTurn(hunter subHunter, pick func(n int) int) [
 	if sub.GetBullet() > 0 {
 		for _, c := range hunter.cells {
 			target := [2]uint32{uint32(c[0]), uint32(c[1])}
-			if c[0] < 0 || c[1] < 0 || !subHuntable(session.cell(target[0], target[1])) {
+			if c[0] < 0 || c[1] < 0 || !subHuntable(session.fleetAt(target[0], target[1])) {
 				continue
 			}
 			walk := session.submarinePathIn(at, target, inRange) // motor: inside its range when it can
@@ -223,7 +223,7 @@ func (session *chapterSession) subTurn(hunter subHunter, pick func(n int) int) [
 		at = path[len(path)-1]
 		sub.Pos = cellPos(at[0], at[1])
 	}
-	if cell := session.cell(at[0], at[1]); sub.GetBullet() > 0 && subHuntable(cell) {
+	if cell := session.fleetAt(at[0], at[1]); sub.GetBullet() > 0 && subHuntable(cell) {
 		damageEnemy(cell, subStrikeRate(hunter, expeditionTemplates[cell.GetItemId()].Level))
 		sub.Bullet = proto.Uint32(sub.GetBullet() - 1)
 		acts = append(acts, &protobuf.AI_ACT_P13{

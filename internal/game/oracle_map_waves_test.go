@@ -5,6 +5,7 @@ package game
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -35,8 +36,12 @@ func TestOracle_Map_Waves(t *testing.T) {
 			listElites[uint32(e.(float64))] = true
 		}
 		commonGot, gotElites := 0, 0
-		for _, cell := range newChapter(template, sortieFleets{}, 0).GetCellList() {
-			if cell.GetItemType() != attachEnemy {
+		session := &chapterSession{template: template, info: newChapter(template, sortieFleets{}, 0)}
+		for _, cell := range session.fleetsOnMap() {
+			// the ones that move are AI fleets (chapterchampionmove.go), as the
+			// waves' Siren fleets, which aren't counted here
+			moves := cell.GetItemType() == attachChampion && !slices.Contains(template.champions, cell.GetItemId())
+			if cell.GetItemType() != attachEnemy && !moves {
 				continue
 			}
 			pos := [2]uint32{cell.GetPos().GetRow(), cell.GetPos().GetColumn()}

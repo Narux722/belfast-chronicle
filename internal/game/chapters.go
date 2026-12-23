@@ -868,7 +868,7 @@ func (session *chapterSession) occupied(row, column uint32) bool {
 func (session *chapterSession) freeCells(kind uint32) []*protobuf.CHAPTERCELLINFO_P13 {
 	var free []*protobuf.CHAPTERCELLINFO_P13
 	for _, grid := range session.template.grids {
-		if grid.kind != kind || session.occupied(grid.row, grid.column) {
+		if grid.kind != kind || session.occupied(grid.row, grid.column) || session.champion(grid.row, grid.column) != nil { // motor: nor an AI fleet (chapterchampions.go)
 			continue
 		}
 		if cell := session.cell(grid.row, grid.column); cell != nil && cell.GetItemType() == attachNone {
@@ -933,16 +933,18 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 		if pick := weightedPick(rand.Uint32N, session.template.enemies, func(enemy weightedExpedition) uint32 { return enemy.weight }); pick >= 0 {
 			expedition = session.template.enemies[pick].id
 		}
-		setCell(cell, attachEnemy, expedition, cellFlagActive)
-		cells = append(cells, cell)
+		if cell := session.putFleet(cell, expedition); cell != nil { // motor: one that moves goes in ai_list (chapterchampionmove.go)
+			cells = append(cells, cell)
+		}
 	}
 	if wave < len(session.template.eliteRefresh) && len(session.template.elites) > 0 {
 		for i, cell := range session.freeCells(gridElite) {
 			if i >= session.template.eliteRefresh[wave] {
 				break
 			}
-			setCell(cell, attachEnemy, session.template.elites[rand.IntN(len(session.template.elites))], cellFlagActive)
-			cells = append(cells, cell)
+			if cell := session.putFleet(cell, session.template.elites[rand.IntN(len(session.template.elites))]); cell != nil { // motor: (chapterchampionmove.go)
+				cells = append(cells, cell)
+			}
 		}
 	}
 	session.spawnChampions(wave, wave == session.template.waves()-1) // motor: the wave's Siren fleets, ai_refresh (chapterchampions.go)
