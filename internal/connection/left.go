@@ -11,16 +11,22 @@ import (
 
 // A connection can break between the server doing a request and the game
 // reading its answer. The game keeps the request and sends it again on its next
-// connection [client: mgr/connectionmgr.lua Reconnect, support/network/
-// sendwindow.lua], but not always under the same number:
+// connection, ahead of anything else [client: mgr/connectionmgr.lua Reconnect,
+// support/network/sendwindow.lua], but not always under the same number. What
+// waits 6 seconds without an answer goes back to its number, and the next to
+// be sent takes it:
 //
-//   - when it gave the connection up itself, after five tries, it enters
-//     (CS_10022) and sends the request with the number it had;
-//   - otherwise it asks for its data first (CS_11001). If it had already gone
-//     back to the request's number to send it again, CS_11001 takes that
-//     number and the request the next one;
-//   - if the connection broke before that, CS_11001 has the number after the
-//     request's, just as when the request was answered and nothing is pending.
+//   - when the game gave the connection up itself, at the fifth late answer
+//     it counts, it enters (CS_10022) and sends the request with the number it
+//     had;
+//   - otherwise it asks for its data first (CS_11001), with the request's
+//     number if it had gone back to it. No other request had an answer since:
+//     this one is pending, and stays so on whichever connection it comes;
+//   - if the connection broke before those 6 seconds, CS_11001 has the number
+//     after the request's, just as when it was answered and nothing is pending.
+//
+// CS_11001 waits its own 6 seconds and goes back as well, so the request comes
+// with the number after CS_11001's or with the same one.
 //
 // Only what is certain counts as the same request: the first two, and the third
 // when the answer never left the server. Otherwise it is done, as a new one: a
@@ -35,9 +41,12 @@ const (
 	leftKept = time.Hour // for how long
 
 	// leftMaybe is how long after a request's answer a game may come back
-	// without having gone back to its number: the 6 seconds it waits, and some
-	// more for what is on its way.
-	leftMaybe = 8 * time.Second
+	// without its number telling whether it had it: the 6 seconds it waits up
+	// to five times before it gives a connection up, and some more. A new
+	// request the same as that one and refused within them, right after a cut,
+	// gets the answer of the first: the game hardly ever sends what it knows
+	// would be refused.
+	leftMaybe = 40 * time.Second
 )
 
 // leftWait is how long the next connection waits at a time for a request still
@@ -53,8 +62,9 @@ type Left struct {
 	digest  [sha256.Size]byte // of the message and its content
 	sent    []byte            // what went out for it, all of it
 	answers []span
-	lost    bool // its answer can't have reached the game
-	at      time.Time
+	lost    bool      // its answer can't have reached the game
+	at      time.Time // when it was over
+	was     pending   // what a connection in between, closed before the game sent it, had told
 }
 
 // digestOf tells two requests apart without keeping what they carry.
@@ -77,14 +87,15 @@ func (client *Client) Left() *Left {
 		if carried := client.carried; carried != nil {
 			// closed before the game sent it again: it goes on to the next one
 			<-carried.ready
-			if number, is := carried.pendingAs(client.loadedAt, client.entered); is == pendingSure {
-				left.number, left.digest, left.sent, left.answers, left.at = number, carried.digest, carried.sent, carried.answers, carried.at
-				left.lost = carried.lost || client.loadedAt != 0
+			is := carried.pendingOn(client.loadedAt, client.entered)
+			if carried.number != 0 && (is != pendingNo || client.loadedAt == 0) { // (0: it only got to enter, which tells nothing)
+				left.number, left.digest, left.sent, left.answers = carried.number, carried.digest, carried.sent, carried.answers
+				left.lost, left.at, left.was = carried.lost, carried.at, is
 			}
 			return
 		}
 		last := &client.last
-		if !last.done || len(last.frame) == 0 {
+		if !last.done || len(last.frame) == 0 || len(last.answers) == 0 {
 			return
 		}
 		header := protocol.ParseHeader(last.frame)
@@ -96,7 +107,7 @@ func (client *Client) Left() *Left {
 			return
 		}
 		left.number, left.digest = header.Index, digestOf(header.ID, last.frame[protocol.HeaderSize:])
-		left.lost, left.at = last.lost, time.Now()
+		left.lost, left.at = last.lost, last.at
 	}()
 	return left
 }
@@ -134,23 +145,23 @@ const (
 	pendingSure
 )
 
-// pendingAs tells whether the game is still waiting for the request, and the
-// number it sends it with, on a connection that began at entered and where
-// CS_11001 had the number loadedAt (0: it didn't come).
-func (left *Left) pendingAs(loadedAt int, entered time.Time) (number int, is pending) {
-	next := func(n int) int { return int(uint16(n + 1)) }
+// pendingOn tells whether the game is still waiting for the request, on a
+// connection that began at entered and where the first number of the game was
+// first: CS_11001's or, without it, the request's (0: none came yet).
+func (left *Left) pendingOn(first int, entered time.Time) pending {
 	switch {
 	case left.number == 0 || time.Since(left.at) > leftKept:
-		return 0, pendingNo
-	case loadedAt == 0:
-		return left.number, pendingSure
-	case loadedAt == left.number, loadedAt == next(left.number) && left.lost:
-		return next(loadedAt), pendingSure
-	case loadedAt == next(left.number) && entered.Sub(left.at) < leftMaybe:
-		return next(loadedAt), pendingMaybe
+		return pendingNo
+	case left.was == pendingSure, left.lost, first == left.number:
+		return pendingSure
+	case left.was == pendingMaybe, (first == 0 || first == left.next()) && entered.Sub(left.at) < leftMaybe:
+		return pendingMaybe
 	}
-	return 0, pendingNo
+	return pendingNo
 }
+
+// next is the number after the request's.
+func (left *Left) next() int { return int(uint16(left.number + 1)) }
 
 // Carry gives the client what the account's previous connection left (nil:
 // nothing).
@@ -168,8 +179,7 @@ func (client *Client) Pending() bool {
 	}
 	select {
 	case <-left.ready:
-		_, is := left.pendingAs(client.loadedAt, client.entered)
-		return is != pendingNo
+		return left.pendingOn(client.loadedAt, client.entered) != pendingNo
 	case <-time.After(time.Second):
 		return true
 	}
@@ -195,9 +205,13 @@ func (client *Client) AnsweredBefore(id int, payload []byte) (again, waiting boo
 		client.last.frame = client.last.frame[:0] // what comes again is not a repeat of something answered
 		return false, true
 	}
-	client.carried = nil
-	number, is := left.pendingAs(client.loadedAt, client.entered)
-	if is == pendingNo || number != client.packetIndex || left.digest != digestOf(id, payload) {
+	client.carried = nil // the pending one comes ahead of any other
+	first := client.loadedAt
+	if first == 0 {
+		first = client.packetIndex
+	}
+	is := left.pendingOn(first, client.entered)
+	if is == pendingNo || client.packetIndex == 0 || left.digest != digestOf(id, payload) {
 		return false, false
 	}
 	if is == pendingMaybe {

@@ -70,6 +70,9 @@ func newOneAccount(t *testing.T) *oneAccount {
 			a.started <- struct{}{}
 			<-a.release
 		}
+		if content == "mute" {
+			return nil
+		}
 		if err := client.Push(&protobuf.SC_10998{Cmd: proto.Uint32(1)}); err != nil {
 			return err
 		}
@@ -129,6 +132,12 @@ func TestEngine_Left_AfterACut(t *testing.T) {
 		{"once more after the answer", [][]sent{{{build, 7, "one"}, {build, 8, "one"}}}, 2},
 		{"cut again before sending it", [][]sent{{{csLoadPlayer, 7, "again"}}, {{csLoadPlayer, 8, "again"}, {build, 9, "one"}}}, 1},
 		{"cut again as it was sent", [][]sent{{{csLoadPlayer, 7, "again"}, {build, 8, "one"}}, {{csLoadPlayer, 8, "again"}, {build, 9, "one"}}}, 1},
+		{"cut again, with CS_11001 back to its number", [][]sent{{{csLoadPlayer, 7, "again"}}, {{csLoadPlayer, 7, "again"}, {build, 8, "one"}}}, 1},
+		{"cut twice more, with CS_11001 back to its number", [][]sent{{{csLoadPlayer, 7, "again"}}, {{csLoadPlayer, 7, "again"}}, {{csLoadPlayer, 8, "again"}, {build, 9, "one"}}}, 1},
+		{"SC_11002 late: CS_11001's own number", [][]sent{{{csLoadPlayer, 7, "again"}, {build, 7, "one"}}}, 1},
+		{"SC_11002 late, answered and built once more", [][]sent{{{csLoadPlayer, 8, "again"}, {build, 8, "one"}}}, 2},
+		{"cut as it entered", [][]sent{{}, {{csLoadPlayer, 7, "again"}, {build, 8, "one"}}}, 1},
+		{"cut as it entered, answered and built once more", [][]sent{{}, {{csLoadPlayer, 8, "again"}, {build, 9, "one"}}}, 2},
 		{"cut twice, nothing pending", [][]sent{{{csLoadPlayer, 8, "again"}}, {{csLoadPlayer, 9, "again"}, {build, 10, "one"}}}, 2},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -222,7 +231,7 @@ func TestEngine_Left_Limits(t *testing.T) {
 	answer := make([]byte, 100)
 	left := func(sent int) *Left {
 		client := &Client{}
-		client.last = lastRequest{frame: frame, sent: append(slices.Clone(answer), make([]byte, sent)...), answers: []span{{0, len(answer)}}, done: true}
+		client.last = lastRequest{frame: frame, sent: append(slices.Clone(answer), make([]byte, sent)...), answers: []span{{0, len(answer)}}, done: true, at: time.Now()}
 		l := client.Left()
 		<-l.ready
 		return l
@@ -234,21 +243,45 @@ func TestEngine_Left_Limits(t *testing.T) {
 	if len(l.sent) != 100 || !slices.Equal(l.answers, []span{{0, 100}}) || l.number != 7 {
 		t.Errorf("too much behind the answer: %d bytes kept, %v", len(l.sent), l.answers)
 	}
-	if _, is := l.pendingAs(7, time.Now()); is != pendingSure {
+	if is := l.pendingOn(7, time.Now()); is != pendingSure {
 		t.Error("just left and not pending")
 	}
-	if _, is := l.pendingAs(8, l.at.Add(leftMaybe-time.Second)); is != pendingMaybe {
-		t.Error("back within the time the game waits, and not perhaps pending")
+	if is := l.pendingOn(8, l.at.Add(leftMaybe-time.Second)); is != pendingMaybe {
+		t.Error("back while the game may still wait, and not perhaps pending")
 	}
-	if _, is := l.pendingAs(8, l.at.Add(leftMaybe)); is != pendingNo {
-		t.Error("back after the time the game waits without having gone back to its number, and pending")
+	if is := l.pendingOn(8, l.at.Add(leftMaybe)); is != pendingNo {
+		t.Error("back later than the game waits, with nothing that says it is pending, and pending")
 	}
 	l.at = time.Now().Add(-leftKept - time.Second)
-	if _, is := l.pendingAs(7, time.Now()); is != pendingNo || !l.Expired() {
+	if is := l.pendingOn(7, time.Now()); is != pendingNo || !l.Expired() {
 		t.Error("kept past its time")
 	}
 	answer = make([]byte, leftSize+1)
 	if l := left(0); l.number != 0 || l.sent != nil || !l.Expired() {
 		t.Errorf("an answer too large: %d bytes kept, number %d", len(l.sent), l.number)
 	}
+}
+
+// TestEngine_Left_NoAnswer: a request that got no answer leaves nothing: not
+// the answer of the one before it.
+func TestEngine_Left_NoAnswer(t *testing.T) {
+	a := newOneAccount(t)
+	g := a.enter(t)
+	g.send(12002, 7, "one")
+	g.want("the first", "10998/7", "10101/7")
+	g.send(12004, 8, "mute")
+	g.send(12002, 9, "one")
+	g.want("the one without an answer, and the next", "10998/9", "10101/9")
+	g.send(12004, 10, "mute")
+	for i := 0; len(a.done()) < 1; i++ { // until the server had it
+		if i > 400 {
+			t.Fatal("the server did not get the last request")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	g.conn.Close()
+	g = a.enter(t)
+	g.send(12004, 10, "mute")
+	g.send(12002, 11, "one")
+	g.want("the same again, and the next", "10998/11", "10101/11")
 }
