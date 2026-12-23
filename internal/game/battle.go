@@ -421,6 +421,11 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 				return err
 			}
 		}
+		if win && cell.GetItemType() == attachBoss { // motor: the Grand Capture's transport (chaptercapture.go)
+			if err := tx.rollCapture(session); err != nil {
+				return err
+			}
+		}
 		if err := addCommanderExp(tx, reply.GetPlayerExp()); err != nil {
 			return err
 		}

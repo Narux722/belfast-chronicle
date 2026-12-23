@@ -178,6 +178,9 @@ func (session *chapterSession) bossesDown() uint32 {
 
 // won is Chapter:CheckChapterWin for the conditions the supported chapters use.
 func (session *chapterSession) won() bool {
+	if session.transport() != nil { // motor: the flagship is down already (chaptercapture.go)
+		return true
+	}
 	for _, condition := range session.template.winConditions {
 		switch condition.kind {
 		case 1: // bosses defeated
@@ -462,7 +465,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
 			session.endMove(group) // motor: the events of the cell it stands on (chapterevents.go)
 		}
-		session.chaseFleets(reply) // motor: the Siren fleets that chase (chapterchampionmove.go)
+		session.chaseFleets(reply)   // motor: the Siren fleets that chase (chapterchampionmove.go)
+		session.moveTransport(reply) // motor: the Grand Capture's transport (chaptercapture.go)
 		if reply.GetResult() == 0 {
 			session.springAfterMove() // motor: the events the moves bring (chapterevents.go)
 			reply.AiActList = append(reply.AiActList, session.newActs...)
@@ -518,6 +522,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 	case opSubStrike: // motor: chaptersub.go
 		reply = session.subStrike(req.GetActArg_1())
+	case opBarrier: // motor: chaptercapture.go
+		reply = session.layMine(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2())
 	case opStory: // motor: chapterevents.go
 		reply = session.readStory(req.GetGroupId())
 	case opPreClear: // motor: chapterevents.go
@@ -601,6 +607,12 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 					return err
 				}
 				reply.DropList = prize
+			}
+			if prize := session.capturePrize(time.Now()); len(prize) > 0 { // motor: the Grand Capture (chaptercapture.go)
+				if err := tx.grantDrops(prize); err != nil {
+					return err
+				}
+				reply.DropList = append(reply.DropList, prize...)
 			}
 			progress.DefeatCount++
 			progress.TodayDefeatCount++
@@ -874,6 +886,13 @@ func (game *Game) handleChapterBattleResult(client *connection.Client, req *prot
 // before that is settled as it is loaded at login (currentChapter).
 // motor: from the waves on (chapterwaves.go).
 func (session *chapterSession) settleBattles() (*protobuf.SC_13105, bool) {
+	// motor: a transport takes everything else off the map (chaptercapture.go)
+	if session.beginCapture() {
+		return &protobuf.SC_13105{AiList: cloneCells(session.info.GetAiList())}, true
+	}
+	if session.transport() != nil {
+		return &protobuf.SC_13105{}, false
+	}
 	reply := &protobuf.SC_13105{MapUpdate: session.advance()}   // motor: the wave, the boss and the events the battles won bring (chapterevents.go)
 	reply.AddFlagList, reply.DelFlagList = session.statusNews() // motor: (chapterevents.go)
 	reply.AiList = session.takeNewChampions()                   // motor: the wave's Siren fleets (chapterchampions.go)

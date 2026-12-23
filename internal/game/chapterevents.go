@@ -531,9 +531,13 @@ func (session *chapterSession) springAfterMove() {
 	session.turnWalls()
 }
 
-// blocked is whether an obstacle keeps (row, column).
+// blocked is whether an obstacle keeps (row, column), or a mine or the
+// transport of a Grand Capture (chaptercapture.go).
 func (session *chapterSession) blocked(row, column uint32) bool {
 	cell := session.cell(row, column)
+	if session.mined(row, column) || session.transportOn(row, column) {
+		return true
+	}
 	return cell != nil && cell.GetItemType() == attachStory && cell.GetItemData() == eventObstacle && cell.GetItemFlag() == cellFlagTriggerActive
 }
 
