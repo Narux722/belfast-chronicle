@@ -922,6 +922,10 @@ var pageShipKeptExt = func(tx *Tx, templateID uint32) (bool, error) {
 	return false, nil
 }
 
+// transportDrawnExt tells whether the game can show a Grand Capture's transport
+// (default: no, client 9.4.85 stops at it: chaptercapture.go).
+var transportDrawnExt = func() bool { return false }
+
 // enemyShipChanceExt is how many times in 100 a battle without a sure ship drops
 // one (default: chance, the engine's).
 var enemyShipChanceExt = func(boss bool, chance uint32) uint32 {
