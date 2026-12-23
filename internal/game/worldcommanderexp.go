@@ -2,15 +2,18 @@ package game
 
 // The commander's EXP in Operation Siren, and the level its enemies have.
 //
-// The EXP is a campaign battle's (playerBattleExpBase), with two differences
-// (CN wiki, 升级经验: since 25 December 2020):
+// The EXP is a campaign battle's (playerBattleExpBase), with three differences
+// (the first two, CN wiki, 升级经验: since 25 December 2020):
 //   - the cuts by level gap come at 30 and 60 levels, not at 20 and 40 (the EN
 //     wiki, Experience, has the same "31-60 and 61+");
 //   - the enemy says how much of it it gives, world_expedition_data
 //     exp_player in 1/10000: 8000 the common fleets (the wiki: 0.8 times),
 //     10000 the humanoid Sirens, 0 the reinforcements and the elite of the
 //     Obscured Zones, "the blue ones". The three amounts are the table's, row
-//     by row as the wiki tells them apart.
+//     by row as the wiki tells them apart;
+//   - it goes to the nearest whole number, and not down: a recording of the
+//     official game shows 48 and 24 for a common fleet's 47.52 and 23.76, and
+//     59 and 87 for a boss's 59.4 and 87.48.
 //
 // An enemy whose expedition has difficulty 4 (BattleConst.Difficulty.WORLD) is
 // not fought at the level of its row, 115 for most, but at the zone's plus 0 to

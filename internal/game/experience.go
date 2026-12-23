@@ -40,14 +40,22 @@ type battleExpRates struct {
 	playerByShips map[uint32]float64
 	playerRaid    float64 // motor: a daily raid's, whatever the fleet's size
 	playerRank    map[uint32]float64
-	playerGaps    []levelGapRate
-	sirenGaps     []levelGapRate // motor: Operation Siren's (worldcommanderexp.go)
+	playerGaps    levelGaps
+	sirenGaps     levelGaps // motor: Operation Siren's (worldcommanderexp.go)
 	fromFile      bool
 }
 
 type levelGapRate struct {
 	Over uint32  `json:"over"`
 	Rate float64 `json:"rate"`
+}
+
+// motor: levelGaps are the cuts by level gap of a kind of battle, the widest
+// first, and whether its commander EXP goes to the nearest whole number instead
+// of dropping the fraction (Operation Siren's, worldcommanderexp.go).
+type levelGaps struct {
+	rates   []levelGapRate
+	nearest bool
 }
 
 var battleExp battleExpRates
@@ -118,12 +126,12 @@ func loadBattleExp() error {
 		playerByShips: rateTable(file.Player.ByShips, numberKey),
 		playerRaid:    file.Player.Raid, // motor: a daily raid's own exp
 		playerRank:    rateTable(file.Player.Rank, scoreKey),
-		playerGaps:    file.Player.Gaps,
-		sirenGaps:     file.Player.Siren, // motor: Operation Siren's own rules
+		playerGaps:    levelGaps{rates: file.Player.Gaps},
+		sirenGaps:     levelGaps{rates: file.Player.Siren, nearest: true}, // motor: Operation Siren's own rules
 		fromFile:      true,
 	}
 	// the widest gap first
-	for _, gaps := range [][]levelGapRate{battleExp.playerGaps, battleExp.sirenGaps} { // motor: the level gaps of both
+	for _, gaps := range [][]levelGapRate{battleExp.playerGaps.rates, battleExp.sirenGaps.rates} { // motor: the level gaps of both
 		slices.SortFunc(gaps, func(a, b levelGapRate) int { return cmp.Compare(b.Over, a.Over) })
 	}
 	return nil
@@ -163,10 +171,14 @@ func energyState(energy uint32) uint32 {
 	return 0
 }
 
-// shipBattleExp is the exp a ship gets for a battle: expedition exp x rank
-// x morale, x mvp_exp_percent for the MVP and x flagship_exp_percent for the
-// flagship, x boost, truncated. boost is what else multiplies it: the
-// operation item's chapter_up, the buffs running (1 for none).
+// shipBattleExp is the exp a ship gets for a battle: expedition exp x rank,
+// truncated, and that x morale, x mvp_exp_percent for the MVP and x
+// flagship_exp_percent for the flagship, x boost, truncated again. boost is what
+// else multiplies it: the operation item's chapter_up, the buffs running, the
+// fleet's skills (1 for none). motor: the two steps, and the rates multiplied
+// together before the exp, are what gives the numbers of 42 results in
+// recordings of the official game, the 1187 of a flagship over 120 of morale in
+// 9-1 among them (550 x 1.2 = 660, x 1.7999999999999998).
 //
 // The three wikis list every campaign stage at the expedition's exp (EN,
 // Experience: rank A) and at x 1.2 of it (CN, 推图经验值, and JP, 経験値表:
@@ -179,20 +191,20 @@ func shipBattleExp(expedition expeditionTemplate, boost float64, score uint32, s
 	if !known {
 		return 0
 	}
-	exp := float64(expedition.Exp) * rate * boost * shipExpRateExt() // motor: an extension point (motor_ext.go)
+	rest := boost * shipExpRateExt() // motor: an extension point (motor_ext.go)
 	if energyRate, ok := battleExp.energy[energyState(ship.Energy)]; ok {
-		exp *= energyRate
+		rest *= energyRate
 	}
 	if mvp {
-		exp = exp * float64(mvpExpPercent) / 100
+		rest *= float64(mvpExpPercent) / 100
 	}
 	if flagship {
-		exp = exp * float64(flagshipExpPercent) / 100
+		rest *= float64(flagshipExpPercent) / 100
 	}
 	if buff := shipExpBuffNow(shipGroup(ship.TemplateID)); buff > 0 { // motor: shipexpbuff.go
-		exp = exp * float64(10000+buff) / 10000
+		rest *= float64(10000+buff) / 10000
 	}
-	return wholeExp(exp)
+	return uint32(math.Min(math.Floor(math.Floor(float64(expedition.Exp)*rate)*rest), math.MaxUint32)) // motor: truncated twice (above)
 }
 
 // wholeExp drops the fraction of an exp, as the wikis have it (CN, 公式合集:
@@ -224,9 +236,10 @@ func battleExpOfFleet(ships uint32) float64 {
 // rate, x the one of the first of gaps the commander's level is past over the
 // enemy's (battleExp.playerGaps, the widest first: 40 and 20), x boost
 // (chapter_up and rookie_battle_exp, 1 for none), truncated (CN wiki,
-// 公式合集: 指挥官经验 = 基础经验 × 胜利加成 × 等级差加成, 去尾).
+// 公式合集: 指挥官经验 = 基础经验 × 胜利加成 × 等级差加成, 去尾), or to the nearest
+// whole number in Operation Siren.
 // motor: the official commander EXP of a battle (playerBattleExpExt gives it by default)
-func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps []levelGapRate, boost float64) uint32 {
+func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel uint32, gaps levelGaps, boost float64) uint32 {
 	if !battleExp.fromFile {
 		if score > scoreC {
 			return wholeExp(scenarioPlayerExp * boost) // motor: boost, what multiplies the exp
@@ -243,11 +256,14 @@ func playerBattleExpBase(enemyLevel, score uint32, base float64, commanderLevel 
 		logger.WithFields("Battle", logger.FieldValue("score", score)).Warn("no commander exp rate for this score, the commander gets no exp")
 		return 0
 	}
-	for _, gap := range gaps { // motor: the gaps of the caller, a campaign's or Operation Siren's
+	for _, gap := range gaps.rates { // motor: the gaps of the caller, a campaign's or Operation Siren's
 		if commanderLevel > enemyLevel+gap.Over {
 			rate *= gap.Rate
 			break
 		}
+	}
+	if gaps.nearest { // motor: worldcommanderexp.go
+		return uint32(math.Round(base * rate * boost))
 	}
 	return wholeExp(base * rate * boost) // motor: wholeExp, truncated as the client shows it
 }

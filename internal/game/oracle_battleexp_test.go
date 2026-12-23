@@ -130,6 +130,68 @@ func TestOracle_BattleExp_Ships(t *testing.T) {
 	}
 }
 
+// TestOracle_BattleExp_Recordings: the EXP on the result screens of eighteen
+// recordings of the official game, 2018 to 2025, all won with an S, by the exp
+// the client's table has for the battle.
+func TestOracle_BattleExp_Recordings(t *testing.T) {
+	happy := db.Ship{Energy: 150}
+	for _, tc := range []struct {
+		battle        string
+		exp           uint32
+		boost         float64
+		ship          db.Ship
+		flagship, mvp bool
+		want          uint32
+	}{
+		{"3-4, small", 255, 1, ordinaryShip, false, false, 306},
+		{"3-4, small", 255, 1, ordinaryShip, true, false, 459},
+		{"3-4, small", 255, 1, ordinaryShip, false, true, 612},
+		{"3-4, boss", 377, 1, ordinaryShip, false, false, 452},
+		{"3-4, boss", 377, 1, ordinaryShip, true, true, 1356},
+		{"6-4, boss", 638, 1, ordinaryShip, false, false, 765},
+		{"6-4, boss", 638, 1, ordinaryShip, true, true, 2295},
+		{"Fallen Wings D3", 526, 1, ordinaryShip, false, false, 631},
+		{"Fallen Wings D3", 526, 1, ordinaryShip, true, false, 946},
+		{"Fallen Wings D3", 526, 1, happy, false, true, 1514},
+		{"9-1, medium", 550, 1, happy, false, false, 792},
+		{"9-1, medium", 550, 1, happy, true, false, 1187},
+		{"9-1, medium", 550, 1, happy, false, true, 1584},
+		{"11-1, large", 862, 1, happy, false, false, 1240},
+		{"11-1, large", 862, 1, happy, true, false, 1861},
+		{"11-1, large", 862, 1, happy, false, true, 2481},
+		{"11-1, medium", 790, 1, happy, false, false, 1137},
+		{"11-1, medium", 790, 1, happy, true, false, 1706},
+		{"11-1, medium", 790, 1, happy, false, true, 2275},
+		{"12-4, medium, twice the EXP", 845, 2, happy, false, false, 2433},
+		{"12-4, medium, twice the EXP", 845, 2, happy, false, true, 4867},
+		{"13-4, boss", 1168, 1, ordinaryShip, false, false, 1401},
+		{"13-4, boss", 1168, 1, ordinaryShip, true, false, 2101},
+		{"13-4, boss", 1168, 1, ordinaryShip, false, true, 2802},
+		{"13-4, boss", 1168, 1, happy, false, false, 1681},
+		{"14-4, boss", 1242, 1, ordinaryShip, false, false, 1490},
+		{"15-4, boss", 1256, 1, ordinaryShip, false, false, 1507},
+		{"15-4, boss", 1256, 1, ordinaryShip, true, true, 4521},
+		{"Advance Mission 70", 555, 1, ordinaryShip, false, false, 666},
+		{"Advance Mission 70", 555, 1, happy, true, false, 1198},
+		{"Escort Mission 70", 555, 1, ordinaryShip, false, true, 1332},
+		{"Escort Mission 70, with Langley", 555, 1.05, happy, false, false, 839},
+		{"Escort Mission 70, Langley", 555, 1.05, happy, true, false, 1258},
+		{"Tactical Training 60", 500, 1, happy, true, false, 1080},
+		{"Tactical Training 60", 500, 1, happy, false, true, 1440},
+		{"Supply Line Disruption 95", 420, 1, ordinaryShip, true, false, 756},
+		{"Supply Line Disruption 95", 420, 1, happy, false, false, 604},
+		{"Supply Line Disruption 95", 420, 1, ordinaryShip, false, true, 1008},
+		{"Operation Siren, corrosion 3", 300, 1, ordinaryShip, false, false, 360},
+		{"Operation Siren, corrosion 3", 300, 1, happy, false, false, 432},
+		{"Operation Siren, corrosion 3", 300, 1, ordinaryShip, true, true, 1080},
+		{"Operation Siren, corrosion 5", 400, 1, ordinaryShip, false, false, 480},
+	} {
+		if got := shipBattleExp(expeditionTemplate{Exp: tc.exp}, tc.boost, scoreS, tc.ship, tc.flagship, tc.mvp); got != tc.want {
+			t.Errorf("%s (flagship %v, MVP %v): %d, the game gave %d", tc.battle, tc.flagship, tc.mvp, got, tc.want)
+		}
+	}
+}
+
 // TestOracle_BattleExp_Commander: the commander EXP by the ships sortied, the
 // rank and the level gap, row by row of the CN wiki (升级经验; the A and S
 // rows are the EN one's too, Experience), its x2 rows being the event of
