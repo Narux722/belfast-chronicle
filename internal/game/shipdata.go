@@ -102,6 +102,8 @@ type shipStatisticsConfig struct {
 	// motor: the planes of slots 1-3 and the gear an empty slot counts as (getAircraftCount; chapterrecon.go)
 	BaseList         []uint32 `json:"base_list"`
 	DefaultEquipList []uint32 `json:"default_equip_list"`
+	// motor: its classes, "Fletcher-Class" (Ship:IsTagShip; guildmissions.go)
+	TagList []string `json:"tag_list"`
 
 	// the usage_favorability gifts it dislikes (giftDislikes)
 	GiftDislike json.RawMessage `json:"gift_dislike"`

@@ -186,7 +186,7 @@ func (state *guildOperationState) missionShips(eventID uint32) []db.GuildOperati
 // formula itself isn't known.
 func guildMissionSpeed(event guildBaseEventConfig, efficiency uint32) float64 {
 	param := guildEfficiencyNormal
-	if event.Type == 2 {
+	if event.Type == guildMissionElite {
 		param = guildEfficiencyElite
 	}
 	e := float64(efficiency)
@@ -223,7 +223,7 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 			total += guildShipAttr(ship, effect[0])
 		}
 		acc[effect[0]] = uint32(total)
-		if uint32(total) >= effect[2] {
+		if met := uint32(total) >= effect[2]; met && effect[1] == 1 || effect[1] == 2 && uint32(total) <= effect[2] { // motor: op 1 at least, 2 at most
 			score += effect[3]
 		}
 	}
@@ -248,12 +248,19 @@ func guildMissionAttrs(event guildBaseEventConfig, ships []db.GuildOperationShip
 // guildMissionScore grades a mission: base_point for every fleet
 // dispatched plus the met attribute targets' score, against result_point
 // (S, A thresholds). The server-side rule isn't known.
+// motor: and the rating each ship of a recommended nationality adds
+// (ship_camp_effect, "Eagle Union Operation Rating Bonus"), the "Rating
+// Increased" the client shows before sending a fleet
+// (GuildMissionFormationPage:CalcScoreAddition).
 func guildMissionScore(event guildBaseEventConfig, ships []db.GuildOperationShip) uint32 {
 	fleets := map[[2]uint32]bool{}
+	camp := uint32(0) // motor: the recommended nationalities
 	for _, ship := range ships {
 		fleets[[2]uint32{ship.CommanderID, ship.Fleet}] = true
+		camp += guildShipEffect(event.ShipCamp, guildShipAttrs[ship.TemplateID].Nationality)
 	}
 	_, _, bonus := guildMissionAttrs(event, ships)
+	bonus += camp
 	points := event.BasePoint*uint32(len(fleets)) + bonus
 	switch {
 	case len(event.ResultPoint) > 0 && points >= event.ResultPoint[0]:
