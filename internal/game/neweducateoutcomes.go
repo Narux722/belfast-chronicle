@@ -41,6 +41,8 @@ type neOutcomesConfig struct {
 	// what the effects of a buff give that are only a number: neEffGainBuff
 	// with one that child2_benefit_list lacks
 	Gains map[uint32]neGives `json:"gains"`
+	// and the ones that give the next of these buffs, which stack
+	Stacks map[uint32][]uint32 `json:"stacks"`
 	// the events shown on a set round, some only after another one
 	Schedule []struct {
 		Event uint32 `json:"event"`
@@ -72,13 +74,16 @@ func (gives neGives) pick() []neDrop {
 }
 
 var (
-	neOutcomes   map[uint32]neGives // drop node -> what it gives
-	neGains      map[uint32]neGives // number an effect names -> what it gives
-	neGainRows   map[uint32]bool    // the hidden buffs among the outcomes: their amounts are gains, with their bonuses
-	neSchedule   map[uint32]neTurn  // event -> its round, 0 for never
-	neFirstEnds  map[uint32]uint32  // drop node of a scheduled event's first ending -> the event
-	neEventPlace map[uint32]string  // event -> its position on the map
-	neTalks      map[uint32]neDrop  // drop node of a talk with a shipgirl -> its personality
+	neOutcomes   map[uint32]neGives  // drop node -> what it gives
+	neGains      map[uint32]neGives  // number an effect names -> what it gives
+	neStacks     map[uint32][]uint32 // number an effect names -> the buffs it gives one after another
+	neWatchers   map[uint32]bool     // characters with benefits that act on a change
+	neSinceHeld  map[uint32]bool     // buffs that measure since they are held
+	neGainRows   map[uint32]bool     // the hidden buffs among the outcomes: their amounts are gains, with their bonuses
+	neSchedule   map[uint32]neTurn   // event -> its round, 0 for never
+	neFirstEnds  map[uint32]uint32   // drop node of a scheduled event's first ending -> the event
+	neEventPlace map[uint32]string   // event -> its position on the map
+	neTalks      map[uint32]neDrop   // drop node of a talk with a shipgirl -> its personality
 )
 
 // loadNewEducateOutcomes reads what the events give, once their tables are
@@ -93,7 +98,8 @@ func loadNewEducateOutcomes() {
 		}
 	}
 	neEventPlace, neTalks, neGainRows = map[uint32]string{}, map[uint32]neDrop{}, map[uint32]bool{}
-	neFirstEnds = map[uint32]uint32{}
+	neFirstEnds, neStacks = map[uint32]uint32{}, map[uint32][]uint32{}
+	loadNewEducateCards()
 	for char := range neChars {
 		maps.Copy(neTalks, shipTalks(char))
 	}
@@ -159,6 +165,7 @@ func loadNewEducateOutcomes() {
 		}
 	}
 	maps.Copy(neGains, config.Gains)
+	maps.Copy(neStacks, config.Stacks)
 	for _, gives := range neOutcomes {
 		for _, drops := range gives {
 			for _, drop := range drops {
@@ -284,6 +291,11 @@ func (state *neState) roundEvents() []uint32 {
 		}
 		if neEventPhase(id) == phase {
 			weights[id] = max(event.Weight, 1)
+		}
+	}
+	for id, weight := range state.addedEvents() {
+		if _, scheduled := neSchedule[id]; !scheduled && slices.Contains(neCharEvents[state.ID], id) {
+			weights[id] += weight
 		}
 	}
 	free := func(taken uint32) {

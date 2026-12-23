@@ -62,6 +62,13 @@ type neBuff struct {
 	ID      uint32 `json:"id"`
 	Round   uint32 `json:"round"`
 	Pending bool   `json:"pending,omitempty"`
+
+	// motor: for the benefits that act every n rounds, and the ones that
+	// measure since the buff is held
+	Fired     uint32             `json:"fired,omitempty"`
+	Since     bool               `json:"since,omitempty"`
+	From      map[uint32]neMoved `json:"from,omitempty"`
+	FromWorks map[uint32]uint32  `json:"from_works,omitempty"`
 }
 
 // nePriority is a priority state (TBFSM in priority_fsm): a choice among
@@ -137,10 +144,15 @@ type neState struct {
 	Chose      bool              `json:"chose,omitempty"`         // the round's tarot choice was offered
 	ExtraDone  bool              `json:"extra_done,omitempty"`    // the schedule's end effects were given
 	ShipLevels map[uint32]uint32 `json:"ship_levels"`             // shipgirl group -> current level id
-	Series     []uint32          `json:"series,omitempty"`        // motor: the scheduled events played to their first ending
-	Ships      []uint32          `json:"ships,omitempty"`         // motor: the groups staying on the map
-	ShipsStay  uint32            `json:"ships_stay,omitempty"`    // motor: and which stretch of rounds they stay for
-	SeenChats  []uint32          `json:"seen_chats,omitempty"`
+	// motor: what the benefits that act on a change need (neweducatecards.go)
+	Changes    []neChange         `json:"changes,omitempty"` // not settled yet
+	RoundMoved map[uint32]neMoved `json:"round_moved,omitempty"`
+	GameMoved  map[uint32]neMoved `json:"game_moved,omitempty"`
+	Visited    [][2]uint32        `json:"visited,omitempty"`    // the round's visits to the map
+	Series     []uint32           `json:"series,omitempty"`     // motor: the scheduled events played to their first ending
+	Ships      []uint32           `json:"ships,omitempty"`      // motor: the groups staying on the map
+	ShipsStay  uint32             `json:"ships_stay,omitempty"` // motor: and which stretch of rounds they stay for
+	SeenChats  []uint32           `json:"seen_chats,omitempty"`
 }
 
 // nePermanent is what outlives a game (TBPERMANENT).
@@ -330,8 +342,13 @@ func (state *neState) tarot() uint32 {
 
 // immediate tells whether a buff gained now is active right away
 // (NewEducateFSM:IsImmediateBenefit).
+//
+// motor: its list has the phase too, but what is gained as a turn starts is for
+// that turn by its own words ("for that turn", "for 1 turn", "when the next turn
+// starts, you gain the Ace Penalty") and in the game, which never holds it
+// back. It was left for the turn after.
 func (state *neState) immediate() bool {
-	return state.System != neSysPlan && state.System != neSysAssess && state.System != neSysPhase
+	return state.System != neSysPlan && state.System != neSysAssess // motor: the phase isn't held back
 }
 
 // assessRank is the assessment's rank (NewEducateChar:GetAssessRankIdx), 0
@@ -389,6 +406,7 @@ func (game *neGame) nextRound() {
 	state.TarotSelects = nil
 	state.Pending, state.PendingFor = nil, nil
 	state.Chose, state.ExtraDone = false, false
+	state.Changes, state.RoundMoved, state.Visited = nil, nil, nil // motor: the round's (neweducatecards.go)
 	if state.TempRounds > 0 {
 		state.TempRounds--
 		state.InTemp = true
@@ -429,6 +447,11 @@ func loadNeGame(ctx context.Context, queries *db.Queries, commanderID, char uint
 		return nil, fmt.Errorf("commander %d new educate %d permanent: %w", commanderID, char, err)
 	}
 	game.init()
+	for i := range game.Buffs { // motor: the ones of a game under way measure from now on
+		if buff := &game.Buffs[i]; neSinceHeld[buff.ID] && !buff.Since {
+			game.starts(buff)
+		}
+	}
 	return game, nil
 }
 
