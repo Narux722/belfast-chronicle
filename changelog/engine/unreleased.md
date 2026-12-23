@@ -123,6 +123,7 @@ The longest list of fixes so far. What a player notices first:
 - **The Commander's Manual missed the enhanced gear** in "Possess 3 pieces of gear of Elite rarity or higher": only pieces at +0 counted. "Enhanced to Level 8 or higher" asks for the level the game shows; a piece at Level 7 was enough.
 - **Akashi's gifts.** Her affection grew with each tap in the shop and the presents of its levels never came: 21 mails from her, up to a Prototype Bulin MKII and five T4 Tech Packs, as the EN, CN and JP wikis list them. Whoever already reached some levels gets theirs at the next login.
 - **What no source gives of eight mechanics** is now an estimate of the engine's, marked as such in its code: what a map's "?" boxes hold, Puzzle Connect's fragments from the campaign, the bubbles of the inn and of the frontier town, a Mall Manjuu's attributes, the last Zuma rounds, an ordinary red envelope's coins and oil, and the blueprints of a Blueprint Completion Plan. Before, they gave nothing.
+- **A mail or a compensation with the same META ship twice** (the two tracks of a cruise pass) shows the crystals of both. The game turned one of them into crystals, and the others' came up at the next login.
 
 ## Ships, research and commissions
 
