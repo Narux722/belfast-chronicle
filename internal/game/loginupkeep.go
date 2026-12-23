@@ -50,6 +50,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 	if err := game.akashiGiftsLogin(ctx, commander.ID); err != nil {
 		return err
 	}
+	// motor: what an ended cruise season left unclaimed (passseason.go)
+	if err := game.cruiseLogin(ctx, commander.ID, now); err != nil {
+		return err
+	}
 	// motor: the main secretary's affinity for the time gone by (affinity.go)
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error { return newTx(ctx, queries, commander.ID).secretaryAffinity(now) }); err != nil {
 		return err
