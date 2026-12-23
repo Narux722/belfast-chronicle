@@ -1,10 +1,10 @@
 package game
 
 import (
-	"context"
+	"context" // motor: weighedShips reads the ships
 	"database/sql"
 	"errors"
-	"maps"
+	"maps" // motor: weighedShips reads the ships
 	"math"
 	"slices"
 	"time"
@@ -117,10 +117,10 @@ func (game *Game) handleGuildDispatch(client *connection.Client, req *protobuf.C
 // (extra_squadron, "3 Brooklyn-class CL or more").
 func guildFleetEfficiency(event guildBaseEventConfig, ships []db.GuildOperationShip, weighed map[uint32]weighedShip) uint32 {
 	levels, power := 0.0, 0.0
-	kinds, squadron := uint32(0), uint32(0)
+	kinds, squadron := uint32(0), uint32(0) // motor: the recommended types and the squadron
 	for _, ship := range ships {
 		levels += float64(ship.Level)
-		if own, ok := weighed[ship.ShipID]; ok {
+		if own, ok := weighed[ship.ShipID]; ok { // motor: the power the client weighs, of the ships whose owner is here
 			power += own.power
 		} else {
 			power += shipCombatPower(ship)
@@ -182,7 +182,7 @@ func guildShipEffect(effects [][2]uint32, value uint32) uint32 {
 			return effect[1]
 		}
 	}
-	return 0
+	return 0 // motor: a ship it doesn't name adds nothing
 }
 
 // shipCombatPower is a ship's combat power (Ship:getShipCombatPower) from

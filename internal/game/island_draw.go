@@ -2,11 +2,11 @@ package game
 
 import (
 	"context"
-	"fmt"
+	"fmt" // motor: the leftover prizes' mail
 	"maps"
 	"math/rand/v2"
 	"slices"
-	"time"
+	"time" // motor: the leftover prizes' mail
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
@@ -247,7 +247,7 @@ func (game *Game) islandDrawOperation(client *connection.Client, config activity
 		if err != nil {
 			return err
 		}
-		left, total := islandDrawLeft(draw, lists[config.ID][virtualBagList])
+		left, total := islandDrawLeft(draw, lists[config.ID][virtualBagList]) // motor: islandDrawLeft, also what the mail counts
 		switch req.GetCmd() {
 		case 1:
 			// CheckList: the S copies left, each as often as it's left
@@ -270,19 +270,19 @@ func (game *Game) islandDrawOperation(client *connection.Client, config activity
 			}
 			state.Data1List = slices.Clone(req.GetArgList())
 		case 2:
-			count := req.GetArg1()
+			count := req.GetArg1() // motor: islandDrawLeft counts them
 			if count == 0 || count > state.Data1 || count > total {
 				return errRefused
 			}
-			prizes, err := tx.drawIslandPrizes(config.ID, &state, left, count)
+			prizes, err := tx.drawIslandPrizes(config.ID, &state, left, count) // motor: the draw is also done when it ends (settleIslandDraws)
 			if err != nil {
 				return err
 			}
 			for _, id := range prizes {
 				reward := islandDraw.rewards[id]
 				reply.Number = append(reply.Number, id)
-				reply.AwardList = append(reply.AwardList, dropInfo(reward.DropType, reward.DropID, reward.DropNum))
-			}
+				reply.AwardList = append(reply.AwardList, dropInfo(reward.DropType, reward.DropID, reward.DropNum)) // motor: drawIslandPrizes saves them
+			} // motor: drawIslandPrizes spends them
 		case 3:
 			// CanCountAward: the next acc_count_list step reached, and the
 			// prize claimed fewer times than reward_acc gives it

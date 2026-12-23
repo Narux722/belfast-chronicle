@@ -4,7 +4,7 @@ import (
 	"context"
 	"math"
 	"slices"
-	"time"
+	"time" // motor: a node grows back at its time of day
 
 	"google.golang.org/protobuf/proto"
 

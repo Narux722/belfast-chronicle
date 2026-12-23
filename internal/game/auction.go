@@ -59,14 +59,14 @@ const (
 	TaskSubAuctionSession  = 3004 // "Participate in N auctions", target: game_type
 	TaskSubAuctionSpent    = 3005 // "Spend a total of N Bid Coins at auctions or ordering items"
 	TaskSubAuctionGold     = 3006 // "Own N Bid Coins" (absolute)
-	TaskSubAuctionLotTotal = 3007 // as 3003, the ones that repeat (task type 20): the auction just won, not the best one
+	TaskSubAuctionLotTotal = 3007 // motor: as 3003, the ones that repeat (task type 20): the auction just won, not the best one
 )
 
 // auctionWorthIt is the progress of a repeatable mission (TaskSubAuctionLotTotal)
 // after an auction worth that much: 1 when it reaches its target_num, 0 if not.
 // The client takes 1 as done and shows it out of 1 (Task:isFinish,
 // AuctionGameTaskItem), whatever the target_num, which is what its text says.
-func auctionWorthIt(config taskConfig, worth uint32) uint32 {
+func auctionWorthIt(config taskConfig, worth uint32) uint32 { // motor: the missions that repeat never did
 	if worth >= config.worth {
 		return 1
 	}

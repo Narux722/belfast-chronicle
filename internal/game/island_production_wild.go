@@ -35,7 +35,7 @@ const (
 )
 
 // PB_ISLAND_GATHER_PUSH.push_type
-const (
+const ( // motor: the pushes that add and take a seasonal resource
 	wildPushUpdate = 1
 	wildPushAdd    = 2
 	wildPushDelete = 3
@@ -136,7 +136,7 @@ func (state *islandState) wildGathers(own bool, now uint32) []*protobuf.PB_ISLAN
 	taken, _ := state.wildTaken()
 	var list []*protobuf.PB_ISLAND_WILD_GATHER
 	for _, id := range sortedKeys(productionGathers) {
-		if !state.gatherVisible(id, own, now) {
+		if !state.gatherVisible(id, own, now) { // motor: a seasonal resource only in its season
 			continue
 		}
 		entry := taken[id]
@@ -167,7 +167,7 @@ func gatherDrops(id uint32) []*protobuf.DROPINFO {
 	if err != nil {
 		return nil
 	}
-	return []*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeIslandItem), Id: proto.Uint32(uint32(item)), Number: proto.Uint32(max(gatherAmounts[uint32(item)], 1))}}
+	return []*protobuf.DROPINFO{{Type: proto.Uint32(dropTypeIslandItem), Id: proto.Uint32(uint32(item)), Number: proto.Uint32(max(gatherAmounts[uint32(item)], 1))}} // motor: by the amount of its table
 }
 
 // takeGather marks a resource taken until it grows back at the next 03:00 and
@@ -315,7 +315,7 @@ func (game *Game) handleIslandWildGather(client *connection.Client, req *protobu
 		if err != nil {
 			return err
 		}
-		if req.GetIslandId() != client.CommanderID || !state.gatherVisible(id, true, now) || taken[id].Until > now {
+		if req.GetIslandId() != client.CommanderID || !state.gatherVisible(id, true, now) || taken[id].Until > now { // motor: a seasonal resource only in its season
 			reply.Result = result(errRefused)
 			return nil
 		}
@@ -355,7 +355,7 @@ func (game *Game) handleIslandWildGatherSign(client *connection.Client, req *pro
 		}
 		now := productionNow()
 		if state == nil || !here || current != islandID || islandID == client.CommanderID ||
-			!state.gatherVisible(id, false, now) || productionGathers[id].Show != wildShowSign {
+			!state.gatherVisible(id, false, now) || productionGathers[id].Show != wildShowSign { // motor: a seasonal resource only in its season
 			reply.Result = result(errRefused)
 			return nil
 		}

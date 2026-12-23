@@ -696,7 +696,7 @@ func (game *Game) recordAuctionSettlement(client *connection.Client, match *auct
 			tx.event(
 				TaskEvent{SubType: TaskSubAuctionWin, Count: 1},
 				TaskEvent{SubType: TaskSubAuctionLot, Count: state.MaxLotValue},
-				TaskEvent{SubType: TaskSubAuctionLotTotal, Count: value},
+				TaskEvent{SubType: TaskSubAuctionLotTotal, Count: value}, // motor: the auction just won, it was the best one
 				TaskEvent{SubType: TaskSubAuctionSpent, Count: bid},
 			)
 		}

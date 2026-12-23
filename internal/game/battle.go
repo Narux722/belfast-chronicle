@@ -31,7 +31,7 @@ const (
 // GeneralPlayerCosume) and no table has the rates, which are server-side
 // (battleExp, server/battle_exp.json).
 const (
-	maxIntimacy = 10000
+	maxIntimacy = 10000 // motor: the shares of a battle's exp are in server/battle_exp.json
 	// scenarioPlayerExp is the commander exp of a won campaign battle with 3
 	// ships, what a win gives without server/battle_exp.json. The capture's
 	// 65 had the new commanders' double EXP on (shipBattleExp).

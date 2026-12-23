@@ -95,7 +95,7 @@ var (
 	islandAchievements map[uint32]islandAchievementConfig
 	islandSeasons      map[uint32]islandSeasonConfig
 	// achievement records the server keeps, by type then argument
-	islandAchievementRecords map[uint32]map[uint32]bool
+	islandAchievementRecords map[uint32]map[uint32]bool // motor: the rules of the plans are drawIslandPlan's
 )
 
 func (game *Game) registerIslandTasks() {
@@ -140,7 +140,7 @@ func loadIslandTaskData() error {
 			islandAchievementRecords[achievement.TargetType] = map[uint32]bool{}
 		}
 		islandAchievementRecords[achievement.TargetType][achievement.TargetArg] = true
-	}
+	} // motor: the rules of the plans are drawIslandPlan's
 	return nil
 }
 
@@ -306,7 +306,7 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 	if _, err := state.getExtra("tasks", &extra); err != nil {
 		return nil, nil, err
 	}
-	before := extra
+	before := extra // motor: a plan of before the official draw counts what was done
 	if !extra.Counted {
 		extra.Counted = true
 		if extra.DailyRefresh != 0 {
@@ -319,7 +319,7 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 		}
 	}
 	day, thisWeek := startOfDay(now).Unix(), periodStart(now, week).Unix()
-	if !before.Counted {
+	if !before.Counted { // motor: a plan of before the official draw is completed once
 		if extra.DailyRefresh == day {
 			completeIslandPlan(state, islandTaskDaily, extra, nextDay(now), now)
 		}
@@ -328,7 +328,7 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 		}
 	}
 	info := state.public().TaskInfo
-	refresh := func(kind uint32, until time.Time) bool {
+	refresh := func(kind uint32, until time.Time) bool { // motor: the plan is renewed only if there is one to draw
 		drop := func(id uint32) bool { return islandTasks[id].Type == kind }
 		for _, task := range info.TaskList {
 			if drop(task.GetId()) {
@@ -343,20 +343,20 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 		}
 		info.TaskIdListFinish = slices.DeleteFunc(info.TaskIdListFinish, drop)
 		info.TaskListRandom = slices.DeleteFunc(info.TaskListRandom, func(task *protobuf.PB_TASK_RANDOM) bool { return drop(task.GetTaskId()) })
-		drawn := drawIslandPlan(state, kind, extra, nil, now)
+		drawn := drawIslandPlan(state, kind, extra, nil, now) // motor: the official draw (drawIslandPlan)
 		for _, id := range drawn {
 			info.TaskListRandom = append(info.TaskListRandom, &protobuf.PB_TASK_RANDOM{TaskId: proto.Uint32(id), Timestamp: proto.Uint32(uint32(until.Unix()))})
 		}
-		return len(drawn) > 0
+		return len(drawn) > 0 // motor: the plan is renewed only if there is one to draw
 	}
-	if extra.DailyRefresh != day && refresh(islandTaskDaily, nextDay(now)) {
+	if extra.DailyRefresh != day && refresh(islandTaskDaily, nextDay(now)) { // motor: the plan is renewed only if there is one to draw
 		extra.DailyRefresh = day
 	}
-	if extra.WeeklyRefresh != thisWeek && refresh(islandTaskWeekly, time.Unix(thisWeek, 0).Add(week)) {
+	if extra.WeeklyRefresh != thisWeek && refresh(islandTaskWeekly, time.Unix(thisWeek, 0).Add(week)) { // motor: the plan is renewed only if there is one to draw
 		info.WeekDailyTaskNum = proto.Uint32(0)
-		extra.WeeklyRefresh = thisWeek
+		extra.WeeklyRefresh = thisWeek // motor: the plan is renewed only if there is one to draw
 	}
-	if extra.DailyRefresh != before.DailyRefresh || extra.WeeklyRefresh != before.WeeklyRefresh || extra.Counted != before.Counted {
+	if extra.DailyRefresh != before.DailyRefresh || extra.WeeklyRefresh != before.WeeklyRefresh || extra.Counted != before.Counted { // motor: a plan completed once is saved too
 		return removed, removedFinished, state.setExtra("tasks", extra)
 	}
 	return nil, nil, nil
