@@ -10,39 +10,79 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestEngine_Island_FishWaters: each fish bites in its water, as BWIKI lists
-// them with the rod of each tier: the sea's in the harbor, two of them only at
-// the far pier, and the fresh water's in the plains and the plantation. A bait
-// sends some fish away: between the four of them every one bites.
+// TestEngine_Island_FishWaters: each fish bites at its points, as WIKIRU lists
+// them, once the rod reaches it, with any bait: a bait draws some fish and sends
+// others away, never for good.
 func TestEngine_Island_FishWaters(t *testing.T) {
 	baits := []uint32{islandDefaultBait, 1500, 1502, 1503}
-	fresh := map[uint32][]uint32{1: {5001, 5002, 5003, 5004}, 2: {5005, 5006}, 3: {5007, 5008}}
-	sea := map[uint32][]uint32{1: {5101, 5102, 5103}, 2: {5104, 5105}, 3: {5106}}
-	farPier := []uint32{5107, 5108}
-	for point := range islandFishPoints {
-		scene := productionObjects[islandFishPoints[point].ObjectID].MapID
+	// by rod: the ones that already bite, and the ones the next rods add
+	spots := map[uint32][3][]uint32{
+		1: {{5001, 5002, 5003, 5004}, {}, {5008}},
+		2: {{5002, 5003, 5004}, {5005}, {5007}},
+		3: {{5002, 5004}, {5005, 5006}, {5007}},
+		4: {{5101, 5102}, {5105}, {5106}},
+		5: {{5101, 5103}, {5104}, {5106, 5107, 5108}},
+		6: {{5101, 5102, 5103}, {5105}, {}},
+		7: {{5001, 5002, 5003}, {5006}, {5008}},
+	}
+	if len(spots) != len(islandFishPoints) {
+		t.Fatalf("%d fishing points, want %d", len(islandFishPoints), len(spots))
+	}
+	places := map[uint32]int{}
+	for _, point := range sortedKeys(islandFishPoints) {
 		var want []uint32
 		for rod := uint32(1); rod <= 3; rod++ {
-			if scene == islandHarborMap {
-				want = append(want, sea[rod]...)
-				if rod == 3 && point == 5 {
-					want = append(want, farPier...)
-				}
-			} else {
-				want = append(want, fresh[rod]...)
-			}
-			got := map[uint32]bool{}
-			for i := range 8000 {
-				fish, weight, _ := pickIslandFish(point, baits[i%len(baits)], rod)
-				if fish == 0 || weight == 0 {
-					t.Fatalf("nothing bites at point %d with rod %d", point, rod)
-				}
-				got[fish] = true
-			}
+			want = append(want, spots[point][rod-1]...)
 			slices.Sort(want)
-			if bites := sortedKeys(got); !slices.Equal(bites, want) {
-				t.Errorf("point %d (scene %d), rod %d: %v bite, want %v", point, scene, rod, bites, want)
+			for _, bait := range baits {
+				got := map[uint32]bool{}
+				for range 3000 {
+					fish, weight, _ := pickIslandFish(point, bait, rod)
+					if fish == 0 || weight == 0 {
+						t.Fatalf("nothing bites at point %d with rod %d", point, rod)
+					}
+					got[fish] = true
+				}
+				if bites := sortedKeys(got); !slices.Equal(bites, want) {
+					t.Errorf("point %d, rod %d, bait %d: %v bite, want %v", point, rod, bait, bites, want)
+				}
 			}
+		}
+		for _, fish := range want {
+			places[fish]++
+		}
+	}
+	for _, fish := range sortedKeys(islandFishes) {
+		if places[fish] == 0 {
+			t.Errorf("fish %d bites nowhere", fish)
+		}
+	}
+}
+
+// TestEngine_Island_Baits: a bait draws the fish its table says: the Octopus Arm
+// the tunas, the Earthworm the Black Porgy and the Shelled Shrimp the Mackerel.
+func TestEngine_Island_Baits(t *testing.T) {
+	const corn, worm, shrimp, octopus = islandDefaultBait, 1500, 1502, 1503
+	share := func(fish, point, bait uint32) float64 {
+		n := 0
+		for range 20000 {
+			if got, _, _ := pickIslandFish(point, bait, 3); got == fish {
+				n++
+			}
+		}
+		return float64(n) / 20000
+	}
+	for _, c := range []struct {
+		fish, point, more, less uint32
+	}{
+		{5107, 5, octopus, corn},
+		{5103, 6, octopus, corn},
+		{5106, 4, worm, corn},
+		{5102, 6, shrimp, worm},
+		{5003, 1, worm, octopus},
+	} {
+		if more, less := share(c.fish, c.point, c.more), share(c.fish, c.point, c.less); more < less*1.05 {
+			t.Errorf("fish %d at point %d: %.3f with bait %d, %.3f with %d", c.fish, c.point, more, c.more, less, c.less)
 		}
 	}
 }

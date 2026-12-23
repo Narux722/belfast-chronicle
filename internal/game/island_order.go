@@ -617,7 +617,11 @@ func (state *islandState) newCommonOrder(id uint32, now time.Time, delay time.Du
 
 // newUrgentOrder is a new urgent order for slot id: no source like a common one
 // at the island_order_price urgent rewards, there for island_set
-// order_special_duration.
+// order_special_duration, 8 hours.
+// motor: BWIKI and WIKIRU say that some stay 24 hours. No table has that duration,
+// CN's since the island opened nor the other regions', and neither page says
+// which ones do: no source, so all of them stay 8, like the one a recording of
+// the official game shows come with a delivery.
 func (state *islandState) newUrgentOrder(id uint32, now time.Time) *protobuf.PB_ISLAND_ORDER_SLOT {
 	level := state.orderLevel() // motor: what it asks for decides the funds (orderAsk)
 	return protocol.FillRequired(&protobuf.PB_ISLAND_ORDER_SLOT{
