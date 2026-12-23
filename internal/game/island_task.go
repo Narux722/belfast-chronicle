@@ -96,10 +96,6 @@ var (
 	islandSeasons      map[uint32]islandSeasonConfig
 	// achievement records the server keeps, by type then argument
 	islandAchievementRecords map[uint32]map[uint32]bool
-	islandTaskRules          struct {
-		dailyCount  uint32 // island_daily_task_num: daily offers a day
-		weeklyCount uint32 // task_weekly's length: weekly offers a week
-	}
 )
 
 func (game *Game) registerIslandTasks() {
@@ -145,12 +141,6 @@ func loadIslandTaskData() error {
 		}
 		islandAchievementRecords[achievement.TargetType][achievement.TargetArg] = true
 	}
-	islandTaskRules.dailyCount = islandSetInt("island_daily_task_num")
-	var weekly [][]uint32
-	if err := islandSetList("task_weekly", &weekly); err != nil {
-		return err
-	}
-	islandTaskRules.weeklyCount = uint32(len(weekly))
 	return nil
 }
 
@@ -206,23 +196,139 @@ func islandTaskUnlocked(state *islandState, task islandTaskConfig, now time.Time
 type islandTaskExtra struct {
 	DailyRefresh  int64 `json:"daily_refresh"`
 	WeeklyRefresh int64 `json:"weekly_refresh"`
+	// motor: the first tasks of the daily plan finished (islandFirstPlan), and
+	// whether they are counted: an island that had daily tasks before they were
+	// doesn't get them
+	First   []uint32 `json:"first,omitempty"`
+	Counted bool     `json:"counted,omitempty"`
+}
+
+// motor: islandFirstPlan is the group of the daily plan's first tasks, of which
+// each is done once (BWIKI, the island's page: the beginner's tasks the plan
+// opens with).
+const islandFirstPlan = 300
+
+// motor: islandPlanGroup is the group of a daily or weekly task, the first
+// digits of its id: task_daily lists seven for the days (301 to 307) and seven
+// for the first tasks (300, each its own), task_weekly six (401 to 406), one
+// task of each. As BWIKI has them, five of the days' groups have a single task,
+// there every day, and the other two draw one of the dishes and one of the
+// interactions; five of the weeks' have one and the sixth draws among the
+// productions.
+func islandPlanGroup(id uint32) uint32 { return id / 100000 }
+
+// motor: islandPlanFollows is the task of the same plan that has to be finished
+// before a task is there, 0 for none: some come in two steps.
+func islandPlanFollows(id uint32) uint32 {
+	var conditions [][]uint32
+	if json.Unmarshal(islandTasks[id].UnlockCondition, &conditions) != nil {
+		return 0
+	}
+	for _, condition := range conditions {
+		if len(condition) >= 2 && condition[0] == 2 && islandTasks[condition[1]].Type == islandTasks[id].Type {
+			return condition[1]
+		}
+	}
+	return 0
+}
+
+// motor: drawIslandPlan draws the tasks of a day or a week (kind): one of each
+// group among those whose conditions are met, with its second step. While some
+// of the first tasks of the daily plan are left they are there instead of as
+// many of the groups (no source: which ones; the page says a first task opens
+// its groups when it is done). have are the period's tasks already there, whose
+// groups aren't drawn again.
+func drawIslandPlan(state *islandState, kind uint32, extra islandTaskExtra, have []uint32, now time.Time) []uint32 {
+	var first []uint32
+	groups := map[uint32][]uint32{}
+	for _, id := range sortedKeys(islandTasks) {
+		task := islandTasks[id]
+		if task.Type != kind || islandPlanFollows(id) != 0 || !islandTaskUnlocked(state, task, now) {
+			continue
+		}
+		if group := islandPlanGroup(id); group != islandFirstPlan {
+			if !slices.ContainsFunc(have, func(other uint32) bool { return islandPlanGroup(other) == group }) {
+				groups[group] = append(groups[group], id)
+			}
+		} else if !slices.Contains(extra.First, id) {
+			first = append(first, id)
+		}
+	}
+	drawn := first
+	for i, group := range sortedKeys(groups) {
+		if i >= len(first) {
+			drawn = append(drawn, groups[group][rand.IntN(len(groups[group]))])
+		}
+	}
+	for _, head := range append(slices.Clone(have), drawn...) { // the second steps
+		for _, id := range sortedKeys(islandTasks) {
+			if islandTasks[id].Type == kind && islandPlanFollows(id) == head && !slices.Contains(have, id) {
+				drawn = append(drawn, id)
+			}
+		}
+	}
+	return drawn
+}
+
+// motor: completeIslandPlan adds to the day's or the week's tasks drawn before
+// they were by groups the ones missing, and the second step of what was left at
+// the first. What is running, done or offered stays as it is.
+func completeIslandPlan(state *islandState, kind uint32, extra islandTaskExtra, until, now time.Time) {
+	info := state.public().TaskInfo
+	var have []uint32
+	keep := func(id uint32) {
+		if islandTasks[id].Type == kind && !slices.Contains(have, id) {
+			have = append(have, id)
+		}
+	}
+	for _, offer := range info.TaskListRandom {
+		keep(offer.GetTaskId())
+	}
+	for _, task := range info.TaskList {
+		keep(task.GetId())
+	}
+	for _, id := range info.TaskIdListFinish {
+		keep(id)
+	}
+	for _, id := range drawIslandPlan(state, kind, extra, have, now) {
+		info.TaskListRandom = append(info.TaskListRandom, &protobuf.PB_TASK_RANDOM{TaskId: proto.Uint32(id), Timestamp: proto.Uint32(uint32(until.Unix()))})
+	}
 }
 
 // refreshIslandTasks draws new daily (each server day) and weekly (each
 // Monday) offers when due, each until the period ends (PB_TASK_RANDOM
 // timestamp: the end time the client gives the task, IslandTaskAgency.AddTask): the running and submitted ones of the period
-// that ended are dropped. It tells what it removed. no source: no table says
-// how the offers are drawn; island_daily_task_num daily tasks and as many
-// weekly tasks as task_weekly lists, at random among those whose
-// conditions are met.
+// that ended are dropped. It tells what it removed.
+// motor: what is drawn, drawIslandPlan. Until the plans open (the guide's
+// task that opens them) nothing is, and they come as soon as they do.
 func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFinished []uint32, err error) {
 	var extra islandTaskExtra
 	if _, err := state.getExtra("tasks", &extra); err != nil {
 		return nil, nil, err
 	}
+	before := extra
+	if !extra.Counted {
+		extra.Counted = true
+		if extra.DailyRefresh != 0 {
+			for id, task := range islandTasks {
+				if task.Type == islandTaskDaily && islandPlanGroup(id) == islandFirstPlan {
+					extra.First = append(extra.First, id)
+				}
+			}
+			slices.Sort(extra.First)
+		}
+	}
 	day, thisWeek := startOfDay(now).Unix(), periodStart(now, week).Unix()
+	if !before.Counted {
+		if extra.DailyRefresh == day {
+			completeIslandPlan(state, islandTaskDaily, extra, nextDay(now), now)
+		}
+		if extra.WeeklyRefresh == thisWeek {
+			completeIslandPlan(state, islandTaskWeekly, extra, time.Unix(thisWeek, 0).Add(week), now)
+		}
+	}
 	info := state.public().TaskInfo
-	refresh := func(kind, count uint32, until time.Time) {
+	refresh := func(kind uint32, until time.Time) bool {
 		drop := func(id uint32) bool { return islandTasks[id].Type == kind }
 		for _, task := range info.TaskList {
 			if drop(task.GetId()) {
@@ -237,32 +343,55 @@ func refreshIslandTasks(state *islandState, now time.Time) (removed, removedFini
 		}
 		info.TaskIdListFinish = slices.DeleteFunc(info.TaskIdListFinish, drop)
 		info.TaskListRandom = slices.DeleteFunc(info.TaskListRandom, func(task *protobuf.PB_TASK_RANDOM) bool { return drop(task.GetTaskId()) })
-		var pool []uint32
-		for id, task := range islandTasks {
-			if task.Type == kind && islandTaskUnlocked(state, task, now) {
-				pool = append(pool, id)
-			}
-		}
-		slices.Sort(pool)
-		rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
-		for _, id := range pool[:min(int(count), len(pool))] {
+		drawn := drawIslandPlan(state, kind, extra, nil, now)
+		for _, id := range drawn {
 			info.TaskListRandom = append(info.TaskListRandom, &protobuf.PB_TASK_RANDOM{TaskId: proto.Uint32(id), Timestamp: proto.Uint32(uint32(until.Unix()))})
 		}
+		return len(drawn) > 0
 	}
-	changed := false
-	if extra.DailyRefresh != day {
-		refresh(islandTaskDaily, islandTaskRules.dailyCount, nextDay(now))
-		extra.DailyRefresh, changed = day, true
+	if extra.DailyRefresh != day && refresh(islandTaskDaily, nextDay(now)) {
+		extra.DailyRefresh = day
 	}
-	if extra.WeeklyRefresh != thisWeek {
-		refresh(islandTaskWeekly, islandTaskRules.weeklyCount, time.Unix(thisWeek, 0).Add(week))
+	if extra.WeeklyRefresh != thisWeek && refresh(islandTaskWeekly, time.Unix(thisWeek, 0).Add(week)) {
 		info.WeekDailyTaskNum = proto.Uint32(0)
-		extra.WeeklyRefresh, changed = thisWeek, true
+		extra.WeeklyRefresh = thisWeek
 	}
-	if changed {
+	if extra.DailyRefresh != before.DailyRefresh || extra.WeeklyRefresh != before.WeeklyRefresh || extra.Counted != before.Counted {
 		return removed, removedFinished, state.setExtra("tasks", extra)
 	}
 	return nil, nil, nil
+}
+
+// motor: islandPlanSubmitted counts a first task of the daily plan done, and has
+// the plans open for a client on the island when what was submitted opened them:
+// SC_21043 before the reply, with which the client takes the tasks it can
+// (IslandTaskAgency:TryAcceptAutoTasks).
+func (tx *Tx) islandPlanSubmitted(state *islandState, id uint32, now time.Time) error {
+	if islandTasks[id].Type == islandTaskDaily && islandPlanGroup(id) == islandFirstPlan {
+		var extra islandTaskExtra
+		if _, err := state.getExtra("tasks", &extra); err != nil {
+			return err
+		}
+		// a task in two steps is done with the second
+		if !slices.ContainsFunc(sortedKeys(islandTasks), func(other uint32) bool { return islandPlanFollows(other) == id }) {
+			if head := islandPlanFollows(id); head != 0 {
+				id = head
+			}
+			extra.First = append(extra.First, id)
+			if err := state.setExtra("tasks", extra); err != nil {
+				return err
+			}
+		}
+	}
+	if offers := state.public().TaskInfo.TaskListRandom; len(offers) == 0 {
+		if _, _, err := refreshIslandTasks(state, now); err != nil {
+			return err
+		}
+		if offers = state.public().TaskInfo.TaskListRandom; len(offers) > 0 {
+			tx.push(&protobuf.SC_21043{TaskListRandom: offers})
+		}
+	}
+	return nil
 }
 
 // islandTask is the running task id, nil if not running.
@@ -482,7 +611,7 @@ func submitIslandTask(tx *Tx, state *islandState, id uint32) ([]*protobuf.DROPIN
 	if err := tx.islandAchievementEvent(islandAchievementFinishTypeTask, task.Type, 1); err != nil {
 		return nil, err
 	}
-	return drops, nil
+	return drops, tx.islandPlanSubmitted(state, id, serverNow()) // motor: the plans' first tasks and opening
 }
 
 // handleIslandTaskSubmit answers IslandSubmitTaskCommand (CS_21038):
