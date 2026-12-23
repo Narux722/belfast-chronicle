@@ -150,3 +150,29 @@ func TestEngine_DarknessWithinDawn_AKeyIsAGrid(t *testing.T) {
 		t.Errorf("the final reward: %v", reply)
 	}
 }
+
+// TestEngine_BandOfBulins_Prize: the April Fools' page of 2022 (4291, type 81) unlocks its
+// battle with the three stars and pays its furniture once.
+func TestEngine_BandOfBulins_Prize(t *testing.T) {
+	page := openOldActivity(t, activityConfig{ID: 4291, Type: activityTypeAprilReward, ConfigData: json.RawMessage(`[97114]`)})
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	send := func(cmd, arg uint32) *protobuf.SC_11203 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(page.ID), Cmd: proto.Uint32(cmd), Arg1: proto.Uint32(arg)})
+	}
+	if send(aprilRewardClaim, 0).GetResult() == 0 {
+		t.Error("claimed before the stars")
+	}
+	if send(aprilRewardUnlock, 1).GetResult() != 0 || send(aprilRewardUnlock, 1).GetResult() == 0 {
+		t.Error("the stars: once")
+	}
+	if reply := send(aprilRewardClaim, 0); reply.GetResult() != 0 || givenOf(reply.GetAwardList(), dropTypeFurniture, 222) != 1 {
+		t.Errorf("the prize: %v", reply)
+	}
+	if send(aprilRewardClaim, 0).GetResult() == 0 {
+		t.Error("the prize twice")
+	}
+	if state := stateOf(t, game, c.ID, page); state.Data1 != 1 || state.Data2 != 1 {
+		t.Errorf("state %+v", state)
+	}
+}
