@@ -39,6 +39,8 @@ This file becomes the next version's when it is released.
 - **Akashi's Fire Sale of 2022 and 2023** (r01 and r04) give the rewards of their event. The game's table has those of a later run: in 2023 the 300-gem coupon, the T4 gear parts, the cat boxes and the skill books were gone, and nothing gave the coupon its other page spends. The lucky bags of 2024 (r07) already bought are counted at the next login.
 - **A guild bot can be blocked** like any other player, from its profile or from the island, and taken off the list later. From the profile it said "Player Does Not Exist."; from the island it said yes and the list showed nobody.
 - **The level rewards and Stage Reward are open in the base folder**: a rule closed both for every new commander.
+- **With `map_strikes.json` off, an enemy airstrike does the engine's 5 %**, not nothing; with `daily_raids.json` off, a repeated Quick Battle's rewards come battle by battle; and on the client's own calendar, a banner without a list of its own is the engine's.
+- **`map_waves.json` is gone**: the engine places every fleet a stage has. The file in a profile of your own does nothing.
 
 ## Engine
 

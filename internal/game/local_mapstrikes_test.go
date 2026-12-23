@@ -9,17 +9,16 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestLocal_Map_AttackAirWithoutDamage: with map_strikes.json off the
-// airstrike takes no HP.
-func TestLocal_Map_AttackAirWithoutDamage(t *testing.T) {
+// TestLocal_Map_AttackAirOfEngine: with map_strikes.json off the airstrike takes
+// the engine's 5 %. It took nothing.
+func TestLocal_Map_AttackAirOfEngine(t *testing.T) {
 	if !inProcessApart(t, map[string]*string{"map_strikes.json": text(`{"enabled": false}`)}) {
 		return
 	}
 	group := &protobuf.GROUPINCHAPTER_P13{ShipList: []*protobuf.SHIPINCHAPTER_P13{{Id: proto.Uint32(1), HpRant: proto.Uint32(fullHP)}}}
-	reply := opReply(nil)
-	airStrike(group, reply)
-	if len(reply.GetShipUpdate()) != 0 || group.ShipList[0].GetHpRant() != fullHP {
-		t.Errorf("with the option off: %v", reply.GetShipUpdate())
+	airStrike(group, opReply(nil))
+	if hp := group.ShipList[0].GetHpRant(); hp != fullHP-5*fullHP/100 {
+		t.Errorf("with the option off the ship is left with %d", hp)
 	}
 }
 

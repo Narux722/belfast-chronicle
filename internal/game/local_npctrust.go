@@ -13,9 +13,8 @@ package game
 // ["", 20007]) has a task that hands the ship (award [4, 307141, 1]); the
 // client claims it on the main screen (MainStroySequence.CollectNpcStories,
 // FETCH_NPC_SHIP) only for the activities listed in gameset
-// act_npc_ship_id, which `client-tables` gets from npcActivityIDs. With this
-// file on, the page's last reward (the same ship, "joins your fleet") gives no
-// second copy to who has her already (npcTrustSkipShip).
+// act_npc_ship_id, which `client-tables` gets from npcActivityIDs. The page's last
+// reward, the same ship, gives no second copy (npcloans.go).
 //
 // data/EN/server/npc_trust.json:
 //
@@ -132,38 +131,7 @@ func npcActivityIDs(now time.Time) []uint32 {
 	return ids
 }
 
-// npcTrustSkipShip is whether a page reward ship is the lent ship of a page of
-// npc_trust.json the commander has already: its "joins your fleet"
-// reward gives no second copy (Belfast keeps the lent one for good).
-func (tx *Tx) npcTrustSkipShip(templateID uint32) (bool, error) {
-	group := templateID / 10
-	found := false
-	for _, page := range npcTrustSettings().Pages {
-		if page.ShipGroup == group {
-			found = true
-		}
-	}
-	if !found {
-		return false, nil
-	}
-	ships, err := tx.ListShipsByCommander(tx.ctx, tx.commanderID)
-	if err != nil {
-		return false, err
-	}
-	for _, ship := range ships {
-		if ship.TemplateID/10 == group {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
 // The layer comes in through the engine's extension points.
 func init() {
 	companionTrustExt = npcTrustAmount
-}
-
-// The layer comes in through the engine's extension points.
-func init() {
-	pageShipKeptExt = (*Tx).npcTrustSkipShip
 }

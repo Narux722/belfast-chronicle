@@ -50,7 +50,10 @@ var mapStrikes = sync.OnceValue(func() mapStrikesConfig {
 })
 
 // engineMissileDamage is the missile's damage without the layer.
-var engineMissileDamage = missileDamageExt
+var (
+	engineMissileDamage   = missileDamageExt
+	engineAirStrikeDamage = enemyAirStrikeDamageExt
+)
 
 // localMissileDamage is the missile's damage in ten-thousandths of an
 // enemy's HP, the engine's when the option is off.
@@ -62,9 +65,12 @@ func localMissileDamage() uint32 {
 }
 
 // localAirStrikeDamage is an enemy airstrike's damage in ten-thousandths of
-// a ship's HP, 0 when the option is off.
+// a ship's HP, the engine's when the option is off.
 func localAirStrikeDamage() uint32 {
-	return mapStrikes().EnemyAirstrikePercent * fullHP / 100
+	if config := mapStrikes(); config.Enabled {
+		return config.EnemyAirstrikePercent * fullHP / 100
+	}
+	return engineAirStrikeDamage()
 }
 
 // The layer comes in through the engine's extension points.

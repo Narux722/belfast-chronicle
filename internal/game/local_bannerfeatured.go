@@ -50,6 +50,9 @@ var bannerURs = sync.OnceValue(func() map[uint32]uint32 {
 // rate_tip: its limited UR at the pool's UR rate. ok false: leave it as it
 // is. named is the template a rate_tip line names (rateTipTemplate).
 func ownBannerFeatured(activity uint32, tipRates map[uint32]float64, lines []rateTipShip, named func(rateTipShip) (uint32, bool)) (json.RawMessage, bool) {
+	if _, running := activeRotation(); !running {
+		return nil, false // the client's own calendar: as the engine has it
+	}
 	ur, ok := bannerURs()[activity]
 	if !ok {
 		return nil, false

@@ -264,7 +264,7 @@ func localDailyQuickSystem(system uint32) bool {
 // list): a Quick Battle x10 showed each attempt's drops apart, 54 to 117
 // icons.
 func localMergeQuickRewards(list []*protobuf.QUICK_REWARD) []*protobuf.QUICK_REWARD {
-	if len(list) == 0 {
+	if len(list) == 0 || !dailyRaidsPlus.Enabled {
 		return list
 	}
 	var all []*protobuf.DROPINFO
