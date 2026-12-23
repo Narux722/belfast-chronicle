@@ -122,6 +122,7 @@ const (
 	springBoss    = "boss"    // as the boss comes out
 	springStory   = "story"   // when a fleet reads the story of that event
 	springMoves   = "moves"   // every count moves of the player's, the first of the stage's such events whose status is on
+	springSteps   = "steps"   // once the player's fleets have gone count cells
 	springAfter   = "after"   // right after that event
 	springStatus  = "status"  // its cell is blocked with those statuses on (0: none of the walls'), and only then
 	springNever   = "never"   // not by the server
@@ -215,8 +216,8 @@ var mapEvents = sync.OnceValue(func() map[uint32]*stageEvent {
 })
 
 // readEffects fills what the event does. An entry that isn't a list
-// (World-Spanning Arclight's, whose name the EN client's table lost) is left
-// out: chapterssss.go does those.
+// (World-Spanning Arclight's "random_buff", whose name the EN client's table
+// lost) is left out: chapterssss.go does those.
 func (event *stageEvent) readEffects(raw json.RawMessage) {
 	var effects []json.RawMessage
 	if json.Unmarshal(raw, &effects) != nil {
@@ -465,6 +466,11 @@ func (session *chapterSession) endMove(group *protobuf.GROUPINCHAPTER_P13) {
 // every count moves, the first whose status is on, or that gives the first
 // one.
 func (session *chapterSession) springAfterMove() {
+	for _, event := range session.template.events {
+		if event.spring.when == springSteps && !session.sprung(event) && session.info.GetMoveStepCount() >= event.spring.count {
+			session.springEvent(event)
+		}
+	}
 	moves := session.friendlyMoves()
 	for _, event := range session.template.events {
 		if event.spring.when != springMoves || moves == 0 || moves%max(event.spring.count, 1) != 0 {

@@ -69,13 +69,13 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
 			(spring.when == springCells) == (len(spring.cells) == 0) || (spring.when == springStatus) == (len(spring.statuses) == 0) ||
 			(spring.when == springStory) == (mapEvents()[spring.story] == nil || mapEvents()[spring.story].kind != eventStory) ||
-			spring.when == springMoves && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) {
+			(spring.when == springMoves || spring.when == springSteps) && spring.count == 0 || (spring.when == springAfter) == (mapEvents()[spring.after] == nil) {
 			t.Errorf("map_events.json, event %d: %+v", id, spring)
 		}
 	}
