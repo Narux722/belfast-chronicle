@@ -37,8 +37,8 @@ package game
 // benefit_effect of the building's buff row, stacking). When the gift's
 // reward comes isn't said anywhere: it is given when it is finished (state
 // 4, "(After giving gift)").
-// Not applied: the camp's EXP, dorm and tactical class buffs (benefit types
-// the engine has no hook for; the damage one is the client's own).
+// The camp's own EXP, dorm and tactical class buffs are applied with every other
+// (buildingLevelBuff, playerbuffs.go); the damage one is the client's own.
 
 import (
 	"context"

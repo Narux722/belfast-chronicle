@@ -2,12 +2,14 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -28,6 +30,51 @@ func TestEngine_Buffs_BuildingByLevel(t *testing.T) {
 	}{{nil, buffs[0]}, {level(2), buffs[1]}, {level(3), buffs[2]}, {level(9), buffs[2]}} {
 		if got := buildingLevelBuff(1, tc.lists); len(got) != 1 || got[0] != tc.want {
 			t.Errorf("%v: %v, expected [%d]", tc.lists, got, tc.want)
+		}
+	}
+}
+
+// TestEngine_Buffs_CampByLevel: the Base Camp of Uncharted Summer (27) gives at
+// each level its four kinds, as its page and the wiki list them: the EXP of the
+// sorties, their damage, the Tactical Class and the Dorm. And every building with
+// one kind, the buff in its level's place.
+func TestEngine_Buffs_CampByLevel(t *testing.T) {
+	// the client deleted the page of 2023; its building and its buffs are still there
+	old, existed := activityConfigs[4850]
+	activityConfigs[4850] = activityConfig{ID: 4850, Type: activityTypeBuildingBuff2, ConfigID: 27, ConfigData: json.RawMessage(`[[23,24,25,26],[[1002,1,100],[1002,3,10]]]`), Time: gamedata.Window{Always: true}}
+	t.Cleanup(func() {
+		if delete(activityConfigs, 4850); existed {
+			activityConfigs[4850] = old
+		}
+	})
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	ctx, now := context.Background(), time.Now()
+	for level, percent := range []float64{2, 2, 3, 4, 5} { // 0, none saved yet
+		if level > 0 {
+			if err := game.DB.SetActivityKeyValue(ctx, c.ID, 4850, buildingLevelList, 27, uint32(level)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for kind, want := range map[string]float64{benefitShipBattleExp: percent, benefitSkillLearnCostUp: percent * 100, benefitDormExp: percent} {
+			if got, err := benefitSum(ctx, game.DB.Queries, c.ID, kind, 0, now); err != nil || got != want {
+				t.Errorf("the camp at level %d: %s %v %v, want %v", level, kind, got, err, want)
+			}
+		}
+	}
+	for id, building := range buildingConfigs() {
+		kinds := map[string]int{}
+		for _, buff := range building.Buff {
+			kinds[benefitBuffs()[buff].kind]++
+		}
+		if id == 27 {
+			continue
+		}
+		for level := uint32(1); int(level) <= len(building.Buff); level++ {
+			lists := map[uint32][]*protobuf.KEYVALUE_P11{buildingLevelList: {{Key: proto.Uint32(id), Value: proto.Uint32(level)}}}
+			if got := buildingLevelBuff(id, lists); len(got) != 1 || got[0] != building.Buff[level-1] {
+				t.Errorf("building %d (%v) at level %d: %v of %v", id, kinds, level, got, building.Buff)
+			}
 		}
 	}
 }
