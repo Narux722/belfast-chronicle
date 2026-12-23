@@ -434,10 +434,19 @@ func (game *Game) handleNewEducateGetTopics(client *connection.Client, req *prot
 	}, func(err error) proto.Message { return &protobuf.SC_29016{Result: result(err), Chats: chats} })
 }
 
+// motor: neChatAffection is what a topic gives, the only way to raise the
+// Affection (child2_resource 4: "Having main screen conversations can increase
+// your Affection"). Every child2_chat chain ends in a drop node, whose amount
+// is in no table: +10 a round for Oceana [wiki CN: 领洋者养成计划 § 好感度
+// (medium)]. The page of Explorer says that her topics raise it too, not by how
+// much: her 10 is inferred from Oceana's, with the same levels and exp.
+const neChatAffection = 10
+
 // handleNewEducateSelTopic answers NewEducateSelTopicCommand: the topic's
-// chain (child2_chat result_node).
+// chain (child2_chat result_node), which gives the Affection at its drop node.
 func (game *Game) handleNewEducateSelTopic(client *connection.Client, req *protobuf.CS_29017) error {
 	var node uint32
+	drops := neDrops(nil, nil) // motor: the reply's own, for a chain with no drop node
 	return game.neReply(client, req.GetId(), func(tx *Tx, ne *neGame) error {
 		chat := req.GetChatId()
 		if ne.Chat == nil || ne.Chat.Finished || !slices.Contains(ne.Chat.Chats, chat) || ne.Node != 0 {
@@ -447,10 +456,10 @@ func (game *Game) handleNewEducateSelTopic(client *connection.Client, req *proto
 		ne.SeenChats = append(ne.SeenChats, chat)
 		ne.System = neSysTopic
 		node = neChats[chat].Node
-		ne.startChain(node, nil, nil)
+		drops = ne.startReward(node, []neDrop{{neDropRes, ne.resOfType(neResFavor), neChatAffection}}, 0, nil) // motor: it gave nothing
 		return nil
 	}, func(err error) proto.Message {
-		return &protobuf.SC_29018{Result: result(err), FirstNode: proto.Uint32(node), Drop: neDrops(nil, nil)}
+		return &protobuf.SC_29018{Result: result(err), FirstNode: proto.Uint32(node), Drop: drops}
 	})
 }
 
