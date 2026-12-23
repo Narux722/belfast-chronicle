@@ -44,7 +44,7 @@ The daily missions already claimed no longer come back after logging in again ([
 
 ## Upgrading
 
-- **A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4** by an earlier version still can't be won: retreat and sortie again.
+- **A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4, or in four stages of older events** by an earlier version still can't be won: retreat and sortie again.
 - **Ships and the commander level up at half the pace of before in the campaign and the events.** That is the official game: the server gave twice the EXP by mistake (see the engine's notes). To keep the old pace for the ships, set `"enabled": true` and `"ship_exp_multiplier": 2` in `exp_rates.json` and start the server again; for the commander, double the `commander_exp_multiplier` of that file. `ship_exp_multiplier` is new, 1 by default, and also reaches the Daily Raids and Operation Siren, whose EXP was right.
 
 The rest, to be written with the release.
