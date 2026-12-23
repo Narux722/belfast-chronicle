@@ -40,6 +40,9 @@ func worldDisplayedLoot(drops []*protobuf.DROPINFO, enemy, difficulty uint32) []
 	if len(shown) == 0 {
 		return drops
 	}
+	if slices.Contains(shown, [2]uint32{dropTypeVItem, vitemMetaCoords}) { // the Dossier's come with them, unannounced (withDossierCoordinates)
+		shown = append(shown, [2]uint32{dropTypeVItem, vitemWorldBossPastPt})
+	}
 	return slices.DeleteFunc(slices.Clone(drops), func(drop *protobuf.DROPINFO) bool {
 		return !slices.Contains(shown, [2]uint32{drop.GetType(), drop.GetId()})
 	})

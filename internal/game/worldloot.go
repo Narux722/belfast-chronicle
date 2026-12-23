@@ -117,7 +117,27 @@ func rollWorldLoot(rng *rand.Rand, loot []worldLoot) []*protobuf.DROPINFO {
 		}
 		drops = mergeDrop(drops, entry.kind, entry.id, n)
 	}
-	return drops
+	return withDossierCoordinates(drops) // motor: META Showdown's other coordinates
+}
+
+// motor: withDossierCoordinates adds to META Coordinates the same number of
+// Dossier Coordinate Data, the ones that summon the META ships of past seasons:
+// they are obtained along with them (CN notice of 14 July 2022: 「档案信标数据」
+// 将随「信标数据」一同获取; the JP one of that day, and the client's Handbook), up
+// to a daily limit and a capacity of their own (worldBoss.addSummonPt). No table
+// of the client has them in a reward, and no source tells the number apart from
+// the others': both have the same daily limit.
+func withDossierCoordinates(drops []*protobuf.DROPINFO) []*protobuf.DROPINFO {
+	n := uint32(0)
+	for _, drop := range drops {
+		if drop.GetType() == dropTypeVItem && drop.GetId() == vitemMetaCoords {
+			n += drop.GetNumber()
+		}
+	}
+	if n == 0 {
+		return drops
+	}
+	return mergeDrop(drops, dropTypeVItem, vitemWorldBossPastPt, n)
 }
 
 // worldEnemyClass is what an enemy's battle gives.
