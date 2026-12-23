@@ -34,6 +34,7 @@ var eventPTCompanions = []struct{ page, entry, ship, event, gives uint32 }{
 // event's give the page twice its points with its ship afloat, as SC_40004 says.
 func TestEngine_EventPT_TwiceWithTheCompanion(t *testing.T) {
 	official(t)
+	withVariable(t, &eventDailyBonuses, func() map[uint32]eventDailyBonus { return nil }) // its first win of the day aside
 	pages := 0
 	for _, page := range companionPages() {
 		if page.EventPT {
@@ -133,6 +134,7 @@ func TestEngine_EventPT_OwnShips(t *testing.T) {
 // Marseillaise gives 35, and 30 without her, as SC_40004 says.
 func TestEngine_EventPT_OwnShipsInABattle(t *testing.T) {
 	official(t)
+	withVariable(t, &eventDailyBonuses, func() map[uint32]eventDailyBonus { return nil }) // its first win of the day aside
 	const event, resource, stage = 50213, 581, 1730001
 	config, known := activityConfigs[event]
 	if !known || chapterTemplates[stage] == nil {
