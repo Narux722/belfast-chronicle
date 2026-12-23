@@ -114,6 +114,7 @@ This file becomes the next version's when it is released.
 - **A request the game sent twice was done twice.** When an answer takes more than 6 seconds the game sends the same request again, with the same number: a construction, a purchase or a claim was paid and given both times, and the game counted one. The second is answered and not done. Two taps on a button are two numbers, and both count.
 - **After losing the connection and coming back without logging in**, the augment depot grew by its whole size each time, the chats of the Private Quarters came twice, and the standings of the Exercises and what the guild's members do stopped arriving. A daily mission claimed before a midnight that went by meanwhile stayed claimed. The game gets what it needs to be as after a login.
 - **A game that waited half a minute for an answer** comes back without asking for its data, and got nothing more on its own: no change of day, no resources, no chat. It gets its data behind the first answer.
+- **A request whose answer was lost when the connection broke** was done again when the game came back: built, bought or claimed twice. When it is certain that it is the same one, it is answered and not done. When it could also be you doing the same thing again, it is done.
 
 ## Upgrading
 

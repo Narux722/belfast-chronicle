@@ -44,12 +44,17 @@ func (g *game) send(id, number int, content string) {
 	}
 }
 
-// gets reads what came as "id/number" until nothing more does for a moment.
-func (g *game) gets() []string {
+// gets reads what comes, as "id/number": n messages, however slow the machine,
+// and what else does in a moment.
+func (g *game) gets(n int) []string {
 	g.t.Helper()
 	var got []string
 	for {
-		g.conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
+		wait := 200 * time.Millisecond
+		if len(got) < n {
+			wait = 20 * time.Second
+		}
+		g.conn.SetReadDeadline(time.Now().Add(wait))
 		frame, err := protocol.ReadFrame(g.conn)
 		if errors.Is(err, os.ErrDeadlineExceeded) {
 			return got
@@ -64,7 +69,7 @@ func (g *game) gets() []string {
 
 func (g *game) want(what string, want ...string) {
 	g.t.Helper()
-	if got := g.gets(); !slices.Equal(got, want) {
+	if got := g.gets(len(want)); !slices.Equal(got, want) {
 		g.t.Fatalf("%s: the game got %v, want %v", what, got, want)
 	}
 }
@@ -143,7 +148,7 @@ func TestEngine_Repeat_TwoTapsAreTwo(t *testing.T) {
 	for number := 1; number <= 20; number++ {
 		g.send(12002, number, "one ship")
 	}
-	if got := g.gets(); len(got) != 60 {
+	if got := g.gets(60); len(got) != 60 {
 		t.Fatalf("20 requests got %d messages, want 60: %v", len(got), got)
 	}
 	if got := done(); len(got) != 20 {
@@ -161,7 +166,7 @@ func TestEngine_Repeat_SameNumberOtherRequest(t *testing.T) {
 	g.send(12002, 5, "one ship")
 	g.send(12002, 5, "two ships")
 	g.send(12004, 5, "two ships")
-	g.gets()
+	g.gets(12)
 	wantDone(t, done, "11001 login", "12002 one ship", "12002 two ships", "12004 two ships")
 }
 
@@ -174,7 +179,7 @@ func TestEngine_Repeat_NoNumber(t *testing.T) {
 	g.send(50102, 0, "hello")
 	g.send(12002, 3, "one ship")
 	g.send(10100, 0, "ping")
-	g.gets()
+	g.gets(12)
 	wantDone(t, done, "50102 hello", "50102 hello", "12002 one ship", "10100 ping")
 }
 
@@ -208,11 +213,12 @@ func TestEngine_Repeat_NoAnswer(t *testing.T) {
 	address, done := answering(t, nil)
 	g := newGame(t, address)
 	g.send(12002, 4, "one ship")
-	g.gets()
+	g.gets(3)
 	g.send(12002, 5, "no answer")
 	g.send(12002, 5, "no answer")
-	g.want("nothing to answer") // not the answer of the one before
-	wantDone(t, done, "12002 one ship", "12002 no answer")
+	g.send(12002, 6, "one ship")
+	g.want("nothing to answer, and the next", "10998/6", "10101/6", "10998/6") // not the answer of the one before
+	wantDone(t, done, "12002 one ship", "12002 no answer", "12002 one ship")
 }
 
 // TestEngine_Repeat_AfterABackgroundPush: what the server pushes on its own
