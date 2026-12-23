@@ -575,12 +575,13 @@ func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, sco
 		ship := scenarioShipDrop(template, expedition, score)                                                                                       // motor: (chapterships.go)
 		return append(enemyItemDropsExt(template, []*protobuf.DROPINFO{dropInfo(dropTypeResource, ResourceGold, battleGold(expedition))}), ship...) // motor: an extension point (motor_ext.go); the fleet's coins (battlegold.go)
 	}
-	drops := []*protobuf.DROPINFO{
-		dropInfo(dropTypeVItem, vitemSpecializedCore, bossCoresExt()), // motor: an extension point (motor_ext.go)
-		dropInfo(dropTypeResource, ResourceGold, scenarioBossGold),
-	}
-	drops = bossAwardDrops(template, score, drops)                         // motor: every pool of the list, by what it holds (bossloot.go)
-	return append(drops, scenarioShipDrop(template, expedition, score)...) // motor: (chapterships.go)
+	var drops []*protobuf.DROPINFO                             // motor: the Specialized Cores of the stage, not always one (bosscores.go)
+	if cores := bossCoresExt(bossCores(template)); cores > 0 { // motor: an extension point (motor_ext.go)
+		drops = append(drops, dropInfo(dropTypeVItem, vitemSpecializedCore, cores)) // motor: idem
+	} // motor: idem
+	drops = append(drops, dropInfo(dropTypeResource, ResourceGold, scenarioBossGold)) // motor: idem
+	drops = bossAwardDrops(template, score, drops)                                    // motor: every pool of the list, by what it holds (bossloot.go)
+	return append(drops, scenarioShipDrop(template, expedition, score)...)            // motor: (chapterships.go)
 }
 
 // appendDraws draws count times from pool, merging repeats (the capture's

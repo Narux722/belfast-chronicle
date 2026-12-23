@@ -963,9 +963,10 @@ var enemyItemDropsExt = func(template *chapterTemplate, drops []*protobuf.DROPIN
 	return drops
 }
 
-// bossCoresExt are the Specialized Cores a campaign boss gives (default: one).
-var bossCoresExt = func() uint32 {
-	return 1
+// bossCoresExt are the Specialized Cores a map's boss gives, official ones
+// (default: those).
+var bossCoresExt = func(official uint32) uint32 {
+	return official
 }
 
 // bossItemDrawsExt are a campaign boss's draws from a pool (default: the

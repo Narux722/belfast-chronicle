@@ -120,6 +120,7 @@ This file becomes the next version's when it is released.
 - **A server folder of an earlier version is told at start-up.** With `data/EN/server` kept from one, the server started without a word and lacked what the new version brought: the events of the maps, the points of the companion pages. The log names the files that are missing.
 - **A database path with a `#`** (`--db`) opened another file, the path up to there.
 - **A request whose answer was lost when the connection broke** was done again when the game came back: built, bought or claimed twice. When it is certain that it is the same one, also after a second cut or a slow way back, it is answered and not done. When it could also be you doing the same thing again, it is done.
+- **Specialized Cores**: every boss gave one. They give what the official game does: 1 to 11 by chapter in the campaign, 5 to 10 in Hard Mode, and 2, 3, 4 and 6 in stages A to D of the events and War Archives, with 10 for the SP.
 
 ## Upgrading
 
