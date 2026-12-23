@@ -55,6 +55,12 @@ func (game *Game) handleWorldState(client *connection.Client, req *protobuf.CS_3
 		if err != nil {
 			return err
 		}
+		// motor: worldstorypay.go, what the story didn't pay
+		owed, err := tx.payMissionArrears(state)
+		if err != nil {
+			return err
+		}
+		changed = changed || owed
 		// motor: worldstory.go — a world whose story stopped before (its
 		// maps are asked for afterwards: nothing to push)
 		tx.placeStoryRoots(state, now, false)
@@ -165,6 +171,7 @@ func (state *worldState) startOperation(now time.Time) {
 	state.Stamina.Power = worldSettings.maxStamina
 	state.Stamina.LastRecover = uint32(now.Unix())
 	state.addItem(worldItemCoins, int64(worldSettings.initialCoins))
+	state.MissionsPaid = true // worldstorypay.go
 }
 
 // handleWorldActivate answers WorldActivateCommand (CS_33101, sent by
@@ -473,6 +480,8 @@ func (state *worldState) reset(now time.Time) *worldState {
 		Arbiter:     state.Arbiter,
 		// motor: worldshop.go, the loggers' purchases don't restock
 		OutShopBuys: keptOutShopBuys(state.OutShopBuys),
+		// motor: worldstorypay.go
+		MissionsPaid: state.MissionsPaid,
 	}
 	if state.Count.Progress >= worldSirenSettings.openStage {
 		// the reset's Strongholds (updateStrongholds, once activated)

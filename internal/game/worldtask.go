@@ -564,9 +564,8 @@ func (game *Game) handleWorldSubmitTask(client *connection.Client, req *protobuf
 			state.addItem(config.CompleteParameter[0], -int64(config.CompleteParameterNum))
 		}
 		// motor: a task without a drop table (drop 0: the story chapters' and
-		// the research facilities') pays nothing, its show list is only shown;
-		// in a recording of the official game the rally point's task left
-		// the Operation Supply Coins as they were
+		// the research facilities') pays nothing when it is handed in: the
+		// event that closed it did (worldstorypay.go)
 		if config.Drop != 0 {
 			reply.Drops = configDrops(config.Show)
 		}

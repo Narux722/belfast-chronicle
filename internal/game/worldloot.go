@@ -339,6 +339,9 @@ func loadWorldDropSources() {
 // map's difficulty otherwise. The enemies' event drops after their battle
 // give nothing: the battle's loot (worldBattleLoot) is theirs.
 func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*protobuf.DROPINFO {
+	if show, ok := worldMissionDrops()[drop]; ok { // motor: a mission's reward (worldstorypay.go)
+		return configDrops(show)
+	}
 	source, ok := worldDropSources[drop]
 	if ok {
 		difficulty = source.difficulty
@@ -394,6 +397,9 @@ func worldEventLoot(rng *rand.Rand, drop, difficulty uint32, zone worldZone) []*
 	}
 	if source.branch >= worldBranchPawnFirst && source.branch <= worldBranchPawnLast {
 		return nil
+	}
+	if lo, hi := worldStoryCoins(drop); hi > 0 { // motor: a story map's fleets and nodes (worldstorypay.go)
+		return rollWorldLoot(rng, []worldLoot{{dropTypeWorldItem, worldItemCoins, lo, hi, 0}})
 	}
 	// motor: worldDropEventGeneric
 	if drop == worldDropEventGeneric {
