@@ -598,7 +598,7 @@
   },
   {
    "id": "h04",
-   "name": "[1 page without a screen] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+22 without maps)",
+   "name": "[complete] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+22 without maps)",
    "events": [
     {
      "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
@@ -740,6 +740,7 @@
       4056,
       4057,
       4058,
+      4059,
       4060,
       4064,
       4065
@@ -983,16 +984,7 @@
      }
     }
    ],
-   "pendientes": [
-    {
-     "name": "Azur Anthem",
-     "official_start": "2021-07-22",
-     "activities": [
-      4059
-     ],
-     "motivo": "espera su pantalla"
-    }
-   ],
+   "pendientes": [],
    "rules": {
     "activity_const": [
      {
@@ -1006,15 +998,6 @@
      }
     ],
     "activity_template": [
-     {
-      "comment": "Maps whose page the client doesn't have: no tab, they open from the events bar",
-      "ids": [
-       4050
-      ],
-      "set": {
-       "is_show": 0
-      }
-     },
      {
       "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
       "ids": [
