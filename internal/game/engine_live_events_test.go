@@ -584,7 +584,10 @@ func TestEngine_LiveEvents_StartedToldWhole(t *testing.T) {
 	}
 	reruns := 0
 	for _, id := range sortedKeys(rerunConfigs) {
-		if !slices.ContainsFunc(rerunConfigs[id].ActID, func(act uint32) bool { return activityConfigs[act].ID == act }) {
+		if !slices.ContainsFunc(rerunConfigs[id].ActID, func(act uint32) bool {
+			_, open := openActivity(act, now)
+			return activityConfigs[act].ID == act && !open // one that already runs is left alone
+		}) {
 			continue
 		}
 		c := newTestCommander(t, game.DB, time.Now())
