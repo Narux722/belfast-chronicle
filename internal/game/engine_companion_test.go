@@ -193,3 +193,30 @@ func TestEngine_Companion_WhatPays(t *testing.T) {
 		}
 	}
 }
+
+// TestEngine_Companion_HunterOfTheFjord: a page that is a list of missions. Its
+// bosses give the points its missions count, by the event's ranking.
+func TestEngine_Companion_HunterOfTheFjord(t *testing.T) {
+	official(t)
+	const page, ranking, maps, points, last = 30701, 30497, 30495, 120, 14224
+	for _, id := range []uint32{page, ranking, maps} {
+		openTestActivity(t, id, activityConfigs[id].Type)
+	}
+	for stage, gives := range map[uint32]uint32{301: 7, 1200002: 10, 1200004: 14} {
+		game, cid, reply := beatBossOf(t, stage, []uint32{101171, 101171}, func(game *Game, cid uint32) {
+			inTx(t, game, cid, func(tx *Tx) error { return tx.creditResourcePT(points, taskConfigs[last].TargetNum-gives) })
+		})
+		said := uint32(0)
+		for _, drop := range reply.GetDropInfo() {
+			if drop.GetType() == dropTypeResource && drop.GetId() == points {
+				said += drop.GetNumber()
+			}
+		}
+		if said != gives {
+			t.Errorf("stage %d gives %d, want %d", stage, said, gives)
+		}
+		if total := stateOf(t, game, cid, activityConfigs[ranking]).Data1; total != taskConfigs[last].TargetNum {
+			t.Errorf("stage %d: %d points, want %d", stage, total, taskConfigs[last].TargetNum)
+		}
+	}
+}

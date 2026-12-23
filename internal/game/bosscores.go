@@ -46,7 +46,7 @@ var ownStageCores = map[uint32][]uint32{
 	// four, has no source
 	1450001: {2, 2, 3, 5}, 1540001: {2, 2, 3, 5}, 2020001: {2, 2, 3, 5},
 	1670001: {2, 2, 3, 5}, 2200151: {2, 2, 3, 5}, 2200131: {2, 2, 3, 5},
-	1080001: {2, 2, 3, 5},
+	1080001: {2, 2, 3, 5}, 1630001: {2, 2, 3, 5},
 	// World-Spanning Arclight [W CN]
 	1590001: {2, 3, 4, 5},
 	// five stages: Passionate Polaris [W CN], Universe in Unison [W JP, W CN]

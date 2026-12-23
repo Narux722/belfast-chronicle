@@ -410,6 +410,101 @@
    "_sin_fuente": [
     "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58721, parts 54017, Oxy-cola 50001; special design Sea Fury T0 (11053) in Hard and EX, without a chance. Without gold or rolls the engine gives only the contribution."
    ]
+  },
+  "1659001": {
+   "name": "Angel of the Iris, Easy (Lv. 20)",
+   "contribution": 30,
+   "gold": [10, 20],
+   "rolls": [
+    [2, 58609, 1, 1, 0.2],
+    [2, 54012, 1, 4, 1],
+    [2, 50001, 1, 1, 0.1]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 58609, parts 54012, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them (Reflections of the Oasis, Spring Festive Fiasco, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation), the same in all five"
+   ]
+  },
+  "1659002": {
+   "name": "Angel of the Iris, Normal (Lv. 50)",
+   "contribution": 70,
+   "gold": [20, 40],
+   "rolls": [
+    [2, 58610, 1, 1, 0.25],
+    [2, 54017, 1, 4, 1],
+    [2, 50001, 1, 1, 0.25]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 58610, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them (Reflections of the Oasis, Spring Festive Fiasco, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation), the same in all five"
+   ]
+  },
+  "1659003": {
+   "name": "Angel of the Iris, Hard (Lv. 90)",
+   "contribution": 120,
+   "gold": [150, 250],
+   "rolls": [
+    [2, 58611, 1, 1, 0.33],
+    [2, 54017, 1, 4, 1],
+    [2, 50001, 1, 1, 0.4],
+    [2, 11052, 1, 1, 0.1]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 58611, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them (Reflections of the Oasis, Spring Festive Fiasco, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation), the same in all five; the special design, the wiki's list of Hard and EX drops"
+   ]
+  },
+  "1659004": {
+   "name": "Angel of the Iris, EX (Lv. 128, Special Pass)",
+   "ex": true,
+   "contribution": 287,
+   "gold": [200, 350],
+   "rolls": [
+    [2, 58611, 1, 4, 1],
+    [2, 54017, 2, 6, 1],
+    [2, 50001, 1, 1, 0.4],
+    [2, 11052, 1, 2, 0.25]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 58611, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them (Reflections of the Oasis, Spring Festive Fiasco, Spring Fashion Festa, Spring Auction Adventure, The Big Shot's Proclamation), the same in all five; the special design, the wiki's list of Hard and EX drops"
+   ]
   }
  }
 }
