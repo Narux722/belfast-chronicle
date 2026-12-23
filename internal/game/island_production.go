@@ -113,11 +113,25 @@ type productionFormulaConfig struct {
 	PtAward              uint32          `json:"pt_award"`
 	ShipExp              uint32          `json:"ship_exp"`
 	StaminaCost          uint32          `json:"stamina_cost"`
-	UnlockType           uint32          `json:"unlock_type"`
+	UnlockType           int64           `json:"unlock_type"` // motor: formulaSetMeal for a set meal
 	Workload             uint32          `json:"workload"`
 	IsCondition          uint32          `json:"is_condition"`
 	ItemID               uint32          `json:"item_id"`
 }
+
+// motor: formulaSetMeal is the unlock_type of the kitchens' set meals. One can
+// be made once each of its dishes was made as often as its island_combo row asks
+// [client: mod/island/view/page/building/islandformulaselectpage.lua
+// InitUnlockedFormulaList], which the island counts for the dishes with
+// is_condition (formula_num).
+const formulaSetMeal = -1
+
+// motor: setMealConfig is an island_combo row: {dish's formula, times made}.
+type setMealConfig struct {
+	Dishes [][2]uint32 `json:"unlock_condition"`
+}
+
+var productionSetMeals map[uint32]setMealConfig
 
 // productionAbilityConfig is an island_ability_template row.
 type productionAbilityConfig struct {
@@ -185,6 +199,9 @@ func loadIslandProductionData() error {
 		loadProductionWildData,
 	)
 	if err != nil {
+		return err
+	}
+	if _, err := gamedata.Feature(gamedata.Load("island_combo", &productionSetMeals)); err != nil { // motor: the set meals
 		return err
 	}
 	var defaults [][]json.RawMessage
@@ -282,7 +299,21 @@ func (state *islandState) islandAbilityEffects(kind uint32) uint32 {
 // is the ability it needs, 0 for none.
 func (state *islandState) formulaUnlocked(id uint32) bool {
 	formula, ok := productionFormulas[id]
-	return ok && state.productionHasAbility(formula.UnlockType)
+	if formula.UnlockType == formulaSetMeal { // motor: by the dishes made
+		return state.setMealUnlocked(id)
+	}
+	return ok && state.productionHasAbility(uint32(formula.UnlockType))
+}
+
+// motor: setMealUnlocked tells whether the dishes of a set meal were made
+// enough times.
+func (state *islandState) setMealUnlocked(id uint32) bool {
+	meal, ok := productionSetMeals[id]
+	return ok && !slices.ContainsFunc(meal.Dishes, func(dish [2]uint32) bool {
+		return !slices.ContainsFunc(state.private().GetFormulaNum(), func(made *protobuf.PB_USE_FORMULA) bool {
+			return made.GetId() == dish[0] && made.GetNum() >= dish[1]
+		})
+	})
 }
 
 // building is one of the island's production sites, nil when it has none.
