@@ -1006,8 +1006,7 @@ func (session *chapterSession) placeWave(wave int) []*protobuf.CHAPTERCELLINFO_P
 }
 
 // spawnBoss puts the boss on a free boss cell once bossRefresh enemies are
-// down (kill_count, which counts every won battle, ambushes included, as the
-// client's defeatEnemies does).
+// down (motor: the ambushes' not counted, bossProgress).
 func (session *chapterSession) spawnBoss() *protobuf.CHAPTERCELLINFO_P13 {
 	if len(session.template.stageBosses) > 0 { // motor: several, one after another (chapterbosses.go)
 		return session.spawnStageBoss()

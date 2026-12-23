@@ -348,6 +348,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	}
 
 	session.recordBattleScore(score) // motor: the sortie's scores, the Full Combo star (chapterstars.go)
+	ambush := cell.GetItemType() == attachAmbush // motor: its cell is emptied below
 	if win {
 		session.mapFleetBattleWon(cell)     // motor: the battle brings the next wave (chapterwaves.go)
 		session.gainVisibility(group, cell) // motor: the fleet sees further in the fog (chapterfog.go)
@@ -414,7 +415,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			}
 			if expedition.isBoss() && !earlierBoss(cell) { // motor: a stage's bosses before the last count as escorts (chapterbosses.go)
 				progress.KillBossCount++
-			} else {
+			} else if !ambush { // motor: an ambush isn't one of the map's fleets, for the client either (writeBack: AttachEnemy, AttachElite, AttachChampion)
 				progress.KillEnemyCount++
 			}
 			if err := queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {

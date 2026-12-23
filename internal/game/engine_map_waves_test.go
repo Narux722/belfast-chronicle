@@ -3,6 +3,8 @@ package game
 // Waves per battle and the area missile (JP wiki 効率的な海域攻略 and the official JP notes of 2022-01-27).
 
 import (
+	"context"
+	"slices"
 	"testing"
 
 	"github.com/ggmolly/belfast/internal/protobuf"
@@ -167,5 +169,75 @@ func TestEngine_Map_MissileInArea(t *testing.T) {
 	before := diagonal.GetItemData()
 	if again := session.missileStrike(r, c).GetAiActList()[0].GetMapUpdate(); len(again) != 0 || diagonal.GetItemData() != before {
 		t.Errorf("a second missile damaged the same fleets again: %d", len(again))
+	}
+}
+
+// TestEngine_Map_AmbushNotCounted: an ambush won, by the messages of the
+// battle, counts neither for the star of sinking fleets nor for the boss, which
+// comes out after boss_refresh fleets of the map all the same. The sortie's
+// kill_count has it, as the client's own.
+func TestEngine_Map_AmbushNotCounted(t *testing.T) {
+	official(t)
+	game, cid, fleet := sortieOfTest(t, 304, []uint32{101171, 102051}, 0) // 3-4
+	ctx := context.Background()
+	load := func() *chapterSession {
+		session, err := loadChapter(ctx, game.DB.Queries, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return session
+	}
+	enemies := func() uint32 {
+		progress, err := chapterProgress(ctx, game.DB.Queries, cid, 304)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return progress.KillEnemyCount
+	}
+	for ambush := uint32(1); ambush <= 2; ambush++ {
+		session := load()
+		at := session.info.GetMainGroupList()[0].GetPos()
+		free := session.wayOut([2]uint32{at.GetRow(), at.GetColumn()})
+		free = slices.DeleteFunc(free, func(way [2]uint32) bool { return session.enemyAt(way[0], way[1]) != nil })
+		if len(free) == 0 {
+			t.Fatal("no free cell next to the fleet")
+		}
+		setCell(session.cell(free[0][0], free[0][1]), attachAmbush, session.template.ambushes[0], cellFlagActive)
+		if err := session.save(ctx, game.DB.Queries, cid); err != nil {
+			t.Fatal(err)
+		}
+		winAt(t, game, cid, fleet, free[0])
+		if session = load(); session.info.GetKillCount() != ambush || enemies() != 0 {
+			t.Errorf("after %d ambushes: kill_count %d, %d fleets for the star", ambush, session.info.GetKillCount(), enemies())
+		}
+	}
+	for won := uint32(1); ; won++ {
+		session := load()
+		var at [2]uint32
+		for _, cell := range session.fleetsOnMap() {
+			if isFleetCell(cell) {
+				at = [2]uint32{cell.GetPos().GetRow(), cell.GetPos().GetColumn()}
+			}
+		}
+		// beside it: what is in between is no matter here
+		session.info.GetMainGroupList()[0].Pos = cellPos(at[0], at[1])
+		for _, way := range session.wayOut(at) {
+			if session.enemyAt(way[0], way[1]) == nil {
+				session.info.GetMainGroupList()[0].Pos = cellPos(way[0], way[1])
+			}
+		}
+		if err := session.save(ctx, game.DB.Queries, cid); err != nil {
+			t.Fatal(err)
+		}
+		winAt(t, game, cid, fleet, at)
+		session = load()
+		if enemies() != won {
+			t.Errorf("%d fleets sunk and %d for the star", won, enemies())
+		}
+		if _, out := session.bossCell(); out != (won >= session.template.bossRefresh) {
+			t.Errorf("after %d fleets and 2 ambushes the boss is out: %v (boss_refresh %d)", won, out, session.template.bossRefresh)
+		} else if out {
+			return
+		}
 	}
 }
