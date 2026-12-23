@@ -34,14 +34,17 @@ Everything below is the official game's behavior, taken from the client's own sc
 - `belfast lua-table <file.lua> <table>` converts a client configuration table from a client dump into the JSON the data uses.
 - A failure inside one request closes that client's connection instead of the server, and its transaction is rolled back.
 - Request contents and usernames stay out of the log; the server warns when it listens on an address other machines can reach.
-- The log says why a sortie or a reply was refused.
+- The log says why a sortie, a battle or a reply was refused.
+- What a request changes is told to the game at once: nothing waits for the next login, and a midnight, a new season or a new month reach a game left open.
+- A request the game repeats after a slow answer or a lost connection is answered and not done twice; a commander plays from one place at a time.
 - The admin panel refuses requests from other hosts and from other web pages.
 - Names follow the client's own rules.
 - Real-money purchases are always refused: the client would otherwise call the store's billing.
 
 ### Ships, equipment and fleets
 
-- Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time; morale recovers while the player is away.
+- Affinity follows morale and reaches 200 after an oath; the secretary gains affinity over time; morale recovers every six minutes.
+- The skills that raise a type of ship's EXP work; a ship an event lends becomes the commander's own once the event gives her.
 - "Automatically Lock New Characters" works.
 - Retrofitted ships are accepted in Hard-mode fleets.
 - Chat stickers and event sticker albums are earned and shown.
@@ -71,21 +74,23 @@ Everything below is the official game's behavior, taken from the client's own sc
 - The general shop draws ten goods, three of them special, at each refresh.
 - Research Academy projects give the blueprints, series designs and chips players measured by kind of project; Daily Raids give their coins and commander EXP.
 - Dorm meals give their EXP buff and event dorm bonuses apply.
-- The guild boss shows up without restarting the game; guild supplies are counted as the game does and give their independent extras; the guild shop has its stock within a minute of joining a guild.
-- The island reports market prices and visiting characters; caught fish can be unlocked in its illustrated book.
+- Guild operations have their official length, missions that weigh the fleets sent, and a boss with a bar in points; it shows up without restarting the game. Guild supplies are counted as the game does and give their independent extras; the guild shop has its stock within a minute of joining a guild.
+- The island's 203 technologies, daily and weekly plans, requests, transport jobs, restaurants, gathering, fishing points, seasonal specialties and Tactical Simulation work; it reports market prices and visiting characters.
+- Project Identity (TB, Navi and Lora): their rounds, outings, cards, readings, statuses, Affection and endings.
 - Juustagram works whole: posts with their comments, answers and likes, the Port Updates, the private and group chats with their options and red envelopes, and the Private Quarters phone.
 
 ### Campaign maps
 
-- Hard maps and SP stages have their daily quota; Specialized Cores have their monthly cap; campaign battles cost oil.
+- Every stage of the campaign, chapters 14 to 16 included, and of the events and War Archives can be won, with its obstacles: night, fog, lighthouses, land bases, portals, ice, seals, harbours, missiles, hazardous zones.
+- A battle gives the EXP, coins, ships and Specialized Cores of its stage; hard maps and SP stages have their daily quota; Specialized Cores have their monthly cap; campaign battles cost oil.
 - Clearing Mode uses its own enemy layout and air control.
 - Submarine fleets enter the map, support battles in their range, can be repositioned and act on their own in attack mode.
 - Map repairs, fleet strategies, the missile strike and air support work as in the game.
 - Ammo supplies and "?" boxes sit on their cells and can be opened.
 - Ambushes and enemy air raids use the game's formula (reconnaissance and air control lower them).
-- Map enemies can drop ships, and the boss drops one on an S rank; a boss draws from every pool of its stage; cargo and elite fleets drop their own coins.
+- Common fleets drop ships by their size and rarity, and the boss drops one on an S rank; a boss draws from every pool of its stage; cargo and elite fleets drop their own coins.
 - Stars are judged as in the game; chapters 9 to 16 and the War Archives D maps give their clear bonus; enemy waves arrive as battles are won.
-- Siren fleets appear on event maps; meowfficer map skills take effect.
+- Siren fleets appear on event maps and, with the fleets that go after yours, move; meowfficer map skills take effect.
 - The High-Efficiency Combat Logistics Plan doubles EXP and drops.
 
 ### Operation Siren
@@ -95,6 +100,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Archive, abyssal and Obscured zones are playable, with their Rally Points, devices and reinforcements.
 - Traps (fire, EMP, Maelstrom, cold) affect the fleet that steps on them; the ice puzzles work.
 - Ports sell their goods, a whole basket in one request; Strongholds have their layout, allied nodes and one retake.
+- The story, the research facilities and the sectors secured pay what they show; the Sirens of the Abyssal Zones have their weakness; META Coordinates open the Dossier of past seasons.
 - Fleets heal, submarines follow their orders, loot matches what the game shows (a handover gives fewer T4 parts and loggers), zone records and achievements are kept.
 
 ### Events
@@ -102,7 +108,8 @@ Everything below is the official game's behavior, taken from the client's own sc
 - Cruise passes, PT pages, rankings, avatar frames, coupons, magazines, collections and sign-ins work.
 - Event maps pay PT, with the first-win-of-the-day bonus, and close with their event.
 - Limited construction banners work, with rate-ups, pity exchange and tickets.
-- Boss rush events (auto-battle included), event boss battles, boss stages and picture puzzles are playable.
+- Boss rush events (auto-battle included), event boss battles with their Custom Challenge, boss and EX stages with their records, and picture puzzles are playable.
+- The companion ships' Trust, the ships that raise an event's points and the campaigns that run beside the events (3x Core Data, Drop Support, Double XP) work.
 - The War Archives keep the progress of each boss rush archive, open each archive only in its time window and charge a coalition's tickets.
 - Event hubs and mini-games work: Monopoly boards, Puzzle Connect, Reverse Pac-Man, Zuma, buildings, hot springs, the inn, the Mall, the villa, the frontier town, the island camp, the castle, Dreamland, the shrine and the liner.
 - The rounds of an event's minigame give the UR vouchers its exchange page promises.
