@@ -158,6 +158,7 @@ This file becomes the next version's when it is released.
 - **META Showdown's Dossier can be played.** Its coordinates come along with the META Coordinates, wherever Operation Siren gives them, up to 200 a day and 1,400 kept. Nothing gave them, and Dossier Analysis stayed at 0 of 100: the META ships of past seasons could not be fought or finished.
 - **Destroying a Siren Data Logging Tower gives its loot**: Operation Supply Coins, Special Item Tokens and, one time out of four, an Action Point refill. So does the valuable one of the drifting supplies, with its META Coordinates. Both gave nothing.
 - **Regroup and Rest brings its supplies**: three Energy Storage Devices and a Full Complete Repair Pack. It repaired the fleets and nothing else came for its 50 action points.
+- **A repair ship repairs the fleets when a zone of Operation Siren is secured**, 10 % of the HP of every ship of the four, whichever fleet she is in. It never happened.
 
 ## Upgrading
 

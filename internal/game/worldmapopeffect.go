@@ -309,13 +309,13 @@ func (op *worldOp) runEffect(ev *worldAttachment, id, chosen uint32) error {
 	case worldEffectSequence:
 		ev.Effects = append(paramUints(params), ev.Effects...) // motor: worldsequence.go, the inserted sequence
 	case worldEffectFleetShipHP:
-		if op.fleet != nil {
+		for _, fleet := range op.healedFleets(ev) { // motor: worldrepairship.go, all of them by a repair ship
 			delta := int64(0)
 			if len(params) > 0 {
 				delta = rawInt(params[0])
 			}
-			for i := range op.fleet.Ships {
-				ship := &op.fleet.Ships[i]
+			for i := range fleet.Ships { // motor: worldrepairship.go
+				ship := &fleet.Ships[i] // motor: worldrepairship.go
 				ship.HPRant = uint32(min(max(int64(ship.HPRant)+delta, 1), fullHP))
 				op.markShip(ship.ID)
 			}
@@ -493,6 +493,8 @@ func (op *worldOp) condition(raw json.RawMessage, ev *worldAttachment) bool {
 		return slices.Contains(op.state.Count.Collections, arg(1))
 	case "task":
 		return slices.ContainsFunc(op.state.Tasks, func(task worldTask) bool { return task.ID == arg(1) })
+	case "type": // motor: worldrepairship.go
+		return op.deployedType(arg(1))
 	case "completerandom", "activerandom": // motor: worldeffectextra.go
 		return op.extraCondition(kind, arg(1))
 	case "month":
