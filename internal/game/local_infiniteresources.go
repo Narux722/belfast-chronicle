@@ -87,8 +87,8 @@ func loadInfiniteResources() error {
 	if config.RefillSeconds <= 0 {
 		config.RefillSeconds = 60
 	}
-	infiniteResources = config
 	config.ShipMorale = min(config.ShipMorale, energyMax())
+	infiniteResources = config
 	logger.WithFields("InfiniteResources").Info(fmt.Sprintf("on: gold %d, oil %d, guild tokens at least %d, ship morale %d, refilled every %ds, academy emptied: %v", config.Gold, config.Oil, config.GuildCoins, config.ShipMorale, config.RefillSeconds, config.EmptyAcademy))
 	return nil
 }
@@ -226,10 +226,29 @@ func (game *Game) infiniteResourcesLoop() {
 				if rows == nil {
 					return nil
 				}
-				return client.Push(&protobuf.SC_11004{ResourceList: resourceList(rows)})
+				if err := client.Push(&protobuf.SC_11004{ResourceList: resourceList(rows)}); err != nil {
+					return err
+				}
+				return game.tellSpentPT(ctx, client)
 			})
 		}
 	}
+}
+
+// tellSpentPT gives the client again the pages that count what is spent: it takes
+// what the refill lowers for something the commander spent.
+func (game *Game) tellSpentPT(ctx context.Context, client *connection.Client) error {
+	now := time.Now()
+	for _, config := range spentPTPages(0, now) {
+		state, err := activityState(ctx, game.DB.Queries, client.CommanderID, config)
+		if err != nil {
+			return err
+		}
+		if err := game.pushActivity(ctx, client, config, state, now); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // The layer comes in through the engine's extension points.
