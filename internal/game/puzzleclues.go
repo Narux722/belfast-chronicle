@@ -55,7 +55,6 @@ type puzzleClueRow struct {
 	Wins     puzzleWins            `json:"wins"`     // how won battles bring the pieces (springfireworks.go)
 	Missions uint32                `json:"missions"` // the activity whose missions give its pieces, one each
 	Mission  bool                  `json:"mission"`  // its pieces move the missions "Collect N Puzzle Pieces"
-	Whole    bool                  `json:"whole"`    // the client has no screen for it: the last piece completes it
 	Held     bool                  `json:"held"`     // its page completes it with the pieces held, none placed [client: javelincomicskinpage.lua CheckFinalAward]
 }
 

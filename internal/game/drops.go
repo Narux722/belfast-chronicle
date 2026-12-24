@@ -303,9 +303,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 			if first { // motor: idem
-				if err := tx.puzzlePieceGot(id, time.Now()); err != nil { // motor: idem
-					return err // motor: idem
-				} // motor: idem
+				tx.puzzlePieceGot(id, time.Now()) // motor: idem
 			} // motor: idem
 			if err := tx.countSticker(id); err != nil { // motor: the event album's medal (trophycounts.go)
 				return err // motor: idem
