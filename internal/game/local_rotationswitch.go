@@ -295,9 +295,12 @@ func (game *Game) startLocal() {
 // (one transaction) but the tables are already the new rotation's, and a
 // session played that way would mix both rotations' state at the next switch.
 func (game *Game) rotationSwitch() error {
-	config, _, ok, err := gamedata.ReadRotation()
-	if err != nil || !ok || game.DB == nil {
+	if game.DB == nil {
 		return nil
+	}
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		return game.rotationUnread(err)
 	}
 	ctx := context.Background()
 	err = game.DB.InTx(ctx, func(queries *db.Queries) error {
@@ -313,6 +316,24 @@ func (game *Game) rotationSwitch() error {
 	if err != nil {
 		logger.WithFields("Rotation").Warn("ROTATION SWITCH FAILED, the base was left as it was: " + err.Error())
 		return fmt.Errorf("rotation switch to %q failed (the base was left as it was; start again, or `events use` the rotation before): %w", config.Active, err)
+	}
+	return nil
+}
+
+// rotationUnread is what a start without event_rotation.json does: with one that can't
+// be read, or a base that was playing a rotation, it stops. The official calendar in its
+// place would close the events being played, and what the server settles of a closed
+// event when a commander enters (a lent ship leaves, for good) can't be undone.
+func (game *Game) rotationUnread(unread error) error {
+	if unread != nil {
+		return fmt.Errorf("%s can't be read: mend it, or take it away to play the official calendar: %w", gamedata.RotationFile, unread)
+	}
+	var current rotationCurrent
+	if _, err := readSlotJSON(context.Background(), game.DB.Queries, rotationCurrentKey, &current); err != nil {
+		return err
+	}
+	if current.ID != "" {
+		return fmt.Errorf("%s isn't there and the base was playing rotation %s: put it back (`events official` leaves a rotation without losing what was done in it)", gamedata.RotationFile, current.ID)
 	}
 	return nil
 }

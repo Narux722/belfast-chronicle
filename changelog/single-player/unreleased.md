@@ -77,6 +77,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - War Archives doesn't show Whence Flowers Bear No Fruit before its time.
 - With the vanilla profile, the stages of four rotations show the event points they give.
 - **`belfast events official`** opens the official calendar whole, with the current pass and the packs on sale: a rule from before the rotations closed them.
+- **The server doesn't start with an `event_rotation.json` it can't read**, or without the one of the rotation being played, and says where the mistake is. It started with the official calendar in its place, and what it closed of the events being played was lost.
 
 ### Shop, packs and outfits
 
