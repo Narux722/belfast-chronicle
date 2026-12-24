@@ -174,7 +174,7 @@ func (session *chapterSession) nearestFree(at [2]uint32) *protobuf.CHAPTERCELLIN
 	least := uint32(0)
 	for _, grid := range session.template.grids {
 		cell := session.cell(grid.row, grid.column)
-		if !grid.walkable || cell == nil || session.occupied(grid.row, grid.column) || session.champion(grid.row, grid.column) != nil || cell.GetItemType() != attachNone && !(cell.GetItemType() == attachEnemy && cell.GetItemFlag() == cellFlagDisabled) {
+		if !grid.walkable || cell == nil || session.occupied(grid.row, grid.column) || session.champion(grid.row, grid.column) != nil || !emptySea(cell) {
 			continue
 		}
 		if distance := absDiff(grid.row, at[0]) + absDiff(grid.column, at[1]); nearest == nil || distance < least {

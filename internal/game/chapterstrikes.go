@@ -178,13 +178,27 @@ func (session *chapterSession) walkableCell(row, column uint32) bool {
 	return false
 }
 
+// emptySea is whether an enemy can be left on cell: nothing on it but, at the
+// most, the wreck of a fleet [client: considerAsStayPoint(SubjectChampion): a
+// cell without an attachment, or with a disabled one].
+func emptySea(cell *protobuf.CHAPTERCELLINFO_P13) bool {
+	switch cell.GetItemType() {
+	case attachNone:
+		return true
+	case attachEnemy, attachElite:
+		return cell.GetItemFlag() == cellFlagDisabled
+	}
+	return false
+}
+
 // expel is Tactical Isolation (1001): the enemy on from to the empty cell
 // to next to it.
 func (session *chapterSession) expel(from, to [2]uint32) *protobuf.SC_13104 {
 	source, target := session.cell(from[0], from[1]), session.cell(to[0], to[1])
 	distance := absDiff(from[0], to[0]) + absDiff(from[1], to[1])
 	if !strikable(source) || session.occupied(from[0], from[1]) || distance != 1 ||
-		target == nil || target.GetItemType() != attachNone || session.occupied(to[0], to[1]) || !session.walkableCell(to[0], to[1]) {
+		target == nil || !emptySea(target) || session.blocked(to[0], to[1]) || session.champion(to[0], to[1]) != nil ||
+		session.occupied(to[0], to[1]) || !session.walkableCell(to[0], to[1]) {
 		return opReply(errRefused)
 	}
 	setCell(target, source.GetItemType(), source.GetItemId(), source.GetItemFlag())
