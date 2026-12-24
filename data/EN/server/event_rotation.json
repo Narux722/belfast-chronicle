@@ -21,16 +21,105 @@
   {
    "id": "h01",
    "was": "h01",
-   "name": "[complete] 2018-09 to 2018-12: Visitors Dyed in Red, Visitors from Another Dimension, Operation Divergent Chessboard",
+   "name": "[2 pages without a screen] 2018-08 to 2019-03: Strive, Wish and Strategize, Visitors Dyed in Red, Fallen Wings, Visitors from Another Dimension, Operation Divergent Chessboard, Crimson Echoes, The Pursuit of Graf Spee, The Solomon Ranger, Winter's Crown, Prelude under the Moon (+10 without maps)",
    "events": [
+    {
+     "name": "Summer Offensive?",
+     "official_start": "2018-08-30",
+     "activities": [
+      30002,
+      30003
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Back to School",
+     "official_start": "2018-09-13",
+     "activities": [
+      30004
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Strive, Wish and Strategize",
+     "official_start": "2018-09-13",
+     "activities": [
+      30006,
+      30007,
+      30008
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Sea Star on Shore",
+     "official_start": "2018-09-20",
+     "activities": [
+      30005
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Visitors Dyed in Red",
      "official_start": "2018-09-30",
      "activities": [
       30012,
       30013,
+      30014,
       30015,
-      30014
+      30016
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Stardust",
+     "official_start": "2018-10-19",
+     "activities": [
+      30018
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Fallen Wings",
+     "official_start": "2018-10-26",
+     "activities": [
+      30019,
+      30020,
+      30021,
+      30023,
+      30024,
+      30025
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Halloween",
+     "official_start": "2018-10-30",
+     "activities": [
+      30026
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Witches' Eve",
+     "official_start": "2018-11-15",
+     "activities": [
+      30031
      ],
      "tables": {
       "shop_template": []
@@ -46,6 +135,26 @@
       30035,
       30036,
       30037
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Class Z-23 Sensei",
+     "official_start": "2018-12-05",
+     "activities": [
+      30038
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Holy Night Festival of Love and Peace",
+     "official_start": "2018-12-13",
+     "activities": [
+      30039
      ],
      "tables": {
       "shop_template": []
@@ -68,10 +177,183 @@
        999003
       ]
      }
+    },
+    {
+     "name": "Crimson Echoes",
+     "official_start": "2019-01-10",
+     "activities": [
+      30050,
+      30051,
+      30052,
+      30053,
+      30054,
+      30055,
+      30056,
+      30057,
+      30058
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Lunar New Year Celebration 2019",
+     "official_start": "2019-01-21",
+     "activities": [
+      30059
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Pursuit of Graf Spee",
+     "official_start": "2019-01-31",
+     "activities": [
+      30060,
+      30061,
+      30062,
+      30063
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Solomon Ranger",
+     "official_start": "2019-02-14",
+     "activities": [
+      30072,
+      30073,
+      30074,
+      30075,
+      30076,
+      30078
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Winter's Crown",
+     "official_start": "2019-02-21",
+     "activities": [
+      30081,
+      30082,
+      30083,
+      30084,
+      30085,
+      30086,
+      30088
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Prelude under the Moon",
+     "official_start": "2019-03-14",
+     "activities": [
+      30089,
+      30090,
+      30091,
+      30092,
+      30093
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "A Foreign Idol?",
+     "official_start": "2019-03-28",
+     "activities": [
+      30103,
+      30104
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
-   "pendientes": [],
+   "pendientes": [
+    {
+     "name": "Fallen Wings",
+     "official_start": "2018-10-26",
+     "activities": [
+      30022
+     ],
+     "motivo": "espera su pantalla"
+    },
+    {
+     "name": "Winter's Crown",
+     "official_start": "2019-02-21",
+     "activities": [
+      30087
+     ],
+     "motivo": "espera su pantalla"
+    }
+   ],
    "rules": {
+    "activity_const": [
+     {
+      "comment": "Prelude under the Moon: NEW_ORLEANS_Map_BATTLE",
+      "keys": [
+       "NEW_ORLEANS_Map_BATTLE"
+      ],
+      "set": {
+       "act_id": 30090
+      }
+     }
+    ],
+    "activity_shop_template": [
+     {
+      "comment": "Crimson Echoes: 680, whose number another event took later",
+      "ids": [
+       680
+      ],
+      "set": {
+       "activity": 30056,
+       "commodity_id": 2,
+       "commodity_type": 1,
+       "num": 1000,
+       "num_limit": 5,
+       "order": 0,
+       "resource_num": 450,
+       "resource_type": 118
+      }
+     },
+     {
+      "comment": "Crimson Echoes: 681, whose number another event took later",
+      "ids": [
+       681
+      ],
+      "set": {
+       "activity": 30056,
+       "commodity_id": 50001,
+       "commodity_type": 2,
+       "num_limit": 100,
+       "order": 0,
+       "resource_num": 15,
+       "resource_type": 118
+      }
+     },
+     {
+      "comment": "Crimson Echoes: 682, whose number another event took later",
+      "ids": [
+       682
+      ],
+      "set": {
+       "activity": 30056,
+       "commodity_id": 50004,
+       "commodity_type": 2,
+       "num_limit": 25,
+       "order": 0,
+       "resource_num": 25,
+       "resource_type": 118
+      }
+     }
+    ],
     "activity_template": [
      {
       "comment": "Visitors Dyed in Red's maps and banner: no page to show, they open from the events bar and the shipyard",
@@ -101,7 +383,7 @@
   {
    "id": "h02",
    "was": "h02",
-   "name": "[complete] 2019-04 to 2019-11: Ink-Stained Steel Sakura, Iris of Light and Dark (+2 without maps)",
+   "name": "[complete] 2019-04 to 2019-11: Ink-Stained Steel Sakura, Glorious Battle, Iris of Light and Dark (+6 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -132,6 +414,29 @@
      }
     },
     {
+     "name": "Science Rules!",
+     "official_start": "2019-05-23",
+     "activities": [
+      30139
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Glorious Battle",
+     "official_start": "2019-06-20",
+     "activities": [
+      30152,
+      30153,
+      30154,
+      30155
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Iris of Light and Dark",
      "official_start": "2019-06-27",
      "activities": [
@@ -143,6 +448,39 @@
       30407,
       30408,
       30405
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Monthly Manga Javelin",
+     "official_start": "2019-06-27",
+     "activities": [
+      30165
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Angel or Devil in White?",
+     "official_start": "2019-08-07",
+     "activities": [
+      30185
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Crosswave",
+     "official_start": "2019-09-26",
+     "activities": [
+      30222,
+      30223,
+      30224,
+      30227
      ],
      "tables": {
       "shop_template": [
@@ -169,8 +507,22 @@
   },
   {
    "id": "h03",
-   "name": "[complete] 2020-02 to 2020-09: Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
+   "name": "[complete] 2020-01 to 2020-09: Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+4 without maps)",
    "events": [
+    {
+     "name": "Fight On, Royal Maids!",
+     "official_start": "2020-01-21",
+     "activities": [
+      30311,
+      30312,
+      30313,
+      30316,
+      30317
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Valentine's Day 2020",
      "official_start": "2020-02-14",
@@ -191,6 +543,20 @@
       30411,
       30412,
       30413
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Air Raid Drills with Essex",
+     "official_start": "2020-06-24",
+     "activities": [
+      30437,
+      30438,
+      30439,
+      30440,
+      30441
      ],
      "tables": {
       "shop_template": []
@@ -657,7 +1023,7 @@
      "name": "PR-Catchup: Monarch",
      "official_start": "2021-04-15",
      "activities": [
-      950
+      953
      ],
      "tables": {
       "shop_template": []
@@ -1031,7 +1397,7 @@
      {
       "comment": "Its own tab title: the rotation has more than one Blueprint Completion Plan",
       "ids": [
-       950
+       953
       ],
       "set": {
        "title_res_tag": "plan_monarch"

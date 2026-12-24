@@ -158,6 +158,20 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 				t.Fatal(err)
 			}
 			read := map[uint32]bool{settings["skin_ticket"]: true}
+			// an event whose window to spend them in is still missing says so in the file
+			var waiting []struct {
+				Activities []uint32 `json:"activities"`
+			}
+			_ = json.Unmarshal(rotation.Pending, &waiting)
+			for _, event := range waiting {
+				for _, id := range event.Activities {
+					if config := activityConfigs[id]; config.Type == activityTypeLottery {
+						for _, pool := range lotteryPoolIDs(config) {
+							read[lotteryPools()[pool].ResourceType] = true
+						}
+					}
+				}
+			}
 			given := map[uint32][]uint32{} // by whom
 			give := func(from uint32, drops ...*protobuf.DROPINFO) {
 				for _, drop := range drops {
@@ -221,6 +235,10 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 					}
 				}
 				switch config.Type {
+				case activityTypeLottery: // what a draw of each pool costs
+					for _, pool := range lotteryPoolIDs(config) {
+						read[lotteryPools()[pool].ResourceType] = true
+					}
 				case activityTypePuzzleConnect: // what each piece of the jigsaw takes
 					for _, id := range checkIDs(config.ConfigData) {
 						if need := puzzleConnectRequests()[id].Need; len(need) >= 2 && need[0] == dropTypeResource {
