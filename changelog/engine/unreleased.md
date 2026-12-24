@@ -241,3 +241,4 @@ Replace the binary and the whole `data` folder, and put back only your own files
 - Whoever moved to core-v2026.12.7 after 2026-12-15 may get by mail, once more, a few missions of Operation Siren's story that version had already paid.
 - A sortie left halfway in 14-4, 15-1, 15-3, 15-4, 16-3 or 16-4, or in four stages of older events, by an earlier version still can't be won: retreat and sortie again.
 - An island of before keeps everything it has open, also what a new one now gets with its technologies. The technologies it had already researched give theirs the first time it is loaded, and its requests and transport jobs under way end with the amounts they were asked with.
+- The stages of Mirror Involution and of Upon the Shimmering Blue have their effects again (the Siren fog, the help from an unknown ally, the supporting barrages of the palace): the fleet carries them, and the client shows them and takes them into each fight.

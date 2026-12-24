@@ -270,6 +270,12 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 	}
 	placeSupportFleets(info, template, fleets, bornSub) // motor: (chapterfleets.go)
 	shipCount += deployedSubmarinesExt(fleets)          // motor: an extension point (motor_ext.go)
+	// motor: the effects of the stage. The client of 2021 read them from its own table and added
+	// them to the states of a fleet (Chapter:getFleetStates, 6.0.820); the one of today has no
+	// such field, and takes them from the fleet (ChapterFleet, strategy_ids)
+	for _, group := range slices.Concat(info.MainGroupList, info.SubmarineGroupList) {
+		group.StrategyIds = append(group.StrategyIds, template.stageEffects...)
+	}
 	info.InitShipCount = proto.Uint32(shipCount)
 	return info
 }
