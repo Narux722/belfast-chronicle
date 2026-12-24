@@ -9,6 +9,7 @@ package game
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -71,5 +72,24 @@ func TestLocal_EventsDeleted_Off(t *testing.T) {
 	}
 	if _, ok := taskConfigs[17834]; ok {
 		t.Error("with enabled false task 17834 must not exist")
+	}
+}
+
+// TestLocal_EventsDeleted_SkirmishFleets: the four fights of Approaching Storm's
+// skirmish are the only stages of the tables that lend their fleet: Enterprise,
+// and two or three light cruisers ahead.
+func TestLocal_EventsDeleted_SkirmishFleets(t *testing.T) {
+	lent := map[uint32][]uint32{}
+	for id, template := range chapterTemplates {
+		for _, ship := range template.squad {
+			lent[id] = append(lent[id], ship.ID)
+		}
+	}
+	want := map[uint32][]uint32{
+		1250031: {900184, 900185, 900186}, 1250032: {900184, 900185, 900186},
+		1250033: {900184, 900186, 900187, 900188}, 1250034: {900184, 900185, 900187, 900188},
+	}
+	if !reflect.DeepEqual(lent, want) {
+		t.Errorf("the stages that lend a fleet: %v, not %v", lent, want)
 	}
 }
