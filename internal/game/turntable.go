@@ -24,11 +24,18 @@ package game
 //   - cmd 1 without arg1 takes the final prize, when the total_num missives
 //     are done (data3 = total_num, data4 = 0): data2 = 1, data3 + 1.
 //
+// The first board, Good Morning Azur Lane (30274, row 1, type 1), is a wheel and
+// has no places: its button always asks cmd 1 without arg1, a spin while
+// data3 is below total_num and the final prize after the seventh [client:
+// view/activity/subpages/hololivemorningpage.lua startBtn, checkAward].
+//
 // The final prize isn't in the client's rows. [wiki EN: The Ninja Scrolls:
 // Azur Flash, "Shinobi Mission Board": "Every day for up to 7 days, you will
 // be able to open 1 Shinobi Missive, each containing 2 Missions. Complete all
 // 7 Missives to obtain the limited collab furniture Shinobi Sliding Door"]:
-// furniture 305118 (Shinobi Sliding Doors, icon chuanglamenslicon).
+// furniture 305118 (Shinobi Sliding Doors, icon chuanglamenslicon). The
+// wheel's: "You'll receive the event-exclusive furniture 'Indoor Ocean' once
+// you clear all the missions" [client: gametip hololive_goodmorning].
 
 import (
 	"context"
@@ -49,7 +56,8 @@ const activityTypeTurntable = 61 // ACTIVITY_TYPE_TURNTABLE
 
 // turntablePrizes are the final prizes, by activity (see above).
 var turntablePrizes = map[uint32][]uint32{
-	5096: {dropTypeFurniture, 305118, 1},
+	5096:  {dropTypeFurniture, 305118, 1},
+	30274: {dropTypeFurniture, 55121, 1},
 }
 
 var (
@@ -61,7 +69,11 @@ var (
 	errTurntablePrize = refusal{"turntable: the final prize isn't due", resultFailed}
 )
 
+// turningWheel is the type of the row of a board without places.
+const turningWheel = 1
+
 type turningRow struct {
+	Type      uint32     `json:"type"`
 	TotalNum  int        `json:"total_num"`
 	TaskTable [][]uint32 `json:"task_table"`
 }
@@ -120,9 +132,13 @@ func (game *Game) turntableOperation(client *connection.Client, config activityC
 		for len(state.Data1List) < row.TotalNum {
 			state.Data1List = append(state.Data1List, 0)
 		}
+		place := int(req.GetArg1())
+		if row.Type == turningWheel && place == 0 && int(state.Data3) < row.TotalNum {
+			place = slices.Index(state.Data1List, 0) + 1 // a spin: the first one free
+		}
 		switch {
-		case req.GetCmd() == 1 && req.GetArg1() > 0:
-			index, err := tx.turntableOpen(config, row, &state, int(req.GetArg1()), now)
+		case req.GetCmd() == 1 && place > 0:
+			index, err := tx.turntableOpen(config, row, &state, place, now)
 			if err != nil {
 				return err
 			}
