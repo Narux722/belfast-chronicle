@@ -121,9 +121,13 @@ func TestCharacterization_Pin_Version(t *testing.T) {
 		dataPin(t, pinFile(false), false)
 		forwards(t, &Gateway{Upstream: officialClosed(t)}, request(72, "0"))
 	})
+	// one that can't be read gives no version: the official one would update the game
 	t.Run("broken", func(t *testing.T) {
 		dataPin(t, nil, true)
-		forwards(t, &Gateway{Upstream: officialClosed(t)}, request(72, "0"))
+		msg, err := (&Gateway{Upstream: officialClosed(t)}).version(request(72, "0"))
+		if msg != nil || err == nil || strings.Contains(err.Error(), "upstream") {
+			t.Errorf("with a pin file that can't be read: %v, %v", msg, err)
+		}
 	})
 	t.Run("pin_exact_key", func(t *testing.T) {
 		dataPin(t, pinFile(true), false)

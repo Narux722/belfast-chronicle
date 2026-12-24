@@ -247,6 +247,8 @@ The longest list of fixes so far. What a player notices first:
 - **A server folder of an earlier version is told at start-up.** With `data/EN/server` kept from one, the server started without a word and lacked what the new version brought: the events of the maps, the points of the companion pages. The log names the files that are missing.
 - **A database path with a `#`** (`--db`) opened another file, the path up to there.
 - **The log says which battle was refused and why**, at its beginning or its end. It had the request and the result alone.
+- **A version pin that can't be read** gives no version at all, and says so in the log. The server asked the official one instead, and the game updated itself, which can't be undone from the server. The file is also written whole or not at all.
+- The panel's Live2D files are the ones of the model asked for: on Windows, a path with backslashes got out of its folder.
 
 ## Upgrading
 

@@ -55,7 +55,7 @@ var live2dTypes = map[string]string{
 func (server *Server) handleLive2DFile(r *http.Request) (servedFile, error) {
 	name, file := r.PathValue("name"), r.PathValue("file")
 	contentType, ok := live2dTypes[path.Ext(file)]
-	if !ok || file != path.Clean(file) || strings.HasPrefix(file, "../") || strings.HasPrefix(file, "/") {
+	if !ok || file != path.Clean(file) || !filepath.IsLocal(filepath.FromSlash(file)) { // motor: a backslash is a separator too on Windows
 		return servedFile{}, notFound("no such file")
 	}
 	md5, dir, err := server.assets.live2d(name)
