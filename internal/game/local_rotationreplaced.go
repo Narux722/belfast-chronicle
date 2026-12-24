@@ -11,9 +11,9 @@ package game
 // first start with the rotation active (after its slot is back, for one that was
 // played and left), wherever it was done, another rotation's slot too: each mission
 // keeps the greater progress of the two, and one claimed in either stays claimed, so
-// nothing is lost and nothing is paid again. Both pages have the same missions in the
-// same order (the client's rows), a list of missions by place and a frame by the
-// number of the task. The rows of the page that leaves are kept apart in the settings,
+// nothing is lost and nothing is paid again. Both pages have the same missions, and a
+// frame's go by the number of the task; two runs of an event that aren't the same rows
+// go by what each thing is (local_rotationruns.go). The rows of the page that leaves are kept apart in the settings,
 // like those of a rotation started over.
 //
 // An event that is in another rotation now (one that was split, or one that was out of
@@ -22,6 +22,7 @@ package game
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"time"
@@ -37,13 +38,14 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 	if !found {
 		return nil
 	}
-	var gone []uint32 // the pages that leave
-	for id := range rotation.Replaced {
-		if n, err := strconv.ParseUint(id, 10, 32); err == nil {
-			gone = append(gone, uint32(n))
+	replaced := replacedPages(rotation)
+	gone := slices.Sorted(maps.Keys(replaced)) // the pages that leave
+	ranks := map[uint32]uint32{}               // the rankings that stand in for another, by its currency
+	for from, to := range replaced {
+		if activityConfigs[from].Type == activityTypePtRank && activityConfigs[to].Type == activityTypePtRank {
+			ranks[activityConfigs[from].ConfigID] = to
 		}
 	}
-	slices.Sort(gone)
 	if err := setAsideDropped(ctx, queries, config, rotation, now); err != nil {
 		return err
 	}
@@ -51,8 +53,14 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		return err
 	}
 	for _, from := range gone {
-		to := rotation.Replaced[strconv.FormatUint(uint64(from), 10)]
-		moved, err := mergeActivity(ctx, queries, activityConfigs[from], activityConfigs[to])
+		to := replaced[from]
+		var moved rotationSlot
+		var err error
+		if a, b := activityConfigs[from], activityConfigs[to]; a.ID != 0 && b.ID != 0 && anotherRun(a, b) {
+			moved, err = mergeRun(ctx, queries, a, b, ranks, now)
+		} else {
+			moved, err = mergeActivity(ctx, queries, a, b)
+		}
 		if err != nil {
 			return fmt.Errorf("activity %d to %d: %w", from, to, err)
 		}
@@ -67,6 +75,17 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: what was done in %d is in %d, the page that stands in for it", rotation.ID, from, to))
 	}
 	return nil
+}
+
+// replacedPages are a rotation's replaced pages, each with the one that stands in for it.
+func replacedPages(rotation gamedata.RotationEntry) map[uint32]uint32 {
+	pages := map[uint32]uint32{}
+	for id, to := range rotation.Replaced {
+		if n, err := strconv.ParseUint(id, 10, 32); err == nil {
+			pages[uint32(n)] = to
+		}
+	}
+	return pages
 }
 
 // setAsideDropped keeps apart what was done in the activities rotation opened before and
@@ -196,6 +215,7 @@ var progressFields = map[string][]string{
 	"commander_minigame_hubs":       {"used_cnt", "ultimate"},
 	"commander_minigame_scores":     {"score"},
 	"commander_tasks":               {"progress", "submit_time"},
+	"chapter_progress":              {"progress", "kill_boss_count", "kill_enemy_count", "take_box_count", "defeat_count", "today_defeat_count", "pass_count"},
 }
 
 // mergeActivity takes the rows of from and leaves in those of to the greater of the
@@ -286,17 +306,18 @@ func mergeActivity(ctx context.Context, queries *db.Queries, from, to activityCo
 		if err != nil {
 			return slot, err
 		}
-		place := map[int64]int64{}
-		for i, task := range oldTasks {
-			place[int64(task)] = int64(newTasks[i])
-		}
+		pairs := pairMissions(oldTasks, newTasks)
 		renamed := make([]db.SlotRow, 0, len(taken))
 		for _, row := range taken {
+			task, same := pairs[uint32(slotInt(row["task_id"]))]
+			if !same {
+				continue
+			}
 			copied := db.SlotRow{}
 			for name, value := range row {
 				copied[name] = value
 			}
-			copied["task_id"] = place[slotInt(row["task_id"])]
+			copied["task_id"] = int64(task)
 			renamed = append(renamed, copied)
 		}
 		merged := mergeRows(renamed, current, []string{"commander_id", "task_id"}, []string{"progress", "submit_time"}, nil)

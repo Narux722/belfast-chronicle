@@ -4,6 +4,7 @@ package game
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,7 +17,8 @@ import (
 
 // TestLocal_Rotation_ReplacedPagesAreTheSame: in the file of the repo, the pages that
 // stand in for another are the same page: open in their rotation, which no longer
-// opens the other, with the same missions in the same order and what each gives.
+// opens the other, with the same missions and what each gives; or the same part of the
+// event in another of its runs, which checkRuns looks at.
 func TestLocal_Rotation_ReplacedPagesAreTheSame(t *testing.T) {
 	config, _, ok, err := gamedata.ReadRotation()
 	if err != nil || !ok {
@@ -41,6 +43,10 @@ func TestLocal_Rotation_ReplacedPagesAreTheSame(t *testing.T) {
 				t.Errorf("%s: %d is open %v and %d, which stands in for it, %v", rotation.ID, from, opened[from], to, opened[to])
 			}
 			a, b := activityConfigs[from], activityConfigs[to]
+			if a.ID != 0 && b.ID != 0 && anotherRun(a, b) {
+				checkRuns(t, rotation.ID, a, b)
+				continue
+			}
 			if a.ID == 0 || b.ID == 0 || a.Type != b.Type {
 				t.Errorf("%s: %d and %d are not of one type", rotation.ID, from, to)
 				continue
@@ -58,19 +64,77 @@ func TestLocal_Rotation_ReplacedPagesAreTheSame(t *testing.T) {
 				continue
 			}
 			one, two := checkIDs(a.ConfigData), checkIDs(b.ConfigData)
-			if len(one) == 0 || len(one) != len(two) {
-				t.Errorf("%s: %d and %d list %d and %d missions", rotation.ID, from, to, len(one), len(two))
-				continue
+			if !rotationTaskTypes[a.Type] {
+				continue // the banner, the ranking, the special maps: nothing of theirs is a list
 			}
-			for i := range one {
-				x, y := taskConfigs[one[i]], taskConfigs[two[i]]
-				if x.TargetNum != y.TargetNum || !slices.EqualFunc(x.awards, y.awards, slices.Equal[[]uint32]) {
-					t.Errorf("%s: mission %d of %d is not mission %d of %d", rotation.ID, one[i], from, two[i], to)
+			pairs := pairMissions(one, two)
+			if len(one) == 0 || len(pairs) != len(one) {
+				t.Errorf("%s: %d of the %d missions of %d are in %d", rotation.ID, len(pairs), len(one), from, to)
+			}
+			for x, y := range pairs {
+				if !slices.EqualFunc(keptAwards(x), keptAwards(y), slices.Equal[[]uint32]) {
+					t.Errorf("%s: mission %d of %d gives %v, and %d of %d, %v", rotation.ID, x, from, taskConfigs[x].awards, y, to, taskConfigs[y].awards)
 				}
 			}
 		}
 	}
 	t.Logf("%d pages", pairs)
+}
+
+// keptAwards are what a mission gives that is for good: a ship, an outfit, a piece of gear.
+func keptAwards(task uint32) (awards [][]uint32) {
+	for _, award := range taskConfigs[task].awards {
+		if len(award) >= 3 && slices.Contains([]uint32{dropTypeShip, dropTypeSkin, dropTypeEquip, dropTypeIconFrame}, award[0]) {
+			awards = append(awards, award)
+		}
+	}
+	return awards
+}
+
+// checkRuns looks at two runs of a part of an event: most of what the old one listed is
+// in the new one, and a ship, an outfit or a piece of gear claimed in the old page of
+// points is claimed in the new one, neither lost nor given again.
+func checkRuns(t *testing.T, rotation string, a, b activityConfig) {
+	t.Helper()
+	old, now := checkIDs(a.ConfigData), checkIDs(b.ConfigData)
+	switch {
+	case a.Type == activityTypeEventShop:
+		if pairs := pairGoods(old, now); len(pairs)*4 < min(len(old), len(now))*3 {
+			t.Errorf("%s: %d of the %d goods of %d are in %d, which has %d", rotation, len(pairs), len(old), a.ID, b.ID, len(now))
+		}
+	case a.Type == activityTypeEventMaps:
+		if pairs := pairStages(old, now); len(pairs) < min(len(old), len(now))-2 {
+			t.Errorf("%s: %d of the %d stages of %d are in %d, which has %d", rotation, len(pairs), len(old), a.ID, b.ID, len(now))
+		}
+	case rotationTaskTypes[a.Type]:
+		pairs := pairMissions(old, now)
+		for x, y := range pairs {
+			if !slices.EqualFunc(keptAwards(x), keptAwards(y), slices.Equal[[]uint32]) {
+				t.Errorf("%s: mission %d of %d gives %v, and %d of %d, %v", rotation, x, a.ID, taskConfigs[x].awards, y, b.ID, taskConfigs[y].awards)
+			}
+		}
+		t.Logf("%s: %d of the %d missions of %d are in %d, which has %d", rotation, len(pairs), len(old), a.ID, b.ID, len(now))
+	case isPTPage(a.Type) && isPTPage(b.Type):
+		one, two := eventPages().pts[a.ConfigID], eventPages().pts[b.ConfigID]
+		for n := range one.Target {
+			claimed := one.Target[:n+1]
+			had, has := keptPrizes(one, claimed), keptPrizes(two, claimedPrizes(claimed, a, b))
+			if !maps.Equal(had, has) {
+				t.Errorf("%s: with the prizes of %d up to %d points, %v, %d has %v claimed", rotation, a.ID, one.Target[n], had, b.ID, has)
+			}
+		}
+	}
+}
+
+// keptPrizes are the ships, outfits and gear among the prizes claimed of a points page.
+func keptPrizes(row eventPtRow, claimed []uint32) map[[2]uint32]uint32 {
+	out := map[[2]uint32]uint32{}
+	for i, target := range row.Target {
+		if drop := row.DropClient[i]; slices.Contains(claimed, target) && slices.Contains([]uint32{dropTypeShip, dropTypeSkin, dropTypeEquip}, drop[0]) {
+			out[[2]uint32{drop[0], drop[1]}] += drop[2]
+		}
+	}
+	return out
 }
 
 // TestLocal_Rotation_ReplacedPageKeepsWhatWasDone: what was done in the page that

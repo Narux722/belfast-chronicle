@@ -193,7 +193,8 @@ func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEnt
 	games, _ := gamedata.RotationTable[struct {
 		HubID uint32 `json:"hub_id"`
 	}](rotation, "mini_game")
-	// the tasks of activities no rotation lists stay out of every scope
+	// the tasks of activities no rotation lists stay out of every scope, but the ones of
+	// a run that ended and nobody can open: its missions are the ones of the run listed
 	listed := map[uint32]bool{}
 	for _, other := range all {
 		for _, event := range other.Events {
@@ -204,7 +205,8 @@ func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEnt
 	}
 	foreign := map[uint32]bool{}
 	for id, config := range activityConfigs {
-		if !listed[id] && rotationTaskTypes[config.Type] {
+		_, gallery := permanentActivities[id]
+		if !listed[id] && rotationTaskTypes[config.Type] && (gallery || !stopped(config)) {
 			for _, task := range rotationTasksOf(config) {
 				foreign[task] = true
 			}
@@ -240,6 +242,11 @@ func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEnt
 	slices.Sort(scope.Games)
 	slices.Sort(scope.Tasks)
 	return scope
+}
+
+// stopped tells whether an activity is closed for good: its time is "stop".
+func stopped(config activityConfig) bool {
+	return !config.Time.Always && config.Time.NewUser == nil && config.Time.Start.IsZero() && config.Time.End.IsZero()
 }
 
 // activityTypeMiniGameHub is ActivityConst.ACTIVITY_TYPE_MINIGAME: config_id
