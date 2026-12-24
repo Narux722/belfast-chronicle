@@ -3,11 +3,15 @@
 package game
 
 import (
+	"encoding/json"
+	"fmt"
+	"slices"
 	"testing"
 	"time"
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -113,5 +117,176 @@ func TestLocal_Events_Bamboo(t *testing.T) {
 	})
 	if turn(bamboo).GetResult() == 0 || turn(ResourceGold).GetResult() == 0 {
 		t.Error("a full line took more, or took gold")
+	}
+}
+
+// eventItemsNotGiven are items of an event that nothing gives and nothing asks for.
+var eventItemsNotGiven = map[uint32]string{
+	59816: "Jigsaw D-4: the puzzle has fifteen pieces, and its board leaves that place empty",
+	59605: "Mikasa Ship Model: the prize of the four repairs is the furniture of that name (17); no screen names the item",
+}
+
+// TestLocal_Rotation_EveryEventItemIsGiven: what an event of 2018 to 2021 asks for or plays
+// with (the pieces of a puzzle, the dice of a board, the cards of a game, the envelopes)
+// comes from something its rotation opens. Much of it is in no table of the client, which
+// can only show it.
+func TestLocal_Rotation_EveryEventItemIsGiven(t *testing.T) {
+	items, err := gamedata.Table[struct {
+		LinkID uint32 `json:"link_id"`
+		Kind   uint32 `json:"virtual_type"`
+		Name   string `json:"name"`
+	}]("item_virtual_data_statistics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		kindCounter  = 8 // the plays of a mini-game, which its page counts
+		kindMaterial = 24
+		kindFirework = 25
+		kindTicket   = 101 // of the Stellar Prize Draw, which is no event
+	)
+	currencies, err := gamedata.Table[struct {
+		Item uint32 `json:"itemid"`
+	}]("player_resource")
+	if err != nil {
+		t.Fatal(err)
+	}
+	faces := map[uint32]bool{} // the ones that only show a currency
+	for _, currency := range currencies {
+		faces[currency.Item] = true
+	}
+	for _, rotation := range []string{"r01", "r02", "r03", "r04"} {
+		t.Run(rotation, func(t *testing.T) {
+			openRotation(t, rotation)
+			now := time.Now()
+			given := map[uint32]bool{}
+			give := func(drops [][]uint32) {
+				for _, drop := range drops {
+					if len(drop) >= 2 && (drop[0] == dropTypeVItem || drop[0] == dropTypeItem) {
+						given[drop[1]] = true
+					}
+				}
+			}
+			for _, config := range openActivities(now) {
+				ids := gamedata.IDs(config.ConfigData)
+				for _, id := range ids {
+					give(taskConfigs[id].awards)
+				}
+				give(eventPages().pts[config.ConfigID].DropClient)
+				switch config.Type {
+				case activityTypeMiniGameHub:
+					for _, drops := range miniGameStageDrops().hubs[config.ConfigID] {
+						give(drops)
+					}
+					for id, game := range miniGames {
+						if game.HubID == config.ConfigID {
+							for _, drops := range miniGameStageDrops().games[id] {
+								give(drops)
+							}
+						}
+					}
+				case activityTypeColoring:
+					for _, id := range ids {
+						give(coloringAwards[id].Drops)
+					}
+				case activityTypeNianBeast:
+					give(nianAttackPrizes[config.ID])
+				case activityTypeCardPairs, activityTypeLinkLink, activityTypeLotteryAward:
+					for _, id := range ids {
+						give(dailyGamePrizes[id])
+					}
+				case activityTypeBlackWhite:
+					for _, drops := range blackWhitePrizes {
+						give(drops)
+					}
+				case activityTypeMonopoly: // an envelope for each prize of its rolls
+					if envelope := openRedPacketItem(now); envelope != 0 {
+						given[envelope] = true
+					}
+				}
+			}
+			for _, goods := range eventPages().goods {
+				if _, open := openActivity(goods.Activity, now); open {
+					give([][]uint32{{goods.CommodityType, goods.CommodityID}})
+				}
+			}
+			for activity, row := range puzzleClueRows() {
+				if _, open := openActivity(activity, now); open {
+					for _, clue := range row.Clues {
+						given[clue.Piece] = true
+					}
+				}
+			}
+			for id, item := range items {
+				if _, open := openActivity(item.LinkID, now); !open || item.LinkID == 0 || given[id] || faces[id] || slices.Contains([]uint32{kindCounter, kindMaterial, kindFirework, kindTicket}, item.Kind) {
+					continue
+				}
+				if eventItemsNotGiven[id] == "" {
+					t.Errorf("%d (%s), of %d: nothing gives it", id, item.Name, item.LinkID)
+				}
+			}
+		})
+	}
+}
+
+// TestLocal_Rotation_EveryPrizeExists: what the log-ins, the missions, the points, the shops and
+// the mini-games of an event give is something today's client has. The ones that took
+// another event's row gave what the client no longer knows, and the page didn't open.
+func TestLocal_Rotation_EveryPrizeExists(t *testing.T) {
+	tables := map[uint32]string{
+		dropTypeItem: "item_data_statistics", dropTypeEquip: "equip_data_statistics", dropTypeShip: "ship_data_statistics",
+		dropTypeFurniture: "furniture_data_template", dropTypeSkin: "ship_skin_template", dropTypeVItem: "item_virtual_data_statistics",
+		dropTypeIconFrame: "item_data_frame", dropTypeChatFrame: "item_data_chat", dropTypeSpWeapon: "spweapon_data_statistics",
+	}
+	for _, rotation := range rotationIDs(t) {
+		t.Run(rotation, func(t *testing.T) {
+			if !withRotationActive(t, rotation) {
+				return
+			}
+			known := map[uint32]map[uint32]json.RawMessage{}
+			for kind, name := range tables {
+				rows, err := gamedata.Table[json.RawMessage](name)
+				if err != nil {
+					t.Fatal(err)
+				}
+				known[kind] = rows
+			}
+			// an item that isn't in its table is one of the virtual ones [client: model/vo/item.lua getConfigData]
+			for id, row := range known[dropTypeVItem] {
+				known[dropTypeItem][id] = row
+			}
+			check := func(activity uint32, from string, drops [][]uint32) {
+				for _, drop := range drops {
+					if len(drop) < 2 || known[drop[0]] == nil {
+						continue
+					}
+					if _, has := known[drop[0]][drop[1]]; !has {
+						t.Errorf("%d, %s: %v is in no table of the client", activity, from, drop)
+					}
+				}
+			}
+			for _, config := range openActivities(time.Now()) {
+				switch {
+				case config.Type == activityType7DaysLogin:
+					for day, drops := range loginDays(config) {
+						check(config.ID, fmt.Sprintf("day %d", day+1), drops)
+					}
+				case config.Type == activityTypeMiniGameHub:
+					check(config.ID, "the last prize", miniGameHub[config.ConfigID].ultimate)
+				case rotationTaskTypes[config.Type]:
+					for _, id := range checkIDs(config.ConfigData) {
+						check(config.ID, fmt.Sprintf("mission %d", id), taskConfigs[id].awards)
+					}
+				case config.Type == activityTypePTBuff:
+					check(config.ID, "points", eventPages().pts[config.ConfigID].DropClient)
+				}
+			}
+			for id, goods := range eventPages().goods {
+				// (an article without an item is one to choose from a list)
+				if _, open := openActivity(goods.Activity, time.Now()); open && goods.CommodityID != 0 {
+					check(goods.Activity, fmt.Sprintf("article %d", id), [][]uint32{{goods.CommodityType, goods.CommodityID}})
+				}
+			}
+		})
 	}
 }

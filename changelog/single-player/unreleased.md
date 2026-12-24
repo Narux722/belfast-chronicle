@@ -58,6 +58,11 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The progress of Sweet Workshop** (r08 and r14) went from one rotation to the other. Each keeps its own.
 - **The Gear Skin Box of Welcome to Little Academy** (r12) is in the General Shop.
 - **The four shops of Manjuu Plaza** (r03) give the bonus of their level. Upgrading them changed nothing.
+- **The buildings of the Manjuu Celebration Plaza** (r03) are its own: the plaza showed the four of Manjuu Plaza, open in the same rotation, and gave no bonus. Each of the eight gives its own.
+- **Prizes of the first runs that a later event had taken** (r01 to r03): the days of the log-ins of Happy New Year 2019, the 1 Year Anniversary, the 2nd Anniversary and Sweets Sanctuary and Manjuu Manufactory, whose page didn't open; Le Malin μ, the last prize of the stage of Universe in Unison; and six missions of Dreamwaker's Butterfly, with what they asked for in 2020.
+- **The divination of the Naval Base New Year Festival** (December 2019, r03): the house of its plaza said that the event was over. It draws a blessing a day, and the seventh gives Cygnet's Winter Date.
+- **Doors that led to another event** (r02 and r03): the plaza of Crescendo of Polaris was the one of Universe in Unison, the pairs game of Looking Glass of Fact and Fiction opened without a board, and the entry of the Lantern Festival did nothing (r04 too).
+- **The Purification Virtual Space** (r02) says in English what opens each of its boards.
 - **The maid cafe's cakes (r11) and the curling game (r14)** show the UR voucher they pay, the open shop's, and not the one of their event's other run.
 - **The rules of Fei Yuen's Great Adventure** (February 2026) explained how to split a watermelon: the client wrote the rules of a later minigame over them. They are the ones the EN client had while the event ran (`table_overrides.json`).
 - **`belfast events check`** said the screens of three minigames were missing (r07, r08 and r14) when the game has them under another name.

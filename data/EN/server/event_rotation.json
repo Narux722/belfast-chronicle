@@ -386,6 +386,53 @@
       }
      }
     ],
+    "activity_7_day_sign": [
+     {
+      "comment": "Happy New Year 2019: the days of its log-in, as it was then",
+      "ids": [
+       6
+      ],
+      "set": {
+       "front_drops": [
+        [
+         2,
+         30014,
+         1
+        ],
+        [
+         2,
+         30034,
+         1
+        ],
+        [
+         2,
+         30044,
+         1
+        ],
+        [
+         2,
+         16003,
+         3
+        ],
+        [
+         2,
+         16013,
+         3
+        ],
+        [
+         2,
+         16023,
+         3
+        ],
+        [
+         2,
+         59750,
+         1
+        ]
+       ]
+      }
+     }
+    ],
     "activity_shop_template": [
      {
       "comment": "Crimson Echoes: 680, whose number another event took later",
@@ -1152,12 +1199,118 @@
       }
      },
      {
+      "comment": "2nd Anniversary Collection: ACTIVITY_TYPE_RETURN_AWARD_ID2",
+      "keys": [
+       "ACTIVITY_TYPE_RETURN_AWARD_ID2"
+      ],
+      "set": {
+       "act_id": 30220
+      }
+     },
+     {
       "comment": "The Warrior's Special Training: WARSPITE_TRANS",
       "keys": [
        "WARSPITE_TRANS"
       ],
       "set": {
        "act_id": 30259
+      }
+     }
+    ],
+    "activity_7_day_sign": [
+     {
+      "comment": "1 Year Anniversary: the days of its log-in, as it was then",
+      "ids": [
+       5
+      ],
+      "set": {
+       "front_drops": [
+        [
+         2,
+         30024,
+         10
+        ],
+        [
+         1,
+         6,
+         100
+        ],
+        [
+         4,
+         302011,
+         1
+        ],
+        [
+         2,
+         16003,
+         3
+        ],
+        [
+         2,
+         30025,
+         1
+        ],
+        [
+         2,
+         15008,
+         1000
+        ],
+        [
+         4,
+         304041,
+         1
+        ],
+        [
+         2,
+         59720,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Sweets Sanctuary and Manjuu Manufactory: the days of its log-in, as it was then",
+      "ids": [
+       14
+      ],
+      "set": {
+       "front_drops": [
+        [
+         2,
+         18001,
+         1
+        ],
+        [
+         2,
+         17002,
+         1
+        ],
+        [
+         5,
+         54104,
+         1
+        ],
+        [
+         2,
+         18002,
+         1
+        ],
+        [
+         2,
+         17003,
+         1
+        ],
+        [
+         2,
+         18003,
+         1
+        ],
+        [
+         5,
+         54105,
+         1
+        ]
+       ]
       }
      }
     ],
@@ -1278,6 +1431,7 @@
      "name": "Naval Base New Year Festival",
      "official_start": "2019-12-26",
      "activities": [
+      30299,
       30300,
       30301
      ],
@@ -1878,15 +2032,6 @@
       }
      },
      {
-      "comment": "Crescendo of Polaris: MUSIC_FESTIVAL_MEDALCOLLECTION_2020",
-      "keys": [
-       "MUSIC_FESTIVAL_MEDALCOLLECTION_2020"
-      ],
-      "set": {
-       "act_id": 30330
-      }
-     },
-     {
       "comment": "Under the Mist: OUTPOST_PT",
       "keys": [
        "OUTPOST_PT"
@@ -1929,6 +2074,92 @@
       ],
       "set": {
        "act_id": 30701
+      }
+     },
+     {
+      "comment": "Universe in Unison: MUSIC_FESTIVAL_MEDALCOLLECTION_2020",
+      "keys": [
+       "MUSIC_FESTIVAL_MEDALCOLLECTION_2020"
+      ],
+      "set": {
+       "act_id": 30751
+      }
+     }
+    ],
+    "activity_7_day_sign": [
+     {
+      "comment": "2nd Anniversary: the days of its log-in, as it was then",
+      "ids": [
+       19
+      ],
+      "set": {
+       "front_drops": [
+        [
+         2,
+         30024,
+         10
+        ],
+        [
+         1,
+         6,
+         100
+        ],
+        [
+         2,
+         59900,
+         200
+        ],
+        [
+         14,
+         310,
+         1
+        ],
+        [
+         2,
+         16003,
+         3
+        ],
+        [
+         2,
+         30025,
+         1
+        ],
+        [
+         2,
+         20013,
+         1
+        ],
+        [
+         2,
+         60059,
+         1
+        ]
+       ]
+      }
+     }
+    ],
+    "mini_game_hub": [
+     {
+      "comment": "Manjuu Celebration Plaza: the last prize of its game, as it was then",
+      "ids": [
+       10
+      ],
+      "set": {
+       "reward_target": 0
+      }
+     },
+     {
+      "comment": "Universe in Unison: the last prize of its game, as it was then",
+      "ids": [
+       12
+      ],
+      "set": {
+       "reward_display": [
+        4,
+        901121,
+        1
+       ],
+       "reward_target": 59187
       }
      }
     ],
@@ -2124,6 +2355,251 @@
         ]
        ]
       }
+     },
+     {
+      "comment": "Manjuu Celebration Plaza: the buffs of its buildings, copies of the ones it shares with Manjuu Plaza",
+      "add": {
+       "30707013": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          5,
+          1
+         ]
+        ],
+        "benefit_effect": "3",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 3.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 30707013,
+        "max_time": 0,
+        "name": "Combat Insight I",
+        "type_priority": 0
+       },
+       "30707014": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          5,
+          2
+         ]
+        ],
+        "benefit_effect": "4",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 4.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 30707014,
+        "max_time": 0,
+        "name": "Combat Insight II",
+        "type_priority": 0
+       },
+       "30707015": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          5,
+          3
+         ]
+        ],
+        "benefit_effect": "5",
+        "benefit_type": "ship_battle_exp",
+        "desc": "Increases the EXP that ships gain from Normal, Hard, Event, and War Archives stages by 5.0%.",
+        "hide": 0,
+        "icon": "Props/xinshou",
+        "id": 30707015,
+        "max_time": 0,
+        "name": "Combat Insight III",
+        "type_priority": 0
+       },
+       "30707016": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          6,
+          1
+         ]
+        ],
+        "benefit_effect": "500",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 1.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 30707016,
+        "max_time": 0,
+        "name": "Battle Acumen I",
+        "type_priority": 0
+       },
+       "30707017": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          6,
+          2
+         ]
+        ],
+        "benefit_effect": "502",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 2.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 30707017,
+        "max_time": 0,
+        "name": "Battle Acumen II",
+        "type_priority": 0
+       },
+       "30707018": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          6,
+          3
+         ]
+        ],
+        "benefit_effect": "504",
+        "benefit_type": "battle_buff",
+        "desc": "Increases the DMG your ships deal in Normal, Hard, Event, and War Archives stages by 3.0%",
+        "hide": 0,
+        "icon": "Props/buff_minigame_11",
+        "id": 30707018,
+        "max_time": 0,
+        "name": "Battle Acumen III",
+        "type_priority": 0
+       },
+       "30707019": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          7,
+          1
+         ]
+        ],
+        "benefit_effect": "300",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 3.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 30707019,
+        "max_time": 0,
+        "name": "Efficient Education I",
+        "type_priority": 0
+       },
+       "30707020": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          7,
+          2
+         ]
+        ],
+        "benefit_effect": "400",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 4.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 30707020,
+        "max_time": 0,
+        "name": "Efficient Education II",
+        "type_priority": 0
+       },
+       "30707021": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          7,
+          3
+         ]
+        ],
+        "benefit_effect": "500",
+        "benefit_type": "skill_learncost_up",
+        "desc": "Leveling skills in the Tactical Class takes 5.0% less time.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_10",
+        "id": 30707021,
+        "max_time": 0,
+        "name": "Efficient Education III",
+        "type_priority": 0
+       },
+       "30707022": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          8,
+          1
+         ]
+        ],
+        "benefit_effect": "3",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 3.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 30707022,
+        "max_time": 0,
+        "name": "Leisurely Learning I",
+        "type_priority": 0
+       },
+       "30707023": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          8,
+          2
+         ]
+        ],
+        "benefit_effect": "4",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 4.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 30707023,
+        "max_time": 0,
+        "name": "Leisurely Learning II",
+        "type_priority": 0
+       },
+       "30707024": {
+        "act_id": 0,
+        "benefit_condition": [
+         "activity",
+         30707,
+         [
+          8,
+          3
+         ]
+        ],
+        "benefit_effect": "5",
+        "benefit_type": "dorm_exp",
+        "desc": "Your ships gain 5.0% more EXP in the Dorm.",
+        "hide": 0,
+        "icon": "Props/buff_minigame_12",
+        "id": 30707024,
+        "max_time": 0,
+        "name": "Leisurely Learning III",
+        "type_priority": 0
+       }
+      }
      }
     ],
     "activity_template": [
@@ -2233,6 +2709,60 @@
         "type": 1,
         "unlock_story": ""
        }
+      }
+     }
+    ],
+    "activity_event_building": [
+     {
+      "comment": "Manjuu Celebration Plaza: its buildings' buffs in rows of their own",
+      "ids": [
+       5
+      ],
+      "set": {
+       "buff": [
+        30707013,
+        30707014,
+        30707015
+       ]
+      }
+     },
+     {
+      "comment": "Manjuu Celebration Plaza: its buildings' buffs in rows of their own",
+      "ids": [
+       6
+      ],
+      "set": {
+       "buff": [
+        30707016,
+        30707017,
+        30707018
+       ]
+      }
+     },
+     {
+      "comment": "Manjuu Celebration Plaza: its buildings' buffs in rows of their own",
+      "ids": [
+       7
+      ],
+      "set": {
+       "buff": [
+        30707019,
+        30707020,
+        30707021
+       ]
+      }
+     },
+     {
+      "comment": "Manjuu Celebration Plaza: its buildings' buffs in rows of their own",
+      "ids": [
+       8
+      ],
+      "set": {
+       "buff": [
+        30707022,
+        30707023,
+        30707024
+       ]
       }
      }
     ],

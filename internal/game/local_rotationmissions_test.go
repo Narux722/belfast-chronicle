@@ -24,10 +24,14 @@ func TestLocal_Rotation_EveryMissionIsCounted(t *testing.T) {
 			now, missions := time.Now(), 0
 			catchup := tecCatchupTasks(now)
 			for _, config := range openActivities(now) {
-				if !rotationTaskTypes[config.Type] {
-					continue
+				var ids []uint32
+				switch {
+				case rotationTaskTypes[config.Type]:
+					ids = checkIDs(config.ConfigData)
+				case config.Type == activityTypeTurntable:
+					ids = slices.Concat(turningRows()[config.ConfigID].TaskTable...)
 				}
-				for _, id := range checkIDs(config.ConfigData) {
+				for _, id := range ids {
 					task, ok := taskConfigs[id]
 					kind := task.SubType
 					missions++

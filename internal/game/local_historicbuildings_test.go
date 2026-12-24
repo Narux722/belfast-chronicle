@@ -13,7 +13,7 @@ import (
 // r03, r05 and r06 give the buff of their level: the rows name the activity of another run,
 // which is closed there, or no level, and then neither side gave anything.
 func TestLocal_Rotation_BuildingsGiveTheirBuffs(t *testing.T) {
-	for rotation, pages := range map[string][]uint32{"r03": {30412}, "r05": {992, 4113}, "r06": {4202}} {
+	for rotation, pages := range map[string][]uint32{"r03": {30412, 30707}, "r05": {992, 4113}, "r06": {4202}} {
 		t.Run(rotation, func(t *testing.T) {
 			if !withRotationActive(t, rotation) {
 				return
