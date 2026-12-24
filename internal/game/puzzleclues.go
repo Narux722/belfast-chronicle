@@ -49,6 +49,7 @@ type puzzleClueRow struct {
 	Complete [][]uint32            `json:"complete"`
 	Placed   [][]uint32            `json:"placed"` // what each piece found elsewhere gives once placed
 	Pickup   map[uint32][][]uint32 `json:"pickup"` // what a piece found in a screen gives
+	Wins     puzzleWins            `json:"wins"`   // how won battles bring the pieces (springfireworks.go)
 }
 
 // puzzleClueRows is puzzle_clues.json, by puzzle activity.
