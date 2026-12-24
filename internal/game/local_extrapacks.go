@@ -61,6 +61,12 @@ var extraPacks = sync.OnceValues(func() (extraPacksConfig, error) {
 	return config, nil
 })
 
+// extraPacksOn tells whether "$ pack" buys anything.
+func extraPacksOn() bool {
+	config, err := extraPacks()
+	return err == nil && config.Enabled
+}
+
 // itemNames are item_data_statistics names, for the gem packs' mail title.
 var itemNames = sync.OnceValue(func() map[uint32]string {
 	names := map[uint32]string{}

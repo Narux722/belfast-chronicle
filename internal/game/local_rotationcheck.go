@@ -549,7 +549,7 @@ func RotationCheck(id string, out io.Writer) error {
 	if len(noEntry) > 0 {
 		fmt.Fprintf(out, "NO ENTRY in the client %v: core pages or scenes only a main screen button opens (activity_link_button, a client table tied to their own events). They can't be used; the rest of the event can.\n", noEntry)
 	}
-	if oldBosses > 0 {
+	if oldBosses > 0 && !oldPTRowsConverted {
 		fmt.Fprintf(out, "Bosses with an old PT row: %d. Their pre-battle screen hangs the game; the server sends them in clearing mode (oldptboss.go) and the map's auto-battle button has to be on before the boss.\n", oldBosses)
 	}
 	if len(brokenGames) > 0 {
@@ -565,7 +565,11 @@ func RotationCheck(id string, out io.Writer) error {
 			}
 			return campaign[i].id > campaign[j].id
 		})
-		fmt.Fprintf(out, "Campaign and the battle buttons open the maps of one event (the client picks it; %d have an entrance). Pick it with \"$ maps <n>\" in the world chat (mapevents.go).\n", len(campaign))
+		if allMapEvents() {
+			fmt.Fprintf(out, "Events with maps: %d, each entered from its own page; Campaign goes to the main event, %q (all_map_events).\n", len(campaign), rotationMainEvent())
+		} else {
+			fmt.Fprintf(out, "Campaign and the battle buttons open the maps of one event (the client picks it; %d have an entrance). Pick it with \"$ maps <n>\" in the world chat (mapevents.go).\n", len(campaign))
+		}
 	} else if len(campaign) == 1 {
 		fmt.Fprintf(out, "Campaign entrance: %d.\n", campaign[0].id)
 	}
@@ -584,7 +588,14 @@ func RotationCheck(id string, out io.Writer) error {
 		fmt.Fprintf(out, "Banners without a rate_tip %v: the server features their limited UR (%s), not the ships of another banner of the pool. The game's rates window still shows the text of its own table.\n", noRateTip, strings.Join(urs, ", "))
 	}
 	if packs > 0 {
-		fmt.Fprintf(out, "Shop packs: %d rows (%d gift ones). The game doesn't show them (it filters them by date): they are bought by typing \"$ pack <id>\" in the world chat.\n", packs, packsGift)
+		how := "the game doesn't show them (it filters them by date)"
+		if shopScheme() != nil {
+			how = "the shop sells the ones of the rotation (shop_scheme.json)"
+		}
+		if extraPacksOn() {
+			how += "; \"$ pack <id>\" in the world chat buys them too"
+		}
+		fmt.Fprintf(out, "Shop packs: %d rows (%d gift ones): %s.\n", packs, packsGift, how)
 	}
 	// local: the packs, by id (local_rotationpacks.go)
 	if list, err := rotationPacks(rotation); err != nil {

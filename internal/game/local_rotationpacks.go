@@ -174,8 +174,12 @@ func logRotationPacks() {
 		}
 		return strings.Join(parts, ", ")
 	}
-	logger.WithFields("RotationPacks").Info(fmt.Sprintf("rotation %s, buy with \"$ pack <id>\" in the world chat: gem packs %s; real-money packs (free) %s; %d skin shop rows (every skin is given already)",
-		rotation.ID, joined(list.gift), joined(list.pay), list.skins))
+	how := ""
+	if extraPacksOn() {
+		how = ", \"$ pack <id>\" in the world chat buys them"
+	}
+	logger.WithFields("RotationPacks").Info(fmt.Sprintf("rotation %s%s: gem packs %s; real-money packs (free) %s; %d skin shop rows",
+		rotation.ID, how, joined(list.gift), joined(list.pay), list.skins))
 }
 
 // rotationPacksMailed is the settings key keeping, per commander, the

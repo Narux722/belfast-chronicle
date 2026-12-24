@@ -23,7 +23,10 @@ package game
 //     state goes to rotation/slot-old/... (kept, not restored).
 //
 // A state with ids two rotations share (the Sail Boat hub 50 of two Tempesta
-// events, the atelier 50043 of Ryza and Yumia) is thereby one per rotation.
+// events) is thereby one per rotation. What an atelier holds (the materials,
+// the recipes made) isn't of an activity: it goes with the commander, and the
+// client tells the one of Ryza from the one of Yumia by the version of each
+// recipe.
 // Rows of an activity no rotation in the file lists (the official calendar's,
 // the rotations of before the chronological set) are never touched: they stay
 // live and whichever rotation opens that activity finds them.
