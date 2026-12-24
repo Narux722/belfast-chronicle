@@ -266,6 +266,15 @@ func (game *Game) expeditionOperation(client *connection.Client, config activity
 			}
 			*held, state.Data2 = run.open(), cell
 			reply.Number = []uint32{*held}
+			// The client keeps the battle won last (data4) once its prize is
+			// taken: one on that same cell of the next map it would take for won,
+			// ask for its prize and, refused, answer to nothing until the page is
+			// opened again. It reads the activity before it gets there.
+			if *held&expeditionCellBattle != 0 {
+				if err := tx.tellActivityUntil(config, state, stop, now); err != nil {
+					return err
+				}
+			}
 		case 2:
 			kind := *held & (expeditionCellOpen | expeditionCellChest | expeditionCellBattle)
 			if kind == 0 || *held&expeditionCellGot != 0 || kind == expeditionCellBattle && state.Data4 != cell {
