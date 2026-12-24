@@ -1060,6 +1060,7 @@ func (game *Game) claimTasks(ctx context.Context, client *connection.Client, cla
 			}
 			drops := resolveMysteryDrops(configDrops(claim.drops))   // motor: mysterydrops.go
 			drops = handbookTaskRewardsExt(claim.task.TaskID, drops) // motor: an extension point (motor_ext.go)
+			drops = append(drops, coupletDrops(claim.task.TaskID, time.Unix(int64(now), 0))...) // motor: the poem a mission unlocks (couplets.go)
 			guildDrops, notices, err := game.guildTaskClaimed(tx, claim.task.TaskID, claim.config)
 			if err != nil {
 				return err

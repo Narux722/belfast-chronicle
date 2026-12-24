@@ -175,6 +175,8 @@ func (game *Game) puzzleOperation(client *connection.Client, config activityConf
 				reply.AwardList = []*protobuf.DROPINFO{dropInfo(award[0], award[1], award[2])}
 			} else if index >= 0 {
 				reply.AwardList = puzzlePickupDrops(config.ID, piece) // motor: the Depot's egg shows the prize it found (puzzleclues.go)
+			} else {
+				reply.AwardList = configDrops(puzzleClueRows()[config.ID].Placed) // motor: a poem's Red Envelope (couplets.go)
 			}
 		case puzzleHint:
 			hints, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, puzzleHintsList)
@@ -222,7 +224,7 @@ func (game *Game) puzzleOperation(client *connection.Client, config activityConf
 func puzzlePieceHeld(ctx context.Context, q *db.Queries, commanderID, piece uint32) (bool, error) {
 	held, err := q.GetVirtualItem(ctx, db.GetVirtualItemParams{CommanderID: commanderID, ItemID: piece})
 	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
+		return coupletUnlocked(ctx, q, commanderID, piece) // motor: a poem whose mission is done (couplets.go)
 	}
 	return held > 0, err
 }
