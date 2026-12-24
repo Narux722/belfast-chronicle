@@ -304,11 +304,18 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 	} else if reason != "" {
 		return refuseSortie(client, req, reason, errRefused)
 	}
+	// motor: Clearing Mode on a cleared chapter (chapterstars.go), and the fleets it takes: its chapter_template_loop row can
+	// have its own submarines and limits, and Chapter:getConfig reads them from it (chapterloop.go)
+	loop, err := sortieLoopMode(ctx, game.DB.Queries, client.CommanderID, req)
+	if err != nil {
+		return err
+	}
+	fleetRules := chapterTemplateFor(template.id, loop)
 	var elite *protobuf.FLEET_INFO
 	var teams []*protobuf.TEAM_INFO
 	if template.fleetType == chapterCustomFleet {
 		var err error
-		elite, err = checkEliteFleet(ctx, game.DB.Queries, client.CommanderID, template, req.GetFleet())
+		elite, err = checkEliteFleet(ctx, game.DB.Queries, client.CommanderID, fleetRules, req.GetFleet())
 		if refused(err) {
 			// motor: the map's operations and stars, the sortie's refusal reason (chapterops.go, chapterstars.go, sortierefusal.go)
 			return refuseSortie(client, req, "elite fleet refused (Hard map fleet: types, limitation, meowfficers)", err) // motor: sortierefusal.go
@@ -352,7 +359,7 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 		return refuseSortie(client, req, "no ships in the fleet", errRefused) // motor: sortierefusal.go
 	}
 	// motor: the submarine and support fleets enter the map too, each fleet with its ammo (chapterfleets.go)
-	fleets, err := sortieSupportFleets(ctx, game.DB.Queries, client.CommanderID, template, req.GetFleet(), elite, teams)
+	fleets, err := sortieSupportFleets(ctx, game.DB.Queries, client.CommanderID, fleetRules, req.GetFleet(), elite, teams)
 	if refused(err) {
 		return refuseSortie(client, req, "submarine or support fleet refused (types, count, ships repeated, meowfficers)", err)
 	}
@@ -363,11 +370,6 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 	if err := sortieShipsOnCommission(ctx, game.DB.Queries, client.CommanderID, fleets); refused(err) {
 		return refuseSortie(client, req, "a ship of the fleet is on a commission", err)
 	} else if err != nil {
-		return err
-	}
-	// motor: Clearing Mode on a cleared chapter, on its chapter_template_loop row (chapterstars.go, chapterloop.go)
-	loop, err := sortieLoopMode(ctx, game.DB.Queries, client.CommanderID, req)
-	if err != nil {
 		return err
 	}
 	// motor: the map built from the template the sortie runs on (chapterloop.go)
