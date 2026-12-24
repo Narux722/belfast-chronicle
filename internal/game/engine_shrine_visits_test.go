@@ -100,7 +100,7 @@ func TestEngine_Shrine_VisitsComeFromPlaying(t *testing.T) {
 		if err := wish(); !errors.Is(err, errRefused) {
 			t.Errorf("shrine %d: a wish without visits: %v", id, err)
 		}
-		inTx(t, game, c.ID, func(tx *Tx) error { return tx.addShrineVisits(hub) })
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.addShrineVisits(hub, false) })
 		if got := left(time.Now().AddDate(0, 0, 1)); got != visits {
 			t.Errorf("shrine %d: %d visits the day after a game, want %d", id, got, visits)
 		}

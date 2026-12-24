@@ -135,6 +135,9 @@ The longest list of fixes so far. What a player notices first:
 - **The New Year shrines of 2021 and 2022 give their prize**, New Year's Invitation. The seventh wish was answered well, marked as claimed, and gave nothing. A shrine whose prize isn't known no longer takes the wishes for it.
 - **The visits to the first shrines** (the Summer Festival of 2019 and the New Years of 2020 and 2021) come from playing the festival's games, one or two each, and stay until used. The server gave two a day whatever was played, and the game showed others, which were refused.
 - **Two towns open at once keep their own materials**: the ones of Manjuu Celebration Plaza and Floating Funland went to the other plaza, where nothing uses them, and their buildings couldn't be raised. What the other one had got goes to its own at the next login.
+- **Two mini-games that never opened**: Round Up The Resistance (hololive), whose stages open with the three stars of T1 to T6, and Decryption (Northern Overture), with an attempt for every 200 points of the event. With them, the Team Emblem and the Intel Report - Arctic Stronghold.
+- **Manjuu Misadventures**, the tower of the Manjuu Celebration Plaza, keeps the best height and scores, and its three albums give what they show.
+- **The New Year shrines from 2022 on**: a card not sent isn't lost, up to seven, and each one sent gives the commander two wishes, which stay until made. They came back every day, sent or not.
 
 ## Rewards, missions and the depot
 

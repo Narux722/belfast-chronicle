@@ -30,11 +30,9 @@ func TestEngine_ShrineGivesItsBlessing(t *testing.T) {
 	if err := tx.AddResource(ResourceGold, 1000); err != nil {
 		t.Fatal(err)
 	}
-	if shrineByPlaying(game) {
-		for range 2 {
-			if err := tx.addShrineVisits(miniGameHub[game.HubID]); err != nil {
-				t.Fatal(err)
-			}
+	for range 2 { // its visits are earned: by two games, or by two cards
+		if err := tx.addShrineVisits(miniGameHub[game.HubID], !shrineByPlaying(game)); err != nil {
+			t.Fatal(err)
 		}
 	}
 	blessing := game.shrineBuffs[0]
