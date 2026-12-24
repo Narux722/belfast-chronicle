@@ -79,6 +79,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **`belfast events official`** opens the official calendar whole, with the current pass and the packs on sale: a rule from before the rotations closed them.
 - **The server doesn't start with an `event_rotation.json` it can't read**, or without the one of the rotation being played, and says where the mistake is. It started with the official calendar in its place, and what it closed of the events being played was lost.
 - **The main events from Operation Convergence to Toward Tulipa's Seas open on the page of their first run**, with its art and its dates. Twenty-three of their pages were the ones of a later rerun, and said so.
+- **The help screens of the event bosses, the festivals and the music game** are the ones of their own run, in events that share a rotation or a screen with a later one.
 
 ### Shop, packs and outfits
 
