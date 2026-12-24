@@ -222,6 +222,36 @@
    "seconds": 3900,
    "_name": "Kinu",
    "_source": "wiki EN, Swirling Cherry Blossoms (01:05:00)"
+  },
+  "102091": {
+   "seconds": 5100,
+   "_name": "Cleveland",
+   "_source": "wiki JP, the table of the construction times (1:25:00)"
+  },
+  "108021": {
+   "seconds": 1440,
+   "_name": "Albacore",
+   "_source": "wiki EN, 1 Year Anniversary (00:24:00)"
+  },
+  "305111": {
+   "seconds": 12600,
+   "_name": "Mikasa",
+   "_source": "wiki JP, the limited constructions (03:30:00)"
+  },
+  "405021": {
+   "seconds": 21600,
+   "_name": "Tirpitz",
+   "_source": "wiki JP, the table of the construction times (6:00:00)"
+  },
+  "408031": {
+   "seconds": 780,
+   "_name": "U-557",
+   "_source": "wiki JP, the table of the construction times (0:13:00)"
+  },
+  "801031": {
+   "seconds": 1560,
+   "_name": "Le Téméraire",
+   "_source": "wiki EN, 1 Year Anniversary (00:26:00)"
   }
  }
 }
