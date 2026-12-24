@@ -9134,20 +9134,18 @@
      "name": "World-Spanning Arclight",
      "official_start": "2021-11-25",
      "activities": [
-      4925,
-      4926,
-      4927,
-      4928,
-      4929,
-      4930,
-      4931,
-      4932,
-      4933,
-      4934,
-      4935,
-      4937,
-      4939,
-      4938
+      4167,
+      4168,
+      4169,
+      4170,
+      4171,
+      4172,
+      4173,
+      4174,
+      4175,
+      4176,
+      4177,
+      4178
      ],
      "tables": {
       "shop_template": [
@@ -9172,6 +9170,15 @@
       ],
       "set": {
        "act_id": 974
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: SSSS_PT",
+      "keys": [
+       "SSSS_PT"
+      ],
+      "set": {
+       "act_id": 4177
       }
      }
     ],
@@ -10048,6 +10055,24 @@
       ],
       "set": {
        "hub_id": 24
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight (2021): the game its academy opens, which the client binds to the hub of the 2023 run",
+      "ids": [
+       55
+      ],
+      "set": {
+       "hub_id": 26
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight (2021): the game of its hub whose screen the client no longer has",
+      "ids": [
+       32
+      ],
+      "set": {
+       "hub_id": 46
       }
      }
     ],
@@ -11757,7 +11782,7 @@
   {
    "id": "r09",
    "was": "r03",
-   "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+13 without maps)",
+   "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, World-Spanning Arclight Rerun, Anthem of Remembrance, The Fool's Scales (+13 without maps)",
    "events": [
     {
      "name": "Unnamed activities of 2023-05-25 (types 14)",
@@ -11900,15 +11925,39 @@
      ],
      "tables": {
       "shop_template": [
+       90213,
+       90214,
+       90215
+      ]
+     }
+    },
+    {
+     "name": "World-Spanning Arclight Rerun",
+     "official_start": "2023-07-20",
+     "activities": [
+      4925,
+      4926,
+      4927,
+      4928,
+      4929,
+      4930,
+      4931,
+      4932,
+      4933,
+      4934,
+      4935,
+      4937,
+      4938,
+      4939
+     ],
+     "tables": {
+      "shop_template": [
        70868,
        70869,
        70870,
        70871,
        70872,
-       70873,
-       90213,
-       90214,
-       90215
+       70873
       ]
      }
     },
