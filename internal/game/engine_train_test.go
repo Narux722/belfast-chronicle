@@ -1,6 +1,6 @@
 package game
 
-// The Ninjutsu Dojo of The Ninja Scrolls: Azur Flash (r06, 5099, type 107).
+// The Ninjutsu Dojo of The Ninja Scrolls: Azur Flash (5099, type 107).
 
 import (
 	"context"

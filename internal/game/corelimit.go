@@ -29,8 +29,7 @@ import (
 const coreLimitNoActivity = 0
 
 // coreLimitMonth is the month the count runs in: the calendar month on the
-// server clock (the client's monthly timeCall), not the local layer's
-// shortened shop periods.
+// server clock (the client's monthly timeCall), whatever the shops' periods are.
 func coreLimitMonth(now time.Time) uint32 {
 	now = now.In(gamedata.Zone())
 	return uint32(now.Year()*100 + int(now.Month()))

@@ -1,23 +1,23 @@
 package game
 
-// Random daily missions (local, 2026-11-29):
-// an activity of type 110 (ACTIVITY_TYPE_RANDOM_DAILY_TASK, r06's 50344).
+// Random daily missions:
+// an activity of type 110 (ACTIVITY_TYPE_RANDOM_DAILY_TASK, like 50344).
 // Once a server day the client asks for them (MainRequestActDataSequence
 // RequestRandomDailyTask, ActivityProxy's day reset: CS_11202 cmd 1 when
 // data1 isn't today) and, on result 0, sets data1 to now
 // (ActivityRandomDailyTaskCommand). The missions are the official server's
 // draw; no table gives the count: one a day, as the wiki EN says (A Dance
 // for Amahara Above: "One of the following random tasks are given daily",
-// weak), and the local layer can hand out more.
+// weak); randomDailyCountExt can hand out more.
 // They are TaskProxy tasks (type 6, not an
 // SC_20201 list: TotalTaskProxy has no type 110), which the UR exchange page
 // counts in its "Daily Random Missions" row.
 //
 //   - the pool: the UR exchange page (type 115) of the same event lists it,
 //     config_client taskConfig's row of kind 3 (UrExchangeTemplatePage
-//     RANDOM_DAILY; r06: 50337's [24943 ... 24957]). Its page is the one with
+//     RANDOM_DAILY: 50337's [24943 ... 24957]). Its page is the one with
 //     the same mark (the event's date) and the nearest id. Read from the
-//     table even when that page isn't open (r06 leaves 50337 out: no prefab);
+//     table even when that page isn't open;
 //   - each new day: the pool's missions the commander has (yesterday's,
 //     claimed or not) are taken out (SC_20004) and the day's new ones, drawn
 //     at random, handed out (SC_20003).

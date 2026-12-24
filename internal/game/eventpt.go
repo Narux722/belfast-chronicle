@@ -2,11 +2,11 @@ package game
 
 // Event PT and currency from the event's maps.
 //
-// An event's PT (the PT page's target, often also its shop's currency: r06's
-// Snowrealm shop costs resource 638, the PT of its page 50463) comes from
+// An event's PT (the PT page's target, often also its shop's currency: Snowrealm
+// Peregrination's shop costs resource 638, the PT of its page 50463) comes from
 // its maps' battles. The official per-enemy drops
 // (expedition_activity_template, the client's table): the enemy's event PT
-// and second currencies (r06's SP boss gives Bunbun UR Vouchers).
+// and second currencies (Light-Chasing Sea of Stars' SP boss gives Bunbun UR Vouchers).
 //
 // And the page's count: a resource PT's page shows data1, which nothing
 // raised. Now every grant of a resource that is an open PT page's (battles,
@@ -144,7 +144,7 @@ func eventPTDropsWithoutClient() map[uint32][][]uint32 {
 }
 
 // eventPTTableDrops are an expedition's official per-enemy drops whose
-// activity is open, each count times scale (r06's Sea of Stars SP boss:
+// activity is open, each count times scale (Light-Chasing Sea of Stars' SP boss:
 // 15 Bunbun UR Vouchers, 800 Data Fragments, 18 PT of its story page).
 func eventPTTableDrops(expedition uint32, scale float64, now time.Time) []*protobuf.DROPINFO {
 	if scale <= 0 {
@@ -220,7 +220,7 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 			return err
 		}
 		// no page counts this PT (Sea of Stars: its ranking counts 607, its
-		// page 610): the ranking keeps its own total (local, 2026-11-30)
+		// page 610): the ranking keeps its own total
 		if !paged {
 			state.Data1 += amount
 			if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
@@ -411,7 +411,7 @@ func runningOfType(linked, kind uint32, now time.Time) (activityConfig, bool) {
 	return activityConfig{}, false
 }
 
-// PT pages that count battles (local, 2026-11-30):
+// PT pages that count battles:
 // activity_event_pt rows with no resource (pt 0) whose
 // data1 the server counts: type 4 the battles won ("Endless Drama in the
 // Sleepless City" 50477, "Sortie and secure victory", 10 to 150), type 3 the

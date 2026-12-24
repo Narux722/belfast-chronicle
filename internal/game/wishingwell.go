@@ -1,7 +1,7 @@
 package game
 
 // The construction Wishing Well (activity type 55, BUILDSHIP_PRAY):
-// r04's 30409, r14's 50618, r15's 30909.
+// 30409, 50618 and 30909.
 //
 // What the client fixes [client: controller/command/praypool/
 // praypoolbuildcommand.lua; view/praypool/praypoolmediator.lua,

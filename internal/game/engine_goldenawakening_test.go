@@ -28,7 +28,7 @@ func TestEngine_CluesOfPuzzleInMap(t *testing.T) {
 		return session
 	}
 	// another puzzle open in the data's rotation has clue boxes of its own on
-	// the same stages (5879, in r10, on 1-4 and 2-4): only this one's count
+	// the same stages (5879, on 1-4 and 2-4): only this one's count
 	mine := map[uint32]bool{}
 	for _, clue := range puzzleClueRows()[5267].Clues {
 		mine[clue.Box] = true

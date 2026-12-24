@@ -1,7 +1,7 @@
 package game
 
-// The event's commissions (activity type 76, COLLECTION_EVENT):
-// r14's 50801, one "(Event)" commission a day.
+// The event's commissions (activity type 76, COLLECTION_EVENT), like
+// 50801's, one "(Event)" commission a day.
 //
 // What the client fixes [client: controller/command/event/
 // eventstartcommand.lua, eventfinishcommand.lua, eventgiveupcommand.lua;

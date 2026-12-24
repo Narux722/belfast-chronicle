@@ -16,7 +16,7 @@ package game
 //     isn't read. So max_time 0 (the Atelier Yumia buffs, 300201-300221) is
 //     a buff for the whole event.
 // The engine dropped them ("drop not stored") before: the battle buffs of
-// Atelier Yumia's 20 missions (50065, r11) were lost at the next login.
+// Atelier Yumia's 20 missions (50065) were lost at the next login.
 //
 // Kept in commander_activity_key_values: activity act_id, list
 // activityBuffList (never sent as a data1 key-value list: those are the

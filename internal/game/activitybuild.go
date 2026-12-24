@@ -102,7 +102,7 @@ func (game *Game) activityBuild(client *connection.Client, config activityConfig
 }
 
 // activityBuildExchanges are ship_data_create_exchange's rows keyed by a
-// build activity (local, 2026-11-30): a limited banner's UR after
+// build activity: a limited banner's UR after
 // exchange_request builds, up to exchange_available_times times (200 and 4
 // in the official ones), and the new commander pool's ship after 40.
 var activityBuildExchanges = sync.OnceValue(func() map[uint32]activityBuildExchangeRow {

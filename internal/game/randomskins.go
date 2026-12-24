@@ -1,6 +1,6 @@
 package game
 
-// Random skin boxes (local, 2026-11-30):
+// Random skin boxes:
 // the lucky bags and boxes of the shop carry a "Random Skin"
 // (item_virtual_data_statistics type 98, e.g. 69926 Swimsuit Lucky Bag 2023,
 // 86200 Resplendent Night), whose pool is its combination_display, [[skin id,

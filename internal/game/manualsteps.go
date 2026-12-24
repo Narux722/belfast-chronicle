@@ -1,6 +1,6 @@
 package game
 
-// The Commander's Manual's steps (task type 17) that nothing counted (the local layer took them as done).
+// The Commander's Manual's steps (task type 17) that nothing counted.
 //
 // What each step asks is its task_data_template name ("Limit Break any
 // shipgirl 1 time.", "Perform requisition 1 time.", "Reduce the threat level

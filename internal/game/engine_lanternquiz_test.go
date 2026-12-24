@@ -10,7 +10,7 @@ import (
 )
 
 // TestEngine_LanternQuiz_RewardsPerDay: the Lantern Quiz (game 64 of Lantern
-// Festival 2024, hub 54, r07) does not have its rewards in the client and
+// Festival 2024, hub 54) does not have its rewards in the client and
 // gave nothing. Now it gives the EN wiki's: on day 1 two random T2 retrofit
 // blueprints and 300 gold; on day 7, two series 5 Special General
 // Blueprints and 300 gold. A hub with rewards in the client does not use
@@ -72,7 +72,7 @@ func TestEngine_MinigameManjuuCampus(t *testing.T) {
 	}
 }
 
-// TestEngine_Minigame_FushunFinalReward: Fushun's Adventure (hub 53, r07)
+// TestEngine_Minigame_FushunFinalReward: Fushun's Adventure (hub 53)
 // gives a Red Envelope in each of the first 6 stages and, with the 7
 // completed, Fushun: its final reward is only in reward_display (reward 0)
 // and the server did not give it.

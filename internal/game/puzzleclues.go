@@ -1,7 +1,7 @@
 package game
 
 // motor: a picture puzzle's drop clues on the campaign maps and its
-// completion reward (Golden Awakening, 5267 in r07).
+// completion reward (Golden Awakening, 5267).
 //
 // What the client fixes [client: model/vo/drop.lua (DROP_TYPE_VITEM,
 // virtual_type 1: the clue goes to its puzzle's data1_list, link_id);

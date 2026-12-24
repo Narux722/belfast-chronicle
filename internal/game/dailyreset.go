@@ -43,8 +43,8 @@ import (
 const TaskSubDormFood = 61
 
 // dailyTasks are the daily missions: gameset daily_task_new (on once read);
-// dayReset and eventDailies are always on, whenAllClaimed and localOn
-// are the local layer's.
+// dayReset and eventDailies are always on; whenAllClaimed and localOn
+// are for the extension points.
 var dailyTasks struct {
 	on, whenAllClaimed, dayReset bool
 	ids                          []uint32 // gameset daily_task_new

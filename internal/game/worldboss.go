@@ -19,7 +19,7 @@ import (
 // (the Dossier Analysis target). Its id is the commander's, as the
 // official bosses' ids are their owners'. This server has no other players,
 // so the engine has no other bosses to join and a boss's ranking is its
-// owner; the local layer's bots bring some, with the
+// owner; an extension point may bring some, with the
 // assists they cost (SC_34502.fight_count).
 
 // WorldBoss.SUPPORT_TYPE_*: whom a support request goes to (CS_34509)

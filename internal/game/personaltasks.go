@@ -1,6 +1,6 @@
 package game
 
-// The secretary's personal tasks (local, 2026-11-29). Tapping the main
+// The secretary's personal tasks. Tapping the main
 // screen's secretary (MainBasePainting:TriggerPersonalTask) sends CS_20007
 // for the first unfinished task of her pg.task_data_trigger group, a client
 // table Belfast doesn't have: hidden tasks (task_data_template type 5,

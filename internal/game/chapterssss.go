@@ -1,7 +1,7 @@
 package game
 
 // motor: the Ally Support gauges of World-Spanning Arclight's maps (the
-// SSSS collab, r01's rerun).
+// SSSS collab).
 //
 // What the client fixes [client: view/level/levelstagessssfeverpanel.lua]:
 // two gauges, the Kaiju one full after stepCount (10) moves of the fleets

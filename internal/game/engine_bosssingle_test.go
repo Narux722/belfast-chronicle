@@ -1,6 +1,6 @@
 package game
 
-// The event's boss stages (type 111) of r15.
+// The event's boss stages (type 111).
 
 import (
 	"context"

@@ -1,8 +1,8 @@
 package game
 
 // "Defeat the Boss Fleet of B3/D3 with Guam still afloat in your fleet"
-// (local, 2026-11-29): task_data_template
-// sub_type 16, 93 tasks (r06: 24958-24962). Two conditions, target_id the
+// (24958-24962): task_data_template
+// sub_type 16, 93 tasks. Two conditions, target_id the
 // boss expeditions and target_id_2 the ship's templates (each limit break),
 // where a task event has one target. So each of those tasks takes its own id
 // as its target (bossAfloatTarget, from loadTasks), and a won battle against

@@ -1,9 +1,7 @@
 package game
 
-// Letters from Valley Hospital (5871, activity type 123 BOSSSINGLE_VARIABLE,
-// r10): its stages, fought with SYSTEM_BOSS_SINGLE_VARIABLE (17), and the
-// clues of the investigation, 5877's hidden sub_type 9006 tasks (static
-// audit C).
+// Letters from Valley Hospital (5871, activity type 123 BOSSSINGLE_VARIABLE): its stages, fought with SYSTEM_BOSS_SINGLE_VARIABLE (17), and the
+// clues of the investigation, 5877's hidden sub_type 9006 tasks.
 //
 // What the client fixes [client: mod/battle/command/gate/battlegatebosssinglevariable.lua;
 // model/vo/activityvos/bosssinglevariableactivity.lua; model/vo/bosssinglevariableenemydata.lua;

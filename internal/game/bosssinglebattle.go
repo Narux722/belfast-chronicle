@@ -1,7 +1,6 @@
 package game
 
-// The boss stages' battles (SYSTEM_BOSS_SINGLE 16; From Zero to Hero, 5260 in
-// r07; static audit of the rotations B).
+// The boss stages' battles (SYSTEM_BOSS_SINGLE 16; From Zero to Hero, 5260).
 //
 // What the client fixes [client: mod/battle/command/gate/battlegatebosssingle.lua;
 // model/vo/activityvos/bosssingleactivity.lua; model/vo/bosssingleenemydata.lua;
@@ -29,8 +28,7 @@ package game
 //
 // SYSTEM_BOSS_SINGLE_VARIABLE (17, Letters from Valley Hospital's page, type
 // 123) is fought the same way (battle_cost_template[17] is [16]'s), with the
-// investigation targets, the badge and the clues of bosssinglevariable.go
-// (static audit C).
+// investigation targets, the badge and the clues of bosssinglevariable.go.
 
 import (
 	"context"
