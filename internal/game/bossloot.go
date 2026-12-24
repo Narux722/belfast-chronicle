@@ -19,8 +19,11 @@ package game
 // Data is awarded on clear", EN wiki: Combat § Hard Mode), three times that
 // while the 3x Core Data campaign is on ("clear Hard Mode maps daily to earn
 // triple the Core Data", official notes, EN and JP); its META
-// material (a plain material, type 4), one (the wiki doesn't give it). Coins
-// are the boss's gold; other plain items aren't given.
+// material (a plain material, type 4), one (the wiki doesn't give it); and the Wisdom
+// Cube of the stages of an event played once (AS1, TS1…: the map hides them once
+// cleared), one, with 600 coins: "a total of 8 cubes, 4800 coins" for the eight of
+// Ashen Simulacrum, and the same each in Empyreal Tragicomedy and Dreamwaker's
+// Butterfly (EN wiki). Coins are the boss's gold; other plain items aren't given.
 
 import (
 	"maps"
@@ -185,12 +188,25 @@ func bossAwardDrops(template *chapterTemplate, score uint32, drops []*protobuf.D
 		case len(dropPools[award]) > 0 || award == itemCoins:
 		case award == itemCoreData && chapter > 0:
 			drops = mergeDrop(drops, dropTypeItem, award, campaignCoreData(chapter, time.Now()))
+		case award == itemWisdomCube:
+			drops = mergeDrop(drops, dropTypeItem, award, 1)
 		case itemTypes()[award] == itemTypeGearPart:
 			drops = mergeDrop(drops, dropTypeItem, award, bossMetaMaterial)
 		}
 	}
 	return drops
 }
+
+// stageBossGold is the coins of a stage's boss: scenarioBossGold, and what the stages
+// played once give.
+func stageBossGold(template *chapterTemplate) uint32 {
+	if slices.Contains(template.awards, uint32(itemWisdomCube)) {
+		return onceStageGold
+	}
+	return scenarioBossGold
+}
+
+const onceStageGold = 600
 
 // bossPoolDraws is how many times a boss draws from a pool of a kind.
 func bossPoolDraws(class awardClass) int {

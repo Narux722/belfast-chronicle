@@ -14,6 +14,7 @@ import (
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db" // motor: shopStreet
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger" // motor: streetActivityUnread
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -204,6 +205,15 @@ func streetDraw(commanderID, flashes uint32, next time.Time) [][2]uint32 {
 // config_data [[shop_template id, discount], ...].
 const activityTypeStreetGoods = 27
 
+// streetActivityUnread warns, once an activity, of one whose goods can't be read.
+func streetActivityUnread(id uint32, err error) {
+	if _, told := streetUnread.LoadOrStore(id, true); !told {
+		logger.WithFields("Shop", logger.FieldValue("act_id", id)).Warn("the goods it adds to the general shop can't be read: " + err.Error())
+	}
+}
+
+var streetUnread sync.Map
+
 // streetActivityGoods are the goods the running street activities add.
 func streetActivityGoods(now time.Time) [][2]uint32 {
 	var goods [][2]uint32
@@ -212,7 +222,8 @@ func streetActivityGoods(now time.Time) [][2]uint32 {
 			continue
 		}
 		var rows [][]uint32
-		if json.Unmarshal(config.ConfigData, &rows) != nil {
+		if err := json.Unmarshal(config.ConfigData, &rows); err != nil {
+			streetActivityUnread(config.ID, err)
 			continue
 		}
 		for _, row := range rows {
