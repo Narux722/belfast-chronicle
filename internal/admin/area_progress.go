@@ -163,9 +163,9 @@ func (server *Server) handleTimers(r *http.Request) (any, error) {
 		Builds: []progBuildTimer{}, Commissions: []progCommissionTimer{}, Lessons: []progLessonTimer{}, Fields: []progFieldTimer{},
 		AutoTickets: []progAutoTicket{}, AutoBattles: []progAutoTimer{}, Research: []progResearchTimer{}, FleetTech: []progFleetTechTimer{}, Cooldowns: []progUntilTimer{},
 	}
-	if out.QuickUsed, out.QuickAllowed, err = game.QuickFinishes(ctx, server.Store.Queries, commander, now); err != nil {
-		return nil, err
-	}
+	if out.QuickUsed, out.QuickAllowed, err = game.QuickFinishes(ctx, server.Store.Queries, commander, now); err != nil { // motor: the commander's own activities too
+		return nil, err // motor: idem
+	} // motor: idem
 
 	builds, err := server.Store.ListBuilds(ctx, id)
 	if err != nil {

@@ -202,7 +202,7 @@ func quickFinishesAllowed(ctx context.Context, queries *db.Queries, commanderID 
 		} // motor: idem
 	} // motor: idem
 	var n uint32
-	for _, config := range configs {
+	for _, config := range configs { // motor: idem
 		if config.Type != activityTypeBuff {
 			continue
 		}
@@ -214,7 +214,7 @@ func quickFinishesAllowed(ctx context.Context, queries *db.Queries, commanderID 
 			n += skillLearnBuffs[buff]
 		}
 	}
-	return n, nil
+	return n, nil // motor: idem
 }
 
 // navalAcademy is SC_22001, NavalAcademyProxy's state: the levels of the
