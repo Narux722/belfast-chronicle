@@ -77,7 +77,12 @@ func WritePin(file PinFile) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(PinPath(), append(data, '\n'), 0o644)
+	// whole or not at all: a half-written one can't be read, and nobody could log in
+	path := PinPath()
+	if err := os.WriteFile(path+".new", append(data, '\n'), 0o644); err != nil {
+		return err
+	}
+	return os.Rename(path+".new", path)
 }
 
 // StoreReply adds key's reply to the pin file (created pinned when missing).
@@ -110,13 +115,15 @@ func StoreReply(key string, msg *protobuf.SC_10801, pin bool) error {
 }
 
 // pinnedReply is what version (version.go) answers while pinned: the pinned reply for
-// key ("state/platform"), false when the request goes upstream.
-func pinnedReply(key string) (*protobuf.SC_10801, bool) {
+// key ("state/platform"), false when the request goes upstream. With a pin file that
+// can't be read there is no answer: the official one would make the game update itself,
+// and that can't be undone from here.
+func pinnedReply(key string) (*protobuf.SC_10801, bool, error) {
 	msg, _, found, err := pinnedVersion(key)
 	if err != nil {
-		logger.LogEvent("Gateway", "Pin", fmt.Sprintf("%v (ignored, relaying)", err), logger.LOG_LEVEL_ERROR)
+		logger.LogEvent("Gateway", "Pin", fmt.Sprintf("%v (no version is given until it is mended or taken away)", err), logger.LOG_LEVEL_ERROR)
 	}
-	return msg, found
+	return msg, found, err
 }
 
 // storePinned is what version defers when it relays: pinned without a
@@ -144,7 +151,7 @@ func (gateway *Gateway) storePinned(key string) func() {
 // pinnedVersion is the pinned reply for key ("state/platform"), when pinned.
 // found is false when pinned without a reply for the key's platform (the
 // caller relays and stores it). A pin file that can't be read is an error
-// (the caller logs it and relays).
+// (the caller logs it and refuses).
 func pinnedVersion(key string) (msg *protobuf.SC_10801, pinned, found bool, err error) {
 	pinMu.Lock()
 	file, ok, err := ReadPin()
