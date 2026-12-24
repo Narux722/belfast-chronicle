@@ -67,6 +67,9 @@ The longest list of fixes so far. What a player notices first:
 - **Urgent Commissions appear in the events' and the War Archives' stages** too, entering them, winning a battle and with a Handover Permit, as in the official game. Only the Main Campaign offered them.
 - **Missions of Hard Mode stages and daily challenges** that open during the day count the ones already cleared that day, as the official game does since November 2026.
 - **The record of an event's EX stage** is kept, and its ranking lists it. The game works the score out at the end of the battle, from its time and the fleet's power, and the server didn't keep it: it was gone at the next login, in the 34 EX stages of the rotations, and the ranking was always empty.
+- **Bosses of events with a support submarine fleet**: the oil of the end of the battle is each fleet's, with a cap of its own, as the game takes it. The server took less, or another amount, once the stage had been won.
+- **Ships sunk in an event's boss battles** don't lose morale, as in the official game: the client showed it untouched, and the next login 10 less.
+- **The class EXP a battle gives** starts counting at the same EXP as in the game.
 
 ## Events
 

@@ -102,17 +102,17 @@ func (config actBossConfig) dropNum(stage uint32) uint32 {
 	return 0
 }
 
-// oilCap is use_oil_limit of the stage's fleet: the stage's place among the
-// normal ones, the EX after them.
-func (config actBossConfig) oilCap(stage uint32) uint32 {
+// oilCaps are use_oil_limit of the stage's fleet, for the main one and the
+// submarines: the stage's place among the normal ones, the EX after them.
+func (config actBossConfig) oilCaps(stage uint32) []uint32 {
 	place := slices.Index(config.NormalStages, stage)
 	if stage == config.ExExpedition {
 		place = len(config.NormalStages)
 	}
-	if place < 0 || place >= len(config.UseOilLimit) || len(config.UseOilLimit[place]) == 0 {
-		return 0
+	if place < 0 || place >= len(config.UseOilLimit) {
+		return nil
 	}
-	return config.UseOilLimit[place][0]
+	return config.UseOilLimit[place]
 }
 
 // actBossStage is the open boss battle page a stage is of.
@@ -247,6 +247,7 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 			return shipBattleExp(expedition, 1+(rookie+skillExp(ship))/100, expScore, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, mvp)
+		ships.keepSunkMorale(system, byID)
 		reply.Mvp = proto.Uint32(mvp)
 		reply.ShipExpList = ships.exps
 		reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, expScore, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1+rookie/100)) // motor: an extension point (motor_ext.go)
@@ -296,11 +297,11 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 		if err != nil {
 			return err
 		}
-		// the end oil, capped once the stage was won (IsOilLimit)
-		start, end := battleStartOil(byID), battleEndOil(byID)
-		if limit := boss.config.oilCap(boss.stage); limit > 0 && slices.Contains(state.Data1List, boss.stage) {
-			end = min(end, max(limit, start)-start)
+		var caps []uint32 // the end oil's, once the stage was won (IsOilLimit)
+		if slices.Contains(state.Data1List, boss.stage) {
+			caps = boss.config.oilCaps(boss.stage)
 		}
+		end := fleetsEndOil(byID, caps)
 		if err := tx.SpendResource(ResourceOil, end); err == ErrNotEnough {
 			logger.WithFields("ActBoss", logger.FieldValue("oil", end)).Warn("not enough oil left for the end of a boss battle")
 		} else if err != nil {

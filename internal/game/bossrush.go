@@ -473,6 +473,7 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 		ships = settleBattleShips(req.GetStatistics(), byID, func(ship db.Ship) uint32 {
 			return shipBattleExp(expedition, 1+skillExp(ship)/100, score, ship, ship.ID == flagship, ship.ID == mvp)
 		}, win, mvp)
+		ships.keepSunkMorale(req.GetSystem(), byID)
 		events = append(events, ships.events...)
 		outcome.ShipExpList = ships.exps
 		outcome.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(ships.updated))), commander.Level, battleExp.playerGaps, 1)) // motor: an extension point (motor_ext.go)
@@ -480,7 +481,7 @@ func (game *Game) finishBossRush(client *connection.Client, req *protobuf.CS_400
 			outcome.DropInfo = bossRushDrops(tables.drops[req.GetData()], expedition)
 		}
 	}
-	endOil := bossRushEndOil(tables.series[run.series], run.main, byID)
+	endOil := bossRushEndOil(tables.series[run.series], byID)
 	var exScore uint32
 	err = game.tx(ctx, client, func(tx *Tx) error {
 		tx.newShipsAfterReply = true
@@ -623,30 +624,14 @@ func itemExists(id uint32) bool {
 }
 
 // bossRushEndOil is the end-of-battle oil the client takes for a battle
-// once the series is won (ConcludeEXP: each fleet's end cost, the
-// series' use_oil_limit capping start + end of the main fleet and, the
-// same way, of the submarines).
-func bossRushEndOil(series bossRushSeriesRow, main []uint32, ships map[uint32]db.Ship) uint32 {
-	mainShips, subShips := map[uint32]db.Ship{}, map[uint32]db.Ship{}
-	subStart := uint32(0)
-	for id, ship := range ships {
-		if slices.Contains(main, id) {
-			mainShips[id] = ship
-			continue
-		}
-		subShips[id] = ship
-		subStart += ownableShips[ship.TemplateID].OilAtStart
-	}
-	mainEnd, subEnd := battleEndOil(mainShips), battleEndOil(subShips)
+// once the series is won (ConcludeEXP: each fleet's end cost, with the
+// series' use_oil_limit; without a cap for the main fleet there is none).
+func bossRushEndOil(series bossRushSeriesRow, ships map[uint32]db.Ship) uint32 {
 	limits := gamedata.IDs(series.OilLimit)
-	if len(limits) > 0 && limits[0] > 0 {
-		mainStart := battleStartOil(mainShips)
-		mainEnd = min(mainEnd, limits[0]-min(limits[0], mainStart))
-		if len(limits) > 1 {
-			subEnd = min(subEnd, limits[1]-min(limits[1], subStart))
-		}
+	if len(limits) > 0 && limits[0] == 0 {
+		limits = nil
 	}
-	return mainEnd + subEnd
+	return fleetsEndOil(ships, limits)
 }
 
 // bossRushEXScore is an EX battle's score. The official formula is

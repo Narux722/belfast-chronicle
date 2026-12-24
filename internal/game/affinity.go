@@ -34,6 +34,7 @@ package game
 // takes nothing by itself: it shows what intimacy says after a defeat too.
 
 import (
+	"slices"
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -123,6 +124,26 @@ func (ships *battleShips) keepAffinityAndMorale(before map[uint32]db.Ship) {
 	for i := range ships.updated {
 		if ship, ok := before[ships.updated[i].ID]; ok {
 			ships.updated[i].Intimacy, ships.updated[i].Energy = ship.Intimacy, ship.Energy
+		}
+	}
+}
+
+// sunkMoraleFree are the systems whose sunk ships don't lose morale:
+// battle_cost_template.end_sink_cost 0, a column only the server reads.
+// Inferred: that it means so, from its name; the client shows what it is told.
+var sunkMoraleFree = []uint32{systemActBoss, systemHPShareActBoss, systemBossRushEX, systemActBossSP}
+
+// keepSunkMorale gives back what sinking cost, in those systems.
+func (ships *battleShips) keepSunkMorale(system uint32, before map[uint32]db.Ship) {
+	if !slices.Contains(sunkMoraleFree, system) {
+		return
+	}
+	for _, exp := range ships.exps {
+		exp.Energy = proto.Uint32(0)
+	}
+	for i := range ships.updated {
+		if ship, ok := before[ships.updated[i].ID]; ok {
+			ships.updated[i].Energy = ship.Energy
 		}
 	}
 }

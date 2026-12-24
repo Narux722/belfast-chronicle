@@ -515,10 +515,10 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 // feedsClass tells whether a ship's battle exp, once added (addShipExp),
 // gives the lecture hall proficiency (FinishStageCommand.addShipsExp with
 // accumulate, as BattleGateScenario passes): a ship that can_get_proficency
-// above gameset level_get_proficency, or at its max level with exp left.
+// above gameset level_get_proficency, or at that level with exp left.
 func feedsClass(ship db.Ship) bool {
 	return shipLevelings[ship.TemplateID].accumulate &&
-		(ship.Level > levelGetProficency || ship.Level == ship.MaxLevel && ship.Exp > 0)
+		(ship.Level > levelGetProficency || ship.Level == levelGetProficency && ship.Exp > 0)
 }
 
 // battleMVP is the ship of the statistics that dealt the most damage (the
