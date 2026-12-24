@@ -7,7 +7,7 @@
  "_duration_days": "Days the rotation's events last from activated_at (0 = until 2099-12-31, which the game showed as \"11/29 - 12/31\" and counted as tens of thousands of days in passes or buffs). `belfast events use rNN` sets activated_at to today.",
  "all_map_events": true,
  "_all_map_events": "true (since 2026-11-30): the maps of every event of the rotation at once, each page enters its own and the Campaign entry goes to the main event (the one with a UR; if there are several, the newest; \"main_event\": \"<name>\" in the rotation picks another). Needs a game modified to open the maps of several events, which receives the server's tables. false: a single event, picked with \"$ maps <n>\" in the chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
- "_comment": "Rotations in chronological order: each event at its EN release; h01-h03 historical (2018-2021), r01 on the continuous line, from April 2021.",
+ "_comment": "Rotations in chronological order: each event at its EN release; h01-h04 historical (2018-2021), r01 on the continuous line, from April 2021.",
  "system_types": [
   800,
   5001,
@@ -101,7 +101,7 @@
   {
    "id": "h02",
    "was": "h02",
-   "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
+   "name": "[complete] 2019-04 to 2019-11: Ink-Stained Steel Sakura, Iris of Light and Dark (+2 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
@@ -114,7 +114,6 @@
       30450,
       30452,
       30453,
-      30321,
       30451
      ],
      "tables": {
@@ -136,20 +135,14 @@
      "name": "Iris of Light and Dark",
      "official_start": "2019-06-27",
      "activities": [
-      30400,
       30401,
       30402,
       30403,
       30404,
       30406,
       30407,
-      30409,
-      30410,
-      30412,
-      30413,
       30408,
-      30405,
-      30411
+      30405
      ],
      "tables": {
       "shop_template": [
@@ -166,6 +159,38 @@
      "official_start": "2019-11-07",
      "activities": [
       30258
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    }
+   ],
+   "pendientes": []
+  },
+  {
+   "id": "h03",
+   "name": "[complete] 2020-02 to 2020-09: Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
+   "events": [
+    {
+     "name": "Valentine's Day 2020",
+     "official_start": "2020-02-14",
+     "activities": [
+      30321
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Manjuu Plaza",
+     "official_start": "2020-05-21",
+     "activities": [
+      30400,
+      30409,
+      30410,
+      30411,
+      30412,
+      30413
      ],
      "tables": {
       "shop_template": []
@@ -515,7 +540,7 @@
    }
   },
   {
-   "id": "h03",
+   "id": "h04",
    "was": "h03",
    "name": "[complete] 2020-11 to 2021-02: Vacation Lane, Combat Preparation: Iron Blood + Inverted Orthant, Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
    "events": [

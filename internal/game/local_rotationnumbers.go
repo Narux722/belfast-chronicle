@@ -16,7 +16,8 @@ package game
 //     (local_rotationpacks.go) and the event "$ maps" picked (local_mapevents.go).
 //
 // Nothing is deleted. A rotation that keeps its number says so ("was" is its id: the
-// set it is kept under changes all the same); one with no "was" is new and starts empty.
+// set it is kept under changes all the same); one with no "was" is new: it starts empty,
+// but for what was done in its events while another rotation had them (takeMovedRows).
 
 import (
 	"context"

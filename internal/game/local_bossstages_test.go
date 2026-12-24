@@ -78,7 +78,7 @@ func TestLocal_Rotation_WindowOfBossOfEvent(t *testing.T) {
 	}
 }
 
-// TestLocal_TicketsOfExchangeOfShops: the event shops of h03 (50807) and r01
+// TestLocal_TicketsOfExchangeOfShops: the event shops of h04 (50807) and r01
 // (4930) sell 70219 and 70145, which client 9.3.397 does not have; the rows
 // come back through table_overrides.json, with their ship selection.
 func TestLocal_TicketsOfExchangeOfShops(t *testing.T) {

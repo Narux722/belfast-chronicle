@@ -73,7 +73,7 @@ func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 		t.Errorf("the voucher of the newest outfit for rent: %d", got)
 	}
 	// the outfits of its time, and r16's three for rent, which cost today's voucher
-	want := map[string]int{"h01": 20, "h02": 280, "h03": 75, "r01": 98, "r02": 90, "r03": 54, "r04": 63, "r05": 41, "r06": 33, "r07": 58,
+	want := map[string]int{"h01": 20, "h02": 146, "h03": 134, "h04": 75, "r01": 98, "r02": 90, "r03": 54, "r04": 63, "r05": 41, "r06": 33, "r07": 58,
 		"r08": 50, "r09": 27, "r10": 54, "r11": 38, "r12": 56, "r13": 64, "r14": 34,
 		"r15": 50, // Black Friday brought about three hundred back: only its new ones
 		"r16": 10}

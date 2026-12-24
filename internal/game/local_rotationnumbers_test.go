@@ -15,15 +15,17 @@ import (
 
 // numberedBefore is the rotations' file as it was before its rotations were numbered
 // again: released, with the two that begin the line now still one, or with them split.
+// One with no number of then is the second half of the one before it.
 func numberedBefore(t *testing.T, after gamedata.RotationConfig, split bool) gamedata.RotationConfig {
 	t.Helper()
 	before := after
 	before.Generation, before.Renumbers, before.Rotations = after.Renumbers, "", nil
 	for _, rotation := range after.Rotations {
-		if rotation.Was != "" {
+		half := rotation.Was == ""
+		if !half {
 			rotation.ID, rotation.Was = rotation.Was, ""
 		}
-		if last := len(before.Rotations) - 1; !split && rotation.ID == "h05" {
+		if last := len(before.Rotations) - 1; half || !split && rotation.ID == "h05" {
 			before.Rotations[last].Events = append(slices.Clone(before.Rotations[last].Events), rotation.Events...)
 			continue
 		}
@@ -35,8 +37,10 @@ func numberedBefore(t *testing.T, after gamedata.RotationConfig, split bool) gam
 // TestLocal_Rotation_NewNumbers: a base that played every rotation under the old
 // numbers finds in each one, under its new number, all that was done in it: whichever
 // was being played at the update, whichever is the active one at the first start with
-// the new numbers, and whether the first two were one or two. Nothing is in another
-// rotation, nothing is lost, and the start after changes nothing.
+// the new numbers, and whether the first two of the line were one or two. The number
+// h04 was one of them and is the old h03's now, and the new h03 is half of the old h02:
+// all of them were played in the same base. Nothing is in another rotation, nothing is
+// lost, and the start after changes nothing.
 func TestLocal_Rotation_NewNumbers(t *testing.T) {
 	after, _, ok, err := gamedata.ReadRotation()
 	if err != nil || !ok {
@@ -58,7 +62,7 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 		}
 	}
 	for _, rotation := range after.Rotations {
-		if rotation.Was == "" {
+		if rotation.Was == "" && rotation.ID != "h03" {
 			t.Errorf("%s doesn't say the number it had: what was done in it stays behind", rotation.ID)
 		}
 		own[rotation.ID] = map[string][]uint32{}
@@ -85,8 +89,10 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 		}
 		return old
 	}
-	if now("r08") != "r10" || now("h04") != "r01" || now("h03") != "h03" {
-		t.Fatalf("r08 is %s, h04 %s and h03 %s", now("r08"), now("h04"), now("h03"))
+	for old, want := range map[string]string{"r08": "r10", "h04": "r01", "h03": "h04", "h02": "h02"} {
+		if got := now(old); got != want {
+			t.Fatalf("%s is %s, want %s", old, got, want)
+		}
 	}
 
 	for _, split := range []bool{false, true} {
@@ -97,6 +103,10 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 			{"starts with the one the files bring", "r05", "r15"},
 			{"goes on with the first", "h04", "r01"},
 			{"the second half first", "h04", "r02"},
+			{"goes on with a half of the past", "h02", "h02"},
+			{"the other half of the past first", "h02", "h03"},
+			{"the number played is a new one's now", "h03", "h03"},
+			{"the number played is the one of the past's now", "h04", "h04"},
 			{"the last one", "r14", "r16"},
 			{"no rotation", "r08", ""},
 		} {
@@ -131,6 +141,9 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 					if !split && rotation.ID == "h04" {
 						play(now("h05"))
 					}
+					if rotation.ID == "h02" {
+						play("h03")
+					}
 				}
 				start(with(before, test.played))
 				packs := fmt.Sprintf(rotationPacksMailed, commander)
@@ -148,8 +161,11 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 						}
 					}
 				}
-				for _, rotation := range slices.Concat(after.Rotations, after.Rotations[:3]) {
+				// the second half of one that was split stays live until it is entered
+				live := map[string]bool{"h03": true, "r02": !split}
+				for _, rotation := range slices.Concat(after.Rotations, after.Rotations[:4]) {
 					start(with(after, rotation.ID))
+					live[rotation.ID] = false
 					for _, table := range []struct{ name, column, kind, value string }{
 						{"commander_activities", "activity_id", "activity", "data1"}, {"commander_tasks", "task_id", "task", "progress"},
 					} {
@@ -165,8 +181,8 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 						}
 						// and nothing of another one's is live
 						for id, others := range own {
-							if id == rotation.ID || !split && id == "r02" {
-								continue // the second half of the one that was split stays live until it is entered
+							if id == rotation.ID || live[id] {
+								continue
 							}
 							if rows := rowsOf(t, store, table.name, table.column, others[table.kind]...); len(rows) != 0 {
 								t.Errorf("with %s active, %d rows of %s are %s's", rotation.ID, len(rows), table.name, id)
