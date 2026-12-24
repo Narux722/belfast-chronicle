@@ -16,7 +16,7 @@ func openTestHub(t *testing.T, id uint32, days int) miniGameHubConfig {
 	t.Helper()
 	hub := miniGameHub[id]
 	old, existed := activityConfigs[hub.ActID]
-	activityConfigs[hub.ActID] = activityConfig{ID: hub.ActID, Type: activityTypeMiniGameHub, ConfigID: id,
+	activityConfigs[hub.ActID] = activityConfig{ID: hub.ActID, Type: 57, ConfigID: id, // ACTIVITY_TYPE_MINIGAME
 		Time: gamedata.Window{Start: time.Now().AddDate(0, 0, -days), End: time.Now().AddDate(0, 1, 0)}}
 	t.Cleanup(func() {
 		if activityConfigs[hub.ActID] = old; !existed {
