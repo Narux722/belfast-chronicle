@@ -82,6 +82,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The help screens of the event bosses, the festivals and the music game** are the ones of their own run, in events that share a rotation or a screen with a later one.
 - **The day's first win gives three times the points** on the normal maps of Visitors Dyed in Red, Fallen Wings, Crimson Echoes and Winter's Crown, as in their first run.
 - The missions of Trento and of the two portrait frames of 2019 show what they give.
+- **The ships a rerun brought come out on their day.** Twenty-one came to the English server with the rerun of an older event, from U-47 (October 2019) to Le Terrible (October 2021): each of those ten banners is open in the rotation of its date, and so is the one of the submarines of July 2019 (r02). In r08, Tamaki and Luna, who couldn't be had in any rotation, and the mini-game Butt Battle.
 
 ### Shop, packs and outfits
 
