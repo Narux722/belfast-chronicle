@@ -59,10 +59,9 @@ func loadPhantomQuestData() error {
 // with the fetched research ships when the research ship page opens:
 // ship_count_list is, per ship id, the progress of the type 3 quest
 // ("obtain 200 victories with the selected shipgirl"), the one counter only
-// the server keeps (TechnologyProxy.updatePhantomQuestProgress). belfast
-// doesn't count a ship's victories, so it honestly answers 0 for each of the
-// commander's research ships asked for. No official capture has it: the
-// reply is built from the Lua alone.
+// the server keeps (TechnologyProxy.updatePhantomQuestProgress,
+// phantomwins.go), for each of the commander's research ships asked for. No
+// official capture has it: the reply is built from the Lua alone.
 func (game *Game) handleGetPhantomQuestProgress(client *connection.Client, req *protobuf.CS_12212) error {
 	ships, err := shipsByID(context.Background(), game.DB.Queries, client.CommanderID, req.GetShipIdList())
 	if err != nil {
@@ -93,9 +92,9 @@ func (game *Game) handleGetPhantomQuestProgress(client *connection.Client, req *
 // skin_shadow_list sends it back. It is refused unless the ship is the
 // commander's research ship at technology_shadow_unlock_lv, the shadow isn't
 // unlocked yet and the quest's target is reached (type 2: the development
-// level, fate phases included, of the ship's strength_list). belfast keeps
-// no victory counts: the type 3 quest can't be verified and is refused. No
-// official capture has it: the reply is built from the Lua alone.
+// level, fate phases included, of the ship's strength_list; type 3: her
+// victories, phantomwins.go). No official capture has it: the reply is built
+// from the Lua alone.
 func (game *Game) handleFinishPhantomQuest(client *connection.Client, req *protobuf.CS_12210) error {
 	ctx := context.Background()
 	err := game.tx(ctx, client, func(tx *Tx) error {

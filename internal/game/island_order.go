@@ -888,7 +888,7 @@ func orderDrops(funds, seasonPt uint32) []*protobuf.DROPINFO {
 	return drops
 }
 
-// orderTomorrow tells whether a common order is one of the next day's: the flag
+// motor: orderTomorrow tells whether a common order is one of the next day's: the flag
 // stays on it, and the client goes by it only while the order is on its way
 // (IslandOrder.IsEmpty) [client: mod/island/model/order/islandorder.lua].
 func (state *islandState) orderTomorrow(slot *protobuf.PB_ISLAND_ORDER_SLOT, now time.Time) bool {
@@ -958,7 +958,7 @@ func (game *Game) handleIslandOrderSubmit(client *connection.Client, req *protob
 		state.setOrderSlot(next)
 		if orders.GetDailySlotNum() >= state.dailyOrderLimit() {
 			for _, other := range slices.Clone(orders.SlotList) {
-				if other.GetType() == islandOrderNormal && other.GetId() != next.GetId() && !state.orderTomorrow(other, now) {
+				if other.GetType() == islandOrderNormal && other.GetId() != next.GetId() && !state.orderTomorrow(other, now) { // motor: tomorrow's by its time, not by the flag it was left with
 					state.clearSpeedUp(other.GetId())
 					moved := state.newCommonOrder(other.GetId(), now, 0)
 					state.setOrderSlot(moved)
@@ -1157,7 +1157,7 @@ func (game *Game) handleIslandOrderReplace(client *connection.Client, req *proto
 			return err
 		}
 		slot := state.orderSlot(req.GetSlotId())
-		if slot == nil || slot.GetType() != islandOrderNormal || !state.orderVisible(slot, now) {
+		if slot == nil || slot.GetType() != islandOrderNormal || !state.orderVisible(slot, now) { // motor: idem
 			return nil
 		}
 		wait, err := state.orderReplaceWait() // motor: each replacement of the day waits longer

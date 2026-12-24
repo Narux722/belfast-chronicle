@@ -114,7 +114,7 @@ var randomDailyPools = sync.OnceValue(func() map[uint32][]uint32 {
 // motor: the client asks for one activity only, whichever it finds by type
 // (MainRequestActDataSequence:RequestRandomDailyTask), so with two events'
 // random missions open the other one's were never drawn: one request draws
-// those of every open one, and the others are pushed after the reply (two events of a rotation living together).
+// those of every open one, and the others are pushed after the reply (two events open at once).
 func (tx *Tx) drawRandomDailies(config activityConfig, cmd uint32, now time.Time) (string, error) {
 	if cmd != 1 {
 		return "", errEventPageCmd

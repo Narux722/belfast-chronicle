@@ -414,7 +414,7 @@ func battleEndOil(ships map[uint32]db.Ship) uint32 {
 	return oil
 }
 
-// fleetsEndOil is the oil a won battle takes at its end from an activity's
+// motor: fleetsEndOil is the oil a won battle takes at its end from an activity's
 // fleets: the main one's and that of the submarines that aided it, each capped
 // apart by its own of limits (use_oil_limit; 0 or none, no cap), start and end
 // oil together. Submarines have no start oil [client: Exit of battlegateactboss,

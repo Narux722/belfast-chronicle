@@ -25,8 +25,8 @@ package game
 //     builds count for the standard UR exchange like the permanent pools'
 //     (help 11, exchange_count of 6-8).
 // The page shows only for activity_const.ACTIVITY_PRAY_POOL, 51151 in
-// 9.3.397, which isn't in activity_template: the client-tables layer points
-// it at the rotation's type 55 (`client-tables`).
+// 9.3.397, which isn't in activity_template: a build that sends the client tables
+// points it at the type 55 that is open.
 
 import (
 	"context"
