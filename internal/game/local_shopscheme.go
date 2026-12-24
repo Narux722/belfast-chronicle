@@ -745,16 +745,16 @@ func (game *Game) shopSchemeCharge(client *connection.Client, id uint32) (bool, 
 		success := &protobuf.SC_11503{ShopId: proto.Uint32(id), PayId: proto.String(fmt.Sprintf("local-%d-%d", id, now.Unix())), Gem: proto.Uint32(0), GemFree: proto.Uint32(0)}
 		if free {
 			purchase, ok := openFreePack(id)
-			if ok {
-				purchase.keepSkin()
-				effect, err := tx.applyFreePack(purchase)
-				if err != nil {
-					return err
-				}
-				what = "free: " + purchase.pack.Name + effect
-			} else {
-				what = "free (nothing to deliver)"
+			if !ok { // refused, not counted: bought for nothing, it couldn't be bought again
+				what = "nothing to deliver (free_packs.json off, or a pack it doesn't know)"
+				return nil
 			}
+			purchase.keepSkin()
+			effect, err := tx.applyFreePack(purchase)
+			if err != nil {
+				return err
+			}
+			what = "free: " + purchase.pack.Name + effect
 		} else {
 			if err := tx.SpendResource(ResourceOil, oil); err != nil {
 				res, what = chargeNoOil, fmt.Sprintf("not enough oil for %d", oil)

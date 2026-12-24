@@ -77,6 +77,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The outfits sold in a pack of their own** (To You, My Hero) showed as owned with the purchase and vanished at the next login until the mail they waited in was claimed. They are the commander's at once, without a mail. A mail from before still gives its outfit.
 - **The Commander Level Boost Pack** raised the level behind the game's back: the screen stayed on the old one, with everything the new level opens closed, until the next login. The level comes in the pack's mail and goes up when it is claimed, as in the official game.
 - **Claiming some of the free packs left a notice that no button closed.** The game draws a pack's box in "Purchase complete", and the Lucky Bags of 2018 to early 2023 have none it can draw. The notice shows what their card shows.
+- With `free_packs.json` off or broken, a real-money pack is refused instead of bought for nothing.
 
 ### Bots, guild and META
 
