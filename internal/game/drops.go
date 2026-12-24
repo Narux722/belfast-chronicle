@@ -51,7 +51,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 	var cats []*protobuf.COMMANDERINFO
 	var island []*protobuf.DROPINFO
 	for _, entry := range drops {
-		holdPrize(entry, time.Now()) // motor: an item that isn't one of the bag, as what it is (mysterydrops.go)
+		holdPrize(entry, time.Now())                      // motor: an item that isn't one of the bag, as what it is (mysterydrops.go)
 		if err := tx.keepsakeInstead(entry); err != nil { // motor: a retrofit item had already (keepsakes.go)
 			return err // motor: idem
 		} // motor: idem
