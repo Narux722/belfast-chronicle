@@ -45,6 +45,7 @@ The longest list of fixes so far. What a player notices first:
 - **The Ally Support of World-Spanning Arclight's SP** is one pilot and one Kaiju, drawn for the sortie, and not all five at once.
 - **The Ally Support gauges of World-Spanning Arclight** show their picture from the start in Clearing Mode, where both begin full.
 - **Ambushes no longer count** for the boss to come out nor for the star of sinking a number of fleets, as in the official game. The boss came a battle early for each ambush fought, and the star showed one number in the sortie and another after logging in again.
+- **The star for a small fleet** of SP0 of Stars of the Shimmering Fjord, six ships at the most, is only for a fleet that small. Beating one enemy and logging in again gave it to any.
 - **A sortie whose connection dropped as a battle ended** could be left without the next enemies or the boss, with nothing to do but withdraw. They come as you log in again.
 - **Research ships on the campaign's maps** count what their development adds. A fleet with them entered the fog of 16-3 and 16-4 a level below what its formation says, met more ambushes and had less air control.
 - **The coalitions of War Archives** (Frostfall and Welcome to Little Academy) keep the fleets made for them, which were empty at the next login, and can be handed over: the button was there and the server refused. Each sortie handed over costs its Data Keys, and the ones that don't end give them back.

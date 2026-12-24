@@ -435,7 +435,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 			}
 			if expedition.isBoss() && !earlierBoss(cell) { // motor: a stage's bosses before the last count as escorts (chapterbosses.go)
 				progress.KillBossCount++
-			} else if !ambush { // motor: an ambush isn't one of the map's fleets, for the client either (writeBack: AttachEnemy, AttachElite, AttachChampion)
+			} else if !ambush && countsEscorts(session.template.id) { // motor: an ambush isn't one of the map's fleets, for the client either (writeBack: AttachEnemy, AttachElite, AttachChampion); nor do they count for another star (chapterstars.go)
 				progress.KillEnemyCount++
 			}
 			if err := queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {
