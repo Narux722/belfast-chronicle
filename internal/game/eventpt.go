@@ -89,7 +89,7 @@ var eventPTTables = sync.OnceValue(func() map[uint32][][]uint32 {
 			}
 		}
 	}
-	// the rotations' events the client has no entries for (wiki
+	// the open events the client has no entries for (wiki
 	// EN/JP/CN, medium, each event's source in the file), by activity:
 	// the client's entry for that activity wins. By expedition was too coarse:
 	// the 2024 fireworks rows the client pruned ([[5185,
@@ -106,7 +106,7 @@ var eventPTTables = sync.OnceValue(func() map[uint32][][]uint32 {
 	return tables
 })
 
-// eventPTDropsFile holds the boss PT of the rotations' events whose
+// eventPTDropsFile holds the boss PT of the events whose
 // expeditions have no pt_drop_display in the client 9.3.397, in that
 // column's format; the client's table wins where it has a row.
 const eventPTDropsFile = "event_pt_drops.json"

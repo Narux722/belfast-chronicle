@@ -67,7 +67,7 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 		return err
 	}
 	if err := game.DB.InTx(ctx, func(queries *db.Queries) error {
-		// motor: the dojo's Teachings kept as a bag item before train.go (A2)
+		// motor: the dojo's Teachings kept as a bag item before train.go
 		if _, err := newTx(ctx, queries, commander.ID).convertTrainItems(now); err != nil {
 			return err
 		}

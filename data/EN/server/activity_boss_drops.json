@@ -31,7 +31,7 @@
      0.1
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -75,7 +75,7 @@
      0.25
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -119,7 +119,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -164,7 +164,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -208,7 +208,7 @@
      0.1
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -252,7 +252,7 @@
      0.25
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -296,7 +296,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -341,7 +341,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -385,7 +385,7 @@
      0.1
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -429,7 +429,7 @@
      0.25
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -473,7 +473,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -518,7 +518,7 @@
      0.4
     ]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
     "gold": "inferred",
     "rolls": "inferred"
@@ -562,7 +562,7 @@
    "contribution": 30,
    "gold": [10, 20],
    "rolls": [[2, 58879, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
     "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -578,7 +578,7 @@
    "contribution": 70,
    "gold": [20, 40],
    "rolls": [[2, 58880, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
     "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -594,7 +594,7 @@
    "contribution": 120,
    "gold": [150, 250],
    "rolls": [[2, 58881, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 11048, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
     "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -611,7 +611,7 @@
    "contribution": 320,
    "gold": [200, 350],
    "rolls": [[2, 58881, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 11048, 1, 2, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Reflections of the Oasis § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 绿洲往事 (难度：…*30/*70/*120, EX 最高300+)",
     "gold": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Reflections of the Oasis § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -627,7 +627,7 @@
    "contribution": 30,
    "gold": [10, 20],
    "rolls": [[2, 200365, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -643,7 +643,7 @@
    "contribution": 70,
    "gold": [20, 40],
    "rolls": [[2, 200366, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -659,7 +659,7 @@
    "contribution": 120,
    "gold": [150, 250],
    "rolls": [[2, 200367, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 13010, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -676,7 +676,7 @@
    "contribution": 320,
    "gold": [200, 350],
    "rolls": [[2, 200367, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 13010, 1, 2, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Fashion Festa § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 华裳巧展喜事长 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Fashion Festa § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -692,7 +692,7 @@
    "contribution": 30,
    "gold": [10, 20],
    "rolls": [[2, 200681, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -708,7 +708,7 @@
    "contribution": 70,
    "gold": [20, 40],
    "rolls": [[2, 200682, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -724,7 +724,7 @@
    "contribution": 120,
    "gold": [150, 250],
    "rolls": [[2, 200683, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 13004, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -741,7 +741,7 @@
    "contribution": 320,
    "gold": [200, 350],
    "rolls": [[2, 200683, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 13004, 1, 2, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Spring Auction Adventure § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN 春宴怀玉香满庭 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki Spring Auction Adventure § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -757,7 +757,7 @@
    "contribution": 30,
    "gold": [10, 20],
    "rolls": [[2, 200864, 1, 1, 0.2], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -773,7 +773,7 @@
    "contribution": 70,
    "gold": [20, 40],
    "rolls": [[2, 200865, 1, 1, 0.25], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -789,7 +789,7 @@
    "contribution": 120,
    "gold": [150, 250],
    "rolls": [[2, 200866, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.4], [2, 11058, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -806,7 +806,7 @@
    "contribution": 320,
    "gold": [200, 350],
    "rolls": [[2, 200866, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.4], [2, 11058, 1, 2, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN The Big Shot's Proclamation § Event Stage ('x30/x70/x120', EX 'x0-320', 'depends on damage done') + wiki CN “大人物”的预告信 (难度：…*30/*70/*120, EX 最高将近300)",
     "gold": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics",
     "rolls": "EN wiki The Big Shot's Proclamation § Event Stage (Rewards of each difficulty; the special design, from the [Display] row of Hard/EX); ids: the expedition's award_display in expedition_data_template (design pool, 54015/54017 parts, 50001 Oxy-cola) and the special design by name in item_data_statistics"
@@ -822,7 +822,7 @@
    "contribution": 30,
    "gold": [10, 20],
    "rolls": [[2, 58794, 1, 1, 0.25], [2, 54015, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
     "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
     "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
@@ -838,7 +838,7 @@
    "contribution": 70,
    "gold": [20, 40],
    "rolls": [[2, 58795, 1, 1, 0.33], [2, 54017, 1, 4, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
     "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
     "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
@@ -854,7 +854,7 @@
    "contribution": 120,
    "gold": [150, 250],
    "rolls": [[2, 58796, 1, 1, 0.5], [2, 54017, 1, 5, 1], [2, 50001, 1, 1, 0.25], [2, 11043, 1, 1, 0.1]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
     "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
     "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
@@ -871,7 +871,7 @@
    "contribution": 320,
    "gold": [200, 350],
    "rolls": [[2, 58796, 1, 4, 1], [2, 54017, 2, 6, 1], [2, 50001, 1, 1, 0.25]],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Winter Pathfinder § Event Stage (x30/x70/x120, EX x0-320; § Oil Caps: EX Points 320) + wiki CN 冬日的寻路人 (贡献值*30/*70/*120, EX 最高300+) + wiki JP イベント296_共闘　冬の案内人 § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)",
     "gold": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display",
     "rolls": "EN wiki Winter Pathfinder § Event Stage (Rewards) and § Equipment Drops ('Possible equipment blueprint drops from Hard (~10% chance) and EX maps': Triple 152mm B-38 MK 5 Designs = item 11043); ids from the expedition's award_display"
@@ -881,7 +881,7 @@
     "gold": "weak (EN wiki only; it does not repeat the series' pattern)",
     "rolls": "weak (EN wiki only, '~'; differs from the series: blueprint 25/33/50 %, Oxy-cola 25 % in all)"
    },
-   "_sin_fuente": [
+   "_no_source": [
     "Triple 152mm B-38 MK5 design (item 11043) in the EX: the EN wiki says it can drop in the EX but gives no chance or amount; left out of the rolls"
    ]
   },
@@ -889,13 +889,13 @@
    "name": "Fight On, Royal Maids! (Part 3), Easy (Lv. 20)",
    "contribution": 30,
    "rolls": [],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
     "contribution": "medium (EN, CN and JP agree)"
    },
-   "_sin_fuente": [
+   "_no_source": [
     "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58719, parts 54015, Oxy-cola 50001. Without gold or rolls the engine gives only the contribution."
    ]
   },
@@ -903,13 +903,13 @@
    "name": "Fight On, Royal Maids! (Part 3), Normal (Lv. 50)",
    "contribution": 70,
    "rolls": [],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
     "contribution": "medium (EN, CN and JP agree)"
    },
-   "_sin_fuente": [
+   "_no_source": [
     "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58720, parts 54017, Oxy-cola 50001. Without gold or rolls the engine gives only the contribution."
    ]
   },
@@ -917,13 +917,13 @@
    "name": "Fight On, Royal Maids! (Part 3), Hard (Lv. 90)",
    "contribution": 120,
    "rolls": [],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
     "contribution": "medium (EN, CN and JP agree)"
    },
-   "_sin_fuente": [
+   "_no_source": [
     "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58721, parts 54017, Oxy-cola 50001; special design Sea Fury T0 (11053) in Hard and EX, without a chance. Without gold or rolls the engine gives only the contribution."
    ]
   },
@@ -932,13 +932,13 @@
    "ex": true,
    "contribution": 318,
    "rolls": [],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Fight On, Royal Maids! (Part 3) § Event Stage (x30/x70/x120 Contribution Pts, EX x0-318) + wiki CN 战斗！皇家女仆队3rd？ (贡献值*30/*70/*120, EX 目前300+) + wiki JP イベント281_戦え！ロイヤルメイド隊3rd § ドロップ報酬 (30Pt/70Pt/120Pt, EX 〜Pt)"
    },
    "_fuerza": {
     "contribution": "medium for the cap of 318 (EN; CN 'more than 300')"
    },
-   "_sin_fuente": [
+   "_no_source": [
     "gold and rolls without a source: the EN wiki names 'Coins, Equipment Blueprint, Random T2/T3 Parts, Oxy-cola' without amounts or chances; CN and JP only list the items. Items identified (award_display): design pool 58721, parts 54017, Oxy-cola 50001; special design Sea Fury T0 (11053) in Hard and EX, without a chance. Without gold or rolls the engine gives only the contribution."
    ]
   },
@@ -951,7 +951,7 @@
     [2, 54012, 1, 4, 1],
     [2, 50001, 1, 1, 0.1]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -974,7 +974,7 @@
     [2, 54017, 1, 4, 1],
     [2, 50001, 1, 1, 0.25]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -998,7 +998,7 @@
     [2, 50001, 1, 1, 0.4],
     [2, 11052, 1, 1, 0.1]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -1023,7 +1023,7 @@
     [2, 50001, 1, 1, 0.4],
     [2, 11052, 1, 2, 0.25]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Angel of the Iris § Event Stage (x30/x70/x120 Contribution Pts, EX x0-287)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -1046,7 +1046,7 @@
     [2, 54012, 1, 4, 1],
     [2, 50001, 1, 1, 0.1]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Joint Battle Mystery Investigation § Event Stage (x30/x70/x120 Contribution Pts, EX x0-273)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -1069,7 +1069,7 @@
     [2, 54017, 1, 4, 1],
     [2, 50001, 1, 1, 0.25]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Joint Battle Mystery Investigation § Event Stage (x30/x70/x120 Contribution Pts, EX x0-273)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -1093,7 +1093,7 @@
     [2, 50001, 1, 1, 0.4],
     [2, 11006, 1, 1, 0.1]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Joint Battle Mystery Investigation § Event Stage (x30/x70/x120 Contribution Pts, EX x0-273)",
     "gold": "inferred",
     "rolls": "inferred"
@@ -1118,7 +1118,7 @@
     [2, 50001, 1, 1, 0.4],
     [2, 11006, 1, 2, 0.25]
    ],
-   "_fuente": {
+   "_source": {
     "contribution": "wiki EN Joint Battle Mystery Investigation § Event Stage (x30/x70/x120 Contribution Pts, EX x0-273)",
     "gold": "inferred",
     "rolls": "inferred"

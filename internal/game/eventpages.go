@@ -1036,8 +1036,8 @@ func (tx *Tx) buySelectableGoods(config activityConfig, req *protobuf.CS_11202, 
 // client after the reply (data1 the total, data4 what is left), and so do the
 // rankings of that PT: the client takes the price from them too (playerconst.lua
 // reducePlayerOwn, UpdatePTRank), and the map's "Total" and the "Collect N PT"
-// missions went back until the next login. Static audit
-// of the rotations, A3: without it every purchase of those shops was refused.
+// missions went back until the next login. Without it
+// every purchase of those shops was refused.
 func (tx *Tx) spendPTItem(item, price uint32, now time.Time) error {
 	spent, err := tx.SpendVirtualItem(tx.ctx, db.SpendVirtualItemParams{CommanderID: tx.commanderID, ItemID: item, Count: price})
 	if err != nil {

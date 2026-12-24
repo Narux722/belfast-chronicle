@@ -168,9 +168,9 @@ func drawDonateTasks() db.IDList {
 	return db.IDList(ids[:min(int(guildDonateTaskNum), len(ids))])
 }
 
-// motor: the guild donation tasks rotated (E1)
+// motor: the guild donation tasks rotated
 // rotateDonateTask is tasks with done replaced by a contribution not in the
-// list (local, E1); the list as it is when every contribution is in it.
+// list; the list as it is when every contribution is in it.
 func rotateDonateTask(tasks db.IDList, done uint32) db.IDList {
 	var free []uint32
 	for _, id := range guildContributionIDs {

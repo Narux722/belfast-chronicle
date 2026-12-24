@@ -519,7 +519,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 // above gameset level_get_proficency, or at that level with exp left.
 func feedsClass(ship db.Ship) bool {
 	return shipLevelings[ship.TemplateID].accumulate &&
-		(ship.Level > levelGetProficency || ship.Level == levelGetProficency && ship.Exp > 0)
+		(ship.Level > levelGetProficency || ship.Level == levelGetProficency && ship.Exp > 0) // motor: the level at which the client begins it (finishstagecommand.lua)
 }
 
 // battleMVP is the ship of the statistics that dealt the most damage (the
