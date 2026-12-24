@@ -16,7 +16,10 @@ package game
 //     the cost, adds each prize of number to the pool's counts and shows
 //     award_list; it only asks with resources enough and prizes left, and
 //     up to all that is left at once (lotterylayer.lua, the "max" button);
-//   - cmd 2 keeps the pool the page shows (data1 = arg1); cmd 3 keeps a list
+//   - data1 is the pool the page shows, the first one to begin with: a 0, or
+//     another number, leaves the window without a pool, and it doesn't open
+//     [lotterylayer.lua initActivityPools]; cmd 2 keeps it (data1 = arg1);
+//     cmd 3 keeps a list
 //     the terminal uses (data2_list = arg_list).
 //
 // The draw: each prize left with the same chance per unit left (the pool has
@@ -77,11 +80,15 @@ func lotteryPoolIDs(config activityConfig) []uint32 {
 	return ids
 }
 
-// lotteryInfo is the pools as the client reads them: a list per pool with
-// what was drawn, and the list cmd 3 left.
+// lotteryInfo is the pools as the client reads them: the one it shows, a list
+// per pool with what was drawn, and the list cmd 3 left.
 func lotteryInfo(config activityConfig, info *protobuf.ACTIVITYINFO, lists map[uint32][]*protobuf.KEYVALUE_P11) {
+	pools := lotteryPoolIDs(config)
+	if len(pools) > 0 && !slices.Contains(pools, info.GetData1()) {
+		info.Data1 = proto.Uint32(pools[0])
+	}
 	info.Date1KeyValueList = nil
-	for _, pool := range lotteryPoolIDs(config) {
+	for _, pool := range pools {
 		info.Date1KeyValueList = append(info.Date1KeyValueList, &protobuf.KEYVALUELIST_P11{Key: proto.Uint32(pool), ValueList: lists[pool]})
 	}
 	kept := slices.Clone(lists[lotteryList2])

@@ -227,6 +227,22 @@ func TestEngine_Lottery(t *testing.T) {
 	remove := func(n uint32) *protobuf.SC_11203 {
 		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5264), Cmd: proto.Uint32(1), Arg1: proto.Uint32(n), Arg2: proto.Uint32(pools[0])})
 	}
+	shown := func() uint32 {
+		list, err := game.activityList(t.Context(), c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, info := range list.GetActivityList() {
+			if info.GetId() == config.ID {
+				return info.GetData1()
+			}
+		}
+		t.Fatal("5264 isn't among the activities")
+		return 0
+	}
+	if got := shown(); got != pools[0] {
+		t.Errorf("a new commander is shown the pool %d, want the first, %d: the window doesn't open", got, pools[0])
+	}
 	if r := remove(1).GetResult(); r == 0 {
 		t.Error("drew without the pool's coin")
 	}
@@ -259,6 +275,9 @@ func TestEngine_Lottery(t *testing.T) {
 	}
 	if r := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(5264), Cmd: proto.Uint32(2), Arg1: proto.Uint32(pools[1])}).GetResult(); r != 0 {
 		t.Errorf("choosing a pool: result %d", r)
+	}
+	if got := shown(); got != pools[1] {
+		t.Errorf("shown the pool %d, chosen %d", got, pools[1])
 	}
 	if s := stateOf(t, game, c.ID, config); s.Data1 != pools[1] {
 		t.Errorf("data1 %d, expected %d", s.Data1, pools[1])
