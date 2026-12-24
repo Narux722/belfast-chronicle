@@ -629,7 +629,9 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 				reply.DropList = append(reply.DropList, prize...)
 			}
 			progress.DefeatCount++
-			progress.TodayDefeatCount++
+			if session.countsToday(time.Now()) { // motor: a Hard map's quota is of the day the sortie began (dailyquotas.go)
+				progress.TodayDefeatCount++
+			} // motor: idem
 			if err := queries.SaveChapterProgress(ctx, db.SaveChapterProgressParams(progress)); err != nil {
 				return err
 			}
@@ -643,6 +645,9 @@ func (game *Game) retreat(ctx context.Context, client *connection.Client, sessio
 	if err != nil {
 		return err
 	}
+	if err := game.tellHardQuota(ctx, client, session, time.Now()); err != nil { // motor: the Hard maps' quota (dailyquotas.go)
+		return err // motor: idem
+	} // motor: idem
 	// motor: the stars the client didn't count itself, shown now
 	// (chapterstars.go)
 	if starsUp {
