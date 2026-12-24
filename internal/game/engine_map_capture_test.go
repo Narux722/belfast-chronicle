@@ -127,7 +127,7 @@ func TestEngine_Map_CaptureTables(t *testing.T) {
 			}
 		}
 	}
-	if stages[true] != 24 || stages[false] != 24 {
+	if stages[true] != 24 && stages[true] != 0 || stages[false] != 24 { // the client no longer has Fallen Wings' own
 		t.Errorf("stages and modes with a Grand Capture: %v, not 24 of each event", stages)
 	}
 }

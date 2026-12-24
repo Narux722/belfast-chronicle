@@ -70,7 +70,7 @@ func TestEngine_Map_EventMoments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps, springTool, springSite, springMove}
+	known := []string{springBattles, springBattle, springDown, springEach, springStand, springNever, springCells, springBoss, springStory, springMoves, springStatus, springAfter, springSteps, springTool, springSite, springMove, springTurn}
 	for id, spring := range springs {
 		if mapEvents()[id] == nil || !slices.Contains(known, spring.when) || spring.when == springBattles && spring.count == 0 ||
 			(spring.when == springDown || spring.when == springEach) == (len(spring.expeditions) == 0) ||
@@ -580,7 +580,7 @@ func TestEngine_Map_LabyrinthHasAWay(t *testing.T) {
 		for range most {
 			up := map[[2]uint32]bool{}
 			for _, event := range template.events {
-				if event.kind == eventObstacle && session.blocked(event.at[0], event.at[1]) {
+				if event.kind == eventObstacle && event.spring.when != springCells && session.blocked(event.at[0], event.at[1]) { // the seals of beaten fleets open on the way
 					up[event.at] = true
 				}
 			}

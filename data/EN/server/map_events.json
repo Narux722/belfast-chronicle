@@ -1,5 +1,5 @@
 {
- "_comment": "Engine data: when each event of map_event_template springs, which the client's tables don't say. An event with a cell is on the map from the start, and its cell goes out as it springs, or shows up if it was hidden; and one without it springs as the map opens; the rest are here. when: battles, after count battles won against the map's fleets, as a wave; battle, after each battle won; down, once the fleets of those expeditions are down, and each, every time one goes down (fleets: by event, its expeditions); stand, when a fleet ends its move on the event's cell, once; cells, once the fleets that stood on those cells are down; boss, as the boss comes out; story, when a fleet reads the story of that event; moves, every count moves of the player's, the first of the stage's whose status is on; move, after that move of the player's, once (at: by event, the move); steps, once the player's fleets have gone count cells; after, right after that event; tool, as the map opens for a commander with that tool of the Atelier; site, one of the map's as the boss comes out; status, not an event that springs but a wall, up with those statuses on (0: none of the walls') and down with the others; never, not sprung (none now). No 'enabled': it is the official game.",
+ "_comment": "Engine data: when each event of map_event_template springs, which the client's tables don't say. An event with a cell is on the map from the start, and its cell goes out as it springs, or shows up if it was hidden; and one without it springs as the map opens; the rest are here. when: battles, after count battles won against the map's fleets, as a wave; battle, after each battle won; down, once the fleets of those expeditions are down, and each, every time one goes down (fleets: by event, its expeditions); stand, when a fleet ends its move on the event's cell, once; cells, once the fleets that stood on those cells are down; boss, as the boss comes out; story, when a fleet reads the story of that event; moves, every count moves of the player's, the first of the stage's whose status is on; move, after that move of the player's, once (at: by event, the move); turn, after each battle won, the first of the stage's whose status is on; steps, once the player's fleets have gone count cells; after, right after that event; tool, as the map opens for a commander with that tool of the Atelier; site, one of the map's as the boss comes out; status, not an event that springs but a wall, up with those statuses on (0: none of the walls') and down with the others; never, not sprung (none now). No 'enabled': it is the official game.",
  "springs": [
   {
    "_source": "The community's spawn maps of 16-3 and 16-4 (Suchiguma, Chapter 16 Mechanics, updated on 2026-03-27) mark each fleet with the battles it comes after, 0, 1 or 2, and its cell, kind and size: the three events of each stage, fleet by fleet. Footage of the official game shows the same (medium).",
@@ -173,6 +173,207 @@
    "_source": "The client warns at the end of the turns 2, 4, 6... that the zone grows (round_gametip) and wiki JP says the notice comes right before it does: each column with the move after its notice. wiki EN: 'every second movement a column'; the official notes, CN 2021-12-29: 'grows with the turns' (medium).",
    "when": "move",
    "at": {"606": 3, "607": 5, "608": 7, "609": 9, "610": 11, "611": 13, "612": 15, "613": 17, "614": 19, "615": 21, "616": 23, "622": 25}
+  },
+  {
+   "_source": "wiki JP, 仮想繋げし共時性, SP3: 'the damage zone comes in from the left, a column at a time: the first after 3 moves and from then on one every 2, with a notice', which are the turns of the client's round_gametip (medium). Approaching Storm's P7 has the same events.",
+   "when": "move",
+   "at": {
+    "104": 3,
+    "105": 5,
+    "106": 7,
+    "107": 9,
+    "108": 11,
+    "109": 13,
+    "110": 15,
+    "111": 17,
+    "112": 19,
+    "113": 21,
+    "114": 23,
+    "165": 3,
+    "166": 5,
+    "167": 7,
+    "168": 9,
+    "169": 11,
+    "170": 13,
+    "171": 15,
+    "172": 17,
+    "173": 19,
+    "174": 21
+   }
+  },
+  {
+   "_source": "wiki JP, 仮想繋げし共時性: on SP3, by [row, column], beating [1, 2] opens [1, 3] and [5, 2]; [3, 5], [6, 7]; [4, 8], [2, 7] (medium). On SP2 and on hololive's T5, whose walls have the same marks, one on each of the fleets that open them [client: gametip map_event_stop_tip, 'Step on mechanisms to remove obstacles of the same color'], all of them: inferred.",
+   "when": "cells",
+   "cells": {
+    "90": [
+     [
+      4,
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      6
+     ]
+    ],
+    "91": [
+     [
+      4,
+      3
+     ]
+    ],
+    "92": [
+     [
+      0,
+      1
+     ]
+    ],
+    "93": [
+     [
+      2,
+      6
+     ]
+    ],
+    "142": [
+     [
+      1,
+      2
+     ]
+    ],
+    "96": [
+     [
+      1,
+      2
+     ]
+    ],
+    "97": [
+     [
+      1,
+      2
+     ]
+    ],
+    "100": [
+     [
+      3,
+      5
+     ]
+    ],
+    "101": [
+     [
+      3,
+      5
+     ]
+    ],
+    "102": [
+     [
+      4,
+      8
+     ]
+    ],
+    "103": [
+     [
+      4,
+      8
+     ]
+    ],
+    "222": [
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "223": [
+     [
+      3,
+      7
+     ]
+    ],
+    "224": [
+     [
+      3,
+      3
+     ]
+    ],
+    "225": [
+     [
+      1,
+      1
+     ]
+    ],
+    "226": [
+     [
+      0,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "_source": "wiki JP, 仮想繋げし共時性: on SP4 the way to the boss is closed until three of its four elite fleets, the ones of [3, 5], [0, 1] and [0, 8], are down, and the fourth can be left (medium). They move: the fleets, and not their cells.",
+   "when": "down",
+   "fleets": {
+    "119": [
+     1220073,
+     1220074,
+     1220075
+    ],
+    "120": [
+     1220073
+    ],
+    "121": [
+     1220074
+    ],
+    "122": [
+     1220075
+    ]
+   }
+  },
+  {
+   "_source": "The client's text as its cell goes out is 'Successfully rescued Kizuna AI'. That a fleet does it by ending its move there, inferred.",
+   "when": "stand",
+   "events": [
+    94
+   ]
+  },
+  {
+   "_source": "The client's statuses 1, 'RED ALERT!: Kizuna AI is going to harass you during your next battle', and 2, 'Crisis Averted: nobody is going to harass you this time'; wiki JP: whether she comes can be seen before each battle (medium). That they take turns with each battle, inferred.",
+   "when": "turn",
+   "events": [
+    88,
+    89,
+    145,
+    146,
+    148,
+    149,
+    151,
+    152,
+    154,
+    155
+   ]
+  },
+  {
+   "_source": "wiki EN, Looking Glass of Fact and Fiction, New mechanic: 'Maps will periodically cycle between day and night'; the notes of CN, 2019-11-27: 'after a fixed number of moves' (medium). How many, inferred: 3, as the labyrinth of Daedalian Hymn.",
+   "when": "moves",
+   "count": 3,
+   "events": [
+    229,
+    230
+   ]
   }
  ]
 }

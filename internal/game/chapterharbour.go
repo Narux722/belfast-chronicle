@@ -184,6 +184,11 @@ func (session *chapterSession) reinforce(expedition uint32) *protobuf.CHAPTERCEL
 			return session.info.AiList[len(session.info.AiList)-1]
 		}
 	}
+	if free := session.freePlainCells(); len(free) > 0 { // inferred: with all of those taken, on any other
+		session.addChampion(free[0].GetPos().GetRow(), free[0].GetPos().GetColumn(), expedition)
+		session.newChampions = session.newChampions[:len(session.newChampions)-1]
+		return session.info.AiList[len(session.info.AiList)-1]
+	}
 	return nil
 }
 
@@ -201,12 +206,31 @@ func (session *chapterSession) launch(lair *protobuf.CHAPTERCELLINFO_P13) *proto
 		return nil
 	}
 	to := free[rand.IntN(len(free))]
-	session.addChampion(to[0], to[1], session.template.champions[rand.IntN(len(session.template.champions))])
+	brought := session.brought()
+	if len(brought) == 0 {
+		return nil
+	}
+	session.addChampion(to[0], to[1], brought[rand.IntN(len(brought))])
 	session.newChampions = session.newChampions[:len(session.newChampions)-1] // told by the act
 	return &protobuf.AI_ACT_P13{
 		AiPos:     cellPos(at[0], at[1]),
 		MapUpdate: []*protobuf.CHAPTERCELLINFO_P13{proto.CloneOf(session.info.AiList[len(session.info.AiList)-1])},
 	}
+}
+
+// brought are the fleets a lair brings: the stage's that aren't one themselves.
+// Line of Defense has only its Siren Strongholds in ai_expedition_list, and in
+// damage_by_id the elite fleets that hurt its harbour, which nothing else brings.
+func (session *chapterSession) brought() []uint32 {
+	fleets := slices.DeleteFunc(slices.Clone(session.template.champions), func(id uint32) bool { return expeditionTemplates[id].AI == lairAI })
+	if len(fleets) == 0 {
+		for _, entry := range harbourStages()[session.template.id].DamageByID {
+			if expeditionTemplates[entry[0]].AI != lairAI {
+				fleets = append(fleets, entry[0])
+			}
+		}
+	}
+	return fleets
 }
 
 // removeChampion takes an AI fleet off the map, as the client's
