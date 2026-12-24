@@ -250,6 +250,26 @@ func TestLocal_MiniGames_ScreenShowsTheRounds(t *testing.T) {
 	}
 }
 
+// TestLocal_MiniGames_ScreensOfThe2021Runs: with the rotation of 2021, whose rules bind
+// Juju Wrangler to its first hub, its screen shows the prizes of that run, and Manjuu
+// Salvaging Crew's too.
+func TestLocal_MiniGames_ScreensOfThe2021Runs(t *testing.T) {
+	if !withRotationActive(t, "r05") {
+		return
+	}
+	rows := ClientDerived(time.Now())["mini_game"]
+	for game, want := range map[string][]uint32{"28": {dropTypeItem, 59798, 1}, "30": {dropTypeResource, ResourceGold, 300}} {
+		row, _ := rows[game]["simple_config_data"].(map[string]any)
+		list, ok := row["drop"].([][]uint32)
+		if !ok {
+			list, ok = row["drop_ids"].([][]uint32)
+		}
+		if !ok || len(list) != 7 || !slices.Equal(list[1], want) {
+			t.Errorf("game %s: the screen gets %v, want %v on the second day", game, row, want)
+		}
+	}
+}
+
 // TestLocal_Monopoly_FurnitureOfTheRace: the fourth lap of the races of 2020 and 2022
 // gives their car.
 func TestLocal_Monopoly_FurnitureOfTheRace(t *testing.T) {
