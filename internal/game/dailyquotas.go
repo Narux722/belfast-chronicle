@@ -4,9 +4,11 @@ import (
 	"context"
 	"slices"
 	"sync"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -29,7 +31,17 @@ import (
 //   - both start over at the day change (DailyLevelProxy timeCall).
 //
 // The wins of the day are chapter_progress.today_defeat_count (counted on a
-// won retreat, back to 0 at the day change). The escort mode's
+// won retreat, back to 0 at the day change), on Hard maps only the ones of a
+// sortie that began that day.
+//
+// The game can't count the Hard ones by itself: it works out when a sortie
+// began from CURRENTCHAPTERINFO.time less chapter_template.time
+// (getStartTime), and that time has 365 days more, which is how a sortie has
+// no limit (chapterDueExtra). So SC_13201 goes again when a sortie on a Hard
+// map is won (tellHardQuota): with the battle that wins it, before the map
+// screen, which reads the quota as it opens (LevelMediator2:register).
+//
+// The escort mode's
 // count (escort_expedition_count) isn't kept: the engine has no escort map.
 // The local layer can lift the quotas.
 
@@ -77,6 +89,35 @@ var eliteQuota = sync.OnceValue(func() uint32 {
 	return gameset["elite_quota"]
 })
 
+// countsToday is whether winning the sortie at now takes one of the day's: on
+// Hard maps, only when it began today (ChapterOpCommand, IsSameDay).
+func (session *chapterSession) countsToday(now time.Time) bool {
+	return !chapterQuotaRules()[session.template.id].elite || sameServerDay(time.Unix(int64(session.info.GetStartTime()), 0), now)
+}
+
+// wonHardSortie is 1 with a sortie on a Hard map won and still on the map,
+// which the withdrawal will count, else 0.
+func wonHardSortie(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (uint32, error) {
+	session, err := loadChapter(ctx, queries, commanderID)
+	if err != nil || session == nil || !chapterQuotaRules()[session.template.id].elite || !session.won() || !session.countsToday(now) {
+		return 0, err
+	}
+	return 1, nil
+}
+
+// tellHardQuota sends SC_13201 with the Hard maps' quota once the sortie on
+// one is won.
+func (game *Game) tellHardQuota(ctx context.Context, client *connection.Client, session *chapterSession, now time.Time) error {
+	if !chapterQuotaRules()[session.template.id].elite || !session.won() || !session.countsToday(now) {
+		return nil
+	}
+	state, err := dailyLevelState(ctx, game.DB.Queries, client.CommanderID, now)
+	if err != nil {
+		return err
+	}
+	return client.Push(state)
+}
+
 // dailyQuotaCounts are the wins of the day the quotas count: on Hard maps
 // and per chapter with a count.
 func dailyQuotaCounts(ctx context.Context, queries *db.Queries, commanderID uint32) (elite uint32, chapters []*protobuf.EXPEDITION_DAILY_COUNT, err error) {
@@ -97,14 +138,18 @@ func dailyQuotaCounts(ctx context.Context, queries *db.Queries, commanderID uint
 			chapters = append(chapters, &protobuf.EXPEDITION_DAILY_COUNT{Id: proto.Uint32(row.ChapterID), Count: proto.Uint32(row.TodayDefeatCount)})
 		}
 	}
+	won, err := wonHardSortie(ctx, queries, commanderID, time.Now())
+	if err != nil {
+		return 0, nil, err
+	}
 	slices.SortFunc(chapters, func(a, b *protobuf.EXPEDITION_DAILY_COUNT) int { return int(a.GetId()) - int(b.GetId()) })
-	return elite, chapters, nil
+	return elite + won, chapters, nil
 }
 
 // fillDailyQuotas sets SC_13201's elite count, and with the login's the
 // chapters' counts too: the client appends chapter_count_list to its own
-// list on every SC_13201, so a later one (the Daily Raids' after a battle)
-// leaves it out.
+// list on every SC_13201, so a later one (the Daily Raids' after a battle, a
+// Hard map's once won) leaves it out.
 func fillDailyQuotas(ctx context.Context, queries *db.Queries, commanderID uint32, msg *protobuf.SC_13201, login bool) error {
 	elite, chapters, err := dailyQuotaCounts(ctx, queries, commanderID)
 	if err != nil {

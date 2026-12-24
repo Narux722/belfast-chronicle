@@ -499,6 +499,12 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if err != nil {
 		return err
 	}
+	// motor: the battle that wins a Hard map takes one of the day's quota (dailyquotas.go)
+	if win {
+		if err := game.tellHardQuota(ctx, client, session, time.Now()); err != nil {
+			return err
+		}
+	}
 	// capture: the mailbox counts follow the result (mail arrived meanwhile)
 	counts, err := mailCounts(ctx, game.DB.Queries, client.CommanderID)
 	if err != nil {
