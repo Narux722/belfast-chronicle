@@ -132,8 +132,7 @@ var (
 		// addDrawTickets) [client: uschristmas2024page.lua awardNum, drop.lua]
 		122: true,
 	}
-	// 57 (mini-games) is handled since phase 2: hub tickets, stages and the
-	// final reward tested on r10 (5310)
+	// 57 (mini-games) is handled: hub tickets, stages and the final reward
 	checkTryTypes  = map[uint32]bool{60: true}
 	checkTypeNames = map[uint32]string{
 		0: "nothing", 1: "banner", 3: "7-day login", 4: "level rewards", 6: "monthly sign-in",

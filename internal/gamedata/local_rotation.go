@@ -242,7 +242,7 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// with the overlay's rows (the client version's own events, which the
 	// data dir lacks): else they were never closed and their limited
-	// constructions doubled a pool (P6, 2026-11-29)
+	// constructions doubled a pool
 	if overlay := overlayRule("activity_template"); overlay != nil {
 		if raw, _, _, err = applyRules("activity_template", raw, []Rule{*overlay}); err != nil {
 			return nil, err
@@ -412,7 +412,7 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// the open boss stage pages' stages (activity_single_enemy) fight in the
 	// rotation's window: BossSingleEnemyData:InTime reads their own official
-	// dates (From Zero to Hero, 5260 in r11; static audit of the rotations B, A1)
+	// dates (From Zero to Hero, 5260)
 	if stages := bossStages(openIDs, official); len(stages) > 0 {
 		rules["activity_single_enemy"] = append(rules["activity_single_enemy"], Rule{
 			Comment: "rotation " + rotation.ID + ": boss stages of the open pages",
@@ -433,7 +433,7 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// the open PT pages' buffs and idol training last until the rotation ends:
 	// their activity_event_pt buff_time is the official run's date
-	// (ActivityPtData:isInBuffTime; static audit of the rotations, M2)
+	// (ActivityPtData:isInBuffTime)
 	if pages := ptBuffPages(openIDs, official); len(pages) > 0 {
 		raw, _ := json.Marshal(rotationEndFor(endFrom, config.DurationDays))
 		rules["activity_event_pt"] = append(rules["activity_event_pt"], Rule{

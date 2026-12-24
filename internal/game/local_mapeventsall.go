@@ -19,7 +19,7 @@ package game
 // A modified client does the rest (the Heart-Linking PT page's
 // button, getLastMapForActivity keeping to the event asked for).
 //
-// The main event (the user's rule, 2026-11-30): the one with a UR (a limited
+// The main event: the one with a UR (a limited
 // construction with a UR exchange, ship_data_create_exchange); among several,
 // the newest (official_start); none, the newest. A rotation entry's
 // "main_event" (its name) picks another.

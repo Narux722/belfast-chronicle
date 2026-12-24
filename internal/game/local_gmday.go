@@ -12,9 +12,8 @@ package game
 // from gamedata.Zone(), the client from the monday_0oclock_timestamp sent at
 // login (TimeMgr._sAnchorTime: floor((t - anchor) / 86400)). "$ day" moves
 // that clock forward to the next day, in whole days, so the day keeps starting
-// at the zone's midnight (22:00 in Uruguay for UTC-1; the user, 2026-12-07:
-// the day should change at 10 pm; before, the clock moved by what was left of
-// the day and the day's start moved with it): daily missions, Daily Raids,
+// at the zone's midnight (moving the clock by what is left of the day would move
+// the day's start with it): daily missions, Daily Raids,
 // minigame plays, login days, the day's PT bonus and the rest start over, as
 // at midnight. It is kept in server_clock.json
 // (day_shift_seconds, read at start: entrypoint/local_clock.go), and the

@@ -2,7 +2,7 @@
 
 package game
 
-// Reward packs (local, 2026-11-30, the user's idea): where a reward list
+// Reward packs: where a reward list
 // the game shows has a fixed size (a Daily Raid stage card shows 4, a
 // Handbook task 3, a Research card about 4) and the server gives more than
 // the official list, the list's first entry is a pack: a display-only item

@@ -48,7 +48,7 @@ func loadDailyTasks() error {
 		return nil
 	}
 	if !file.Enabled || (file.DailyReset != nil && !*file.DailyReset) || (file.EventDailies != nil && !*file.EventDailies) {
-		logger.WithFields("DailyTasks").Warn("daily_tasks.json can't turn off the daily missions of each server day or the event dailies any more (engine, plan F2 D3): ignored")
+		logger.WithFields("DailyTasks").Warn("daily_tasks.json can't turn off the daily missions of each server day or the event dailies any more, they are the official game's: ignored")
 	}
 	if !file.Enabled {
 		logger.WithFields("DailyTasks").Info("off")

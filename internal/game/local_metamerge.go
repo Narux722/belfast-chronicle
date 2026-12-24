@@ -281,7 +281,7 @@ func (tx *Tx) mergeMetaGroup(group uint32, ships []db.Ship) ([]string, error) {
 	line := fmt.Sprintf("%s (group %d): ship %d stays (level %d, Rigging Fortification %d -> %d exp, %d steps; %d skills raised); removed %v",
 		name, group, keep.ship.ID, level, keep.exp, mergedExp, len(keep.repairs)-before, raised, removed)
 	for _, item := range sortedKeys(crystals) {
-		line += fmt.Sprintf("; cristales: %d x %d", crystals[item], item)
+		line += fmt.Sprintf("; crystals: %d x %d", crystals[item], item)
 	}
 	return []string{line}, nil
 }
