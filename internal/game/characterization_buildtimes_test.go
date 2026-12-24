@@ -176,9 +176,9 @@ func TestEngine_Construction_Times(t *testing.T) {
 	// 27 from the collection, 4 more with client 9.4.85 (Normandie, Georges
 	// Leygues, Clemenceau META and Cassard, the EN wiki's ship table), and the 7
 	// of the banners of 2018 and 2019 it no longer lists as built (their events),
-	// with 6 more of the events of 2018 to 2020
-	if len(wiki) != 44 {
-		t.Fatalf("%d ships in build_times.wiki.json, expected 44", len(wiki))
+	// with 12 more of the events of 2018 to 2020
+	if len(wiki) != 50 {
+		t.Fatalf("%d ships in build_times.wiki.json, expected 50", len(wiki))
 	}
 	if wiki[805041] != 22340 || buildTimes[805041] != 22340 {
 		t.Errorf("Normandie: wiki %d, engine %d; the EN wiki says 06:12:20", wiki[805041], buildTimes[805041])
