@@ -95,6 +95,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - The missions of Trento and of the two portrait frames of 2019 show what they give.
 - **The pages of Visitors Dyed in Red and Visitors from Another Dimension** (r01) are in the events list: a rule from before they had a screen hid them. The last mission of Dreamwaker's Butterfly asks for all the others, and the sailing game of r10 gives the gear pack of 2023 on its fifth day.
 - **Prizes that couldn't be reached**: the five daily passes of Spring Auction Adventure's raid boss, without which its EX battle never opened, with its last mission; and Moonlit Chrome, the car of the fourth lap of Manjuu Grand Prix II. The gacha of Fallen Wings holds what it held in 2018. The screens of the mini-games list what their rounds give in each run.
+- **The pages of the first events are theirs again**: Summer Offensive?, Back to School, Sea Star on Shore, Halloween, Tea Time with its puzzle, Class Z-23 Sensei, Holy Night Festival, the maps of Strive, Wish and Strategize and the Lunar New Year of 2019, with its board and the Nian, as the EN client of those days had them, and not as their permanent versions.
 
 ### Shop, packs and outfits
 
