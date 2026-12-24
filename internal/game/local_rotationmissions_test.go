@@ -50,12 +50,6 @@ func TestLocal_Rotation_EveryMissionIsCounted(t *testing.T) {
 	}
 }
 
-// puzzlesWithoutPrize are puzzles nothing is given for the whole of, and why
-// that is known.
-var puzzlesWithoutPrize = map[uint32]string{
-	5093: "the Secret Orbs open the dojo's levels, and the wiki names no prize for the seven",
-}
-
 // TestLocal_Rotation_EveryPuzzleCanBeDone: every piece of the puzzles a rotation
 // opens comes from something it opens too (a mission, the points, a shop, a
 // minigame) or from a map, and completing one gives something.
@@ -119,7 +113,7 @@ func TestLocal_Rotation_EveryPuzzleCanBeDone(t *testing.T) {
 						t.Errorf("%d: nothing gives the piece %d", config.ID, piece)
 					}
 				}
-				if puzzlesWithoutPrize[config.ID] == "" && len(puzzleClueRows()[config.ID].Placed) == 0 && len(puzzleCompletionDrops(tables.clients[config.ID])) == 0 && len(puzzleCompleteDrops(config.ID)) == 0 {
+				if len(puzzleClueRows()[config.ID].Placed) == 0 && len(puzzleCompletionDrops(tables.clients[config.ID])) == 0 && len(puzzleCompleteDrops(config.ID)) == 0 {
 					t.Errorf("%d gives nothing for the whole puzzle", config.ID)
 				}
 			}

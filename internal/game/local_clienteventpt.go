@@ -25,6 +25,7 @@ package game
 // official one it scales.
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"strconv"
@@ -223,5 +224,37 @@ func mapsKeys[V any](m map[uint32]V) []uint32 {
 func clientTaskAwards(set func(table, key, field string, value any)) {
 	for _, id := range slices.Sorted(maps.Keys(officialTaskAwards())) {
 		set("task_data_template", strconv.FormatUint(uint64(id), 10), "award_display", officialTaskAwards()[id])
+	}
+}
+
+// clientMiniGameRounds are the lists the mini-games' screens show of what each
+// round gives, for the hubs whose rounds give another (minigamestagedrops.go):
+// one prize a round, the first.
+func clientMiniGameRounds(set func(table, key, field string, value any)) {
+	for _, id := range slices.Sorted(maps.Keys(miniGames)) {
+		game := miniGames[id]
+		rounds, ok := miniGameStageDrops().hubs[game.HubID]
+		if !ok || len(game.stages) == 0 {
+			continue
+		}
+		shown := make([][]uint32, 0, len(rounds))
+		for _, drops := range rounds {
+			if len(drops) > 0 {
+				shown = append(shown, drops[0])
+			}
+		}
+		if len(shown) != len(rounds) || slices.EqualFunc(shown, game.stages, slices.Equal) {
+			continue
+		}
+		simple := map[string]any{}
+		if json.Unmarshal(game.SimpleConfigData, &simple) != nil {
+			continue
+		}
+		list := "drop_ids"
+		if _, named := simple[list]; !named {
+			list = "drop"
+		}
+		simple[list] = shown
+		set("mini_game", strconv.FormatUint(uint64(id), 10), "simple_config_data", simple)
 	}
 }
