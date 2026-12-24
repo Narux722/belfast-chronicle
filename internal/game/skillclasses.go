@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math" // motor: skill_learncost_up (benefitbuffs.go)
+	"slices" // motor: quickFinishesAllowed
 	"strconv"
 	"time"
 
@@ -185,10 +186,23 @@ func quickFinishesUsed(commander db.Commander, now time.Time) uint32 {
 }
 
 // quickFinishesAllowed is how many lessons a day the running buff activities
-// finish instantly.
-func quickFinishesAllowed(now time.Time) uint32 {
+// finish instantly, the commander's own ones (a new commander's) too.
+//
+// motor: getDailyFinishCnt (NavalAcademyProxy) reads every activity the client has.
+func quickFinishesAllowed(ctx context.Context, queries *db.Queries, commanderID uint32, now time.Time) (uint32, error) {
+	configs := openActivities(now)
+	own, err := commanderActivities(ctx, queries, commanderID, now) // motor: idem
+	if err != nil {                                                 // motor: idem
+		return 0, err // motor: idem
+	} // motor: idem
+	for id, end := range own { // motor: idem
+		if config, ok := activityConfigs[id]; ok && (end == 0 || int64(end) > now.Unix()) && // motor: idem
+			!slices.ContainsFunc(configs, func(open activityConfig) bool { return open.ID == id }) { // motor: idem
+			configs = append(configs, config) // motor: idem
+		} // motor: idem
+	} // motor: idem
 	var n uint32
-	for _, config := range openActivities(now) {
+	for _, config := range configs {
 		if config.Type != activityTypeBuff {
 			continue
 		}
@@ -200,7 +214,7 @@ func quickFinishesAllowed(now time.Time) uint32 {
 			n += skillLearnBuffs[buff]
 		}
 	}
-	return n
+	return n, nil
 }
 
 // navalAcademy is SC_22001, NavalAcademyProxy's state: the levels of the
@@ -376,7 +390,11 @@ func (game *Game) handleQuickFinishLesson(client *connection.Client, req *protob
 		}
 		now := time.Now()
 		used := quickFinishesUsed(commander, now)
-		if used >= quickFinishesAllowed(now) {
+		allowed, err := quickFinishesAllowed(ctx, tx.Queries, client.CommanderID, now) // motor: the commander's own activities too
+		if err != nil {                                                                // motor: idem
+			return err // motor: idem
+		} // motor: idem
+		if used >= allowed {
 			return errRefused
 		}
 		class, err := tx.GetSkillClass(ctx, db.GetSkillClassParams{CommanderID: client.CommanderID, RoomID: req.GetRoomid()})
