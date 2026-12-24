@@ -127,6 +127,9 @@ The longest list of fixes so far. What a player notices first:
 - **Good Morning Azur Lane** (the collaboration with hololive, November 2019): its wheel refused every spin, and with it the seven missions it hands out and their furniture, Indoor Ocean. It spins once a day, without repeating, and pays the furniture after the seventh.
 - **The prize draws of Fallen Wings and Winter's Crown** didn't open for a commander who hadn't picked a pool yet. They open on the first one.
 - **Band of Bulins** (April Fools of 2022): the page lights its three stars, opens its battle and gives the Oath of the Bulins.
+- **The pages of points that count what is spent** ("Use 500 Oil") went on in the game and not in the server, which refused every claim: Iris of Light and Dark, Ashen Simulacrum, the Atre Akihabara Collaboration and Sweets Sanctuary, with their outfits, ship and materials.
+- **Four mini-events of the gallery** (Halloween Chaos, A Foreign Idol?, Enchanting Snowy Night and U-410's Special Training) never counted a battle, and couldn't be ended.
+- **The popularity poll gives its "Total Votes" rewards**, twenty of them from 60 to 1,500 votes; the votes cast before count too.
 
 ## Rewards, missions and the depot
 

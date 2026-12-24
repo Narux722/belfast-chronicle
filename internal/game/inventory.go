@@ -114,6 +114,9 @@ func (tx *Tx) SpendResource(resourceID, amount uint32) error {
 	if err == nil && resourceID == ResourceGold {
 		tx.event(TaskEvent{SubType: TaskSubSpendGold, Count: amount})
 	}
+	if err == nil {
+		err = tx.creditSpentPT(resourceID, amount) // motor: the PT pages that count it (eventpt.go)
+	}
 	return err
 }
 
