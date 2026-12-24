@@ -196,8 +196,12 @@ func TestLocal_ExerciseLadder_CommanderStartsBelow(t *testing.T) {
 	rows := exerciseLadderRows(serverNow())
 	lowest := rows[len(rows)-1].Score
 	merged := withExerciseBots(exerciseStandings{{ID: 1, Name: "Tester", Level: 10, Score: lowest}})
-	if place := merged.rank(1); int(place) != len(merged) {
-		t.Fatalf("the commander tied with the last bot stands %d of %d", place, len(merged))
+	// the bots of exercise_bots.json's own list keep a fixed score, which the ladder's
+	// last one is above of on some days of the season: only the ladder's are looked at
+	for _, row := range merged[merged.rank(1):] {
+		if isLadderBot(row.ID) {
+			t.Fatalf("the commander tied with the last bot stands above %d", row.ID)
+		}
 	}
 	for i := 1; i < len(rows); i++ {
 		if rows[i].Score == rows[i-1].Score && census.byNumber[rows[i].ID-censusRivalID(0)].power > census.byNumber[rows[i-1].ID-censusRivalID(0)].power {
