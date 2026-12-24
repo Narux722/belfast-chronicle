@@ -4757,6 +4757,9 @@
     {"comment": "Black Friday Akashi's Fire Sale of 2022 (30853, r07): the client's row was changed on 2023-12-21, for a later run: its fifth reward was 2 T4 Offensive Skill Books and no longer says which bag counts. The row of the event, from the public EN data history (AzurLaneData 227563c5, 2022-11-24).", "ids": [30853], "set": {"drop_client": [[5, 238, 1], [2, 54018, 5], [2, 20001, 10], [2, 20013, 2], [2, 16004, 2], [2, 15006, 1]], "convert_pay": [[139, 1]]}},
     {"comment": "Black Friday Akashi's Fire Sale of 2023 (5081, r10): the client's row was changed on 2023-12-21, for a later run, with other rewards from the second to the fifth, and the 300-gem coupon that its page 5080 spends was gone with them. The row of the event, from the public EN data history (AzurLaneData 0dfd4dfb, 2023-12-07); the EN notice of 2023-11-16 says the same.", "ids": [5081], "set": {"drop_client": [[2, 42050, 10], [2, 54018, 5], [2, 58992, 1], [2, 20013, 2], [2, 16004, 2], [2, 15006, 1]], "convert_pay": [[145, 1]]}}
   ],
+  "chapter_template": [
+    {"comment": "Steel Sakura (Ink-Stained Steel Sakura, B2 and D2): their icon names a picture that no EN client had, and the stage's window showed none. It is the one the fight itself puts on that boss.", "ids": [1110006, 1110016], "set": {"icon": ["sairenzhongxun"]}}
+  ],
   "expedition_data_template": [
     {"comment": "The three bosses of Sea Battle Royale! (Virtual Connection Synchronicity): the mark over each one was a number, 1 to 3, that only the client of 2019 read; now it is the name of a picture. By what each one has: 1 more volleys (attack), 2 a shield, 3 twice the shells (the same three names, in that order, are on the boss of the hololive collaboration).", "ids": [1220123], "set": {"bufficon": ["gongneng"]}},
     {"comment": "The same: the shield.", "ids": [1220103], "set": {"bufficon": ["jiahu"]}},
