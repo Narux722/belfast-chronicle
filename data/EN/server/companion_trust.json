@@ -27,6 +27,13 @@
       },
       "_source": "Sharing Sweet Slumbers, Shinano-chan: wiki EN, its Trust drops (Heart-Linking Harmony)"
     },
+    {"activity": 30148, "ship_group": 10221, "event_maps": [30136, 30137], "event_stages": {"A": 10, "B": 12, "C": 14, "D": 16, "SP": 18}, "_source": "Today's Debut, Tomorrow's Star!, Li'l Sandy: wiki EN, its Friendship Points (Scherzo of Iron and Blood), twice when she takes part in the boss battle and survives"},
+    {"activity": 30282, "ship_group": 1050007, "event_maps": [30284], "event_stages": {"T1": 7, "TS1": 7, "T2": 8, "TS2": 8, "T3": 9, "TS3": 9, "T4": 11, "TS4": 11, "T5": 12, "TS5": 12, "T6": 14, "SP": 20}, "_source": "Mio's Divination Hall, Ookami Mio: wiki EN Looking Glass of Fact and Fiction, its Friendship Points"},
+    {"activity": 30392, "ship_group": 20404, "_source": "Little Royal Knight, Little Renown: wiki EN, its Trust drops. The event's stages were the rerun of Crimson Echoes' (A 10, B 12, C 14, D 16, SP 18)"},
+    {"activity": 955, "ship_group": 30407, "event_maps": [929, 930], "event_stages": {"A": 10, "B": 12, "C": 14, "D": 16, "SP": 18}, "_source": "Young Tactician's Learning Log, Amagi-chan, the first run: wiki EN, its Trust drops (Daedalian Hymn)"},
+    {"activity": 30186, "campaign": {"3": 30, "4": 40, "5": 50, "6": 60, "7": 70, "8": 80, "9": 100, "10": 120, "11": 120, "12": 150, "13": 180, "14": 180, "15": 180, "16": 180}, "event_maps": [30172, 30173], "event_stages": {"A": 30, "B": 50, "C": 70, "D": 100}, "_source": "Superstar of the Blue Seas, Seal Observation Reports: wiki EN, by chapter up to 13 and by stage of Ashen Simulacrum. Chapters 14 to 16, which came later, as 13 (deduced); the SOS missions gave them too, without amounts"},
+    {"activity": 30357, "campaign": {"3": 70, "4": 80, "5": 90, "6": 100, "7": 110, "8": 120, "9": 130, "10": 140, "11": 150, "12": 160, "13": 170, "14": 180, "15": 190, "16": 200}, "_source": "Welcome to Sofmap!, Akashi's Coupons: wiki JP, event 121, by chapter up to 13, 10 more each; 14 to 16 go on the same way (deduced). The event's stages were the rerun of The Solomon Ranger's (70, 90 and 120)"},
+    {"activity": 1020, "campaign": {"3": 120, "4": 150, "5": 180, "6": 220, "7": 270, "8": 350, "9": 450, "10": 550, "11": 750, "12": 850, "13": 1000, "14": 1150, "15": 1150, "16": 1150}, "_source": "Popularity Poll 2019, Support Points: wiki EN Popularity Poll, by chapter up to 14; 15 and 16, as 14 (deduced). The official one now and then asked for a small game before giving them, which isn't here"},
     {
       "activity": 5321,
       "ship_group": 40313,
