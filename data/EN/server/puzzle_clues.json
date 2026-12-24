@@ -26,7 +26,7 @@
       "placed": [[1, 622, 400]]
     },
     "4733": {
-      "_comment": "One-Punch! Bulin! (2023, r04): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. The reward, the augment Ultra Rainbow Hammer (EN wiki, 'progress towards unlocking the Ultra Rainbow Hammer')",
+      "_comment": "One-Punch! Bulin! (2023): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. The reward, the augment Ultra Rainbow Hammer (EN wiki, 'progress towards unlocking the Ultra Rainbow Hammer')",
       "complete": [[21, 9000, 1]],
       "clues": [
         {"chapter": 102, "piece": 60306, "box": 10129},
@@ -36,7 +36,7 @@
       ]
     },
     "5879": {
-      "_comment": "The Bulin Brigade in: Down with the Megacorp! (2025, r10): l on 1-4 and n on 2-4 (EN wiki, Clue locations), pieces 65583 and 65585 (drop_picturepuzzle), boxes 10133-10134 ('线索', event9; puzzleclues.go). Reward: The Bulin Bringer of Justice, skin 100021 (EN wiki, Reward)",
+      "_comment": "The Bulin Brigade in: Down with the Megacorp! (2025): l on 1-4 and n on 2-4 (EN wiki, Clue locations), pieces 65583 and 65585 (drop_picturepuzzle), boxes 10133-10134 ('线索', event9; puzzleclues.go). Reward: The Bulin Bringer of Justice, skin 100021 (EN wiki, Reward)",
       "clues": [
         {"chapter": 104, "piece": 65583, "box": 10133},
         {"chapter": 204, "piece": 65585, "box": 10134}
@@ -44,7 +44,7 @@
       "complete": [[7, 100021, 1]]
     },
     "50493": {
-      "_comment": "Operation: Shining Bulin (2026, r13): g on 1-4 and c on 2-4 (EN wiki, Clue locations; gametip SuperBulin2_tip3/5), pieces 60602 and 60604 (drop_picturepuzzle), boxes 10145-10146 ('Clue', event10; puzzleclues.go). Reward: Transform! Magical Girl ★ Bulin!, skin 100002 (EN wiki, Reward)",
+      "_comment": "Operation: Shining Bulin (2026): g on 1-4 and c on 2-4 (EN wiki, Clue locations; gametip SuperBulin2_tip3/5), pieces 60602 and 60604 (drop_picturepuzzle), boxes 10145-10146 ('Clue', event10; puzzleclues.go). Reward: Transform! Magical Girl ★ Bulin!, skin 100002 (EN wiki, Reward)",
       "clues": [
         {"chapter": 104, "piece": 60602, "box": 10145},
         {"chapter": 204, "piece": 60604, "box": 10146}

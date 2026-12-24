@@ -17,6 +17,7 @@ import (
 func TestEngine_SpringFireworks(t *testing.T) {
 	for _, year := range []struct{ puzzle, points uint32 }{{5788, 466}, {50422, 622}} {
 		t.Run(fmt.Sprint(year.puzzle), func(t *testing.T) {
+			closeTestActivity(t, 5788+50422-year.puzzle) // the other year's, which the data may have open
 			openTestActivity(t, year.puzzle, activityTypePuzzle)
 			withVariable(t, &rollPuzzleWin, func() uint32 { return 0 })
 			game := newGame(t)
