@@ -88,6 +88,17 @@ func TestEngine_Map_RetreatWithoutWin(t *testing.T) {
 	if got := session.info.GetMainGroupList(); len(got) != 1 || got[0].GetId() != 1 {
 		t.Errorf("removing fleet 2 left %v", got)
 	}
+	// the submarines, all sunk, with one fleet on the map: the sortie goes on
+	session.info.SubmarineGroupList = []*protobuf.GROUPINCHAPTER_P13{fleetOfTest(11, 3)}
+	if err := game.retreat(ctx, fakeClient(cmd), session, 11, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := session.info; len(got.GetSubmarineGroupList()) != 0 || len(got.GetMainGroupList()) != 1 {
+		t.Errorf("removing the submarines left %v and %v", got.GetMainGroupList(), got.GetSubmarineGroupList())
+	}
+	if _, err := game.DB.GetChapterState(ctx, cmd); err != nil {
+		t.Errorf("removing the submarines ended the sortie: %v", err)
+	}
 
 	if session.won() {
 		t.Fatal("the freshly built sortie is already won")

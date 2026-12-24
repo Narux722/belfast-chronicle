@@ -347,6 +347,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	updated, proficiency, techLevel := ships.updated, ships.proficiency, ships.techLevel
 	fleetSize := uint32(len(updated) + squad.in(req.GetStatistics())) // motor: the lent ships count for the commander's EXP (npcsquads.go)
 	group.Bullet = proto.Uint32(group.GetBullet() - min(group.GetBullet(), 1))
+	spendPassiveStrategies(group) // motor: the flares (chapterstrategies.go)
 	// motor: Unrestricted Support used out of the submarine's range (chapterhunting.go)
 	if err := game.useUnrestrictedSupport(ctx, client.CommanderID, session, group.GetPos(), aiding); err != nil {
 		return err
