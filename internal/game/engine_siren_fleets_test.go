@@ -39,7 +39,7 @@ func TestEngine_FleetsSiren_FirstWave(t *testing.T) {
 	}
 	before := session.enemiesLeft()
 	session.info.MainGroupList = []*protobuf.GROUPINCHAPTER_P13{{Id: proto.Uint32(1), Pos: cellPos(siren.GetPos().GetRow(), siren.GetPos().GetColumn())}}
-	if got := session.battleCell(siren.GetItemId()); got != siren {
+	if got := session.battleCell(siren.GetItemId(), nil); got != siren {
 		t.Errorf("the battle is not against the Siren fleet: %v", got)
 	}
 	siren.ItemFlag = proto.Uint32(cellFlagDisabled) // the victory (handleFinishStage)

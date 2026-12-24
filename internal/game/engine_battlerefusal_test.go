@@ -22,7 +22,7 @@ func TestEngine_Battle_RefusalSaysWhy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := session.battleRefusal(id); err != nil {
+		if err := session.battleRefusal(id, fleet); err != nil {
 			return err.Error()
 		}
 		return ""
@@ -84,7 +84,7 @@ func TestEngine_Battle_RefusalSaysWhy(t *testing.T) {
 		t.Errorf("the same end again: coins %d to %d", before, after)
 	}
 	var none *chapterSession
-	if err := none.battleRefusal(1); err == nil || err.Error() != "no sortie" {
+	if err := none.battleRefusal(1, nil); err == nil || err.Error() != "no sortie" {
 		t.Errorf("without a sortie: %v", err)
 	}
 }
