@@ -1,6 +1,537 @@
 {
  "_comment": "Engine data: what the event bosses' battles give (ACTIVITY_TYPE_BOSS_BATTLE_MARK_2 52; systems 8 ACT_BOSS, 9 HP_SHARE_ACT_BOSS and 15 ACT_BOSS_SP), by expedition. 'contribution': the contribution points (damage_resource of activity_event_worldboss), which lower the boss's bar; on the normal ones, always on a win. 'bonus': the rewards of the day's first normal_expedition_drop_num wins (or of the ones redeemed with a ticket): gold [min, max] and rolls [[type, id, min, max, chance]] (an item_virtual_data_statistics id with display_icon drops as one of those at random). The EX ('ex': true) gives from 0 to 'contribution' by rank (S all, A 3/4, B 1/2, C or less 1/4: the wiki says 'depends on the damage and other factors', the proportion is inferred, weak) and always its bonus. Source: each event's EN wiki (medium). No 'enabled': it is the official game.",
  "stages": {
+  "1260001": {
+   "name": "Crosswave, Easy (Lv. 20)",
+   "contribution": 30,
+   "gold": [
+    10,
+    20
+   ],
+   "rolls": [
+    [
+     2,
+     57707,
+     1,
+     1,
+     0.2
+    ],
+    [
+     2,
+     54015,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57707, parts 54015, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1260002": {
+   "name": "Crosswave, Normal (Lv. 50)",
+   "contribution": 70,
+   "gold": [
+    20,
+    40
+   ],
+   "rolls": [
+    [
+     2,
+     57708,
+     1,
+     1,
+     0.25
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.25
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57708, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1260003": {
+   "name": "Crosswave, Hard (Lv. 100)",
+   "contribution": 120,
+   "gold": [
+    150,
+    250
+   ],
+   "rolls": [
+    [
+     2,
+     57709,
+     1,
+     1,
+     0.33
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57709, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1260004": {
+   "name": "Crosswave, EX (Lv. 125, Special Pass)",
+   "ex": true,
+   "contribution": 301,
+   "gold": [
+    200,
+    350
+   ],
+   "rolls": [
+    [
+     2,
+     57709,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     54017,
+     2,
+     6,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Crosswave § Event Stage (30/70/120, EX 10 - 301)",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57709, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1320101": {
+   "name": "Fight On, Royal Maids!, Easy (Lv. 20)",
+   "contribution": 30,
+   "gold": [
+    10,
+    20
+   ],
+   "rolls": [
+    [
+     2,
+     57763,
+     1,
+     1,
+     0.2
+    ],
+    [
+     2,
+     54015,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57763, parts 54015, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1320201": {
+   "name": "Fight On, Royal Maids!, Normal (Lv. 50)",
+   "contribution": 70,
+   "gold": [
+    20,
+    40
+   ],
+   "rolls": [
+    [
+     2,
+     57764,
+     1,
+     1,
+     0.25
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.25
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57764, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1320301": {
+   "name": "Fight On, Royal Maids!, Hard (Lv. 90)",
+   "contribution": 120,
+   "gold": [
+    150,
+    250
+   ],
+   "rolls": [
+    [
+     2,
+     57765,
+     1,
+     1,
+     0.33
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57765, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1320401": {
+   "name": "Fight On, Royal Maids!, EX (Lv. 125, Special Pass)",
+   "ex": true,
+   "contribution": 300,
+   "gold": [
+    200,
+    350
+   ],
+   "rolls": [
+    [
+     2,
+     57765,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     54017,
+     2,
+     6,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Fight On, Royal Maids! § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57765, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1410001": {
+   "name": "Air Raid Drills with Essex, Easy (Lv. 20)",
+   "contribution": 30,
+   "gold": [
+    10,
+    20
+   ],
+   "rolls": [
+    [
+     2,
+     57766,
+     1,
+     1,
+     0.2
+    ],
+    [
+     2,
+     54015,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57766, parts 54015, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1410002": {
+   "name": "Air Raid Drills with Essex, Normal (Lv. 50)",
+   "contribution": 70,
+   "gold": [
+    20,
+    40
+   ],
+   "rolls": [
+    [
+     2,
+     57767,
+     1,
+     1,
+     0.25
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.25
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57767, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1410003": {
+   "name": "Air Raid Drills with Essex, Hard (Lv. 90)",
+   "contribution": 120,
+   "gold": [
+    150,
+    250
+   ],
+   "rolls": [
+    [
+     2,
+     57768,
+     1,
+     1,
+     0.33
+    ],
+    [
+     2,
+     54017,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57768, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
+  "1410004": {
+   "name": "Air Raid Drills with Essex, EX (Lv. 125, Special Pass)",
+   "ex": true,
+   "contribution": 300,
+   "gold": [
+    200,
+    350
+   ],
+   "rolls": [
+    [
+     2,
+     57768,
+     1,
+     4,
+     1
+    ],
+    [
+     2,
+     54017,
+     2,
+     6,
+     1
+    ],
+    [
+     2,
+     50001,
+     1,
+     1,
+     0.4
+    ]
+   ],
+   "_fuente": {
+    "contribution": "wiki EN Air Raid Drills with Essex Rerun § Event Stage (EX x0-300) and Crosswave's normal stages (30/70/120), as in every boss of the series",
+    "gold": "inferred",
+    "rolls": "inferred"
+   },
+   "_fuerza": {
+    "contribution": "medium",
+    "gold": "weak",
+    "rolls": "weak"
+   },
+   "_deducido": [
+    "the EN wiki names 'Gold, Equipment Blueprint, Random T3 Plates, Oxy-cola' without amounts or chances. Items: the expedition's award_display (design pool 57768, parts 54017, Oxy-cola 50001). Amounts and chances inferred: the ones of the five bosses of the series whose wiki page gives them, the same in all five"
+   ]
+  },
   "1789001": {
    "name": "Spring Festive Fiasco, Easy (Lv. 20)",
    "contribution": 30,
