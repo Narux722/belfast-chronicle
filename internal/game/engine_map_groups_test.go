@@ -81,9 +81,10 @@ func winBattle(session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, cell
 // first: enemies are fought where the walk ends, not walked through. A portal
 // leads to its other side.
 func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemies [][2]uint32, cells map[[2]uint32]int) {
-	walkable := map[[2]uint32]bool{}
+	walkable, closed := map[[2]uint32]bool{}, map[[2]uint32]uint8{}
 	for _, grid := range session.template.grids {
 		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column)
+		closed[[2]uint32{grid.row, grid.column}] = grid.closed
 	}
 	start := [2]uint32{group.GetPos().GetRow(), group.GetPos().GetColumn()}
 	cells = map[[2]uint32]int{start: 0}
@@ -99,8 +100,10 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 			continue
 		}
 		var next [][2]uint32
-		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			next = append(next, [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])})
+		for i, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			if closed[at]&[]uint8{wallUp, wallDown, wallLeft, wallRight}[i] == 0 {
+				next = append(next, [2]uint32{uint32(int(at[0]) + delta[0]), uint32(int(at[1]) + delta[1])})
+			}
 		}
 		if portal := session.portal(at[0], at[1]); portal != nil && portal.jump != nil {
 			next = append(next, *portal.jump)

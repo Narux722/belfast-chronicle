@@ -698,9 +698,14 @@ func (session *chapterSession) move(groupID, row, column uint32, odds encounterO
 
 // findPath is a shortest walk over walkable cells, without the start cell.
 // Cells holding an enemy can only be the destination.
+// motor: a fleet doesn't leave a cell through a side its walls close; the
+// enemies and the submarines do [client: ChapterLevelData:findPath,
+// OrientedPathFinding.IsDirectionForbidden]
 func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uint32) [][2]uint32 {
 	walkable := map[[2]uint32]bool{}
+	closed := map[[2]uint32]uint8{} // motor: the walls
 	for _, grid := range session.template.grids {
+		closed[[2]uint32{grid.row, grid.column}] = grid.closed                                                // motor: idem
 		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column) // motor: an obstacle in the way (chapterevents.go)
 	}
 	start, goal := [2]uint32{fromRow, fromColumn}, [2]uint32{toRow, toColumn}
@@ -722,9 +727,9 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 		if current != start && (session.enemyAt(current[0], current[1]) != nil || session.unread(current[0], current[1])) { // motor: a Siren fleet too, and a story to read (chapterchampions.go, chapterevents.go)
 			continue
 		}
-		for _, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+		for i, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} { // motor: each with its side
 			next := [2]uint32{uint32(int(current[0]) + delta[0]), uint32(int(current[1]) + delta[1])}
-			if _, seen := previous[next]; seen || !walkable[next] {
+			if _, seen := previous[next]; seen || !walkable[next] || closed[current]&[4]uint8{wallUp, wallDown, wallLeft, wallRight}[i] != 0 { // motor: a wall in the way
 				continue
 			}
 			previous[next] = current

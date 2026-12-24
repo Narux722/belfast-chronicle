@@ -32,7 +32,17 @@ type chapterGrid struct {
 	row, column uint32
 	walkable    bool
 	kind        uint32
+	closed      uint8 // motor: the sides a wall closes, wallRight to wallUp
 }
+
+// motor: the sides of a cell a fleet can't leave it through [client: ChapterConst.ForbiddenRight to ForbiddenUp]
+const (
+	wallRight uint8 = 1
+	wallLeft  uint8 = 2
+	wallDown  uint8 = 4
+	wallUp    uint8 = 8
+	wallAll         = wallRight | wallLeft | wallDown | wallUp
+)
 
 type weightedExpedition struct {
 	id, weight uint32
@@ -131,6 +141,7 @@ type chapterConfig struct {
 	AmmoTotal    uint32 `json:"ammo_total"`
 	ProgressBoss uint32 `json:"progress_boss"`
 	// [row, column, walkable, kind], walkable a boolean or 0/1
+	// motor: a number is a cell to walk on and the sides its walls close (ChapterCell:SetWalkable)
 	Grids                  [][4]any   `json:"grids"`
 	ExpeditionIDWeightList [][]uint32 `json:"expedition_id_weight_list"`
 	EnemyRefresh           []int      `json:"enemy_refresh"`
@@ -395,11 +406,13 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 		cellColumn, _ := grid[1].(float64)
 		kind, _ := grid[3].(float64)
 		walkable, ok := grid[2].(bool)
+		closed := uint8(0) // motor: the walls [client: model/vo/chaptercell/chaptercell.lua SetWalkable]
 		if !ok {
 			number, _ := grid[2].(float64)
 			walkable = number != 0
+			closed = uint8(number) & wallAll // motor: idem
 		}
-		template.grids = append(template.grids, chapterGrid{uint32(cellRow), uint32(cellColumn), walkable, uint32(kind)})
+		template.grids = append(template.grids, chapterGrid{uint32(cellRow), uint32(cellColumn), walkable, uint32(kind), closed}) // motor: with its walls
 	}
 	for _, entry := range row.ExpeditionIDWeightList {
 		if len(entry) >= 2 {
