@@ -306,6 +306,7 @@ func (game *Game) handleMiniGameHubs(client *connection.Client, req *protobuf.CS
 //   - CMD_ULTIMATE: once reward_need stages are done, the final reward:
 //     reward_display when the hub has a reward (the reward id itself names
 //     nothing the client has; a guess).
+//     motor: or server/minigame_stage_drops.json's (miniGameFinal).
 //   - CMD_HIGH_SCORE {game, score, second value}: keeps the best score.
 //   - CMD_SPECIAL_GAME {game, op, ...}: the game's saved data, by type
 //     (MiniGameDataCreator): elements saved and given back (types 2 and 4),
@@ -347,12 +348,8 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if n == 0 {
 				return errRefused
 			}
+			reply.AwardList = miniGameRound(config, args, hub.row.UsedCnt) // motor: the round's list and its tier (minigamestagedrops.go)
 			stages := miniGameStages(config, args)
-			if int(hub.row.UsedCnt) < len(stages) {
-				reply.AwardList = configDrops(stages[hub.row.UsedCnt : hub.row.UsedCnt+1])
-			} else if drops, ok := miniGameServerStage(config, hub.row.UsedCnt); len(stages) == 0 && ok {
-				reply.AwardList = drops // motor: the Lantern Quiz's days (minigamestagedrops.go)
-			}
 			// motor: the event's UR vouchers (minigamevouchers.go)
 			if int(hub.row.UsedCnt) < max(len(stages), int(config.RewardNeed)) {
 				if reply.AwardList, err = miniGameRoundVouchers(config, reply.AwardList, now); err != nil {
@@ -365,6 +362,10 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if !hub.open || hub.row.Ultimate != 0 || hub.row.UsedCnt < config.RewardNeed {
 				return errRefused
 			}
+			final, known := miniGameFinal(config) // motor: a reward that isn't known isn't taken as given (minigamestagedrops.go)
+			if !known {                           // motor: idem
+				return errMiniGameFinal // motor: idem
+			} // motor: idem
 			n, err := tx.ClaimMiniGameUltimate(ctx, db.ClaimMiniGameUltimateParams{CommanderID: client.CommanderID, HubID: hubID})
 			if err != nil {
 				return err
@@ -372,10 +373,7 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if n == 0 {
 				return errRefused
 			}
-			// motor: the final reward is reward_display also when reward is 0 (Fushun's
-			// Adventure: "after the 7 stages, the character Fushun", CN patch notes of
-			// 2021-02-04); no equipment the client can't hold (minigameultimate.go)
-			reply.AwardList = configDrops(clientHoldableDrops(config.ultimate))
+			reply.AwardList = configDrops(final) // motor: (minigamestagedrops.go)
 			hub.row.Ultimate = 1
 		case miniGameHighScore:
 			if len(args) < 2 || miniGames[args[0]].HubID != hubID {

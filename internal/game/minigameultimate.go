@@ -10,9 +10,9 @@ package game
 // one in the 9.3.397 client. The client's AwardInfoLayer and the depot
 // (StoreHouseScene → updateEquipment: getConfig("level") - 1) then fail on
 // a nil and the game froze, and the depot and the disassembly lists stopped
-// drawing. What the official final reward is (reward: 901605…, a server
-// table the client doesn't have) is still to be found; until then no such
-// equipment is given.
+// drawing. The official final reward (reward: 901605…, a server table the client
+// doesn't have) is in server/minigame_stage_drops.json for the ones known; a hub
+// left with the placeholder refuses the claim (miniGameFinal).
 
 // clientHoldableDrops are drops without the equipment the client has no
 // equip_data_template row for.
