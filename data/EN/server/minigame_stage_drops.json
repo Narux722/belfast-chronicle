@@ -3,7 +3,7 @@
  "_inferred": "The 7th envelope of game 37 (2024): the CN notice names one for each of the first six stages and Fushun for the seven, and no source says where the last one came from. The notices have 25 envelopes open the outfit Blue Sparrow Heralding Spring, and its tables add up to 24 (log-in 5, coloring book 7, fireworks 6, the first six stages 6; EN wiki, Happy Lunar New Year 2024): the seventh stage of the runs of 2025 and 2026 gives one too, and with it the 25 are there.",
  "_hubs": "The runs whose list the client no longer has, or has another run's. 21 (Juju Wrangler, 2021-08-12): the list in the EN client of the event (6.0), with the coins of the second and third anniversaries and the frames; JP and CN had gold and food in their place. 23 (Manjuu Salvaging Crew, 2021-09-16): mini_game 30 in the EN client of 2021-09-30; today's row is of 2025. 42 (Sweet Workshop, 2023-02-09): mini_game 50 in the EN client of that day, Box of Chocolates Shell on the 7th (EN wiki, Stage 7); the outfit of today's row is the rerun's. 57 (Manjuu Cake Tower, 2024-09-12): EN wiki, Ode of Everblooming Crimson, its table; the client's list is the one five other games repeat. 36 (Operation Hot Spring, The Alchemist and the Archipelago of Secrets): the client's list and, with each round, 150 points of the event (EN wiki, the seven days).",
  "_finals": "The final reward (CMD_ULTIMATE), by hub, where the client's row has a stand-in ([3, 2, 1]) or another region's. 3 (Round Up The Resistance, 2019): the Team Emblem, for the seven stages (JP wiki, the event's page). 32 (Manjuu Hide & Peep, 2022): Early Summer Invitation (2022) (EN wiki, Pledge of the Radiant Court). 55 (Manjuu Plumbing, 2024): Early Summer Invitation 2024 (EN notice of 2024-05-21, 'Play the minigame for 7 days to get Early Summer Invitation 2024 and invite an SR ship'; EN wiki, Light of the Martyrium). Empty, when the rounds give all there is: 6, 17, 30, 41, 54, 62 and 69, the Lantern Quizzes (EN and JP wikis: seven prizes, one a day); 34 (Manjuu Campus: reward 0 in the EN client of its run); 57 (EN wiki, seven prizes; reward 0 since 2024-10); 10 and 23 (Manjuu Celebration Plaza, 2020, and Manjuu Salvaging Crew, 2021): the EN rows of their runs have reward 0, and the invitation was for other regions (EN notice of 2021-09-16, 'JP Only: 4th Anniversary 2021 Invitation will be awarded on completion'; the one of 2020 has no English name); 27, 36 and 39: their 7th round gives what the row shows.",
- "_tiers": "What a round gives by how well it went, best first. 1 (Summer Festival, 2019): the client's help (gametip help_summer_feast), 'First-tier Prize: Coins x150, Festival Food(?) x1; Second-tier: Coins x130, Festival Food(?) x1; Third-tier: Coins x110; Booby Prize: Coins x100', and the EN wiki the same. Festival Food(?) is item 50004, the name Naval Curry had in the EN client of 2019-08-22.",
+ "_tiers": "What a round gives by how well it went, best first. 1 and 20 (Summer Festival, 2019, and its rerun of 2021): the client's help (gametip help_summer_feast), 'First-tier Prize: Coins x150, Festival Food(?) x1; Second-tier: Coins x130, Festival Food(?) x1; Third-tier: Coins x110; Booby Prize: Coins x100', and the EN wiki the same. Festival Food(?) is item 50004, the name Naval Curry had in the EN client of 2019-08-22.",
  "games": {
   "7": [
    [[2, 17003, 2], [1, 1, 200]],
@@ -294,6 +294,12 @@
  },
  "tiers": {
   "1": [
+   [[1, 1, 150], [2, 50004, 1]],
+   [[1, 1, 130], [2, 50004, 1]],
+   [[1, 1, 110]],
+   [[1, 1, 100]]
+  ],
+  "20": [
    [[1, 1, 150], [2, 50004, 1]],
    [[1, 1, 130], [2, 50004, 1]],
    [[1, 1, 110]],

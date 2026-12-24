@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -127,6 +128,14 @@ func TestEngine_MiniGame_EveryPrizeCanBeHeld(t *testing.T) {
 // help says for each tier, the last one for whoever reaches none. They gave the stamp
 // alone.
 func TestEngine_MiniGame_PrizeOfTheTier(t *testing.T) {
+	for id, hub := range miniGameHub { // the ones whose rounds have several tiers
+		if _, exists := activityConfigs[hub.ActID]; !exists && id == 28 {
+			continue // the fireworks of 2022, whose activity (4204) no table has and whose prizes no source says
+		}
+		if tiers := gamedata.IDs(hub.Signets); len(tiers) > 1 && len(miniGameStageDrops().tiers[id]) != len(tiers) {
+			t.Errorf("hub %d has %d tiers and the file %d", id, len(tiers), len(miniGameStageDrops().tiers[id]))
+		}
+	}
 	openTestHub(t, 1, 10)
 	game := newGame(t)
 	commander := newTestCommander(t, game.DB, time.Now()).ID
