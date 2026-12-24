@@ -39,7 +39,7 @@ A database remembers the profile it is played with, and the server won't start i
 Past events come back in **rotations**: each rotation opens the events of one stretch of the game's history, all at once, with their maps, pages, shops, cruise pass, construction banners and gem packs of that time. Each rotation keeps its own progress: leaving one stores what was played and coming back to it restores it.
 
 - `belfast events list|show|check|use|official` lists, describes, checks and activates them (`use` takes the identifier in the tables below; `official` goes back to the client's own calendar). Changing rotation is `events use` and a restart.
-- Event runs the current client no longer carries were rebuilt from the public history of the game's EN data: 668 activities, 1,518 missions, 450 map stages and 12 polls.
+- Event runs the current client no longer carries were rebuilt from the public history of the game's EN data: 686 activities, 1,539 missions, 450 map stages and 12 polls.
 - Each limited banner draws from its own pool; rate-ups, pity exchange and tickets work.
 - The shop of a rotation sells the packs released in its period; each rotation runs the cruise pass of its period.
 - All the days of an event (logins, daily phases, weekly pass missions) are available from the first day, to be claimed by hand.
