@@ -66,6 +66,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The maid cafe's cakes (r11) and the curling game (r14)** show the UR voucher they pay, the open shop's, and not the one of their event's other run.
 - **The rules of Fei Yuen's Great Adventure** (February 2026) explained how to split a watermelon: the client wrote the rules of a later minigame over them. They are the ones the EN client had while the event ran (`table_overrides.json`).
 - **`belfast events check`** said the screens of three minigames were missing (r07, r08 and r14) when the game has them under another name.
+- **Shinano comes out in her own banner**, Dreamwaker's Butterfly's, with the 1.2% the game shows. Its text had no line for the Ultra Rare rate, and the server gave it to the common ships.
 
 ### Shop, packs and outfits
 

@@ -54,7 +54,7 @@ var rateUpSlot = regexp.MustCompile(`^loadingbg/bg_build_\d+_act$`)
 // ("<color=#ffde38>Super Rare</color>: 7%", "Common：30%") or a ship's
 // ("<color=#ffde38>Howe</color>: 2.0%<color=#92FC63>(up!)</color>").
 // Groups: the color, the colored label, the uncolored label, the rate.
-var rateUpLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*([0-9.]+)%`)
+var rateUpLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*?)(?:</color>\s*[:：]+|\s*[:：]+\s*</color>)|([^<]*?)\s*[:：]+)\s*([0-9.]+)%`)
 
 // rateUpShip is a ship line of a rate_tip.
 type rateUpShip struct {
