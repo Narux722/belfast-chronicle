@@ -287,7 +287,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if err != nil {
 			return err
 		}
-		events = append(events, questShipWins(byID, storied)...)
+		events = append(events, questShipWins(byID, storied)...) // motor: the secretary's story counts her own copy (questprogress.go)
 		if expedition.isBoss() {
 			events = append(events, bossAfloatEvents(req.GetData(), req.GetStatistics(), byID)...)
 		}
