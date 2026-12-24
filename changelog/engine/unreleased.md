@@ -119,6 +119,7 @@ The longest list of fixes so far. What a player notices first:
 - **The Lunar New Year of 2022**: its Red Envelopes come from every part of it (the coin run, the drawing book, the chests of the World Within the Painting and Ying Swei's Spring Travels) and the 25th gives U-73's New Year's Chemistry; the painting gives Hai Chi and Hai Tien, the 35th walk Ying Swei's Snowy Pine's Warmth, and the battles of its boss, Bristol, the contribution points and the materials of the others of the series.
 - **Songs of Spring** (Lunar New Year of 2023): each day's mission unlocks its poem, each poem put in order gives a Red Envelope, and the seven, the gear Plum-Petal Poetry.
 - **Good Morning Azur Lane** (the collaboration with hololive, November 2019): its wheel refused every spin, and with it the seven missions it hands out and their furniture, Indoor Ocean. It spins once a day, without repeating, and pays the furniture after the seventh.
+- **The prize draws of Fallen Wings and Winter's Crown** didn't open for a commander who hadn't picked a pool yet. They open on the first one.
 - **Band of Bulins** (April Fools of 2022): the page lights its three stars, opens its battle and gives the Oath of the Bulins.
 
 ## Rewards, missions and the depot
