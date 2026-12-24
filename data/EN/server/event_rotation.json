@@ -491,6 +491,3490 @@
       }
      }
     ],
+    "chapter_template": [
+     {
+      "comment": "Strive, Wish and Strategize: its stages as they were in its first run",
+      "ids": [
+       10000
+      ],
+      "set": {
+       "group_num": 1,
+       "limitation": [
+        [
+         [
+          5,
+          0,
+          0
+         ],
+         [
+          2,
+          0,
+          0
+         ]
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040001
+      ],
+      "set": {
+       "boss_refresh": 3,
+       "enemy_refresh": [
+        0,
+        1,
+        1
+       ],
+       "awards": [
+        [
+         2,
+         57131
+        ],
+        [
+         2,
+         57111
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54022
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040002
+      ],
+      "set": {
+       "boss_refresh": 4,
+       "enemy_refresh": [
+        0,
+        1,
+        1,
+        1
+       ],
+       "awards": [
+        [
+         2,
+         57132
+        ],
+        [
+         2,
+         57112
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54022
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040003
+      ],
+      "set": {
+       "boss_refresh": 4,
+       "enemy_refresh": [
+        0,
+        2,
+        1,
+        1
+       ],
+       "awards": [
+        [
+         2,
+         57133
+        ],
+        [
+         2,
+         57113
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54023
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040004
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "awards": [
+        [
+         2,
+         57134
+        ],
+        [
+         2,
+         57114
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54023
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040005
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "awards": [
+        [
+         2,
+         57135
+        ],
+        [
+         2,
+         57115
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54023
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040006
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "awards": [
+        [
+         2,
+         57136
+        ],
+        [
+         2,
+         57116
+        ],
+        [
+         2,
+         54012
+        ],
+        [
+         2,
+         54023
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040011
+      ],
+      "set": {
+       "property_limitation": [
+        [
+         "level",
+         1,
+         60
+        ],
+        [
+         "torpedo",
+         1,
+         550
+        ],
+        [
+         "dodge",
+         1,
+         320
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          0,
+          0
+         ],
+         [
+          "qianpaiquzhu",
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          5,
+          5,
+          0
+         ],
+         [
+          3,
+          0,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57161
+        ],
+        [
+         2,
+         57141
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040012
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "property_limitation": [
+        [
+         "level",
+         1,
+         64
+        ],
+        [
+         "cannon",
+         1,
+         650
+        ],
+        [
+         "dodge",
+         1,
+         360
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          0,
+          0
+         ],
+         [
+          "qianpaiquzhu",
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          5,
+          5,
+          0
+         ],
+         [
+          3,
+          0,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57162
+        ],
+        [
+         2,
+         57142
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040013
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "property_limitation": [
+        [
+         "level",
+         1,
+         68
+        ],
+        [
+         "cannon",
+         1,
+         750
+        ],
+        [
+         "air",
+         -1,
+         1800
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          0,
+          0
+         ],
+         [
+          "qianpaiquzhu",
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          5,
+          5,
+          0
+         ],
+         [
+          3,
+          0,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57163
+        ],
+        [
+         2,
+         57143
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040014
+      ],
+      "set": {
+       "boss_refresh": 5,
+       "property_limitation": [
+        [
+         "level",
+         1,
+         72
+        ],
+        [
+         "torpedo",
+         1,
+         750
+        ],
+        [
+         "dodge",
+         1,
+         450
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          2,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57164
+        ],
+        [
+         2,
+         57144
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040015
+      ],
+      "set": {
+       "boss_refresh": 6,
+       "property_limitation": [
+        [
+         "level",
+         1,
+         76
+        ],
+        [
+         "air",
+         1,
+         900
+        ],
+        [
+         "antiaircraft",
+         1,
+         1400
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          2,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57165
+        ],
+        [
+         2,
+         57145
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its stages as they were in its first run",
+      "ids": [
+       1040016
+      ],
+      "set": {
+       "boss_refresh": 6,
+       "property_limitation": [
+        [
+         "level",
+         1,
+         80
+        ],
+        [
+         "cannon",
+         1,
+         1000
+        ],
+        [
+         "antiaircraft",
+         1,
+         1800
+        ]
+       ],
+       "limitation": [
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          "qianpaiquzhu",
+          0
+         ]
+        ],
+        [
+         [
+          7,
+          5,
+          0
+         ],
+         [
+          3,
+          2,
+          0
+         ]
+        ]
+       ],
+       "awards": [
+        [
+         2,
+         57166
+        ],
+        [
+         2,
+         57146
+        ],
+        [
+         2,
+         54013
+        ],
+        [
+         2,
+         54024
+        ],
+        [
+         2,
+         59104
+        ],
+        [
+         2,
+         59001
+        ]
+       ]
+      }
+     }
+    ],
+    "enemy_data_statistics": [
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041012
+      ],
+      "set": {
+       "durability": 485
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041016,
+       10041017,
+       10041018,
+       10041019,
+       10041020,
+       10041021,
+       10041022,
+       10041023,
+       10041024,
+       10041025,
+       10041026,
+       10041027,
+       10041028,
+       10041029,
+       10041030
+      ],
+      "set": {
+       "durability": 600,
+       "cannon": 6,
+       "torpedo": 54,
+       "antiaircraft": 20
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041031,
+       10041032
+      ],
+      "set": {
+       "durability": 650,
+       "antiaircraft": 35
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041033,
+       10041034
+      ],
+      "set": {
+       "durability": 680,
+       "antiaircraft": 35
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041035,
+       10041036,
+       10041037,
+       10041038,
+       10041039,
+       10041040,
+       10041041,
+       10041042,
+       10041043
+      ],
+      "set": {
+       "durability": 820,
+       "antiaircraft": 28
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041044,
+       10041045,
+       10041046,
+       10041047,
+       10041048
+      ],
+      "set": {
+       "durability": 1600,
+       "cannon": 31,
+       "antiaircraft": 45
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041050,
+       10041051,
+       10041052
+      ],
+      "set": {
+       "durability": 900,
+       "antiaircraft": 38
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041053
+      ],
+      "set": {
+       "durability": 1050,
+       "antiaircraft": 45
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041057
+      ],
+      "set": {
+       "durability": 1200,
+       "antiaircraft": 45
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041501
+      ],
+      "set": {
+       "durability": 3200,
+       "cannon": 80
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041502,
+       10041503
+      ],
+      "set": {
+       "durability": 4200,
+       "cannon": 180
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10041504
+      ],
+      "set": {
+       "durability": 8000,
+       "antiaircraft": 225
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042016,
+       10042017,
+       10042018,
+       10042019,
+       10042021,
+       10042022,
+       10042023,
+       10042024,
+       10042025,
+       10042026,
+       10042027,
+       10042028,
+       10042029,
+       10042030
+      ],
+      "set": {
+       "durability": 750,
+       "cannon": 12,
+       "torpedo": 84
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042031,
+       10042032,
+       10042033,
+       10042034
+      ],
+      "set": {
+       "durability": 850,
+       "cannon": 11,
+       "torpedo": 41
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042035,
+       10042036,
+       10042037,
+       10042038,
+       10042039,
+       10042040,
+       10042041,
+       10042042,
+       10042043
+      ],
+      "set": {
+       "durability": 950,
+       "cannon": 20,
+       "torpedo": 27
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042044,
+       10042045,
+       10042046,
+       10042047
+      ],
+      "set": {
+       "durability": 1600,
+       "cannon": 32
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042048,
+       10042049
+      ],
+      "set": {
+       "durability": 1600,
+       "cannon": 46
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042050,
+       10042051
+      ],
+      "set": {
+       "durability": 1000,
+       "cannon": 0
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042052
+      ],
+      "set": {
+       "durability": 1000,
+       "cannon": 0,
+       "antiaircraft": 235
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042053
+      ],
+      "set": {
+       "durability": 1100,
+       "cannon": 0,
+       "antiaircraft": 280
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042058
+      ],
+      "set": {
+       "durability": 550
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042060
+      ],
+      "set": {
+       "durability": 80,
+       "cannon": 30,
+       "torpedo": 60
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042061,
+       10042062
+      ],
+      "set": {
+       "durability": 5800,
+       "cannon": 60
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042501
+      ],
+      "set": {
+       "durability": 8000,
+       "cannon": 80,
+       "torpedo": 120,
+       "antiaircraft": 125
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042502
+      ],
+      "set": {
+       "durability": 12500,
+       "cannon": 155,
+       "antiaircraft": 360
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10042503,
+       10042504
+      ],
+      "set": {
+       "durability": 9200,
+       "cannon": 115,
+       "antiaircraft": 320
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043001
+      ],
+      "set": {
+       "durability": 360
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043002
+      ],
+      "set": {
+       "durability": 370
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043003
+      ],
+      "set": {
+       "durability": 350
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043004
+      ],
+      "set": {
+       "durability": 340
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043005
+      ],
+      "set": {
+       "durability": 330
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043006
+      ],
+      "set": {
+       "durability": 580
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043007
+      ],
+      "set": {
+       "durability": 600
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043008
+      ],
+      "set": {
+       "durability": 620
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043009
+      ],
+      "set": {
+       "durability": 1400
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043010,
+       10043013
+      ],
+      "set": {
+       "durability": 1360
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043011
+      ],
+      "set": {
+       "durability": 1480
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043012
+      ],
+      "set": {
+       "durability": 1440
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043016,
+       10043017,
+       10043019,
+       10043020,
+       10043023,
+       10043025,
+       10043028
+      ],
+      "set": {
+       "durability": 1600,
+       "cannon": 50,
+       "torpedo": 135
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043018,
+       10043026,
+       10043027
+      ],
+      "set": {
+       "durability": 1500,
+       "cannon": 35,
+       "torpedo": 120
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043021,
+       10043030
+      ],
+      "set": {
+       "durability": 2200,
+       "cannon": 80,
+       "torpedo": 150
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043022,
+       10043024,
+       10043029
+      ],
+      "set": {
+       "durability": 1800,
+       "cannon": 50,
+       "torpedo": 135
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043031,
+       10043033
+      ],
+      "set": {
+       "durability": 2000,
+       "cannon": 120,
+       "torpedo": 85
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043032
+      ],
+      "set": {
+       "durability": 1900,
+       "cannon": 120,
+       "torpedo": 85
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043034
+      ],
+      "set": {
+       "durability": 2200,
+       "cannon": 120,
+       "torpedo": 85
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043035,
+       10043036
+      ],
+      "set": {
+       "durability": 2900,
+       "cannon": 125,
+       "torpedo": 50
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043037,
+       10043042
+      ],
+      "set": {
+       "durability": 3100,
+       "cannon": 135,
+       "torpedo": 65
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043038,
+       10043039
+      ],
+      "set": {
+       "durability": 3300,
+       "cannon": 135,
+       "torpedo": 65
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043040,
+       10043041
+      ],
+      "set": {
+       "durability": 3000,
+       "cannon": 125,
+       "torpedo": 50
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043043
+      ],
+      "set": {
+       "durability": 3100,
+       "cannon": 145,
+       "torpedo": 115
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043044,
+       10043045,
+       10043046,
+       10043047
+      ],
+      "set": {
+       "durability": 3600,
+       "cannon": 160
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043048,
+       10043049
+      ],
+      "set": {
+       "durability": 4300,
+       "cannon": 150
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043050,
+       10043052
+      ],
+      "set": {
+       "durability": 2600,
+       "cannon": 45
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043051
+      ],
+      "set": {
+       "durability": 2400,
+       "cannon": 45
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043053
+      ],
+      "set": {
+       "durability": 3500,
+       "cannon": 80
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043058
+      ],
+      "set": {
+       "durability": 700
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043060
+      ],
+      "set": {
+       "durability": 150
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043501
+      ],
+      "set": {
+       "durability": 23000,
+       "cannon": 150,
+       "torpedo": 220,
+       "antiaircraft": 240
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043502,
+       10043503
+      ],
+      "set": {
+       "durability": 32000,
+       "cannon": 240,
+       "antiaircraft": 360
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10043504
+      ],
+      "set": {
+       "durability": 46000,
+       "cannon": 210,
+       "antiaircraft": 480
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044060
+      ],
+      "set": {
+       "cannon": 100,
+       "torpedo": 190
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044064,
+       10044065
+      ],
+      "set": {
+       "durability": 20000
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044066
+      ],
+      "set": {
+       "durability": 17000,
+       "torpedo": 120,
+       "antiaircraft": 120
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044501
+      ],
+      "set": {
+       "durability": 43500,
+       "cannon": 200,
+       "torpedo": 250,
+       "antiaircraft": 360
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044502
+      ],
+      "set": {
+       "durability": 52000,
+       "cannon": 280,
+       "antiaircraft": 540
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044503
+      ],
+      "set": {
+       "durability": 44000,
+       "cannon": 280,
+       "antiaircraft": 520
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: its enemies as they were in its first run",
+      "ids": [
+       10044504
+      ],
+      "set": {
+       "durability": 45000,
+       "cannon": 290,
+       "antiaircraft": 530
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070150
+      ],
+      "set": {
+       "durability": 600
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070151
+      ],
+      "set": {
+       "durability": 200
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070152
+      ],
+      "set": {
+       "durability": 45,
+       "cannon": 30,
+       "torpedo": 60
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070160
+      ],
+      "set": {
+       "durability": 3200
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070161,
+       10070162
+      ],
+      "set": {
+       "durability": 3800
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070190,
+       10070305
+      ],
+      "set": {
+       "durability": 3400
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070191
+      ],
+      "set": {
+       "durability": 5600
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070192
+      ],
+      "set": {
+       "durability": 8400
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070193,
+       10070194
+      ],
+      "set": {
+       "durability": 3000
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070201
+      ],
+      "set": {
+       "durability": 165
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070202
+      ],
+      "set": {
+       "durability": 285
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070204
+      ],
+      "set": {
+       "durability": 980
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070205
+      ],
+      "set": {
+       "durability": 780
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070206
+      ],
+      "set": {
+       "durability": 800
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070207
+      ],
+      "set": {
+       "durability": 950
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070250
+      ],
+      "set": {
+       "durability": 650
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070251
+      ],
+      "set": {
+       "durability": 220
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070252
+      ],
+      "set": {
+       "durability": 50,
+       "cannon": 35,
+       "torpedo": 65
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070260,
+       10070261
+      ],
+      "set": {
+       "durability": 6080
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070262
+      ],
+      "set": {
+       "durability": 6400
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070263
+      ],
+      "set": {
+       "durability": 6720
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070264
+      ],
+      "set": {
+       "durability": 7680
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070265
+      ],
+      "set": {
+       "durability": 8000
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070266
+      ],
+      "set": {
+       "durability": 9920
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070290
+      ],
+      "set": {
+       "durability": 13500
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070291
+      ],
+      "set": {
+       "durability": 16800
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070292
+      ],
+      "set": {
+       "durability": 21600
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070293
+      ],
+      "set": {
+       "durability": 19200
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070304
+      ],
+      "set": {
+       "durability": 4500
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070350
+      ],
+      "set": {
+       "durability": 700
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070351
+      ],
+      "set": {
+       "durability": 240,
+       "torpedo": 10
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070352
+      ],
+      "set": {
+       "durability": 55,
+       "cannon": 40,
+       "torpedo": 70
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070360
+      ],
+      "set": {
+       "durability": 29920,
+       "cannon": 96,
+       "torpedo": 200,
+       "antiaircraft": 160
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070361,
+       10070362
+      ],
+      "set": {
+       "durability": 36960,
+       "cannon": 112,
+       "torpedo": 224,
+       "antiaircraft": 176
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070390
+      ],
+      "set": {
+       "durability": 32450,
+       "cannon": 144,
+       "torpedo": 288,
+       "antiaircraft": 304
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070391
+      ],
+      "set": {
+       "durability": 36960,
+       "cannon": 144,
+       "torpedo": 176,
+       "antiaircraft": 448
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070392
+      ],
+      "set": {
+       "durability": 49500,
+       "cannon": 224,
+       "torpedo": 112,
+       "antiaircraft": 304
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070393,
+       10070394
+      ],
+      "set": {
+       "durability": 13200,
+       "cannon": 176,
+       "torpedo": 144,
+       "antiaircraft": 192
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070401
+      ],
+      "set": {
+       "durability": 450
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070402
+      ],
+      "set": {
+       "durability": 720
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070403
+      ],
+      "set": {
+       "durability": 1550
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070404
+      ],
+      "set": {
+       "durability": 5200
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070405
+      ],
+      "set": {
+       "durability": 4200
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070406
+      ],
+      "set": {
+       "durability": 2200,
+       "cannon": 60,
+       "torpedo": 128,
+       "antiaircraft": 96
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070407
+      ],
+      "set": {
+       "durability": 3250,
+       "cannon": 92,
+       "torpedo": 80,
+       "antiaircraft": 224
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070450
+      ],
+      "set": {
+       "durability": 750
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070451
+      ],
+      "set": {
+       "durability": 260,
+       "torpedo": 10
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070452
+      ],
+      "set": {
+       "durability": 60,
+       "cannon": 45,
+       "torpedo": 75
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070460,
+       10070461
+      ],
+      "set": {
+       "durability": 23100,
+       "cannon": 64,
+       "torpedo": 224,
+       "antiaircraft": 176
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070462
+      ],
+      "set": {
+       "durability": 26400,
+       "cannon": 80,
+       "torpedo": 240,
+       "antiaircraft": 192
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070463
+      ],
+      "set": {
+       "durability": 30800,
+       "cannon": 96,
+       "torpedo": 256,
+       "antiaircraft": 208
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070464
+      ],
+      "set": {
+       "durability": 28600,
+       "cannon": 144,
+       "torpedo": 200,
+       "antiaircraft": 512
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070465
+      ],
+      "set": {
+       "durability": 33000,
+       "cannon": 160,
+       "torpedo": 224,
+       "antiaircraft": 544
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070466
+      ],
+      "set": {
+       "durability": 38500,
+       "cannon": 168,
+       "torpedo": 120,
+       "antiaircraft": 304
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070490
+      ],
+      "set": {
+       "durability": 48400,
+       "cannon": 224,
+       "antiaircraft": 352
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070491
+      ],
+      "set": {
+       "durability": 61600,
+       "cannon": 384,
+       "antiaircraft": 544
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070492
+      ],
+      "set": {
+       "durability": 57200,
+       "cannon": 176,
+       "antiaircraft": 384
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070493
+      ],
+      "set": {
+       "durability": 48400,
+       "cannon": 256,
+       "antiaircraft": 544
+      }
+     },
+     {
+      "comment": "Fallen Wings: its enemies as they were in its first run",
+      "ids": [
+       10070501
+      ],
+      "set": {
+       "durability": 120000,
+       "cannon": 290,
+       "torpedo": 150,
+       "antiaircraft": 400
+      }
+     },
+     {
+      "comment": "Operation Divergent Chessboard: its enemies as they were in its first run",
+      "ids": [
+       10013601
+      ],
+      "set": {
+       "durability": 200000,
+       "cannon": 350,
+       "torpedo": 250
+      }
+     },
+     {
+      "comment": "Crimson Echoes: its enemies as they were in its first run",
+      "ids": [
+       11800501,
+       11800502
+      ],
+      "set": {
+       "durability": 165000
+      }
+     }
+    ],
+    "expedition_data_template": [
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060002
+      ],
+      "set": {
+       "level": 31,
+       "exp": 165
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060003
+      ],
+      "set": {
+       "level": 32,
+       "exp": 186
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060005,
+       1060008,
+       1060011
+      ],
+      "set": {
+       "exp": 165
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060006,
+       1060009
+      ],
+      "set": {
+       "exp": 186
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060007
+      ],
+      "set": {
+       "level": 30,
+       "exp": 145
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060013,
+       1060015
+      ],
+      "set": {
+       "level": 31,
+       "exp": 132
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060018
+      ],
+      "set": {
+       "level": 34,
+       "exp": 181
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060019
+      ],
+      "set": {
+       "level": 35,
+       "exp": 204
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060029,
+       1060031
+      ],
+      "set": {
+       "level": 34,
+       "exp": 145
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060033,
+       1060036,
+       1060039,
+       1060042
+      ],
+      "set": {
+       "level": 37,
+       "exp": 180
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060034,
+       1060037,
+       1060040,
+       1060043
+      ],
+      "set": {
+       "level": 38,
+       "exp": 203
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060035,
+       1060038,
+       1060041
+      ],
+      "set": {
+       "level": 39,
+       "exp": 228
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060045,
+       1060046
+      ],
+      "set": {
+       "level": 38,
+       "exp": 162
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060048
+      ],
+      "set": {
+       "level": 40,
+       "exp": 283
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060049,
+       1060052,
+       1060055,
+       1060058
+      ],
+      "set": {
+       "level": 40,
+       "exp": 195
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060050,
+       1060053,
+       1060056,
+       1060059
+      ],
+      "set": {
+       "level": 41,
+       "exp": 220
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060051,
+       1060054,
+       1060057
+      ],
+      "set": {
+       "level": 42,
+       "exp": 246
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060061,
+       1060062,
+       1060063
+      ],
+      "set": {
+       "level": 41,
+       "exp": 176
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060064
+      ],
+      "set": {
+       "level": 43,
+       "exp": 304
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060065,
+       1060068,
+       1060071,
+       1060074
+      ],
+      "set": {
+       "level": 43,
+       "exp": 210
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060066,
+       1060069,
+       1060072,
+       1060075
+      ],
+      "set": {
+       "level": 44,
+       "exp": 236
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060067,
+       1060070,
+       1060073
+      ],
+      "set": {
+       "level": 45,
+       "exp": 264
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060077,
+       1060078,
+       1060079
+      ],
+      "set": {
+       "level": 44,
+       "exp": 189
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060080
+      ],
+      "set": {
+       "level": 46,
+       "exp": 326
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060081,
+       1060084,
+       1060087,
+       1060090
+      ],
+      "set": {
+       "level": 47,
+       "exp": 230
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060082,
+       1060085,
+       1060088,
+       1060091
+      ],
+      "set": {
+       "level": 48,
+       "exp": 258
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060083,
+       1060086,
+       1060089
+      ],
+      "set": {
+       "level": 49,
+       "exp": 288
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060093,
+       1060094,
+       1060095
+      ],
+      "set": {
+       "level": 48,
+       "exp": 206
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060096
+      ],
+      "set": {
+       "level": 50,
+       "exp": 355
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060200,
+       1060203,
+       1060206,
+       1060209
+      ],
+      "set": {
+       "level": 60,
+       "exp": 295
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060201,
+       1060204,
+       1060207,
+       1060210
+      ],
+      "set": {
+       "level": 61,
+       "exp": 330
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060202,
+       1060205,
+       1060208
+      ],
+      "set": {
+       "level": 62,
+       "exp": 366
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060212,
+       1060213,
+       1060214
+      ],
+      "set": {
+       "level": 61,
+       "exp": 264
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060215
+      ],
+      "set": {
+       "level": 63,
+       "exp": 449
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060216,
+       1060219,
+       1060222,
+       1060225
+      ],
+      "set": {
+       "level": 63,
+       "exp": 310
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060217,
+       1060220,
+       1060223,
+       1060226
+      ],
+      "set": {
+       "level": 64,
+       "exp": 346
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060218,
+       1060221,
+       1060224
+      ],
+      "set": {
+       "level": 65,
+       "exp": 384
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060228,
+       1060229,
+       1060230
+      ],
+      "set": {
+       "level": 64,
+       "exp": 277
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060231
+      ],
+      "set": {
+       "level": 66,
+       "exp": 471
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060232,
+       1060235,
+       1060238,
+       1060241
+      ],
+      "set": {
+       "level": 67,
+       "exp": 330
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060233,
+       1060236,
+       1060239,
+       1060242
+      ],
+      "set": {
+       "level": 68,
+       "exp": 368
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060234,
+       1060237,
+       1060240
+      ],
+      "set": {
+       "level": 69,
+       "exp": 408
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060244,
+       1060245,
+       1060246
+      ],
+      "set": {
+       "level": 68,
+       "exp": 295
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060247
+      ],
+      "set": {
+       "level": 70,
+       "exp": 500
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060248,
+       1060251,
+       1060254,
+       1060257
+      ],
+      "set": {
+       "level": 70,
+       "exp": 345
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060249,
+       1060252,
+       1060255,
+       1060258
+      ],
+      "set": {
+       "level": 71,
+       "exp": 385
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060250,
+       1060253,
+       1060256
+      ],
+      "set": {
+       "level": 72,
+       "exp": 426
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060260,
+       1060261,
+       1060262
+      ],
+      "set": {
+       "level": 71,
+       "exp": 308
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060263
+      ],
+      "set": {
+       "level": 73,
+       "exp": 522
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060264,
+       1060267,
+       1060270,
+       1060273
+      ],
+      "set": {
+       "level": 73,
+       "exp": 360
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060265,
+       1060268,
+       1060271,
+       1060274
+      ],
+      "set": {
+       "level": 74,
+       "exp": 401
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060266,
+       1060269,
+       1060272
+      ],
+      "set": {
+       "level": 75,
+       "exp": 444
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060276,
+       1060277,
+       1060278
+      ],
+      "set": {
+       "level": 74,
+       "exp": 321
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060279
+      ],
+      "set": {
+       "level": 76,
+       "exp": 544
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060280,
+       1060283,
+       1060286,
+       1060289
+      ],
+      "set": {
+       "level": 77,
+       "exp": 380
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060281,
+       1060284,
+       1060287,
+       1060290
+      ],
+      "set": {
+       "level": 78,
+       "exp": 423
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060282,
+       1060285,
+       1060288
+      ],
+      "set": {
+       "level": 79,
+       "exp": 468
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060292,
+       1060293,
+       1060294
+      ],
+      "set": {
+       "level": 78,
+       "exp": 339
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060295
+      ],
+      "set": {
+       "level": 80,
+       "exp": 573
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060401,
+       1060402
+      ],
+      "set": {
+       "level": 39,
+       "exp": 256
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060403,
+       1060404
+      ],
+      "set": {
+       "level": 42,
+       "exp": 277
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060405,
+       1060406
+      ],
+      "set": {
+       "level": 45,
+       "exp": 297
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060407,
+       1060408,
+       1060409
+      ],
+      "set": {
+       "level": 49,
+       "exp": 324
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060410
+      ],
+      "set": {
+       "level": 65,
+       "exp": 432
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060411,
+       1060412
+      ],
+      "set": {
+       "level": 69,
+       "exp": 459
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060413,
+       1060414
+      ],
+      "set": {
+       "level": 72,
+       "exp": 479
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060415,
+       1060416
+      ],
+      "set": {
+       "level": 75,
+       "exp": 499
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060417,
+       1060418,
+       1060419
+      ],
+      "set": {
+       "level": 79,
+       "exp": 526
+      }
+     },
+     {
+      "comment": "Fallen Wings: the levels of its enemies in its first run",
+      "ids": [
+       1060500
+      ],
+      "set": {
+       "level": 90
+      }
+     },
+     {
+      "comment": "Operation Divergent Chessboard: the levels of its enemies in its first run",
+      "ids": [
+       1000331
+      ],
+      "set": {
+       "level": 90
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180301,
+       1180304,
+       1180307,
+       1180310
+      ],
+      "set": {
+       "level": 46,
+       "exp": 230
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180302,
+       1180305,
+       1180308,
+       1180311
+      ],
+      "set": {
+       "level": 47,
+       "exp": 258
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180303,
+       1180306,
+       1180309,
+       1180312
+      ],
+      "set": {
+       "level": 48,
+       "exp": 288
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180313
+      ],
+      "set": {
+       "level": 50,
+       "exp": 362
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180401,
+       1180404,
+       1180407,
+       1180410
+      ],
+      "set": {
+       "level": 51,
+       "exp": 255
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180402,
+       1180405,
+       1180408,
+       1180411
+      ],
+      "set": {
+       "level": 52,
+       "exp": 286
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180403,
+       1180406,
+       1180409,
+       1180412
+      ],
+      "set": {
+       "level": 53,
+       "exp": 318
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180413
+      ],
+      "set": {
+       "level": 55,
+       "exp": 399
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180501,
+       1180504,
+       1180507,
+       1180510
+      ],
+      "set": {
+       "level": 56,
+       "exp": 280
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180502,
+       1180505,
+       1180508,
+       1180511
+      ],
+      "set": {
+       "level": 57,
+       "exp": 313
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180503,
+       1180506,
+       1180509,
+       1180512
+      ],
+      "set": {
+       "level": 58,
+       "exp": 348
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180513
+      ],
+      "set": {
+       "level": 60,
+       "exp": 435
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180521
+      ],
+      "set": {
+       "level": 49,
+       "exp": 331
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180531,
+       1180532
+      ],
+      "set": {
+       "level": 54,
+       "exp": 364
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180541,
+       1180542,
+       1180543
+      ],
+      "set": {
+       "level": 59,
+       "exp": 398
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180601,
+       1180604,
+       1180607,
+       1180610
+      ],
+      "set": {
+       "level": 61,
+       "exp": 305
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180602,
+       1180605,
+       1180608,
+       1180611
+      ],
+      "set": {
+       "level": 62,
+       "exp": 341
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180603,
+       1180606,
+       1180609,
+       1180612
+      ],
+      "set": {
+       "level": 63,
+       "exp": 378
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180613
+      ],
+      "set": {
+       "level": 65,
+       "exp": 471
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180701,
+       1180704,
+       1180707,
+       1180710
+      ],
+      "set": {
+       "level": 66,
+       "exp": 330
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180702,
+       1180705,
+       1180708,
+       1180711
+      ],
+      "set": {
+       "level": 67,
+       "exp": 368
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180703,
+       1180706,
+       1180709,
+       1180712
+      ],
+      "set": {
+       "level": 68,
+       "exp": 408
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180713
+      ],
+      "set": {
+       "level": 70,
+       "exp": 507
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180801,
+       1180804,
+       1180807,
+       1180810
+      ],
+      "set": {
+       "level": 71,
+       "exp": 355
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180802,
+       1180805,
+       1180808,
+       1180811
+      ],
+      "set": {
+       "level": 72,
+       "exp": 396
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180803,
+       1180806,
+       1180809,
+       1180812
+      ],
+      "set": {
+       "level": 73,
+       "exp": 438
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180813
+      ],
+      "set": {
+       "level": 75,
+       "exp": 544
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180821,
+       1180822
+      ],
+      "set": {
+       "level": 64,
+       "exp": 432
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180831,
+       1180832,
+       1180833
+      ],
+      "set": {
+       "level": 69,
+       "exp": 466
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180841,
+       1180842,
+       1180843,
+       1180844
+      ],
+      "set": {
+       "level": 74,
+       "exp": 499
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180901,
+       1180904,
+       1180907,
+       1180910
+      ],
+      "set": {
+       "level": 76,
+       "exp": 380
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180902,
+       1180905,
+       1180908,
+       1180911
+      ],
+      "set": {
+       "level": 77,
+       "exp": 423
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180903,
+       1180906,
+       1180909,
+       1180912
+      ],
+      "set": {
+       "level": 78,
+       "exp": 468
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1180913
+      ],
+      "set": {
+       "level": 80,
+       "exp": 580
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181001,
+       1181004,
+       1181007,
+       1181010
+      ],
+      "set": {
+       "level": 81,
+       "exp": 405
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181002,
+       1181005,
+       1181008,
+       1181011
+      ],
+      "set": {
+       "level": 82,
+       "exp": 451
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181003,
+       1181006,
+       1181009,
+       1181012
+      ],
+      "set": {
+       "level": 83,
+       "exp": 498
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181013
+      ],
+      "set": {
+       "level": 85,
+       "exp": 616
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181101,
+       1181104,
+       1181107,
+       1181110
+      ],
+      "set": {
+       "level": 86,
+       "exp": 430
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181102,
+       1181105,
+       1181108,
+       1181111
+      ],
+      "set": {
+       "level": 87,
+       "exp": 478
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181103,
+       1181106,
+       1181109,
+       1181112
+      ],
+      "set": {
+       "level": 88,
+       "exp": 528
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181113
+      ],
+      "set": {
+       "level": 90,
+       "exp": 652
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181121,
+       1181122
+      ],
+      "set": {
+       "level": 79,
+       "exp": 533
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181131,
+       1181132,
+       1181133
+      ],
+      "set": {
+       "level": 84,
+       "exp": 567
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181141,
+       1181142,
+       1181143,
+       1181144
+      ],
+      "set": {
+       "level": 89,
+       "exp": 601
+      }
+     },
+     {
+      "comment": "Crimson Echoes: the levels of its enemies in its first run",
+      "ids": [
+       1181201
+      ],
+      "set": {
+       "level": 100
+      }
+     }
+    ],
     "activity_template": [
      {
       "comment": "Visitors Dyed in Red's maps and banner: no page to show, they open from the events bar and the shipyard",
@@ -1369,6 +4853,1447 @@
         [
          5,
          54105,
+         1
+        ]
+       ]
+      }
+     }
+    ],
+    "expedition_data_template": [
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000701,
+       3000704,
+       3000707,
+       3000710
+      ],
+      "set": {
+       "level": 65,
+       "exp": 320
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000702,
+       3000705,
+       3000708,
+       3000711
+      ],
+      "set": {
+       "level": 66,
+       "exp": 357
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000703,
+       3000706,
+       3000709,
+       3000712
+      ],
+      "set": {
+       "level": 67,
+       "exp": 396
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000713
+      ],
+      "set": {
+       "level": 69,
+       "exp": 493
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000801,
+       3000804,
+       3000807,
+       3000810
+      ],
+      "set": {
+       "level": 70,
+       "exp": 345
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000802,
+       3000805,
+       3000808,
+       3000811
+      ],
+      "set": {
+       "level": 71,
+       "exp": 385
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000803,
+       3000806,
+       3000809,
+       3000812
+      ],
+      "set": {
+       "level": 72,
+       "exp": 426
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000813
+      ],
+      "set": {
+       "level": 74,
+       "exp": 529
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000831,
+       3000832,
+       3000833
+      ],
+      "set": {
+       "level": 68,
+       "exp": 452
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000841,
+       3000842,
+       3000843,
+       3000844
+      ],
+      "set": {
+       "level": 73,
+       "exp": 486
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000901,
+       3000904,
+       3000907,
+       3000910
+      ],
+      "set": {
+       "level": 75,
+       "exp": 370
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000902,
+       3000905,
+       3000908,
+       3000911
+      ],
+      "set": {
+       "level": 76,
+       "exp": 412
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000903,
+       3000906,
+       3000909,
+       3000912
+      ],
+      "set": {
+       "level": 77,
+       "exp": 456
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3000913
+      ],
+      "set": {
+       "level": 79,
+       "exp": 565
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001001,
+       3001004,
+       3001007,
+       3001010
+      ],
+      "set": {
+       "level": 80,
+       "exp": 395
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001002,
+       3001005,
+       3001008,
+       3001011
+      ],
+      "set": {
+       "level": 81,
+       "exp": 440
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001003,
+       3001006,
+       3001009,
+       3001012
+      ],
+      "set": {
+       "level": 82,
+       "exp": 486
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001013
+      ],
+      "set": {
+       "level": 84,
+       "exp": 602
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001101,
+       3001104,
+       3001107,
+       3001110
+      ],
+      "set": {
+       "level": 85,
+       "exp": 420
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001102,
+       3001105,
+       3001108,
+       3001111
+      ],
+      "set": {
+       "level": 86,
+       "exp": 467
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001103,
+       3001106,
+       3001109,
+       3001112
+      ],
+      "set": {
+       "level": 87,
+       "exp": 516
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001113
+      ],
+      "set": {
+       "level": 90,
+       "exp": 645
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001121,
+       3001122
+      ],
+      "set": {
+       "level": 78,
+       "exp": 520
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001131,
+       3001132,
+       3001133
+      ],
+      "set": {
+       "level": 83,
+       "exp": 553
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001141,
+       3001142,
+       3001143,
+       3001144
+      ],
+      "set": {
+       "level": 89,
+       "exp": 594
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: the levels of its enemies in its first run",
+      "ids": [
+       3001201
+      ],
+      "set": {
+       "level": 105
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220001,
+       1220004,
+       1220007,
+       1220010
+      ],
+      "set": {
+       "exp": 120
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220002,
+       1220005,
+       1220008
+      ],
+      "set": {
+       "exp": 143
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220003,
+       1220006,
+       1220009
+      ],
+      "set": {
+       "exp": 168
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220021,
+       1220024,
+       1220027,
+       1220030
+      ],
+      "set": {
+       "exp": 190
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220022,
+       1220025,
+       1220028
+      ],
+      "set": {
+       "exp": 231
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220023,
+       1220026,
+       1220029
+      ],
+      "set": {
+       "exp": 276
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220033,
+       1220053
+      ],
+      "set": {
+       "exp": 223
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220041,
+       1220044,
+       1220047,
+       1220050,
+       1220061,
+       1220064,
+       1220067,
+       1220070,
+       1220081,
+       1220084,
+       1220087,
+       1220090
+      ],
+      "set": {
+       "exp": 340
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220042,
+       1220045,
+       1220048,
+       1220062,
+       1220065,
+       1220068,
+       1220082,
+       1220085,
+       1220088
+      ],
+      "set": {
+       "exp": 396
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220043,
+       1220046,
+       1220049,
+       1220063,
+       1220066,
+       1220069,
+       1220083,
+       1220086,
+       1220089
+      ],
+      "set": {
+       "exp": 456
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220073,
+       1220074,
+       1220075,
+       1220076,
+       1220093,
+       1220094,
+       1220095,
+       1220096
+      ],
+      "set": {
+       "exp": 702
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220101
+      ],
+      "set": {
+       "exp": 217
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220102
+      ],
+      "set": {
+       "exp": 362
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1220103,
+       1220104,
+       1220105,
+       1220113,
+       1220123
+      ],
+      "set": {
+       "exp": 580
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: the levels of its enemies in its first run",
+      "ids": [
+       1221201
+      ],
+      "set": {
+       "exp": 761
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230601,
+       1230604,
+       1230607,
+       1230610
+      ],
+      "set": {
+       "level": 66,
+       "exp": 330
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230602,
+       1230605,
+       1230608,
+       1230611
+      ],
+      "set": {
+       "level": 67,
+       "exp": 368
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230603,
+       1230606,
+       1230609,
+       1230612
+      ],
+      "set": {
+       "level": 68,
+       "exp": 408
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230613
+      ],
+      "set": {
+       "level": 70,
+       "exp": 507
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230701,
+       1230704,
+       1230707,
+       1230710
+      ],
+      "set": {
+       "level": 71,
+       "exp": 355
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230702,
+       1230705,
+       1230708,
+       1230711
+      ],
+      "set": {
+       "level": 72,
+       "exp": 396
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230703,
+       1230706,
+       1230709,
+       1230712
+      ],
+      "set": {
+       "level": 73,
+       "exp": 438
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230713
+      ],
+      "set": {
+       "level": 75,
+       "exp": 544
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230801,
+       1230804,
+       1230807,
+       1230810
+      ],
+      "set": {
+       "level": 76,
+       "exp": 380
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230802,
+       1230805,
+       1230808,
+       1230811
+      ],
+      "set": {
+       "level": 77,
+       "exp": 423
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230803,
+       1230806,
+       1230809,
+       1230812
+      ],
+      "set": {
+       "level": 78,
+       "exp": 468
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230813
+      ],
+      "set": {
+       "level": 80,
+       "exp": 580
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230821,
+       1230822
+      ],
+      "set": {
+       "level": 69,
+       "exp": 466
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230831,
+       1230832,
+       1230833
+      ],
+      "set": {
+       "level": 74,
+       "exp": 499
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230841,
+       1230842,
+       1230843,
+       1230844
+      ],
+      "set": {
+       "level": 79,
+       "exp": 533
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230901,
+       1230904,
+       1230907,
+       1230910
+      ],
+      "set": {
+       "level": 81,
+       "exp": 405
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230902,
+       1230905,
+       1230908,
+       1230911
+      ],
+      "set": {
+       "level": 82,
+       "exp": 451
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230903,
+       1230906,
+       1230909,
+       1230912
+      ],
+      "set": {
+       "level": 83,
+       "exp": 498
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1230913
+      ],
+      "set": {
+       "level": 85,
+       "exp": 616
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231001,
+       1231004,
+       1231007,
+       1231010
+      ],
+      "set": {
+       "level": 86,
+       "exp": 430
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231002,
+       1231005,
+       1231008,
+       1231011
+      ],
+      "set": {
+       "level": 87,
+       "exp": 478
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231003,
+       1231006,
+       1231009,
+       1231012
+      ],
+      "set": {
+       "level": 88,
+       "exp": 528
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231013
+      ],
+      "set": {
+       "level": 90,
+       "exp": 652
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231101,
+       1231104,
+       1231107,
+       1231110
+      ],
+      "set": {
+       "level": 91,
+       "exp": 455
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231102,
+       1231105,
+       1231108,
+       1231111
+      ],
+      "set": {
+       "level": 92,
+       "exp": 506
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231103,
+       1231106,
+       1231109,
+       1231112
+      ],
+      "set": {
+       "level": 93,
+       "exp": 558
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231113
+      ],
+      "set": {
+       "level": 95,
+       "exp": 689
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231202,
+       1231205,
+       1231208,
+       1231211
+      ],
+      "set": {
+       "level": 100,
+       "exp": 550
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231203,
+       1231206,
+       1231209,
+       1231212
+      ],
+      "set": {
+       "level": 100,
+       "exp": 600
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231210
+      ],
+      "set": {
+       "level": 100,
+       "exp": 500
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231213
+      ],
+      "set": {
+       "level": 100,
+       "exp": 725
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231221,
+       1231222
+      ],
+      "set": {
+       "level": 84,
+       "exp": 567
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231231,
+       1231232,
+       1231233
+      ],
+      "set": {
+       "level": 89,
+       "exp": 601
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231241,
+       1231242,
+       1231243,
+       1231244
+      ],
+      "set": {
+       "level": 94,
+       "exp": 634
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231251,
+       1231252,
+       1231253,
+       1231254
+      ],
+      "set": {
+       "level": 100,
+       "exp": 675
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: the levels of its enemies in its first run",
+      "ids": [
+       1231301
+      ],
+      "set": {
+       "level": 110
+      }
+     }
+    ],
+    "enemy_data_statistics": [
+     {
+      "comment": "Ink-Stained Steel Sakura: its enemies as they were in its first run",
+      "ids": [
+       10106401,
+       10106402
+      ],
+      "set": {
+       "durability": 132000
+      }
+     },
+     {
+      "comment": "Virtual Connection Synchronicity: its enemies as they were in its first run",
+      "ids": [
+       12100621
+      ],
+      "set": {
+       "durability": 200000
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: its enemies as they were in its first run",
+      "ids": [
+       12200501
+      ],
+      "set": {
+       "durability": 170000
+      }
+     }
+    ],
+    "item_virtual_data_statistics": [
+     {
+      "comment": "Scherzo of Iron and Blood: King George V didn't drop in this stage in its first run; its rerun added her",
+      "ids": [
+       57607
+      ],
+      "set": {
+       "display_icon": [
+        [
+         4,
+         404011,
+         1
+        ],
+        [
+         4,
+         404021,
+         1
+        ],
+        [
+         4,
+         201011,
+         1
+        ],
+        [
+         4,
+         201291,
+         1
+        ],
+        [
+         4,
+         102031,
+         1
+        ],
+        [
+         4,
+         203021,
+         1
+        ],
+        [
+         4,
+         204021,
+         1
+        ],
+        [
+         4,
+         101031,
+         1
+        ],
+        [
+         4,
+         101041,
+         1
+        ],
+        [
+         4,
+         101061,
+         1
+        ],
+        [
+         4,
+         101071,
+         1
+        ],
+        [
+         4,
+         103011,
+         1
+        ],
+        [
+         4,
+         103021,
+         1
+        ],
+        [
+         4,
+         201101,
+         1
+        ],
+        [
+         4,
+         201111,
+         1
+        ],
+        [
+         4,
+         202011,
+         1
+        ],
+        [
+         4,
+         206011,
+         1
+        ],
+        [
+         4,
+         303011,
+         1
+        ],
+        [
+         4,
+         303021,
+         1
+        ],
+        [
+         4,
+         402011,
+         1
+        ],
+        [
+         4,
+         402021,
+         1
+        ],
+        [
+         4,
+         402031,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Scherzo of Iron and Blood: King George V didn't drop in this stage in its first run; its rerun added her",
+      "ids": [
+       57625
+      ],
+      "set": {
+       "display_icon": [
+        [
+         4,
+         404011,
+         1
+        ],
+        [
+         4,
+         404021,
+         1
+        ],
+        [
+         4,
+         201291,
+         1
+        ],
+        [
+         4,
+         202131,
+         1
+        ],
+        [
+         4,
+         202141,
+         1
+        ],
+        [
+         4,
+         203031,
+         1
+        ],
+        [
+         4,
+         102041,
+         1
+        ],
+        [
+         4,
+         101031,
+         1
+        ],
+        [
+         4,
+         101041,
+         1
+        ],
+        [
+         4,
+         101061,
+         1
+        ],
+        [
+         4,
+         101071,
+         1
+        ],
+        [
+         4,
+         103011,
+         1
+        ],
+        [
+         4,
+         103021,
+         1
+        ],
+        [
+         4,
+         201101,
+         1
+        ],
+        [
+         4,
+         201111,
+         1
+        ],
+        [
+         4,
+         202011,
+         1
+        ],
+        [
+         4,
+         206011,
+         1
+        ],
+        [
+         4,
+         303011,
+         1
+        ],
+        [
+         4,
+         303021,
+         1
+        ],
+        [
+         4,
+         402011,
+         1
+        ],
+        [
+         4,
+         402021,
+         1
+        ],
+        [
+         4,
+         402031,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Empyreal Tragicomedy: Littorio didn't drop in this stage in its first run; its rerun added her",
+      "ids": [
+       57687
+      ],
+      "set": {
+       "display_icon": [
+        [
+         4,
+         205011,
+         1
+        ],
+        [
+         4,
+         205041,
+         1
+        ],
+        [
+         4,
+         201121,
+         1
+        ],
+        [
+         4,
+         201221,
+         1
+        ],
+        [
+         4,
+         203031,
+         1
+        ],
+        [
+         4,
+         204021,
+         1
+        ],
+        [
+         4,
+         605051,
+         1
+        ],
+        [
+         4,
+         101061,
+         1
+        ],
+        [
+         4,
+         101071,
+         1
+        ],
+        [
+         4,
+         103011,
+         1
+        ],
+        [
+         4,
+         103021,
+         1
+        ],
+        [
+         4,
+         105011,
+         1
+        ],
+        [
+         4,
+         105021,
+         1
+        ],
+        [
+         4,
+         201081,
+         1
+        ],
+        [
+         4,
+         201091,
+         1
+        ],
+        [
+         4,
+         201101,
+         1
+        ],
+        [
+         4,
+         201111,
+         1
+        ],
+        [
+         4,
+         202011,
+         1
+        ],
+        [
+         4,
+         302091,
+         1
+        ],
+        [
+         4,
+         303011,
+         1
+        ],
+        [
+         4,
+         303021,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "Empyreal Tragicomedy: Littorio didn't drop in this stage in its first run; its rerun added her",
+      "ids": [
+       57705
+      ],
+      "set": {
+       "display_icon": [
+        [
+         4,
+         205011,
+         1
+        ],
+        [
+         4,
+         205041,
+         1
+        ],
+        [
+         4,
+         103061,
+         1
+        ],
+        [
+         4,
+         105031,
+         1
+        ],
+        [
+         4,
+         203041,
+         1
+        ],
+        [
+         4,
+         203051,
+         1
+        ],
+        [
+         4,
+         605051,
+         1
+        ],
+        [
+         4,
+         101061,
+         1
+        ],
+        [
+         4,
+         101071,
+         1
+        ],
+        [
+         4,
+         103011,
+         1
+        ],
+        [
+         4,
+         103021,
+         1
+        ],
+        [
+         4,
+         105011,
+         1
+        ],
+        [
+         4,
+         105021,
+         1
+        ],
+        [
+         4,
+         201081,
+         1
+        ],
+        [
+         4,
+         201091,
+         1
+        ],
+        [
+         4,
+         201101,
+         1
+        ],
+        [
+         4,
+         201111,
+         1
+        ],
+        [
+         4,
+         202011,
+         1
+        ],
+        [
+         4,
+         302091,
+         1
+        ],
+        [
+         4,
+         303011,
+         1
+        ],
+        [
+         4,
+         303021,
          1
         ]
        ]
@@ -2305,6 +7230,145 @@
         1
        ],
        "reward_target": 59187
+      }
+     }
+    ],
+    "chapter_template": [
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410002
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410004
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 25,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410005
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410006
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        4,
+        5,
+        6
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410021,
+       1410022
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 17,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410023
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410024
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 35,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410025
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        5
+       ]
+      }
+     },
+     {
+      "comment": "Dreamwaker's Butterfly: its stages as they were in its first run",
+      "ids": [
+       1410026
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        5,
+        6,
+        7
+       ]
       }
      }
     ],
@@ -3260,6 +8324,315 @@
     ],
     "chapter_template": [
      {
+      "comment": "Vacation Lane: its stages as they were in its first run",
+      "ids": [
+       1450001
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Lane: its stages as they were in its first run",
+      "ids": [
+       1450002
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 16
+      }
+     },
+     {
+      "comment": "Vacation Lane: its stages as they were in its first run",
+      "ids": [
+       1450003
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30
+      }
+     },
+     {
+      "comment": "Vacation Lane: its stages as they were in its first run",
+      "ids": [
+       1450004
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 35,
+       "defeat_story_count": [
+        5,
+        6
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460002,
+       1460003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460004
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 25,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460005
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        1,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460006
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460021,
+       1460022
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 17,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460023
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 21,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460024
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 35,
+       "defeat_story_count": [
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460025
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        1,
+        5
+       ]
+      }
+     },
+     {
+      "comment": "Inverted Orthant: its stages as they were in its first run",
+      "ids": [
+       1460026
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480002
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480004
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 25
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480005
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480006
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480021
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 17
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480022
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 17,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480023
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        2,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480024
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 35
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480025
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40
+      }
+     },
+     {
+      "comment": "Khorovod of Dawn's Rime: its stages as they were in its first run",
+      "ids": [
+       1480026
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        1,
+        5,
+        6,
+        7,
+        8,
+        9
+       ]
+      }
+     },
+     {
       "comment": "Vacation Lane: a stage of its rerun, which this run doesn't open: it comes after itself, so the game never draws it",
       "ids": [
        1450052
@@ -3799,6 +9172,209 @@
       ],
       "set": {
        "act_id": 974
+      }
+     }
+    ],
+    "chapter_template": [
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500002
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500004
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 25
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500005
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        1,
+        2,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500006
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 30,
+       "defeat_story_count": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+       ]
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500021,
+       1500022
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 17
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500023
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500024
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 35
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500025
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        1,
+        2,
+        5
+       ]
+      }
+     },
+     {
+      "comment": "Daedalian Hymn: its stages as they were in its first run",
+      "ids": [
+       1500026
+      ],
+      "set": {
+       "progress_boss": 20,
+       "num_2": 40,
+       "defeat_story_count": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8
+       ]
+      }
+     },
+     {
+      "comment": "The Flame-Touched Dagger: its stages as they were in its first run",
+      "ids": [
+       1580001
+      ],
+      "set": {
+       "progress_boss": 50,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "The Flame-Touched Dagger: its stages as they were in its first run",
+      "ids": [
+       1580002
+      ],
+      "set": {
+       "progress_boss": 34,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "The Flame-Touched Dagger: its stages as they were in its first run",
+      "ids": [
+       1580003
+      ],
+      "set": {
+       "progress_boss": 25,
+       "defeat_story_count": [
+        1,
+        4
+       ]
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: its stages as they were in its first run",
+      "ids": [
+       1590003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: its stages as they were in its first run",
+      "ids": [
+       1590004
+      ],
+      "set": {
+       "progress_boss": 25,
+       "num_2": 25,
+       "defeat_story_count": [
+        1,
+        2,
+        4
+       ]
       }
      }
     ],
@@ -5498,7 +11074,48 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "chapter_template": [
+     {
+      "comment": "Operation Convergence: its stages as they were in its first run",
+      "ids": [
+       1670001
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 11,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Operation Convergence: its stages as they were in its first run",
+      "ids": [
+       1670003
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 14
+      }
+     },
+     {
+      "comment": "Operation Convergence: its stages as they were in its first run",
+      "ids": [
+       1670004
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 20,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r08",
@@ -5920,6 +11537,196 @@
       }
      }
     ],
+    "chapter_template": [
+     {
+      "comment": "The Alchemist and the Archipelago of Secrets: its stages as they were in its first run",
+      "ids": [
+       1690005
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 23,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700002
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 11,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700022
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 13,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21
+      }
+     },
+     {
+      "comment": "Parallel Superimposition: its stages as they were in its first run",
+      "ids": [
+       1700025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710004
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 14,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710006
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Revelations of Dust: its stages as they were in its first run",
+      "ids": [
+       1710026
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      }
+     }
+    ],
     "mini_game": [
      {
       "comment": "Sweet Workshop (2023): its game, which the client binds to the hub of the 2025 run",
@@ -6223,6 +12030,246 @@
     "50231": 4974
    },
    "rules": {
+    "chapter_template": [
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720006
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      }
+     },
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Confluence of Nothingness: its stages as they were in its first run",
+      "ids": [
+       1720026
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+       ]
+      }
+     },
+     {
+      "comment": "Anthem of Remembrance: its stages as they were in its first run",
+      "ids": [
+       1730001
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 10
+      }
+     },
+     {
+      "comment": "Anthem of Remembrance: its stages as they were in its first run",
+      "ids": [
+       1730002
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 12
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740002
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 11
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740005
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 15
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740006
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ]
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740022
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 13
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24
+      }
+     },
+     {
+      "comment": "The Fool's Scales: its stages as they were in its first run",
+      "ids": [
+       1740026
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ]
+      }
+     }
+    ],
     "activity_template": [
      {
       "comment": "The Fool's Scales: its own tab title, the client reuses the one of an event the rotation also has",
@@ -6505,6 +12552,67 @@
       ],
       "set": {
        "act_id": 1068
+      }
+     }
+    ],
+    "chapter_template": [
+     {
+      "comment": "Effulgence Before Eclipse: its stages as they were in its first run",
+      "ids": [
+       1750001
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 10
+      }
+     },
+     {
+      "comment": "Effulgence Before Eclipse: its stages as they were in its first run",
+      "ids": [
+       1750002
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 11
+      }
+     },
+     {
+      "comment": "Effulgence Before Eclipse: its stages as they were in its first run",
+      "ids": [
+       1750021,
+       1750022
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 13
+      }
+     },
+     {
+      "comment": "Effulgence Before Eclipse: its stages as they were in its first run",
+      "ids": [
+       1750024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Effulgence Before Eclipse: its stages as they were in its first run",
+      "ids": [
+       1750025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
       }
      }
     ],
@@ -6882,6 +12990,184 @@
        "act_id": 5265
       }
      }
+    ],
+    "chapter_template": [
+     {
+      "comment": "Light-Chasing Sea of Stars: its stages as they were in its first run",
+      "ids": [
+       1780003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light-Chasing Sea of Stars: its stages as they were in its first run",
+      "ids": [
+       1780004
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 14,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Light-Chasing Sea of Stars: its stages as they were in its first run",
+      "ids": [
+       1780023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light-Chasing Sea of Stars: its stages as they were in its first run",
+      "ids": [
+       1780024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light-Chasing Sea of Stars: its stages as they were in its first run",
+      "ids": [
+       1780025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790001
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 10
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790002
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 11,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790004
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 14
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790021
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 13
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790022
+      ],
+      "set": {
+       "progress_boss": 50,
+       "num_2": 13,
+       "defeat_story_count": [
+        2
+       ]
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21
+      }
+     },
+     {
+      "comment": "Snowrealm Peregrination: its stages as they were in its first run",
+      "ids": [
+       1790025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     }
     ]
    },
    "dropped": [
@@ -7108,6 +13394,142 @@
    "replaced": {
     "5512": 1000009,
     "5513": 1000008
+   },
+   "rules": {
+    "chapter_template": [
+     {
+      "comment": "Light of the Martyrium: its stages as they were in its first run",
+      "ids": [
+       1810003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light of the Martyrium: its stages as they were in its first run",
+      "ids": [
+       1810023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light of the Martyrium: its stages as they were in its first run",
+      "ids": [
+       1810024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Light of the Martyrium: its stages as they were in its first run",
+      "ids": [
+       1810025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830003
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 15,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830006
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830023
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 19,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830024
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 21,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830025
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24,
+       "defeat_story_count": [
+        1,
+        3
+       ]
+      }
+     },
+     {
+      "comment": "Windborne Steel Wings: its stages as they were in its first run",
+      "ids": [
+       1830026
+      ],
+      "set": {
+       "progress_boss": 34,
+       "num_2": 24
+      }
+     }
+    ]
    }
   },
   {

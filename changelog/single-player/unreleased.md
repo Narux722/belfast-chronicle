@@ -86,6 +86,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **Triple Core Data** in the Hard Mode of r02, r03 and r04, the double EXP of December 2020 (r04) and the two missions the English server opened with (r01).
 - **What couldn't be won in r01 to r04**: Trento, for the three stars of every stage of Empyreal Tragicomedy; the last picture of Queen of the Campus and its outfit, which asked for paint no mission gave; and the wishes of Summer Festival's shrine. HMS Hunter's page gives the coins its missions gave.
 - Vacation Lane (r04) doesn't draw a stage of its rerun that can't be played, and its maps don't say Rerun. Visitors Dyed in Red (r01) tells the stories its maps open with, and those of Dangerous Inventions Incoming! (r14) have their music.
+- **The stages of the events are the ones of their first run** in r01 to r12: how many victories complete a stage, and the escorts its second star asks for, were the easier ones of a rerun in nineteen events. In r01 and r02 the enemies have the level and the health they had, up to fifteen levels less, SP.1 Intelligence takes one fleet, and King George V and Littorio drop only where they did.
 
 ### Shop, packs and outfits
 
