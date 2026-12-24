@@ -230,6 +230,11 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.addWorldPicturePoints(id, count, time.Now()); err != nil {
 				return err
 			}
+		// motor: Exploration Points of the Manjuu Chronicles, to its data3 (expedition.go)
+		case kind == dropTypeVItem && expeditionItems()[id] != 0:
+			if err := tx.addExplorationPoints(id, count, time.Now()); err != nil {
+				return err
+			}
 		// motor: a dojo's Teachings, virtual_type 99, to its data1 (train.go)
 		case kind == dropTypeVItem && trainPoints()[id] != 0:
 			if err := tx.addTrainPoints(id, count, time.Now()); err != nil {
