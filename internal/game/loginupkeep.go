@@ -52,6 +52,10 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 	if err := game.akashiGiftsLogin(ctx, commander.ID); err != nil {
 		return err
 	}
+	// motor: and for the Oaths made before they were sent (oathgifts.go)
+	if err := game.oathGiftsLogin(ctx, commander.ID); err != nil {
+		return err
+	}
 	// motor: what an ended cruise season left unclaimed (passseason.go)
 	if err := game.cruiseLogin(ctx, commander.ID, now); err != nil {
 		return err
