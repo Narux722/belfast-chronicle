@@ -90,6 +90,7 @@ type miniGameHubConfig struct {
 	Reward        uint32          `json:"reward"`
 	RewardNeed    uint32          `json:"reward_need"`
 	RewardDisplay json.RawMessage `json:"reward_display"`
+	Signets       json.RawMessage `json:"signet_reward"` // motor: the official server's drop of a round, by tier when there are several (minigamestagedrops.go)
 
 	games []uint32 // its mini_game ids
 	// reward_display when it's one drop: what the final reward shows
