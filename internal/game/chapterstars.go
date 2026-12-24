@@ -53,6 +53,7 @@ import (
 
 // chapter star types (ChapterConst.AchieveType*)
 const (
+	starEscorts    = 2
 	starAllEnemies = 3
 	starMaxShips   = 4
 	starNoShipType = 5
@@ -80,6 +81,15 @@ var chapterStarRules = sync.OnceValue(func() map[uint32][3][2]uint32 {
 	}
 	return rules
 })
+
+// countsEscorts is whether the escorts a sortie beats go to the chapter's
+// second counter: not where its second star is another one (a few stages ask
+// for a small fleet there), which one of them would achieve. The client adds
+// them to the star of type 2 only [client: ChapterLevelData:writeBack].
+func countsEscorts(chapterID uint32) bool {
+	rules, ok := chapterStarRules()[chapterID]
+	return !ok || rules[1][0] == 0 || rules[1][0] == starEscorts
+}
 
 // starNeed is the counter that achieves a star (ChapterConst.IsAchieved).
 func starNeed(kind, num uint32) uint32 {
