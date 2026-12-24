@@ -14,7 +14,7 @@ import (
 // gave nothing. Now it gives the EN wiki's: on day 1 two random T2 retrofit
 // blueprints and 300 gold; on day 7, two series 5 Special General
 // Blueprints and 300 gold. A hub with rewards in the client does not use
-// the file.
+// the file, but for the ones the file has by hub.
 func TestEngine_LanternQuiz_RewardsPerDay(t *testing.T) {
 	hub, ok := miniGameHub[54]
 	if !ok {
@@ -49,6 +49,9 @@ func TestEngine_LanternQuiz_RewardsPerDay(t *testing.T) {
 		if id == 54 || len(other.games) == 0 || len(miniGameStages(other, nil)) == 0 {
 			continue
 		}
+		if _, ofHub := miniGameStageDrops().hubs[id]; ofHub {
+			continue // the run of a hub, over the client's
+		}
 		if _, ok := miniGameServerStage(other, 0); ok {
 			t.Errorf("hub %d has rewards in the client and also in the file", id)
 		}
@@ -73,9 +76,9 @@ func TestEngine_MinigameManjuuCampus(t *testing.T) {
 }
 
 // TestEngine_Minigame_FushunFinalReward: Fushun's Adventure (hub 53)
-// gives a Red Envelope in each of the first 6 stages and, with the 7
-// completed, Fushun: its final reward is only in reward_display (reward 0)
-// and the server did not give it.
+// gives a Red Envelope in each stage (the 7th, inferred: without it the 25 of the
+// event's last outfit aren't there) and, with the 7 completed, Fushun: its final
+// reward is only in reward_display (reward 0) and the server did not give it.
 func TestEngine_Minigame_FushunFinalReward(t *testing.T) {
 	hub := miniGameHub[53]
 	act := hub.ActID
@@ -106,8 +109,8 @@ func TestEngine_Minigame_FushunFinalReward(t *testing.T) {
 				envelopes += int(d.GetNumber())
 			}
 		}
-		if want := map[bool]int{true: 1, false: 0}[stage <= 6]; envelopes != want {
-			t.Errorf("stage %d: %d envelopes, expected %d", stage, envelopes, want)
+		if envelopes != 1 {
+			t.Errorf("stage %d: %d envelopes, expected 1", stage, envelopes)
 		}
 	}
 	r := request(miniGameUltimate)
