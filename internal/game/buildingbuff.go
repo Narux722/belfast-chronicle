@@ -71,31 +71,42 @@ var buildingConfigs = sync.OnceValue(func() map[uint32]buildingConfig {
 	return rows
 })
 
-// buildingMaterials are the virtual_type 12 items.
-var buildingMaterials = sync.OnceValue(func() map[uint32]bool {
-	items := map[uint32]bool{}
+// buildingMaterials are the virtual_type 12 items, with the page each is of
+// (link_id).
+var buildingMaterials = sync.OnceValue(func() map[uint32]uint32 {
+	items := map[uint32]uint32{}
 	rows, err := gamedata.Table[struct {
 		VirtualType uint32 `json:"virtual_type"`
+		LinkID      uint32 `json:"link_id"`
 	}]("item_virtual_data_statistics")
 	if err != nil {
 		return items
 	}
 	for id, row := range rows {
 		if row.VirtualType == vitemTypeBuildingMaterial {
-			items[id] = true
+			items[id] = row.LinkID
 		}
 	}
 	return items
 })
 
-// addBuildingMaterial adds a building material to the open building
-// activity, as the client does; with none open it is kept as a virtual item
-// (the client drops it).
+func isBuildingMaterial(id uint32) bool {
+	_, ok := buildingMaterials()[id]
+	return ok
+}
+
+// buildingMaterialPage is the page a material goes to: its own if it is open, else
+// the one that is, the first by id, as the client looks for it (getActivityByType).
+// With two towns open at once each keeps its own materials.
+func buildingMaterialPage(id uint32, now time.Time) (activityConfig, bool) {
+	return runningOfType(buildingMaterials()[id], activityTypeBuildingBuff, now)
+}
+
+// addBuildingMaterial adds a building material to its open building
+// activity; with none open it is kept as a virtual item (the client drops it).
 func (tx *Tx) addBuildingMaterial(id, count uint32, now time.Time) error {
-	for _, config := range openActivities(now) {
-		if config.Type == activityTypeBuildingBuff {
-			return tx.addActivityItem(config.ID, id, count)
-		}
+	if config, open := buildingMaterialPage(id, now); open {
+		return tx.addActivityItem(config.ID, id, count)
 	}
 	return tx.AddVirtualItem(id, count)
 }
@@ -115,7 +126,7 @@ var materialResources = sync.OnceValue(func() map[uint32]uint32 {
 		return materials
 	}
 	for id, row := range rows {
-		if buildingMaterials()[row.ItemID] {
+		if isBuildingMaterial(row.ItemID) {
 			materials[id] = row.ItemID
 		}
 	}
@@ -125,18 +136,50 @@ var materialResources = sync.OnceValue(func() map[uint32]uint32 {
 // addMaterialResource adds a building material paid as its resource, and tells the
 // client the page that has it: the client only adds the resource.
 func (tx *Tx) addMaterialResource(resource, count uint32, now time.Time) error {
-	if err := tx.addBuildingMaterial(materialResources()[resource], count, now); err != nil {
+	material := materialResources()[resource]
+	if err := tx.addBuildingMaterial(material, count, now); err != nil {
 		return err
 	}
+	config, open := buildingMaterialPage(material, now)
+	if !open {
+		return nil
+	}
+	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	if err != nil {
+		return err
+	}
+	return tx.tellActivity(config, state, now)
+}
+
+// settleTownMaterials takes to their page the materials another town that was open at
+// the same time got, at login.
+func (tx *Tx) settleTownMaterials(now time.Time) error {
+	var towns []activityConfig
 	for _, config := range openActivities(now) {
-		if config.Type != activityTypeBuildingBuff {
-			continue
+		if config.Type == activityTypeBuildingBuff {
+			towns = append(towns, config)
 		}
-		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+	}
+	if len(towns) < 2 {
+		return nil
+	}
+	for _, town := range towns {
+		held, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, town.ID, virtualBagList)
 		if err != nil {
 			return err
 		}
-		return tx.tellActivity(config, state, now)
+		for id, count := range held {
+			page, open := buildingMaterialPage(id, now)
+			if !isBuildingMaterial(id) || !open || page.ID == town.ID || count == 0 {
+				continue
+			}
+			if err := tx.spendActivityItem(town.ID, id, count); err != nil {
+				return err
+			}
+			if err := tx.addActivityItem(page.ID, id, count); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

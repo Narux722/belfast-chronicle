@@ -132,6 +132,7 @@ The longest list of fixes so far. What a player notices first:
 - **The popularity poll gives its "Total Votes" rewards**, twenty of them from 60 to 1,500 votes; the votes cast before count too.
 - **The New Year shrines of 2021 and 2022 give their prize**, New Year's Invitation. The seventh wish was answered well, marked as claimed, and gave nothing. A shrine whose prize isn't known no longer takes the wishes for it.
 - **The visits to the first shrines** (the Summer Festival of 2019 and the New Years of 2020 and 2021) come from playing the festival's games, one or two each, and stay until used. The server gave two a day whatever was played, and the game showed others, which were refused.
+- **Two towns open at once keep their own materials**: the ones of Manjuu Celebration Plaza and Floating Funland went to the other plaza, where nothing uses them, and their buildings couldn't be raised. What the other one had got goes to its own at the next login.
 
 ## Rewards, missions and the depot
 

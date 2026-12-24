@@ -184,7 +184,7 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				return err
 			}
 		// motor: a building material, virtual_type 12, to the open building page (buildingbuff.go)
-		case kind == dropTypeVItem && buildingMaterials()[id]:
+		case kind == dropTypeVItem && isBuildingMaterial(id):
 			if err := tx.addBuildingMaterial(id, count, time.Now()); err != nil {
 				return err
 			}
