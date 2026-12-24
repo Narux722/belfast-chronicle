@@ -320,8 +320,9 @@ const CommissionDraws = commissionDailyPerDay
 
 // QuickFinishes are the Tactical Class lessons finished instantly today and
 // how many the running buffs allow.
-func QuickFinishes(commander db.Commander, now time.Time) (used, allowed uint32) {
-	return quickFinishesUsed(commander, now), quickFinishesAllowed(now)
+func QuickFinishes(ctx context.Context, queries *db.Queries, commander db.Commander, now time.Time) (used, allowed uint32, err error) {
+	allowed, err = quickFinishesAllowed(ctx, queries, commander.ID, now)
+	return quickFinishesUsed(commander, now), allowed, err
 }
 
 // BuildPointsMax is the most build points a commander holds (the UR

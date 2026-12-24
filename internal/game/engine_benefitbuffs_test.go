@@ -126,3 +126,23 @@ func TestEngine_Buffs_ConditionPT(t *testing.T) {
 		t.Errorf("skill_learncost_up: %v %v, expected 300", got, err)
 	}
 }
+
+// TestEngine_Buffs_NewCommandersQuickFinishes: the instant finishes of the
+// Tactical Class count the commander's own activities, as the game does
+// (NavalAcademyProxy.getDailyFinishCnt): ten a day of the new commanders' (buff 103).
+func TestEngine_Buffs_NewCommandersQuickFinishes(t *testing.T) {
+	const newCommanders, ten = 30902, 10
+	game := newGame(t)
+	ctx, now := context.Background(), time.Now()
+	c := newTestCommander(t, game.DB, now)
+	before, err := quickFinishesAllowed(ctx, game.DB.Queries, c.ID, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := game.DB.StartPermanentActivity(ctx, db.StartPermanentActivityParams{CommanderID: c.ID, ActivityID: newCommanders}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := quickFinishesAllowed(ctx, game.DB.Queries, c.ID, now); err != nil || got != before+ten {
+		t.Errorf("%d a day with the new commanders' activity, %v; expected %d", got, err, before+ten)
+	}
+}
