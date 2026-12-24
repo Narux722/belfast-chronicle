@@ -192,13 +192,24 @@ func clientEventLinks(set func(table, key, field string, value any), links map[s
 		if title := eventShopTitle(event.Name); title != "" && shop != 0 && !eventLinkPTs().titled[shop] {
 			set("activity_template", strconv.FormatUint(uint64(shop), 10), "local_shop_title", title)
 		}
-		value := map[string]uint32{"map": links[event.Name], "shop": shop, "build": eventConstruction(event.Activities)}
+		value := map[string]uint32{"map": links[event.Name], "shop": shop, "build": eventConstruction(event.Activities), "lottery": eventLottery(event.Activities)}
 		for _, id := range event.Activities {
 			if _, known := activityConfigs[id]; known {
 				set("activity_template", strconv.FormatUint(uint64(id), 10), "local_event", value)
 			}
 		}
 	}
+}
+
+// eventLottery is the draw among an event's activities, 0 without one: what the
+// events of 2018 and 2019 had in place of a shop.
+func eventLottery(activities []uint32) uint32 {
+	for _, id := range activities {
+		if activityConfigs[id].Type == activityTypeLottery {
+			return id
+		}
+	}
+	return 0
 }
 
 // eventConstruction is the limited construction among an event's activities, 0

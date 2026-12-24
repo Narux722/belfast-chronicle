@@ -27,7 +27,8 @@ type heldAs struct {
 	counts   bool // for the points page of the new one too
 }
 
-// leftCurrencies are the ones of a run that left, by resource.
+// leftCurrencies are the ones of a run that left, by resource, besides the ones of the
+// runs another stands in for (runCurrencies).
 var leftCurrencies = map[uint32]heldAs{
 	// Rising of the Ship Heroes!: its second run (March 2024) was in r07, and the
 	// first (October 2022) is in r03
@@ -59,6 +60,11 @@ func heldCurrencies(config gamedata.RotationConfig, rotation gamedata.RotationEn
 	}
 	for old, now := range retired {
 		held[old] = heldAs{dropTypeResource, now, true}
+	}
+	for old, now := range runCurrencies(config) {
+		if !rotationsUse(config, old) {
+			held[old] = heldAs{dropTypeResource, now, false}
+		}
 	}
 	for old, now := range leftCurrencies {
 		if !rotationsUse(config, old) {

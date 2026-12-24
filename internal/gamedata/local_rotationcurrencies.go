@@ -13,7 +13,10 @@ package gamedata
 //     whose item is a "Rental Outfit Voucher" as every other's);
 //   - an event's points: Divergent Chessboard's missions pay the ones of its first run
 //     (resource 110) and its shop and its points page count the ones of a later one
-//     (950), which are the same item, "Points", with the same picture (59111).
+//     (950), which are the same item, "Points", with the same picture (59111);
+//   - an item two currencies have: the Ema of Visitors Dyed in Red (59107) are the
+//     106 its shop charges and the 3106 of another server's, and the game counts a
+//     mission's as the last of them.
 //
 // The missions pay the one that is read, and what was paid before is given as that one
 // at login (internal/game local_rotationcurrencies.go).
@@ -137,6 +140,13 @@ func retiredCurrencies(open []uint32, activities map[uint32]map[string]json.RawM
 	for _, activity := range open {
 		for task := range numbersIn(activities[activity]["config_data"]) {
 			for _, award := range awards[task] {
+				if len(award) >= 3 && award[0] == dropKindItem && twins[uint32(award[1])] != 0 {
+					for id, row := range currencies {
+						if row.Item == uint32(award[1]) && id >= firstEventCurrency && !read[id] {
+							retired[id] = twins[row.Item]
+						}
+					}
+				}
 				if len(award) < 3 || award[0] != dropKindResource || award[1] < firstEventCurrency {
 					continue
 				}
