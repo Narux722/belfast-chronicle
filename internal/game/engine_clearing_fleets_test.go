@@ -89,3 +89,27 @@ func TestEngine_Map_UnknownSirenFleets(t *testing.T) {
 		t.Errorf("a map with none of its fleets known brings %v, %v", refresh, champions)
 	}
 }
+
+// TestEngine_Map_FleetsStartOnTheMap: every fleet a stage takes starts on a
+// cell of its own that can be walked, also where the map has fewer born cells
+// than fleets (SP.1 Intelligence).
+func TestEngine_Map_FleetsStartOnTheMap(t *testing.T) {
+	for id, template := range chapterTemplates {
+		if len(template.grids) == 0 {
+			continue
+		}
+		fleets := sortieFleets{}
+		for i := range template.groupNum {
+			fleets.main = append(fleets.main, sortieFleet{team: &protobuf.TEAM_INFO{Id: proto.Uint32(i + 1), ShipList: []uint32{i + 1}}})
+		}
+		session := &chapterSession{template: template, info: newChapter(template, fleets, 0)}
+		stands := map[[2]uint32]bool{}
+		for _, group := range session.info.GetMainGroupList() {
+			at := [2]uint32{group.GetPos().GetRow(), group.GetPos().GetColumn()}
+			if stands[at] || !session.walkableCell(at[0], at[1]) {
+				t.Errorf("stage %d: fleet %d starts on %v (taken = %v)", id, group.GetId(), at, stands[at])
+			}
+			stands[at] = true
+		}
+	}
+}

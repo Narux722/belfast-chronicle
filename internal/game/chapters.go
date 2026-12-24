@@ -259,6 +259,11 @@ func newChapter(template *chapterTemplate, fleets sortieFleets, now uint32) *pro
 		pos := cellPos(0, 0)
 		if i < len(born) {
 			pos = cellPos(born[i].GetPos().GetRow(), born[i].GetPos().GetColumn())
+		} else if len(born) > 0 { // motor: SP.1 Intelligence (10000) takes two fleets and has a single born cell: off the map, the second one stopped the client (LevelGrid:updateFleet, existBarrier). Inferred: next to the first
+			first := born[0].GetPos()
+			if cell := session.nearestFree([2]uint32{first.GetRow(), first.GetColumn()}); cell != nil {
+				pos = cellPos(cell.GetPos().GetRow(), cell.GetPos().GetColumn())
+			}
 		}
 		info.MainGroupList = append(info.MainGroupList, newGroup(fleet.team, fleet.team.GetId(), pos, template.ammoTotal+fleet.shipAmmo)) // motor: getFleetAmmo (chapterfleets.go)
 		shipCount += uint32(len(fleet.team.GetShipList()))
