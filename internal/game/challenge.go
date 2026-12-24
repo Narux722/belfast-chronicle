@@ -589,7 +589,11 @@ func (game *Game) handleEditActivityFleet(client *connection.Client, req *protob
 	reply := func(err error) error {
 		return client.Send(&protobuf.SC_11205{ActivityId: proto.Uint32(req.GetActivityId()), Result: result(err)})
 	}
-	if _, ok := openActivity(req.GetActivityId(), time.Now()); !ok {
+	// motor: also one that runs at the commander's own time, a coalition of the archives:
+	// the client doesn't look at the refusal, and its fleets were empty at the next login
+	if _, open, err := game.commanderActivity(ctx, client.CommanderID, req.GetActivityId(), time.Now()); err != nil {
+		return err
+	} else if !open {
 		return reply(errRefused)
 	}
 	var ids []uint32

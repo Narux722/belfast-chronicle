@@ -433,6 +433,11 @@ func (tx *Tx) startChapterAuto(req *protobuf.CS_13012, now time.Time) ([]*protob
 	if err := tx.spendRemasterTickets(id, tickets*boolUint(kind == chapterAutoCampaign)); err != nil { // motor: a stage's only
 		return nil, err
 	}
+	if kind == chapterAutoRush { // motor: what the series of a coalition of the archives costs (coalitiontickets.go)
+		if err := tx.spendCoalitionTickets(coalitionTicketCost(config.LinkID, id) * tickets); err != nil {
+			return nil, err
+		}
+	}
 	oil := config.OilLimit * tickets
 	fromStore := min(state.Oil, oil)
 	if err := tx.SpendResource(ResourceOil, oil-fromStore); err != nil {
@@ -534,7 +539,11 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 			if ticket {
 				refundOil += config.OilLimit
 				// its War Archives tickets (remaster.go)
-				if err := tx.refundRemasterTickets(battle.ChapterID, 1); err != nil {
+				if battle.Type == chapterAutoRush { // motor: a coalition's (coalitiontickets.go)
+					if err := tx.addRemasterTickets(coalitionTicketCost(config.LinkID, battle.ChapterID)); err != nil {
+						return nil, err
+					}
+				} else if err := tx.refundRemasterTickets(battle.ChapterID, 1); err != nil {
 					return nil, err
 				}
 				if battle.TicketExpireAt >= now.Unix() {
@@ -568,12 +577,17 @@ func (tx *Tx) endChapterAuto(now time.Time, num uint32) (*protobuf.SC_13015, err
 		}
 		var sortie []*protobuf.DROPINFO
 		for range config.EnemyTimes {
-			sortie = append(sortie, scenarioDrops(template, template.anyEnemy(), scoreS)...) // motor: a handed-over battle is an S, against one of the stage's fleets (chapterships.go)
+			enemy := template.anyEnemy()
+			sortie = append(sortie, scenarioDrops(template, expeditionTemplates[enemy], scoreS)...) // motor: a handed-over battle is an S, against one of the stage's fleets (chapterships.go)
+			// motor: "equivalent to clearing the stage normally, including … any Event
+			// Currency" (EN wiki, Combat, Operational Handover): eventpt.go
+			sortie = append(sortie, eventPTBattleDrops(template, enemy, false, now)...)
 		}
 		boss := expeditionTemplate{Type: expeditionTypeBoss}
 		if ids := gamedata.IDs(config.Boss); len(ids) > 0 {
 			if known, ok := expeditionTemplates[ids[0]]; ok && known.isBoss() {
 				boss = known
+				sortie = append(sortie, eventPTBattleDrops(template, ids[0], true, now)...) // motor: its event points
 			}
 		}
 		sortie = append(sortie, scenarioDrops(template, boss, scoreS)...) // motor: (chapterships.go)
