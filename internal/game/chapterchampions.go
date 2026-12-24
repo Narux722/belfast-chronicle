@@ -20,7 +20,10 @@ package game
 // They chase the fleets on the map every ai_mov friendly moves
 // (chapterchampionmove.go, the JP wiki's rule). Not known (no source):
 // which of ai_expedition_list comes (any of them, here); a fleet of several
-// battles in a row (extra_id): one battle each.
+// battles in a row (extra_id): one battle each. A few chapter_template_loop
+// rows name fleets that no EN client had (six of Iris of Light and Dark's):
+// they don't come, for the client can't draw them (ChapterChampionNormal's
+// expedition_data_template row).
 
 import (
 	"encoding/json"
@@ -42,7 +45,10 @@ func championRules(row chapterConfig) ([]int, []uint32) {
 	if json.Unmarshal(row.AIRefresh, &refresh) != nil {
 		return nil, nil
 	}
-	champions := gamedata.IDs(row.AIExpeditionList)
+	champions := slices.DeleteFunc(gamedata.IDs(row.AIExpeditionList), func(id uint32) bool {
+		_, known := expeditionTemplates[id]
+		return !known
+	})
 	if len(champions) == 0 {
 		return nil, nil
 	}
