@@ -286,6 +286,7 @@ func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 			Waiting []struct {
 				Activities []uint32 `json:"activities"`
 			} `json:"pendientes"`
+			Replaced map[string]uint32 `json:"replaced"`
 		} `json:"rotations"`
 	}
 	if err := json.Unmarshal(raw, &rot); err != nil {
@@ -298,6 +299,13 @@ func TestEngine_Events_PTFollowsARotation(t *testing.T) {
 			for _, a := range ev.Activities {
 				waiting[a] = true
 			}
+		}
+		for id := range r.Replaced { // another run of an event that is there
+			n, err := strconv.ParseUint(id, 10, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			waiting[uint32(n)] = true
 		}
 		for _, ev := range r.Events {
 			for _, a := range ev.Activities {
