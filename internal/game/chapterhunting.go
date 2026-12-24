@@ -20,16 +20,14 @@ import (
 //   - its range at a level is hunting_range[1] plus the rows 2 to that level,
 //     [row, column] offsets;
 //   - the fleet's range is its first submarine's (getShipsByTeam(Submarine,
-//     true)[1]: sunk or not) at its level plus the fleet's cats' TypeHuntingLv
-//     skills, around the fleet's startPos;
+//     true)[1]: the first afloat, a sunk one only with all of them down) at
+//     its level plus the fleet's cats' TypeHuntingLv skills
+//     (fleetcatskills.go), around the fleet's startPos;
 //   - a battle the submarine aided (submarineAid) out of that range takes one
 //     StrategyCallSubOutofRange (10) of the submarine fleet
 //     (consumeOneStrategy): the client only lets it aid there with one.
 // The server keeps that use (ship_strategy_list) so a login gives back the
-// client's count. The cats' hunting skills aren't in the engine's data: with
-// a cat in the submarine fleet its range may be wider than the engine's, so
-// then no use is taken (the client's count may stay one ahead until the
-// next login).
+// client's count.
 
 // StrategyCallSubOutofRange ("Unrestricted Support")
 const strategyCallSubOutOfRange = 10
@@ -75,7 +73,7 @@ func huntingRangeCells(ship db.Ship, level int, center *protobuf.CHAPTERCELLPOS_
 }
 
 // subInHuntingRange tells whether (row, column) is in the submarine fleet's
-// range (ChapterFleet:inHuntingRange without the cats).
+// range (ChapterFleet:inHuntingRange).
 func subInHuntingRange(ctx context.Context, queries *db.Queries, commanderID uint32, sub *protobuf.GROUPINCHAPTER_P13, row, column uint32) (bool, error) {
 	cells, err := subHuntingCells(ctx, queries, commanderID, sub)
 	if err != nil {
@@ -85,12 +83,15 @@ func subInHuntingRange(ctx context.Context, queries *db.Queries, commanderID uin
 }
 
 // subHuntingCells is the submarine fleet's range in getHuntingRange's order
-// (ChapterFleet:getHuntingRange without the cats), none without ships.
+// (ChapterFleet:getHuntingRange), none without ships.
 func subHuntingCells(ctx context.Context, queries *db.Queries, commanderID uint32, sub *protobuf.GROUPINCHAPTER_P13) ([][2]int, error) {
 	if len(sub.GetShipList()) == 0 {
 		return nil, nil
 	}
 	first := sub.GetShipList()[0].GetId()
+	if i := slices.IndexFunc(sub.GetShipList(), func(ship *protobuf.SHIPINCHAPTER_P13) bool { return ship.GetHpRant() > 0 }); i > 0 {
+		first = sub.GetShipList()[i].GetId() // the sunk ones go last (getShipsByTeam)
+	}
 	var ids []uint32
 	for _, ship := range sub.GetShipList() {
 		ids = append(ids, ship.GetId())
@@ -138,7 +139,7 @@ func subHuntingCells(ctx context.Context, queries *db.Queries, commanderID uint3
 // the fleet at pos out of its range.
 func (game *Game) useUnrestrictedSupport(ctx context.Context, commanderID uint32, session *chapterSession, pos *protobuf.CHAPTERCELLPOS_P13, aiding map[uint32]db.Ship) error {
 	sub := session.submarineGroup()
-	if sub == nil || len(aiding) == 0 || len(sub.GetCommanderList()) > 0 {
+	if sub == nil || len(aiding) == 0 {
 		return nil
 	}
 	inRange, err := subInHuntingRange(ctx, game.DB.Queries, commanderID, sub, pos.GetRow(), pos.GetColumn())

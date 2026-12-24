@@ -364,6 +364,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	if win {
 		session.mapFleetBattleWon(cell)     // motor: the battle brings the next wave (chapterwaves.go)
 		session.gainVisibility(group, cell) // motor: the fleet sees further in the fog (chapterfog.go)
+		session.debuffFleet(group, cell)    // motor: what a boss before the last leaves on it (chapterbosses.go)
 		if cell.GetItemType() == attachAmbush {
 			setCell(cell, attachNone, 0, 0)
 		} else {
