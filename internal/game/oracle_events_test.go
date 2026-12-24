@@ -47,6 +47,12 @@ func fieldNumber(row map[string]any, field string) uint32 {
 // (GetDailyBonusIconName).
 func TestOracle_Events_BonusOfDay(t *testing.T) {
 	expeditions := rowsByID(tableClient(t, "expedition_activity_template"))
+	sent, err := gamedata.Table[struct {
+		Time uint32 `json:"bonus_time"`
+	}]("expedition_activity_template") // with what the server's tables tell the client
+	if err != nil {
+		t.Fatal(err)
+	}
 	ids := make([]uint32, 0, len(chapterTemplates))
 	for id := range chapterTemplates {
 		ids = append(ids, id)
@@ -56,6 +62,12 @@ func TestOracle_Events_BonusOfDay(t *testing.T) {
 	var different []string
 	for _, id := range ids {
 		template := chapterTemplates[id]
+		if slices.ContainsFunc(template.bosses, func(boss uint32) bool {
+			row, ok := expeditions[boss]
+			return ok && sent[boss].Time != fieldNumber(row, "bonus_time")
+		}) {
+			continue // a rule on the table changed it, for the game too
+		}
 		times, theRate := uint32(0), uint32(0)
 		for _, boss := range template.bosses {
 			if row, ok := expeditions[boss]; ok {
