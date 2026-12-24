@@ -69,6 +69,7 @@ type sortieFleet struct {
 // sortieFleets are a sortie's fleets by kind.
 type sortieFleets struct {
 	main, submarine, support []sortieFleet
+	lent                     bool // motor: main is the stage's, not the commander's (npcsquads.go)
 }
 
 // mainFleets is a sortie of surface fleets only, their ships without ammo
@@ -402,6 +403,10 @@ func nonEmptyTeams(teams []*protobuf.TEAM_INFO) []*protobuf.TEAM_INFO {
 // two fleets. Each fleet's ships' ammo is read (withShipAmmo).
 func sortieSupportFleets(ctx context.Context, queries *db.Queries, commanderID uint32, template *chapterTemplate, fleet, elite *protobuf.FLEET_INFO, main []*protobuf.TEAM_INFO) (sortieFleets, error) {
 	fleets := mainFleets(main)
+	if len(template.squad) > 0 { // motor: the ships the stage lends go alone (npcsquads.go)
+		fleets.main[0].shipAmmo, fleets.lent = template.squadAmmo(), true
+		return fleets, nil
+	}
 	var submarine, support []*protobuf.TEAM_INFO
 	if elite != nil {
 		submarine, support = nonEmptyTeams(elite.GetSubmarineTeam()), nonEmptyTeams(elite.GetSupportTeam())

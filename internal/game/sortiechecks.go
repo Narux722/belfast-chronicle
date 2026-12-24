@@ -70,6 +70,9 @@ func eventStageClosed(template *chapterTemplate, now time.Time) bool {
 // sortieShipsOnCommission is errShipOnCommission when a ship of fleets is on a
 // commission, nil otherwise.
 func sortieShipsOnCommission(ctx context.Context, queries *db.Queries, commanderID uint32, fleets sortieFleets) error {
+	if fleets.lent { // motor: none of them is the commander's (npcsquads.go)
+		return nil
+	}
 	commissions, err := queries.ListCommissionShips(ctx, commanderID)
 	if err != nil || len(commissions) == 0 {
 		return err

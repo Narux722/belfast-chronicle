@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices" // motor: dropSets
 
+	"github.com/ggmolly/belfast/internal/db" // motor: the lent ships (npcsquads.go)
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
@@ -114,6 +115,8 @@ type chapterTemplate struct {
 	stageBosses []stageBoss
 	// motor: the night and the sea fog (weather_grids; chapterweather.go)
 	weather []weatherRule
+	// motor: the ships it is played with, when it lends them (npc_data; npcsquads.go)
+	squad []db.Ship
 	// motor: the fog of war and its land bases (misc_arg fog, land_based; chapterfog.go)
 	fog          bool
 	landBases    [][3]uint32
@@ -174,6 +177,7 @@ type chapterConfig struct {
 	IsAI             uint32          `json:"is_ai"`         // motor: the fleets with a pace move (chapterchampionmove.go)
 	LandBased        json.RawMessage `json:"land_based"`    // motor: [[row, column, base]] or "" (chapterfog.go)
 	WeatherGrids     json.RawMessage `json:"weather_grids"` // motor: [[wave, flag, cells]] or "" (chapterweather.go)
+	NpcData          json.RawMessage `json:"npc_data"`      // motor: npc_squad_template rows (npcsquads.go)
 }
 
 // expedition_data_template.type
@@ -466,5 +470,6 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 	template.readSpawns()                                       // motor: the enemies that come by groups of cells (chaptergroups.go)
 	template.readFog(row)                                       // motor: the fog of war (chapterfog.go)
 	template.weather = newWeatherRules(row.WeatherGrids)        // motor: the night and the sea fog (chapterweather.go)
+	template.squad = stageSquad(row.NpcData)                    // motor: the ships it lends (npcsquads.go)
 	return template, nil
 }
