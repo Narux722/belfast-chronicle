@@ -30,12 +30,12 @@ func refusedEnd(client *connection.Client, req *protobuf.CS_40003, err error) *u
 }
 
 // battleRefusal is why the sortie (nil without one) has no battle against
-// expedition id for its active fleet, nil when it has (battleCell).
-func (session *chapterSession) battleRefusal(id uint32) error {
+// expedition id for the fleet of those ships, nil when it has (battleCell).
+func (session *chapterSession) battleRefusal(id uint32, ships []uint32) error {
 	if session == nil {
 		return refusal{"no sortie", resultFailed}
 	}
-	group := session.activeGroup()
+	group := session.fightingGroup(ships)
 	if group == nil {
 		return refusal{"no fleet on the map", resultFailed}
 	}

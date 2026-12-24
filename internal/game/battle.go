@@ -99,7 +99,7 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 		if err != nil {
 			return err
 		}
-		if err := session.battleRefusal(req.GetData()); err != nil { // motor: the reason in the log (battlerefusal.go)
+		if err := session.battleRefusal(req.GetData(), req.GetShipIdList()); err != nil { // motor: the reason in the log (battlerefusal.go)
 			return client.Send(&protobuf.SC_40002{Result: refusedBegin(client, req, err)}) // motor: the reason in the log (battlerefusal.go)
 		}
 		scenario = session // motor: the sortie whose oil the battle charges (scenariooil.go)
@@ -158,9 +158,9 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 	return client.Send(&protobuf.SC_40002{Result: result(nil), Key: proto.Uint32(rand.Uint32N(10000))})
 }
 
-// battleCell is the cell the active fleet fights on, if it holds expedition id.
-func (session *chapterSession) battleCell(id uint32) *protobuf.CHAPTERCELLINFO_P13 {
-	group := session.activeGroup()
+// battleCell is the cell the fleet of those ships fights on, if it holds expedition id.
+func (session *chapterSession) battleCell(id uint32, ships []uint32) *protobuf.CHAPTERCELLINFO_P13 {
+	group := session.fightingGroup(ships) // motor: which of the two on an enemy (fightingfleet.go)
 	if group == nil {
 		return nil
 	}
@@ -221,17 +221,18 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		return err
 	}
 	var cell *protobuf.CHAPTERCELLINFO_P13
+	fighting := shipsFought(req.GetStatistics()) // motor: fightingfleet.go
 	if session != nil {
-		cell = session.battleCell(req.GetData())
+		cell = session.battleCell(req.GetData(), fighting) // motor: idem
 	}
 	expedition, known := expeditionTemplates[req.GetData()]
 	if cell == nil { // motor: the reason in the log (battlerefusal.go)
-		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, session.battleRefusal(req.GetData()))}) // motor: the reason in the log (battlerefusal.go)
+		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, session.battleRefusal(req.GetData(), fighting))}) // motor: the reason in the log (battlerefusal.go)
 	}
 	if !known {
 		return client.Send(&protobuf.SC_40004{Result: refusedEnd(client, req, refusal{"not a stage of the client", resultFailed})}) // motor: the reason in the log (battlerefusal.go)
 	}
-	group := session.activeGroup()
+	group := session.fightingGroup(fighting) // motor: fightingfleet.go
 	score := min(req.GetScore(), scoreS)
 	win := score > scoreC
 	if _, known := battleExp.ship[score]; !known {
