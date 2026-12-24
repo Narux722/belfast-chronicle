@@ -94,6 +94,9 @@ func (game *Game) handlePropose(client *connection.Client, req *protobuf.CS_1203
 			} else if raised {
 				tx.techPointsChanged()
 			}
+			if err := tx.mailOathGifts(); err != nil { // motor: Akashi's furniture (oathgifts.go)
+				return err // motor: idem
+			} // motor: idem
 		}
 		proposed = ship.Propose
 		return tx.SetMarryShip(tx.ctx, db.SetMarryShipParams{MarryShip: ship.ID, ID: tx.commanderID})

@@ -191,6 +191,7 @@ The longest list of fixes so far. What a player notices first:
 - **The major commission** came from any of its three tiers. It is of the highest one the commander's level opens: III from level 50. And there is one at a time: a new commander could start with several and keep them for ever.
 - **The Arcade's free coins of the week**, the prices of the ones bought and the month's tickets start over with the game open, not at the next login.
 - **A construction whose rates are written with the colon inside the color** (the light pool of January 2022) has them: its Rate Up ships were announced and never came more often.
+- **Akashi's oath gifts**: a mail with a piece of furniture for the third, fifth and seventh character you make an Oath with (Kimono Hanger, Shrine and Maple Leaf Wallpaper). They never came; the ones owed come at the next login.
 
 ## Operation Siren and META
 
