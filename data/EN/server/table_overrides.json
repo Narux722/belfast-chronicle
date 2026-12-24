@@ -804,6 +804,7 @@
     {"comment": "The coloring book of the Lunar New Year of 2024, with the colours of the year before: its own window, with its dates and the colours its letters stand for; the client keeps the one of a later run, whose letters are of other colours.", "ids": [5189], "set": {"config_client": {"ui": "coloringanshan2023ui"}}},
     {"comment": "The karaoke of Crescendo of Polaris (February 2020) and the concert of Universe in Unison (October 2020): the page of each one, and not the one of 2024 that has their name in the client.", "ids": [30331], "set": {"page_info": {"class_name": "XiefeierIdolMusicPage", "ui_name": "xiefeieridolmusic2020page"}}},
     {"comment": "The same, of Universe in Unison.", "ids": [30755], "set": {"page_info": {"class_name": "XiefeierIdolMusicPage", "ui_name": "universeinunisonmusicpage"}}},
+    {"comment": "release run: Operation: Christmas!: 30285, its page and what it reads", "ids": [30285], "set": {"page_info": {"class_name": "ShioSkinRePage", "ui_name": "operationchristmas2019page"}}},
     {"comment": "release run: Happy Lunar New Year 2021: 872, its page and what it reads", "ids": [872], "set": {"page_info": {"class_name": "NewYearGreetingPtPage", "ui_name": "newyeargreeting2021page"}}},
     {"comment": "release run: Manjuu Manufactory: 867, its page and what it reads", "ids": [867], "set": {"title_res_tag": "release_867"}},
     {"comment": "release run: PR-Catchup: Saint Louis: 881, its page and what it reads", "ids": [881], "set": {"title_res_tag": "release_881"}},
