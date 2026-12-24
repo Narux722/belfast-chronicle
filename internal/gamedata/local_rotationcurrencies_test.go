@@ -5,6 +5,7 @@ package gamedata
 import (
 	"encoding/json"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -64,18 +65,10 @@ func TestLocal_Rotation_MissionsPayWhatIsRead(t *testing.T) {
 			t.Errorf("%s: the mission %d pays %v, want %d of %d", test.rotation, test.task, got, test.amount, ticket)
 		}
 	}
-	points := 0
-	for task, awards := range pays("h01") {
-		for _, award := range awards {
-			switch {
-			case award[0] == dropKindResource && award[1] == 950:
-				points += award[2]
-			case award[0] == dropKindResource && award[1] == 110:
-				t.Errorf("the mission %d still pays %v", task, award)
-			}
+	// the Ema of Visitors Dyed in Red, an item of two currencies: the one its shop charges
+	for _, task := range []uint32{10078, 10079} {
+		if got := pays("h01")[task]; len(got) != 1 || !slices.Equal(got[0], []int{dropKindResource, 106, 200}) {
+			t.Errorf("the mission %d pays %v, want 200 of 106", task, got)
 		}
-	}
-	if points != 5400 {
-		t.Errorf("Divergent Chessboard's missions pay %d points, want 5400", points)
 	}
 }

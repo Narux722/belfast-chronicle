@@ -21,7 +21,7 @@
   {
    "id": "h01",
    "was": "h01",
-   "name": "[2 pages without a screen] 2018-08 to 2019-03: Strive, Wish and Strategize, Visitors Dyed in Red, Fallen Wings, Visitors from Another Dimension, Operation Divergent Chessboard, Crimson Echoes, The Pursuit of Graf Spee, The Solomon Ranger, Winter's Crown, Prelude under the Moon (+10 without maps)",
+   "name": "[complete] 2018-08 to 2019-03: Strive, Wish and Strategize, Visitors Dyed in Red, Fallen Wings, Visitors from Another Dimension, Operation Divergent Chessboard, Crimson Echoes, The Pursuit of Graf Spee, The Solomon Ranger, Winter's Crown, Prelude under the Moon (+15 without maps)",
    "events": [
     {
      "name": "Summer Offensive?",
@@ -51,6 +51,16 @@
       30006,
       30007,
       30008
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Moon Rabbit Enchanted by the Moonlit Night",
+     "official_start": "2018-09-20",
+     "activities": [
+      30010
      ],
      "tables": {
       "shop_template": []
@@ -97,6 +107,7 @@
       30019,
       30020,
       30021,
+      30022,
       30023,
       30024,
       30025
@@ -110,6 +121,18 @@
      "official_start": "2018-10-30",
      "activities": [
       30026
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Tea Time",
+     "official_start": "2018-11-15",
+     "activities": [
+      30027,
+      30028,
+      30029
      ],
      "tables": {
       "shop_template": []
@@ -164,18 +187,28 @@
      "name": "Operation Divergent Chessboard",
      "official_start": "2018-12-13",
      "activities": [
-      30251,
-      30252,
-      30253,
-      30255,
-      30257,
-      30256,
-      30254
+      30040,
+      30041,
+      30042,
+      30043,
+      30044,
+      30045,
+      30046
      ],
      "tables": {
-      "shop_template": [
-       999003
-      ]
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Happy New Year 2019",
+     "official_start": "2018-12-28",
+     "activities": [
+      30047,
+      30048,
+      30049
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -207,6 +240,22 @@
      }
     },
     {
+     "name": "Lunar New Year 2019",
+     "official_start": "2019-01-31",
+     "activities": [
+      30064,
+      30065,
+      30067,
+      30068,
+      30069,
+      30070,
+      30071
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "The Pursuit of Graf Spee",
      "official_start": "2019-01-31",
      "activities": [
@@ -214,6 +263,17 @@
       30061,
       30062,
       30063
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Flower Festival",
+     "official_start": "2019-02-14",
+     "activities": [
+      30077,
+      30079
      ],
      "tables": {
       "shop_template": []
@@ -244,6 +304,7 @@
       30084,
       30085,
       30086,
+      30087,
       30088
      ],
      "tables": {
@@ -276,26 +337,45 @@
      }
     }
    ],
-   "pendientes": [
-    {
-     "name": "Fallen Wings",
-     "official_start": "2018-10-26",
-     "activities": [
-      30022
-     ],
-     "motivo": "espera su pantalla"
-    },
-    {
-     "name": "Winter's Crown",
-     "official_start": "2019-02-21",
-     "activities": [
-      30087
-     ],
-     "motivo": "espera su pantalla"
-    }
-   ],
+   "pendientes": [],
    "rules": {
     "activity_const": [
+     {
+      "comment": "Operation Divergent Chessboard: SUMMER_REMAKE",
+      "keys": [
+       "SUMMER_REMAKE"
+      ],
+      "set": {
+       "act_id": 30040
+      }
+     },
+     {
+      "comment": "Happy New Year 2019: CYGNET_BATHROBE_PAGE_ID",
+      "keys": [
+       "CYGNET_BATHROBE_PAGE_ID"
+      ],
+      "set": {
+       "act_id": 30049
+      }
+     },
+     {
+      "comment": "Lunar New Year 2019: BEAT_MONSTER_NIAN_2020",
+      "keys": [
+       "BEAT_MONSTER_NIAN_2020"
+      ],
+      "set": {
+       "act_id": 30065
+      }
+     },
+     {
+      "comment": "Lunar New Year 2019: MONOPOLY_2020",
+      "keys": [
+       "MONOPOLY_2020"
+      ],
+      "set": {
+       "act_id": 30071
+      }
+     },
      {
       "comment": "Prelude under the Moon: NEW_ORLEANS_Map_BATTLE",
       "keys": [
@@ -378,25 +458,67 @@
       }
      }
     ]
+   },
+   "replaced": {
+    "30251": 30041,
+    "30252": 30042,
+    "30253": 30040,
+    "30255": 30044,
+    "30254": 30044,
+    "30257": 30046,
+    "30256": 30043
    }
   },
   {
    "id": "h02",
    "was": "h02",
-   "name": "[complete] 2019-04 to 2019-11: Ink-Stained Steel Sakura, Glorious Battle, Iris of Light and Dark (+6 without maps)",
+   "name": "[complete] 2019-04 to 2019-12: Ink-Stained Steel Sakura, Virtual Connection Synchronicity, Scherzo of Iron and Blood, Glorious Battle, Iris of Light and Dark, Ashen Simulacrum, Empyreal Tragicomedy, The Enigma and the Shark, Looking Glass of Fact and Fiction (+34 without maps)",
    "events": [
     {
      "name": "Ink-Stained Steel Sakura",
      "official_start": "2019-04-11",
      "activities": [
-      30446,
-      30447,
-      30448,
-      30449,
-      30450,
-      30452,
-      30453,
-      30451
+      30106,
+      30107,
+      30108,
+      30109,
+      30110,
+      30111,
+      30112,
+      30113
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Escape from the Port?",
+     "official_start": "2019-04-26",
+     "activities": [
+      30124
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Virtual Connection Synchronicity",
+     "official_start": "2019-04-26",
+     "activities": [
+      30115,
+      30116,
+      30118,
+      30119,
+      30120,
+      30121,
+      30122,
+      30123,
+      30125,
+      30126,
+      30127,
+      30128,
+      30129,
+      30130
      ],
      "tables": {
       "shop_template": []
@@ -406,8 +528,37 @@
      "name": "Akashi's Fanbook",
      "official_start": "2019-05-20",
      "activities": [
-      4574,
-      4575
+      30133,
+      30134
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "One Small Promise",
+     "official_start": "2019-05-20",
+     "activities": [
+      30132
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Scherzo of Iron and Blood",
+     "official_start": "2019-05-23",
+     "activities": [
+      30136,
+      30137,
+      30138,
+      30140,
+      30141,
+      30142,
+      30143,
+      30144,
+      30145,
+      30146
      ],
      "tables": {
       "shop_template": []
@@ -418,6 +569,29 @@
      "official_start": "2019-05-23",
      "activities": [
       30139
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Evening Flower",
+     "official_start": "2019-05-30",
+     "activities": [
+      30147,
+      30150
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Today's Debut✩Tomorrow's Star!",
+     "official_start": "2019-05-30",
+     "activities": [
+      30148,
+      30149,
+      30151
      ],
      "tables": {
       "shop_template": []
@@ -440,14 +614,15 @@
      "name": "Iris of Light and Dark",
      "official_start": "2019-06-27",
      "activities": [
-      30401,
-      30402,
-      30403,
-      30404,
-      30406,
-      30407,
-      30408,
-      30405
+      30156,
+      30157,
+      30158,
+      30159,
+      30160,
+      30161,
+      30162,
+      30163,
+      30164
      ],
      "tables": {
       "shop_template": []
@@ -457,7 +632,58 @@
      "name": "Monthly Manga Javelin",
      "official_start": "2019-06-27",
      "activities": [
-      30165
+      30165,
+      30166
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Wallflower in the Corner",
+     "official_start": "2019-07-18",
+     "activities": [
+      30168
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Approaching Storm",
+     "official_start": "2019-07-24",
+     "activities": [
+      30171
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Midsummer Sagittarius",
+     "official_start": "2019-07-24",
+     "activities": [
+      30169,
+      30170
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Ashen Simulacrum",
+     "official_start": "2019-07-31",
+     "activities": [
+      30172,
+      30173,
+      30174,
+      30175,
+      30176,
+      30177,
+      30178,
+      30179,
+      30180,
+      30181
      ],
      "tables": {
       "shop_template": []
@@ -474,6 +700,157 @@
      }
     },
     {
+     "name": "Superstar of the Blue Seas",
+     "official_start": "2019-08-07",
+     "activities": [
+      30186,
+      30187
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "1 Year Anniversary",
+     "official_start": "2019-08-15",
+     "activities": [
+      30188,
+      30191,
+      30190,
+      30192,
+      30193
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Summer Festival",
+     "official_start": "2019-08-22",
+     "activities": [
+      30194,
+      30195
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Gifts of the Ancestors",
+     "official_start": "2019-08-29",
+     "activities": [
+      30197
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Popularity Poll 2019",
+     "official_start": "2019-08-29",
+     "activities": [
+      1011,
+      1020,
+      1028
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Sparkling Battle Star",
+     "official_start": "2019-08-29",
+     "activities": [
+      30198
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Special Banquet",
+     "official_start": "2019-08-29",
+     "activities": [
+      30199,
+      30196
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Empyreal Presage",
+     "official_start": "2019-09-05",
+     "activities": [
+      30200,
+      30201,
+      30202,
+      30208
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Empyreal Tragicomedy",
+     "official_start": "2019-09-11",
+     "activities": [
+      30203,
+      30204,
+      30205,
+      30206,
+      30207,
+      30213,
+      30214,
+      30215,
+      30217,
+      30218
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Headquarters Mobilization Request",
+     "official_start": "2019-09-11",
+     "activities": [
+      30209
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Would you like a Mooncake?",
+     "official_start": "2019-09-11",
+     "activities": [
+      30216
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "2nd Anniversary Collection",
+     "official_start": "2019-09-19",
+     "activities": [
+      30220
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Woozy Party",
+     "official_start": "2019-09-19",
+     "activities": [
+      30219
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Crosswave",
      "official_start": "2019-09-26",
      "activities": [
@@ -483,13 +860,78 @@
       30227
      ],
      "tables": {
-      "shop_template": [
-       999023,
-       999024,
-       999025,
-       999026,
-       999027
-      ]
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Fanbook Sleepover",
+     "official_start": "2019-09-26",
+     "activities": [
+      30225,
+      30226
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Highway Star",
+     "official_start": "2019-09-26",
+     "activities": [
+      30228
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Wishing Well Construction (2019-09)",
+     "official_start": "2019-09-26",
+     "activities": [
+      30221
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Atre Akihabara Collaboration",
+     "official_start": "2019-10-17",
+     "activities": [
+      30242,
+      30243,
+      30244
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The War God's Return",
+     "official_start": "2019-10-17",
+     "activities": [
+      30237,
+      30238,
+      30239,
+      30241,
+      30240
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Enigma and the Shark",
+     "official_start": "2019-10-23",
+     "activities": [
+      30246,
+      30247,
+      30248,
+      30249,
+      30250
+     ],
+     "tables": {
+      "shop_template": []
      }
     },
     {
@@ -501,14 +943,376 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "Sweets Sanctuary and Manjuu Manufactory",
+     "official_start": "2019-11-14",
+     "activities": [
+      30265,
+      30266,
+      30267,
+      30268,
+      30269,
+      30270
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Halloween Chaos",
+     "official_start": "2019-11-21",
+     "activities": [
+      30264
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Warrior's Special Training",
+     "official_start": "2019-11-21",
+     "activities": [
+      30259
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Looking Glass of Fact and Fiction",
+     "official_start": "2019-11-27",
+     "activities": [
+      30271,
+      30272,
+      30273,
+      30275,
+      30277,
+      30278,
+      30279,
+      30280,
+      30281,
+      30282,
+      30283,
+      30284,
+      30274,
+      30276
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Operation: Christmas!",
+     "official_start": "2019-12-11",
+     "activities": [
+      30285
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "activity_const": [
+     {
+      "comment": "Ink-Stained Steel Sakura: MORAN_RE_PREVIEW_ID",
+      "keys": [
+       "MORAN_RE_PREVIEW_ID"
+      ],
+      "set": {
+       "act_id": 30109
+      }
+     },
+     {
+      "comment": "Ink-Stained Steel Sakura: MORAN_RE_PT_ID",
+      "keys": [
+       "MORAN_RE_PT_ID"
+      ],
+      "set": {
+       "act_id": 30111
+      }
+     },
+     {
+      "comment": "Iris of Light and Dark: FRANCE_RE_BUILD",
+      "keys": [
+       "FRANCE_RE_BUILD"
+      ],
+      "set": {
+       "act_id": 30162
+      }
+     },
+     {
+      "comment": "Iris of Light and Dark: FRANCE_RE_MAIN",
+      "keys": [
+       "FRANCE_RE_MAIN"
+      ],
+      "set": {
+       "act_id": 30156
+      }
+     },
+     {
+      "comment": "Iris of Light and Dark: FRANCE_RE_PT",
+      "keys": [
+       "FRANCE_RE_PT"
+      ],
+      "set": {
+       "act_id": 30160
+      }
+     },
+     {
+      "comment": "Iris of Light and Dark: FRANCE_RE_PT_SHOP",
+      "keys": [
+       "FRANCE_RE_PT_SHOP"
+      ],
+      "set": {
+       "act_id": 30161
+      }
+     },
+     {
+      "comment": "Iris of Light and Dark: FRANCE_RE_OIL",
+      "keys": [
+       "FRANCE_RE_OIL"
+      ],
+      "set": {
+       "act_id": 30164
+      }
+     },
+     {
+      "comment": "Monthly Manga Javelin: JAVELIN_COMIC_NINE_DAY_TASK",
+      "keys": [
+       "JAVELIN_COMIC_NINE_DAY_TASK"
+      ],
+      "set": {
+       "act_id": 30165
+      }
+     },
+     {
+      "comment": "Monthly Manga Javelin: JAVELIN_COMIC_PUZZLE_TASK",
+      "keys": [
+       "JAVELIN_COMIC_PUZZLE_TASK"
+      ],
+      "set": {
+       "act_id": 30166
+      }
+     },
+     {
+      "comment": "Approaching Storm: ACTIVITY_ID_US_SKIRMISH_RE",
+      "keys": [
+       "ACTIVITY_ID_US_SKIRMISH_RE"
+      ],
+      "set": {
+       "act_id": 30171
+      }
+     },
+     {
+      "comment": "Angel or Devil in White?: SKIN_XIXUEGUI",
+      "keys": [
+       "SKIN_XIXUEGUI"
+      ],
+      "set": {
+       "act_id": 30185
+      }
+     },
+     {
+      "comment": "1 Year Anniversary: LOGIN_YEAR_ID",
+      "keys": [
+       "LOGIN_YEAR_ID"
+      ],
+      "set": {
+       "act_id": 30192
+      }
+     },
+     {
+      "comment": "1 Year Anniversary: WUDAOLOGIN_ID",
+      "keys": [
+       "WUDAOLOGIN_ID"
+      ],
+      "set": {
+       "act_id": 30192
+      }
+     },
+     {
+      "comment": "Popularity Poll 2019: VOTE_ORDER_BOOK_PHASE_1",
+      "keys": [
+       "VOTE_ORDER_BOOK_PHASE_1"
+      ],
+      "set": {
+       "act_id": 1020
+      }
+     },
+     {
+      "comment": "2nd Anniversary Collection: ANNIVERSARY_LOGIN_ID",
+      "keys": [
+       "ANNIVERSARY_LOGIN_ID"
+      ],
+      "set": {
+       "act_id": 30200
+      }
+     },
+     {
+      "comment": "The Warrior's Special Training: WARSPITE_TRANS",
+      "keys": [
+       "WARSPITE_TRANS"
+      ],
+      "set": {
+       "act_id": 30259
+      }
+     }
+    ],
+    "activity_skirmish_event": [
+     {
+      "comment": "Approaching Storm: P1, the mission of its first run",
+      "ids": [
+       101
+      ],
+      "set": {
+       "task_id": 14780
+      }
+     },
+     {
+      "comment": "Approaching Storm: P2, the mission of its first run",
+      "ids": [
+       102
+      ],
+      "set": {
+       "task_id": 14781
+      }
+     },
+     {
+      "comment": "Approaching Storm: P3, the mission of its first run",
+      "ids": [
+       103
+      ],
+      "set": {
+       "task_id": 14782
+      }
+     },
+     {
+      "comment": "Approaching Storm: P4, the mission of its first run",
+      "ids": [
+       104
+      ],
+      "set": {
+       "task_id": 14783
+      }
+     },
+     {
+      "comment": "Approaching Storm: P5, the mission of its first run",
+      "ids": [
+       105
+      ],
+      "set": {
+       "task_id": 14784
+      }
+     },
+     {
+      "comment": "Approaching Storm: P6, the mission of its first run",
+      "ids": [
+       106
+      ],
+      "set": {
+       "task_id": 14785
+      }
+     },
+     {
+      "comment": "Approaching Storm: P7, the mission of its first run",
+      "ids": [
+       107
+      ],
+      "set": {
+       "task_id": 14786
+      }
+     }
+    ]
+   },
+   "replaced": {
+    "30446": 30106,
+    "30447": 30107,
+    "30448": 30108,
+    "30449": 30109,
+    "30450": 30110,
+    "30452": 30112,
+    "30453": 30113,
+    "30451": 30111,
+    "4574": 30133,
+    "4575": 30134,
+    "30401": 30156,
+    "30402": 30158,
+    "30403": 30159,
+    "30404": 30163,
+    "30406": 30160,
+    "30407": 30161,
+    "30408": 30162,
+    "30405": 30164
+   }
   },
   {
    "id": "h03",
-   "name": "[complete] 2020-01 to 2020-09: Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+4 without maps)",
+   "name": "[complete] 2019-12 to 2020-11: Swirling Cherry Blossoms, Crescendo of Polaris, Northern Overture, Microlayer Medley, The Way Home in the Night, Skybound Oratorio, Aurora Noctis, Stars of the Shimmering Fjord, Dreamwaker's Butterfly, Counterattack Within the Fjord, Universe in Unison, Sundered Blue (+34 without maps)",
    "events": [
+    {
+     "name": "Dawning Ceremony",
+     "official_start": "2019-12-19",
+     "activities": [
+      30289,
+      30290,
+      30297
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Holiday Special",
+     "official_start": "2019-12-19",
+     "activities": [
+      30291
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Naval Base New Year Festival",
+     "official_start": "2019-12-26",
+     "activities": [
+      30300,
+      30301
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Swirling Cherry Blossoms",
+     "official_start": "2019-12-26",
+     "activities": [
+      30292,
+      30293,
+      30294,
+      30295,
+      30296,
+      30302,
+      30303,
+      30304,
+      30305
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Midterm Celebration",
+     "official_start": "2020-01-03",
+     "activities": [
+      30298
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
     {
      "name": "Fight On, Royal Maids!",
      "official_start": "2020-01-21",
@@ -524,10 +1328,209 @@
      }
     },
     {
+     "name": "Spring Festival 2020",
+     "official_start": "2020-01-21",
+     "activities": [
+      30306,
+      30307,
+      30308,
+      30309,
+      30310,
+      30314,
+      30315,
+      30318
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Lantern Festival 2020",
+     "official_start": "2020-02-06",
+     "activities": [
+      30320
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Crescendo of Polaris",
+     "official_start": "2020-02-13",
+     "activities": [
+      30323,
+      30324,
+      30325,
+      30326,
+      30327,
+      30328,
+      30329,
+      30330,
+      30331,
+      30332,
+      30333,
+      30335
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Heritage Teahouse",
+     "official_start": "2020-02-13",
+     "activities": [
+      30319,
+      30322
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Valentine's Day 2020",
      "official_start": "2020-02-14",
      "activities": [
       30321
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Northern Front",
+     "official_start": "2020-02-20",
+     "activities": [
+      30336,
+      30337,
+      30344
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Z23's Picture Report",
+     "official_start": "2020-02-20",
+     "activities": [
+      30338,
+      30339
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Northern Overture",
+     "official_start": "2020-02-27",
+     "activities": [
+      30340,
+      30341,
+      30342,
+      30343,
+      30345,
+      30346,
+      30347,
+      30348,
+      30349,
+      30350,
+      30351
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Bejuuled",
+     "official_start": "2020-03-12",
+     "activities": [
+      30358
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Welcome to Sofmap!",
+     "official_start": "2020-03-12",
+     "activities": [
+      30357,
+      30359
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Under the Mist",
+     "official_start": "2020-03-19",
+     "activities": [
+      30363,
+      30364,
+      30365,
+      30366
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Microlayer Medley",
+     "official_start": "2020-03-26",
+     "activities": [
+      30367,
+      30368,
+      30369,
+      30370,
+      30371,
+      30372,
+      30373,
+      30374,
+      30375,
+      30376
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Golden Doubulin",
+     "official_start": "2020-04-01",
+     "activities": [
+      30378
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Best Wishes to Azur Lane! - Finale",
+     "official_start": "2020-04-09",
+     "activities": [
+      30379
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Little Royal Knight",
+     "official_start": "2020-04-23",
+     "activities": [
+      30391,
+      30392
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Way Home in the Night",
+     "official_start": "2020-05-07",
+     "activities": [
+      30395,
+      30396,
+      30397,
+      30398
      ],
      "tables": {
       "shop_template": []
@@ -549,6 +1552,59 @@
      }
     },
     {
+     "name": "Colorful Ceremony",
+     "official_start": "2020-05-28",
+     "activities": [
+      30414
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Dreams of Love and Peace",
+     "official_start": "2020-05-28",
+     "activities": [
+      30415,
+      30416,
+      30417,
+      30435
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Skybound Prelude",
+     "official_start": "2020-06-03",
+     "activities": [
+      30422,
+      30423,
+      30424
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Skybound Oratorio",
+     "official_start": "2020-06-11",
+     "activities": [
+      30426,
+      30427,
+      30428,
+      30429,
+      30430,
+      30431,
+      30432,
+      30433,
+      30434
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Air Raid Drills with Essex",
      "official_start": "2020-06-24",
      "activities": [
@@ -557,6 +1613,83 @@
       30439,
       30440,
       30441
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Manjuu Grand Prix",
+     "official_start": "2020-06-24",
+     "activities": [
+      30436
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Nocturne Before Nightfall",
+     "official_start": "2020-07-30",
+     "activities": [
+      30454,
+      30455,
+      30456
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Neptune",
+     "official_start": "2020-07-30",
+     "activities": [
+      30457
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Aurora Noctis",
+     "official_start": "2020-08-06",
+     "activities": [
+      30459,
+      30460,
+      30461,
+      30462,
+      30463,
+      30464,
+      30465,
+      30466,
+      30467,
+      30468,
+      30469
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "2nd Anniversary",
+     "official_start": "2020-08-13",
+     "activities": [
+      30475,
+      30477,
+      30478,
+      30481
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Lights of Circle City",
+     "official_start": "2020-08-13",
+     "activities": [
+      30479,
+      30480,
+      30482
      ],
      "tables": {
       "shop_template": []
@@ -579,23 +1712,153 @@
      }
     },
     {
-     "name": "Dreams of the Beginning + Dreamwaker's Butterfly",
+     "name": "Dreams of the Beginning",
      "official_start": "2020-09-10",
      "activities": [
-      4445,
-      4447,
-      4448,
-      4449,
-      4450,
-      4451,
-      4452,
-      4453,
-      4454,
-      4455,
-      4456,
-      4457,
-      4458,
-      4459
+      30702,
+      30703,
+      30704
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Izumo",
+     "official_start": "2020-09-10",
+     "activities": [
+      30705
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Dreamwaker's Butterfly",
+     "official_start": "2020-09-17",
+     "activities": [
+      30713,
+      30714,
+      30715,
+      30716,
+      30717,
+      30718,
+      30722,
+      30723,
+      30724,
+      30725,
+      30726,
+      30728,
+      30729,
+      30730
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Manjuu Celebration Plaza",
+     "official_start": "2020-09-17",
+     "activities": [
+      30706,
+      30707,
+      30710,
+      30711,
+      30712,
+      30719,
+      30720,
+      30727,
+      30731
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Counterattack Within the Fjord",
+     "official_start": "2020-10-02",
+     "activities": [
+      30733,
+      30734,
+      30735,
+      30736
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Tirpitz, Graf Zeppelin and more",
+     "official_start": "2020-10-15",
+     "activities": [
+      30740
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Night of Sweet Magic",
+     "official_start": "2020-10-22",
+     "activities": [
+      30742,
+      30743
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Universe in Unison",
+     "official_start": "2020-10-29",
+     "activities": [
+      30744,
+      30745,
+      30746,
+      30747,
+      30748,
+      30749,
+      30750,
+      30751,
+      30753,
+      30754,
+      30755,
+      30756
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Glorious, Princeton and more",
+     "official_start": "2020-11-12",
+     "activities": [
+      30763,
+      30764
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Queen of the Campus",
+     "official_start": "2020-11-12",
+     "activities": [
+      30761,
+      30762
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Sundered Blue",
+     "official_start": "2020-11-12",
+     "activities": [
+      30757,
+      30758,
+      30759,
+      30760
      ],
      "tables": {
       "shop_template": []
@@ -605,6 +1868,60 @@
    "pendientes": [],
    "rules": {
     "activity_const": [
+     {
+      "comment": "Lantern Festival 2020: LANTERNFESTIVAL",
+      "keys": [
+       "LANTERNFESTIVAL"
+      ],
+      "set": {
+       "act_id": 30320
+      }
+     },
+     {
+      "comment": "Crescendo of Polaris: MUSIC_FESTIVAL_MEDALCOLLECTION_2020",
+      "keys": [
+       "MUSIC_FESTIVAL_MEDALCOLLECTION_2020"
+      ],
+      "set": {
+       "act_id": 30330
+      }
+     },
+     {
+      "comment": "Under the Mist: OUTPOST_PT",
+      "keys": [
+       "OUTPOST_PT"
+      ],
+      "set": {
+       "act_id": 30364
+      }
+     },
+     {
+      "comment": "Under the Mist: OUTPOST_TASK",
+      "keys": [
+       "OUTPOST_TASK"
+      ],
+      "set": {
+       "act_id": 30366
+      }
+     },
+     {
+      "comment": "Little Royal Knight: ACT_NPC_SHIP_ID",
+      "keys": [
+       "ACT_NPC_SHIP_ID"
+      ],
+      "set": {
+       "act_id": 30391
+      }
+     },
+     {
+      "comment": "2nd Anniversary: ACTIVITY_PRAY_POOL",
+      "keys": [
+       "ACTIVITY_PRAY_POOL"
+      ],
+      "set": {
+       "act_id": 30477
+      }
+     },
      {
       "comment": "Stars of the Shimmering Fjord: HMS_Hunter_PT_ID",
       "keys": [
@@ -811,6 +2128,18 @@
     ],
     "activity_template": [
      {
+      "comment": "HMS Hardy's page, with the art of its first run",
+      "ids": [
+       30499
+      ],
+      "set": {
+       "page_info": {
+        "class_name": "HMSHardyTaskPage",
+        "ui_name": "hmshardytask2020page"
+       }
+      }
+     },
+     {
       "comment": "HMS Hunter's page: a points page, the only form the client's class reads now; the same seven rewards as its missions",
       "ids": [
        30701
@@ -819,7 +2148,11 @@
        "type": 74,
        "config_id": 30701,
        "config_data": [],
-       "config_client": ""
+       "config_client": "",
+       "page_info": {
+        "class_name": "TemplatePage.PtTemplatePage",
+        "ui_name": "hmshunterpt2020page"
+       }
       }
      }
     ],
@@ -902,118 +2235,408 @@
        }
       }
      }
+    ],
+    "mini_game": [
+     {
+      "comment": "Night of Sweet Magic (2020): its game, which the client binds to the hub of the 2021 run",
+      "ids": [
+       15
+      ],
+      "set": {
+       "hub_id": 11
+      }
+     }
     ]
-   }
+   },
+   "replaced": {
+    "4447": 30702,
+    "4445": 30703,
+    "4448": 30728,
+    "4449": 30729,
+    "4450": 30713,
+    "4451": 30714,
+    "4452": 30715,
+    "4453": 30716,
+    "4454": 30717,
+    "4455": 30722,
+    "4456": 30725,
+    "4458": 30718
+   },
+   "dropped": [
+    4457,
+    4459
+   ]
   },
   {
    "id": "h04",
    "was": "h03",
-   "name": "[complete] 2020-11 to 2021-02: Vacation Lane, Combat Preparation: Iron Blood + Inverted Orthant, Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
+   "name": "[complete] 2020-11 to 2021-03: Vacation Lane, Inverted Orthant, Khorovod of Dawn's Rime (+16 without maps)",
    "events": [
     {
      "name": "Vacation Lane",
      "official_start": "2020-11-26",
      "activities": [
-      50801,
-      50803,
-      50804,
-      50805,
-      50806,
-      50807,
-      50809,
-      50810,
-      50811,
-      50812,
-      50813,
-      50814,
-      50815,
-      50816,
-      50817,
-      4777
-     ],
-     "tables": {
-      "shop_template": [
-       70445,
-       70446,
-       70447,
-       70448,
-       70449,
-       70450,
-       70451
-      ]
-     }
-    },
-    {
-     "name": "Combat Preparation: Iron Blood + Inverted Orthant",
-     "official_start": "2020-12-22",
-     "activities": [
-      4560,
-      4561,
-      4562,
-      4563,
-      4564,
-      4565,
-      4566,
-      4567,
-      4568,
-      4569,
-      4570,
-      4571,
-      4572,
-      4573
+      30765,
+      30766,
+      30767,
+      30768,
+      30769,
+      30770,
+      30771,
+      30772,
+      30773,
+      30774,
+      30775,
+      30776,
+      30777
      ],
      "tables": {
       "shop_template": []
      }
     },
     {
-     "name": "Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
+     "name": "Construction rate-up: Mikasa, Hiei and more",
+     "official_start": "2020-12-17",
+     "activities": [
+      30782
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Combat Preparation: Iron Blood",
+     "official_start": "2020-12-22",
+     "activities": [
+      810,
+      811,
+      812
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Enchanting Snowy Night",
+     "official_start": "2020-12-22",
+     "activities": [
+      815,
+      804
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Roon",
+     "official_start": "2020-12-22",
+     "activities": [
+      813
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Inverted Orthant",
+     "official_start": "2020-12-29",
+     "activities": [
+      821,
+      822,
+      823,
+      824,
+      825,
+      826,
+      827,
+      828,
+      832,
+      833,
+      836
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "New Year Food Festival",
+     "official_start": "2020-12-29",
+     "activities": [
+      829,
+      830,
+      831,
+      834,
+      835
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Manjuu Pizzeria",
+     "official_start": "2021-01-12",
+     "activities": [
+      30804,
+      30805
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Happy Lunar New Year 2021",
+     "official_start": "2021-02-04",
+     "activities": [
+      860,
+      861,
+      864,
+      865,
+      866,
+      868,
+      869,
+      870,
+      872,
+      873,
+      874
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "U-410's Special Training",
+     "official_start": "2021-02-04",
+     "activities": [
+      863
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Ying Swei's Spring Travels",
+     "official_start": "2021-02-04",
+     "activities": [
+      862
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Manjuu Manufactory",
+     "official_start": "2021-02-14",
+     "activities": [
+      867,
+      871
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Call to Arms: Northern Parliament",
      "official_start": "2021-02-19",
      "activities": [
-      4622,
-      4623,
-      4624,
-      4625,
-      4626,
-      4627,
-      4628,
-      4629,
-      4630,
-      4631,
-      4632,
-      4633,
-      4634
+      878,
+      879,
+      880
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Saint Louis",
+     "official_start": "2021-02-19",
+     "activities": [
+      881
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Khorovod of Dawn's Rime",
+     "official_start": "2021-02-25",
+     "activities": [
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907,
+      908,
+      910,
+      911
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Lantern Festival 2021",
+     "official_start": "2021-02-25",
+     "activities": [
+      909
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Le Malin, Massachusetts and more",
+     "official_start": "2021-03-12",
+     "activities": [
+      30809,
+      30811
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "The Cutest Companions!",
+     "official_start": "2021-03-12",
+     "activities": [
+      914,
+      915,
+      916
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "PR-Catchup: Ibuki",
+     "official_start": "2021-03-19",
+     "activities": [
+      30810
      ],
      "tables": {
       "shop_template": []
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "activity_const": [
+     {
+      "comment": "Vacation Lane: DOA_MAP_ACT_ID",
+      "keys": [
+       "DOA_MAP_ACT_ID"
+      ],
+      "set": {
+       "act_id": 30768
+      }
+     },
+     {
+      "comment": "Vacation Lane: DOA_PT_ID",
+      "keys": [
+       "DOA_PT_ID"
+      ],
+      "set": {
+       "act_id": 30770
+      }
+     },
+     {
+      "comment": "Vacation Lane: DOA_MEDAL_ACT_ID",
+      "keys": [
+       "DOA_MEDAL_ACT_ID"
+      ],
+      "set": {
+       "act_id": 30774
+      }
+     },
+     {
+      "comment": "Vacation Lane: DOA_COLLECTION_FURNITURE",
+      "keys": [
+       "DOA_COLLECTION_FURNITURE"
+      ],
+      "set": {
+       "act_id": 30774
+      }
+     },
+     {
+      "comment": "Vacation Lane: MINIGAME_VOLLEYBALL",
+      "keys": [
+       "MINIGAME_VOLLEYBALL"
+      ],
+      "set": {
+       "act_id": 30775
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: LANTERNFESTIVAL",
+      "keys": [
+       "LANTERNFESTIVAL"
+      ],
+      "set": {
+       "act_id": 909
+      }
+     }
+    ]
+   },
+   "replaced": {
+    "50801": 30765,
+    "50803": 30767,
+    "50804": 30768,
+    "50805": 30769,
+    "50806": 30770,
+    "50807": 30771,
+    "50809": 30773,
+    "50810": 30774,
+    "50811": 30775,
+    "50815": 30776,
+    "50817": 30766,
+    "4777": 30772,
+    "4561": 810,
+    "4560": 811,
+    "4562": 821,
+    "4563": 822,
+    "4564": 823,
+    "4565": 824,
+    "4566": 825,
+    "4567": 826,
+    "4568": 827,
+    "4569": 828,
+    "4570": 833,
+    "4572": 832,
+    "4634": 878,
+    "4622": 879,
+    "4623": 901,
+    "4624": 902,
+    "4625": 903,
+    "4626": 904,
+    "4627": 905,
+    "4628": 906,
+    "4629": 907,
+    "4630": 908,
+    "4632": 910
+   },
+   "dropped": [
+    4571,
+    4573,
+    4631,
+    4633,
+    50812,
+    50813,
+    50814,
+    50816
+   ]
   },
   {
    "id": "r01",
    "was": "h04",
-   "name": "[complete] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+22 without maps)",
+   "name": "[complete] 2021-04 to 2021-11: Daedalian Hymn, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+24 without maps)",
    "events": [
     {
-     "name": "Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log",
+     "name": "Call to Arms: Sardegna Empire",
      "official_start": "2021-04-15",
      "activities": [
-      4712,
-      4713,
-      4715,
-      4716,
-      4717,
-      4718,
-      4719,
-      4720,
-      4721,
-      4722,
-      4723,
-      4725,
-      4726,
-      4727
+      922,
+      923,
+      924
      ],
      "tables": {
       "shop_template": []
@@ -1024,6 +2647,36 @@
      "official_start": "2021-04-15",
      "activities": [
       953
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Daedalian Hymn",
+     "official_start": "2021-04-22",
+     "activities": [
+      926,
+      927,
+      928,
+      929,
+      930,
+      931,
+      932,
+      933,
+      954,
+      957
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Young Tactician's Learning Log",
+     "official_start": "2021-04-22",
+     "activities": [
+      955,
+      956
      ],
      "tables": {
       "shop_template": []
@@ -2133,8 +3786,24 @@
     ]
    },
    "replaced": {
-    "4505": 4131
-   }
+    "4505": 4131,
+    "4712": 922,
+    "4713": 923,
+    "4715": 926,
+    "4716": 927,
+    "4717": 928,
+    "4718": 929,
+    "4719": 930,
+    "4720": 931,
+    "4721": 932,
+    "4722": 933,
+    "4726": 955,
+    "4727": 956
+   },
+   "dropped": [
+    4723,
+    4725
+   ]
   },
   {
    "id": "r02",
@@ -3406,11 +5075,7 @@
       5886
      ],
      "tables": {
-      "shop_template": [
-       70838,
-       70839,
-       70840
-      ]
+      "shop_template": []
      }
     },
     {

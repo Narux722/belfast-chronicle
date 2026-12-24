@@ -65,9 +65,15 @@ func TestLocal_Rotation_EveryPointsPageHasASource(t *testing.T) {
 					given[[2]uint32{drop.GetType(), drop.GetId()}] = true
 				}
 			}
+			turned := map[uint32]bool{} // the pages another turns a resource into the points of (ptconvert.go)
 			for _, config := range openActivities(now) {
 				for _, task := range checkIDs(config.ConfigData) {
 					give(taskConfigs[task].awards)
+				}
+				var into ptConversion
+				_ = json.Unmarshal(activityClients()[config.ID], &into)
+				for _, page := range into.Pages {
+					turned[page] = true
 				}
 			}
 			for _, goods := range eventPages().goods {
@@ -77,7 +83,7 @@ func TestLocal_Rotation_EveryPointsPageHasASource(t *testing.T) {
 			}
 			for _, config := range openActivities(now) {
 				row, ok := eventPages().pts[config.ConfigID]
-				if config.Type != activityTypePTBuff || !ok || row.Type != 1 {
+				if config.Type != activityTypePTBuff || !ok || row.Type != 1 || turned[config.ID] {
 					continue
 				}
 				if boss := eventPtConfigs[config.ConfigID].LinkID; boss != 0 {
@@ -99,4 +105,40 @@ func TestLocal_Rotation_EveryPointsPageHasASource(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestLocal_Rotation_CompanionsOnTheirEvent: the stages of the event a companion came out
+// with give her page its points, also when the rotation opens another run of the event than
+// the one the client's maps name (Daedalian Hymn).
+func TestLocal_Rotation_CompanionsOnTheirEvent(t *testing.T) {
+	check := func(page, stage, want uint32) {
+		t.Helper()
+		template := chapterTemplates[stage]
+		if template == nil || len(template.bosses) == 0 {
+			t.Fatalf("no stage %d", stage)
+		}
+		for _, companion := range companionPages() {
+			if companion.Activity != page {
+				continue
+			}
+			if got := companionPageTrust(companion, template, template.bosses[0], time.Now()).GetNumber(); got != want {
+				t.Errorf("stage %d gives page %d %d points, want %d", stage, page, got, want)
+			}
+		}
+	}
+	t.Run("the client's", func(t *testing.T) {
+		official(t)
+		withValue(t, &npcTrustSettings, npcTrustFile{})
+		openRotation(t, "h02")
+		check(30148, 1230001, 10)
+		check(30186, 1250001, 30)
+		check(30282, 1290001, 7)
+	})
+	t.Run("another run", func(t *testing.T) {
+		if !withRotationActive(t, "r01") {
+			return
+		}
+		withValue(t, &npcTrustSettings, npcTrustFile{})
+		check(955, 1500001, 10)
+	})
 }

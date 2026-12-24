@@ -235,7 +235,7 @@ func TestLocal_Rotation_EveryRateUpFitsItsRarity(t *testing.T) {
 				if sum > rates[color]+0.05 { // what rounding to two decimals adds
 					t.Errorf("%s, %v: ships of #%s add up to %.2f%%, their rarity is %.2f%%", rotation.ID, rule.IDs, color, sum, rates[color])
 				}
-				if rates[color]-sum >= rates[color]/20 {
+				if rates[color]-sum >= rates[color]/20-0.005 { // the same rounding
 					continue
 				}
 				if left := rests(rotation, official, fields, pool.ID)[color]; left > rates[color]/20 {

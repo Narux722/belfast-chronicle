@@ -14,71 +14,122 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// releaseRunMaps are the maps activities of the events of 2018 to 2020 that a rotation
-// opens with the rows of their release, by rotation, and what the boss of each stage
-// pays in the event's points: nothing in the ones that had none.
-var releaseRunMaps = map[string]map[uint32]map[string]uint32{
+// stagePoints are what the boss of each stage pays in its event's points.
+type stagePoints map[string]uint32
+
+// campaignPoints are the ones of the twelve stages most events have, and campaignPointsSP
+// with their SP stage's.
+var (
+	campaignPoints   = stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180}
+	campaignPointsSP = stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "SP": 800}
+)
+
+// releaseRunMaps are the events with maps of 2018 to 2021 that a rotation opens with the
+// rows of their release: their maps activities, and what each boss pays, nothing in the
+// events that had no points.
+var releaseRunMaps = map[string][]struct {
+	event      string
+	activities []uint32
+	points     stagePoints
+}{
 	"h01": {
-		30007: nil,                                                            // Strive, Wish and Strategize
-		30020: {"A1": 30, "A2": 40, "A3": 50, "C1": 90, "C2": 100, "C3": 110}, // Fallen Wings
-		30021: {"B1": 60, "B2": 70, "B3": 80, "D1": 120, "D2": 150, "D3": 180},
-		30050: {"A1": 30, "A2": 40, "A3": 50, "C1": 90, "C2": 100, "C3": 110}, // Crimson Echoes
-		30051: {"B1": 60, "B2": 70, "B3": 80, "D1": 120, "D2": 150, "D3": 180},
-		30060: nil,                                                          // The Pursuit of Graf Spee
-		30072: {"SP1": 30, "SP2": 70, "SP3": 150},                           // The Solomon Ranger
-		30081: {"A1": 10, "A2": 15, "A3": 20, "C1": 50, "C2": 60, "C3": 80}, // Winter's Crown
-		30082: {"B1": 30, "B2": 40, "B3": 50, "D1": 120, "D2": 150, "D3": 180},
-		30090: nil, // Prelude under the Moon
+		{"Strive, Wish and Strategize", []uint32{30007}, nil},
+		{"Visitors Dyed in Red", []uint32{30012}, stagePoints{"A1": 10, "A2": 20, "A3": 30, "B1": 40, "B2": 60, "B3": 80, "C1": 50, "C2": 60, "C3": 80, "D1": 120, "D2": 150, "D3": 180}},
+		{"Fallen Wings", []uint32{30020, 30021}, campaignPoints},
+		{"Visitors from Another Dimension", []uint32{30037}, nil},
+		{"Crimson Echoes", []uint32{30050, 30051}, campaignPoints},
+		{"The Pursuit of Graf Spee", []uint32{30060}, nil},
+		{"The Solomon Ranger", []uint32{30072}, stagePoints{"SP1": 30, "SP2": 70, "SP3": 150}},
+		{"Winter's Crown", []uint32{30081, 30082}, stagePoints{"A1": 10, "A2": 15, "A3": 20, "B1": 30, "B2": 40, "B3": 50, "C1": 50, "C2": 60, "C3": 80, "D1": 120, "D2": 150, "D3": 180}},
+		{"Prelude under the Moon", []uint32{30090}, nil},
+		{"Operation Divergent Chessboard", []uint32{30040}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "A4": 60, "B1": 70, "B2": 80, "B3": 90, "B4": 100, "C1": 110, "C2": 120, "C3": 130, "C4": 150, "D1": 180, "D2": 210, "D3": 250, "D4": 300}},
 	},
-	"h02": {30152: nil}, // Glorious Battle
+	"h02": {
+		{"Virtual Connection Synchronicity", []uint32{30118}, stagePoints{"SP1": 20, "SP2": 40, "SP3": 80, "SP4": 120, "Black": 600}},
+		{"Scherzo of Iron and Blood", []uint32{30136, 30137}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "D0": 800}},
+		{"Glorious Battle", []uint32{30152}, nil},
+		{"Ashen Simulacrum", []uint32{30172, 30173}, campaignPointsSP},
+		{"Empyreal Tragicomedy", []uint32{30203, 30204}, campaignPointsSP},
+		{"The Enigma and the Shark", []uint32{30246}, nil},
+		{"Looking Glass of Fact and Fiction", []uint32{30284}, stagePoints{"T1": 30, "T2": 40, "T3": 60, "T4": 90, "T5": 110, "T6": 150, "HOLO-SP": 800}},
+		{"Ink-Stained Steel Sakura", []uint32{30109, 30110}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "A4": 60, "C1": 90, "C2": 100, "C3": 110, "C4": 120, "B1": 70, "B2": 80, "D1": 150, "D2": 180}},
+		{"Iris of Light and Dark", []uint32{30156, 30157}, campaignPoints},
+	},
+	"h03": {
+		{"Swirling Cherry Blossoms", []uint32{30292, 30293}, campaignPointsSP},
+		{"Crescendo of Polaris", []uint32{30323}, stagePoints{"SP1": 30, "SP2": 50, "SP3": 80, "SP4": 110, "SP5": 150, "SP": 800}},
+		{"Northern Overture", []uint32{30340, 30341}, campaignPointsSP},
+		{"Microlayer Medley", []uint32{30370, 30371}, campaignPointsSP},
+		{"The Way Home in the Night", []uint32{30395}, nil},
+		{"Skybound Oratorio", []uint32{30427, 30428}, campaignPointsSP},
+		{"Aurora Noctis", []uint32{30459, 30460}, campaignPointsSP},
+		{"Counterattack Within the Fjord", []uint32{30733}, stagePoints{"SP1": 30, "SP2": 70, "SP3": 150}},
+		{"Universe in Unison", []uint32{30744}, stagePoints{"SP1": 30, "SP2": 50, "SP3": 80, "SP4": 110, "SP5": 150, "μSP": 800}},
+		{"Sundered Blue", []uint32{30757}, stagePoints{"SP1": 40, "SP2": 100, "SP3": 220}},
+		{"Dreamwaker's Butterfly", []uint32{30714, 30715}, stagePoints{"T1": 30, "T2": 40, "T3": 50, "HT1": 90, "HT2": 100, "HT3": 110, "TS1": 60, "HTS1": 180, "T4": 60, "T5": 70, "T6": 80, "HT4": 120, "HT5": 150, "HT6": 180, "SP": 800}},
+	},
+	"h04": {
+		{"Vacation Lane", []uint32{30768}, stagePoints{"SP1": 30, "SP2": 80, "SP3": 120, "SP4": 180, "VSP": 800}},
+		{"Inverted Orthant", []uint32{824, 825}, campaignPointsSP},
+		{"Khorovod of Dawn's Rime", []uint32{904, 905}, campaignPointsSP},
+	},
+	"r01": {
+		{"Daedalian Hymn", []uint32{929, 930}, campaignPointsSP},
+	},
 }
 
 // TestLocal_ReleaseRuns_Stages: the stages of those events, which the client deleted,
 // are whole again: each has its map, its enemies and a boss, belongs to the activity
 // that opens it and pays the points of its event.
 func TestLocal_ReleaseRuns_Stages(t *testing.T) {
-	for rotation, activities := range releaseRunMaps {
+	for rotation, runs := range releaseRunMaps {
 		t.Run(rotation, func(t *testing.T) {
 			if !withRotationActive(t, rotation) {
 				return
 			}
 			now := time.Now()
-			for id, points := range activities {
-				config, open := openActivity(id, now)
-				if !open || config.Type != 12 {
-					t.Errorf("the maps of %d are closed", id)
-					continue
-				}
+			for _, run := range runs {
 				seen := map[string]bool{}
-				for _, chapter := range checkIDs(config.ConfigData) {
-					template := chapterTemplates[chapter]
-					if template == nil {
-						t.Errorf("%d: no stage %d", id, chapter)
+				for _, id := range run.activities {
+					config, open := openActivity(id, now)
+					if !open || config.Type != activityTypeEventMaps {
+						t.Errorf("%s: the maps of %d are closed", run.event, id)
 						continue
 					}
-					name := strings.ReplaceAll(chapterLabels()[chapter].name, ".", "")
-					seen[name] = true
-					if chapterActIDs()[chapter] != id {
-						t.Errorf("%d: stage %d is of %d", id, chapter, chapterActIDs()[chapter])
-					}
-					if len(template.bosses) == 0 {
-						t.Errorf("%d: stage %s has no boss", id, name)
-					}
-					for _, boss := range template.bosses {
-						var pays uint32
-						for _, entry := range eventPTTables()[boss] {
-							if _, open := openActivity(entry[0], now); open {
-								pays += entry[2]
-							}
+					for _, chapter := range checkIDs(config.ConfigData) {
+						template := chapterTemplates[chapter]
+						if chapter == 1040007 || chapter == 1040008 {
+							continue // two of Visitors Dyed in Red that no client had
 						}
-						if pays != points[name] {
-							t.Errorf("%d: the boss of %s pays %d points, want %d", id, name, pays, points[name])
+						if template == nil {
+							t.Errorf("%s: %d has no stage %d", run.event, id, chapter)
+							continue
+						}
+						name := strings.ReplaceAll(chapterLabels()[chapter].name, ".", "")
+						seen[name] = true
+						if chapterActIDs()[chapter] != id {
+							t.Errorf("%s: stage %d of %d is of %d", run.event, chapter, id, chapterActIDs()[chapter])
+						}
+						toACell := slices.ContainsFunc(template.winConditions, func(win chapterWinCondition) bool { return win.kind == 6 }) // TS2 and HTS2: a labyrinth to cross
+						if len(template.bosses) == 0 && !toACell {
+							t.Errorf("%s: stage %s has no boss", run.event, name)
+						}
+						for _, boss := range template.bosses {
+							var pays uint32
+							for _, entry := range eventPTTables()[boss] {
+								if _, open := openActivity(entry[0], now); open {
+									pays += entry[2]
+								}
+							}
+							if pays != run.points[name] {
+								t.Errorf("%s: the boss of %s pays %d points, want %d", run.event, name, pays, run.points[name])
+							}
 						}
 					}
 				}
-				for name := range points {
+				for name := range run.points {
 					if !seen[name] {
-						t.Errorf("%d has no stage %s, only %v", id, name, seen)
+						t.Errorf("%s has no stage %s, only %v", run.event, name, seen)
 					}
 				}
 			}
@@ -133,13 +184,13 @@ func TestLocal_ReleaseRuns_PointsPage(t *testing.T) {
 	}
 }
 
-// TestLocal_ReleaseRuns_OutfitPages: the outfit pages that open with the page of today's
-// permanent run give their own missions, one or two a day, and the outfit with them: none
-// of them is a mission of the permanent run, which stays in the gallery.
+// TestLocal_ReleaseRuns_OutfitPages: the outfit pages that have a permanent run today give
+// their own missions, one or two a day, and the outfit with them: none of them is a
+// mission of the permanent run, which stays in the gallery.
 func TestLocal_ReleaseRuns_OutfitPages(t *testing.T) {
 	pages := map[string]map[uint32]uint32{
 		"h01": {30002: 6000, 30004: 6001, 30005: 6003, 30026: 6015, 30038: 6016, 30039: 6009},
-		"h02": {30139: 6012, 30165: 6011, 30185: 6002},
+		"h02": {30139: 6012, 30185: 6002},
 	}
 	for rotation, pages := range pages {
 		t.Run(rotation, func(t *testing.T) {
@@ -178,6 +229,42 @@ func TestLocal_ReleaseRuns_OutfitPages(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestLocal_ReleaseRuns_Jigsaw: the missions of Monthly Manga Javelin give the nine pages
+// of the comic, and the comic whole, the outfit, once.
+func TestLocal_ReleaseRuns_Jigsaw(t *testing.T) {
+	if !withRotationActive(t, "h02") {
+		return
+	}
+	const page, comic, outfit = 30165, 30166, 201214
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	complete := func() *protobuf.SC_11203 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(comic), Cmd: proto.Uint32(puzzleComplete)})
+	}
+	pieces := checkIDs(activityConfigs[comic].ConfigData)
+	given := map[uint32]bool{}
+	for _, task := range checkIDs(activityConfigs[page].ConfigData) {
+		for _, award := range taskConfigs[task].awards {
+			if award[0] == dropTypeVItem {
+				given[award[1]] = true
+				inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(configDrops([][]uint32{award})) })
+			}
+		}
+		if len(given) < len(pieces) && complete().GetResult() == 0 {
+			t.Fatalf("the comic is whole with %d pages", len(given))
+		}
+	}
+	if len(pieces) != 9 || len(given) != 9 {
+		t.Fatalf("%d pages, and the missions give %d", len(pieces), len(given))
+	}
+	if got := dropsOf(complete().GetAwardList()); got[[2]uint32{dropTypeSkin, outfit}] != 1 {
+		t.Errorf("the comic whole gives %v", got)
+	}
+	if complete().GetResult() == 0 {
+		t.Error("the outfit twice")
 	}
 }
 

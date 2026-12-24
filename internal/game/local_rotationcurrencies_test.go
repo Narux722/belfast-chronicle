@@ -35,7 +35,9 @@ func TestLocal_RetiredCurrencies_GivenAtLogin(t *testing.T) {
 		{"r03", map[uint32]uint32{272: 2, 278: 5, ticket: 1}, map[uint32]uint32{ticket: 8, 272: 0, 278: 0}, 0},
 		// Confluence of Nothingness paid 352 by its item
 		{"r05", map[uint32]uint32{352: 3}, map[uint32]uint32{ticket: 3, 352: 0}, 0},
-		{"h01", map[uint32]uint32{110: 5400, 950: 100}, map[uint32]uint32{950: 5500, 110: 0}, 5400},
+		// Divergent Chessboard's rerun paid 950, and its first run is the one that stays;
+		// Visitors Dyed in Red's missions paid its Ema as another server's, 3106
+		{"h01", map[uint32]uint32{110: 5400, 950: 100, 3106: 200, 106: 10}, map[uint32]uint32{110: 5500, 950: 0, 106: 210, 3106: 0}, 0},
 		// the points of an event this rotation doesn't open stay as they are
 		{"r03", map[uint32]uint32{110: 5400}, map[uint32]uint32{110: 5400, 950: 0}, 0},
 	} {
@@ -194,6 +196,9 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 				}
 				_ = json.Unmarshal(activityClients()[config.ID], &client)
 				read[client.Points] = true
+				var turned ptConversion
+				_ = json.Unmarshal(activityClients()[config.ID], &turned)
+				read[turned.Resource] = true // a page turns it into points (ptconvert.go)
 				switch config.Type {
 				case activityTypeEventShop, activityTypeShopProgress:
 				default:
@@ -291,5 +296,26 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 	}
 	if paidByMissions < 50 {
 		t.Errorf("only %d missions paid a currency nothing reads: the test proves little", paidByMissions)
+	}
+}
+
+// TestLocal_Rotation_ItemOfTwoCurrencies: the Ema of Visitors Dyed in Red (h01) are an
+// item two currencies have: its missions pay the one its shop charges.
+func TestLocal_Rotation_ItemOfTwoCurrencies(t *testing.T) {
+	if !withRotationActive(t, "h01") {
+		return
+	}
+	const mission, ema = 10079, 106
+	for _, award := range taskConfigs[mission].awards {
+		if len(award) != 3 || award[0] != dropTypeResource || award[1] != ema {
+			t.Errorf("the mission pays %v, and the shop charges %d", award, ema)
+		}
+	}
+	charged := false
+	for _, row := range eventPages().goods {
+		charged = charged || row.Activity == 30013 && row.ResourceType == ema
+	}
+	if !charged {
+		t.Error("the shop doesn't charge them")
 	}
 }
