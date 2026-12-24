@@ -6300,6 +6300,558 @@
       }
      }
     ],
+    "chapter_template": [
+     {
+      "comment": "Ashen Simulacrum: the storehouse of its SP, a cell today's game doesn't draw, as a supply cell. Inferred",
+      "ids": [
+       1250017
+      ],
+      "set": {
+       "grids": [
+        [
+         8,
+         10,
+         true,
+         0
+        ],
+        [
+         8,
+         9,
+         true,
+         0
+        ],
+        [
+         8,
+         8,
+         true,
+         0
+        ],
+        [
+         8,
+         7,
+         true,
+         12
+        ],
+        [
+         8,
+         6,
+         true,
+         0
+        ],
+        [
+         8,
+         5,
+         true,
+         0
+        ],
+        [
+         8,
+         4,
+         true,
+         0
+        ],
+        [
+         8,
+         3,
+         true,
+         0
+        ],
+        [
+         8,
+         2,
+         true,
+         0
+        ],
+        [
+         8,
+         1,
+         true,
+         0
+        ],
+        [
+         7,
+         10,
+         true,
+         0
+        ],
+        [
+         7,
+         9,
+         true,
+         0
+        ],
+        [
+         7,
+         8,
+         true,
+         0
+        ],
+        [
+         7,
+         7,
+         true,
+         0
+        ],
+        [
+         7,
+         6,
+         true,
+         4
+        ],
+        [
+         7,
+         5,
+         true,
+         0
+        ],
+        [
+         7,
+         4,
+         true,
+         0
+        ],
+        [
+         7,
+         3,
+         true,
+         0
+        ],
+        [
+         7,
+         2,
+         false,
+         0
+        ],
+        [
+         7,
+         1,
+         true,
+         0
+        ],
+        [
+         6,
+         10,
+         true,
+         6
+        ],
+        [
+         6,
+         9,
+         false,
+         0
+        ],
+        [
+         6,
+         8,
+         false,
+         0
+        ],
+        [
+         6,
+         7,
+         false,
+         0
+        ],
+        [
+         6,
+         6,
+         true,
+         25
+        ],
+        [
+         6,
+         5,
+         false,
+         0
+        ],
+        [
+         6,
+         4,
+         true,
+         0
+        ],
+        [
+         6,
+         3,
+         true,
+         0
+        ],
+        [
+         6,
+         2,
+         false,
+         0
+        ],
+        [
+         6,
+         1,
+         false,
+         0
+        ],
+        [
+         5,
+         10,
+         true,
+         0
+        ],
+        [
+         5,
+         9,
+         true,
+         100
+        ],
+        [
+         5,
+         8,
+         true,
+         0
+        ],
+        [
+         5,
+         7,
+         true,
+         1
+        ],
+        [
+         5,
+         6,
+         true,
+         0
+        ],
+        [
+         5,
+         5,
+         false,
+         0
+        ],
+        [
+         5,
+         4,
+         true,
+         0
+        ],
+        [
+         5,
+         3,
+         true,
+         0
+        ],
+        [
+         5,
+         2,
+         true,
+         0
+        ],
+        [
+         5,
+         1,
+         true,
+         0
+        ],
+        [
+         4,
+         10,
+         true,
+         0
+        ],
+        [
+         4,
+         9,
+         true,
+         0
+        ],
+        [
+         4,
+         8,
+         true,
+         1
+        ],
+        [
+         4,
+         7,
+         true,
+         0
+        ],
+        [
+         4,
+         6,
+         true,
+         0
+        ],
+        [
+         4,
+         5,
+         true,
+         0
+        ],
+        [
+         4,
+         4,
+         true,
+         0
+        ],
+        [
+         4,
+         3,
+         true,
+         0
+        ],
+        [
+         4,
+         2,
+         true,
+         0
+        ],
+        [
+         4,
+         1,
+         true,
+         0
+        ],
+        [
+         3,
+         10,
+         true,
+         3
+        ],
+        [
+         3,
+         9,
+         false,
+         0
+        ],
+        [
+         3,
+         8,
+         true,
+         100
+        ],
+        [
+         3,
+         7,
+         true,
+         0
+        ],
+        [
+         3,
+         6,
+         true,
+         0
+        ],
+        [
+         3,
+         5,
+         false,
+         0
+        ],
+        [
+         3,
+         4,
+         true,
+         0
+        ],
+        [
+         3,
+         3,
+         true,
+         6
+        ],
+        [
+         3,
+         2,
+         true,
+         0
+        ],
+        [
+         3,
+         1,
+         true,
+         12
+        ],
+        [
+         2,
+         10,
+         false,
+         0
+        ],
+        [
+         2,
+         9,
+         false,
+         0
+        ],
+        [
+         2,
+         8,
+         false,
+         0
+        ],
+        [
+         2,
+         7,
+         false,
+         0
+        ],
+        [
+         2,
+         6,
+         true,
+         25
+        ],
+        [
+         2,
+         5,
+         false,
+         0
+        ],
+        [
+         2,
+         4,
+         true,
+         0
+        ],
+        [
+         2,
+         3,
+         true,
+         0
+        ],
+        [
+         2,
+         2,
+         true,
+         16
+        ],
+        [
+         2,
+         1,
+         true,
+         0
+        ],
+        [
+         1,
+         10,
+         true,
+         0
+        ],
+        [
+         1,
+         9,
+         true,
+         0
+        ],
+        [
+         1,
+         8,
+         true,
+         0
+        ],
+        [
+         1,
+         7,
+         true,
+         0
+        ],
+        [
+         1,
+         6,
+         true,
+         4
+        ],
+        [
+         1,
+         5,
+         true,
+         0
+        ],
+        [
+         1,
+         4,
+         true,
+         0
+        ],
+        [
+         1,
+         3,
+         true,
+         0
+        ],
+        [
+         1,
+         2,
+         true,
+         6
+        ],
+        [
+         1,
+         1,
+         true,
+         0
+        ],
+        [
+         0,
+         10,
+         true,
+         0
+        ],
+        [
+         0,
+         9,
+         true,
+         0
+        ],
+        [
+         0,
+         8,
+         true,
+         0
+        ],
+        [
+         0,
+         7,
+         true,
+         0
+        ],
+        [
+         0,
+         6,
+         true,
+         0
+        ],
+        [
+         0,
+         5,
+         true,
+         0
+        ],
+        [
+         0,
+         4,
+         true,
+         0
+        ],
+        [
+         0,
+         3,
+         true,
+         6
+        ],
+        [
+         0,
+         2,
+         true,
+         0
+        ],
+        [
+         0,
+         1,
+         true,
+         0
+        ]
+       ]
+      }
+     }
+    ],
     "activity_skirmish_event": [
      {
       "comment": "Approaching Storm: P1, the mission of its first run",
@@ -6403,6 +6955,10 @@
     ]
    },
    "replaced": {
+    "4947": 30228,
+    "5436": 30228,
+    "4890": 30225,
+    "4891": 30226,
     "30446": 30106,
     "30447": 30107,
     "30448": 30108,
@@ -6423,7 +6979,7 @@
   },
   {
    "id": "r03",
-   "name": "[complete] 2019-12 to 2020-11: Swirling Cherry Blossoms, Crescendo of Polaris, Northern Overture, Microlayer Medley, The Way Home in the Night, Skybound Oratorio, Aurora Noctis, Stars of the Shimmering Fjord, Dreamwaker's Butterfly, Counterattack Within the Fjord, Universe in Unison, Sundered Blue (+38 without maps)",
+   "name": "[complete] 2019-12 to 2020-11: Swirling Cherry Blossoms, Crescendo of Polaris, Northern Overture, Microlayer Medley, The Way Home in the Night, Skybound Oratorio, Aurora Noctis, Stars of the Shimmering Fjord, Dreamwaker's Butterfly, Counterattack Within the Fjord, Universe in Unison, Sundered Blue (+40 without maps)",
    "events": [
     {
      "name": "Dawning Ceremony",
@@ -6687,6 +7243,16 @@
      }
     },
     {
+     "name": "Construction rate-up: Minneapolis and more",
+     "official_start": "2020-04-09",
+     "activities": [
+      30380
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Limited construction: Tosa, Naganami and more",
      "official_start": "2020-04-23",
      "activities": [
@@ -6715,6 +7281,16 @@
       30396,
       30397,
       30398
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Construction rate-up: Victorious, Duke of York and more",
+     "official_start": "2020-05-14",
+     "activities": [
+      30399
      ],
      "tables": {
       "shop_template": []
@@ -7955,6 +8531,13 @@
     ]
    },
    "replaced": {
+    "4482": 30479,
+    "4483": 30480,
+    "4484": 30482,
+    "4499": 30415,
+    "4500": 30416,
+    "4636": 30310,
+    "4637": 30314,
     "4447": 30702,
     "4445": 30703,
     "4448": 30728,
@@ -8105,7 +8688,9 @@
       848
      ],
      "tables": {
-      "shop_template": []
+      "shop_template": [
+       70479
+      ]
      }
     },
     {
@@ -10858,19 +11443,7 @@
      }
     },
     {
-     "name": "Rows of 2022-08-11",
-     "official_start": "2022-08-11",
-     "activities": [
-      4482,
-      4483,
-      4484
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Charge! My Trusty Steeds!",
+     "name": "4th Anniversary Invitation",
      "official_start": "2022-08-18",
      "activities": [
       30846,
@@ -10882,7 +11455,7 @@
      }
     },
     {
-     "name": "Rows of 2022-08-18",
+     "name": "Charge! My Trusty Steeds!",
      "official_start": "2022-08-18",
      "activities": [
       4496
@@ -10912,8 +11485,6 @@
       5796,
       5797,
       5798,
-      5799,
-      5800,
       5801,
       5802
      ],
@@ -10925,8 +11496,6 @@
      "name": "Manjuu Fast Food",
      "official_start": "2022-09-01",
      "activities": [
-      4499,
-      4500,
       4501
      ],
      "tables": {
@@ -11083,9 +11652,7 @@
       30857
      ],
      "tables": {
-      "shop_template": [
-       70479
-      ]
+      "shop_template": []
      }
     },
     {
@@ -11100,6 +11667,14 @@
     }
    ],
    "pendientes": [],
+   "replaced": {
+    "4971": 4496,
+    "5022": 4537
+   },
+   "dropped": [
+    5799,
+    5800
+   ],
    "rules": {
     "chapter_template": [
      {
@@ -11148,7 +11723,7 @@
    "name": "[complete] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+23 without maps)",
    "events": [
     {
-     "name": "Rows of 2022-11-24",
+     "name": "Cruise Missions Season 8",
      "official_start": "2022-11-24",
      "activities": [
       4592,
@@ -11205,8 +11780,6 @@
      "activities": [
       5745,
       5746,
-      5747,
-      5748,
       5749,
       5750,
       5751,
@@ -11247,8 +11820,6 @@
      "official_start": "2023-01-12",
      "activities": [
       4635,
-      4636,
-      4637,
       4638,
       4639
      ],
@@ -11322,7 +11893,7 @@
      }
     },
     {
-     "name": "Rows of 2023-02-23",
+     "name": "Juustagram of Revelations of Dust",
      "official_start": "2023-02-23",
      "activities": [
       4711
@@ -11340,8 +11911,6 @@
       5855,
       5856,
       5857,
-      5858,
-      5859,
       5860,
       5861,
       5862,
@@ -11357,7 +11926,7 @@
      }
     },
     {
-     "name": "Unnamed activities of 2023-03-09 (types 13)",
+     "name": "Log-in gift (2023-03)",
      "official_start": "2023-03-09",
      "activities": [
       4724
@@ -11404,7 +11973,7 @@
      }
     },
     {
-     "name": "Rows of 2023-03-23",
+     "name": "Invitation of Melting Snow",
      "official_start": "2023-03-23",
      "activities": [
       4731,
@@ -11424,9 +11993,7 @@
       5890,
       5892,
       5893,
-      5894,
-      5895,
-      5896
+      5894
      ],
      "tables": {
       "shop_template": []
@@ -11776,8 +12343,18 @@
     ]
    },
    "replaced": {
-    "50000": 4792
-   }
+    "50000": 4792,
+    "5154": 4602,
+    "5760": 4597
+   },
+   "dropped": [
+    5747,
+    5748,
+    5858,
+    5859,
+    5895,
+    5896
+   ]
   },
   {
    "id": "r09",
@@ -11785,7 +12362,7 @@
    "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, World-Spanning Arclight Rerun, Anthem of Remembrance, The Fool's Scales (+13 without maps)",
    "events": [
     {
-     "name": "Unnamed activities of 2023-05-25 (types 14)",
+     "name": "Cruise Missions Season 11",
      "official_start": "2023-05-25",
      "activities": [
       4877,
@@ -11808,8 +12385,6 @@
       5997,
       5998,
       5999,
-      50001,
-      50002,
       50003,
       50004,
       50005,
@@ -11851,7 +12426,7 @@
      }
     },
     {
-     "name": "Rows of 2023-06-01",
+     "name": "Golden Conductor",
      "official_start": "2023-06-01",
      "activities": [
       4882,
@@ -11862,7 +12437,7 @@
      }
     },
     {
-     "name": "Golden Conductor",
+     "name": "Passionate Confession Practice: Little Taihou",
      "official_start": "2023-06-01",
      "activities": [
       4885
@@ -11898,11 +12473,9 @@
      }
     },
     {
-     "name": "Unnamed activities of 2023-06-15 (types 13,43)",
+     "name": "Emergency Module Development (2023-06)",
      "official_start": "2023-06-15",
      "activities": [
-      4890,
-      4891,
       4892
      ],
      "tables": {
@@ -11969,8 +12542,7 @@
       4941,
       4942,
       4943,
-      4946,
-      4947
+      4946
      ],
      "tables": {
       "shop_template": []
@@ -11987,7 +12559,7 @@
      }
     },
     {
-     "name": "Skins/tasks: SaDingFramePage, AugustTecCatchupPage",
+     "name": "Eventide's Eve + PR-Catchup: August von Parseval",
      "official_start": "2023-08-10",
      "activities": [
       4949,
@@ -12005,8 +12577,6 @@
       40,
       50161,
       50162,
-      50164,
-      50165,
       50166,
       50167,
       50168,
@@ -12046,11 +12616,10 @@
      }
     },
     {
-     "name": "Activities: CardPuzzlePage, BulvxieerSPSkinPage",
+     "name": "EM Countermeasures -Simulation Experiment-",
      "official_start": "2023-08-31",
      "activities": [
       4887,
-      4971,
       30878,
       30879,
       30880
@@ -12060,7 +12629,7 @@
      }
     },
     {
-     "name": "Skins/tasks: ChongYingFramePage, YueYeWeiYangPage",
+     "name": "Waxing Moonlight + PR-Catchup: Hakuryuu + Emergency Module Development (2023-09)",
      "official_start": "2023-09-07",
      "activities": [
       4972,
@@ -12076,8 +12645,17 @@
    "pendientes": [],
    "replaced": {
     "4948": 50161,
-    "50231": 4974
+    "50231": 4974,
+    "5365": 4883,
+    "5585": 4960,
+    "50163": 4951
    },
+   "dropped": [
+    50001,
+    50002,
+    50164,
+    50165
+   ],
    "rules": {
     "chapter_template": [
      {
@@ -12352,8 +12930,6 @@
       50228,
       50230,
       50232,
-      50233,
-      50236,
       50238,
       4980,
       4981,
@@ -12400,16 +12976,6 @@
       5019,
       5020,
       5021
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Skins/tasks: NeihuadaSkinPage",
-     "official_start": "2023-10-12",
-     "activities": [
-      5022
      ],
      "tables": {
       "shop_template": []
@@ -12477,7 +13043,7 @@
      }
     },
     {
-     "name": "Rows of 2023-11-16",
+     "name": "Black Friday Boon",
      "official_start": "2023-11-16",
      "activities": [
       5083
@@ -12559,7 +13125,7 @@
      }
     },
     {
-     "name": "Skins/tasks: StarSeaFramePage, StarSeaFacilityPage",
+     "name": "Call to Arms: Sea of Stars + Beneath Clear, Starry Skies + PR-Catchup: Anchorage",
      "official_start": "2023-12-14",
      "activities": [
       5105,
@@ -12678,8 +13244,13 @@
     ]
    },
    "replaced": {
-    "50323": 5105
-   }
+    "50323": 5105,
+    "5583": 5017
+   },
+   "dropped": [
+    50233,
+    50236
+   ]
   },
   {
    "id": "r11",
@@ -12692,8 +13263,6 @@
      "activities": [
       50321,
       50322,
-      50324,
-      50325,
       50326,
       50327,
       50328,
@@ -12719,7 +13288,7 @@
      }
     },
     {
-     "name": "Skins/tasks: SkinMagazinePage4",
+     "name": "Outfit magazine (2023-12)",
      "official_start": "2023-12-28",
      "activities": [
       5150,
@@ -12738,8 +13307,7 @@
      "official_start": "2024-01-04",
      "activities": [
       5152,
-      5153,
-      5154
+      5153
      ],
      "tables": {
       "shop_template": []
@@ -12779,7 +13347,7 @@
      }
     },
     {
-     "name": "Skins/tasks: SkinMagazineSpringPage2",
+     "name": "Outfit magazine (2024-02)",
      "official_start": "2024-02-06",
      "activities": [
       5196,
@@ -12804,7 +13372,7 @@
      }
     },
     {
-     "name": "Mini-game (ChkalovTecCatchupPage)",
+     "name": "Lantern Festival 2024 + Call to Arms: Antarctica + Mist Upon Silver Summits + PR-Catchup: Chkalov",
      "official_start": "2024-02-22",
      "activities": [
       5202,
@@ -12831,8 +13399,6 @@
       50468,
       50469,
       50472,
-      50473,
-      50474,
       50476,
       50477,
       50478
@@ -12851,16 +13417,6 @@
      "official_start": "2024-03-18",
      "activities": [
       5243
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Activities: MonopolyPtPage",
-     "official_start": "2024-03-21",
-     "activities": [
-      5249
      ],
      "tables": {
       "shop_template": []
@@ -12959,7 +13515,7 @@
      }
     },
     {
-     "name": "Activities: BrestTecCatchupPage, LinerSignPage",
+     "name": "Echoes From Afar + Call to Arms - D + PR-Catchup: Brest",
      "official_start": "2024-05-16",
      "activities": [
       5318,
@@ -13219,12 +13775,21 @@
      }
     ]
    },
+   "replaced": {
+    "5734": 5140,
+    "50070": 5243
+   },
    "dropped": [
     5244,
     5245,
     5246,
     5247,
-    5248
+    5248,
+    50324,
+    50325,
+    50473,
+    50474,
+    5249
    ]
   },
   {
@@ -13248,8 +13813,6 @@
       51040,
       51041,
       51042,
-      51043,
-      51044,
       51045,
       51046,
       51047,
@@ -13292,7 +13855,7 @@
      }
     },
     {
-     "name": "Skins/tasks: LongwuSkinPage",
+     "name": "Invitation to Jade Seas",
      "official_start": "2024-06-06",
      "activities": [
       5364
@@ -13302,10 +13865,9 @@
      }
     },
     {
-     "name": "Skins/tasks: KelifulanSkinRePage",
+     "name": "Emergency Module Development (2024-06)",
      "official_start": "2024-06-13",
      "activities": [
-      5365,
       5366
      ],
      "tables": {
@@ -13350,7 +13912,6 @@
      "official_start": "2024-07-25",
      "activities": [
       5435,
-      5436,
       5460,
       5461,
       5501,
@@ -13378,7 +13939,7 @@
      }
     },
     {
-     "name": "Skins/tasks: RupprechtTecCatchupPage, OutPostTaskPage",
+     "name": "Call to Arms: Pacific + PR-Catchup: Prinz Rupprecht",
      "official_start": "2024-08-08",
      "activities": [
       5511,
@@ -13412,8 +13973,6 @@
       1000008,
       1000009,
       1000010,
-      1000011,
-      1000012,
       1000140,
       5523,
       5532,
@@ -13442,8 +14001,15 @@
    "pendientes": [],
    "replaced": {
     "5512": 1000009,
-    "5513": 1000008
+    "5513": 1000008,
+    "50099": 5537
    },
+   "dropped": [
+    51043,
+    51044,
+    1000011,
+    1000012
+   ],
    "rules": {
     "chapter_template": [
      {
@@ -13626,8 +14192,6 @@
       1000028,
       1000029,
       1000030,
-      1000031,
-      1000032,
       1000035,
       1000140,
       5548,
@@ -13665,26 +14229,6 @@
        90289,
        90290
       ]
-     }
-    },
-    {
-     "name": "Private Quarters Grand Opening",
-     "official_start": "2024-09-26",
-     "activities": [
-      5583
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Skins/tasks: SaDingSkinPage",
-     "official_start": "2024-10-10",
-     "activities": [
-      5585
-     ],
-     "tables": {
-      "shop_template": []
      }
     },
     {
@@ -13762,7 +14306,11 @@
       }
      }
     ]
-   }
+   },
+   "dropped": [
+    1000031,
+    1000032
+   ]
   },
   {
    "id": "r14",
@@ -13818,7 +14366,7 @@
      }
     },
     {
-     "name": "Activities: SurveyPage",
+     "name": "Emergency Module Development (2024-12)",
      "official_start": "2024-12-05",
      "activities": [
       5695
@@ -13828,7 +14376,7 @@
      }
     },
     {
-     "name": "Skins/tasks: NewPlymouthTecCatchupPage, DeXiV6TaskPage",
+     "name": "Call to Arms: ??? + PR-Catchup: Harbin",
      "official_start": "2024-12-12",
      "activities": [
       5698,
@@ -13852,8 +14400,6 @@
       1000048,
       1000049,
       1000050,
-      1000051,
-      1000052,
       1000053,
       1000054,
       1000055,
@@ -13864,7 +14410,6 @@
       5717,
       5720,
       5721,
-      5734,
       5715,
       1000058
      ],
@@ -13893,7 +14438,7 @@
      }
     },
     {
-     "name": "Activities: SkinMagazinePage7",
+     "name": "Outfit magazine (2024-12)",
      "official_start": "2024-12-26",
      "activities": [
       5735,
@@ -13909,17 +14454,7 @@
      }
     },
     {
-     "name": "Skins/tasks: AmericanIISkinRePage",
-     "official_start": "2025-01-01",
-     "activities": [
-      5760
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Activities: CollectionEventPtPage",
+     "name": "Commission Exchange Plan (2025-01)",
      "official_start": "2025-01-02",
      "activities": [
       5736,
@@ -13963,7 +14498,7 @@
      }
     },
     {
-     "name": "Activities: NewSkinMagazinePage4",
+     "name": "Lunar New Year 2025: fireworks, hot springs and outfits",
      "official_start": "2025-01-23",
      "activities": [
       5785,
@@ -13990,7 +14525,7 @@
      }
     },
     {
-     "name": "Mini-game (ValentineQte2Page)",
+     "name": "Sweet Workshop II",
      "official_start": "2025-02-13",
      "activities": [
       5806
@@ -14010,7 +14545,7 @@
      }
     },
     {
-     "name": "Skins/tasks: FlandreTecCatchupPage, YidaliV4SkinPage",
+     "name": "Call to Arms: Sardegnia League + PR-Catchup: Flandre",
      "official_start": "2025-02-20",
      "activities": [
       5808,
@@ -14034,8 +14569,6 @@
       1000068,
       1000069,
       1000070,
-      1000071,
-      1000072,
       1000075,
       5826,
       5830,
@@ -14055,7 +14588,7 @@
      }
     },
     {
-     "name": "Unnamed activities of 2025-03-13 (types 13)",
+     "name": "Emergency Module Development (2025-03)",
      "official_start": "2025-03-13",
      "activities": [
       5848
@@ -14150,6 +14683,12 @@
     "5809": 1000069,
     "5810": 1000068
    },
+   "dropped": [
+    1000051,
+    1000052,
+    1000071,
+    1000072
+   ],
    "rules": {
     "expedition_data_by_map": [
      {
@@ -14212,8 +14751,6 @@
      "official_start": "2025-04-24",
      "activities": [
       50821,
-      50822,
-      50823,
       50824,
       50825,
       50826,
@@ -14239,7 +14776,7 @@
      }
     },
     {
-     "name": "Activities: FrancescaPage, HolidayVillaPage",
+     "name": "The Villa Vacation + Call to Arms: Realm of the Neversetting Sun + PR-Catchup: Felix Schultz",
      "official_start": "2025-05-14",
      "activities": [
       5921,
@@ -14265,8 +14802,6 @@
       1000088,
       1000089,
       1000090,
-      1000091,
-      1000092,
       1000093,
       1000094,
       1000095,
@@ -14431,12 +14966,11 @@
      }
     },
     {
-     "name": "Activities: ForestVacationSkinPage, KearsargeTecCatchupPage",
+     "name": "A Sylvan Retreat + PR-Catchup: Kearsarge",
      "official_start": "2025-08-07",
      "activities": [
       50068,
-      50069,
-      50070
+      50069
      ],
      "tables": {
       "shop_template": []
@@ -14458,7 +14992,13 @@
     "5923": 1000088,
     "5924": 1000089,
     "1000108": 50068
-   }
+   },
+   "dropped": [
+    50822,
+    50823,
+    1000091,
+    1000092
+   ]
   },
   {
    "id": "r16",
@@ -14476,8 +15016,6 @@
       1000105,
       1000106,
       1000107,
-      1000109,
-      1000110,
       1000140,
       7024,
       30892,
@@ -14503,17 +15041,7 @@
      }
     },
     {
-     "name": "Activities: SurveyPage, AierdeliqiAlterItemRePage",
-     "official_start": "2025-08-28",
-     "activities": [
-      50099
-     ],
-     "tables": {
-      "shop_template": []
-     }
-    },
-    {
-     "name": "Skins/tasks: ShimantoTecCatchupPage, TianYuTianYuanFramePage",
+     "name": "Call to Arms: Amahara + PR-Catchup: Shimanto + Emergency Module Development (2025-09)",
      "official_start": "2025-09-04",
      "activities": [
       50100,
@@ -14538,8 +15066,6 @@
       1000128,
       1000129,
       1000130,
-      1000131,
-      1000132,
       1000133,
       1000134,
       1000135,
@@ -14572,7 +15098,7 @@
      }
     },
     {
-     "name": "Activities: SportAndRacingSkinEncoreLoginPage",
+     "name": "Sports and racing outfits, encore (2025-09)",
      "official_start": "2025-09-25",
      "activities": [
       50140,
@@ -14603,11 +15129,10 @@
      }
     },
     {
-     "name": "Activities: ExpoTicketTaskRePage",
+     "name": "3x Core Data Campaign",
      "official_start": "2025-10-10",
      "activities": [
-      30117,
-      50163
+      30117
      ],
      "tables": {
       "shop_template": []
@@ -14747,7 +15272,7 @@
      }
     },
     {
-     "name": "Skins/tasks: XingdengbaoTecCatchupPage, HelenaFramePage",
+     "name": "Call to Arms: Transboundary Experiment + To a Brighter World + PR-Catchup: Hindenburg",
      "official_start": "2025-12-11",
      "activities": [
       50263,
@@ -14762,8 +15287,15 @@
    "pendientes": [],
    "replaced": {
     "50102": 1000128,
-    "50104": 1000129
+    "50104": 1000129,
+    "51090": 50083
    },
+   "dropped": [
+    1000109,
+    1000110,
+    1000131,
+    1000132
+   ],
    "rules": {
     "activity_template": [
      {
@@ -14883,7 +15415,7 @@
      }
     },
     {
-     "name": "Activities: CollectionEventPtPage",
+     "name": "Commission Exchange Plan (2026-01)",
      "official_start": "2026-01-29",
      "activities": [
       50362,
@@ -15042,7 +15574,7 @@
      }
     },
     {
-     "name": "Activities: VotingResulitAward2Page",
+     "name": "Popularity Poll 2025: its results",
      "official_start": "2026-04-09",
      "activities": [
       6040
@@ -15325,14 +15857,13 @@
      }
     },
     {
-     "name": "Mini-game (EelTecCatchupPage)",
+     "name": "Fateful Encounter + Call to Arms: Essex-Class + PR-Catchup: Daisen",
      "official_start": "2026-08-06",
      "activities": [
       51085,
       51087,
       51088,
-      51089,
-      51090
+      51089
      ],
      "tables": {
       "shop_template": []
@@ -15412,7 +15943,7 @@
      }
     },
     {
-     "name": "Skins/tasks: SimulationTecCatchupPage, ShadowCityFramePage",
+     "name": "Fight On! The Ultimate Job-Hunting Operation! + Éclat Magique + Call to Arms: New Era City No. 7 + PR-Catchup: Napoli",
      "official_start": "2026-09-04",
      "activities": [
       51118,
@@ -15474,7 +16005,7 @@
      }
     },
     {
-     "name": "Unnamed activities of 2026-09-17 (types 13)",
+     "name": "Log-in gift (2026-09)",
      "official_start": "2026-09-17",
      "activities": [
       51162
@@ -15496,7 +16027,7 @@
      }
     },
     {
-     "name": "Skins/tasks: DormTaskTwoPage",
+     "name": "Private Quarters missions (2026-09)",
      "official_start": "2026-09-24",
      "activities": [
       7507
@@ -15517,7 +16048,7 @@
      }
     },
     {
-     "name": "Unnamed activities of 2026-10-08 (types 13)",
+     "name": "Log-in gift (2026-10)",
      "official_start": "2026-10-08",
      "activities": [
       51163

@@ -88,6 +88,8 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - Vacation Lane (r04) doesn't draw a stage of its rerun that can't be played, and its maps don't say Rerun. Visitors Dyed in Red (r01) tells the stories its maps open with, and those of Dangerous Inventions Incoming! (r14) have their music.
 - **The stages of the events are the ones of their first run** in r01 to r12: how many victories complete a stage, and the escorts its second star asks for, were the easier ones of a rerun in nineteen events. In r01 and r02 the enemies have the level and the health they had, up to fifteen levels less, SP.1 Intelligence takes one fleet, and King George V and Littorio drop only where they did.
 - **World-Spanning Arclight is the one of November 2021 in r05**, with the goods, the points and the maps it had, and its rerun of July 2023 is in r09, with what came in it: The 2nd and Princess Hime, five extra stages, two pieces of gear and a furniture. r05 had the rerun.
+- **One run of each event.** Twenty-three small pages that came back years later with the same prizes are only in the rotation they came out in (r02 to r16), and what you did in the other goes to it. The seven-day log-ins with construction tickets (Shipbuilding Support Plan) of the reruns of 2025 and 2026 are gone from r07 to r16: the first runs didn't have them.
+- Two rate-ups of April and May 2020 in r03 (Minneapolis and Victorious), and the events that were called by their page have their name in `belfast events show`.
 
 ### Shop, packs and outfits
 
