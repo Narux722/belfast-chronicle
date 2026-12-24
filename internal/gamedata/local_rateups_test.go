@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"slices"
-	"strconv"
-	"strings"
 	"testing"
 	"time"
 )
@@ -92,7 +90,9 @@ func TestLocal_Rotation_ARateUpByPool(t *testing.T) {
 
 // TestLocal_Rotation_RateUpsShareTheirRarity: the ships of the notices put
 // together that add up to more than their rarity's rate share it, and the
-// rate_tip says so; a rarity they fit in keeps its lines as they were.
+// rate_tip says so; a rarity they fit in keeps its lines as they were. The first
+// notice left 2.5% to the other Super Rares and the second nothing: they keep
+// 1.25%, and the seven share the 5.75% left.
 func TestLocal_Rotation_RateUpsShareTheirRarity(t *testing.T) {
 	t.Setenv("BELFAST_DATA", t.TempDir())
 	official := map[uint32]activityRow{}
@@ -116,10 +116,10 @@ func TestLocal_Rotation_RateUpsShareTheirRarity(t *testing.T) {
 	}
 	want := []string{
 		"<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "Common: 30%",
-		"<color=#ffde38>Reno</color>: 1.12%<color=#92FC63>(up!)</color>", "<color=#ffde38>Marblehead</color>: 1.12%",
-		"<color=#ffde38>Ting An</color>: 1.12%", "<color=#ffde38>San Juan</color>: 1.12%",
-		"<color=#ffde38>Howe</color>：1.12%(<color=#92fc63>up!</color>)", "<color=#ffde38>Perseus</color>：1.12%",
-		"<color=#ffde38>Hermione</color>：0.28%", "<color=#d797ff>Icarus</color>：2.5%",
+		"<color=#ffde38>Reno</color>: 0.92%<color=#92FC63>(up!)</color>", "<color=#ffde38>Marblehead</color>: 0.92%",
+		"<color=#ffde38>Ting An</color>: 0.92%", "<color=#ffde38>San Juan</color>: 0.92%",
+		"<color=#ffde38>Howe</color>：0.92%(<color=#92fc63>up!</color>)", "<color=#ffde38>Perseus</color>：0.92%",
+		"<color=#ffde38>Hermione</color>：0.23%", "<color=#d797ff>Icarus</color>：2.5%",
 	}
 	if !slices.Equal(client.Tip, want) {
 		t.Errorf("rate_tip:\n  %q\nwanted\n  %q", client.Tip, want)
@@ -193,7 +193,8 @@ func TestLocal_Rotation_RateUpBackgrounds(t *testing.T) {
 
 // TestLocal_Rotation_EveryRateUpFitsItsRarity: in every rotation, the ships a
 // notice put together announces add up to no more than their rarity's rate,
-// which is what the pool draws.
+// which is what the pool draws, and leave the other ships of the rarity their
+// part unless every one of its notices left them none.
 func TestLocal_Rotation_EveryRateUpFitsItsRarity(t *testing.T) {
 	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
 	config, _, ok, err := ReadRotation()
@@ -223,26 +224,22 @@ func TestLocal_Rotation_EveryRateUpFitsItsRarity(t *testing.T) {
 			if err := json.Unmarshal(rule.Set["config_client"], &client); err != nil {
 				t.Fatal(err)
 			}
-			rates, sums := map[string]float64{}, map[string]float64{}
-			for _, line := range client.Tip {
-				match := rateUpLine.FindStringSubmatch(line)
-				if match == nil {
-					continue
-				}
-				color := strings.ToLower(match[1])
-				rate, err := strconv.ParseFloat(match[4], 64)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if _, seen := rates[color]; !seen {
-					rates[color] = rate
-				} else {
-					sums[color] += rate
-				}
+			rates, sums := rateUpRates(client.Tip)
+			var pool struct {
+				ID uint32 `json:"id"`
+			}
+			if err := json.Unmarshal(rule.Set["config_client"], &pool); err != nil {
+				t.Fatal(err)
 			}
 			for color, sum := range sums {
 				if sum > rates[color]+0.05 { // what rounding to two decimals adds
 					t.Errorf("%s, %v: ships of #%s add up to %.2f%%, their rarity is %.2f%%", rotation.ID, rule.IDs, color, sum, rates[color])
+				}
+				if rates[color]-sum >= rates[color]/20 {
+					continue
+				}
+				if left := rests(rotation, official, fields, pool.ID)[color]; left > rates[color]/20 {
+					t.Errorf("%s, %v: %.2f%% is left to the other ships of #%s, its notices left them %.2f%%", rotation.ID, rule.IDs, rates[color]-sum, color, left)
 				}
 			}
 		}
@@ -250,4 +247,25 @@ func TestLocal_Rotation_EveryRateUpFitsItsRarity(t *testing.T) {
 	if joined == 0 {
 		t.Error("no rotation joins two notices: nothing was checked")
 	}
+}
+
+// rests is what the notices of a pool left on average to the ships they don't feature.
+func rests(rotation RotationEntry, official map[uint32]activityRow, fields map[uint32]map[string]json.RawMessage, pool uint32) map[string]float64 {
+	var notices []rateUpNotice
+	for _, event := range rotation.Events {
+		for _, id := range event.Activities {
+			var client struct {
+				ID  uint32   `json:"id"`
+				Tip []string `json:"rate_tip"`
+			}
+			raw := overriddenField(id, "config_client")
+			if raw == nil {
+				raw = fields[id]["config_client"]
+			}
+			if official[id].Type == activityTypePoolRateUp && json.Unmarshal(raw, &client) == nil && client.ID == pool {
+				notices = append(notices, rateUpNotice{id: id, tip: client.Tip})
+			}
+		}
+	}
+	return rateUpRest(notices)
 }

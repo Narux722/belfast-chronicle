@@ -20,8 +20,11 @@ package gamedata
 // start, with its own background, the ships of all of them in its rate_tip
 // and their texts in its notice. What the screen says is what the pool draws,
 // and no ship of the period loses its rate-up. The others stay closed. Each
-// notice counted on its rarity's rate for its own ships: when together they
-// add up to more, they share it, and the rate_tip gives each its part.
+// notice counted on its rarity's rate for its own ships and left the rest of it
+// to every other ship of the pool: when together they add up to more, they share
+// it, the rest keeps the average of what each notice left it (with nothing, no
+// other ship of that rarity would ever come, not even the ones a notice adds to
+// the pool), and the rate_tip gives each its part.
 //
 // The notices share three backgrounds (loadingbg/bg_build_N_act) and the
 // client keeps in each the one of the last notice that used it. An older
@@ -80,10 +83,51 @@ func rateUpShips(tip []string) (ships []rateUpShip, rated bool) {
 	return ships, rated
 }
 
+// rateUpRates are a rate_tip's rates by color: each rarity's, and what the ships
+// it features in that color add up to.
+func rateUpRates(tip []string) (rarities, ships map[string]float64) {
+	rarities, ships = map[string]float64{}, map[string]float64{}
+	for _, line := range tip {
+		match := rateUpLine.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		rate, err := strconv.ParseFloat(match[4], 64)
+		if err != nil {
+			continue
+		}
+		color := strings.ToLower(match[1])
+		if _, ok := rarities[color]; ok {
+			ships[color] += rate
+		} else {
+			rarities[color] = rate
+		}
+	}
+	return rarities, ships
+}
+
+// rateUpRest is, by color, what the notices left on average to the ships of a
+// rarity they don't feature, of the notices that feature one of it.
+func rateUpRest(notices []rateUpNotice) map[string]float64 {
+	rest, count := map[string]float64{}, map[string]float64{}
+	for _, notice := range notices {
+		rarities, ships := rateUpRates(notice.tip)
+		for color, sum := range ships {
+			rest[color] += max(rarities[color]-sum, 0)
+			count[color]++
+		}
+	}
+	for color := range rest {
+		rest[color] /= count[color]
+	}
+	return rest
+}
+
 // shareRateUps gives the ships of a rarity what the draws give them when their
-// rates add up to more than the rarity's: its rate, shared in proportion to
-// theirs. Any other line stays as it was.
-func shareRateUps(tip []string) []string {
+// rates add up to more than the rarity's, or leave nearly nothing of it: the
+// rarity's without its rest, shared in proportion to theirs. Any other line stays
+// as it was.
+func shareRateUps(tip []string, rest map[string]float64) []string {
 	type rarity struct{ rate, ships float64 }
 	rarities := map[string]*rarity{}
 	read := func(line string) (color string, rate float64, at []int) {
@@ -122,8 +166,10 @@ func shareRateUps(tip []string) []string {
 			first[color] = true
 			continue
 		}
-		if own := rarities[color]; own.ships > own.rate {
-			part := strconv.FormatFloat(math.Round(rate*own.rate/own.ships*100)/100, 'f', -1, 64)
+		own := rarities[color]
+		share := own.rate - rest[color]
+		if own.ships > own.rate || own.ships > share+1e-9 && own.rate-own.ships < own.rate/20 {
+			part := strconv.FormatFloat(math.Round(rate*share/own.ships*100)/100, 'f', -1, 64)
 			shared[i] = line[:at[0]] + part + line[at[1]:]
 		}
 	}
@@ -239,7 +285,7 @@ func mergedRateUps(rotation RotationEntry, official map[uint32]activityRow, acti
 			}
 		}
 		client, _ := background(kept, pool)
-		client["rate_tip"], _ = json.Marshal(shareRateUps(tip))
+		client["rate_tip"], _ = json.Marshal(shareRateUps(tip, rateUpRest(notices)))
 		client["buildship_tip"], _ = json.Marshal(strings.Join(texts, " / "))
 		value, _ := json.Marshal(client)
 		rules = append(rules, Rule{
