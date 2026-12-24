@@ -78,6 +78,14 @@ func (row puzzleRow) pieces() []uint32 {
 	return append(slices.Clone(row.Pickup), row.Drop...)
 }
 
+// givesByPiece tells whether the puzzle gives something for its pieces, and so may give
+// nothing for being complete.
+func (row puzzleRow) givesByPiece(activity uint32) bool {
+	return len(row.Awards) > 0 || len(puzzleClueRows()[activity].Placed) > 0 || slices.ContainsFunc(row.Pickup, func(piece uint32) bool {
+		return len(puzzlePickupDrops(activity, piece)) > 0
+	})
+}
+
 // puzzleTables are activity_event_picturepuzzle (by activity) and the
 // config_client of the puzzle activities, read on first use; nil rows when
 // the region has no puzzle table.
@@ -109,6 +117,7 @@ var (
 	errPuzzlePlaced   error = refusal{"piece already placed", resultFailed}
 	errPuzzleHint     error = refusal{"hint already unlocked, or its cooldown running", resultFailed}
 	errPuzzleUnfinish error = refusal{"pieces left to place", resultFailed}
+	errPuzzlePrize    error = refusal{"what completing the puzzle gives isn't known", resultFailed} // motor: not taken as given
 	errPuzzleDone     error = refusal{"puzzle already completed / extra already earned", resultFailed}
 )
 
@@ -160,6 +169,9 @@ func (game *Game) puzzleOperation(client *connection.Client, config activityConf
 			reply.AwardList = puzzleCompletionDrops(tables.clients[config.ID])
 			if len(reply.AwardList) == 0 {
 				reply.AwardList = puzzleCompleteDrops(config.ID) // motor: puzzle_clues.json "complete" (puzzleclues.go, W EN)
+			}
+			if len(reply.AwardList) == 0 && !row.givesByPiece(config.ID) { // motor: it could never be claimed again
+				return errPuzzlePrize
 			}
 		case puzzleActivate:
 			held, err := puzzlePieceHeld(tx.ctx, tx.Queries, tx.commanderID, piece)

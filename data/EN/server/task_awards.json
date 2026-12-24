@@ -8,6 +8,19 @@
         "90311": [[8, 120002, 1500]]
       },
       "_source": "Operation Valentine, its three daily rewards of Sweet Memories: the client's own page says 500, 800 and 1500 before giving them (gametip loveactivity_ui_4_1 to loveactivity_ui_4_3), and so do the EN, CN and JP wikis. The table says 100 for the three, during the event too"
+    },
+    {
+      "awards": {
+        "14980": [[4, 603011, 1]]
+      },
+      "_source": "Empyreal Tragicomedy, every stage with three stars, A and B or C and D: Trento (EN wiki, Trento: 'Obtained after earning 3★ on A/B or C/D'; CN notes of 2019-09-11; JP wiki). The table shows five T2 Mystery Skill Books in her place, and a drop list of the server's (91703)"
+    },
+    {
+      "awards": {
+        "14581": [[14, 302, 1]],
+        "14827": [[14, 303, 1]]
+      },
+      "_source": "every ship of Scherzo of Iron and Blood, and of Ashen Simulacrum, at its last limit break: the portrait frames The Iron Blood Oath and Wings of Freedom (EN wiki, both events). The table shows the same five books"
     }
   ]
 }

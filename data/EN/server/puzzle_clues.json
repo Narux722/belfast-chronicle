@@ -15,6 +15,10 @@
       "placed": [[8, 60024, 1]],
       "complete": [[3, 3800, 1]]
     },
+    "5093": {
+      "_comment": "The Ninja Scrolls: Azur Flash: the seven Secret Orbs give the furniture Akashi Castle Scroll (EN wiki, Decorations: 'Obtained by collecting 7 Secret Orbs in The Ninja Scrolls: Azur Flash'; furniture_data_template 266, the same)",
+      "complete": [[5, 266, 1]]
+    },
     "5788": {
       "_comment": "Spring Fireworks Party (Lunar New Year 2025): a won battle may bring one of the twelve fireworks that lack, and each one launched gives 400 Festivity Pts (gametip firework_2025_tip; EN wiki 'Happy Lunar New Year 2025'). Inferred: the chance (internal/game/springfireworks.go)",
       "wins": {"chapter": 3, "bosses": true, "chance": 3000},

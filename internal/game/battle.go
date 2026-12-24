@@ -628,7 +628,7 @@ func scenarioDrops(template *chapterTemplate, expedition expeditionTemplate, sco
 	if cores := bossCoresExt(bossCores(template)); cores > 0 { // motor: an extension point (motor_ext.go)
 		drops = append(drops, dropInfo(dropTypeVItem, vitemSpecializedCore, cores)) // motor: idem
 	} // motor: idem
-	drops = append(drops, dropInfo(dropTypeResource, ResourceGold, scenarioBossGold)) // motor: idem
+	drops = append(drops, dropInfo(dropTypeResource, ResourceGold, stageBossGold(template))) // motor: idem (bossloot.go)
 	drops = bossAwardDrops(template, score, drops)                                    // motor: every pool of the list, by what it holds (bossloot.go)
 	return append(drops, scenarioShipDrop(template, expedition, score)...)            // motor: (chapterships.go)
 }

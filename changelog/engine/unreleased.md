@@ -142,6 +142,10 @@ The longest list of fixes so far. What a player notices first:
 - **The New Year shrines from 2022 on**: a card not sent isn't lost, up to seven, and each one sent gives the commander two wishes, which stay until made. They came back every day, sent or not.
 - **The coupons for outfits bought** (Black Friday and others) count the ones bought during the event, not all of them since the first day; and an oathed ship who is a pioneer of the frontier town no longer drops to 100 affinity with a victory.
 - Looking at a guild in the panel no longer lowers the score of a mission that ends at that moment.
+- **The seven Secret Orbs of The Ninja Scrolls: Azur Flash** give the Akashi Castle Scroll. The claim was answered well and gave nothing, for good; a puzzle whose prize isn't known now refuses it.
+- **Trento joins the fleet for clearing every stage of Empyreal Tragicomedy with three stars**, and the portrait frames The Iron Blood Oath and Wings of Freedom come with every ship of Scherzo of Iron and Blood and of Ashen Simulacrum at her last limit break. The three missions gave five skill books.
+- **The stages played once** (AS1, TS1 and the like) give the Wisdom Cube they show, with 600 coins, and those of Ashen Simulacrum and Empyreal Tragicomedy their points.
+- **The points of A Note Through the Firmament and Manjuu Pizzeria** come from their stages: no battle gave any.
 
 ## Rewards, missions and the depot
 
