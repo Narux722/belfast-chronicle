@@ -1104,7 +1104,7 @@
     "login_pop": 0,
     "config_id": 1,
     "is_show": 0,
-    "config_data": "[{31977,100}]",
+    "config_data": [[31977, 100]],
     "config_client": "",
     "title_res_tag": "",
     "id": 833,
@@ -1767,7 +1767,7 @@
     "login_pop": 0,
     "config_id": 1,
     "is_show": 0,
-    "config_data": "[{31976,100}]",
+    "config_data": [[31976, 100]],
     "config_client": "",
     "title_res_tag": "",
     "id": 869,
@@ -3995,7 +3995,7 @@
      ]
     ],
     "config_client": "",
-    "config_data": "[{31975,100}]",
+    "config_data": [[31975, 100]],
     "is_show": 0,
     "config_id": 1,
     "login_pop": 0,
@@ -7407,7 +7407,7 @@
     "id": 4060,
     "title_res_tag": "",
     "config_client": "",
-    "config_data": "[{31974,100}]",
+    "config_data": [[31974, 100]],
     "is_show": 0,
     "config_id": 1,
     "login_pop": 0,
@@ -8512,7 +8512,7 @@
      ]
     ],
     "config_client": "",
-    "config_data": "[{31972,100}]",
+    "config_data": [[31972, 100]],
     "is_show": 0,
     "config_id": 1,
     "login_pop": 0,
@@ -13471,7 +13471,7 @@
    },
    "4327": {
     "config_client": "",
-    "config_data": "[{31968,100}]",
+    "config_data": [[31968, 100]],
     "config_id": 1,
     "id": 4327,
     "is_show": 0,
@@ -14456,7 +14456,7 @@
    },
    "4410": {
     "config_client": "",
-    "config_data": "[{31967,100}]",
+    "config_data": [[31967, 100]],
     "config_id": 1,
     "id": 4410,
     "is_show": 0,
@@ -15459,7 +15459,7 @@
    },
    "4440": {
     "config_client": "",
-    "config_data": "[{31966,100}]",
+    "config_data": [[31966, 100]],
     "config_id": 1,
     "id": 4440,
     "is_show": 0,
@@ -16129,7 +16129,7 @@
    },
    "4456": {
     "config_client": "",
-    "config_data": "[{31980,100}]",
+    "config_data": [[31980, 100]],
     "config_id": 1,
     "id": 4456,
     "is_show": 0,
@@ -16864,7 +16864,7 @@
    },
    "4480": {
     "config_client": "",
-    "config_data": "[{31965,100}]",
+    "config_data": [[31965, 100]],
     "config_id": 1,
     "id": 4480,
     "is_show": 0,
@@ -17404,7 +17404,7 @@
    },
    "4493": {
     "config_client": "",
-    "config_data": "[{31964,100}]",
+    "config_data": [[31964, 100]],
     "config_id": 1,
     "id": 4493,
     "is_show": 0,
@@ -18581,7 +18581,7 @@
    },
    "4522": {
     "config_client": "",
-    "config_data": "[{31963,100}]",
+    "config_data": [[31963, 100]],
     "config_id": 1,
     "id": 4522,
     "is_show": 0,
@@ -19639,7 +19639,7 @@
    },
    "4551": {
     "config_client": "",
-    "config_data": "[{31962,100}]",
+    "config_data": [[31962, 100]],
     "config_id": 1,
     "id": 4551,
     "is_show": 0,
@@ -20581,7 +20581,7 @@
    },
    "4570": {
     "config_client": "",
-    "config_data": "[{31977,100}]",
+    "config_data": [[31977, 100]],
     "config_id": 1,
     "id": 4570,
     "is_show": 0,
@@ -21235,7 +21235,7 @@
    },
    "4585": {
     "config_client": "",
-    "config_data": "[{31961,100}]",
+    "config_data": [[31961, 100]],
     "config_id": 1,
     "id": 4585,
     "is_show": 0,
@@ -22586,7 +22586,7 @@
    },
    "4614": {
     "config_client": "",
-    "config_data": "[{31960,100}]",
+    "config_data": [[31960, 100]],
     "config_id": 1,
     "id": 4614,
     "is_show": 0,
@@ -24151,7 +24151,7 @@
    },
    "4673": {
     "config_client": "",
-    "config_data": "[{31959,100}]",
+    "config_data": [[31959, 100]],
     "config_id": 1,
     "id": 4673,
     "is_show": 0,
@@ -24344,7 +24344,7 @@
    },
    "4681": {
     "config_client": "",
-    "config_data": "[{31969,100}]",
+    "config_data": [[31969, 100]],
     "config_id": 1,
     "id": 4681,
     "is_show": 0,
@@ -24789,7 +24789,7 @@
    },
    "4709": {
     "config_client": "",
-    "config_data": "[{31958,100}]",
+    "config_data": [[31958, 100]],
     "config_id": 1,
     "id": 4709,
     "is_show": 0,
@@ -25749,7 +25749,7 @@
    },
    "4772": {
     "config_client": "",
-    "config_data": "[{31978,100}]",
+    "config_data": [[31978, 100]],
     "config_id": 1,
     "id": 4772,
     "is_show": 0,
@@ -27187,7 +27187,7 @@
    },
    "4872": {
     "config_client": "",
-    "config_data": "[{31957,100}]",
+    "config_data": [[31957, 100]],
     "config_id": 1,
     "id": 4872,
     "is_show": 0,
@@ -28501,7 +28501,7 @@
     "login_pop": 0,
     "config_id": 1,
     "is_show": 0,
-    "config_data": "[{31980,100}]",
+    "config_data": [[31980, 100]],
     "config_client": "",
     "title_res_tag": "",
     "id": 30725,
@@ -29433,7 +29433,7 @@
     "login_pop": 0,
     "config_id": 1,
     "is_show": 0,
-    "config_data": "[{31979,100}]",
+    "config_data": [[31979, 100]],
     "config_client": "",
     "title_res_tag": "",
     "id": 30753,
@@ -30140,7 +30140,7 @@
     "login_pop": 0,
     "config_id": 1,
     "is_show": 0,
-    "config_data": "[{31978,100}]",
+    "config_data": [[31978, 100]],
     "config_client": "",
     "title_res_tag": "",
     "id": 30767,
@@ -434538,7 +434538,7 @@
      ]
     ],
     "count_inherit": 0,
-    "desc": "Complete A3 or C3 with 3 stars..",
+    "desc": "Complete A3 or C3 with 3 stars.",
     "fix_task": 0,
     "guild_coin_award": 0,
     "id": 18054,
@@ -435877,7 +435877,7 @@
      ]
     ],
     "count_inherit": 0,
-    "desc": "Complete T3 with 3 stars..",
+    "desc": "Complete T3 with 3 stars.",
     "fix_task": 0,
     "guild_coin_award": 0,
     "id": 18083,
@@ -442639,7 +442639,7 @@
      ]
     ],
     "count_inherit": 0,
-    "desc": "Sortie and clear 2 non-event Hard Mode stages.",
+    "desc": "Sortie and clear 3 non-event Hard Mode stages.",
     "fix_task": 0,
     "guild_coin_award": 0,
     "id": 18286,

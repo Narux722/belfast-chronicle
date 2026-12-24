@@ -69,6 +69,14 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **Shinano comes out in her own banner**, Dreamwaker's Butterfly's, with the 1.2% the game shows. Its text had no line for the Ultra Rare rate, and the server gave it to the common ships.
 - **Going back to the version before, and coming to the new one again**, keeps what was done in the rotation being played: it stayed in a saved copy, and the next change of rotation wrote over it.
 - A start with an event replaced by its first run no longer makes a copy of nothing every time.
+- **Li'l Sandy joins your fleet** for Today's Debut✩Tomorrow's Star!, and A Cookie For Mew! can be completed: its missions gave the points of another event.
+- **The charms of New Year 2019** give what they say: "Large Blessing" came out more than half of the times, with the small prize.
+- **Midsummer Sagittarius tells its six stories**, and sixteen events of 2020 to 2023 have their Gear Skin Boxes in the General Shop.
+- Missions that named another event ("Clear the SP stage of Paradiso of Shackled Light." in thirty of them) or had their text cut say what they ask for.
+- Yume's Journey and Scorching Summer Wavechasers give the rolls of their fourteen days, instead of five or three for each day the rotation has been open.
+- War Archives doesn't show Whence Flowers Bear No Fruit before its time.
+- With the vanilla profile, the stages of four rotations show the event points they give.
+- **`belfast events official`** opens the official calendar whole, with the current pass and the packs on sale: a rule from before the rotations closed them.
 
 ### Shop, packs and outfits
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "When each War Archives entry (re_map_template id) first appeared in the EN data: the day of the public EN data history's first snapshot that has it. A rotation closes the entries added after its period starts, so the Archive holds what it held then (an entry missing here was there before the history starts, 2021-08-28, and stays open). Entries 47 to 55 are newer than the history's last snapshot (2026-04-09): they get the day after it, a guess.",
+  "_comment": "When each War Archives entry (re_map_template id) first appeared in the EN data: the day of the public EN data history's first snapshot that has it. A rotation closes the entries added after its period starts, so the Archive holds what it held then (an entry missing here was there before the history starts, 2021-08-28, and stays open). Entries 47 to 55 are newer than the history's last snapshot (2026-04-09): they get the day after it, a guess; 56 came with client 9.4.85, of 2026-12-17.",
   "added": {
     "11": "2021-10-14",
     "12": "2022-04-07",
@@ -45,6 +45,7 @@
     "52": "2026-04-10",
     "53": "2026-04-10",
     "54": "2026-04-10",
-    "55": "2026-04-10"
+    "55": "2026-04-10",
+    "56": "2026-12-17"
   }
 }

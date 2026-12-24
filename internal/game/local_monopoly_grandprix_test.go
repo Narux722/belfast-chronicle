@@ -55,7 +55,7 @@ func TestEngine_Monopoly_LapsInOrder(t *testing.T) {
 
 // TestLocal_Monopoly_CapOfDays: with max_days 14, board 8's rolls count at
 // most 14 days: data1 does not stay earlier than 13 days back; a newer start
-// stays the same; board 9, without a cap, the same.
+// stays the same. Every board has its cap: a rotation keeps them open for months.
 func TestLocal_Monopoly_CapOfDays(t *testing.T) {
 	now := time.Now()
 	old := uint32(now.AddDate(0, 0, -60).Unix())
@@ -68,8 +68,10 @@ func TestLocal_Monopoly_CapOfDays(t *testing.T) {
 	if got := localMonopolyRollStart(8, fresh, now); got != fresh {
 		t.Errorf("a start 3 days ago moved to %d", got)
 	}
-	if got := localMonopolyRollStart(9, old, now); got != old {
-		t.Errorf("board 9 without a cap moved")
+	for board := uint32(1); board <= 9; board++ {
+		if localMonopolyRollStart(board, old, now) == old {
+			t.Errorf("board %d counts the rolls of 60 days", board)
+		}
 	}
 }
 

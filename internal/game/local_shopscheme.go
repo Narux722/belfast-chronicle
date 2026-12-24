@@ -388,7 +388,7 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 			}
 		}
 	}
-	if config.RotationOnly {
+	if config.RotationOnly && !state.period[0].IsZero() { // the official calendar sells its own
 		for id, row := range shop {
 			if (row.Genre == genreGiftPackage || row.Genre == "gift_package_act") && !slices.Contains(state.gift, id) &&
 				!slices.Contains(config.Keep, id) && tableWindowLive(row.Time, now) {

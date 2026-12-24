@@ -35,6 +35,19 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
+// eventPTFromServer tells whether an open event is paid by event_pt_drops.json: the
+// client's own rows of its bosses are empty.
+func eventPTFromServer(now time.Time) bool {
+	for _, entries := range eventPTDropsWithoutClient() {
+		for _, entry := range entries {
+			if _, open := openActivity(entry[0], now); open {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // clientEventPT sets pt_drop_display of the expeditions that pay PT now.
 func clientEventPT(set func(table, key, field string, value any), now time.Time) {
 	id := func(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
@@ -43,7 +56,7 @@ func clientEventPT(set func(table, key, field string, value any), now time.Time)
 		return !open
 	})
 	puzzle := slices.ContainsFunc(openActivities(now), func(page activityConfig) bool { return page.Type == activityTypePuzzleConnect })
-	if !eventPTChangesPay() && len(companions) == 0 && !puzzle {
+	if !eventPTChangesPay() && len(companions) == 0 && !puzzle && !eventPTFromServer(now) {
 		return
 	}
 	known := expeditionActivityRows()

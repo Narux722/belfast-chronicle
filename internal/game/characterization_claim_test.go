@@ -134,13 +134,13 @@ func TestCharacterization_Claim_ShopFreePack(t *testing.T) {
 		c := newTestCommander(t, game.DB, dayShop)
 		before := mailbox(t, game, c.ID)
 		r, sc := buy(t, game, c.ID, withoutContents)
-		if _, ok := find[*protobuf.SC_11503](sc, 11503); r != 5002 || !ok {
-			t.Fatalf("result %d, SC %v", r, sc)
+		if _, ok := find[*protobuf.SC_11503](sc, 11503); r != 5002 || ok {
+			t.Fatalf("result %d, SC %v", r, sc) // nothing is sold: the client isn't told of a purchase
 		}
 		if mailbox(t, game, c.ID) != before {
 			t.Fatal("without contents there is no mail")
 		}
-		if n := accountsShop(t, game, c.ID)[withoutContents]; n != 1 {
+		if n := accountsShop(t, game, c.ID)[withoutContents]; n != 0 {
 			t.Fatalf("counted %d times", n)
 		}
 	})
