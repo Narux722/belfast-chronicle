@@ -1,7 +1,7 @@
 package game
 
 // The DATE A LANE collab boss rush (ACTIVITY_TYPE_BOSS_RUSH_DAL_COLLAB, 132;
-// r10's 50256). Its config_data are six sectors
+// r12's 50256). Its config_data are six sectors
 // (extraenemy_series_template, CollabrateBossRushSeriesData), each with a
 // Normal and a Hard series (activity_series_enemy_id[diff]) fought as a boss
 // rush's (bossrush.go), with the same requests [client:

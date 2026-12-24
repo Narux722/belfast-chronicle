@@ -1,6 +1,6 @@
 package game
 
-// The event's buildings (activity type 67, BUILDING_BUFF): r02's
+// The event's buildings (activity type 67, BUILDING_BUFF): r04's
 // 30412, four buildings raised with the event's material.
 //
 // What the client fixes [client: controller/command/activity/

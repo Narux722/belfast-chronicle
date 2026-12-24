@@ -1,7 +1,7 @@
 package game
 
 // "Help me, Miss Lala!" (activity type 1001, PUZZLE_CONNECT):
-// r06's 5691, seven requests, one a day.
+// r08's 5691, seven requests, one a day.
 //
 // What the client fixes [client: view/activity/puzzleconnectmediator.lua
 // (GetPuzzleActivityState, GetRedTip), puzzleconnect/puzzleconnectmenu.lua

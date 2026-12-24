@@ -10,7 +10,7 @@ package game
 //     Campus: "Campaign/Event/Raid XP 3% / 4% / 5%", wiki EN; the PT buffs of
 //     the idol pages), benefit_effect in percent;
 //   - ship_battle_intimacy: "Increases the Affinity your ships earn from
-//     battles" (Port Soirée, the cores of r09); every row has
+//     battles" (Port Soirée, the cores of r11); every row has
 //     benefit_effect 1 and no source says how much: deduced as +100 %
 //     (1 × the win's gain), as the High-Efficiency Combat Logistics Plan
 //     doubles it (CN wiki, 好感度), added to that plan's rate.

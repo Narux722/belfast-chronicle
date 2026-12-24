@@ -5,7 +5,7 @@ package game
 // tasks) of type 36 (Task.TYPE_ACTIVITY_ROUTINE, "daily") start over every
 // server day and those of type 46 (weekly) every Monday, as in the official
 // game. Belfast kept a claimed one claimed for good, so an event's daily PT
-// and tickets (r04: 11 missions, about 2,850 PT a day) came once.
+// and tickets (r06: 11 missions, about 2,850 PT a day) came once.
 //
 // A task starts over by losing its row (progress and claim): the client is
 // told with SC_20204 (TaskProxy:removeActData drops it, claimed or not) and

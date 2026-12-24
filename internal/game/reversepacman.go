@@ -1,6 +1,6 @@
 package game
 
-// Reverse Pac-Man (activity type 137, REVERSE_PACMAN): r13's
+// Reverse Pac-Man (activity type 137, REVERSE_PACMAN): r15's
 // 51131, "A Slightly Paranormal State of Affairs". The chase is played in
 // the client; the server keeps the progress, charges and pays what the
 // tables say.

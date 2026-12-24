@@ -1,7 +1,7 @@
 package game
 
 // The Stronghold of the Atelier Yumia collab (activity type 127,
-// ACTIVITY_TYPE_STRONGHOLD; r09's 50063): furniture made with
+// ACTIVITY_TYPE_STRONGHOLD; r11's 50063): furniture made with
 // the Atelier's materials raises the comfort of the stronghold's three
 // areas, and each area's comfort reaches rewards.
 //

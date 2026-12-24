@@ -1,7 +1,7 @@
 package game
 
 // motor: the Ninjutsu Dojo (activity type 107, TRAIN):
-// 5099 of The Ninja Scrolls: Azur Flash (r04),
+// 5099 of The Ninja Scrolls: Azur Flash (r06),
 // activity_event_pt_consume row 1.
 //
 // What the client fixes [client: view/activity/senrankaguratrainscene.lua,

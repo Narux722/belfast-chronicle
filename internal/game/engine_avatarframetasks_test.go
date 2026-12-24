@@ -15,7 +15,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// openFrame opens 50321 (r04, Light-Chasing Sea of Stars: frame 35, tasks
+// openFrame opens 50321 (r06, Light-Chasing Sea of Stars: frame 35, tasks
 // 1-4 of bosses and 5-9 of ships, all "Obtain").
 func openFrame(t *testing.T) activityConfig {
 	t.Helper()
