@@ -1,5 +1,5 @@
 {
-  "_comment": "Engine data (internal/game/puzzleclues.go): the clues found on a search node of a campaign map and the reward for completing the puzzle (activity type 21), by activity. clues: chapter (chapter_template), piece (the clue, a virtual item of virtual_type 1) and box (box_data_template, the '?' box that brings it). Golden Awakening (5267): G on 1-2, l on 2-2, e on 1-4 and A on 2-4 (gametip caibulin_tip1/3/5/7; EN wiki 'Golden Awakening'); boxes 10129-10132 ('线索', icon event8) are four, like their map clues: the box-clue order is inferred (medium). complete: what completing gives (cmd 1) when config_client has no reward: skin 100011 'Prototype Advanced Weaponry (Prop)' of Prototype Bulin MKII (EN wiki, Reward; medium). pickup: what a piece found in a screen gives when the table's awards are empty. No 'enabled': it is the official game. Read the first time it is used.",
+  "_comment": "Engine data (internal/game/puzzleclues.go): the clues found on a search node of a campaign map and the reward for completing the puzzle (activity type 21), by activity. clues: chapter (chapter_template), piece (the clue, a virtual item of virtual_type 1) and box (box_data_template, the '?' box that brings it); at, its cell when it has its own, [row, column]; battles, the fleets to beat before it comes out; after, a stage to clear first. mission: its pieces move the missions 'Collect N Puzzle Pieces'. whole: the last piece completes it, with no screen to do it on. missions: the activity whose missions give its pieces, one each, in order. held: its page completes it with the pieces held, none of them placed. Golden Awakening (5267): G on 1-2, l on 2-2, e on 1-4 and A on 2-4 (gametip caibulin_tip1/3/5/7; EN wiki 'Golden Awakening'); boxes 10129-10132 ('线索', icon event8) are four, like their map clues: the box-clue order is inferred (medium). complete: what completing gives (cmd 1) when config_client has no reward: skin 100011 'Prototype Advanced Weaponry (Prop)' of Prototype Bulin MKII (EN wiki, Reward; medium). pickup: what a piece found in a screen gives when the table's awards are empty. No 'enabled': it is the official game. Read the first time it is used.",
   "activities": {
     "5267": {
       "clues": [
@@ -26,7 +26,8 @@
       "placed": [[1, 622, 400]]
     },
     "4733": {
-      "_comment": "One-Punch! Bulin! (2023, r04): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. No 'complete': the wiki does not say the reward",
+      "_comment": "One-Punch! Bulin! (2023, r04): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. The reward, the augment Ultra Rainbow Hammer (EN wiki, 'progress towards unlocking the Ultra Rainbow Hammer')",
+      "complete": [[21, 9000, 1]],
       "clues": [
         {"chapter": 102, "piece": 60306, "box": 10129},
         {"chapter": 202, "piece": 60308, "box": 10130},
@@ -58,6 +59,93 @@
       "_comment": "Le Fantasque's four hidden paws (2026-11-24 to 2027-01-06: Veritas Academy and To You, My Hero). Reward: the auxiliary Guardian's Heart, equipment 91420 (EN wiki 'To You, My Hero', Le Fantasque's Romantic Journey: claiming all four Secret Notes; and the page draws that equipment's picture over its button). The Depot's egg (68772) gives an item and the screen scrolls to it; the other three show nothing. Its story (caidan1) offers 'the kids' endless fun meal' with a toy, and the item 81471 'Kids' Meal Toy' ('a bonus toy that was included with the meal she prepared herself') is named nowhere else in the client (inferred, medium)",
       "pickup": {"68772": [[2, 81471, 1]]},
       "complete": [[3, 91420, 1]]
+    },
+    "30027": {
+      "_comment": "Tea Time (2018-11-15): fifteen pieces of a sliding puzzle, seven from its missions and eight on the campaign maps, each on its cell and some after a number of battles (wiki JP, ワイワイお茶会, the table of its stages); boxes 10001-10008, the eight 'Jigsaw Box', in the order of the stages (inferred). Eight pieces give the Dream Pot, by a mission, and solving the puzzle, Cinderella's Carriage (wiki JP and EN). No client left has its screen: the last piece solves it",
+      "clues": [
+        {"chapter": 201, "piece": 59802, "box": 10001, "at": [6, 6], "battles": 4},
+        {"chapter": 202, "piece": 59807, "box": 10002, "at": [4, 6], "battles": 6},
+        {"chapter": 203, "piece": 59803, "box": 10003, "at": [2, 5], "battles": 2},
+        {"chapter": 204, "piece": 59808, "box": 10004, "at": [4, 7], "battles": 5},
+        {"chapter": 301, "piece": 59804, "box": 10005, "at": [4, 7], "battles": 1},
+        {"chapter": 302, "piece": 59809, "box": 10006, "at": [6, 7], "battles": 4},
+        {"chapter": 303, "piece": 59805, "box": 10007, "at": [5, 1], "battles": 6},
+        {"chapter": 304, "piece": 59806, "box": 10008, "at": [6, 7]}
+      ],
+      "mission": true,
+      "whole": true,
+      "complete": [[5, 11115, 1]]
+    },
+    "30127": {
+      "_comment": "Virtual Connection Synchronicity (2019-05-01): Port Memories 17 to 20, one on each of SP1 to SP4 once Black-SP is cleared (wiki EN, Other Tasks, with their cells; wiki JP the same for SP1); the boxes have their names. The medal, in its config_client",
+      "clues": [
+        {"chapter": 1220001, "piece": 70016, "box": 10101, "at": [0, 8], "after": 1220005},
+        {"chapter": 1220002, "piece": 70017, "box": 10102, "at": [1, 8], "after": 1220005},
+        {"chapter": 1220003, "piece": 70018, "box": 10103, "at": [3, 4], "after": 1220005},
+        {"chapter": 1220004, "piece": 70019, "box": 10104, "at": [1, 8], "after": 1220005}
+      ]
+    },
+    "30277": {
+      "_comment": "Looking Glass of Fact and Fiction (2019-11-27): the nine medals of its Port Terminal give the Hololive Headquarters medal (wiki EN)",
+      "complete": [[5, 157, 1]]
+    },
+    "30330": {
+      "_comment": "Crescendo of Polaris (2020-01-15): the badge of each of the five, on SP1 to SP5 once Encore is cleared (wiki EN, Merchandise Album, with their cells; wiki JP the same); boxes 10105-10109 are the five of that time, in the order of the stages (inferred). The medal, wiki EN",
+      "clues": [
+        {"chapter": 1280001, "piece": 70029, "box": 10105, "at": [6, 6], "after": 1280031},
+        {"chapter": 1280002, "piece": 70032, "box": 10106, "at": [6, 5], "after": 1280031},
+        {"chapter": 1280003, "piece": 70038, "box": 10107, "at": [2, 8], "after": 1280031},
+        {"chapter": 1280004, "piece": 70035, "box": 10108, "at": [6, 5], "after": 1280031},
+        {"chapter": 1280005, "piece": 70026, "box": 10109, "at": [3, 8], "after": 1280031}
+      ],
+      "complete": [[5, 155, 1]]
+    },
+    "30378": {
+      "_comment": "The Golden Doubulin (2020-04-01): M on 1-2, G on 2-2, B on 1-4 and L on 2-4 (wiki EN, Location of the Bulins); boxes 10110-10113 are the four of that time, in the order of 5267's. The reward, the Universal Bulin's outfit (wiki EN)",
+      "clues": [
+        {"chapter": 102, "piece": 60030, "box": 10110},
+        {"chapter": 202, "piece": 60032, "box": 10111},
+        {"chapter": 104, "piece": 60034, "box": 10112},
+        {"chapter": 204, "piece": 60036, "box": 10113}
+      ],
+      "complete": [[7, 100001, 1]]
+    },
+    "30751": {
+      "_comment": "Universe in Unison (2020-12-23): the five pieces found on SP1 to SP5 once the special stage is cleared (wiki EN, Merchandise Album, with their cells and the group of each); boxes 10114-10118 are the five of that time, in the order of the stages, and which of its group each brings, by their ids (both inferred). The medal, wiki EN",
+      "clues": [
+        {"chapter": 1430001, "piece": 70053, "box": 10114, "at": [4, 3], "after": 1430041},
+        {"chapter": 1430002, "piece": 70055, "box": 10115, "at": [1, 0], "after": 1430041},
+        {"chapter": 1430003, "piece": 70059, "box": 10116, "at": [1, 2], "after": 1430041},
+        {"chapter": 1430004, "piece": 70063, "box": 10117, "at": [2, 0], "after": 1430041},
+        {"chapter": 1430005, "piece": 70060, "box": 10118, "at": [9, 4], "after": 1430041}
+      ],
+      "complete": [[5, 184, 1]]
+    },
+    "30774": {
+      "_comment": "Vacation Lane (2021-01-20): all the pieces of the Character Info give the Venus Vacation Statue (wiki EN)",
+      "complete": [[5, 187, 1]]
+    },
+    "4935": {
+      "_comment": "World-Spanning Arclight (4733, rerun): the twelve Siren Data Files give the SSSS Commemoration (EN wiki)",
+      "complete": [[5, 210, 1]]
+    },
+    "5309": {
+      "_comment": "Heart-Linking Harmony (5309): all the Merchandise gives the Harmonious Stages (EN wiki)",
+      "complete": [[5, 275, 1]]
+    },
+    "5689": {
+      "_comment": "Dangerous Inventions Incoming! (5689): the six Data Chips 'can be exchanged for a commemorative medal on the event banner' (EN wiki): the Deviluke Commemorative Medal, the event's only one",
+      "complete": [[5, 292, 1]]
+    },
+    "4889": {
+      "_comment": "Soaring Apsaras (June 2023): twelve pieces, one for each mission of its page (4888), and Hai Tien's outfit for the whole (EN wiki, 'Complete all missions to receive Hai Tien's skin')",
+      "missions": 4888,
+      "held": true,
+      "complete": [[7, 502072, 1]]
+    },
+    "30166": {
+      "_comment": "Monthly Manga: Javelin, whose page completes the comic by itself once every piece is in",
+      "held": true
     }
   }
 }

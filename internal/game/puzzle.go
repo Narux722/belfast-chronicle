@@ -147,6 +147,12 @@ func (game *Game) puzzleOperation(client *connection.Client, config activityConf
 			}
 			for _, id := range row.pieces() {
 				if _, ok := placed[id]; !ok {
+					// motor: some pages complete it with the pieces held, without placing them (puzzleclues.go, held)
+					if held, err := puzzlePieceHeld(tx.ctx, tx.Queries, tx.commanderID, id); err != nil { // motor: idem
+						return err // motor: idem
+					} else if held && puzzleClueRows()[config.ID].Held { // motor: idem
+						continue // motor: idem
+					} // motor: idem
 					return errPuzzleUnfinish
 				}
 			}

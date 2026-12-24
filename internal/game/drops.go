@@ -282,10 +282,28 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 			if err := tx.raiseToLevel(packageLevels()[id]); err != nil {
 				return err
 			}
+		// motor: an item of the event's bag, its link_id (eventmissionkinds.go)
+		case kind == dropTypeVItem && bagItems()[id] != 0:
+			if err := tx.addActivityItem(bagItems()[id], id, count); err != nil {
+				return err
+			}
 		case kind == dropTypeVItem:
+			first := false                // motor: a puzzle's piece not held (eventmissionkinds.go)
+			if puzzleOfPiece()[id] != 0 { // motor: idem
+				held, err := puzzlePieceHeld(tx.ctx, tx.Queries, tx.commanderID, id) // motor: idem
+				if err != nil {                                                      // motor: idem
+					return err // motor: idem
+				} // motor: idem
+				first = !held // motor: idem
+			} // motor: idem
 			if err := tx.AddVirtualItem(id, count); err != nil {
 				return err
 			}
+			if first { // motor: idem
+				if err := tx.puzzlePieceGot(id, time.Now()); err != nil { // motor: idem
+					return err // motor: idem
+				} // motor: idem
+			} // motor: idem
 			if err := tx.countSticker(id); err != nil { // motor: the event album's medal (trophycounts.go)
 				return err // motor: idem
 			} // motor: idem

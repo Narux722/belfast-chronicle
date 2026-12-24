@@ -838,6 +838,8 @@ func (game *Game) finishPerform(client *connection.Client, req *protobuf.CS_4000
 	if _, known := expeditionTemplates[req.GetData()]; known && req.GetScore() > scoreC {
 		err := game.tx(context.Background(), client, func(tx *Tx) error {
 			tx.event(TaskEvent{SubType: TaskSubWin, Target: req.GetData(), Count: 1})
+			// motor: "Complete the event battle" [client: taskgocommand.lua, whose GO of a sub type 29 starts the battle of its target]
+			tx.event(TaskEvent{SubType: TaskSubStoryBattle, Target: req.GetData(), Count: 1}) // motor: idem
 			return nil
 		})
 		if err != nil {

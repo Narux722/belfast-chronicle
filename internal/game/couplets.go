@@ -50,6 +50,18 @@ var couplets = sync.OnceValue(func() []couplet {
 			}
 		}
 	}
+	// The mural of Soaring Apsaras (4889, June 2023): a piece for each of its page's
+	// twelve missions, whose rows don't say it, and the outfit for the whole of it
+	// [client: view/activity/subpages/linkdunhuangpage.lua, config_client link_act;
+	// W EN: "Complete all missions to receive Hai Tien's skin"]. In their order: inferred.
+	for activity, row := range puzzleClueRows() {
+		missions := activityConfigs[row.Missions].tasks
+		for i, piece := range tables.rows[activity].Drop {
+			if i < len(missions) {
+				all = append(all, couplet{activity, missions[i], piece})
+			}
+		}
+	}
 	return all
 })
 

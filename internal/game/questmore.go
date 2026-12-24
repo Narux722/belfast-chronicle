@@ -166,6 +166,10 @@ func (s *questState) moreProgress(config taskConfig) (uint32, bool, error) {
 		return value, ok, err
 	}
 	switch config.SubType {
+	case taskSubRecruited: // (eventmissionkinds.go)
+		return s.recruited(target)
+	case taskSubOwnShip: // idem
+		return s.ownsShip(ids)
 	case taskSubLimitBreak:
 		return s.bestStar(target)
 	case taskSubFullyBroken:

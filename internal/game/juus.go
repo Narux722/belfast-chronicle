@@ -113,6 +113,7 @@ func loadJuusOptionReplies() error {
 const (
 	juusOpUpdate   = 1 // also sent to activate a post once its time came
 	juusOpLike     = 3
+	juusOpShare    = 4 // motor: INSTAGRAM_OP_SHARE
 	juusOpMarkRead = 5
 )
 
@@ -323,6 +324,12 @@ func (game *Game) handleJuusPostOp(client *connection.Client, req *protobuf.CS_1
 		case juusOpMarkRead:
 			row, err = game.DB.ReadJuusPost(ctx, db.ReadJuusPostParams{CommanderID: client.CommanderID, PostID: req.GetId()})
 		}
+	}
+	if events := juusOpEvents(req.GetCmd()); err == nil && len(events) > 0 { // motor: a Polaris post liked or shared (eventmissionkinds.go)
+		err = game.tx(ctx, client, func(tx *Tx) error { // motor: idem
+			tx.event(events...) // motor: idem
+			return nil          // motor: idem
+		}) // motor: idem
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		// not a post the commander has
