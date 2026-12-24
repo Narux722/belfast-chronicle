@@ -169,6 +169,24 @@ var streetPool = sync.OnceValue(func() []uint32 {
 // itemTypeGearSkinBox is item_data_statistics type 11, a gear skin box.
 const itemTypeGearSkinBox = 11
 
+// activityTypeStreetSale is ActivityConst.ACTIVITY_TYPE_SHOP_DISCOUNT, a sale of the
+// general shop (30048 and 30070, the New Year and Lunar New Year of 2019): the client
+// only changes the discount's sign (ShoppingStreet). "During the period, each time the
+// shop is renewed, by itself or by hand, the discounted goods come out more often than
+// usual" (JP notes of 2018-12-20). Inferred: how much more, every good takes part in
+// the draw of the discounts.
+const activityTypeStreetSale = 48
+
+// streetOnSale are how many of the drawn goods have a discount at now.
+func streetOnSale(now time.Time) int {
+	for _, config := range openActivities(now) {
+		if config.Type == activityTypeStreetSale {
+			return streetGoodsNum
+		}
+	}
+	return streetSpecialGoods
+}
+
 // streetDraw is the drawn part of a commander's general shop stock for the
 // refresh ending at next after flashes manual refreshes: the same until one
 // of them changes, without being stored.
@@ -182,9 +200,10 @@ func streetDraw(commanderID, flashes uint32, next time.Time) [][2]uint32 {
 		total += discount[1]
 	}
 	stock := make([][2]uint32, 0, len(pool))
+	onSale := streetOnSale(next.Add(-time.Second))
 	for i, id := range pool {
 		price := uint32(100)
-		if i < streetSpecialGoods {
+		if i < onSale {
 			roll := random.Uint32N(total)
 			for _, discount := range streetDiscounts {
 				if roll < discount[1] {
