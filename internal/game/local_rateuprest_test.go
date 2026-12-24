@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// TestLocal_NoticeShips_Drawn: with r04's notices put together, the ship one of them
+// TestLocal_NoticeShips_Drawn: with r08's notices put together, the ship one of them
 // adds to the Special pool (Baltimore μ) is drawn, and so is every other ship of its
 // rarity: the ones the others feature took the whole rate.
 func TestLocal_NoticeShips_Drawn(t *testing.T) {

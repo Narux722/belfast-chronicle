@@ -7,7 +7,7 @@ package game
 // updateStageView) adds to the stage's drops its expedition_activity_template
 // pt_drop_display while that row's activity runs, reading each entry as
 // {activity, drop type, id, count}. 309 rows, the bosses of 42 old events
-// (r06's Sea of Stars and Snowrealm among them), keep the old 3 value form
+// (r10's Sea of Stars and Snowrealm among them), keep the old 3 value form
 // {activity, resource, count}: the resource is taken as a drop type, the drop
 // has no config, and the screen stops ("attempt to index a nil value",
 // Drop:getDropRarity). Officially those activities never run again; a
@@ -60,7 +60,7 @@ var oldPTExpeditions = sync.OnceValue(func() map[uint32][]uint32 {
 // ({activity, DROP_TYPE_RESOURCE, resource, count}) through
 // `client-tables` (ClientDerived, oldPTClientRows), so its pre-combat screen
 // reads them and no sortie needs Clearing Mode any more (2026-12-04: the forced
-// Clearing Mode left 80 campaign stages and the event maps of r07 without
+// Clearing Mode left 80 campaign stages and the event maps of r11 without
 // ambushes, and the user's submarines off the map).
 const oldPTRowsConverted = true
 

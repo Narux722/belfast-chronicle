@@ -13,7 +13,7 @@ import (
 )
 
 // TestEngine_IslandCamp_Missions: Uncharted Summer's camp missions 410 to
-// 414 (r05, list 4867) come from their activities' state, and finishing an
+// 414 (r09, list 4867) come from their activities' state, and finishing an
 // island node pushes them at once.
 func TestEngine_IslandCamp_Missions(t *testing.T) {
 	camp := openTestActivity(t, 4850, activityTypeBuildingBuff2)
@@ -105,7 +105,7 @@ func TestEngine_IslandCamp_Missions(t *testing.T) {
 	}
 }
 
-// TestEngine_LoanOfIllusoryDrifters: Illusory Drifters' NPC task (5987, r11)
+// TestEngine_LoanOfIllusoryDrifters: Illusory Drifters' NPC task (5987, r15)
 // loans BLACK★ROCK SHOOTER, as the EN wiki says, and not Little Anchorage,
 // which 5910 already loans in the same rotation.
 func TestEngine_LoanOfIllusoryDrifters(t *testing.T) {

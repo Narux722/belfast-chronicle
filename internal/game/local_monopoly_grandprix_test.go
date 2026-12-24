@@ -7,11 +7,11 @@ import (
 	"time"
 )
 
-// TestLocal_Monopoly_BoardR06: Manjuu Grand Prix Season 3's board (5460 of
-// r08, config 8) was not in monopoly.json and its cells had no event: it
-// rolled but gave nothing. Its events 601-625 are r15's (the same stories)
+// TestLocal_Monopoly_GrandPrixBoard: Manjuu Grand Prix Season 3's board (5460 of
+// r12, config 8) was not in monopoly.json and its cells had no event: it
+// rolled but gave nothing. Its events 601-625 are r19's (the same stories)
 // and give the same.
-func TestLocal_Monopoly_BoardR06(t *testing.T) {
+func TestLocal_Monopoly_GrandPrixBoard(t *testing.T) {
 	for icon, rank := range map[string][2]uint32{"icon_2": {601, 603}, "icon_5": {604, 606}, "icon_4": {607, 622}, "icon_1": {623, 625}, "icon_3": {601, 625}} {
 		for range 20 {
 			if e := localMonopolyEvent(8, icon); e < rank[0] || e > rank[1] {
@@ -29,7 +29,7 @@ func TestLocal_Monopoly_BoardR06(t *testing.T) {
 
 // TestEngine_Monopoly_LapsInOrder: the 2024 page (5460,
 // MonopolyCar2024Page) claims its three lap rewards in order, with arg1 =
-// claimed + 1; r15's (51111) keeps MONOPOLY_AWARD_LIST's laps.
+// claimed + 1; r19's (51111) keeps MONOPOLY_AWARD_LIST's laps.
 func TestEngine_Monopoly_LapsInOrder(t *testing.T) {
 	if !monopolyLapsInOrder()[5460] || monopolyLapsInOrder()[51111] {
 		t.Fatalf("pages in order: %v", monopolyLapsInOrder())
@@ -73,7 +73,7 @@ func TestLocal_Monopoly_CapOfDays(t *testing.T) {
 	}
 }
 
-// TestLocal_Monopoly_WithoutNegativeRolls: board 8 (5460, r08) played before
+// TestLocal_Monopoly_WithoutNegativeRolls: board 8 (5460, r12) played before
 // the 14-day cap had 51 rolls used and the page gave 42 - 51 = -9; now 0 are
 // left, and with the used ones inside the cap nothing changes.
 func TestLocal_Monopoly_WithoutNegativeRolls(t *testing.T) {
@@ -94,7 +94,7 @@ func TestLocal_Monopoly_WithoutNegativeRolls(t *testing.T) {
 	}
 }
 
-// TestLocal_Monopoly_BoardR01: Akashi's Gratitude's board (4538 of r03,
+// TestLocal_Monopoly_BoardR01: Akashi's Gratitude's board (4538 of r07,
 // config 7) was not in monopoly.json either. Its cells give what their
 // stories say.
 func TestLocal_Monopoly_BoardR01(t *testing.T) {

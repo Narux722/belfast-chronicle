@@ -13,7 +13,7 @@ import (
 // of a pass the rotation opens is sold even if its date falls outside the
 // rotation's period; those of other passes, no.
 func TestLocal_Shop_PackOfPassOfTheRotation(t *testing.T) {
-	rotation := gamedata.RotationEntry{ID: "r01", Events: []gamedata.RotationEvent{
+	rotation := gamedata.RotationEntry{ID: "r05", Events: []gamedata.RotationEvent{
 		{Name: "a", Activities: []uint32{4747, 7001}},
 		{Name: "b", Activities: []uint32{30321}},
 	}}

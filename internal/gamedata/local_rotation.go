@@ -77,7 +77,7 @@ type RotationConfig struct {
 	AllMapEvents bool `json:"all_map_events,omitempty"`
 	// Generation names this set of rotations: a rotation's saved state
 	// (game/local_rotationswitch.go) belongs to its id within a generation, so
-	// replacing the whole set never mixes the state of two "r06"
+	// replacing the whole set never mixes the state of two "r10"
 	Generation string `json:"generation,omitempty"`
 	// Renumbers is the generation whose rotations are these under other numbers
 	// (RotationEntry.Was): their saved state follows them
@@ -412,7 +412,7 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// the open boss stage pages' stages (activity_single_enemy) fight in the
 	// rotation's window: BossSingleEnemyData:InTime reads their own official
-	// dates (From Zero to Hero, 5260 in r07; static audit of the rotations B, A1)
+	// dates (From Zero to Hero, 5260 in r11; static audit of the rotations B, A1)
 	if stages := bossStages(openIDs, official); len(stages) > 0 {
 		rules["activity_single_enemy"] = append(rules["activity_single_enemy"], Rule{
 			Comment: "rotation " + rotation.ID + ": boss stages of the open pages",
@@ -423,7 +423,7 @@ func rotationRules() (map[string][]Rule, error) {
 	// the open boss battle pages fight in the rotation's window: the client
 	// lets a battle start only in activity_event_worldboss time
 	// (ActivityBossActivity:checkBattleTimeInBossAct; Spring Festive Fiasco,
-	// 5178 in r07: 2024-01-30 to 02-21)
+	// 5178 in r11: 2024-01-30 to 02-21)
 	if bosses := worldBossConfigs(openIDs, official); len(bosses) > 0 {
 		rules["activity_event_worldboss"] = append(rules["activity_event_worldboss"], Rule{
 			Comment: "rotation " + rotation.ID + ": battle time of the open boss battles",
@@ -444,8 +444,8 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// a mini-game hub runs while its act_id activity does
 	// (MiniGameHubData:CheckInTime, the server's tickets too); a hub shared by
-	// two events points at the last one (hub 50, Sail Boat: 5626 of r08), so
-	// with the other's mini-game activity open (5047, r05) the hub points at
+	// two events points at the last one (hub 50, Sail Boat: 5626 of r12), so
+	// with the other's mini-game activity open (5047, r09) the hub points at
 	// it
 	if hubs, err := rotationHubs(openIDs, official); err == nil {
 		for hub, activity := range hubs {

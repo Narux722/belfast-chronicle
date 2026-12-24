@@ -48,7 +48,7 @@ func TestLocal_Rotation_ARateUpByPool(t *testing.T) {
 	put(30999, "2022-12-01", `{"id": 1, "buildship_tip": "the rotation does not open it", "rate_tip": []}`)
 	official[100] = activityRow{Type: activityTypeLimitedBuild}
 	fields[100] = map[string]json.RawMessage{"config_client": json.RawMessage(`{"id": 1}`)}
-	rotation := RotationEntry{ID: "r03", Events: []RotationEvent{
+	rotation := RotationEntry{ID: "r07", Events: []RotationEvent{
 		{Name: "a", Activities: []uint32{30850, 30852, 100}},
 		{Name: "b", Activities: []uint32{30857, 30999, 30850}},
 	}}
@@ -105,7 +105,7 @@ func TestLocal_Rotation_RateUpsShareTheirRarity(t *testing.T) {
 		"rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "<color=#d797ff>Elite</color>: 12%", "Common: 30%",
 		"<color=#ffde38>Reno</color>: 2.0%<color=#92FC63>(up!)</color>", "<color=#ffde38>Marblehead</color>: 2.0%",
 		"<color=#ffde38>Ting An</color>: 2.0%", "<color=#ffde38>San Juan</color>: 2.0%"]}`)
-	rotation := RotationEntry{ID: "r03", Events: []RotationEvent{{Activities: []uint32{30852, 30853}}}}
+	rotation := RotationEntry{ID: "r07", Events: []RotationEvent{{Activities: []uint32{30852, 30853}}}}
 
 	_, rules := mergedRateUps(rotation, official, fields, func(uint32) bool { return true })
 	var client struct {
@@ -136,7 +136,7 @@ func TestLocal_Rotation_RateUpsOfSameDay(t *testing.T) {
 	official[30870], fields[30870] = rateUp(t, "2023-04-20", `{"id": 3, "buildship_tip": "Rate UP for Le Terrible!",
 		"rate_tip": ["<color=#ffde38>Super Rare</color>: 7%", "Common: 30%", "<color=#ffde38>Le Terrible</color>: 2.0%"]}`)
 	official[30871], fields[30871] = rateUp(t, "2023-04-20", `{"id": 3, "buildship_tip": "Reno added"}`)
-	rotation := RotationEntry{ID: "r04", Events: []RotationEvent{{Activities: []uint32{30870, 30871}}}}
+	rotation := RotationEntry{ID: "r08", Events: []RotationEvent{{Activities: []uint32{30870, 30871}}}}
 
 	closed, rules := mergedRateUps(rotation, official, fields, func(uint32) bool { return true })
 	if len(closed) != 1 || closed[30870] != 30871 || len(rules) != 1 {

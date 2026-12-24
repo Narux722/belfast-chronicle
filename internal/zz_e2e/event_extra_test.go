@@ -102,7 +102,7 @@ func TestEventExtraNewAccount(t *testing.T) {
 	evClaim(t, l, c2, "new", burst, 51409, 25756, false, "10,000 Romantic Grails repeated")
 }
 
-// TestEventRotationR04: login on the server whose data copy has r06 active
+// TestEventRotationR04: login on the server whose data copy has r10 active
 // (E2E_ROT_ADDR, E2E_ROT_DB): what SC_11200 opens.
 func TestEventRotationR04(t *testing.T) {
 	addr, dbPath := os.Getenv("E2E_ROT_ADDR"), os.Getenv("E2E_ROT_DB")
@@ -111,27 +111,27 @@ func TestEventRotationR04(t *testing.T) {
 	}
 	env := evSetup(t)
 	l := &evLog{t: t}
-	defer l.write(env, "rec_rotation_r06.json")
+	defer l.write(env, "rec_rotation_r10.json")
 	c, burst, err := LoginCommander(addr, dbPath, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
 	c.Drain(500 * time.Millisecond)
-	evDump(t, env, "login_c1_r06.json", burst)
-	evSanity(l, "r06", burst)
+	evDump(t, env, "login_c1_r10.json", burst)
+	evSanity(l, "r10", burst)
 	var veritas []uint32
 	for _, id := range []uint32{51401, 51402, 51403, 51404, 51405, 51407, 51408, 51409, 51410, 51412, 51413, 51689, 8140, 8141} {
 		if evActivity(burst, id) != nil {
 			veritas = append(veritas, id)
 		}
 	}
-	l.check("r06: then-current event (overlay only) closed by the rotation", "CS_11001 with event_rotation active r06 (a copy of data)", "none of 51401-51413/51689/8140/8141 open", fmt.Sprint(veritas), len(veritas) == 0)
+	l.check("r10: then-current event (overlay only) closed by the rotation", "CS_11001 with event_rotation active r10 (a copy of data)", "none of 51401-51413/51689/8140/8141 open", fmt.Sprint(veritas), len(veritas) == 0)
 	for _, id := range []uint32{5307, 51401, 5309, 51413} {
-		l.note(fmt.Sprintf("r06: %d in SC_11200", id), "", "", fmt.Sprint(evActivity(burst, id) != nil), "INFO")
+		l.note(fmt.Sprintf("r10: %d in SC_11200", id), "", "", fmt.Sprint(evActivity(burst, id) != nil), "INFO")
 	}
 	both := evActivity(burst, 5307) != nil && evActivity(burst, 51401) != nil
-	l.check("r06: one banner per pool (pool 4)", "", "not 5307 and 51401 at once", fmt.Sprintf("5307+51401 open: %v", both), !both)
+	l.check("r10: one banner per pool (pool 4)", "", "not 5307 and 51401 at once", fmt.Sprintf("5307+51401 open: %v", both), !both)
 	both = evActivity(burst, 5309) != nil && evActivity(burst, 51413) != nil
-	l.check("r06: one type 21 puzzle", "", "not 5309 and 51413 at once", fmt.Sprintf("5309+51413 open: %v", both), !both)
+	l.check("r10: one type 21 puzzle", "", "not 5309 and 51413 at once", fmt.Sprintf("5309+51413 open: %v", both), !both)
 }

@@ -3,7 +3,7 @@
 package game
 
 // The collaboration boss rush for one player (local, 2026-12-04; DATE A
-// LANE, r12): officially each sector's boss loses one HP per clear
+// LANE, r16): officially each sector's boss loses one HP per clear
 // of the sector by any commander of the server (collabbossrush.go,
 // collabBossRates), and its HP is 300, 700 or 7000: a single player would
 // need hundreds or thousands of clears for each sector. server/

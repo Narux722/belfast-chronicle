@@ -14,7 +14,7 @@ import (
 // TestLocal_EventShopByItsItemsCoin (layer local_mapeventsall.go): the War
 // Archives shops (1000002 to 1000122) have no config_client.pt_id; what they
 // charge comes from their items (activity_shop_template), like the client's
-// GetShopActivityByRes. With two shops in the group (r11: 1000082 and the
+// GetShopActivityByRes. With two shops in the group (r15: 1000082 and the
 // villa's, 5967), local_event.shop was 0.
 func TestLocal_EventShopByItsItemsCoin(t *testing.T) {
 	pts := eventLinkPTs()
@@ -129,13 +129,13 @@ func TestLocal_Rotation_CompanionsOnTheirEvent(t *testing.T) {
 	t.Run("the client's", func(t *testing.T) {
 		official(t)
 		withValue(t, &npcTrustSettings, npcTrustFile{})
-		openRotation(t, "h02")
+		openRotation(t, "r02")
 		check(30148, 1230001, 10)
 		check(30186, 1250001, 30)
 		check(30282, 1290001, 7)
 	})
 	t.Run("another run", func(t *testing.T) {
-		if !withRotationActive(t, "r01") {
+		if !withRotationActive(t, "r05") {
 			return
 		}
 		withValue(t, &npcTrustSettings, npcTrustFile{})

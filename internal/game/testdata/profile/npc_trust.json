@@ -34,7 +34,7 @@
       "campaign_only": true
     },
     {
-      "_comment": "The other Trust pages of the rotations with the same official rule ('Clear Main Campaign stages after Chapter 3 or event stages (EX not included) to earn Trust... twice as much if <ship> is afloat', each event's EN Recent News). No expedition_activity_template row has their resource: without this they stayed at 0 and the ship of the last reward could not be obtained. Amounts: those of 5314 (medium). r03 The Pursuit of Little Spee (5321, PT 320, Little Spee 40313)",
+      "_comment": "The other Trust pages of the rotations with the same official rule ('Clear Main Campaign stages after Chapter 3 or event stages (EX not included) to earn Trust... twice as much if <ship> is afloat', each event's EN Recent News). No expedition_activity_template row has their resource: without this they stayed at 0 and the ship of the last reward could not be obtained. Amounts: those of 5314 (medium). r07 The Pursuit of Little Spee (5321, PT 320, Little Spee 40313)",
       "activity": 5321,
       "ship_group": 40313,
       "table_from": {
@@ -45,7 +45,7 @@
       "double_if_afloat": true
     },
     {
-      "_comment": "r04 Big Lessons for the Little Lady (5885, PT 487, Little Formidable 20713)",
+      "_comment": "r08 Big Lessons for the Little Lady (5885, PT 487, Little Formidable 20713)",
       "activity": 5885,
       "ship_group": 20713,
       "table_from": {
@@ -62,7 +62,7 @@
       "double_if_afloat": true
     },
     {
-      "_comment": "r08 Today's Conducting Practice (5362, PT 321, Little Friedrich 40506)",
+      "_comment": "r12 Today's Conducting Practice (5362, PT 321, Little Friedrich 40506)",
       "activity": 5362,
       "ship_group": 40506,
       "table_from": {
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "_comment": "r11 Little Anchorage (5909, PT 492, Little Anchorage 10329)",
+      "_comment": "r15 Little Anchorage (5909, PT 492, Little Anchorage 10329)",
       "activity": 5909,
       "ship_group": 10329,
       "table_from": {
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "_comment": "r11 Illusory Drifters, Sign of BLACK (5986, PT 512, BLACK★ROCK SHOOTER 1120001)",
+      "_comment": "r15 Illusory Drifters, Sign of BLACK (5986, PT 512, BLACK★ROCK SHOOTER 1120001)",
       "activity": 5986,
       "ship_group": 1120001,
       "table_from": {
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "_comment": "r01 Soar Fledgling Wings! (4742, PT 311, Little Enterprise 10799)",
+      "_comment": "r05 Soar Fledgling Wings! (4742, PT 311, Little Enterprise 10799)",
       "activity": 4742,
       "ship_group": 10799,
       "table_from": {
@@ -144,7 +144,7 @@
       ]
     },
     {
-      "_comment": "r01 Young Tactician's Learning Log (4726, PT 306, Amagi-chan 30407)",
+      "_comment": "r05 Young Tactician's Learning Log (4726, PT 306, Amagi-chan 30407)",
       "activity": 4726,
       "ship_group": 30407,
       "table_from": {

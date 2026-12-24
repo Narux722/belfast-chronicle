@@ -10,7 +10,7 @@ import (
 )
 
 // TestLocal_Build_NoticeShowsThePoolsRates: a notice that adds ships to a
-// permanent pool without raising any (30878, the Special one, of r05) shows
+// permanent pool without raising any (30878, the Special one, of r09) shows
 // the rates the pool draws with, the ones its own tab shows without a notice.
 func TestLocal_Build_NoticeShowsThePoolsRates(t *testing.T) {
 	openTestActivity(t, 30878, activityTypeBuildRateUp)

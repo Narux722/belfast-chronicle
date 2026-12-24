@@ -10,7 +10,7 @@ import (
 // TestLocal_RowsOfOldPTConverted: the old-format PT rows ({activity,
 // resource, amount}) go to the game in the current format ({activity, 1,
 // resource, amount}) through `client-tables`, and no sortie is sent to
-// clearing mode because of them (before, the chronological r07 left 80
+// clearing mode because of them (before, the chronological r11 left 80
 // campaign stages and the event maps without ambushes or submarines).
 func TestLocal_RowsOfOldPTConverted(t *testing.T) {
 	rows := oldPTClientRows()

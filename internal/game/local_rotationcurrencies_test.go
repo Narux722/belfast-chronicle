@@ -31,15 +31,15 @@ func TestLocal_RetiredCurrencies_GivenAtLogin(t *testing.T) {
 		want     map[uint32]uint32
 		points   uint32
 	}{
-		// Aquilifer's Ballade paid 272, and other missions of r03 278 before
-		{"r03", map[uint32]uint32{272: 2, 278: 5, ticket: 1}, map[uint32]uint32{ticket: 8, 272: 0, 278: 0}, 0},
+		// Aquilifer's Ballade paid 272, and other missions of r07 278 before
+		{"r07", map[uint32]uint32{272: 2, 278: 5, ticket: 1}, map[uint32]uint32{ticket: 8, 272: 0, 278: 0}, 0},
 		// Confluence of Nothingness paid 352 by its item
-		{"r05", map[uint32]uint32{352: 3}, map[uint32]uint32{ticket: 3, 352: 0}, 0},
+		{"r09", map[uint32]uint32{352: 3}, map[uint32]uint32{ticket: 3, 352: 0}, 0},
 		// Divergent Chessboard's rerun paid 950, and its first run is the one that stays;
 		// Visitors Dyed in Red's missions paid its Ema as another server's, 3106
-		{"h01", map[uint32]uint32{110: 5400, 950: 100, 3106: 200, 106: 10}, map[uint32]uint32{110: 5500, 950: 0, 106: 210, 3106: 0}, 0},
+		{"r01", map[uint32]uint32{110: 5400, 950: 100, 3106: 200, 106: 10}, map[uint32]uint32{110: 5500, 950: 0, 106: 210, 3106: 0}, 0},
 		// the points of an event this rotation doesn't open stay as they are
-		{"r03", map[uint32]uint32{110: 5400}, map[uint32]uint32{110: 5400, 950: 0}, 0},
+		{"r07", map[uint32]uint32{110: 5400}, map[uint32]uint32{110: 5400, 950: 0}, 0},
 	} {
 		t.Run(test.rotation, func(t *testing.T) {
 			openRotation(t, test.rotation)
@@ -82,9 +82,9 @@ func TestLocal_RetiredCurrencies_GivenAtLogin(t *testing.T) {
 // they stay as they are.
 func TestLocal_LeftCurrencies(t *testing.T) {
 	const page, shop, outfit, vouchers = 4545, 4543, 1877, 65682
-	config, r03 := rotationEntry(t, "r03")
-	openRotation(t, "r03")
-	withValue(t, &rotationHeld, heldCurrencies(config, r03))
+	config, r07 := rotationEntry(t, "r07")
+	openRotation(t, "r07")
+	withValue(t, &rotationHeld, heldCurrencies(config, r07))
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	if err := game.DB.AddResource(t.Context(), db.AddResourceParams{CommanderID: c.ID, ResourceID: 399, Amount: 7050}); err != nil {
@@ -122,7 +122,7 @@ func TestLocal_LeftCurrencies(t *testing.T) {
 	// a file that still opens the second run
 	config.Rotations = slices.Clone(config.Rotations)
 	config.Rotations = append(config.Rotations, gamedata.RotationEntry{ID: "zz", Events: []gamedata.RotationEvent{{Name: "again", Activities: []uint32{5244, 5245, 5247, 5248}}}})
-	if _, moved := heldCurrencies(config, r03)[399]; moved {
+	if _, moved := heldCurrencies(config, r07)[399]; moved {
 		t.Error("the points of a run a rotation opens are taken away")
 	}
 }
@@ -299,10 +299,10 @@ func TestLocal_Rotation_EveryCurrencyIsRead(t *testing.T) {
 	}
 }
 
-// TestLocal_Rotation_ItemOfTwoCurrencies: the Ema of Visitors Dyed in Red (h01) are an
+// TestLocal_Rotation_ItemOfTwoCurrencies: the Ema of Visitors Dyed in Red (r01) are an
 // item two currencies have: its missions pay the one its shop charges.
 func TestLocal_Rotation_ItemOfTwoCurrencies(t *testing.T) {
-	if !withRotationActive(t, "h01") {
+	if !withRotationActive(t, "r01") {
 		return
 	}
 	const mission, ema = 10079, 106

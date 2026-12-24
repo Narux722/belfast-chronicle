@@ -19,12 +19,12 @@ import (
 // The client no longer has that poll's stage.
 func TestLocal_Poll2021_BallotsAndVotes(t *testing.T) {
 	const page, vote, stage, points = 1049, 1040, 20, 1001
-	openRotation(t, "r01")
+	openRotation(t, "r05")
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	config, open := openActivity(vote, time.Now())
 	if _, paged := openActivity(page, time.Now()); !open || !paged {
-		t.Fatal("r01 has no poll")
+		t.Fatal("r05 has no poll")
 	}
 	given := uint32(0)
 	for _, drop := range eventPTTableDrops(1401000, 1, time.Now()) {
@@ -77,7 +77,7 @@ func TestLocal_Poll2021_BallotsAndVotes(t *testing.T) {
 // counts a win with any of the three effects of its maps.
 func TestLocal_AzurAnthem_MissionOfItsEffects(t *testing.T) {
 	const mission = 16823
-	openRotation(t, "r01")
+	openRotation(t, "r05")
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	if _, err := acceptTasks(t.Context(), game.DB.Queries, c.ID, []uint32{mission}, uint32(time.Now().Unix())); err != nil {

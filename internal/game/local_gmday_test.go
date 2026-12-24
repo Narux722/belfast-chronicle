@@ -185,7 +185,7 @@ func TestLocal_DayGM_WhatWasSavedIsOfTheDayBefore(t *testing.T) {
 
 // TestLocal_UnlockedEvents_WindowBack: with event_unlock.json on, the windows
 // the active rotation opens start days days before its activation and end
-// the same (5273, From Zero to Hero's construction in r07). Off, they start
+// the same (5273, From Zero to Hero's construction in r11). Off, they start
 // on the activation day.
 func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
 	for _, tc := range []struct {
@@ -209,7 +209,7 @@ func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
 			if err := json.Unmarshal(raw, &rotation); err != nil {
 				t.Fatal(err)
 			}
-			rotation["active"] = "r07"
+			rotation["active"] = "r11"
 			rotation["activated_at"] = todayOfTheServer()
 			delete(rotation, "resumed_at")
 			fresh, err := json.Marshal(rotation)

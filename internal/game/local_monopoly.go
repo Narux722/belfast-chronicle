@@ -10,8 +10,8 @@ package game
 //     for the cell's icon (every Monopoly page reads icon_2 as coins and
 //     icon_5 as oil); a cell without a list holds none;
 //   - what a server drop id gives ("drops"): the events' drop, ship_reward's
-//     and reward's. r15's board says it in its events' stories ("You
-//     received 100 Coins!"); r04's has no text, its amounts follow r15's
+//     and reward's. r19's board says it in its events' stories ("You
+//     received 100 Coins!"); r08's has no text, its amounts follow r19's
 //     (the wikis only say "a small amount");
 //   - passing the start ("start", the wikis: a small amount of coins) and
 //     each lap ("laps", Yume's Journey: the five Dyna furniture in the order
@@ -143,7 +143,7 @@ func localMonopolyRollStart(board, start uint32, now time.Time) uint32 {
 
 // localMonopolyUsedRolls keeps the rolls used within what the board's days
 // give: with max_days the page counts at most max_days days of rolls, and a
-// board played before its max_days was set (r08, 2026-12-06: 51 rolls used,
+// board played before its max_days was set (r12, 2026-12-06: 51 rolls used,
 // 42 given) showed a negative count ("Remaining: -9 attempts").
 // The rolls over that are dropped from the count: 0 left.
 func localMonopolyUsedRolls(s monopolyState, config activityConfig, now time.Time) uint32 {

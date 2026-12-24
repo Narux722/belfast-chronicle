@@ -22,7 +22,7 @@ func TestLocal_PuzzleConnect_GameSeesFragments(t *testing.T) {
 		t.Fatal("stage 3-1 without a boss")
 	}
 	page := openMissLala(t, 0)
-	closeTestActivity(t, 5679) // the event's own page pays the same resource, in r10
+	closeTestActivity(t, 5679) // the event's own page pays the same resource, in r14
 	paid := campaignFragments(stage, true, now)
 	if len(paid) == 0 {
 		t.Fatal("3-1's boss pays no fragments")

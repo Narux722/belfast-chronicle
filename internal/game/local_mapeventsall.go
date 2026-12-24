@@ -240,7 +240,7 @@ func eventShopTitle(name string) string {
 // activity) and what each event shop charges: its config_client.pt_id and its
 // goods' resource_type (activity_shop_template, as the client's
 // GetShopActivityByRes finds a page's shop). The War Archives reruns' shops
-// (1000002 to 1000122) have no pt_id: by it alone, r11's A Rose on the High
+// (1000002 to 1000122) have no pt_id: by it alone, r15's A Rose on the High
 // Tower (1000082 and the villa's 5967) got no shop.
 var eventLinkPTs = sync.OnceValue(func() (out struct {
 	pages map[uint32]uint32

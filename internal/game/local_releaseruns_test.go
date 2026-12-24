@@ -32,7 +32,7 @@ var releaseRunMaps = map[string][]struct {
 	activities []uint32
 	points     stagePoints
 }{
-	"h01": {
+	"r01": {
 		{"Strive, Wish and Strategize", []uint32{30007}, nil},
 		{"Visitors Dyed in Red", []uint32{30012}, stagePoints{"A1": 10, "A2": 20, "A3": 30, "B1": 40, "B2": 60, "B3": 80, "C1": 50, "C2": 60, "C3": 80, "D1": 120, "D2": 150, "D3": 180}},
 		{"Fallen Wings", []uint32{30020, 30021}, campaignPoints},
@@ -44,7 +44,7 @@ var releaseRunMaps = map[string][]struct {
 		{"Prelude under the Moon", []uint32{30090}, nil},
 		{"Operation Divergent Chessboard", []uint32{30040}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "A4": 60, "B1": 70, "B2": 80, "B3": 90, "B4": 100, "C1": 110, "C2": 120, "C3": 130, "C4": 150, "D1": 180, "D2": 210, "D3": 250, "D4": 300}},
 	},
-	"h02": {
+	"r02": {
 		{"Virtual Connection Synchronicity", []uint32{30118}, stagePoints{"SP1": 20, "SP2": 40, "SP3": 80, "SP4": 120, "Black": 600}},
 		{"Scherzo of Iron and Blood", []uint32{30136, 30137}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "D0": 800}},
 		{"Glorious Battle", []uint32{30152}, nil},
@@ -55,7 +55,7 @@ var releaseRunMaps = map[string][]struct {
 		{"Ink-Stained Steel Sakura", []uint32{30109, 30110}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "A4": 60, "C1": 90, "C2": 100, "C3": 110, "C4": 120, "B1": 70, "B2": 80, "D1": 150, "D2": 180}},
 		{"Iris of Light and Dark", []uint32{30156, 30157}, campaignPoints},
 	},
-	"h03": {
+	"r03": {
 		{"Swirling Cherry Blossoms", []uint32{30292, 30293}, campaignPointsSP},
 		{"Crescendo of Polaris", []uint32{30323}, stagePoints{"SP1": 30, "SP2": 50, "SP3": 80, "SP4": 110, "SP5": 150, "SP": 800}},
 		{"Northern Overture", []uint32{30340, 30341}, campaignPointsSP},
@@ -68,12 +68,12 @@ var releaseRunMaps = map[string][]struct {
 		{"Sundered Blue", []uint32{30757}, stagePoints{"SP1": 40, "SP2": 100, "SP3": 220}},
 		{"Dreamwaker's Butterfly", []uint32{30714, 30715}, stagePoints{"T1": 30, "T2": 40, "T3": 50, "HT1": 90, "HT2": 100, "HT3": 110, "TS1": 60, "HTS1": 180, "T4": 60, "T5": 70, "T6": 80, "HT4": 120, "HT5": 150, "HT6": 180, "SP": 800}},
 	},
-	"h04": {
+	"r04": {
 		{"Vacation Lane", []uint32{30768}, stagePoints{"SP1": 30, "SP2": 80, "SP3": 120, "SP4": 180, "VSP": 800}},
 		{"Inverted Orthant", []uint32{824, 825}, campaignPointsSP},
 		{"Khorovod of Dawn's Rime", []uint32{904, 905}, campaignPointsSP},
 	},
-	"r01": {
+	"r05": {
 		{"Daedalian Hymn", []uint32{929, 930}, campaignPointsSP},
 	},
 }
@@ -142,7 +142,7 @@ func TestLocal_ReleaseRuns_Stages(t *testing.T) {
 // activity, shows the first mission that isn't claimed, and claims it; at the next login
 // it has to find the claimed ones too.
 func TestLocal_ReleaseRuns_PointsPage(t *testing.T) {
-	if !withRotationActive(t, "h01") {
+	if !withRotationActive(t, "r01") {
 		return
 	}
 	game := newGame(t)
@@ -189,8 +189,8 @@ func TestLocal_ReleaseRuns_PointsPage(t *testing.T) {
 // mission of the permanent run, which stays in the gallery.
 func TestLocal_ReleaseRuns_OutfitPages(t *testing.T) {
 	pages := map[string]map[uint32]uint32{
-		"h01": {30002: 6000, 30004: 6001, 30005: 6003, 30026: 6015, 30038: 6016, 30039: 6009},
-		"h02": {30139: 6012, 30185: 6002},
+		"r01": {30002: 6000, 30004: 6001, 30005: 6003, 30026: 6015, 30038: 6016, 30039: 6009},
+		"r02": {30139: 6012, 30185: 6002},
 	}
 	for rotation, pages := range pages {
 		t.Run(rotation, func(t *testing.T) {
@@ -235,7 +235,7 @@ func TestLocal_ReleaseRuns_OutfitPages(t *testing.T) {
 // TestLocal_ReleaseRuns_Jigsaw: the missions of Monthly Manga Javelin give the nine pages
 // of the comic, and the comic whole, the outfit, once.
 func TestLocal_ReleaseRuns_Jigsaw(t *testing.T) {
-	if !withRotationActive(t, "h02") {
+	if !withRotationActive(t, "r02") {
 		return
 	}
 	const page, comic, outfit = 30165, 30166, 201214
@@ -271,7 +271,7 @@ func TestLocal_ReleaseRuns_Jigsaw(t *testing.T) {
 // TestLocal_ReleaseRuns_Shop: the shop of Crimson Echoes sells what it did in 2019, also
 // under the three numbers another event's shop took later.
 func TestLocal_ReleaseRuns_Shop(t *testing.T) {
-	if !withRotationActive(t, "h01") {
+	if !withRotationActive(t, "r01") {
 		return
 	}
 	game := newGame(t)
@@ -296,7 +296,7 @@ func TestLocal_ReleaseRuns_Shop(t *testing.T) {
 // can be fought in their rotation, each at its three difficulties and the EX, and a win
 // lowers its bar.
 func TestLocal_ReleaseRuns_RaidBosses(t *testing.T) {
-	for rotation, bosses := range map[string][]uint32{"h02": {30222}, "h03": {30311, 30437}} {
+	for rotation, bosses := range map[string][]uint32{"r02": {30222}, "r03": {30311, 30437}} {
 		t.Run(rotation, func(t *testing.T) {
 			if !withRotationActive(t, rotation) {
 				return
@@ -329,7 +329,7 @@ func TestLocal_ReleaseRuns_RaidBosses(t *testing.T) {
 // now, of the ones the client keeps no page for.
 func TestLocal_ReleaseRuns_Pages(t *testing.T) {
 	var out strings.Builder
-	if err := RotationCheck("h01", &out); err != nil {
+	if err := RotationCheck("r01", &out); err != nil {
 		t.Fatal(err)
 	}
 	for id, tab := range map[string]string{"30050": "HongranPreviewPage", "30055": "XiaobeiFaPage", "30103": "SaratogaSkinPage", "30081": "LindongMainPage"} {

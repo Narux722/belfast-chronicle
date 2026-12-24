@@ -11,7 +11,7 @@ package game
 //     (openTaskListDays: the day N tasks are handed out from day N);
 //   - a PT page (74): data2, the day its day_unlock counts from
 //     (ActivityPtData.startTime, ptUnlocked).
-// The main server stored r07's at its activation (2026-12-04 04:18) and the
+// The main server stored r11's at its activation (2026-12-04 04:18) and the
 // windows moved back at 10:14: those pages still opened one day a day. With
 // event_unlock on, a stored start later than the window's is read as the
 // window's (the client gets it in SC_11200 and counts from it as well).

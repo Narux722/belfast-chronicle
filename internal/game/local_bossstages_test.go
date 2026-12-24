@@ -9,7 +9,7 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestLocal_Rotation_StagesOfBoss: From Zero to Hero's stages (5260, r07)
+// TestLocal_Rotation_StagesOfBoss: From Zero to Hero's stages (5260, r11)
 // have their expedition (table_overrides.json, the 2024 EN snapshot: client
 // 9.3.397 has them with 0) and are open in the rotation's window
 // (local_rotation.go bossStages). Without that the game said "This event has
@@ -52,7 +52,7 @@ func expeditionKnown(id uint32) bool {
 }
 
 // TestLocal_Rotation_WindowOfBossOfEvent: the game lets Spring Festive
-// Fiasco's boss battles (5178, r07) start only inside
+// Fiasco's boss battles (5178, r11) start only inside
 // activity_event_worldboss time (checkBattleTimeInBossAct); the rotation
 // puts it in its window (it was 2024-01-30 to 02-21).
 func TestLocal_Rotation_WindowOfBossOfEvent(t *testing.T) {
@@ -78,7 +78,7 @@ func TestLocal_Rotation_WindowOfBossOfEvent(t *testing.T) {
 	}
 }
 
-// TestLocal_TicketsOfExchangeOfShops: the event shops of h04 (50807) and r01
+// TestLocal_TicketsOfExchangeOfShops: the event shops of r04 (50807) and r05
 // (4930) sell 70219 and 70145, which client 9.3.397 does not have; the rows
 // come back through table_overrides.json, with their ship selection.
 func TestLocal_TicketsOfExchangeOfShops(t *testing.T) {
@@ -89,7 +89,7 @@ func TestLocal_TicketsOfExchangeOfShops(t *testing.T) {
 	}
 }
 
-// TestLocal_ShopOfDivergentChessboard: shop 30252 (h01) has its 18 items
+// TestLocal_ShopOfDivergentChessboard: shop 30252 (r01) has its 18 items
 // (table_overrides.json, the 2021 EN snapshot; client 9.3.397 does not have
 // them).
 func TestLocal_ShopOfDivergentChessboard(t *testing.T) {

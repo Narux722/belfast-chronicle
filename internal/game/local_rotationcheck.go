@@ -133,7 +133,7 @@ var (
 		122: true,
 	}
 	// 57 (mini-games) is handled since phase 2: hub tickets, stages and the
-	// final reward tested on r06 (5310)
+	// final reward tested on r10 (5310)
 	checkTryTypes  = map[uint32]bool{60: true}
 	checkTypeNames = map[uint32]string{
 		0: "nothing", 1: "banner", 3: "7-day login", 4: "level rewards", 6: "monthly sign-in",
@@ -459,7 +459,7 @@ func RotationCheck(id string, out io.Writer) error {
 				}
 			case 57:
 				// local (2026-11-29): the mini-game's own screen,
-				// which the client loads when it's played (r06's 5310 hung
+				// which the client loads when it's played (r10's 5310 hung
 				// the game: ui/MusicGameUI isn't in the 9.3.397 client)
 				if missingUI := miniGameMissingUI(row.ConfigID, bundles); len(missingUI) > 0 {
 					notes = append(notes, "MINI-GAME SCREEN MISSING: "+strings.Join(missingUI, ", "))

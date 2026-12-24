@@ -188,8 +188,8 @@ func rotationScopeOf(rotation gamedata.RotationEntry, all []gamedata.RotationEnt
 			}
 		}
 	}
-	// by its own rules, not the active rotation's: r04 plays Sweet Workshop (game 50)
-	// in another hub than r10, and what each has of it is its own
+	// by its own rules, not the active rotation's: r08 plays Sweet Workshop (game 50)
+	// in another hub than r14, and what each has of it is its own
 	games, _ := gamedata.RotationTable[struct {
 		HubID uint32 `json:"hub_id"`
 	}](rotation, "mini_game")

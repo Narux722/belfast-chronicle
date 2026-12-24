@@ -41,10 +41,10 @@ func TestLocal_CDN_FolderOfTheRotation(t *testing.T) {
 	}
 	scripts := write("comun/scripts64", "patched scripts")
 	page := write("comun/page_atlas", "the page of the last run")
-	write("rot/r07/bundles/mainuibanner/temp1", "carousel of r07")
-	write("rot/r07/bundles/ui/page_atlas", "the page of the r07 run")
-	write("rot/r07/tables.json", `{"activity_banner": {"9001": {"id": 9001, "pic": "temp1"}, "1": {"time": "stop"}}}`)
-	write("rot/r08/bundles/mainuibanner/temp1", "carousel of r08, longer")
+	write("rot/r11/bundles/mainuibanner/temp1", "carousel of r11")
+	write("rot/r11/bundles/ui/page_atlas", "the page of the r11 run")
+	write("rot/r11/tables.json", `{"activity_banner": {"9001": {"id": 9001, "pic": "temp1"}, "1": {"time": "stop"}}}`)
+	write("rot/r12/bundles/mainuibanner/temp1", "carousel of r12, longer")
 
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.Path, "$azhash$") {
@@ -101,15 +101,15 @@ func TestLocal_CDN_FolderOfTheRotation(t *testing.T) {
 			adds("patched scripts"), len(temp1), adds(temp1), len(contents), adds(string(contents)), len(page), adds(page))
 	}
 
-	theLoad("r07")
-	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r07", "the page of the r07 run"); got != want {
-		t.Fatalf("the list with r07:\n%q\nexpected\n%q", got, want)
+	theLoad("r11")
+	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r11", "the page of the r11 run"); got != want {
+		t.Fatalf("the list with r11:\n%q\nexpected\n%q", got, want)
 	}
-	if got := request("/android/resource/" + adds("carousel of r07")); got != "carousel of r07" {
-		t.Fatalf("r07's bundle by its md5: %q", got)
+	if got := request("/android/resource/" + adds("carousel of r11")); got != "carousel of r11" {
+		t.Fatalf("r11's bundle by its md5: %q", got)
 	}
 	if len(doneWith) != 1 || string(doneWith[0]["activity_banner"]["9001"]["pic"]) != `"temp1"` || string(doneWith[0]["activity_banner"]["1"]["time"]) != `"stop"` {
-		t.Fatalf("the tables file did not get r07's rows: %v", doneWith)
+		t.Fatalf("the tables file did not get r11's rows: %v", doneWith)
 	}
 	if strings.Join(doneFor, " ") != "mainuibanner/temp1 scripts64 ui/page_atlas" {
 		t.Fatalf("bundles for the tables file: %v", doneFor)
@@ -127,16 +127,16 @@ func TestLocal_CDN_FolderOfTheRotation(t *testing.T) {
 	}
 
 	// another rotation: its bundles, the common page back and another tables file (without rows)
-	theLoad("r08")
-	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r08, longer", "the page of the last run"); got != want {
-		t.Fatalf("the list with r08:\n%q\nexpected\n%q", got, want)
+	theLoad("r12")
+	if got, want := request("/android/hash/$azhash$9$3$397$x"), list("carousel of r12, longer", "the page of the last run"); got != want {
+		t.Fatalf("the list with r12:\n%q\nexpected\n%q", got, want)
 	}
 	if len(doneWith) != 2 || len(doneWith[1]) != 0 {
-		t.Fatalf("r08's tables file: made %d times, with %v", len(doneWith), doneWith)
+		t.Fatalf("r12's tables file: made %d times, with %v", len(doneWith), doneWith)
 	}
 
 	// a rotation without a folder, and the official calendar: the common ones
-	for _, rotation := range []string{"r09", ""} {
+	for _, rotation := range []string{"r13", ""} {
 		theLoad(rotation)
 		got := request("/android/hash/$azhash$9$3$397$x")
 		want := fmt.Sprintf("scripts64,15,%s\nmainuibanner/temp1,20,bbbb\nmainuibanner/temp2,30,cccc\nservidor/tablas,%d,%s\nui/page_atlas,%d,%s\n",
@@ -147,8 +147,8 @@ func TestLocal_CDN_FolderOfTheRotation(t *testing.T) {
 	}
 
 	// some rows that are not JSON: the load fails and says so
-	write("rot/r07/tables.json", `{"activity_banner": `)
-	runningRotation = func() string { return "r07" }
+	write("rot/r11/tables.json", `{"activity_banner": `)
+	runningRotation = func() string { return "r11" }
 	c.mu.Lock()
 	err = c.load()
 	c.mu.Unlock()

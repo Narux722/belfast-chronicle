@@ -13,7 +13,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestEngine_ShopWithVirtualPT: r08's Remaster shop (1000002) charges with
+// TestEngine_ShopWithVirtualPT: r12's Remaster shop (1000002) charges with
 // its PT, a virtual item (activity_shop_template resource_category 8,
 // 221001). The client shows the PT page's balance and lets buy; the server
 // only charged resources and items and refused every purchase. Now the item

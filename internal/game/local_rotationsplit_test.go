@@ -12,14 +12,14 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestLocal_Rotation_SplitInTwo: two rotations are two each now. r01 had, when it was
-// h04, all from April 2021 to July 2022, and is r01 and r02; h02 had all from April 2019
-// to November 2020, and is h02 and h03. What a commander did in the old one goes to the
+// TestLocal_Rotation_SplitInTwo: two rotations are two each now. h04 had all from April
+// 2021 to July 2022, and is r05 and r06; h02 had all from April 2019 to November 2020,
+// and is r02 and r03. What a commander did in the old one goes to the
 // half that has each event, with nothing lost and nothing in the wrong half, whether the
 // old one was already left when the data changed, was the active one and went on, or
 // was left for the other half in that same start.
 func TestLocal_Rotation_SplitInTwo(t *testing.T) {
-	for one, two := range map[string]string{"r01": "r02", "h02": "h03"} {
+	for one, two := range map[string]string{"r05": "r06", "r02": "r03"} {
 		t.Run(one, func(t *testing.T) { splitInTwo(t, one, two) })
 	}
 }
@@ -51,7 +51,7 @@ func splitInTwo(t *testing.T, one, two string) {
 	}
 	// what each half has and no other rotation of the test: a campaign several rotations
 	// open, as 3x Core Data, is nobody's own (and has no progress)
-	third, _ := after.Find("r10")
+	third, _ := after.Find("r14")
 	shared := rotationScopeOf(third, after.Rotations)
 	scopes := map[string]rotationScope{one: rotationScopeOf(first, after.Rotations), two: rotationScopeOf(second, after.Rotations)}
 	own := map[string]map[string][]uint32{}
@@ -70,13 +70,13 @@ func splitInTwo(t *testing.T, one, two string) {
 	}
 
 	for name, starts := range map[string][]gamedata.RotationConfig{
-		"left before the split":      {with(before, "r10"), with(after, "r10")},
+		"left before the split":      {with(before, "r14"), with(after, "r14")},
 		"active through the split":   {with(after, one)},
-		"active, then another one":   {with(after, one), with(after, "r10")},
-		"left in the same start":     {with(after, "r10")},
+		"active, then another one":   {with(after, one), with(after, "r14")},
+		"left in the same start":     {with(after, "r14")},
 		"to its half in one start":   nil,
-		"played on in the old slot":  {with(before, "r10"), with(before, one), with(before, "r10")},
-		"the first half comes first": {with(before, "r10"), with(after, one)},
+		"played on in the old slot":  {with(before, "r14"), with(before, one), with(before, "r14")},
+		"the first half comes first": {with(before, "r14"), with(after, one)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			store := newBase(t)
@@ -121,9 +121,9 @@ func splitInTwo(t *testing.T, one, two string) {
 			for _, config := range starts {
 				start(config)
 			}
-			for _, id := range []string{two, one, two, "r10", one} {
+			for _, id := range []string{two, one, two, "r14", one} {
 				start(with(after, id))
-				if id != "r10" {
+				if id != "r14" {
 					check(id)
 				}
 			}

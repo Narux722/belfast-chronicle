@@ -124,12 +124,12 @@ func withRotationOf(t *testing.T, activity uint32, from string) bool {
 }
 
 // TestLocal_Rotation_HubOfSailBoatInR03: hub 50 (Sail Boat) points to 5626
-// (Tempesta and the Sleeping Sea, r08) in client 9.3.397; with r05 active its
+// (Tempesta and the Sleeping Sea, r12) in client 9.3.397; with r09 active its
 // minigame is 5047 (Fountain of Youth) and the hub moves to 5047, so the
 // server gives tickets and the game does not stay at round 0
 // (SailBoatEquipUI:showUI, game_equip_round[0]).
 func TestLocal_Rotation_HubOfSailBoatInR03(t *testing.T) {
-	rot := rotationWith(t, 5047, 5626) // the Fountain of Youth one (r05 in the old numbering)
+	rot := rotationWith(t, 5047, 5626) // the Fountain of Youth one (r09 in the old numbering)
 	if rot == "" {
 		t.Skip("no rotation opens 5047 without 5626")
 	}
@@ -141,10 +141,10 @@ func TestLocal_Rotation_HubOfSailBoatInR03(t *testing.T) {
 	}
 }
 
-// TestLocal_Rotation_HubOfSailBoatInR06: with r08 (where 5626 is open) the
+// TestLocal_Rotation_HubOfSailBoatInR06: with r12 (where 5626 is open) the
 // hub stays as in the client.
 func TestLocal_Rotation_HubOfSailBoatInR06(t *testing.T) {
-	rot := rotationWith(t, 5626) // the Tempesta and the Sleeping Sea one (r08 in the old numbering)
+	rot := rotationWith(t, 5626) // the Tempesta and the Sleeping Sea one (r12 in the old numbering)
 	if rot == "" {
 		t.Skip("no rotation opens 5626")
 	}

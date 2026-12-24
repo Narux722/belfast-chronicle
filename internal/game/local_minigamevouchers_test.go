@@ -28,12 +28,12 @@ func TestLocal_MiniGameVouchersOfTheOpenShop(t *testing.T) {
 		voucher  [2]uint32
 		game     uint32
 	}{
-		{"r07", 51, [2]uint32{1, 608}, 60}, // its rounds list the first run's (1:385)
-		{"r08", 55, [2]uint32{1, 718}, 0},
-		{"r10", 60, [2]uint32{8, 221006}, 72}, // its rounds list the second run's (1:449)
-		{"r11", 64, [2]uint32{8, 221012}, 0},
-		{"r14", 71, [2]uint32{1, 702}, 0},
-		{"r16", 80, [2]uint32{8, 66142}, 0},
+		{"r11", 51, [2]uint32{1, 608}, 60}, // its rounds list the first run's (1:385)
+		{"r12", 55, [2]uint32{1, 718}, 0},
+		{"r14", 60, [2]uint32{8, 221006}, 72}, // its rounds list the second run's (1:449)
+		{"r15", 64, [2]uint32{8, 221012}, 0},
+		{"r18", 71, [2]uint32{1, 702}, 0},
+		{"r20", 80, [2]uint32{8, 66142}, 0},
 	} {
 		t.Run(c.rotation, func(t *testing.T) {
 			var rotation map[string]any

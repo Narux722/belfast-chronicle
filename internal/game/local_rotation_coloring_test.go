@@ -73,7 +73,7 @@ func TestLocal_Rotation_ColoringNamesItsScreen(t *testing.T) {
 
 // TestLocal_Rotation_ColoringPicturesPay: every picture of the coloring books a rotation
 // opens gives something when it is finished. The tables pair each with an award only the
-// official server knew, and those of h02, r02, r03, r04 and r05 had none here: Dreams of
+// official server knew, and those of r02, r06, r07, r08 and r09 had none here: Dreams of
 // Love and Peace didn't give Little Illustrious.
 func TestLocal_Rotation_ColoringPicturesPay(t *testing.T) {
 	books, rotations := 0, openedByRotations(t)

@@ -1,6 +1,6 @@
 package e2e
 
-// Rotation test, phase 2: with r06 active in a copy, random daily missions
+// Rotation test, phase 2: with r10 active in a copy, random daily missions
 // (50344), "defeat the boss with Guam afloat" (sub_type 16, list 50345) and
 // the music minigame (hub 12, activity 5310). Variables: E2E_ADDR, E2E_DB,
 // E2E_ADMIN (the test server's panel).

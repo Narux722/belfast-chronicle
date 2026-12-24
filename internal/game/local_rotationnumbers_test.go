@@ -37,9 +37,9 @@ func numberedBefore(t *testing.T, after gamedata.RotationConfig, split bool) gam
 // TestLocal_Rotation_NewNumbers: a base that played every rotation under the old
 // numbers finds in each one, under its new number, all that was done in it: whichever
 // was being played at the update, whichever is the active one at the first start with
-// the new numbers, and whether the first two of the line were one or two. The number
-// h04 was one of them and is the old h03's now, and the new h03 is half of the old h02:
-// all of them were played in the same base. Nothing is in another rotation, nothing is
+// the new numbers, and whether the h04 of then was one or two. The numbers r01 to r06
+// were others' and are now the ones of the past, and the new r03 is half of the old
+// h02: all of them were played in the same base. Nothing is in another rotation, nothing is
 // lost, and the start after changes nothing.
 func TestLocal_Rotation_NewNumbers(t *testing.T) {
 	after, _, ok, err := gamedata.ReadRotation()
@@ -62,7 +62,7 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 		}
 	}
 	for _, rotation := range after.Rotations {
-		if rotation.Was == "" && rotation.ID != "h03" {
+		if rotation.Was == "" && rotation.ID != "r03" {
 			t.Errorf("%s doesn't say the number it had: what was done in it stays behind", rotation.ID)
 		}
 		own[rotation.ID] = map[string][]uint32{}
@@ -89,7 +89,7 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 		}
 		return old
 	}
-	for old, want := range map[string]string{"r08": "r10", "h04": "r01", "h03": "h04", "h02": "h02"} {
+	for old, want := range map[string]string{"r08": "r14", "h04": "r05", "h03": "r04", "h02": "r02", "h01": "r01", "r14": "r20"} {
 		if got := now(old); got != want {
 			t.Fatalf("%s is %s, want %s", old, got, want)
 		}
@@ -98,16 +98,16 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 	for _, split := range []bool{false, true} {
 		before := numberedBefore(t, after, split)
 		for _, test := range []struct{ name, played, first string }{
-			{"goes on with the one played", "r08", "r10"},
+			{"goes on with the one played", "r08", "r14"},
 			{"the number played is another's now", "r08", "r08"}, // r08 typed from habit
-			{"starts with the one the files bring", "r05", "r15"},
-			{"goes on with the first", "h04", "r01"},
-			{"the second half first", "h04", "r02"},
-			{"goes on with a half of the past", "h02", "h02"},
-			{"the other half of the past first", "h02", "h03"},
-			{"the number played is a new one's now", "h03", "h03"},
-			{"the number played is the one of the past's now", "h04", "h04"},
-			{"the last one", "r14", "r16"},
+			{"starts with the one the files bring", "r05", "r19"},
+			{"goes on with the first half", "h04", "r05"},
+			{"the second half first", "h04", "r06"},
+			{"goes on with a half of the past", "h02", "r02"},
+			{"the other half of the past first", "h02", "r03"},
+			{"the number played is a new one's now", "r03", "r03"},
+			{"the number played is the one of the past's now", "r04", "r04"},
+			{"the last one", "r14", "r20"},
 			{"no rotation", "r08", ""},
 		} {
 			t.Run(fmt.Sprintf("%s, split %t", test.name, split), func(t *testing.T) {
@@ -142,7 +142,7 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 						play(now("h05"))
 					}
 					if rotation.ID == "h02" {
-						play("h03")
+						play("r03")
 					}
 				}
 				start(with(before, test.played))
@@ -162,7 +162,7 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 					}
 				}
 				// the second half of one that was split stays live until it is entered
-				live := map[string]bool{"h03": true, "r02": !split}
+				live := map[string]bool{"r03": true, "r06": !split}
 				for _, rotation := range slices.Concat(after.Rotations, after.Rotations[:4]) {
 					start(with(after, rotation.ID))
 					live[rotation.ID] = false
@@ -200,15 +200,15 @@ func TestLocal_Rotation_NewNumbers(t *testing.T) {
 // once.
 func TestLocal_Rotation_NewNumbersOfABaseThatWentBack(t *testing.T) {
 	store := newBase(t)
-	config := gamedata.RotationConfig{Generation: "new", Renumbers: "old", Rotations: []gamedata.RotationEntry{{ID: "r03", Was: "r01"}, {ID: "r04", Was: "r02"}}}
+	config := gamedata.RotationConfig{Generation: "new", Renumbers: "old", Rotations: []gamedata.RotationEntry{{ID: "r07", Was: "r05"}, {ID: "r08", Was: "r06"}}}
 	at := time.Unix(1_800_000_000, 0)
 	slot := func(day, activity int) rotationSlot {
 		return rotationSlot{SavedAt: at.AddDate(0, 0, day).Format(time.RFC3339), Tables: map[string][]db.SlotRow{"commander_activities": {{"activity_id": int64(activity)}}}}
 	}
 	err := store.InTx(t.Context(), func(q *db.Queries) error {
 		for key, saved := range map[string]rotationSlot{
-			"rotation/slot/new/r03": slot(1, 13), "rotation/slot/old/r01": slot(2, 1), // the old one is the last
-			"rotation/slot/new/r04": slot(4, 14), "rotation/slot/old/r02": slot(3, 2),
+			"rotation/slot/new/r07": slot(1, 13), "rotation/slot/old/r05": slot(2, 1), // the old one is the last
+			"rotation/slot/new/r08": slot(4, 14), "rotation/slot/old/r06": slot(3, 2),
 		} {
 			if err := writeSlotJSON(t.Context(), q, key, saved); err != nil {
 				return err
@@ -219,8 +219,8 @@ func TestLocal_Rotation_NewNumbersOfABaseThatWentBack(t *testing.T) {
 				return err
 			}
 		}
-		for key, want := range map[string]int64{"rotation/slot/new/r03": 1, "rotation/slot/new/r04": 14, "rotation/slot/old/r01": 0, "rotation/slot/old/r02": 0,
-			"rotation/slot-old/" + at.Format("20060102-150405") + "/new/r03": 13, "rotation/slot-old/" + at.Format("20060102-150405") + "/new/r04": 2} {
+		for key, want := range map[string]int64{"rotation/slot/new/r07": 1, "rotation/slot/new/r08": 14, "rotation/slot/old/r05": 0, "rotation/slot/old/r06": 0,
+			"rotation/slot-old/" + at.Format("20060102-150405") + "/new/r07": 13, "rotation/slot-old/" + at.Format("20060102-150405") + "/new/r08": 2} {
 			var got rotationSlot
 			if _, err := readSlotJSON(t.Context(), q, key, &got); err != nil {
 				return err
@@ -233,14 +233,14 @@ func TestLocal_Rotation_NewNumbersOfABaseThatWentBack(t *testing.T) {
 				t.Errorf("%s holds %d, want %d", key, id, want)
 			}
 		}
-		// a mark written after the numbers changed is the new set's: r01 of it stays
-		if err := q.SetLocalSetting(t.Context(), mapEventSetting, []byte("r01:2")); err != nil {
+		// a mark written after the numbers changed is the new set's: r05 of it stays
+		if err := q.SetLocalSetting(t.Context(), mapEventSetting, []byte("r05:2")); err != nil {
 			return err
 		}
 		if err := renumberRotations(t.Context(), q, config, at); err != nil {
 			return err
 		}
-		if mark, err := q.GetLocalSetting(t.Context(), mapEventSetting); err != nil || string(mark) != "r01:2" {
+		if mark, err := q.GetLocalSetting(t.Context(), mapEventSetting); err != nil || string(mark) != "r05:2" {
 			t.Errorf("the mark is %q (%v)", mark, err)
 		}
 		return nil

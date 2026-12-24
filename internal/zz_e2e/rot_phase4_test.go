@@ -1,7 +1,7 @@
 package e2e
 
-// Rotation test, phase 4: an end-to-end walk of rotation r06 on a copy, as a
-// player would do it. It writes a markdown report (E2E_OUT/qa-r06.md).
+// Rotation test, phase 4: an end-to-end walk of rotation r10 on a copy, as a
+// player would do it. It writes a markdown report (E2E_OUT/qa-r10.md).
 // Variables: E2E_ADDR, E2E_DB, E2E_ADMIN (the test server's panel), E2E_DATA
 // (the copy of data the server uses), E2E_OUT.
 
@@ -65,7 +65,7 @@ func (r *p4Report) write(path string) {
 // p4Data is what the tour reads from the data copy.
 type p4Data struct {
 	acts       map[uint32]p4Act
-	r06        []uint32
+	r10        []uint32
 	ptTargets  map[uint32][]uint32 // activity_event_pt by id
 	taskTarget map[uint32]uint32
 }
@@ -146,9 +146,9 @@ func p4Load(t *testing.T) p4Data {
 		t.Fatalf("event_rotation.json: %v", err)
 	}
 	for _, r := range rotation.Rotations {
-		if r.ID == "r06" {
+		if r.ID == "r10" {
 			for _, e := range r.Events {
-				data.r06 = append(data.r06, e.Activities...)
+				data.r10 = append(data.r10, e.Activities...)
 			}
 		}
 	}
@@ -173,7 +173,7 @@ func p4Load(t *testing.T) p4Data {
 
 func (d p4Data) ofType(kind uint32) []uint32 {
 	var ids []uint32
-	for _, id := range d.r06 {
+	for _, id := range d.r10 {
 		if d.acts[id].Type == kind {
 			ids = append(ids, id)
 		}
@@ -211,7 +211,7 @@ func TestRotPhase4(t *testing.T) {
 		out = os.TempDir()
 	}
 	r := &p4Report{t: t}
-	defer r.write(filepath.Join(out, "qa-r06.md"))
+	defer r.write(filepath.Join(out, "qa-r10.md"))
 
 	// 1. login
 	c, burst := fleetRelogin(t, env, 1)
@@ -225,13 +225,13 @@ func TestRotPhase4(t *testing.T) {
 	r.check("Login", "commander 1's login", "every answer at 0", fmt.Sprintf("%d packets, %d with an error", len(burst), bad), bad == 0)
 	open := p4Open(burst)
 	var missing []uint32
-	for _, id := range data.r06 {
+	for _, id := range data.r10 {
 		if _, ok := open[id]; !ok {
 			missing = append(missing, id)
 		}
 	}
-	r.check("r06's activities open", "SC_11200", "the rotation's 51 (the validation already removed 50329, 50337 and 2 duplicates)",
-		fmt.Sprintf("%d of %d open; missing %v", len(data.r06)-len(missing), len(data.r06), missing), len(missing) == 0)
+	r.check("r10's activities open", "SC_11200", "the rotation's 51 (the validation already removed 50329, 50337 and 2 duplicates)",
+		fmt.Sprintf("%d of %d open; missing %v", len(data.r10)-len(missing), len(data.r10), missing), len(missing) == 0)
 	var retired []uint32
 	for _, id := range []uint32{51401, 51402, 51404, 51409, 51413, 50661, 50670, 7031, 7032, 4, 9, 30209, 51688} {
 		if _, ok := open[id]; ok {
@@ -242,12 +242,12 @@ func TestRotPhase4(t *testing.T) {
 	lists := 0
 	if list, ok := Find[*protobuf.SC_20201](burst); ok {
 		for _, a := range list.GetInfo() {
-			if slices.Contains(data.r06, a.GetActId()) {
+			if slices.Contains(data.r10, a.GetActId()) {
 				lists++
 			}
 		}
 	}
-	r.check("r06's mission lists", "SC_20201", "the open type 13 lists", fmt.Sprintf("%d r06 lists (type 13 in the rotation: %d)", lists, len(data.ofType(13))), lists > 0)
+	r.check("r10's mission lists", "SC_20201", "the open type 13 lists", fmt.Sprintf("%d r10 lists (type 13 in the rotation: %d)", lists, len(data.ofType(13))), lists > 0)
 	ships := fleetGroups(burst)[1].GetShipList()
 
 	// 2. one map per event
@@ -351,7 +351,7 @@ func TestRotPhase4(t *testing.T) {
 	// 10. missions: everything claimable of each type 13 list
 	if list, ok := Find[*protobuf.SC_20201](burst); ok {
 		for _, a := range list.GetInfo() {
-			if !slices.Contains(data.r06, a.GetActId()) {
+			if !slices.Contains(data.r10, a.GetActId()) {
 				continue
 			}
 			var ready []uint32
@@ -429,7 +429,7 @@ func TestRotPhase4(t *testing.T) {
 }
 
 // TestRotPhase4Official: with the test server back on the official
-// calendar, nothing of r06 stays open.
+// calendar, nothing of r10 stays open.
 func TestRotPhase4Official(t *testing.T) {
 	env := fleetEnvOrSkip(t)
 	data := p4Load(t)
@@ -437,13 +437,13 @@ func TestRotPhase4Official(t *testing.T) {
 	defer c.Close()
 	open := p4Open(burst)
 	var still []uint32
-	for _, id := range data.r06 {
+	for _, id := range data.r10 {
 		if _, ok := open[id]; ok {
 			still = append(still, id)
 		}
 	}
-	t.Logf("official calendar: %d activities open; of r06 still %v", len(open), still)
+	t.Logf("official calendar: %d activities open; of r10 still %v", len(open), still)
 	if len(still) > 0 {
-		t.Errorf("r06 activities are left open: %v", still)
+		t.Errorf("r10 activities are left open: %v", still)
 	}
 }

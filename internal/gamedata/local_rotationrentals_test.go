@@ -84,8 +84,8 @@ func TestLocal_Rotation_NumbersOfATable(t *testing.T) {
 
 // TestLocal_Rotation_EachRentsOutfits: with the data of the repo, every rotation
 // but the first, of before there were any, has outfits for rent, each skin once
-// and for one voucher, and shows their entrance; what r16 rents are the ones of
-// its event, and r03, Taihou's of "A Text From Taihou", on a row that rents
+// and for one voucher, and shows their entrance; what r20 rents are the ones of
+// its event, and r07, Taihou's of "A Text From Taihou", on a row that rents
 // another today. The voucher they cost
 // is the one the game counts (gameset skin_ticket), which the tasks of its
 // activities that gave another give.
@@ -129,7 +129,7 @@ func TestLocal_Rotation_EachRentsOutfits(t *testing.T) {
 			rented = append(rented, run.row)
 			skins[run.skin] = true
 		}
-		if (len(rented) == 0) != (rotation.ID == "h01") || len(skins) != len(rented) {
+		if (len(rented) == 0) != (rotation.ID == "r01") || len(skins) != len(rented) {
 			t.Errorf("%s rents %d outfits of %d skins", rotation.ID, len(rented), len(skins))
 		}
 		rules, err := rentalRules(config, rotation, nil, activities, outfits, json.RawMessage(`"window"`), day(t, "2026-12-22"))
@@ -159,11 +159,11 @@ func TestLocal_Rotation_EachRentsOutfits(t *testing.T) {
 				t.Errorf("%s: the row %d is left with %v", rotation.ID, id, set[id])
 			}
 		}
-		if taihou := set[90155]["effect_args"]; (rotation.ID == "r03") != (taihou == "[307074]") {
+		if taihou := set[90155]["effect_args"]; (rotation.ID == "r07") != (taihou == "[307074]") {
 			t.Errorf("%s: the row 90155 rents %q", rotation.ID, taihou)
 		}
-		if rotation.ID == "r16" && !slices.Equal(rented, []uint32{90573, 90574, 90575}) {
-			t.Errorf("r16 rents %v", rented)
+		if rotation.ID == "r20" && !slices.Equal(rented, []uint32{90573, 90574, 90575}) {
+			t.Errorf("r20 rents %v", rented)
 		}
 		var open []uint32
 		for _, event := range rotation.Events {

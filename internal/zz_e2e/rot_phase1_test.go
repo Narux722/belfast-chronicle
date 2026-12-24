@@ -1,6 +1,6 @@
 package e2e
 
-// Rotation test, phase 1: with r06 active in a copy, event PT in a
+// Rotation test, phase 1: with r10 active in a copy, event PT in a
 // Snowrealm chapter, PT in page 50463's data1, PT claim, a purchase in shop
 // 50464 (and one more than the limit) and frame 50470. Variables: E2E_ADDR,
 // E2E_DB.

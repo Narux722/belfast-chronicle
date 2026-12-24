@@ -13,7 +13,7 @@ import (
 )
 
 // TestEngine_BattlesOfStagesOfBoss: From Zero to Hero's strongholds (5260,
-// r07) are fought with SYSTEM_BOSS_SINGLE (16). The server answered an empty
+// r11) are fought with SYSTEM_BOSS_SINGLE (16). The server answered an empty
 // SC_40004: without EXP, rewards, a won stage or missions. Now the victory
 // gives the wiki's rewards, saves the stage and counts the day's fight; the
 // castle (1004, count 1) does not allow a second.
