@@ -10,14 +10,23 @@ package game
 //   - data1 is the places opened on top of the first ones, data2 the
 //     coins, data1_list the ship of each place (0 empty); config_data[1] is
 //     [the coin's icon item, a place's cost, places that can be opened,
-//     morale per tick, the first places];
+//     morale per tick, the first places (none when it isn't there, the resort of
+//     2022)]; config_data[2] is [what opening a place gives, the server's drop],
+//     a resource (the resort's: 290, the Onsen Souvenir Voucher of its shop
+//     4606), or zeros;
 //   - CS_11202 cmd 1 opens a place (AddSlotCount: data1 + 1, the place
 //     empty, data2 - its cost; the page asks only with coins enough and
 //     places left), cmd 2 sets places (kvargs1 {key place, value ship or
 //     0}; the dock picker leaves out the event's lent ships);
 //   - a drop of a virtual_type 24 item adds its count to the data2 of its
 //     link_id activity when that is an open hot spring (Onsen Notes 59486
-//     for 4981, Hot Springs Pass 65749 for 6030);
+//     for 4981, Hot Springs Pass 65749 for 6030, Onsen Resort Coins 59370 for
+//     4604);
+//   - one voucher a place: the resort has nine places to open and nine things in
+//     its shop, at a voucher each ("Every purchased slot also gave a voucher for
+//     the Souvenir Shop" [wiki EN: Vacation Resort, Open-Air Onsen]; "Onsen
+//     Souvenir Voucher will be available when the Onsen is expanded", notice of
+//     2022-12-22);
 //   - the ships in the pool recover config_data[1][4] more morale per tick
 //     and up to the backyard's bound: the client's recovery; the server
 //     keeps no morale tick of its own.
@@ -48,18 +57,23 @@ var (
 )
 
 // hotSpringRules is config_data[1]: [icon item, a place's cost, places to
-// open, morale per tick, first places].
+// open, morale per tick, first places]; and the resource opening one gives,
+// config_data[2]'s, 0 when none.
 type hotSpringRules struct {
-	cost, openable, first uint32
+	cost, openable, first, gives uint32
 }
 
 func hotSpringRulesOf(config activityConfig) hotSpringRules {
 	var data [][]uint32
 	_ = json.Unmarshal(config.ConfigData, &data)
-	if len(data) == 0 || len(data[0]) < 5 {
+	if len(data) == 0 || len(data[0]) < 4 {
 		return hotSpringRules{}
 	}
-	return hotSpringRules{cost: data[0][1], openable: data[0][2], first: data[0][4]}
+	rules := hotSpringRules{cost: data[0][1], openable: data[0][2], first: argAt(data[0], 4)}
+	if len(data) > 1 {
+		rules.gives = argAt(data[1], 0)
+	}
+	return rules
 }
 
 // hotSpringCoins are the virtual_type 24 items, by the activity they count
@@ -117,6 +131,7 @@ func hotSpringInfo(ctx context.Context, q *db.Queries, commanderID uint32, info 
 // hotSpringOperation is the pool's CS_11202.
 func (game *Game) hotSpringOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
 	ctx := context.Background()
+	var awards []*protobuf.DROPINFO
 	err := game.tx(ctx, client, func(tx *Tx) error {
 		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
 		if err != nil {
@@ -133,6 +148,9 @@ func (game *Game) hotSpringOperation(client *connection.Client, config activityC
 			}
 			state.Data1++
 			state.Data2 -= rules.cost
+			if rules.gives != 0 {
+				awards = configDrops([][]uint32{{dropTypeResource, rules.gives, 1}})
+			}
 		case 2: // SpringActivity.OPERATION_SETSHIP
 			if state.Data1List, err = tx.setHotSpringShips(state, rules, req.GetKvargs1()); err != nil {
 				return err
@@ -140,7 +158,10 @@ func (game *Game) hotSpringOperation(client *connection.Client, config activityC
 		default:
 			return errActivityUnhandled
 		}
-		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		return tx.grantDrops(awards)
 	})
 	if refused(err) {
 		return game.refuseActivityOperation(client, req, config, true, err)
@@ -148,7 +169,7 @@ func (game *Game) hotSpringOperation(client *connection.Client, config activityC
 	if err != nil {
 		return err
 	}
-	return client.Send(&protobuf.SC_11203{Result: result(nil)})
+	return client.Send(&protobuf.SC_11203{Result: result(nil), AwardList: awards})
 }
 
 // setHotSpringShips puts each ship of places in its place (0 empties it):
