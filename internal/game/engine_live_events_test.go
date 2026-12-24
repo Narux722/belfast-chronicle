@@ -353,7 +353,7 @@ func TestEngine_LiveEvents_OutfitsBought(t *testing.T) {
 		t.Fatalf("the page lists %d outfits and the bags %v", len(shops), bags)
 	}
 	buy := func(shop uint32) []uint32 {
-		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
+		tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, false, time.Now()) })
 		return toldData1(tx, page)
 	}
 	if told := buy(shops[0]); !slices.Equal(told, []uint32{1}) {
@@ -476,7 +476,7 @@ func TestEngine_LiveEvents_CouponEarned(t *testing.T) {
 	openTestActivity(t, page, activityTypeSkinCouponCounting)
 	lists := configDataLists(activityConfigs[page].ConfigData)
 	c := newTestCommander(t, game.DB, time.Now())
-	tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(lists[1][0], time.Now()) })
+	tx, _ := inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(lists[1][0], false, time.Now()) })
 	if told := toldData1(tx, page); !slices.Equal(told, []uint32{1}) {
 		t.Errorf("an outfit tells %v", told)
 	}
@@ -486,6 +486,50 @@ func TestEngine_LiveEvents_CouponEarned(t *testing.T) {
 	}
 	if login := loginInfo(t, game, c.ID, page).GetData1(); login != 2 {
 		t.Errorf("%d coupons at the login", login)
+	}
+}
+
+// TestEngine_LiveEvents_CouponsOfTheEvent: the outfits bought before the event, or with a
+// coupon, earn none in it; the coupons claimed stay claimed, and the next outfit gives one.
+func TestEngine_LiveEvents_CouponsOfTheEvent(t *testing.T) {
+	const page = 50239
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, time.Now())
+	lists := configDataLists(activityConfigs[page].ConfigData)
+	closeTestActivity(t, page)
+	buy := func(shop uint32, coupon bool) {
+		t.Helper()
+		inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, coupon, time.Now()) })
+	}
+	buy(lists[1][0], false)
+	buy(lists[1][1], false)
+	config := openTestActivity(t, page, activityTypeSkinCouponCounting)
+	left := func() uint32 { return loginInfo(t, game, c.ID, page).GetData1() }
+	claim := func() uint32 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(page), Cmd: proto.Uint32(1)}).GetResult()
+	}
+	if left() != 0 || claim() == 0 {
+		t.Errorf("%d coupons for the outfits of before", left())
+	}
+	buy(lists[1][2], true)
+	if left() != 0 {
+		t.Errorf("%d coupons for an outfit bought with one", left())
+	}
+	// two claimed as they were counted before
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		state.Data2 = 2
+		return tx.SaveActivity(tx.ctx, db.SaveActivityParams(state))
+	})
+	if left() != 0 {
+		t.Errorf("%d coupons with the two of before claimed", left())
+	}
+	buy(lists[1][3], false)
+	if left() != 1 || claim() != 0 || left() != 0 || claim() == 0 {
+		t.Errorf("an outfit of the event: %d left after claiming its coupon", left())
 	}
 }
 
@@ -499,7 +543,7 @@ func TestEngine_LiveEvents_SaleTiersOnce(t *testing.T) {
 	shops := gamedata.IDs(activityConfigs[page].ConfigData)
 	buy := func(shops ...uint32) {
 		for _, shop := range shops {
-			inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, time.Now()) })
+			inTx(t, game, c.ID, func(tx *Tx) error { return tx.outfitBought(shop, false, time.Now()) })
 		}
 	}
 	claim := func(tier uint32) uint32 {

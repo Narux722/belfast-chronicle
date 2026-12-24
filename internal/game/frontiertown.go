@@ -684,7 +684,7 @@ func (game *Game) frontierPioneerAffinity(ctx context.Context, commanderID uint3
 		exp.Intimacy = proto.Uint32(exp.GetIntimacy() + tables.favor)
 		for i := range ships.updated {
 			if ships.updated[i].ID == exp.GetShipId() {
-				ships.updated[i].Intimacy = min(ships.updated[i].Intimacy+tables.favor, maxIntimacy)
+				ships.updated[i].Intimacy = raiseIntimacy(ships.updated[i], tables.favor) // an oathed ship's goes over 100
 			}
 		}
 	}

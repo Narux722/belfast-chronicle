@@ -138,6 +138,8 @@ The longest list of fixes so far. What a player notices first:
 - **Two mini-games that never opened**: Round Up The Resistance (hololive), whose stages open with the three stars of T1 to T6, and Decryption (Northern Overture), with an attempt for every 200 points of the event. With them, the Team Emblem and the Intel Report - Arctic Stronghold.
 - **Manjuu Misadventures**, the tower of the Manjuu Celebration Plaza, keeps the best height and scores, and its three albums give what they show.
 - **The New Year shrines from 2022 on**: a card not sent isn't lost, up to seven, and each one sent gives the commander two wishes, which stay until made. They came back every day, sent or not.
+- **The coupons for outfits bought** (Black Friday and others) count the ones bought during the event, not all of them since the first day; and an oathed ship who is a pioneer of the frontier town no longer drops to 100 affinity with a victory.
+- Looking at a guild in the panel no longer lowers the score of a mission that ends at that moment.
 
 ## Rewards, missions and the depot
 

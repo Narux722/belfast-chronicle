@@ -93,6 +93,9 @@ const (
 	// a SKIN_COUPON_COUNTING activity's lucky bags bought (item key the pay
 	// id), not sent, and those of a page of outfits bought (CountCouponPack)
 	couponPackList = 2
+	// a SKIN_COUPON_COUNTING activity's outfits bought at full price while it runs (item
+	// key the shop id; 0, the coupons claimed before they were counted here), not sent
+	couponSkinList = 3
 	// a SHOP_SELECTABLE activity's goods bought (item key the goods id),
 	// sent as data1_list / data2_list
 	selectableBoughtList = 1
@@ -488,7 +491,7 @@ func (tx *Tx) buyWithSkinCoupon(config activityConfig, cmd, shopID uint32, now t
 		return "", err
 	}
 	// a skin shop purchase as any other
-	if err := tx.outfitBought(shopID, now); err != nil {
+	if err := tx.outfitBought(shopID, true, now); err != nil {
 		return "", err
 	}
 	state.Data2++
@@ -546,22 +549,21 @@ var outfitVouchers = map[uint32]uint32{5653: 5654}
 // outfitBought counts an outfit bought in the skin shop, with a coupon or not:
 // the missions ("Purchase a total of 3 skins from the Skin Shop", target_id the
 // shop ids), the pages that count them, and the coupons a full price one earns.
-func (tx *Tx) outfitBought(shop uint32, now time.Time) error {
+func (tx *Tx) outfitBought(shop uint32, withCoupon bool, now time.Time) error {
 	tx.event(TaskEvent{SubType: TaskSubBuySkin, Target: shop, Count: 1})
-	// the coupons come out of that counter (couponsEarned)
-	tx.afterEvents(func() error {
-		for _, config := range openActivities(now) {
-			if config.Type != activityTypeSkinCouponCounting {
-				continue
+	for _, config := range openActivities(now) {
+		if withCoupon || config.Type != activityTypeSkinCouponCounting {
+			continue
+		}
+		if lists := configDataLists(config.ConfigData); len(lists) > 1 && slices.Contains(lists[1], shop) {
+			if err := tx.countCouponSkin(config, shop); err != nil {
+				return err
 			}
-			if lists := configDataLists(config.ConfigData); len(lists) > 1 && slices.Contains(lists[1], shop) {
-				if err := tx.tellKept(config, now); err != nil {
-					return err
-				}
+			if err := tx.tellKept(config, now); err != nil {
+				return err
 			}
 		}
-		return nil
-	})
+	}
 	return tx.countOutfit(now, func(page activityConfig) bool { return slices.Contains(gamedata.IDs(page.ConfigData), shop) })
 }
 
@@ -615,37 +617,52 @@ func (tx *Tx) tellKept(config activityConfig, now time.Time) error {
 	return tx.tellActivity(config, state, now)
 }
 
-// couponsEarned are the coupons a SKIN_COUPON_COUNTING activity gave so far:
-// one per config_data[2] skin bought in the skin shop without a coupon (its
-// TaskSubBuySkin counter less the coupon purchases) and one per lucky bag
-// counted by CountCouponPack.
-func couponsEarned(ctx context.Context, q *db.Queries, commanderID uint32, config activityConfig, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) (uint32, error) {
-	lists := configDataLists(config.ConfigData)
-	if len(lists) < 2 {
-		return 0, nil
-	}
-	counters, err := listTaskCounters(ctx, q, commanderID)
+// countCouponSkin counts an outfit bought at its full price for the activity's coupons.
+func (tx *Tx) countCouponSkin(config activityConfig, shop uint32) error {
+	kept, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, couponSkinList)
 	if err != nil {
-		return 0, err
+		return err
 	}
-	withCoupon := map[uint32]uint32{}
-	for id, byList := range keyValues {
-		if activityConfigs[id].Type != activityTypeSkinCoupon {
-			continue
+	if len(kept) == 0 { // the first one: with the ones claimed before
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
 		}
-		for _, entry := range byList[couponBoughtList] {
-			withCoupon[entry.GetKey()] += entry.GetValue()
+		keyValues, err := activityKeyValues(tx.ctx, tx.Queries, tx.commanderID)
+		if err != nil {
+			return err
+		}
+		if err := tx.SetActivityKeyValue(tx.ctx, tx.commanderID, config.ID, couponSkinList, 0, couponsEarned(config, state, keyValues)-couponBags(config, keyValues)); err != nil {
+			return err
 		}
 	}
-	earned := uint32(0)
-	for _, shop := range lists[1] {
-		bought := counters[taskCounterKey{TaskSubBuySkin, shop}]
-		earned += bought - min(bought, withCoupon[shop])
-	}
+	return tx.AddActivityKeyValue(tx.ctx, db.AddActivityKeyValueParams{CommanderID: tx.commanderID, ActivityID: config.ID, ListKey: couponSkinList, ItemKey: shop, Value: 1})
+}
+
+// couponBags are the coupons of the lucky bags a SKIN_COUPON_COUNTING activity counted.
+func couponBags(config activityConfig, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) uint32 {
+	bags := uint32(0)
 	for _, entry := range keyValues[config.ID][couponPackList] {
+		bags += entry.GetValue()
+	}
+	return bags
+}
+
+// couponsEarned are the coupons a SKIN_COUPON_COUNTING activity gave so far: one per
+// config_data[2] skin bought in the skin shop without a coupon while it runs, and one per
+// lucky bag counted by CountCouponPack. The outfits of before the event, or of another
+// one with the same list, give none.
+func couponsEarned(config activityConfig, state db.CommanderActivity, keyValues map[uint32]map[uint32][]*protobuf.KEYVALUE_P11) uint32 {
+	bags := couponBags(config, keyValues)
+	kept := keyValues[config.ID][couponSkinList]
+	if len(kept) == 0 { // none counted here: the ones claimed, which data2 has
+		return max(bags, state.Data2)
+	}
+	earned := bags
+	for _, entry := range kept {
 		earned += entry.GetValue()
 	}
-	return earned, nil
+	return earned
 }
 
 // claimSkinCoupons claims a SKIN_COUPON_COUNTING activity's coupons (cmd 1):
@@ -669,10 +686,7 @@ func (tx *Tx) claimSkinCoupons(config activityConfig, cmd uint32, now time.Time)
 	if err != nil {
 		return nil, err
 	}
-	earned, err := couponsEarned(tx.ctx, tx.Queries, tx.commanderID, config, keyValues)
-	if err != nil {
-		return nil, err
-	}
+	earned := couponsEarned(config, state, keyValues)
 	if earned <= state.Data2 {
 		return nil, errNothingToClaim
 	}
@@ -1553,10 +1567,7 @@ func eventPageInfo(ctx context.Context, q *db.Queries, commanderID uint32, confi
 		}
 		info.Data1 = proto.Uint32(coupons)
 	case activityTypeSkinCouponCounting:
-		earned, err := couponsEarned(ctx, q, commanderID, config, keyValues)
-		if err != nil {
-			return err
-		}
+		earned := couponsEarned(config, state, keyValues)
 		info.Data1 = proto.Uint32(earned - min(earned, state.Data2))
 	case activityTypeLinkCollect:
 		counts, err := linkCollectCounts(ctx, q, commanderID, tables.guides[config.ID], keyValues[config.ID][collectedList])
