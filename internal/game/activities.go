@@ -372,6 +372,18 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the Mid-Autumn dice (moondice.go)
 	case activityTypeMoonDice:
 		return (*Game).moonDiceOperation
+	// motor: the Nian Beast (nianbeast.go)
+	case activityTypeNianBeast:
+		return (*Game).nianBeastOperation
+	// motor: the battles without a fleet, a prize a day (dodgem.go)
+	case activityTypeDodgem, activityTypeSubmarineRun:
+		return (*Game).dodgemOperation
+	// motor: the Purification Virtual Space (blackwhite.go)
+	case activityTypeBlackWhite:
+		return (*Game).blackWhiteOperation
+	// motor: the Manjuu Chronicles (expedition.go)
+	case activityTypeExpedition:
+		return (*Game).expeditionOperation
 	// motor: the prize pools (lottery.go)
 	case activityTypeLottery:
 		return (*Game).lotteryOperation
