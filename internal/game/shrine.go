@@ -1,8 +1,8 @@
 package game
 
 // motor: the New Year shrine's page (activity type 63, SHRINE):
-// 30300, 4603, 5142, 5720 and 50298, the seven wishes that end in a New
-// Year's invitation.
+// 30300, 830, 4203, 4603, 5142, 5720 and 50298, the seven wishes that end in a
+// New Year's invitation.
 //
 // What the client fixes [client: view/activity/subpages/newyearshrinepage.lua
 // and its 2023 to 2025 pages; view/activity/corepage/winterfestival2025/
@@ -24,12 +24,15 @@ package game
 // The prize isn't in the client's rows. [wiki EN: Vacation Resort,
 // Light-Chasing Sea of Stars, Substellar Crepuscule ("Complete the mini-game
 // each day for seven (7) days to get the Blessings and New Year's Invitations
-// <year>"); the 2025 page's own text ("Collect 7 Winter Wishes to get the
+// <year>"); its notices of 2020-12-29 and 2021-12-29 ("Collect 7 Origami Cranes to
+// get the limited item New Year's Invitation"); the 2025 page's own text ("Collect 7 Winter Wishes to get the
 // limited item, Wish-Fulfilling Card")]: the invitation of that year, the
 // client's item of that name (item_data_statistics, usage_invitation).
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"slices"
 	"time"
 
@@ -47,10 +50,12 @@ const (
 )
 
 // shrinePrizes are the invitations, by activity: New Year's Tidings (2019-12),
-// New Year's Invitation (New Year 2023), (2024), (2025) and Wish-Fulfilling
-// Card (2026).
+// New Year's Invitation (2020-12), (New Year 2022), (New Year 2023), (2024),
+// (2025) and Wish-Fulfilling Card (2026).
 var shrinePrizes = map[uint32]uint32{
 	30300: 59940,
+	830:   60105,
+	4203:  60216,
 	4603:  60283,
 	5142:  60457,
 	5720:  60519,
@@ -60,6 +65,7 @@ var shrinePrizes = map[uint32]uint32{
 var (
 	errShrineEarly = refusal{"the shrine's days or wishes aren't complete", resultFailed}
 	errShrineTaken = refusal{"the shrine's prize was taken already", resultFailed}
+	errShrinePrize = refusal{"the shrine's prize isn't known", resultFailed}
 )
 
 // shrineDaysOf is how many wishes the page asks for: 7, config_id's in the
@@ -117,6 +123,59 @@ func shrineGameCounts(game miniGameConfig) bool {
 	return false
 }
 
+// shrineByPlaying tells the shrines whose visits come from the games of their hub:
+// the first three, which had no shipgirls' cards. "After completing the minigame you
+// receive a Stamp, and two Shrine Visits" (EN wiki, Naval Base New Year Festival), one
+// in the Summer Festival of 2019 (idem, "Shrine Visit: original run only"), whose row
+// says no number [client: SnackView, ShootingGameView and FireworkFactoryMediator add
+// one to it when a game ends, SnowballGameView two to 2020-12's]. The ones after give
+// theirs every day.
+func shrineByPlaying(game miniGameConfig) bool {
+	return game.Type == miniGameTypeShrine && shrineGameCounts(game)
+}
+
+// shrineVisits is how many visits a game played gives.
+func (game miniGameConfig) shrineVisits() uint32 {
+	return max(game.shrineWishes, 1)
+}
+
+// addShrineVisits gives the visits of a game of the hub being completed.
+func (tx *Tx) addShrineVisits(hub miniGameHubConfig) error {
+	for _, id := range hub.games {
+		config := miniGames[id]
+		if !shrineByPlaying(config) {
+			continue
+		}
+		data, err := tx.shrineData(config)
+		if err != nil {
+			return err
+		}
+		data.Count += config.shrineVisits()
+		if err := tx.SaveMiniGameData(tx.ctx, db.SaveMiniGameDataParams(data)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// shrineData is the data of a shrine whose visits come from playing. One kept with a
+// day got its visits by the day: it has the ones of the games played till now.
+func (tx *Tx) shrineData(config miniGameConfig) (db.CommanderMinigameDatum, error) {
+	data, err := tx.GetMiniGameData(tx.ctx, db.GetMiniGameDataParams{CommanderID: tx.commanderID, GameID: config.ID})
+	if errors.Is(err, sql.ErrNoRows) {
+		return db.CommanderMinigameDatum{CommanderID: tx.commanderID, GameID: config.ID}, nil
+	}
+	if err != nil || data.CountDay == 0 {
+		return data, err
+	}
+	hub, err := tx.GetMiniGameHub(tx.ctx, db.GetMiniGameHubParams{CommanderID: tx.commanderID, HubID: config.HubID})
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return data, err
+	}
+	data.Count, data.CountDay = hub.UsedCnt*config.shrineVisits(), 0
+	return data, nil
+}
+
 // shrineOperation is CS_11202 cmd 1: the prize of the seven wishes.
 func (game *Game) shrineOperation(client *connection.Client, config activityConfig, req *protobuf.CS_11202) error {
 	ctx := context.Background()
@@ -137,12 +196,13 @@ func (game *Game) shrineOperation(client *connection.Client, config activityConf
 		if activityDayIndex(config, now) < days || int(state.Data2) < days {
 			return errShrineEarly
 		}
-		var drops []*protobuf.DROPINFO
-		if prize := shrinePrizes[config.ID]; prize != 0 {
-			drops = configDrops([][]uint32{{dropTypeItem, prize, 1}})
-			if err := tx.grantDrops(drops); err != nil {
-				return err
-			}
+		prize := shrinePrizes[config.ID]
+		if prize == 0 { // not taken as given: it could never be claimed again
+			return errShrinePrize
+		}
+		drops := configDrops([][]uint32{{dropTypeItem, prize, 1}})
+		if err := tx.grantDrops(drops); err != nil {
+			return err
 		}
 		state.Data1 = 1
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {

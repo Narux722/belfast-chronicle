@@ -30,6 +30,13 @@ func TestEngine_ShrineGivesItsBlessing(t *testing.T) {
 	if err := tx.AddResource(ResourceGold, 1000); err != nil {
 		t.Fatal(err)
 	}
+	if shrineByPlaying(game) {
+		for range 2 {
+			if err := tx.addShrineVisits(miniGameHub[game.HubID]); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	blessing := game.shrineBuffs[0]
 	if _, err := miniGameSpecialOp(tx, game, true, []uint32{game.ID, miniGameRequestSave, blessing}, now); err != nil {
 		t.Fatal(err)

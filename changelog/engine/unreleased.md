@@ -130,6 +130,8 @@ The longest list of fixes so far. What a player notices first:
 - **The pages of points that count what is spent** ("Use 500 Oil") went on in the game and not in the server, which refused every claim: Iris of Light and Dark, Ashen Simulacrum, the Atre Akihabara Collaboration and Sweets Sanctuary, with their outfits, ship and materials.
 - **Four mini-events of the gallery** (Halloween Chaos, A Foreign Idol?, Enchanting Snowy Night and U-410's Special Training) never counted a battle, and couldn't be ended.
 - **The popularity poll gives its "Total Votes" rewards**, twenty of them from 60 to 1,500 votes; the votes cast before count too.
+- **The New Year shrines of 2021 and 2022 give their prize**, New Year's Invitation. The seventh wish was answered well, marked as claimed, and gave nothing. A shrine whose prize isn't known no longer takes the wishes for it.
+- **The visits to the first shrines** (the Summer Festival of 2019 and the New Years of 2020 and 2021) come from playing the festival's games, one or two each, and stay until used. The server gave two a day whatever was played, and the game showed others, which were refused.
 
 ## Rewards, missions and the depot
 
