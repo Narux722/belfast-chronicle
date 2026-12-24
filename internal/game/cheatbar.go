@@ -500,6 +500,11 @@ func (bar *cheatBar) botCards(seat *barSeat) []barCard {
 }
 
 // put lays the actor's cards on the table, the next player's turn.
+// motor: who put them hears of it ahead of the reply [client:
+// IslandCheaterTavernInGamingView]: the game clears the table with the notice
+// (UpdataLastBoutDisplay, ClearTableCard) and lays its own cards with the
+// reply (PutMainCardDone), so behind it they would go too, and a challenge
+// would turn over an empty table.
 func (bar *cheatBar) put(box *playOutbox, now time.Time, cards []barCard, auto bool) {
 	seat := bar.seats[bar.actor]
 	seat.hand = slices.DeleteFunc(seat.hand, func(card barCard) bool { return slices.Contains(cards, card) })
@@ -512,14 +517,19 @@ func (bar *cheatBar) put(box *playOutbox, now time.Time, cards []barCard, auto b
 	if auto {
 		flag = 1
 	}
-	bar.tell(box, &protobuf.SC_23105{
+	notice := &protobuf.SC_23105{ // motor: ahead of the reply (above)
 		Type:       proto.Uint32(barPutOp),
 		UserId:     proto.Uint32(seat.id),
 		ReturnList: []uint32{flag, uint32(len(cards))},
 		NextUserId: proto.Uint32(bar.seats[bar.actor].id),
 		NextType:   proto.Uint32(barNextPut),
 		AutoTime:   proto.Uint32(uint32(bar.deadline.Unix())),
-	})
+	}
+	for _, one := range bar.seats { // motor: idem
+		if bar.watching(one) {
+			box.push(one.id, notice)
+		}
+	}
 }
 
 // query challenges the cards on the table (return_list: 1 a lie caught, 2
@@ -666,7 +676,7 @@ func (game *Game) playingSeat(id uint32) (*cheatBar, *barSeat) {
 // commander's turn, a put (type 1, arg_list the cards' keys, 1 to
 // putCountMax of its own, not when it can only challenge), a challenge (2,
 // cards on the table) or a spin (3, when it must). The table hears of it
-// behind the reply (SC_23105).
+// (SC_23105) behind the reply; motor: of a put, ahead of it (put).
 func (game *Game) handleCheatBarOperate(client *connection.Client, req *protobuf.CS_23103) error {
 	now := time.Now()
 	box := game.playOutbox(client)

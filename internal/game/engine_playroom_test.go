@@ -354,6 +354,11 @@ func TestEngine_CheatBar_RankedGame(t *testing.T) {
 			if result := oneSent[*protobuf.SC_23104](t, sent).GetResult(); result != 0 {
 				t.Fatalf("operation %d refused: %d", kind, result)
 			}
+			// the notice of a put clears the table, the reply lays the cards
+			// on it: the other way round the commander's own aren't there
+			if ids := sentIDs(sent); kind == barPutOp && slices.Index(ids, 23105) > slices.Index(ids, 23104) {
+				t.Fatalf("a put: %v, the notice was expected ahead of the reply", ids)
+			}
 			read(sent)
 		}
 		start := now
