@@ -47,6 +47,7 @@ type puzzleClue struct {
 type puzzleClueRow struct {
 	Clues    []puzzleClue          `json:"clues"`
 	Complete [][]uint32            `json:"complete"`
+	Placed   [][]uint32            `json:"placed"` // what each piece found elsewhere gives once placed
 	Pickup   map[uint32][][]uint32 `json:"pickup"` // what a piece found in a screen gives
 }
 

@@ -10,6 +10,11 @@
       ],
       "complete": [[7, 100011, 1]]
     },
+    "4669": {
+      "_comment": "Songs of Spring (Lunar New Year 2023): each of the seven poems put in order gives a Red Envelope and the seven, the gear Plum-Petal Poetry (gametip couplete_help; EN wiki 'Happy Lunar New Year 2023'). The mission of each day unlocks its poem (internal/game/couplets.go)",
+      "placed": [[8, 60024, 1]],
+      "complete": [[3, 3800, 1]]
+    },
     "4733": {
       "_comment": "One-Punch! Bulin! (2023, r04): S on 1-2, p on 2-2, r on 1-4 and u on 2-4 (EN wiki 'One-Punch! Bulin!', Clue locations; gametip bulin_tip1/3/5/7); the map pieces are drop_picturepuzzle's in order (60306, 60308, 60310, 60312). Client 9.3.397 has no 2023 boxes: it uses 2024's (10129-10132, same drawing; inferred, medium); puzzleClueDrops gives the clue of the open puzzle. No 'complete': the wiki does not say the reward",
       "clues": [
