@@ -128,6 +128,7 @@ const (
 	springSteps   = "steps"   // once the player's fleets have gone count cells
 	springAfter   = "after"   // right after that event
 	springStatus  = "status"  // its cell is blocked with those statuses on (0: none of the walls'), and only then
+	springTurn    = "turn"    // after each battle won, the first of the stage's such events whose status is on
 	springNever   = "never"   // not by the server
 )
 
@@ -274,14 +275,17 @@ func (event *stageEvent) readEffects(raw json.RawMessage) {
 		case "fire":
 			event.fire = true
 		case "map_flag":
-			var args [5]uint32
-			if len(parts) != len(args)+1 {
-				continue
-			}
+			// a rectangle, or one cell in the collaborations' (chaptermarked.go)
+			args := make([]uint32, len(parts)-1)
 			for i := range args {
 				_ = json.Unmarshal(parts[i+1], &args[i])
 			}
-			event.flags = append(event.flags, eventFlag{from: [2]uint32{args[0], args[1]}, to: [2]uint32{args[2], args[3]}, flag: args[4]})
+			switch len(args) {
+			case 5:
+				event.flags = append(event.flags, eventFlag{from: [2]uint32{args[0], args[1]}, to: [2]uint32{args[2], args[3]}, flag: args[4]})
+			case 3:
+				event.flags = append(event.flags, eventFlag{from: [2]uint32{args[0], args[1]}, to: [2]uint32{args[0], args[1]}, flag: args[2]})
+			}
 		case "jump", "jumpsub":
 			var to [2]uint32
 			if len(parts) == 3 && json.Unmarshal(parts[1], &to[0]) == nil && json.Unmarshal(parts[2], &to[1]) == nil {
@@ -521,14 +525,20 @@ func (session *chapterSession) springAfterMove() {
 		if event.spring.when != springMoves || moves == 0 || moves%max(event.spring.count, 1) != 0 {
 			continue
 		}
-		if slices.ContainsFunc(event.status, func(change statusChange) bool {
-			return change.from == 0 && !session.sprung(event) || change.from != 0 && slices.Contains(session.info.GetExtraFlagList(), change.from)
-		}) {
+		if session.statusOn(event) {
 			session.springEvent(event)
 			break
 		}
 	}
 	session.turnWalls()
+}
+
+// statusOn is whether an event that changes the status has the one it changes
+// from: it's its turn.
+func (session *chapterSession) statusOn(event *stageEvent) bool {
+	return slices.ContainsFunc(event.status, func(change statusChange) bool {
+		return change.from == 0 && !session.sprung(event) || change.from != 0 && slices.Contains(session.info.GetExtraFlagList(), change.from)
+	})
 }
 
 // blocked is whether an obstacle keeps (row, column), a fleet that can't be
@@ -614,6 +624,10 @@ func (session *chapterSession) springAfterBattle() {
 			}
 		}
 	}
+	if at := slices.IndexFunc(session.template.events, func(event *stageEvent) bool { return event.spring.when == springTurn && session.statusOn(event) }); at >= 0 {
+		session.springEvent(session.template.events[at])
+	}
+	session.springClues() // a puzzle's box that comes after some battles (puzzleclues.go)
 	session.springBossOut()
 	session.turnWalls()
 }

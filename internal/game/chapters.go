@@ -191,6 +191,10 @@ func (session *chapterSession) won() bool {
 			if session.info.GetKillCount() >= condition.param {
 				return true
 			}
+		case 5: // motor: none of that expedition stands, on a cell or as a Siren fleet (CheckChapterWin type 5)
+			if standing, down := session.fleetsOf([]uint32{condition.param}); standing == 0 && down > 0 { // motor: idem
+				return true // motor: idem
+			} // motor: idem
 		case 6: // motor: a normal fleet still standing on a cell (CheckChapterWin type 6, chapterleveldata.lua: FleetType.Normal, isValid, line)
 			for _, group := range session.info.MainGroupList {
 				if group.GetPos().GetRow() != condition.row || group.GetPos().GetColumn() != condition.column {
@@ -664,6 +668,10 @@ func (session *chapterSession) move(groupID, row, column uint32, odds encounterO
 			sprang = true // motor: (chapterrecon.go)
 			break
 		}
+		if cell := session.springMarked(step[0], step[1]); cell != nil { // motor: an alarm, the lava, a night ambush (chaptermarked.go)
+			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell)) // motor: idem
+			break                                                          // motor: idem
+		} // motor: idem
 	}
 	last := reply.MovePath[len(reply.MovePath)-1]
 	steps := uint32(len(reply.MovePath))

@@ -224,6 +224,8 @@ func (game *Game) openBox(ctx context.Context, client *connection.Client, sessio
 		if !session.catAirStrikeDodged(cats, catRandom) {
 			airStrike(group, reply) // the encounter's airstrike (chapterrecon.go)
 		}
+	case boxAlarmStrike, boxLava: // motor: a marked cell's (chaptermarked.go)
+		airStrike(group, reply)
 	case boxDrop:
 		drops := puzzleClueDrops(cell.GetItemId()) // motor: a puzzle's clue box (puzzleclues.go)
 		if drops == nil {
