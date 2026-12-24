@@ -1,8 +1,7 @@
 package game
 
 // The idol training of the PT pages with buffs (ACTIVITY_TYPE_PT_BUFF 74 and
-// its MARK2 174; Heart-Linking Harmony 5308 in r07, Vacation Lane 50806 in
-// h03; static audit of the rotations, M2).
+// its MARK2 174; Heart-Linking Harmony 5308, Vacation Lane 50806).
 //
 // What the client fixes [client: view/activity/data/activityptdata.lua,
 // Update / CanTrain / GetCurBuffInfos / isInBuffTime;
