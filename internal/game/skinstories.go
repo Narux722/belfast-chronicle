@@ -1,7 +1,7 @@
 package game
 
-// The skin story pages (activity type 117, TownSkinStory): r12's
-// "Sails and Spooks II" (50202), r16's "Fantaisie Page" (51605) and the
+// The skin story pages (activity type 117, TownSkinStory):
+// "Sails and Spooks II" (50202), the "Fantaisie Page" (51605) and the
 // Halloween Pages (5623).
 //
 // What the client fixes [client: controller/command/activity/

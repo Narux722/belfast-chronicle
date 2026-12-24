@@ -1,6 +1,6 @@
 package game
 
-// The Springtide Inn (activity type 135, TOWN2): r13's 50434,
+// The Springtide Inn (activity type 135, TOWN2): 50434,
 // ActivityConst.LiquorFloor_ACT_ID.
 //
 // What the client fixes [client: model/vo/activityvos/townactivity2.lua;

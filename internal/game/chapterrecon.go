@@ -42,7 +42,7 @@ import (
 //     fleet [W EN: Combat § Encounters, "ambush or airstrike"; the weight is
 //     read from the data, the client doesn't use it]. The client opens the
 //     box with OpBox (checkAnyInteractive) and plays doPlayAirStrike; the HP
-//     the fleet loses is the local layer's (no source
+//     the fleet loses isn't taken (no source
 //     gives a number);
 //   - no encounter on enemy, elite, boss, ammo, box or start cells, nor on
 //     a cell a fleet already triggered [W EN: Combat § Encounters; W CN:

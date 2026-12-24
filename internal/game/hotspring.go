@@ -1,6 +1,6 @@
 package game
 
-// The event's hot spring (activity type 91, HOTSPRING): r14's
+// The event's hot spring (activity type 91, HOTSPRING), like
 // 6030, a pool where ships rest.
 //
 // What the client fixes [client: model/vo/activityvos/springactivity.lua;

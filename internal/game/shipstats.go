@@ -1,6 +1,6 @@
 package game
 
-// shipTemplateOf: a ship's ship_data_statistics row (local, 2026-11-29). Several handlers
+// shipTemplateOf: a ship's ship_data_statistics row. Several handlers
 // took a ship's type or nationality from its group's first star
 // (template/10*10+1), but retrofits have a group of their own with only the
 // retrofitted star: Helena Retrofit is 102284 alone, with no 102281. Their

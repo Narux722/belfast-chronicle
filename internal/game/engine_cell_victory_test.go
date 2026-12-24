@@ -8,7 +8,7 @@ import (
 )
 
 // TestEngine_VictoryByCell: TS2 and HTS2 of Dreams of the Beginning (1410008,
-// 1410028, h02) are won by reaching a cell ([[6, [7, 6]]]): the client
+// 1410028) are won by reaching a cell ([[6, [7, 6]]]): the client
 // (Chapter:CheckChapterWin type 6, chapterleveldata.lua) gives the victory
 // with a valid normal fleet standing there and sends the retreat. The server
 // only knew conditions 1 and 2 and read the cell as 0: the map was never

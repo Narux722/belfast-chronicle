@@ -40,7 +40,7 @@ package game
 // The second round, with the same
 // rule: nothing the client computes (Task:getProgress has none of them) and
 // a state the server keeps:
-//   - the base camp of Uncharted Summer (r05, task list 4867; islandcamp.go,
+//   - the base camp of Uncharted Summer (task list 4867; islandcamp.go,
 //     island.go): 410 "Upgrade the Crafting Station to Lv. 2" with
 //     target_num 1 (target_id the building): the building's level - 1, a
 //     building starting at 1 (campLevels); 411 "Lush Jungle Exploration",
@@ -54,18 +54,18 @@ package game
 //     were made (the others make materials); 414 "Complete 8 Manjuu
 //     Papercraft gifts": the gifts finished, state 4, as the gift page counts
 //     them (SculptureActivity:GetAwardProgress);
-//   - Reverse Pac-Man (r15, 51131; reversepacman.go): 434 "Recruit 7
+//   - Reverse Pac-Man (51131; reversepacman.go): 434 "Recruit 7
 //     companions": the roles hired; 436 "Clear any 8 stages", "Clear either
 //     Stage-1 or Stage-2 once" (target_id the levels): the levels of the list
 //     passed;
-//   - 1060 "Upgrade the Goldburn equipment to +10" (r01, target_id the +10 to
+//   - 1060 "Upgrade the Goldburn equipment to +10" (target_id the +10 to
 //     +13 templates of the gear, equip_data_template next/prev): that gear
 //     owned, in the depot or on a ship; with no target_id (the manual's
 //     23049) it stays as it was;
-//   - 109 "Complete 5 laps in Yume's Journey" (r01): the laps of the open
+//   - 109 "Complete 5 laps in Yume's Journey": the laps of the open
 //     Monopoly board (data1_list[3] - 1, monopoly.go);
 //   - 90 "tasks of target_id claimed" for the tasks TaskProxy holds (a task
-//     list's, type 18: r14's hidden 27033, the 9th anniversary invitation's
+//     list's, type 18: the hidden 27033, the 9th anniversary invitation's
 //     final reward, AnniversaryNineInvitationPage reads it): the targets
 //     claimed (submit_time). The activities' tasks keep theirs
 //     (activityTaskProgress).

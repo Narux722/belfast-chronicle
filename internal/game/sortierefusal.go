@@ -1,6 +1,6 @@
 package game
 
-// Why a sortie (CS_13101) was refused, in the log (local, 2026-11-29): the
+// Why a sortie (CS_13101) was refused, in the log: the
 // generic "reply=13102 result=1" line told neither the chapter nor the
 // reason (an event Hard map refused with a retrofit in its elite fleet,
 // shipstats.go).

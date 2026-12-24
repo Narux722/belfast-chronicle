@@ -1,6 +1,6 @@
 package game
 
-// Event ships' EXP bonus (local, 2026-11-30): an open activity of type 58
+// Event ships' EXP bonus: an open activity of type 58
 // (ACTIVITY_TYPE_SHIP_BUFF) gives the ship groups of its
 // activity_expup_ship row (config_id) more battle EXP: expup [[group,
 // per ten thousand]] (2000: +20%). The game marks them "EXP +20%" in the

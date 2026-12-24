@@ -1,6 +1,6 @@
 package game
 
-// Derived quest progress, live (local, 2026-11-30, quests.json derived): the
+// Derived quest progress, live: the
 // sub types that are a state of the commander (three stars on a chapter,
 // ship levels, affinity, skill levels, academy levels...: questState.progress)
 // were worked out at login and on a claim only, so a mission reached in the

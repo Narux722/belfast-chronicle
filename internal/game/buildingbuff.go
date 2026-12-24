@@ -1,7 +1,7 @@
 package game
 
-// The event's buildings (activity type 67, BUILDING_BUFF): r04's
-// 30412, four buildings raised with the event's material.
+// The event's buildings (activity type 67, BUILDING_BUFF), like
+// 30412's four buildings raised with the event's material.
 //
 // What the client fixes [client: controller/command/activity/
 // activityoperationcommand.lua, BUILDING_BUFF; model/vo/activityvos/

@@ -59,7 +59,7 @@ func heardOf(heard map[uint32]uint32, subType uint32) bool {
 }
 
 // TestEngine_LiveEvents_InnMissions: raising a place of the Springtide Inn
-// (50434) moves the mission that asks for it (50442, r13) there and then: the
+// (50434) moves the mission that asks for it (50442) there and then: the
 // operation spends the inn's own coins, which is no task event.
 func TestEngine_LiveEvents_InnMissions(t *testing.T) {
 	config := openInn(t)
@@ -100,7 +100,7 @@ func TestEngine_LiveEvents_InnMissions(t *testing.T) {
 }
 
 // TestEngine_LiveEvents_TurntableMissions: a letter of the ninja's turntable
-// done (5096) moves the missions that count them (5094, r06).
+// done (5096) moves the missions that count them (5094).
 func TestEngine_LiveEvents_TurntableMissions(t *testing.T) {
 	config := openFrom(t, 5096, activityTypeTurntable, 2)
 	openTasks(t, 5094)
@@ -122,7 +122,7 @@ func TestEngine_LiveEvents_TurntableMissions(t *testing.T) {
 }
 
 // TestEngine_LiveEvents_PuzzleConnectMissions: a request of "Help me, Miss
-// Lala!" connected (5691) moves the event's mission for it (5682, r10).
+// Lala!" connected (5691) moves the event's mission for it (5682).
 func TestEngine_LiveEvents_PuzzleConnectMissions(t *testing.T) {
 	openMissLala(t, 3)
 	openTasks(t, 5682)
@@ -160,7 +160,7 @@ func loginInfo(t *testing.T, game *Game, commanderID, activity uint32) *protobuf
 
 // TestEngine_LiveEvents_ToldAsTheLogin: SC_11201 replaces the client's activity,
 // so it says all the login says of it. The buff of "Castle of Celebrations"
-// (142, which 4964's points give, r05) was gone with the next points.
+// (142, which 4964's points give) was gone with the next points.
 func TestEngine_LiveEvents_ToldAsTheLogin(t *testing.T) {
 	game := newGame(t)
 	for _, check := range []struct {
@@ -468,7 +468,7 @@ func TestEngine_LiveEvents_OutfitFromTheShop(t *testing.T) {
 }
 
 // TestEngine_LiveEvents_CouponEarned: an outfit bought at its full price, or a
-// lucky bag, earns a coupon to claim on the page (50239, Black Friday 2025, r12),
+// lucky bag, earns a coupon to claim on the page (50239, Black Friday 2025),
 // which the client reads only from the activity.
 func TestEngine_LiveEvents_CouponEarned(t *testing.T) {
 	const page = 50239

@@ -14,7 +14,7 @@ import (
 )
 
 // TestEngine_TaskList_ShowsNextDay (a play report): a daily task list (type
-// 18, 5140 of r07, Night Princess's Festive Feast) with the 7 days open
+// 18, 5140, Night Princess's Festive Feast) with the 7 days open
 // delivers all the tasks on the first cmd 1. The game does not ask again (it
 // already has them) and the page stayed on the day whose tasks had just been
 // claimed. On claiming a day's, the server moves data3 to the next and tells

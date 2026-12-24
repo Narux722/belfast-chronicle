@@ -1,6 +1,6 @@
 package game
 
-// META ship duplicates (local, 2026-12-01):
+// META ship duplicates:
 // a commander has one ship of each META group. The Sync Point ladder
 // (ship_strengthen_meta award_display) lists the ship at several steps; the
 // official server keeps the first and the client turns the others into the

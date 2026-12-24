@@ -958,7 +958,7 @@ func keyValueKeys(list []*protobuf.KEYVALUE_P11) []uint32 {
 // when its PT is a virtual item (config_data [8, ...], config_id the item):
 // the PT earned as the PT activity of that item counts it (ptTotal), or the
 // item held without one. A resource PT (config_id the resource) is the PT
-// activity's earned PT as well (local, 2026-11-30): the client was meant
+// activity's earned PT as well: the client was meant
 // to count it itself (PlayerResChangeCommand) but compares a Drop with a
 // number and never does, so data1 stayed 0 and the "Collect a total of N
 // PT" missions (sub_type 1001, Task:getProgress) never finished.

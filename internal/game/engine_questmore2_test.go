@@ -1,7 +1,7 @@
 package game
 
 // The rotations' missions that stayed at 0 (Uncharted Summer's camp, Reverse
-// Pac-Man, r01's gear and laps, a list 18's hidden task) and the Shinobi
+// Pac-Man, a gear's and a board's, a list 18's hidden task) and the Shinobi
 // Teachings left in the bag.
 
 import (
