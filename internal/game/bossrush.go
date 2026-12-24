@@ -909,6 +909,8 @@ func localActivityInfo(ctx context.Context, q *db.Queries, commanderID uint32, c
 		linerInfo(config, info, keyValues[config.ID])
 	case activityTypeCardPairs, activityTypeLinkLink, activityTypeLotteryAward: // motor: the day their prizes start, today's lot (dailygames.go)
 		dailyGameInfo(config, state, info, now)
+	case activityTypeMoonDice: // motor: the throw left today (moondice.go)
+		moonDiceInfo(state, info, now)
 	case activityTypeShrine: // motor: the day the shrine's count starts (shrine.go)
 		shrineInfo(config, info)
 	case activityTypeLottery: // motor: what was drawn of each pool (lottery.go)

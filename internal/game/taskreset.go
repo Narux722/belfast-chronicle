@@ -227,6 +227,7 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 		{"the Trade License's package", func() error { return game.monthCardNewDay(ctx, client, day) }}, // monthcard.go
 		{"the cruise season that ended", func() error { return game.cruiseNewDay(ctx, client, day) }},   // passseason.go
 		{"the Exercises' season", func() error { return game.pushExerciseSeason(ctx, client, day) }},    // exerciseseason.go
+		{"the Mid-Autumn dice", func() error { return game.moonDiceNewDay(ctx, client, day) }},          // moondice.go
 		{"the island draws that ended", func() error { // island_draw.go
 			return game.tx(ctx, client, func(tx *Tx) error { return tx.settleIslandDraws(day) })
 		}},
