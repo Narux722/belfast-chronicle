@@ -90,6 +90,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **World-Spanning Arclight is the one of November 2021 in r05**, with the goods, the points and the maps it had, and its rerun of July 2023 is in r09, with what came in it: The 2nd and Princess Hime, five extra stages, two pieces of gear and a furniture. r05 had the rerun.
 - **One run of each event.** Twenty-three small pages that came back years later with the same prizes are only in the rotation they came out in (r02 to r16), and what you did in the other goes to it. The seven-day log-ins with construction tickets (Shipbuilding Support Plan) of the reruns of 2025 and 2026 are gone from r07 to r16: the first runs didn't have them.
 - Two rate-ups of April and May 2020 in r03 (Minneapolis and Victorious), and the events that were called by their page have their name in `belfast events show`.
+- **The help windows of some thirty events** give the dates and the prizes of their own run, and the quiz of each Lantern Festival asks the questions of its year: the client keeps one text and one list, the last one's.
 
 ### Shop, packs and outfits
 

@@ -4020,6 +4020,51 @@
        "enter_story": "GUOQING11"
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "Flower Festival: its own help text, as the EN client had it on 2019-02-14 (B)",
+      "keys": [
+       "card_pairs_help_tip"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Game Rules:\n"
+        },
+        {
+         "info": " <color=#A1E400FF>1. Every day at 0:00:00 for the duration of the event, you\n get 1 Round that can be used to acquire a Memory Card.\n You can hold up to a maximum of 10 Rounds.</color>"
+        },
+        {
+         "info": " 2. When you match 2 identical cards on the board, they will\n disappear."
+        },
+        {
+         "info": " 3. The game's timer starts ticking when you flip the first\n card."
+        },
+        {
+         "info": " 4. When you have matched all the cards with their pairs, you\n will get a Memory Card if you have 1 or more Rounds\n remaining. This will then consume 1 Round."
+        },
+        {
+         "info": " 5. When you have matched all the cards, you can tap\n anywhere to play the game again."
+        },
+        {
+         "info": " 6.When you have collected 10 Memory Cards, you will\n receive Houshou's skin."
+        },
+        {
+         "info": " 7. Your fastest clearing record will be displayed on the\n event page.\n\n"
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Flower Festival: its own help text, as the EN client had it on 2019-02-14 (B)",
+      "keys": [
+       "card_pairs_tips"
+      ],
+      "set": {
+       "tip": "You cannot acquire any more Memory Cards today. Would you still like to play the game?"
+      }
+     }
     ]
    },
    "replaced": {
@@ -6852,6 +6897,27 @@
       }
      }
     ],
+    "gametip": [
+     {
+      "comment": "Monthly Manga Javelin: its own help text, as the EN client had it on 2019-06-27 (B)",
+      "keys": [
+       "comic_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "1. Color in the manga panels by clearing the time-limited daily missions!"
+        },
+        {
+         "info": "2. Once you've completed all missions, you will automatically unlock Javelin's skin, \"Very Slow Advance!\""
+        },
+        {
+         "info": "3. Two new missions will be unlocked each day until July 5th."
+        }
+       ]
+      }
+     }
+    ],
     "activity_skirmish_event": [
      {
       "comment": "Approaching Storm: P1, the mission of its first run",
@@ -7945,6 +8011,277 @@
         6,
         7
        ]
+      }
+     }
+    ],
+    "gametip": [
+     {
+      "comment": "Spring Festival 2020: its own help text, as the EN client had it on 2020-01-21 (D)",
+      "keys": [
+       "pile_game_notice"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- The Manjuu Tower:\nThe Manjuu Tower is a minigame where your goal is to collect the fallen blocks and stack them as high as you can.\nWhen you finish the game while in possession of a Ticket, 1 Ticket will be deducted and you'll receive a Stamp.\nOnce you've collected 7 Stamps, you can unlock the Sakura Empire DD through the Spring Festival screen.\nYou will receive 1 Ticket each day for the duration of the event.\n\n- Minigame Details:\n1. Tap on the screen to make blocks fall down from the top of the screen.\n2. Make the blocks fall onto the tower to build it and increase your score. Once 3 blocks have fallen and missed the tower, the game ends.\n3. The tower has a balance value that must be maintained. If your tower loses too much balance and the Manjuu to the right of the screen reaches the red area, your tower will collapse and the game will end.\n4. If you stop the game midway through, you won't lose a Ticket, but you won't receive a Stamp either-\n5. You can play the minigame even without a Ticket if you'd so like."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Spring Festival 2020: its own help text, as the EN client had it on 2020-01-21 (D)",
+      "keys": [
+       "help_chunjie_jiulou"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Manjuu Resort Info:\n1. You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n2. Red Envelopes can be acquired from Fu Shun's Great Adventure, Empery Monopoly, the Drawing Book, and the Manjuu Tower.\n3. Special Red Envelopes from your inventory will be prioritized for opening. The rewards you receive when opening one, including the amount of Gems, are randomly determined.\n4. You can keep up to 15 Special Red Envelopes in your inventory at a time."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "The Golden Doubulin: its own help text, as the EN client had it on 2020-04-09 (D)",
+      "keys": [
+       "bulin_tip_other1"
+      ],
+      "set": {
+       "tip": "Get a hint? You can only get one every 20 minutes."
+      }
+     },
+     {
+      "comment": "The Golden Doubulin: its own help text, as the EN client had it on 2020-04-09 (D)",
+      "keys": [
+       "bulin_tip_other2"
+      ],
+      "set": {
+       "tip": "Hints are on cooldown."
+      }
+     },
+     {
+      "comment": "Manjuu Celebration Plaza: its own help text, as the EN client had it on 2020-09-17 (D)",
+      "keys": [
+       "rolling_ball_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Event Instructions:\nDuring the event, you will receive 1 Reward Attempt\nper day, up to a maximum of 7.\n1. Playing the minigame while you have Reward Attempts\nwill consume 1 attempt and give you rewards.\n2. You may check your Reward Attempts remaining on\nthe right-hand side of the Celebration Plaza screen.\n3. If you have no Reward Attempts, you will not receive\nrewards for playing the minigame.\n4. If you exit the minigame for any reason, a Reward\nattempt will not be consumed, but you will also not\nreceive any rewards."
+        }
+       ]
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Lantern Festival 2020: question 1 of the Lantern Festival quiz of 2020",
+      "ids": [
+       85
+      ],
+      "set": {
+       "question": "Which one of the following ships had an on-board ice cream maker?",
+       "answer_right": "Enterprise",
+       "answer_false1": "I-19",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Mikasa",
+       "answer_false2": "Akashi"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 2 of the Lantern Festival quiz of 2020",
+      "ids": [
+       86
+      ],
+      "set": {
+       "question": "Which one of the following refers to a naval tactic used by submarines?",
+       "answer_right": "Wolfpacks",
+       "answer_false1": "Skip bombing",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Outranging",
+       "answer_false2": "Crossing the T"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 3 of the Lantern Festival quiz of 2020",
+      "ids": [
+       87
+      ],
+      "set": {
+       "question": "Which one of the following ships was converted from a cargo liner?",
+       "answer_right": "Long Island",
+       "answer_false1": "Ryuuhou",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Langley",
+       "answer_false2": "Chaser"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 4 of the Lantern Festival quiz of 2020",
+      "ids": [
+       88
+      ],
+      "set": {
+       "question": "Which one of the following ships had the highest recorded speed?",
+       "answer_right": "Maury",
+       "answer_false1": "Hiryuu",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Haruna",
+       "answer_false2": "Deutschland"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 5 of the Lantern Festival quiz of 2020",
+      "ids": [
+       89
+      ],
+      "set": {
+       "question": "Tashkent, the \"Blue Cruiser,\" was which type of ship?",
+       "answer_right": "Destroyer",
+       "answer_false1": "Light cruiser",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Battleship",
+       "answer_false2": "Aircraft carrier"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 6 of the Lantern Festival quiz of 2020",
+      "ids": [
+       90
+      ],
+      "set": {
+       "question": "Which one of the following ships was awarded a total of 18 battle stars?",
+       "answer_right": "San Diego",
+       "answer_false1": "Enterprise",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Portland",
+       "answer_false2": "Saratoga"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 7 of the Lantern Festival quiz of 2020",
+      "ids": [
+       91
+      ],
+      "set": {
+       "question": "Which one of the following battleships' main battery turrets had 4 barrels each?",
+       "answer_right": "Richelieu",
+       "answer_false1": "Nagato",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Littorio",
+       "answer_false2": "Colorado"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 8 of the Lantern Festival quiz of 2020",
+      "ids": [
+       92
+      ],
+      "set": {
+       "question": "Which one of the following ships is the teacher in the Lecture Hall?",
+       "answer_right": "Amazon",
+       "answer_false1": "Köln",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Wichita",
+       "answer_false2": "London"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 9 of the Lantern Festival quiz of 2020",
+      "ids": [
+       93
+      ],
+      "set": {
+       "question": "Which one of the following ships has animal ears?",
+       "answer_right": "Takao",
+       "answer_false1": "Suzuya",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Kongou",
+       "answer_false2": "Agano"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 10 of the Lantern Festival quiz of 2020",
+      "ids": [
+       94
+      ],
+      "set": {
+       "question": "Which one of the following ships has appeared on Juustagram?",
+       "answer_right": "Amazon",
+       "answer_false1": "Bache",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Hermes",
+       "answer_false2": "Honolulu"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 11 of the Lantern Festival quiz of 2020",
+      "ids": [
+       95
+      ],
+      "set": {
+       "question": "Which one of the following ships do NOT carry around a stuffed toy?",
+       "answer_right": "Leipzig",
+       "answer_false1": "Z25",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Dido",
+       "answer_false2": "Kiyonami"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 12 of the Lantern Festival quiz of 2020",
+      "ids": [
+       96
+      ],
+      "set": {
+       "question": "Which of the following are NOT always present on the Academy screen?",
+       "answer_right": "Yuni",
+       "answer_false1": "Manjuus",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Shipgirls",
+       "answer_false2": "Meowfficers"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 13 of the Lantern Festival quiz of 2020",
+      "ids": [
+       97
+      ],
+      "set": {
+       "question": "Which one of the following ships has NOT yet received a retrofit?",
+       "answer_right": "Benson",
+       "answer_false1": "San Diego",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Cassin",
+       "answer_false2": "Warspite"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2020: question 14 of the Lantern Festival quiz of 2020",
+      "ids": [
+       98
+      ],
+      "set": {
+       "question": "Which one of the following Meowfficers is NOT brown?",
+       "answer_right": "Beer",
+       "answer_false1": "Potato",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Gral",
+       "answer_false2": "Edelweiss"
       }
      }
     ],
@@ -9259,6 +9596,300 @@
        "name": "Vacation Lane - EX|| ||CHAPTER EX||E.X."
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "Vacation Lane: its own help text, as the EN client had it on 2020-11-26 (D)",
+      "keys": [
+       "doa_main"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Event Rules:\nThe collab event, \"Vacation Lane\" will run from <color=#92fc63>11/26 - 12/9</color>.\n1. Clear event stages to earn Venus Points, which can be collected\nto get benchmark rewards or exchanged at the event shop.\n2. Complete 7 matches in the \"Volleyball Scrimmage\" minigame to earn\nthe limited gear, <color=#92fc63>\"Venus Awakening Gem.\"</color>\nNotice: 1 match will become available each day, up to a max of 7.\n3. Collect all 14 pieces of Character Likes to get the limited furniture, <color=#92fc63>\"Venus Vacation Statue.\"</color>\nTo see more information, tap \"Commemorative Medal\" on the event hub.\n4. Tap \"Limited Construction\" to build ships.\n5. Tap \"Outfit Store\" to see the new event outfits.\n6. From <color=#92fc63>11/26 - 12/09</color>, a new event commission will become available every day.\nAttempting this commission will not count towards your maximum\ndispatched commission fleet limit.\nCompleting the commission will give event rewards.\nUnfulfilled commissions will disappear the next day.\nCompleted commissions can be picked up on the next day,\nand you may take another commission on that day.\nEvent rewards may picked up through \n12/16 23:59."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Lane: its own help text, as the EN client had it on 2020-11-26 (D)",
+      "keys": [
+       "doa_collection"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Event Period:<color=#92fc63>11/26 - 12/9</color>\n1. Participate in the event to collect info about each\ncharacter's likes and interests.\nCollect all <color=#92fc63>14</color> to get a piece of limited furniture,\n<color=#92fc63>\"Venus Vacation Statue.\"</color>"
+        },
+        {
+         "info": "2. You can earn character info through the following methods:\n① Sortie to event stages\n② Complete event missions\n③ Collect Venus Points\n④ Complete Venus Volleyball Scrimmages"
+        },
+        {
+         "info": "3. Event reward pickup lasts until 12/26, 23:59"
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Lane: its own help text, as the EN client had it on 2020-11-26 (D)",
+      "keys": [
+       "venusvolleyball_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Event Rules:\n1. <color=#92fc63>A new match</color> will become available every day until\n<color=#92fc63>12/2</color> at midnight, up to a total of <color=#92fc63>7</color> matches. \nComplete all the matches to earn the limited gear, <color=#92fc63>\"Venus Awakening Gem,\"</color>as well as\nthe following item-<color=#92fc63>\"Favorite Food (Monica)\"</color>.\n2. Tap to start the game and choose two characters to enter the match.\nThe match will conclude when either side scores <color=#92fc63>5</color> points.\n3. A timing circle will appear when it's the player's turn to hit the ball.\nTap anywhere on the screen at the proper time to hit the ball.\n4. When the timing circle is between the outer and inner scoring circles,\na \"Good\" rating will be given. When the timing circle is tapped within the\ninner scoring circle, a \"Perfect\" rating will be given.\nIf the screen is not tapped, or tapped before the timing circle\nis allowed to retract, a \"Miss\" rating will be given.\nA \"Miss\" will result in the other side scoring.\nA Good or Perfect rating counts as a successful receive.\n5. If all matches have been unlocked, you may can repeat\nthe match on the same day. After completing all the matches,\nFree Play will be unlocked, allowing players to freely select\ntheir desired character to play with."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Lane: its own help text, as the EN client had it on 2020-11-26 (D)",
+      "keys": [
+       "venusvolleyball_return_tip"
+      ],
+      "set": {
+       "tip": "Are you sure you want to quit? You will not be able to get match completion rewards. "
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2021: its own help text, as the EN client had it on 2021-02-04 (J)",
+      "keys": [
+       "help_chunjie_jiulou"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Manjuu Resort Info:\n1. You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n2. Red Envelopes can be acquired from Fu Shun's Great Adventure, Empery Monopoly, the Drawing Book, and the Manjuu Tower.\n3. Special Red Envelopes from your inventory will be prioritized for opening. The rewards you receive when opening one, including the amount of Gems, are randomly determined.\n4. You can keep up to 15 Special Red Envelopes in your inventory at a time."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Ying Swei's Spring Travels: its own help text, as the EN client had it on 2021-02-05 (D)",
+      "keys": [
+       "help_monopoly_3th"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Event Duration: 2/4/2021 - 2/19/2021\nInstructions:\n1. Tap the button on the bottom-right side of the screen to Explore once.\n2. Every 5 times you Explore, you will earn a Red Envelope as a special bonus.\n(Red Envelopes can be opened in the Manjuu Tower.)\n3. Every day during the event, you will be able to Explore 5 times, and this amount can stack.\n4. After Exploring 35 times (7 days' worth), you will get light cruiser Ying Swei's limited outfit, \"Snowy Pine's Warmth.\"\n5. Random events may occur during this minigame."
+        }
+       ]
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Lantern Festival 2021: question 1 of the Lantern Festival quiz of 2021",
+      "ids": [
+       85
+      ],
+      "set": {
+       "question": "In order to minimize the take-off time of aircraft, carriers should do which of the following?",
+       "answer_right": "Sail upwind",
+       "answer_false1": "Sail downwind",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Stay still",
+       "answer_false2": "Sail crosswind"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 2 of the Lantern Festival quiz of 2021",
+      "ids": [
+       86
+      ],
+      "set": {
+       "question": "Which of the following was not a mechanism used by carriers or warships to launch planes?",
+       "answer_right": "Mechanical spring",
+       "answer_false1": "Steam catapult",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Hydraulic catapult",
+       "answer_false2": "Gunpowder catapult"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 3 of the Lantern Festival quiz of 2021",
+      "ids": [
+       87
+      ],
+      "set": {
+       "question": "Sailors ate barley rice to prevent which one of the following diseases?",
+       "answer_right": "Beriberi",
+       "answer_false1": "Hypertension",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Scurvy",
+       "answer_false2": "Gangrene"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 4 of the Lantern Festival quiz of 2021",
+      "ids": [
+       88
+      ],
+      "set": {
+       "question": "Which of the following is now a ship bow type?",
+       "answer_right": "Armored",
+       "answer_false1": "Bulbous",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Inverted",
+       "answer_false2": "Clipper"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 5 of the Lantern Festival quiz of 2021",
+      "ids": [
+       89
+      ],
+      "set": {
+       "question": "The VT Fuze is also called which of the following?",
+       "answer_right": "Proximity fuze",
+       "answer_false1": "Impact fuze",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Barometric fuze",
+       "answer_false2": "Time fuze"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 6 of the Lantern Festival quiz of 2021",
+      "ids": [
+       90
+      ],
+      "set": {
+       "question": "What is it called when a shell damages a vessel by exploding in the nearby waters instead of scoring a direct hit?",
+       "answer_right": "Near Miss",
+       "answer_false1": "Overpenetration",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Armor-Piercing",
+       "answer_false2": "ASW shelling"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 7 of the Lantern Festival quiz of 2021",
+      "ids": [
+       91
+      ],
+      "set": {
+       "question": "Which of the following is an effective way to attack submarines?",
+       "answer_right": "Depth charges",
+       "answer_false1": "High-angle guns",
+       "type": 1,
+       "wrong_time": 300,
+       "answer_false3": "Ramming",
+       "answer_false2": "Throwing potatoes"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 8 of the Lantern Festival quiz of 2021",
+      "ids": [
+       92
+      ],
+      "set": {
+       "question": "Which of the following is not a naval gun ammunition type in the game?",
+       "answer_right": "Flare shells",
+       "answer_false1": "Normal shells",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "HE shells",
+       "answer_false2": "AP shells"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 9 of the Lantern Festival quiz of 2021",
+      "ids": [
+       93
+      ],
+      "set": {
+       "question": "Which of the following is not factored into the Airspace Control calculation?",
+       "answer_right": "ASW Aircraft",
+       "answer_false1": "Fighters",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Torp Bombers",
+       "answer_false2": "Dive Bombers"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 10 of the Lantern Festival quiz of 2021",
+      "ids": [
+       94
+      ],
+      "set": {
+       "question": "Which of the following will not cause the Carrier detection gauge to fill up?",
+       "answer_right": "Being affected by Flooding",
+       "answer_false1": "Launching an airstrike",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Being approached by an enemy ship",
+       "answer_false2": "Being affected by Burn"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 11 of the Lantern Festival quiz of 2021",
+      "ids": [
+       95
+      ],
+      "set": {
+       "question": "What must a stage's threat level be in order to use the Auto Search combat function?",
+       "answer_right": "Safe",
+       "answer_false1": "High",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Low",
+       "answer_false2": "Medium"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 12 of the Lantern Festival quiz of 2021",
+      "ids": [
+       96
+      ],
+      "set": {
+       "question": "What is the current ship level cap?",
+       "answer_right": "120",
+       "answer_false1": "70",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "100",
+       "answer_false2": "90"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 13 of the Lantern Festival quiz of 2021",
+      "ids": [
+       97
+      ],
+      "set": {
+       "question": "What is the maximum number of commissions that can be carried out daily?",
+       "answer_right": "No limit",
+       "answer_false1": "4",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "15",
+       "answer_false2": "8"
+      }
+     },
+     {
+      "comment": "Lantern Festival 2021: question 14 of the Lantern Festival quiz of 2021",
+      "ids": [
+       98
+      ],
+      "set": {
+       "question": "Which of the following cannot be purchased with Gems?",
+       "answer_right": "Ship EXP",
+       "answer_false1": "Coins",
+       "type": 2,
+       "wrong_time": 300,
+       "answer_false3": "Wisdom Cubes",
+       "answer_false2": "Oil"
+      }
+     }
     ]
    },
    "replaced": {
@@ -10112,6 +10743,126 @@
       ],
       "set": {
        "is_show": 14
+      }
+     }
+    ],
+    "gametip": [
+     {
+      "comment": "Young Tactician's Learning Log: its own help text, as the EN client had it on 2021-04-22 (D)",
+      "keys": [
+       "gametip_xiaotiancheng"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Summary: During the Young Tactician's Learning Log event, you can earn Trust for Amagi-chan. She will upgrade from a Temporary Recruit to a full addition to your dock once you've earned enough Trust with her."
+        },
+        {
+         "info": "1. For the duration of the event, you'll receive Trust for Amagi-chan by defeating Boss Fleets on any Campaign map after World 3, or on any of the event stages. You'll also unlock additional rewards as you accumulate Trust."
+        },
+        {
+         "info": "2. Until you fully recruit Amagi-chan, you won't be able to give her a Promise Ring, retire her, or use her as Enhancement or Limit Break material."
+        },
+        {
+         "info": "3. Your Trust reward for defeating the Boss Fleet will be doubled if Amagi-chan participates in the battle with the Boss Fleet and remains afloat until the end of the battle."
+        },
+        {
+         "info": "4. 1,000 Trust is required to fully recruit Amagi-chan. If you do not fully recruit her before the event concludes, she will automatically leave your dock."
+        },
+        {
+         "info": "5. One Trust Reward stage is unlocked each day up to April 28th."
+        },
+        {
+         "info": "6. Amagi-chan cannot participate in any Operation Siren or Guild activities and you do not gain Trust from Operation Siren battles."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Silver Archives: its own help text, as the EN client had it on 2021-05-20 (D)",
+      "keys": [
+       "MeixiV4_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "\"Silver Archives\" Prelude Event Info:"
+        },
+        {
+         "info": "1. During the event, two time-limited missions will unlock every day at midnight until 5/26."
+        },
+        {
+         "info": "2.Upon clearing a set of two missions, the next day's missions will become available."
+        },
+        {
+         "info": "3.Each days' rewards are as follows:：\n5/20 Mission 1: 5 T2 Plates, 100 Coins.\n5/20 Mission 2: Unlocks Part 1 of the event story.\n5/21 Mission 1: 2 T2 Retrofit Blueprints\n5/21 Mission 2: 100 Coins.\n5/22 Mission 1: 3 T2 Tech Packs, 100 Coins.\n5/22 Mission 2: Unlocks Part 2 of the event story.\n5/23 Mission 1: 3 Naval Curry.\n5/23 Mission 2: 100 Coins.\n5/24 Mission 1: T3 Tech Pack, 100 Coins.\n5/24 Mission 2: Unlocks Part 3 of the event story.\n5/25 Mission 1: 2 T3 Skill Books.\n5/25 Mission 2: 100 Coins.\n5/26 Mission 1: Action Report: Operation AF, 100 Coins.\n5/26 Mission 2: Unlocks Part 4 of the event story."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Mirror Involution: its own help text, as the EN client had it on 2021-05-27 (D)",
+      "keys": [
+       "securitycake_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "Overview\n-In the \"Cake Defender\" minigame, you must protect the cake from being eaten by Manjuus and Meowfficers for a period of time.\n-The game will end when the time runs out, or when the cake has been eaten three times.\n-If you complete this minigame while having minigame attempts available, one attempt will be consumed to give progress towards your Early Summer Invitation 2021.\n\nHow to Play\n・-When the game starts, Manjuus and Meowfficers will make their way towards the cake in the middle of the game screen.\n-If a Manjuu or Meowfficer is allowed to reach the cake, they will eat the cake.\n・-By tapping on a Manjuu or Meowfficer, a Specialized Bulin Custom MKIII will appear to whack it with her Kitty Kabam Hammer, protecting the cake.\n　-The number of taps required to defeat each enemy depends on its type. The more difficult the enemy, the more points you will obtain.\n　1) Phantom Thief Manjuu: 1 tap, 100 points.\n　2) Ninjuu: 2 taps, 150 points.\n　3) Kyoujuu: 3 taps, 200 points.\n　4) Solid Sna-kitty: 1 tap, 150 points.\n-You will fill your EX gauge upon defeating a Manjuu or Meowfficer. When your EX gauge is full, tap it to increase the attack power and range of your Bulin MKIII."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Port Eating Contest: its own help text, as the EN client had it on 2021-09-30 (AzurLaneData)",
+      "keys": [
+       "eatgame_tips"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Event Details -\nPlay the Port Eating Contest minigame for a total of 7 days to get Yuudachi's exclusive retrofit item. A new minigame round will become available every day until 10/6.\n\n- How to Play - \n· When the game starts, a cursor will appear on the game screen, sliding across a colored gauge.\n· Tap the screen to stop the cursor.\n· You'll receive points based on where your cursor stops along the gauge. The green portion rewards the most points, but you'll lose points on the red portions.\n· You'll receive credit for completing a round when the game timer reaches 0, or you manually exit from the game."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: its own help text, as the EN client had it on 2021-11-25 (AzurLaneData)",
+      "keys": [
+       "ssss_main_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nThe Grid Academy campaign encompasses the following:\n· A button to jump to the World-Spanning Arclight event stages.\n· A button to jump to the reward banner for collecting Arclight Crystals.\n· An event-exclusive build banner.\n· New outfits in the Shop.\n· The Yume's Journey login reward game.\n· The Grid-juu VS Kai-juu minigame.\n· The SSSS Commemoration furniture piece.\n\n- New Collab Event -\n· This new event will be available between November 25th and December 8th. New event stages will be available during this period. Clearing these stages will reward you with Arclight Crystals.\n· Collecting Arclight Crystals will grant you incremental rewards from the dedicated event banner. They can also be spent on items in the event shop.\n· Clearing certain event stages has a chance of rewarding you with collab-exclusive gear skins, as well the SR aircraft carrier Chise Asukagawa.\n\n- Yume's Journey Info -\n· This minigame will be playable between November 25th and December 8th. Every day upon login in, you'll receive 5 board moves.\n· On the Yume's Journey screen, simply tap the controller on the bottom right corner to make Yume move around the board. You will receive rewards based on the type of tile you land on.\n· Playing this minigame will award you with both Arclight Crystals as well as exclusive furniture.\n\n- Grid-juu VS Kai-juu Info -\n· A new stage of this minigame will be unlocked every day up to December 1st.\n· Completing all 7 stages will give you a new piece of exclusive gear, the Glimmering Bracelet. You can also receive event-exclusive furniture through playing this minigame.\n\n- SSSS Commemoration Info -\n· Complete the assignments on the commemoration page to unlock Siren Data Files.\n· After unlocking every Data File, you'll receive the event-exclusive SSSS Commemoration furniture piece."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: its own help text, as the EN client had it on 2021-11-25 (AzurLaneData)",
+      "keys": [
+       "ssss_game_tip"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\n\n· In this minigame, you will tap on blocks at the bottom of the screen to make combos and earn as many points as possible within the time limit.\n· A new round will be unlocked every day at midnight until 12/1. Complete them all to obtain rewards such as Gear Skin Boxes, Arclight Crystals, and limited furniture.\n\n- How to Play -\n\n· Tap on a block at the bottom of the screen to erase it, as well as all other blocks of the same color adjacent to it. The remaining blocks will fall to fill in the game space, and if three or more blocks of the same color are adjacent after this, they will all be erased as well.\n· Every time two or more blocks are erased in one move, you will gain points, and the character you control above will attack, have their Special Move gauge fill up, and gain Transformation Gauge corresponding to that color.\n· When the Special Move is fully charged, your character can unleash their Special Move, awarding points.\n· When the Transformation Gauge is fully charged, your character will power up, changing the Special Move and points earned.\n· Erasing blocks while in a Powered-Up state will not fill the Transformation Gauge. The Transformation Gauge will continue to deplete while Powered-Up, and the Powered-Up state will end when the Gauge hits 0.\n· The game ends when the timer reaches 0. You may play the minigame as many times as you want."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "World-Spanning Arclight: its own help text, as the EN client had it on 2021-11-25 (AzurLaneData)",
+      "keys": [
+       "ssss_medal_tip"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\n\n· \"Akane's Collection\" is a special campaign in which you can unlock data files about Siren foes by completing certain achievements. Unlock all the data files to get the exclusive \"SSSS Commemoration\" furniture.\n\n· You must collect the SSSS Commemoration before 12/15 23:59."
+        }
+       ]
       }
      }
     ],
@@ -11375,6 +12126,338 @@
       }
      }
     ],
+    "gametip": [
+     {
+      "comment": "Tower of Transcendence: its own help text, as the EN client had it on 2021-12-29 (AzurLaneData)",
+      "keys": [
+       "CurlingGame_tips1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\n· Strategically position the swole Meowfficer and slide the curling stone as close to the red circle as you can to score points.\n· A new round of Manjuu Curling will be unlocked every day at midnight up to January 4th. Complete them all to obtain Southampton's Afternoon Impromptu skin.\n\n- How to Play -\n· Every round of Manjuu Curling consists of 3 curling stone slides. One new round a day is unlocked during the event period.\n· Press and hold the Meowfficer to change the curling stone's launch speed. The longer you press, the faster it will go. Let go when you wish to launch the curling stone.\n· While your finger is on the Meowfficer, you move it up and down on the screen to change the curling stone's course.\n· The curling stone's course will change if it bumps into an object.\n· When the curling stone comes to a stop, you will score points based on which circle it stopped inside. Stopping in the blue circle gives you 300 points, the yellow circle gives you 500 points, and the red circle gives you 1,000 points."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Tower of Transcendence: its own help text, as the EN client had it on 2021-12-29 (AzurLaneData)",
+      "keys": [
+       "Pray_activity_tips1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nThe Shrine is a place where you can come and offer your prayers and hang up Ema. Praying and decorating with Ema will grant your ships temporary buffs.\nIn addition to providing buffs, hanging up Ema will also grant you 1 Origami Crane per Ema hung up. Collecting 7 Origami Cranes will reward you with the New Year's Invitation, which can be used to select an SR ship to add to your dock.\n\n- Decorating with Ema -\n· You will receive 1 Ema every day of the campaign. You can hold up to 7 Ema at a time.\n· Ema can be hung up at the Shrine as decorations. You get several things for doing so:\n1. A buff that applies to all your ships for a limited time. Which buff you receive depends on the Ema you used.\n2. 1 Origami Crane. Collecting 7 of these will reward you with the New Year's Invitation.\n3. 2 Offerings which can be used at the Shrine to pray for additional buffs.\n· Note that only 1 Ema buff can be active at a time. If you use another Ema before the effect of the previous buff has worn off, the new buff will replace it.\n\n- Making Offerings -\n· You receive Offerings by hanging up Ema. Each Ema hung up grants 2 Offerings.\n· Making an offering presents you with 3 different buffs to choose from. All your ships can benefit from these buffs, and they are in effect in most game modes.\n· Note that only 1 Offering buff can be active at a time. If you make another Offering before the effect of the previous buff has worn off, the new buff will replace it."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Tower of Transcendence: its own help text, as the EN client had it on 2021-12-29 (AzurLaneData)",
+      "keys": [
+       "pray_cant_tips"
+      ],
+      "set": {
+       "tip": "Hang up Ema to receive Offerings to use at the Shrine."
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2022 + Joint Battle Mystery Investigation: its own help text, as the EN client had it on 2022-01-27 (AzurLaneData)",
+      "keys": [
+       "fushun_game3_tip"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nIn the Fu Shun's Great Adventure III minigame, take control of Fu Shun and help her avoid obstacles and pitfalls while defeating enemies to rack up points.\n\nYou will receive 1 Minigame Point daily up to February 2nd. Finishing the minigame with a Minigame Point in your possession will subtract 1 point, progress the minigame, and give you rewards. Spending 7 Minigame Points in total will award you with the Elite destroyer Fu Shun.\n\n- How to Play -\n· Tap the button on the bottom left of the screen to jump.\n· Tap the button on the bottom right of the screen to attack.\n· Coming in contact with a Nianjuu will hurt you for 1 health point.\n· When you run out of health points, fall off, or use the \"End Game\" button, the minigame is done.\n· You may come across useful items as you play through the minigame. These include:\n1. Coin - Worth 100 points\n2. Amulet - Worth 600 points\n3. Power Juice - Increases your movement speed and jump height, allowing you to defeat more Nianjuus\n4. Missiles - Upgrades your regular attack into a missile strike\n5. Magnet - Attracts nearby items"
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2022 + Joint Battle Mystery Investigation: its own help text, as the EN client had it on 2022-01-27 (AzurLaneData)",
+      "keys": [
+       "help_chunjie_jiulou"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Manjuu Resort Info -\n· You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n· Red Envelopes can be acquired from Fu Shun's Great Adventure III, World Within the Painting, and Ying Swei's Spring Travels.\n· Opening envelopes will grant you a number of randomly chosen rewards, potentially including Gems.\n· Your first 15 envelopes are Special Red Envelopes and will yield better rewards than regular Red Envelopes.\n· After opening 25 envelopes in total, you will receive <color=#92fc63>a skin for U-73</color> as a bonus reward."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2022 + Joint Battle Mystery Investigation: its own help text, as the EN client had it on 2022-01-27 (AzurLaneData)",
+      "keys": [
+       "worldinpicture_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\n· Play World Within the Painting minigame by earning Exploration Points and Landmark Points through completing missions, then spend them within the minigame to progress.\n· Spending all available Exploration Points will award you with the new shipgirl Hai Chi.\n· Additionally spending all available Landmark Points will also award you with another new shipgirl, Hai Tien.\n\n- How to Play -\n· New missions will be unlocked every day up to February 2nd. Completing these will yield both Exploration Points and Landmark Points.\n· These points can be used to explore the World Within the Painting. You may come across treasure chests on the way. Finding these will reward you with Red Envelopes.\n· You can switch between Exploration and Landmark mode by tapping the button on the bottom left corner of the screen.\n· Landmarks can be placed on revealed tiles. This will use up Landmark Points and grant you rewards."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2022 + Joint Battle Mystery Investigation: its own help text, as the EN client had it on 2022-01-27 (AzurLaneData)",
+      "keys": [
+       "worldinpicture_task_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\n· Play World Within the Painting minigame by earning Exploration Points and Landmark Points through completing missions, then spend them within the minigame to progress.\n· Spending all available Exploration Points will award you with the new shipgirl Hai Chi.\n· Additionally spending all available Landmark Points will also award you with another new shipgirl, Hai Tien.\n\n- How to Play -\n· New missions will be unlocked every day up to February 2nd. Completing these will yield both Exploration Points and Landmark Points.\n· These points can be used to explore the World Within the Painting. You may come across treasure chests on the way. Finding these will reward you with Red Envelopes.\n· You can switch between Exploration and Landmark mode by tapping the button on the bottom left corner of the screen.\n· Landmarks can be placed on revealed tiles. This will use up Landmark Points and grant you rewards."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "A Cookie For Mew!: its own help text, as the EN client had it on 2022-05-26 (AzurLaneData)",
+      "keys": [
+       "littleChaijun_npc"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nDuring the event, Little Cheshire will provisionally join your fleet. Complete missions to earn Cookie Pts and earn Trust. Collect enough Trust to have Little Cheshire permanently join your fleet!"
+        },
+        {
+         "info": "- How to Play -\n· During the event period, completing the A Cookie For Mew! event missions will reward you with Cookie Pts. These will be automatically converted into Trust. Accumulating certain amounts of Trust will grant you additional rewards."
+        },
+        {
+         "info": "· You will not be able to give a Promise Ring to Little Cheshire until you have formally recruited her to the fleet. You will also not be able to Retire her or use her as Enhancement or Limit Break material."
+        },
+        {
+         "info": "· If Little Cheshire has not been formally recruited by the end of the event, she will leave the Port."
+        },
+        {
+         "info": "· Rewards for reaching certain amounts of Trust will unlock in phases, one phase per day up to June 2nd."
+        },
+        {
+         "info": "· Little Cheshire cannot participate in Operation Siren or META Showdowns until she has been formally recruited."
+        },
+        {
+         "info": "· Little Cheshire cannot participate in Guild Bosses until she has been formally recruited."
+        }
+       ]
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Lantern Festival 2022: question 1 of the Lantern Festival quiz of 2022",
+      "ids": [
+       85
+      ],
+      "set": {
+       "answer_false1": "1.45 mi/hr",
+       "answer_false2": "1 mi/hr",
+       "answer_false3": "2 km/hr",
+       "answer_right": "1.85 km/hr",
+       "question": "The \"knot\" is a unit of speed equal to:",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 2 of the Lantern Festival quiz of 2022",
+      "ids": [
+       86
+      ],
+      "set": {
+       "answer_false1": "203mm",
+       "answer_false2": "150mm",
+       "answer_false3": "138.6mm",
+       "answer_right": "305mm",
+       "question": "Historically, the largest caliber of gun equipped by a destroyer (DD) was:",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 3 of the Lantern Festival quiz of 2022",
+      "ids": [
+       87
+      ],
+      "set": {
+       "answer_false1": "Cross Shooting",
+       "answer_false2": "Overpenetration",
+       "answer_false3": "Splashing",
+       "answer_right": "Near Miss",
+       "question": "In naval warfare, the phenomenon of firing shells around a ship without directly hitting it is called:",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 4 of the Lantern Festival quiz of 2022",
+      "ids": [
+       88
+      ],
+      "set": {
+       "answer_false1": "1986",
+       "answer_false2": "1951",
+       "answer_false3": "1973",
+       "answer_right": "1955",
+       "question": "Historically, the last battleship was completed in:",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 5 of the Lantern Festival quiz of 2022",
+      "ids": [
+       89
+      ],
+      "set": {
+       "answer_false1": "Catapult-Assisted Takeoff",
+       "answer_false2": "Rocket Assisted Takeoff",
+       "answer_false3": "\"Ski-Jump\" Ramp Takeoff",
+       "answer_right": "Ground Effect Takeoff",
+       "question": "Which of the following is not a takeoff method for carrier-based aircraft?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 6 of the Lantern Festival quiz of 2022",
+      "ids": [
+       90
+      ],
+      "set": {
+       "answer_false1": "Acoustic",
+       "answer_false2": "Contact",
+       "answer_false3": "Magnetic",
+       "answer_right": "Gravity",
+       "question": "Which of the following is not a torpedo fuze type?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 7 of the Lantern Festival quiz of 2022",
+      "ids": [
+       91
+      ],
+      "set": {
+       "answer_false1": "HEAT",
+       "answer_false2": "HESH",
+       "answer_false3": "HAP",
+       "answer_right": "HE",
+       "question": "The correct abbreviation for the high-explosive shell is:",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 8 of the Lantern Festival quiz of 2022",
+      "ids": [
+       92
+      ],
+      "set": {
+       "answer_false1": "10",
+       "answer_false2": "30",
+       "answer_false3": "0",
+       "answer_right": "20",
+       "question": "How many T4 Gear Parts are you able to purchase from the Guild Shop each week?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 9 of the Lantern Festival quiz of 2022",
+      "ids": [
+       93
+      ],
+      "set": {
+       "answer_false1": "Shorter Loading Time",
+       "answer_false2": "Reduced DMG Taken",
+       "answer_false3": "HP Regeneration",
+       "answer_right": "Increased DMG",
+       "question": "An aircraft carrier that is Concealed will gain which of the following buffs?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 10 of the Lantern Festival quiz of 2022",
+      "ids": [
+       94
+      ],
+      "set": {
+       "answer_false1": "5",
+       "answer_false2": "6",
+       "answer_false3": "8",
+       "answer_right": "7",
+       "question": "In Operation Siren, the maximum number of missions you can have at once is:",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 11 of the Lantern Festival quiz of 2022",
+      "ids": [
+       95
+      ],
+      "set": {
+       "answer_false1": "Max HP is reduced",
+       "answer_false2": "RLD is increased",
+       "answer_false3": "DMG is increased",
+       "answer_right": "Skills are disabled",
+       "question": "In Operation Siren, which of the following is an effect of the Tolls of War status?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 12 of the Lantern Festival quiz of 2022",
+      "ids": [
+       96
+      ],
+      "set": {
+       "answer_false1": "Fighters",
+       "answer_false2": "Bombers",
+       "answer_false3": "DD Guns",
+       "answer_right": "AA Guns",
+       "question": "In the Gear Lab, which category of gear has the most options for development?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 13 of the Lantern Festival quiz of 2022",
+      "ids": [
+       97
+      ],
+      "set": {
+       "answer_false1": "Increase your fleet's EVA",
+       "answer_false2": "Increase your fleet's AVI",
+       "answer_false3": "Equip special gear",
+       "answer_right": "Increase your fleet's SPD",
+       "question": "Which of the following actions will not reduce your chance of being Ambushed?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Lantern Festival 2022: question 14 of the Lantern Festival quiz of 2022",
+      "ids": [
+       98
+      ],
+      "set": {
+       "answer_false1": "4000",
+       "answer_false2": "Unlimited",
+       "answer_false3": "5000",
+       "answer_right": "3000",
+       "question": "How much EXP can a T1 EXP Data Pack hold?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     }
+    ],
     "mini_game_hub": [
      {
       "comment": "Manjuu Hide & Peep: its final reward, the Early Summer Invitation (2022)",
@@ -11711,6 +12794,21 @@
        "defeat_story_count": [
         1,
         3
+       ]
+      }
+     }
+    ],
+    "gametip": [
+     {
+      "comment": "Manjuu Campus + Violet Tempest, Blooming Lycoris: its own help text, as the EN client had it on 2022-09-22 (AzurLaneData)",
+      "keys": [
+       "mini_cookgametip"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Operation: Patisserie Overview -\nSee what the manjuus want to order, then pick out the correct dessert from the left side of the screen by tapping on it.\nCompleting orders correctly scores you points. Try to get as high a score as possible before the timer runs out.\nYou'll receive a reward at the end of the minigame if you have at least 1 Minigame Point.\n\n- How to Play -\n1. Before the game starts, you must select a Main and Sub shipgirl to bring over the desserts.\n2. Tap a dessert on the table on the left side of the screen to instruct your shipgirls to fetch it.\n3. After a shipgirl has picked up a dessert, tap one of the manjuus at the center of the screen to serve the dessert.\n4. Serving the correct dessert scores 1 point for your team. Serving the wrong dessert subtracts 1 point.\n5. The Sub shipgirl you select serves desserts on her own, just like the CPU team you're playing against (using the table on the right side).\n6. The minigame ends when the timer hits 0. The team with the most points wins.\n\nEvery Main and Sub shipgirl has a unique trait. Choose your team wisely!"
+        }
        ]
       }
      }
@@ -12319,6 +13417,343 @@
       }
      }
     ],
+    "gametip": [
+     {
+      "comment": "Vacation Resort: its own help text, as the EN client had it on 2022-12-22 (AzurLaneData)",
+      "keys": [
+       "Pray_activity_tips1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nThe Shrine is a place where you can come and offer your prayers and hang up Ema. Praying and decorating with Ema will grant your ships temporary buffs.\nIn addition to providing buffs, hanging up Ema will also grant you 1 Origami Crane per Ema hung up. Collecting 7 Origami Cranes will reward you with the New Year's Invitation, which can be used to select an SR ship to add to your dock.\n\n- Decorating with Ema -\n· You will receive 1 Ema every day of the campaign. You can hold up to 7 Ema at a time.\n· Ema can be hung up at the Shrine as decorations. You get several things for doing so:\n1. A buff that applies to all your ships for a limited time. Which buff you receive depends on the Ema you used.\n2. 1 Origami Crane. Collecting 7 of these will reward you with the New Year's Invitation.\n3. 2 Offerings which can be used at the Shrine to pray for additional buffs.\n· Note that only 1 Ema buff can be active at a time. If you use another Ema before the effect of the previous buff has worn off, the new buff will replace it.\n\n- Making Offerings -\n· You receive Offerings by hanging up Ema. Each Ema hung up grants 2 Offerings.\n· Making an offering presents you with 3 different buffs to choose from. All your ships can benefit from these buffs, and they are in effect in most game modes.\n· Note that only 1 Offering buff can be active at a time. If you make another Offering before the effect of the previous buff has worn off, the new buff will replace it."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Resort: its own help text, as the EN client had it on 2022-12-22 (AzurLaneData)",
+      "keys": [
+       "pray_cant_tips"
+      ],
+      "set": {
+       "tip": "Hang up Ema to receive Offerings to use at the Shrine."
+      }
+     },
+     {
+      "comment": "Vacation Resort: its own help text, as the EN client had it on 2022-12-22 (AzurLaneData)",
+      "keys": [
+       "hotspring_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Open-Air Onsen Overview -\nEvent lasts between <color=#92fc63>December 22nd, 2022 to January 4th, 2023</color>\n\nPlacing your shipgirls in the Open-Air Onsen allows them to recover Morale at a faster rate than normal.\nThis hot spring starts out with a few slots already available. You can purchase expansions to get more slots using Onsen Resort Coins, which are obtainable through completing event missions.\nExpanding the hot spring also gives you Onsen Souvenir Vouchers which can be exchanged for items in the Souvenir Shop.\n\n- Details -\n· New event missions will unlock every day up to December 28th. Completing these rewards you with Onsen Resort Coins.\n· The Expand button on the Open-Air Onsen menu can be used to develop the hot spring, adding more slots for your shipgirls to rest.\n· Developing the hot spring rewards you with Onsen Souvenir Vouchers which you can exchange for items in the Souvenir Shop.\n· Shipgirls can be added to or removed from the hot spring by tapping the Bathe button or the Manage Guests button on the top right of the screen.\n· You can also tap and hold the shipgirls in the hot spring to change their bathing slots."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Vacation Resort: its own help text, as the EN client had it on 2022-12-22 (AzurLaneData)",
+      "keys": [
+       "pvzminigame_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Sirens vs Swimsuits Overview -\nDeploy manjuus and shipgirls in swimsuits on the playing field and take out all the encroaching Sirens to rack up points.\n<color=#92fc63>A new stage will unlock</color> every day at midnight up to <color=#92fc63>December 28th, 2022</color>.\nComplete all stages to receive Birmingham's new skin, To Where the Wind Blows.\n\n- How to Play -\n· Drag and drop a unit to place it on the playing field. Units cost fireworks to deploy.\n· Every unit comes with a special ability. You may only place 1 of each shipgirl.\n· There are 3 types of manjuus available: Fightjuus, Defendjuus, and Prodjuucers.\nDeploying Prodjuucers generates more fireworks for you to use.\nThe shipgirls you can deploy are Noshiro, Cheshire, Kashino, Littorio, and Birmingham.\nFor more details on the abilities of all friendly and enemy units, consult the Game Guide.\n· You can tap the shovel icon in the bottom right corner of the screen to remove your units from the field, but no firework will be refunded.\n· The minigame ends after either a game over, or when you exit it early."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2023 + Winter Pathfinder: its own help text, as the EN client had it on 2023-01-18 (AzurLaneData)",
+      "keys": [
+       "2023spring_minigame_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "In the \"Fu Shun's Great Adventure IV\" minigame, your goal is to control Fu Shun's chibi and collect food dishes indicated by the Target displayed onscreen, avoiding dangerous Nianjuus in the process.\nA new stage will be unlocked every day until <color=#92fc63>1/24</color>. Clear all 7 stages to obtain the destroyer, Fu Shun.\n\nHow to Play:\n1) You can move Fu Shun by using the joypad at the bottom left-hand side of the screen. Use the buttons on the bottom right-hand side of the screen to use various skills and items.\n\n2) Earn points by collecting the item indicated by the \"Target\" displayed onscreen. The game ends when the timer runs out, or you quit the game.\n\n3) Tap on the \"Settings\" button to use your accumulated score to unlock and equip skills and items.\n\n4) Upon starting a stage, you will be able to view the abilities of the Nianjuus appearing on that stage. Disabling certain Nianjuu abilities will make the game easier, but also reduces your score potential.\n\n5) In each stage, Nianjuus have different abilities, and the score multiplier that can be attained from each stage differs as well.\n\n"
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Happy Lunar New Year 2023 + Winter Pathfinder: its own help text, as the EN client had it on 2023-01-18 (AzurLaneData)",
+      "keys": [
+       "help_chunjie_jiulou"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Manjuu Resort Info -\n· You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n· Red Envelopes can be acquired from Fu Shun's Great Adventure IV, An Shan's Drawing Book, World Within the Painting, and Songs of Spring.\n· Opening envelopes will grant you a number of randomly chosen rewards, potentially including Gems.\n· Your first 15 envelopes are Special Red Envelopes and will yield better rewards than regular Red Envelopes.\n· After opening 15 envelopes in total, you will receive U-73's <color=#92fc63>New Year's Chemistry</color> skin as a bonus reward, and after 25 envelopes you'll also receive Fu Shun's <color=#92fc63>The Unbreakable Baozi Heist</color> skin."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Frostfall: its own help text, as the EN client had it on 2023-03-23 (AzurLaneData)",
+      "keys": [
+       "series_enemy_help"
+      ],
+      "set": {
+       "tip": "Coalition Battle Event: Frostfall\nEvent Period: <color=#92fc63>3/23/2023 - 4/5/2023</color>\n\nOverview:\nDuring the \"Frostfall\" event, you will form multiple fleets to challenge special event stages, and collect event points to earn great rewards.\nAccumulating a certain number of event points will allow you to collect milestone rewards.\nBy tapping the \"Sortie\" button on the event banner, you will be taken to the event stages.\n\nHow to Play:\n1. On the event page, you can toggle between the story content and the combat stages by tapping on the Intel/Combat tabs on the bottom left-hand side of the screen.\n2. On the Combat Prep interface, form a fleet to challenge a special event stage. After clearing one difficulty, you will unlock the subsequent difficulty.\n3. Stages beyond Easy difficulty will feature multiple battles during a single sortie.\n4. While sortieing, you may configure and sortie as many fleets as corresponding to the number of battles in that stage. The number of sortie fleets can be toggled between \"Solo Challenge\" and \"Coalition Battle\" on the Combat Prep interface.\nDuring Solo Challenge, one fleet will fight against all the battles in that stage.\nDuring Coalition Battle, you will have to configure multiple fleets for each battle, and each fleet will take turns fighting in the corresponding battles.\n5. Completing all the battles in a stage will be considered clearing the stage, and you will earn event points. You will earn additional rewards for clearing a stage through a Coalition Battle.\n6. Easy, Normal, and Hard stages cost Oil, and there is no limit to the number of times they may be attempted. The SP stage may be played once per day. There is no limit to the number of times the EX stage may be attempted, but clearing it will not award event points. The Oil Limit and Auto-Repeat features are available in certain stages.\n7. Accumulate event points to unlock milestone rewards and new story chapters in the Intel mode.\n8. Unlock all story chapters to get a piece of limited gear.\n"
+      }
+     },
+     {
+      "comment": "One-Punch! Bulin!: its own help text, as the EN client had it on 2023-04-06 (AzurLaneData)",
+      "keys": [
+       "caibulin_tip11"
+      ],
+      "set": {
+       "tip": "Collect all the clues to unlock a secret stage!"
+      }
+     },
+     {
+      "comment": "Big Lessons for the Little Lady: its own help text, as the EN client had it on 2023-04-27 (AzurLaneData)",
+      "keys": [
+       "gametip_xiaokewei"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nDuring the event, Little Formidable will provisionally join your fleet. Fight boss fleets to earn Trust. Collect enough Trust to have Little Formidable permanently join your fleet!"
+        },
+        {
+         "info": "- How to Play -\n· Collect Trust during the event period to have Little Formidable will permanently join your fleet.\n· Trust can be gathered by defeating the boss fleet of campaign maps starting from Chapter 3 on normal difficulty and event maps (not including War Archives). If Little Formidable is in the fleet that defeats the boss and she is still afloat, you'll receive double the amount of Trust.\n· The Trust you've collected can be turned in for additional rewards on the event banner."
+        },
+        {
+         "info": "· You will not be able to give a Promise Ring to Little Formidable until you have formally recruited her to the fleet. You will also not be able to Retire her or use her as Enhancement or Limit Break material."
+        },
+        {
+         "info": "· If Little Formidable has not been formally recruited by the end of the event, she will leave the port."
+        },
+        {
+         "info": "· Rewards for reaching certain amounts of Trust will unlock in phases, one phase per day up to May 3rd."
+        },
+        {
+         "info": "· Little Formidable cannot participate in Operation Siren or META Showdowns until she has been formally recruited."
+        },
+        {
+         "info": "· Little Formidable cannot participate in Guild Bosses until she has been formally recruited."
+        }
+       ]
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Spring Breeze Leisure: question 1 of the Lantern Festival quiz of 2023",
+      "ids": [
+       85
+      ],
+      "set": {
+       "answer_false1": "Light Cruiser",
+       "answer_false2": "Aircraft Carrier",
+       "answer_false3": "Battlecruiser",
+       "answer_right": "Heavy Cruiser",
+       "question": "\"CA\" is an abbreviation for what ship type?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 2 of the Lantern Festival quiz of 2023",
+      "ids": [
+       86
+      ],
+      "set": {
+       "answer_false1": "Fire Control",
+       "answer_false2": "Damage Avoidance",
+       "answer_false3": "First Aid",
+       "answer_right": "Damage Control",
+       "question": "Which of the following refers to emergency measures and actions taken to prevent or limit damage to a ship?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 3 of the Lantern Festival quiz of 2023",
+      "ids": [
+       87
+      ],
+      "set": {
+       "answer_false1": "203mm",
+       "answer_false2": "152mm",
+       "answer_false3": "105mm",
+       "answer_right": "305mm",
+       "question": "What is the largest caliber of naval gun equipped on a submarine?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 4 of the Lantern Festival quiz of 2023",
+      "ids": [
+       88
+      ],
+      "set": {
+       "answer_false1": "Electronic",
+       "answer_false2": "Aerosol",
+       "answer_false3": "Mechanical",
+       "answer_right": "Thermodynamic",
+       "question": "What is the propulsion power classification of the Type 93 Pure Oxygen Torpedo?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 5 of the Lantern Festival quiz of 2023",
+      "ids": [
+       89
+      ],
+      "set": {
+       "answer_false1": "Ship Bell",
+       "answer_false2": "Voice Tube",
+       "answer_false3": "Shortwave Radio",
+       "answer_right": "Engine Order Telegraph",
+       "question": "What is the name of the equipment that relays information between the bridge and the engine room?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 6 of the Lantern Festival quiz of 2023",
+      "ids": [
+       90
+      ],
+      "set": {
+       "answer_false1": "1919",
+       "answer_false2": "1924",
+       "answer_false3": "1920",
+       "answer_right": "1922",
+       "question": "When was the first carrier built as a pure aircraft carrier completed?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 7 of the Lantern Festival quiz of 2023",
+      "ids": [
+       91
+      ],
+      "set": {
+       "answer_false1": "Mine Effect",
+       "answer_false2": "Bouncing Shell",
+       "answer_false3": "Anti-Bulge Shell",
+       "answer_right": "Diving Shell",
+       "question": "Which of the following refers to the phenomenon in which a shell enters and travels to strike its target's torpedo belt beneath the waterline?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 8 of the Lantern Festival quiz of 2023",
+      "ids": [
+       92
+      ],
+      "set": {
+       "answer_false1": "40000",
+       "answer_false2": "No Limit",
+       "answer_false3": "80000",
+       "answer_right": "102000",
+       "question": "What is the maximum limit of Snacks the Dormitory can hold?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 9 of the Lantern Festival quiz of 2023",
+      "ids": [
+       93
+      ],
+      "set": {
+       "answer_false1": "Submarines",
+       "answer_false2": "Repair Ships",
+       "answer_false3": "Main Fleet Ships",
+       "answer_right": "Destroyers",
+       "question": "Which of the following ship types will receive one of three special buff effects upon reaching Max Limit Break?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 10 of the Lantern Festival quiz of 2023",
+      "ids": [
+       94
+      ],
+      "set": {
+       "answer_false1": "Heavy Armor",
+       "answer_false2": "Light Armor",
+       "answer_false3": "Sirens",
+       "answer_right": "Medium Armor",
+       "question": "Which type of armor type do SAP guns deal the most damage to?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 11 of the Lantern Festival quiz of 2023",
+      "ids": [
+       95
+      ],
+      "set": {
+       "answer_false1": "35",
+       "answer_false2": "42",
+       "answer_false3": "39",
+       "answer_right": "37",
+       "question": "What is the maximum number of Missions that can be accepted each week in Operation Siren?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 12 of the Lantern Festival quiz of 2023",
+      "ids": [
+       96
+      ],
+      "set": {
+       "answer_false1": "Increased AoE",
+       "answer_false2": "Increased DMG",
+       "answer_false3": "Improved bullet-clearing",
+       "answer_right": "Cooldown Reduction",
+       "question": "Leveling up Augment Modules' Slash Attack will NOT grant which of the following effects?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 13 of the Lantern Festival quiz of 2023",
+      "ids": [
+       97
+      ],
+      "set": {
+       "answer_false1": "200",
+       "answer_false2": "100",
+       "answer_false3": "700",
+       "answer_right": "1400",
+       "question": "What is the maximum limit of Coordinate Data that can be held in Dossier Analysis?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Breeze Leisure: question 14 of the Lantern Festival quiz of 2023",
+      "ids": [
+       98
+      ],
+      "set": {
+       "answer_false1": "Obtain a 3-star rating",
+       "answer_false2": "Reduce the Threat Level to Safe",
+       "answer_false3": "Defeat all enemies on the map",
+       "answer_right": "Reach 100% Clear Progress",
+       "question": "Which condition unlocks the Oil Cost Limit feature in Main Campaign stages?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     }
+    ],
     "mini_game": [
      {
       "comment": "Sweet Workshop (2023): its game, which the client binds to the hub of the 2025 run",
@@ -12897,6 +14332,45 @@
       }
      }
     ],
+    "gametip": [
+     {
+      "comment": "Passionate Confession Practice: its own help text, as the EN client had it on 2023-06-01 (AzurLaneData)",
+      "keys": [
+       "littleTaihou_npc"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nDuring the event, Taihou-chan will provisionally join your fleet. Complete missions during the event to earn Practice Love Letters, which can be redeemed for Trust. Collect enough Trust to have Taihou-chan permanently join your fleet!"
+        },
+        {
+         "info": "- How to Play -\n· During the event period, you can earn Practice Love Letters by defeating the boss fleet in stages at or after Chapter 3 of the Campaign, or in event stages (excluding War Archives). You will be able to unlock rewards by reaching certain Trust milestones."
+        },
+        {
+         "info": "· When you defeat the boss of a stage that drops Practice Love Letters, you will earn twice as many Practice Love Letters if Taihou-chan is still afloat in one of the fleets at that time."
+        },
+        {
+         "info": " You can redeem Practice Love Letters for Trust by tapping the bottom right button on the Passionate Confession Practice event banner. You will be able to collect rewards for accumulating a certain amount of Trust."
+        },
+        {
+         "info": "· You will not be able to give a Promise Ring to Taihou-chan until you have formally recruited her to the fleet. You will also not be able to Retire or use her as Enhancement or Limit Break material."
+        },
+        {
+         "info": "· If Taihou-chan has not been formally recruited by the end of the event, she will leave the Port."
+        },
+        {
+         "info": "· Rewards for reaching certain amounts of Trust will unlock in phases, one phase per day until June 7th."
+        },
+        {
+         "info": "· Taihou-chan cannot participate in Operation Siren or META Showdowns until she has been formally recruited."
+        },
+        {
+         "info": "· Taihou-chan cannot participate in Guild Bosses until she has been formally recruited."
+        }
+       ]
+      }
+     }
+    ],
     "activity_template": [
      {
       "comment": "The Fool's Scales: its own tab title, the client reuses the one of an event the rotation also has",
@@ -13239,6 +14713,43 @@
       ],
       "set": {
        "is_show": 0
+      }
+     }
+    ],
+    "gametip": [
+     {
+      "comment": "Effulgence Before Eclipse: its own help text, as the EN client had it on 2023-09-14 (AzurLaneData)",
+      "keys": [
+       "hotspring_help"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview - \nThe Open-Air Onsen in the Youkai Resort campaign is available between <color=#92fc63>September 14th and October 4th, 23:59</color>.\n1. Add your shipgirls to the onsen's bathing slots to let them recover mood more quickly.\n2. You can drag and drop shipgirls in the water to change their position.\n3. Play The Spiriting-Away Incident? minigame to receive <color=#92fc63>Onsen Notes</color>. You can get 4 in total.\n4. Use these notes at the onsen to expand it, unlocking additional bathing slots for your shipgirls."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Tempesta's Secret Shipyard: its own help text, as the EN client had it on 2023-10-19 (AzurLaneData)",
+      "keys": [
+       "shipyard_introduce"
+      ],
+      "set": {
+       "tip": "2 new missions unlock every day until 10/25.\nComplete them all to earn the limited gear, <color=#ff9892>Tempesta Banner</color>!"
+      }
+     },
+     {
+      "comment": "Tempesta and the Fountain of Youth: its own help text, as the EN client had it on 2023-10-26 (AzurLaneData)",
+      "keys": [
+       "shipyard_phase_1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Event Overview -\nIn this minigame, you'll take control of the ship you built in Tempesta's Secret Shipyard, sink enemies on the high seas, collect booty, and reach the destination to rack up points.\nThis minigame is available between <color=#92fc63>October 26th and November 8th.</color>\n\n- Details -\n· There are missions for you to complete at Tempesta's Secret Shipyard. Once you have finished them all, you'll have a complete ship to steer in the minigame.\n· Pick a stage, choose the equipment you want to bring, then set sail.\n· A new minigame stage will unlock every day up to November 1st.\n· There are one-time rewards the first time you clear specific stages.\n- Stage 3: Fruit Rations, a Tempesta auxiliary gear\n- Stage 5: Tempesta weapons set\n- Stage 7: Pirate Ship, a piece of furniture\n· After you finish stage 7, you can replay any stage you like."
+        }
+       ]
       }
      }
     ]
@@ -13773,6 +15284,255 @@
        ]
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "Light-Chasing Sea of Stars: its own help text, as the EN client had it on 2023-12-21 (AzurLaneData)",
+      "keys": [
+       "Pray_activity_tips1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nDuring the New Year's Wishes campaign, offer your prayers and hang up Ema to grant your fleet temporary buffs.\nIn addition to providing buffs, hanging up Ema will also give you 1 Origami Crane per Ema hung up.\nCollecting 7 Origami Cranes will grant you the New Year's Invitation (2024), which can be used to select an SR shipgirl to add to your dock.\n\n- Decorating with Ema -\n· You receive 1 Ema every day of the campaign. You can hold up to 7 of them at a time.\n· Ema can be hung up at the shrine as decorations. Each time you do so, you will gain the following:\n1. A buff that applies to all your ships for a limited time. Which buff you receive depends on the Ema you used.\n2. An Origami Crane. Collecting 7 of these will reward you with the New Year's Invitation.\n3. 2 Offerings which can be used at the shrine to pray for additional buffs.\n· Note that only 1 Ema buff can be active at a time. If you use another Ema before the effect of the previous buff has worn off, the new buff will replace it.\n\n- Making Offerings -\n· You receive Offerings by hanging up Ema. Each Ema hung up grants 2 Offerings.\n· Making an offering presents you with 3 different buffs to choose from. All your shipgirls can benefit from these buffs, and they apply in most game modes.\n· Note that only 1 Offering buff can be active at a time. If you make another Offering before the effect of the previous buff has worn off, the new buff will replace it."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Light-Chasing Sea of Stars: its own help text, as the EN client had it on 2023-12-21 (AzurLaneData)",
+      "keys": [
+       "pray_cant_tips"
+      ],
+      "set": {
+       "tip": "Hang up Ema to receive Offerings to use at the Shrine."
+      }
+     },
+     {
+      "comment": "Spring Festive Fiasco: its own help text, as the EN client had it on 2024-01-30 (AzurLaneData)",
+      "keys": [
+       "help_chunjie_jiulou"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Manjuu Resort Info -\n· You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n· Red Envelopes can be acquired from Fu Shun's Great Adventure V, An Shan's Drawing Book, Spring Blossoms in the Sky, and Fei Yuen's Spring Adventure.\n· Opening envelopes will grant you a number of randomly chosen rewards, potentially including Gems.\n· Your first 15 envelopes are Special Red Envelopes and will yield better rewards than regular Red Envelopes.\n· After opening 15 envelopes in total, you will receive <color=#92fc63>a limited skin for the Dragon Empery DD Fu Shun</color> skin as a bonus reward, and after 25 envelopes you'll also receive <color=#92fc63>a limited skin for Wakatsuki</color>."
+        }
+       ]
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 1 of the Lantern Festival quiz of 2024",
+      "ids": [
+       85
+      ],
+      "set": {
+       "answer_false1": "Skip bombing",
+       "answer_false2": "Dive bombing",
+       "answer_false3": "Level bombing",
+       "answer_right": "Rise bombing",
+       "question": "Which of the following is not a bombing technique used by bomber planes?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 2 of the Lantern Festival quiz of 2024",
+      "ids": [
+       86
+      ],
+      "set": {
+       "answer_false1": "To show a gun's reload time",
+       "answer_false2": "To show the current time",
+       "answer_false3": "To show the time for onboard meals",
+       "answer_right": "To show the distance to the target",
+       "question": "What is the role of a fire-control system?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 3 of the Lantern Festival quiz of 2024",
+      "ids": [
+       87
+      ],
+      "set": {
+       "answer_false1": "Langley",
+       "answer_false2": "Chen Hai",
+       "answer_false3": "Bogue",
+       "answer_right": "Argus",
+       "question": "Which was the world's first aircraft carrier to feature a full-length flight deck?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 4 of the Lantern Festival quiz of 2024",
+      "ids": [
+       88
+      ],
+      "set": {
+       "answer_false1": "Me 262",
+       "answer_false2": "F9F",
+       "answer_false3": "MiG-9",
+       "answer_right": "He 178",
+       "question": "Which was the world's first jet aircraft?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 5 of the Lantern Festival quiz of 2024",
+      "ids": [
+       89
+      ],
+      "set": {
+       "answer_false1": "28",
+       "answer_false2": "17",
+       "answer_false3": "25",
+       "answer_right": "24",
+       "question": "How many Essex-class aircraft carriers were completed?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 6 of the Lantern Festival quiz of 2024",
+      "ids": [
+       90
+      ],
+      "set": {
+       "answer_false1": "Paragliders",
+       "answer_false2": "Bomb racks",
+       "answer_false3": "Torpedo tubes",
+       "answer_right": "Personnel Baskets",
+       "question": "What is the equipment that is used to transfer personnel between warships at sea?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 7 of the Lantern Festival quiz of 2024",
+      "ids": [
+       91
+      ],
+      "set": {
+       "answer_false1": "Pumpkin soup",
+       "answer_false2": "Steak",
+       "answer_false3": "Apple pie",
+       "answer_right": "Ice cream",
+       "question": "What food can be made in an airborne single-seat aircraft?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 8 of the Lantern Festival quiz of 2024",
+      "ids": [
+       92
+      ],
+      "set": {
+       "answer_false1": "7",
+       "answer_false2": "8",
+       "answer_false3": "10",
+       "answer_right": "9",
+       "question": "What is the maximum AP cost of using the Request Recon order in Operation Siren?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 9 of the Lantern Festival quiz of 2024",
+      "ids": [
+       93
+      ],
+      "set": {
+       "answer_false1": "4000",
+       "answer_false2": "3000",
+       "answer_false3": "2000",
+       "answer_right": "5000",
+       "question": "Excluding events, how many Specialized Cores can you get every month?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 10 of the Lantern Festival quiz of 2024",
+      "ids": [
+       94
+      ],
+      "set": {
+       "answer_false1": "Double Line Advance",
+       "answer_false2": "Single Line Assault",
+       "answer_false3": "Funnel Assault",
+       "answer_right": "Circular Defense",
+       "question": "What is the name of the formation that boosts your AA during a sortie?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 11 of the Lantern Festival quiz of 2024",
+      "ids": [
+       95
+      ],
+      "set": {
+       "answer_false1": "Sparkling Mic",
+       "answer_false2": "Eau de Barbecue",
+       "answer_false3": "Queen's Orders",
+       "answer_right": "The Warrior's Prowess",
+       "question": "What is the name of Warspite's retrofit item?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 12 of the Lantern Festival quiz of 2024",
+      "ids": [
+       96
+      ],
+      "set": {
+       "answer_false1": "Increasing a shipgirls's rarity",
+       "answer_false2": "Increasing a shipgirls's level",
+       "answer_false3": "Limit Breaking",
+       "answer_right": "Equipping Augment Modules",
+       "question": "Which of the following does not affect your Oil cost on a sortie?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 13 of the Lantern Festival quiz of 2024",
+      "ids": [
+       97
+      ],
+      "set": {
+       "answer_false1": "TC",
+       "answer_false2": "TP",
+       "answer_false3": "TD",
+       "answer_right": "TB",
+       "question": "What is the name of the AI assistant in Operation Siren?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Mini-game (ChkalovTecCatchupPage): question 14 of the Lantern Festival quiz of 2024",
+      "ids": [
+       98
+      ],
+      "set": {
+       "answer_false1": "Increase your Recon value",
+       "answer_false2": "Increase your Airspace Control",
+       "answer_false3": "Increase your HP",
+       "answer_right": "Provide air support during battle",
+       "question": "What does the Support Fleet feature in the main story mode do?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     }
     ]
    },
    "replaced": {
@@ -14305,6 +16065,17 @@
        "act_id": 5626
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "Tempesta and the Sleeping Sea: its own help text, as the EN client had it on 2024-10-24 (AzurLaneData)",
+      "keys": [
+       "activity_1024_memory"
+      ],
+      "set": {
+       "tip": "Insufficient Halloween Pages. Complete the event missions to get some!"
+      }
+     }
     ]
    },
    "dropped": [
@@ -14727,6 +16498,242 @@
        "bgm": "tl-theme-2"
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "Substellar Crepuscule: its own help text, as the EN client had it on 2024-12-19 (AzurLaneData)",
+      "keys": [
+       "Pray_activity_tips1"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "- Overview -\nDuring the New Year's Wishes campaign, offer your prayers and hang up Ema to grant your fleet temporary buffs.\nIn addition to providing buffs, hanging up Ema will also give you 1 Origami Crane per Ema hung up.\nCollecting 7 Origami Cranes will grant you the New Year's Invitation (2024), which can be used to select an SR shipgirl to add to your dock.\n\n- Decorating with Ema -\n· You receive 1 Ema every day of the campaign. You can hold up to 7 of them at a time.\n· Ema can be hung up at the shrine as decorations. Each time you do so, you will gain the following:\n1. A buff that applies to all your ships for a limited time. Which buff you receive depends on the Ema you used.\n2. An Origami Crane. Collecting 7 of these will reward you with the New Year's Invitation.\n3. 2 Offerings which can be used at the shrine to pray for additional buffs.\n· Note that only 1 Ema buff can be active at a time. If you use another Ema before the effect of the previous buff has worn off, the new buff will replace it.\n\n- Making Offerings -\n· You receive Offerings by hanging up Ema. Each Ema hung up grants 2 Offerings.\n· Making an offering presents you with 3 different buffs to choose from. All your shipgirls can benefit from these buffs, and they apply in most game modes.\n· Note that only 1 Offering buff can be active at a time. If you make another Offering before the effect of the previous buff has worn off, the new buff will replace it."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Substellar Crepuscule: its own help text, as the EN client had it on 2024-12-19 (AzurLaneData)",
+      "keys": [
+       "pray_cant_tips"
+      ],
+      "set": {
+       "tip": "Hang up Ema to receive Offerings to use at the Shrine."
+      }
+     }
+    ],
+    "activity_event_question": [
+     {
+      "comment": "Spring Fashion Festa: question 1 of the Lantern Festival quiz of 2025",
+      "ids": [
+       85
+      ],
+      "set": {
+       "answer_false1": "The South Pole Stars",
+       "answer_false2": "Sagittarius",
+       "answer_false3": "Centaurus Alpha",
+       "answer_right": "The Southern Cross",
+       "question": "In the southern hemisphere, where the North Star can't be seen, what constellation do sailors use to gauge their position?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 2 of the Lantern Festival quiz of 2025",
+      "ids": [
+       86
+      ],
+      "set": {
+       "answer_false1": "Turkey",
+       "answer_false2": "Spinach",
+       "answer_false3": "Bell peppers",
+       "answer_right": "Potatoes",
+       "question": "Which ingredient had a role in anti-submarine warfare?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 3 of the Lantern Festival quiz of 2025",
+      "ids": [
+       87
+      ],
+      "set": {
+       "answer_false1": "Fires",
+       "answer_false2": "Flooding",
+       "answer_false3": "Machine failure",
+       "answer_right": "Seasickness",
+       "question": "What is outside the scope of damage control?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 4 of the Lantern Festival quiz of 2025",
+      "ids": [
+       88
+      ],
+      "set": {
+       "answer_false1": "Carrier pigeons",
+       "answer_false2": "Shells loaded with letters",
+       "answer_false3": "A professional swimmer",
+       "answer_right": "Long-range radio waves",
+       "question": "When out at sea, what is the most reliable means of communicating with people on land?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 5 of the Lantern Festival quiz of 2025",
+      "ids": [
+       89
+      ],
+      "set": {
+       "answer_false1": "Uniforms with the buttons removed",
+       "answer_false2": "A door with the handle removed",
+       "answer_false3": "Fat that the cooks saved",
+       "answer_right": "Shell propellant",
+       "question": "What should absolutely never be used as fuel in a steam boiler?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 6 of the Lantern Festival quiz of 2025",
+      "ids": [
+       90
+      ],
+      "set": {
+       "answer_false1": "Using omnidirectional sonar",
+       "answer_false2": "Airborne surveillance",
+       "answer_false3": "Intermittently adjusting the course",
+       "answer_right": "Sailing with paravanes",
+       "question": "What is ineffective in protecting merchant ships from submarine attacks?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 7 of the Lantern Festival quiz of 2025",
+      "ids": [
+       91
+      ],
+      "set": {
+       "answer_false1": "Red on starboard, yellow on port",
+       "answer_false2": "Green on bow, orange on aft, pink on mast",
+       "answer_false3": "Red on bow, blue on aft",
+       "answer_right": "Red on starboard, green on port, white on aft",
+       "question": "In what arrangement are navigation lights placed on a ship?",
+       "type": 1,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 8 of the Lantern Festival quiz of 2025",
+      "ids": [
+       92
+      ],
+      "set": {
+       "answer_false1": "TB",
+       "answer_false2": "Explorer",
+       "answer_false3": "Lurker",
+       "answer_right": "Oceana",
+       "question": "Which character was recently added to Project Identity?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 9 of the Lantern Festival quiz of 2025",
+      "ids": [
+       93
+      ],
+      "set": {
+       "answer_false1": "30%",
+       "answer_false2": "60%",
+       "answer_false3": "70%",
+       "answer_right": "50%",
+       "question": "How much damage does your fleet deal while affected by the Out of Ammo debuff?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 10 of the Lantern Festival quiz of 2025",
+      "ids": [
+       94
+      ],
+      "set": {
+       "answer_false1": "50",
+       "answer_false2": "40",
+       "answer_false3": "70",
+       "answer_right": "60",
+       "question": "What is the max number of Data Keys that can be held in the War Archives?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 11 of the Lantern Festival quiz of 2025",
+      "ids": [
+       95
+      ],
+      "set": {
+       "answer_false1": "Playing a minigame",
+       "answer_false2": "Fighting in an Extreme Challenge",
+       "answer_false3": "Participating in Exercises",
+       "answer_right": "Sorties in the main campaign ",
+       "question": "Which one of the following consumes Oil?",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 12 of the Lantern Festival quiz of 2025",
+      "ids": [
+       96
+      ],
+      "set": {
+       "answer_false1": "100",
+       "answer_false2": "150",
+       "answer_false3": "180",
+       "answer_right": "200",
+       "question": "What is the currently highest reachable Commander Level? ",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 13 of the Lantern Festival quiz of 2025",
+      "ids": [
+       97
+      ],
+      "set": {
+       "answer_false1": "1",
+       "answer_false2": "2",
+       "answer_false3": "5",
+       "answer_right": "3",
+       "question": "How many times can the Dormitory be expanded? ",
+       "type": 2,
+       "wrong_time": 30
+      }
+     },
+     {
+      "comment": "Spring Fashion Festa: question 14 of the Lantern Festival quiz of 2025",
+      "ids": [
+       98
+      ],
+      "set": {
+       "answer_false1": "FP",
+       "answer_false2": "TRP",
+       "answer_false3": "AA",
+       "answer_right": "EVA",
+       "question": "Which stat is decreased when you use the Single Line Assault formation? ",
+       "type": 2,
+       "wrong_time": 30
+      }
+     }
     ]
    }
   },
@@ -14998,7 +17005,24 @@
     50823,
     1000091,
     1000092
-   ]
+   ],
+   "rules": {
+    "gametip": [
+     {
+      "comment": "The After-School Wait: its own help text, as the EN client had it on 2025-07-17 (AzurLaneData)",
+      "keys": [
+       "SkinDiscountHelp_Carnival"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "1. During the campaign, if you purchase a Bunny Girl series skin rerun in this campaign <color=#92fc63>without using a coupon</color> or purchase the Bunny Girl Return Lucky Box, you may claim a <color=#92fc63>Skin Coupon (Bunny Girl)</color> from the campaign page.\n2. The <color=#92fc63>Skin Coupon (Bunny Girl)</color> gives you a discount of 300 Gems when purchasing a Bunny Girl series skin. This discount is not applicable to item packs.\n3. If you have not used this coupon before the campaign ends (at the server reset on August 13th, 2025), it will be removed automatically."
+        }
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r16",
@@ -15306,6 +17330,43 @@
       "set": {
        "page_core": "",
        "title_res_tag": "japan_eighth_login"
+      }
+     }
+    ],
+    "gametip": [
+     {
+      "comment": "Activities: SportAndRacingSkinEncoreLoginPage: its own help text, as the EN client had it on 2025-09-25 (AzurLaneData)",
+      "keys": [
+       "SkinDiscountHelp_Carnival"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "1. During the campaign, if you purchase a Sports Time or Race Queen series skin rerun in this campaign <color=#92fc63>without using a coupon</color> or purchase the Sports & Race Return Lucky Box, you may claim a <color=#92fc63>Skin Coupon (Sports & Race)</color> from the campaign page.\n2. The <color=#92fc63>Skin Coupon (Sports & Race)</color> gives you a discount of 300 Gems when purchasing a Sports Time or Race Queen series skin. This discount is not applicable to item packs.\n3. If you have not used this coupon before the campaign ends (at the server reset on October 22nd, 2025), it will be removed automatically."
+        }
+       ]
+      }
+     },
+     {
+      "comment": "Tempesta and Islas de Libertád: its own help text, as the EN client had it on 2025-10-23 (AzurLaneData)",
+      "keys": [
+       "activity_1024_memory"
+      ],
+      "set": {
+       "tip": "Insufficient Halloween Pages. Complete the event missions to get some!"
+      }
+     },
+     {
+      "comment": "Black Friday 2025: its own help text, as the EN client had it on 2025-11-13 (AzurLaneData)",
+      "keys": [
+       "SkinDiscountHelp_BlackFriday"
+      ],
+      "set": {
+       "tip": [
+        {
+         "info": "1. During the campaign, if you purchase a Black Friday rerun skin in this campaign <color=#92fc63>without using a coupon</color> or purchase any one of the Black Friday campaign's lucky bags, you may claim a <color=#92fc63>Skin Coupon (Black Friday 2025)</color> from the campaign page.\n2. The <color=#92fc63>Skin Coupon (Black Friday 2025)</color> gives you a discount of 300 Gems when purchasing a Black Friday rerun skin. This discount is not applicable to item packs.\n3. If you have not used this coupon before the campaign ends (at the server reset on December 3rd, 2025), it will be removed automatically."
+        }
+       ]
       }
      }
     ]
