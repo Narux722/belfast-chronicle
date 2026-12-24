@@ -149,6 +149,48 @@ func TestEngine_BlackWhite(t *testing.T) {
 	}
 }
 
+// TestEngine_Expedition_BattleFoundTold: a cell with a battle comes with the whole
+// activity behind the reply. The client keeps the last battle won once its prize
+// is taken; with the next one on the same cell of another map it would ask for a
+// prize it hasn't, and wait for good. The other cells need nothing.
+func TestEngine_Expedition_BattleFoundTold(t *testing.T) {
+	const act = 30712
+	found := map[bool]int{}
+	for range 40 { // two battles in 31 cells: a new page each time, until both kinds come
+		game := newGame(t)
+		c := newTestCommander(t, game.DB, time.Now())
+		openedDaysAgo(t, act, activityTypeExpedition, 0)
+		for cell := uint32(1); cell <= 35 && found[true] == 0; cell++ {
+			client := fakeClient(c.ID)
+			if err := game.handleActivityOperation(client, &protobuf.CS_11202{ActivityId: proto.Uint32(act), Cmd: proto.Uint32(1), Arg1: proto.Uint32(cell)}); err != nil {
+				t.Fatal(err)
+			}
+			sent := sentPackets(t, client)
+			reply := sentOf[*protobuf.SC_11203](t, sent)
+			if reply.GetResult() != 0 {
+				continue // not beside the ones open
+			}
+			battle := reply.GetNumber()[0]&expeditionCellBattle != 0
+			found[battle]++
+			ids := sentIDs(sent)
+			if told := slices.Index(ids, 11201) > slices.Index(ids, 11203); told != battle {
+				t.Fatalf("a battle %v: %v sent", battle, ids)
+			}
+			if battle {
+				info := sentOf[*protobuf.SC_11201](t, sent).GetActivityInfo()
+				if info.GetData4() != 0 || info.GetData2() != cell || info.GetData1List()[cell-1] != reply.GetNumber()[0] {
+					t.Errorf("the activity told: %v", info)
+				}
+			}
+			operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(act), Cmd: proto.Uint32(2), Arg1: proto.Uint32(cell)})
+		}
+		if found[true] > 0 && found[false] > 0 {
+			return
+		}
+	}
+	t.Fatalf("the cells found: %v", found)
+}
+
 // TestEngine_Expedition walks the seven maps of the Manjuu Chronicles (30712) with the
 // points the seven days and the missions give, which are just the cells there are.
 func TestEngine_Expedition(t *testing.T) {
