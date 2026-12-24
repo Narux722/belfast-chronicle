@@ -120,10 +120,12 @@ func loadMiniGameData() error {
 			}
 		}
 		var shrine []json.RawMessage
-		if json.Unmarshal(game.ConfigData, &shrine) == nil && len(shrine) >= 3 {
+		if json.Unmarshal(game.ConfigData, &shrine) == nil && len(shrine) >= 2 { // motor: the shrine of 2019 says no number of wishes
 			json.Unmarshal(shrine[0], &game.shrineCost)
-			json.Unmarshal(shrine[2], &game.shrineWishes)
 			json.Unmarshal(shrine[1], &game.shrineBuffs) // motor: (shrine.go)
+			if len(shrine) > 2 {
+				json.Unmarshal(shrine[2], &game.shrineWishes)
+			}
 		}
 		miniGames[id] = game
 		if hub, ok := miniGameHub[game.HubID]; ok {
@@ -328,6 +330,10 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 			if hub.tickets(now) == 0 {
 				return errRefused
 			}
+			// motor: the visits to the hub's shrine it gives, before it counts (shrine.go)
+			if err := tx.addShrineVisits(config); err != nil {
+				return err
+			}
 			n, err := tx.CompleteMiniGameStage(ctx, db.CompleteMiniGameStageParams{CommanderID: client.CommanderID, HubID: hubID, UsedCnt: hub.row.UsedCnt})
 			if err != nil {
 				return err
@@ -465,7 +471,8 @@ func saveMiniGameScore(tx *Tx, gameID, score, extra uint32) error {
 //     drawn, op 2 {game, 2, ship, slot, card} draws card into slot.
 //
 // The wishes come back every server day (config_data's third value, a
-// guess). motor: a wish grants the blessing chosen (shrine.go).
+// guess), motor: but in the shrines whose visits come from playing. A wish
+// grants the blessing chosen (shrine.go).
 func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, now time.Time) (*protobuf.MINIGAMEDATA, error) {
 	ctx := tx.ctx
 	data, err := tx.GetMiniGameData(ctx, db.GetMiniGameDataParams{CommanderID: tx.commanderID, GameID: config.ID})
@@ -476,6 +483,12 @@ func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, 
 		return nil, err
 	}
 	shrine := config.Type == miniGameTypeShrine || config.Type == miniGameTypeShrineShips
+	if shrineByPlaying(config) { // motor: its visits come from the hub's games (shrine.go)
+		if data, err = tx.shrineData(config); err != nil {
+			return nil, err
+		}
+		shrine = false
+	}
 	if today := startOfDay(now).Unix(); shrine && data.CountDay != today {
 		data.Count, data.CountDay = config.shrineWishes, today
 	}
