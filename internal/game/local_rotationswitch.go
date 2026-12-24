@@ -368,6 +368,8 @@ func switchRotation(ctx context.Context, queries *db.Queries, config gamedata.Ro
 		if same && restart {
 			// started over: what there was is kept apart, never restored
 			prefix = rotationOldSlotPrefix + now.Format("20060102-150405") + "/"
+		} else if err := setSlotApart(ctx, queries, rotationSlotKey(rotationSlotPrefix, current.Generation, current.ID), current, now); err != nil {
+			return err
 		}
 		if err := writeSlotJSON(ctx, queries, rotationSlotKey(prefix, current.Generation, current.ID), slot); err != nil {
 			return err
@@ -442,6 +444,17 @@ func switchRotation(ctx context.Context, queries *db.Queries, config gamedata.Ro
 	logger.WithFields("Rotation").Info(fmt.Sprintf("switched %s -> %s%s: %d rows of event state saved to the slot left, %d restored, %d sorties on closed event maps dropped",
 		from, to, map[bool]string{true: " (started over)", false: ""}[restart], saved, restored, dropped))
 	return nil
+}
+
+// setSlotApart keeps what the slot of the rotation being left still holds, if anything:
+// it is emptied when the rotation is entered, and nothing kept is written over.
+func setSlotApart(ctx context.Context, queries *db.Queries, key string, current rotationCurrent, now time.Time) error {
+	var there rotationSlot
+	if _, err := readSlotJSON(ctx, queries, key, &there); err != nil || len(there.Tables) == 0 {
+		return err
+	}
+	logger.WithFields("Rotation").Warn("the slot of " + current.ID + " had something saved while it was the active rotation: it is set apart")
+	return writeSlotJSON(ctx, queries, rotationSlotKey(rotationOldSlotPrefix+now.Format("20060102-150405")+"/", current.Generation, current.ID), there)
 }
 
 // restoreSlotTables is the order to put a slot's tables back: rotationSlotTables

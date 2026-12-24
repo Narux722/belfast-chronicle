@@ -10,7 +10,8 @@ package game
 // what the base has under the old numbers to the new ones:
 //
 //   - the rotation the base was last run with, whose state is in the live tables: it is
-//     the same rotation under another number, and nothing of it moves;
+//     the same rotation under another number, and nothing of it moves; what a base that
+//     went back to the old set had done under the new number joins it;
 //   - the saved state of every other;
 //   - the marks that name a rotation: the packs already mailed for its activation
 //     (local_rotationpacks.go) and the event "$ maps" picked (local_mapevents.go).
@@ -61,6 +62,25 @@ func renumberRotations(ctx context.Context, queries *db.Queries, config gamedata
 		current.ID, current.Generation = id, config.Generation
 		if err := writeSlotJSON(ctx, queries, rotationCurrentKey, current); err != nil {
 			return err
+		}
+		// what was played with the new set before going back to the old one, which kept it as
+		// a rotation left
+		key := rotationSlotKey(rotationSlotPrefix, config.Generation, id)
+		var before rotationSlot
+		if _, err := readSlotJSON(ctx, queries, key, &before); err != nil {
+			return err
+		}
+		if len(before.Tables) > 0 {
+			if err := joinSlot(ctx, queries, before); err != nil {
+				return err
+			}
+			if err := writeSlotJSON(ctx, queries, rotationSlotKey(rotationOldSlotPrefix+now.Format("20060102-150405")+"/", config.Generation, id), before); err != nil {
+				return err
+			}
+			if err := queries.SetLocalSetting(ctx, key, []byte("{}")); err != nil {
+				return err
+			}
+			moved = append(moved, "what was done in "+id+" before going back to the old numbers is there again")
 		}
 	}
 	for _, rotation := range config.Rotations {

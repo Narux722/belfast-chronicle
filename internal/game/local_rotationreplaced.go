@@ -96,7 +96,7 @@ func setAsideDropped(ctx context.Context, queries *db.Queries, config gamedata.R
 		for _, event := range other.Events {
 			for _, id := range event.Activities {
 				opened[id] = true
-				for _, task := range rotationTasksOf(activityConfigs[id]) {
+				for _, task := range pageTasksOf(activityConfigs[id]) {
 					opened[task] = true
 				}
 			}
@@ -108,7 +108,7 @@ func setAsideDropped(ctx context.Context, queries *db.Queries, config gamedata.R
 			continue
 		}
 		scope.Activities = append(scope.Activities, id)
-		for _, task := range rotationTasksOf(activityConfigs[id]) {
+		for _, task := range pageTasksOf(activityConfigs[id]) {
 			if !opened[task] {
 				scope.Tasks = append(scope.Tasks, task)
 			}
@@ -137,7 +137,7 @@ func takeMovedRows(ctx context.Context, queries *db.Queries, config gamedata.Rot
 	scope := rotationScopeOf(active, config.Rotations)
 	for _, id := range gone {
 		scope.Activities = append(scope.Activities, id)
-		scope.Tasks = append(scope.Tasks, checkIDs(activityConfigs[id].ConfigData)...)
+		scope.Tasks = append(scope.Tasks, pageTasksOf(activityConfigs[id])...)
 	}
 	for _, other := range config.Rotations {
 		if other.ID == active.ID {
@@ -294,7 +294,7 @@ func mergeActivity(ctx context.Context, queries *db.Queries, from, to activityCo
 		}
 	}
 
-	if len(oldTasks) == 0 {
+	if oldTasks, newTasks = pageTasksOf(from), pageTasksOf(to); len(oldTasks) == 0 {
 		return slot, nil
 	}
 	if taken, err = queries.TakeRows(ctx, "commander_tasks", "task_id", oldTasks, nil); err != nil {
@@ -326,6 +326,56 @@ func mergeActivity(ctx context.Context, queries *db.Queries, from, to activityCo
 		}
 	}
 	return slot, nil
+}
+
+// pageTasksOf are the missions of a page whose config_data are missions, none for the
+// others: an extra stage's is [stage, 5000, 50, 0.36, 0.6, 10], the terms of its score,
+// and 10 and 50 are missions of the main story.
+func pageTasksOf(config activityConfig) []uint32 {
+	if !rotationTaskTypes[config.Type] {
+		return nil
+	}
+	return rotationTasksOf(config)
+}
+
+// joinSlot joins what a slot holds to the live rows, as takeMovedRows does with a part
+// of one: the greater progress where both have a row.
+func joinSlot(ctx context.Context, queries *db.Queries, slot rotationSlot) error {
+	columns := map[string]string{}
+	for _, entry := range rotationSlotTables {
+		columns[entry.table] = entry.column
+	}
+	for _, table := range restoreSlotTables(slot) {
+		rows := slot.Tables[table]
+		if has, err := queries.HasTable(ctx, table); err != nil {
+			return err
+		} else if !has || columns[table] == "" {
+			continue
+		}
+		if table == "commander_tasks" { // the main story's: only where there is none (local_rotationswitch.go)
+			var err error
+			if rows, err = keepForeignTaskRows(ctx, queries, rows, rotationTaskUniverse()); err != nil {
+				return err
+			}
+		}
+		keys, err := queries.KeyColumns(ctx, table)
+		if err != nil {
+			return err
+		}
+		var ids []uint32
+		for _, row := range rows {
+			ids = append(ids, uint32(slotInt(row[columns[table]])))
+		}
+		slices.Sort(ids)
+		live, err := queries.TakeRows(ctx, table, columns[table], slices.Compact(ids), nil)
+		if err != nil {
+			return err
+		}
+		if err := queries.PutRows(ctx, table, mergeRows(rows, live, keys, progressFields[table], nil)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // mergeRows are the rows of from over those of to, matched by key: a row both have is
