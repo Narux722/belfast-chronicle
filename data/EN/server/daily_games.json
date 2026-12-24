@@ -1,0 +1,19 @@
+{
+ "_comment": "Engine data: what the games of a prize a day give (dailygames.go: activity types 33, 45 and 49), by the prize numbers of their activity_template config_data, which no table of the client defines. drops: [DROP_TYPE, id, count]. Each with its source. No 'enabled': it is the official game.",
+ "8966": {"drops": [[8, 59771, 1]], "_source": "Flower Festival (30077), each day: EN notes of 2019-02-14, 'Gain 10 Memory Cards to receive Houshou skin'"},
+ "8077": {"drops": [[7, 306031, 1]], "_source": "Flower Festival (30077), the ten cards: the same notes, Houshou's skin Autumn Dreams (today The Dream of the Autumn Pillow)"},
+ "91705": {"drops": [[8, 59925, 1]], "_source": "Would you like a Mooncake? (30216), each day: wiki EN of the event, rule 3"},
+ "91704": {"drops": [[7, 301181, 1]], "_source": "Would you like a Mooncake? (30216), the seven mooncakes: wiki EN of the event, rule 5, Shiranui's Mooncake Merchant skin"},
+ "8905": {"drops": [[8, 59748, 1]], "_source": "Sparkling Battle Star (30198), day 1: wiki EN of the event, San Diego Star (1, 1, 1, 1, 2, 3, 9), the same as the row's config_client"},
+ "8906": {"drops": [[8, 59748, 1]], "_source": "day 2, the same"},
+ "8907": {"drops": [[8, 59748, 1]], "_source": "day 3, the same"},
+ "8908": {"drops": [[8, 59748, 1]], "_source": "day 4, the same"},
+ "8909": {"drops": [[8, 59748, 2]], "_source": "day 5, the same"},
+ "8910": {"drops": [[8, 59748, 3]], "_source": "day 6, the same"},
+ "8911": {"drops": [[8, 59748, 9]], "_source": "day 7, the same"},
+ "8912": {"drops": [[2, 59749, 1]], "_source": "Sparkling Battle Star (30198), the 18 stars: wiki EN of the event, the item of San Diego's retrofit"},
+ "90430": {"drops": [[2, 50005, 1], [1, 1, 400], [1, 2, 150]], "_source": "Happy New Year 2019 (30049), Big Blessing (15 in 100): wiki EN of the event, EN version of the lottery"},
+ "90431": {"drops": [[2, 50004, 1], [1, 1, 350], [1, 2, 120]], "_source": "Medium Blessing (30 in 100): the same; its candy cane is the client's Naval Curry"},
+ "90432": {"drops": [[2, 50003, 1], [1, 1, 300], [1, 2, 100]], "_source": "Small Blessing (55 in 100): the same"},
+ "90433": {"drops": [[7, 201103, 1]], "_source": "Happy New Year 2019 (30049), seven days: the same page, Cygnet's Winter Date skin"}
+}

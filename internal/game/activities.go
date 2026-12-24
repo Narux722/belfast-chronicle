@@ -366,6 +366,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the single events of a map (singleevents.go)
 	case activityTypeSingleEvent:
 		return (*Game).singleEventOperation
+	// motor: the games of a prize a day (dailygames.go)
+	case activityTypeCardPairs, activityTypeLinkLink, activityTypeLotteryAward:
+		return (*Game).dailyGameOperation
 	// motor: the prize pools (lottery.go)
 	case activityTypeLottery:
 		return (*Game).lotteryOperation
