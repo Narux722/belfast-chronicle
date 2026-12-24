@@ -64,3 +64,28 @@ func TestEngine_Street_Draw(t *testing.T) {
 		t.Errorf("%d goods on sale in 300 draws, expected %d", discounted, 300*streetSpecialGoods)
 	}
 }
+
+// TestEngine_StreetDraw_Sale: while a sale of the general shop runs every good drawn
+// takes part in the discounts, and only the usual ones after it.
+func TestEngine_StreetDraw_Sale(t *testing.T) {
+	const sale = 30048
+	discounted := func() int {
+		n := 0
+		for _, goods := range streetDraw(1, 0, time.Now().Add(time.Hour)) {
+			if goods[1] < 100 {
+				n++
+			}
+		}
+		return n
+	}
+	before := discounted()
+	t.Run("on", func(t *testing.T) {
+		openTestActivity(t, sale, activityTypeStreetSale)
+		if got := discounted(); got <= streetSpecialGoods || got <= before {
+			t.Errorf("%d goods at a discount in the sale, %d without it", got, before)
+		}
+	})
+	if got := discounted(); got != before {
+		t.Errorf("%d goods at a discount after the sale, %d before", got, before)
+	}
+}

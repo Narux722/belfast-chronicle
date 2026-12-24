@@ -146,6 +146,7 @@ The longest list of fixes so far. What a player notices first:
 - **Trento joins the fleet for clearing every stage of Empyreal Tragicomedy with three stars**, and the portrait frames The Iron Blood Oath and Wings of Freedom come with every ship of Scherzo of Iron and Blood and of Ashen Simulacrum at her last limit break. The three missions gave five skill books.
 - **The stages played once** (AS1, TS1 and the like) give the Wisdom Cube they show, with 600 coins, and those of Ashen Simulacrum and Empyreal Tragicomedy their points.
 - **The points of A Note Through the Firmament and Manjuu Pizzeria** come from their stages: no battle gave any.
+- **The New Year and Lunar New Year sales of 2019** put more goods of the General Shop at a discount, as their notice says; the shop only showed the sign.
 
 ## Rewards, missions and the depot
 
