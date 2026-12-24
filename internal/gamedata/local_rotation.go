@@ -77,8 +77,12 @@ type RotationConfig struct {
 	AllMapEvents bool `json:"all_map_events,omitempty"`
 	// Generation names this set of rotations: a rotation's saved state
 	// (game/local_rotationswitch.go) belongs to its id within a generation, so
-	// replacing the whole set never mixes the state of two "r04"
+	// replacing the whole set never mixes the state of two "r06"
 	Generation string `json:"generation,omitempty"`
+	// Renumbers is the generation whose rotations are these under other numbers
+	// (RotationEntry.Was): their saved state follows them
+	// (game/local_rotationnumbers.go)
+	Renumbers string `json:"renumbers,omitempty"`
 	// Started is the day each rotation was first activated: `events use`
 	// resumes a rotation on its own timeline (ActivatedAt is that day again),
 	// so what counts days since the start goes on where it was
@@ -95,7 +99,10 @@ type RotationConfig struct {
 }
 
 type RotationEntry struct {
-	ID     string          `json:"id"`
+	ID string `json:"id"`
+	// Was is the number the rotation had in the generation RotationConfig.Renumbers,
+	// its own if it keeps it; none for a rotation that wasn't in it
+	Was    string          `json:"was,omitempty"`
 	Name   string          `json:"name"`
 	Events []RotationEvent `json:"events"`
 	// Rules are table rules (as table_overrides.json's) applied while this
@@ -405,7 +412,7 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// the open boss stage pages' stages (activity_single_enemy) fight in the
 	// rotation's window: BossSingleEnemyData:InTime reads their own official
-	// dates (From Zero to Hero, 5260 in r05; static audit of the rotations B, A1)
+	// dates (From Zero to Hero, 5260 in r07; static audit of the rotations B, A1)
 	if stages := bossStages(openIDs, official); len(stages) > 0 {
 		rules["activity_single_enemy"] = append(rules["activity_single_enemy"], Rule{
 			Comment: "rotation " + rotation.ID + ": boss stages of the open pages",
@@ -416,7 +423,7 @@ func rotationRules() (map[string][]Rule, error) {
 	// the open boss battle pages fight in the rotation's window: the client
 	// lets a battle start only in activity_event_worldboss time
 	// (ActivityBossActivity:checkBattleTimeInBossAct; Spring Festive Fiasco,
-	// 5178 in r05: 2024-01-30 to 02-21)
+	// 5178 in r07: 2024-01-30 to 02-21)
 	if bosses := worldBossConfigs(openIDs, official); len(bosses) > 0 {
 		rules["activity_event_worldboss"] = append(rules["activity_event_worldboss"], Rule{
 			Comment: "rotation " + rotation.ID + ": battle time of the open boss battles",
@@ -437,8 +444,8 @@ func rotationRules() (map[string][]Rule, error) {
 	}
 	// a mini-game hub runs while its act_id activity does
 	// (MiniGameHubData:CheckInTime, the server's tickets too); a hub shared by
-	// two events points at the last one (hub 50, Sail Boat: 5626 of r06), so
-	// with the other's mini-game activity open (5047, r03) the hub points at
+	// two events points at the last one (hub 50, Sail Boat: 5626 of r08), so
+	// with the other's mini-game activity open (5047, r05) the hub points at
 	// it
 	if hubs, err := rotationHubs(openIDs, official); err == nil {
 		for hub, activity := range hubs {

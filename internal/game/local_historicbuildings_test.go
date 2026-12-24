@@ -10,10 +10,10 @@ import (
 )
 
 // TestLocal_Rotation_BuildingsGiveTheirBuffs: the buildings to upgrade of the plazas of
-// h02, h04 and h05 give the buff of their level: the rows name the activity of another run,
+// h02, r01 and r02 give the buff of their level: the rows name the activity of another run,
 // which is closed there, or no level, and then neither side gave anything.
 func TestLocal_Rotation_BuildingsGiveTheirBuffs(t *testing.T) {
-	for rotation, pages := range map[string][]uint32{"h02": {30412}, "h04": {992, 4113}, "h05": {4202}} {
+	for rotation, pages := range map[string][]uint32{"h02": {30412}, "r01": {992, 4113}, "r02": {4202}} {
 		t.Run(rotation, func(t *testing.T) {
 			if !withRotationActive(t, rotation) {
 				return

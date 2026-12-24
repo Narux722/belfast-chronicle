@@ -11,7 +11,7 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestEngine_Banner_LightOfTheMartyrium: r06's UR banner (51037, pool 10) had
+// TestEngine_Banner_LightOfTheMartyrium: r08's UR banner (51037, pool 10) had
 // no rate_tip of its own and the server featured only its UR; with the EN
 // wiki's it features Alsace, Brennus and Fleuret (Béarn META goes to 0.5%,
 // without up).

@@ -14,7 +14,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestLocal_UnlockedEvents_ListSaved: a task list (type 18, 5140 of r05)
+// TestLocal_UnlockedEvents_ListSaved: a task list (type 18, 5140 of r07)
 // saved when its window started today, with event_unlock.json on and the
 // window moved 60 days back, delivers the 7 days and the game receives the
 // new start (data1). Off, it keeps delivering one day per day from what was

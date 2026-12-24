@@ -13,7 +13,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestLocal_FireSale_RewardsOfItsYear: the pages of 2022 and 2023 (r01 and r04)
+// TestLocal_FireSale_RewardsOfItsYear: the pages of 2022 and 2023 (r03 and r06)
 // give the rewards of their event, which the client's table changed later, and take
 // their year's lucky bag. The third of 2023 brings the coupon its other page spends.
 func TestLocal_FireSale_RewardsOfItsYear(t *testing.T) {

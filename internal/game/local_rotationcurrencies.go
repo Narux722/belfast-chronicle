@@ -29,8 +29,8 @@ type heldAs struct {
 
 // leftCurrencies are the ones of a run that left, by resource.
 var leftCurrencies = map[uint32]heldAs{
-	// Rising of the Ship Heroes!: its second run (March 2024) was in r05, and the
-	// first (October 2022) is in r01
+	// Rising of the Ship Heroes!: its second run (March 2024) was in r07, and the
+	// first (October 2022) is in r03
 	399: {dropTypeResource, 281, false},
 	// Turmoil in the Ninja Castle: the UR vouchers of its first run (item 65682),
 	// which its missions paid and the shop its rotation opens doesn't take

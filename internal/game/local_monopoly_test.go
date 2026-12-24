@@ -14,8 +14,8 @@ import (
 )
 
 // TestLocal_Monopoly_Layer: with monopoly.json the roll comes out even from 1
-// to 6, an r13 gold cell has one of its three gold events, event 701's drop
-// gives its story's 100 gold and r02's first lap gives the start's gold, the
+// to 6, an r15 gold cell has one of its three gold events, event 701's drop
+// gives its story's 100 gold and r04's first lap gives the start's gold, the
 // Dyna Wing furniture and 150 Arclight Crystal; off, the board does not roll
 // and the cells have no events.
 func TestLocal_Monopoly_Layer(t *testing.T) {
@@ -33,11 +33,11 @@ func TestLocal_Monopoly_Layer(t *testing.T) {
 		}
 		for range 50 {
 			if e := localMonopolyEvent(9, "icon_2"); !slices.Contains([]uint32{701, 702, 703}, e) {
-				t.Fatalf("r13 gold cell: event %d", e)
+				t.Fatalf("r15 gold cell: event %d", e)
 			}
 		}
 		if e := localMonopolyEvent(9, "icon_0"); e != 0 {
-			t.Errorf("r13's start has event %d", e)
+			t.Errorf("r15's start has event %d", e)
 		}
 		if d := localMonopolyDrops(910553); len(d) != 1 || d[0].GetType() != dropTypeResource || d[0].GetId() != 1 || d[0].GetNumber() != 100 {
 			t.Errorf("drop 910553 (event 701, 'You received 100 Coins!'): %v", d)
@@ -45,11 +45,11 @@ func TestLocal_Monopoly_Layer(t *testing.T) {
 		lap := localMonopolyStart(5, 1)
 		want := []*protobuf.DROPINFO{dropInfo(1, 1, 100), dropInfo(5, 84180, 1), dropInfo(1, 359, 150)}
 		if len(lap) != len(want) {
-			t.Fatalf("lap 1 of r02: %v", lap)
+			t.Fatalf("lap 1 of r04: %v", lap)
 		}
 		for i := range want {
 			if lap[i].GetType() != want[i].GetType() || lap[i].GetId() != want[i].GetId() || lap[i].GetNumber() != want[i].GetNumber() {
-				t.Errorf("r02's lap 1: %v, expected %v", lap, want)
+				t.Errorf("r04's lap 1: %v, expected %v", lap, want)
 				break
 			}
 		}
@@ -74,7 +74,7 @@ func TestLocal_Monopoly_Layer(t *testing.T) {
 	})
 }
 
-// TestEngine_Monopoly_Board: r13's board (51111, config 9) end to end: a new
+// TestEngine_Monopoly_Board: r15's board (51111, config 9) end to end: a new
 // commander's state (cell 1, lap 1, the lists the page indexes), picking a
 // ship (only once until the three are picked), rolling (1 to 6, one roll
 // less), walking and activating the cell's event, the lap 3 reward (2000

@@ -2,7 +2,7 @@
 
 package game
 
-// The event's buildings (type 67, 30412 in r02).
+// The event's buildings (type 67, 30412 in r04).
 
 import (
 	"testing"

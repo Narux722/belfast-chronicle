@@ -1,5 +1,5 @@
 {
- "active": "r13",
+ "active": "r15",
  "activated_at": "2026-12-16",
  "official_calendar": false,
  "system_days": 365,
@@ -7,7 +7,7 @@
  "_duration_days": "Days the rotation's events last from activated_at (0 = until 2099-12-31, which the game showed as \"11/29 - 12/31\" and counted as tens of thousands of days in passes or buffs). `belfast events use rNN` sets activated_at to today.",
  "all_map_events": true,
  "_all_map_events": "true (since 2026-11-30): the maps of every event of the rotation at once, each page enters its own and the Campaign entry goes to the main event (the one with a UR; if there are several, the newest; \"main_event\": \"<name>\" in the rotation picks another). Needs a game modified to open the maps of several events, which receives the server's tables. false: a single event, picked with \"$ maps <n>\" in the chat (internal/game/local_mapevents.go, local_mapeventsall.go).",
- "_comment": "Rotations in chronological order: each event at its EN release; h01-h05 historical (2018-2022), r01 on the stable line.",
+ "_comment": "Rotations in chronological order: each event at its EN release; h01-h03 historical (2018-2021), r01 on the continuous line, from April 2021.",
  "system_types": [
   800,
   5001,
@@ -15,10 +15,12 @@
   5003,
   5004
  ],
- "generation": "crono-2026-12",
+ "generation": "crono-2026-12-b",
+ "renumbers": "crono-2026-12",
  "rotations": [
   {
    "id": "h01",
+   "was": "h01",
    "name": "[complete] 2018-09 to 2018-12: Visitors Dyed in Red, Visitors from Another Dimension, Operation Divergent Chessboard",
    "events": [
     {
@@ -98,6 +100,7 @@
   },
   {
    "id": "h02",
+   "was": "h02",
    "name": "[complete] 2019-04 to 2020-09: Ink-Stained Steel Sakura, Iris of Light and Dark, Stars of the Shimmering Fjord, Dreams of the Beginning + Dreamwaker's Butterfly (+2 without maps)",
    "events": [
     {
@@ -513,6 +516,7 @@
   },
   {
    "id": "h03",
+   "was": "h03",
    "name": "[complete] 2020-11 to 2021-02: Vacation Lane, Combat Preparation: Iron Blood + Inverted Orthant, Call to Arms: Northern Parliament + Khorovod of Dawn's Rime",
    "events": [
     {
@@ -597,7 +601,8 @@
    "pendientes": []
   },
   {
-   "id": "h04",
+   "id": "r01",
+   "was": "h04",
    "name": "[complete] 2021-04 to 2021-11: Call to Arms: Sardegna Empire + Daedalian Hymn + Young Tactician's Learning Log, Mirror Involution, Azur Anthem, Upon the Shimmering Blue, The Flame-Touched Dagger, World-Spanning Arclight (+22 without maps)",
    "events": [
     {
@@ -1741,7 +1746,8 @@
    }
   },
   {
-   "id": "h05",
+   "id": "r02",
+   "was": "h05",
    "name": "[complete] 2021-12 to 2022-06: Tower of Transcendence, Abyssal Refrain, Virtual Tower, Rondo at Rainbow's End, Pledge of the Radiant Court (+19 without maps)",
    "events": [
     {
@@ -2385,7 +2391,8 @@
    }
   },
   {
-   "id": "r01",
+   "id": "r03",
+   "was": "r01",
    "name": "[complete] 2022-07 to 2022-11: Aquilifer's Ballade, Operation Convergence, Manjuu Campus + Violet Tempest, Blooming Lycoris (+17 without maps)",
    "events": [
     {
@@ -2678,7 +2685,8 @@
    "pendientes": []
   },
   {
-   "id": "r02",
+   "id": "r04",
+   "was": "r02",
    "name": "[1 page without a screen] 2022-11 to 2023-05: The Alchemist and the Archipelago of Secrets, Parallel Superimposition, Revelations of Dust (+21 without maps)",
    "events": [
     {
@@ -3107,7 +3115,8 @@
    }
   },
   {
-   "id": "r03",
+   "id": "r05",
+   "was": "r03",
    "name": "[complete] 2023-05 to 2023-09: Confluence of Nothingness, Anthem of Remembrance, The Fool's Scales (+13 without maps)",
    "events": [
     {
@@ -3395,7 +3404,8 @@
    }
   },
   {
-   "id": "r04",
+   "id": "r06",
+   "was": "r04",
    "name": "[complete] 2023-09 to 2023-12: Effulgence Before Eclipse, Tempesta and the Fountain of Youth, The Ninja Scrolls: Azur Flash (+12 without maps)",
    "events": [
     {
@@ -3682,7 +3692,8 @@
    }
   },
   {
-   "id": "r05",
+   "id": "r07",
+   "was": "r05",
    "name": "[complete] 2023-12 to 2024-05: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony (+14 without maps)",
    "events": [
     {
@@ -4049,7 +4060,8 @@
    ]
   },
   {
-   "id": "r06",
+   "id": "r08",
+   "was": "r06",
    "name": "[complete] 2024-05 to 2024-08: Light of the Martyrium, Interlude of Illusions, Windborne Steel Wings (+7 without maps)",
    "events": [
     {
@@ -4266,7 +4278,8 @@
    }
   },
   {
-   "id": "r07",
+   "id": "r09",
+   "was": "r07",
    "name": "[complete] 2024-08 to 2024-11: Whence Flowers Bear No Fruit, Ode of Everblooming Crimson, Tempesta and the Sleeping Sea (+5 without maps)",
    "events": [
     {
@@ -4448,7 +4461,8 @@
    }
   },
   {
-   "id": "r08",
+   "id": "r10",
+   "was": "r08",
    "name": "[complete] 2024-11 to 2025-04: Dangerous Inventions Incoming!, Substellar Crepuscule, Paradiso of Shackled Light (+16 without maps)",
    "events": [
     {
@@ -4834,7 +4848,8 @@
    }
   },
   {
-   "id": "r09",
+   "id": "r11",
+   "was": "r09",
    "name": "[complete] 2025-04 to 2025-08: Toward Tulipa's Seas, A Rose on the High Tower, The Alchemist and the Tower of Horizons (+8 without maps)",
    "events": [
     {
@@ -5102,7 +5117,8 @@
    }
   },
   {
-   "id": "r10",
+   "id": "r12",
+   "was": "r10",
    "name": "[complete] 2025-08 to 2025-12: Secrets of the Abyss, A Dance for Amahara Above, Tempesta and Islas de Libertád (+12 without maps)",
    "events": [
     {
@@ -5420,7 +5436,8 @@
    }
   },
   {
-   "id": "r11",
+   "id": "r13",
+   "was": "r11",
    "name": "[complete] 2025-12 to 2026-04: A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan (+11 without maps)",
    "events": [
     {
@@ -5706,7 +5723,8 @@
    "pendientes": []
   },
   {
-   "id": "r12",
+   "id": "r14",
+   "was": "r12",
    "name": "[complete] 2026-04 to 2026-08: Vacation Lane - Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight (+8 without maps)",
    "events": [
     {
@@ -5983,7 +6001,8 @@
    ]
   },
   {
-   "id": "r13",
+   "id": "r15",
+   "was": "r13",
    "name": "[complete] 2026-08 to 2026-12: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog (+11 without maps)",
    "events": [
     {
@@ -6642,7 +6661,8 @@
    ]
   },
   {
-   "id": "r14",
+   "id": "r16",
+   "was": "r14",
    "name": "[complete] 2026-12 to 2026-12: To You, My Hero (+2 without maps)",
    "events": [
     {
@@ -6725,8 +6745,8 @@
  ],
  "resumed_at": "2026-12-16",
  "started": {
-  "r05": "2026-12-04",
-  "r06": "2026-12-10",
-  "r13": "2026-12-16"
+  "r07": "2026-12-04",
+  "r08": "2026-12-10",
+  "r15": "2026-12-16"
  }
 }

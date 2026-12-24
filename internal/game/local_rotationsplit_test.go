@@ -12,8 +12,8 @@ import (
 	"github.com/ggmolly/belfast/internal/gamedata"
 )
 
-// TestLocal_Rotation_SplitInTwo: h04 was one rotation, from April 2021 to July 2022,
-// and is two now, h04 and h05. What a commander did in the old one goes to the half
+// TestLocal_Rotation_SplitInTwo: r01 had, when it was h04, all from April 2021 to July
+// 2022, and is two rotations now, r01 and r02. What a commander did in the old one goes to the half
 // that has each event, with nothing lost and nothing in the wrong half, whether the
 // old one was already left when the data changed, was the active one and went on, or
 // was left for the other half in that same start.
@@ -22,18 +22,18 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatal("no rotations in the data", err)
 	}
-	first, found := after.Find("h04")
-	second, both := after.Find("h05")
+	first, found := after.Find("r01")
+	second, both := after.Find("r02")
 	if !found || !both {
-		t.Fatal("h04 and h05 are not both in the data")
+		t.Fatal("r01 and r02 are not both in the data")
 	}
 	before := after
 	before.Rotations = nil
 	for _, rotation := range after.Rotations {
 		switch rotation.ID {
-		case "h04":
+		case "r01":
 			rotation.Events = append(slices.Clone(first.Events), second.Events...)
-		case "h05":
+		case "r02":
 			continue
 		}
 		before.Rotations = append(before.Rotations, rotation)
@@ -44,11 +44,11 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 	}
 	// what each half has and no other rotation of the test: a campaign several rotations
 	// open, as 3x Core Data, is nobody's own (and has no progress)
-	third, _ := after.Find("r08")
+	third, _ := after.Find("r10")
 	shared := rotationScopeOf(third, after.Rotations)
-	scopes := map[string]rotationScope{"h04": rotationScopeOf(first, after.Rotations), "h05": rotationScopeOf(second, after.Rotations)}
+	scopes := map[string]rotationScope{"r01": rotationScopeOf(first, after.Rotations), "r02": rotationScopeOf(second, after.Rotations)}
 	own := map[string]map[string][]uint32{}
-	for id, other := range map[string]string{"h04": "h05", "h05": "h04"} {
+	for id, other := range map[string]string{"r01": "r02", "r02": "r01"} {
 		own[id] = map[string][]uint32{}
 		for _, kind := range []string{"activity", "task"} {
 			for _, n := range scopes[id].ids(kind) {
@@ -63,13 +63,13 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 	}
 
 	for name, starts := range map[string][]gamedata.RotationConfig{
-		"left before the split":      {with(before, "r08"), with(after, "r08")},
-		"active through the split":   {with(after, "h04")},
-		"active, then another one":   {with(after, "h04"), with(after, "r08")},
-		"left in the same start":     {with(after, "r08")},
+		"left before the split":      {with(before, "r10"), with(after, "r10")},
+		"active through the split":   {with(after, "r01")},
+		"active, then another one":   {with(after, "r01"), with(after, "r10")},
+		"left in the same start":     {with(after, "r10")},
 		"to its half in one start":   nil,
-		"played on in the old slot":  {with(before, "r08"), with(before, "h04"), with(before, "r08")},
-		"the first half comes first": {with(before, "r08"), with(after, "h04")},
+		"played on in the old slot":  {with(before, "r10"), with(before, "r01"), with(before, "r10")},
+		"the first half comes first": {with(before, "r10"), with(after, "r01")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			store := newBase(t)
@@ -85,7 +85,7 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			start(with(before, "h04"))
+			start(with(before, "r01"))
 			for _, half := range own {
 				for _, id := range half["activity"] {
 					seed(t, store, "commander_activities", db.SlotRow{"commander_id": commander, "activity_id": int64(id), "data1": int64(id) + 1, "data2": int64(0), "data3": int64(0), "data4": int64(0), "data1_list": "[]", "str_data1": ""})
@@ -114,9 +114,9 @@ func TestLocal_Rotation_SplitInTwo(t *testing.T) {
 			for _, config := range starts {
 				start(config)
 			}
-			for _, id := range []string{"h05", "h04", "h05", "r08", "h04"} {
+			for _, id := range []string{"r02", "r01", "r02", "r10", "r01"} {
 				start(with(after, id))
-				if id != "r08" {
+				if id != "r10" {
 					check(id)
 				}
 			}

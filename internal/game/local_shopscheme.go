@@ -348,7 +348,7 @@ func buildShopScheme(config shopSchemeConfig, now time.Time) (*shopSchemeState, 
 	state.pay = slices.Sorted(maps.Keys(state.rankPay))
 	// dedupe (2026-12-06: no pack of a kind shows while the one
 	// before it is unclaimed): a chronological rotation holds months
-	// of events, each with its Limited Build Supplies, Decor Tokens... (r05: 10
+	// of events, each with its Limited Build Supplies, Decor Tokens... (r07: 10
 	// of each). The packs of the rotation's period with the same box and price
 	// are sold one after another: the next shows once the one before reached
 	// its purchase limit (schemeChargeList)

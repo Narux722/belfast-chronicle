@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// TestLocal_Rotation_VoteInItsWindow: with r11 active since today, round 41
+// TestLocal_Rotation_VoteInItsWindow: with r13 active since today, round 41
 // of its voting (1094) votes and shows in the rotation's window (its official
 // time_vote is from December 2025, and VoteGroup:GetStage counted it as
 // closed); the time_vote stays as [start, end], the form the voting screens
@@ -30,7 +30,7 @@ func TestLocal_Rotation_VoteInItsWindow(t *testing.T) {
 	if err := json.Unmarshal(raw, &rotation); err != nil {
 		t.Fatal(err)
 	}
-	rot := rotationWith(t, 1094) // the voting's (r11 in the old numbering)
+	rot := rotationWith(t, 1094) // the voting's (r13 in the old numbering)
 	if rot == "" {
 		t.Skip("no rotation opens 1094")
 	}

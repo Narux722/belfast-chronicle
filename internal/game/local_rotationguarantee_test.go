@@ -48,10 +48,10 @@ func TestLocal_Rotation_UltraRareGuarantee(t *testing.T) {
 }
 
 // TestLocal_Rotation_GuaranteeCountsTheBuildsOfBefore: who had built in Musashi's banner
-// (4527, r01) before it had its guarantee gets the copies those builds were worth.
+// (4527, r03) before it had its guarantee gets the copies those builds were worth.
 func TestLocal_Rotation_GuaranteeCountsTheBuildsOfBefore(t *testing.T) {
 	const banner, musashi = 4527, 305101
-	openRotation(t, "r01")
+	openRotation(t, "r03")
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	if err := game.DB.SaveActivity(t.Context(), db.SaveActivityParams{CommanderID: c.ID, ActivityID: banner, Data1: 430}); err != nil {

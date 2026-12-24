@@ -4,7 +4,7 @@ package game
 
 // The UR vouchers of an event minigame's rounds in a rotation
 // (layer). A rotation may run an event's original shop with the minigame of
-// its rerun, or the other way round (r08: the shop of Substellar Crepuscule's
+// its rerun, or the other way round (r10: the shop of Substellar Crepuscule's
 // first run, Manjuu Curling from the second), and each run has vouchers of
 // its own: the rounds then gave vouchers the open shop doesn't take. With a
 // rotation active they give those of the UR exchange page of the minigame's

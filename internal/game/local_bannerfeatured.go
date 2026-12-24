@@ -6,7 +6,7 @@ package game
 // buildevents.go draws a limited pool's
 // featured ships from the banner's config_client.rate_tip, else from the
 // pool's own (ship_data_create_material), which names the ships of the
-// pool's latest banner only: r04's Snowrealm banner (50467, pool 10, no
+// pool's latest banner only: r06's Snowrealm banner (50467, pool 10, no
 // rate_tip) drew Azuchi, I-14, Victorious META and Hasty, another event's.
 // The client shows that same text in the help window (BuildShipHelpWindow:
 // config_client's rate_tip, else the pool's): its own table, nothing the

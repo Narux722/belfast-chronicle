@@ -11,7 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestEngine_EventBossBattles: Spring Festive Fiasco (5178, r05). The normal
+// TestEngine_EventBossBattles: Spring Festive Fiasco (5178, r07). The normal
 // stages (SYSTEM_ACT_BOSS 8) give contribution with each win and the
 // rewards of the day's 15 or of those redeemed with a ticket (cmd 1); the EX
 // (9) charges its ticket on starting and gives contribution by rank; the
@@ -130,7 +130,7 @@ func TestEngine_EventBossBattles(t *testing.T) {
 }
 
 // TestEngine_ValleyHospital_StagesAndClues: Letters from Valley Hospital
-// (5871, type 123, r08) fights its stages with SYSTEM_BOSS_SINGLE_VARIABLE
+// (5871, type 123, r10) fights its stages with SYSTEM_BOSS_SINGLE_VARIABLE
 // (17). The server sent them to the generic handleFinishStage: an empty
 // SC_40004, without PT, without a won stage, without spending the Tenko
 // Group Badge and without counting the clues (5877's 105 hidden sub_type

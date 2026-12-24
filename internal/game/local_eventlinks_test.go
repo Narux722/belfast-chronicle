@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// TestLocal_LinksOfEvent_R05: with r05 active and all the maps at once, each
+// TestLocal_LinksOfEvent_R05: with r07 active and all the maps at once, each
 // activity of an event carries in local_event its event's maps and shop: the
 // shop by its pages' PT (Heart-Linking Harmony, 5317 with 5308's PT 407,
 // even if its group has other pages) and map 0 in an event without maps
@@ -30,7 +30,7 @@ func TestLocal_LinksOfEvent_R05(t *testing.T) {
 	if err := json.Unmarshal(raw, &rotation); err != nil {
 		t.Fatal(err)
 	}
-	rotation["active"] = "r05"
+	rotation["active"] = "r07"
 	rotation["activated_at"] = todayOfTheServer()
 	rotation["all_map_events"] = true
 	delete(rotation, "resumed_at")

@@ -14,7 +14,7 @@ import (
 // TestLocal_EventShopByItsItemsCoin (layer local_mapeventsall.go): the War
 // Archives shops (1000002 to 1000122) have no config_client.pt_id; what they
 // charge comes from their items (activity_shop_template), like the client's
-// GetShopActivityByRes. With two shops in the group (r09: 1000082 and the
+// GetShopActivityByRes. With two shops in the group (r11: 1000082 and the
 // villa's, 5967), local_event.shop was 0.
 func TestLocal_EventShopByItsItemsCoin(t *testing.T) {
 	pts := eventLinkPTs()

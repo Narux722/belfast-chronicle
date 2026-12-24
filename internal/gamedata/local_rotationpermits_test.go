@@ -8,7 +8,7 @@ import (
 )
 
 // TestLocal_Rotation_PermitsLastAsTheirPage: with the data of the repo, the
-// permits of r13's and r14's points last as long as the page that gives them.
+// permits of r15's and r16's points last as long as the page that gives them.
 func TestLocal_Rotation_PermitsLastAsTheirPage(t *testing.T) {
 	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
 	rules, err := permitRules("r00", []uint32{51144, 51217, 51211, 1})

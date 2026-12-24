@@ -124,7 +124,11 @@ func listRotations() {
 		for _, event := range rotation.Events {
 			names = append(names, event.Name)
 		}
-		fmt.Printf("%s %-6s %s\n         %s\n", mark, rotation.ID, rotation.Name, strings.Join(names, " | "))
+		was := ""
+		if rotation.Was != "" && rotation.Was != rotation.ID {
+			was = " (was " + rotation.Was + ")"
+		}
+		fmt.Printf("%s %-6s %s%s\n         %s\n", mark, rotation.ID, rotation.Name, was, strings.Join(names, " | "))
 	}
 	if active != "" {
 		fmt.Printf("\nactive: %s since %s (official calendar kept: %v)\n", active, config.ActivatedAt, config.OfficialCalendar)
@@ -157,7 +161,7 @@ func setRotation(id string, restart bool) {
 	config, raw := readRotationOrExit()
 	if id != "" {
 		if _, ok := config.Find(id); !ok {
-			fmt.Fprintf(os.Stderr, "no rotation %q (see belfast events list)\n", id)
+			fmt.Fprintf(os.Stderr, "no rotation %q (see belfast events list)%s\n", id, numberNow(config, id))
 			os.Exit(1)
 		}
 	}
@@ -243,7 +247,18 @@ func setRotation(id string, restart bool) {
 	if restart {
 		how = "started over"
 	}
-	fmt.Printf("rotation %s active (%s; its timeline starts %s). Restart the server and log in again.\n", id, how, since)
+	fmt.Printf("rotation %s active (%s; its timeline starts %s). Restart the server and log in again.%s\n", id, how, since, numberNow(config, id))
+}
+
+// numberNow tells whoever types a number from before the rotations had new ones which
+// rotation has it now.
+func numberNow(config gamedata.RotationConfig, id string) string {
+	for _, rotation := range config.Rotations {
+		if rotation.Was == id && rotation.ID != id {
+			return fmt.Sprintf("\nThe rotations have new numbers: what was %s is %s now.", id, rotation.ID)
+		}
+	}
+	return ""
 }
 
 func contains(list []string, value string) bool {

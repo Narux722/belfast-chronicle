@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestLocal_Rotation_MissionsPayWhatIsRead: the missions of r01 and r03 that paid a
+// TestLocal_Rotation_MissionsPayWhatIsRead: the missions of r03 and r05 that paid a
 // voucher no row in the shop names today, one of them by its item, pay the one the game
 // counts, and the ones of Divergent Chessboard the points its page and its shop count,
 // 5400 in all.
@@ -59,7 +59,7 @@ func TestLocal_Rotation_MissionsPayWhatIsRead(t *testing.T) {
 		rotation string
 		task     uint32
 		amount   int
-	}{{"r01", 17814, 2}, {"r03", 18824, 3}} {
+	}{{"r03", 17814, 2}, {"r05", 18824, 3}} {
 		if got := pays(test.rotation)[test.task]; len(got) != 1 || len(got[0]) != 3 || got[0][0] != dropKindResource || got[0][1] != int(ticket) || got[0][2] != test.amount {
 			t.Errorf("%s: the mission %d pays %v, want %d of %d", test.rotation, test.task, got, test.amount, ticket)
 		}

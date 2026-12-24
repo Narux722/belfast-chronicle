@@ -15,7 +15,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// The DATE A LANE collaboration (50256, type 132, r10): six sectors
+// The DATE A LANE collaboration (50256, type 132, r12): six sectors
 // (extraenemy_series_template) with a Normal and a Hard series each
 // (activity_series_enemy 4001/4002...). The client traces with CS_11202 cmd
 // 1 (arg1 the difficulty's series), fights with system 18's CS_40001/40003

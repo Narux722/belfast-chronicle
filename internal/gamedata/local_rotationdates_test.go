@@ -24,20 +24,20 @@ func TestLocal_Rotation_MovesTheDateOfAPage(t *testing.T) {
 		rows[id] = map[string]json.RawMessage{"config_client": json.RawMessage(client)}
 	}
 	end := [2][3]int{{2027, 12, 17}, {23, 59, 59}}
-	rules := pageDates("r01", []uint32{30853, 2, 3, 4, 5, 6}, rows, end)
+	rules := pageDates("r03", []uint32{30853, 2, 3, 4, 5, 6}, rows, end)
 	if len(rules) != 1 || len(rules[0].IDs) != 1 || rules[0].IDs[0] != 30853 {
 		t.Fatalf("rules: %+v", rules)
 	}
 	if got, want := string(rules[0].Set["config_client"]), `[[[2027,12,17],[23,59,59]],30854]`; got != want {
 		t.Errorf("config_client %s, want %s", got, want)
 	}
-	rules = pageDates("h04", []uint32{100004}, rows, end)
+	rules = pageDates("r01", []uint32{100004}, rows, end)
 	if len(rules) != 1 || string(rules[0].Set["config_client"]) != `[[[2027,12,17],[23,59,59]]]` {
 		t.Errorf("the first Black Friday's page: %+v", rules)
 	}
 	// a page whose config_client is the window of its second phase: always, in both
 	// shapes the tables write one
-	rules = pageDates("h05", []uint32{1, 7}, rows, end)
+	rules = pageDates("r02", []uint32{1, 7}, rows, end)
 	if len(rules) != 2 {
 		t.Fatalf("rules: %+v", rules)
 	}

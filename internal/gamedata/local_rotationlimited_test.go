@@ -36,7 +36,7 @@ func TestLocal_Rotation_LimitedOutfits(t *testing.T) {
 	at := func(date string) time.Time { return day(t, date) }
 	own, next := event(2, 2000), event()
 	own.OfficialStart, next.OfficialStart = "2022-07-21", "2022-11-24"
-	config := RotationConfig{Rotations: []RotationEntry{{ID: "r01", Events: []RotationEvent{own}}, {ID: "r02", Events: []RotationEvent{next}}}}
+	config := RotationConfig{Rotations: []RotationEntry{{ID: "r03", Events: []RotationEvent{own}}, {ID: "r04", Events: []RotationEvent{next}}}}
 	releases := map[uint32]time.Time{1: at("2022-09-15"), 2: at("2020-08-27"), 1000: at("2022-11-24")}
 	for i, want := range [][]uint32{{1, 2000}, {1000}} {
 		if got := limitedOutfits(config, config.Rotations[i], outfits, releases); !slices.Equal(got, want) {
@@ -58,7 +58,7 @@ func TestLocal_Rotation_WindowOver(t *testing.T) {
 
 // TestLocal_Rotation_EachLimitsItsOutfits: with the data of the repo, the outfits
 // each rotation has for a limited time are the ones that came out in its time: in
-// r09 the two of Atelier Yumia that r02 had for its rerun's sake.
+// r11 the two of Atelier Yumia that r04 had for its rerun's sake.
 func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 	t.Setenv("BELFAST_DATA", filepath.Join("..", "..", "data"))
 	config, _, ok, err := ReadRotation()
@@ -72,23 +72,23 @@ func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 	if got := outfits[newestRental(outfits)].Ticket; got != 794 {
 		t.Errorf("the voucher of the newest outfit for rent: %d", got)
 	}
-	// the outfits of its time, and r14's three for rent, which cost today's voucher
-	want := map[string]int{"h01": 20, "h02": 280, "h03": 75, "h04": 98, "h05": 90, "r01": 54, "r02": 63, "r03": 41, "r04": 33, "r05": 58,
-		"r06": 50, "r07": 27, "r08": 54, "r09": 38, "r10": 56, "r11": 64, "r12": 34,
-		"r13": 50, // Black Friday brought about three hundred back: only its new ones
-		"r14": 10}
+	// the outfits of its time, and r16's three for rent, which cost today's voucher
+	want := map[string]int{"h01": 20, "h02": 280, "h03": 75, "r01": 98, "r02": 90, "r03": 54, "r04": 63, "r05": 41, "r06": 33, "r07": 58,
+		"r08": 50, "r09": 27, "r10": 54, "r11": 38, "r12": 56, "r13": 64, "r14": 34,
+		"r15": 50, // Black Friday brought about three hundred back: only its new ones
+		"r16": 10}
 	for _, rotation := range config.Rotations {
 		limited := limitedOutfits(config, rotation, outfits, outfitReleases())
 		if len(limited) != want[rotation.ID] {
 			t.Errorf("%s: %d limited outfits, want %d", rotation.ID, len(limited), want[rotation.ID])
 		}
-		for row, own := range map[uint32]string{71163: "r09", 71164: "r09"} {
+		for row, own := range map[uint32]string{71163: "r11", 71164: "r11"} {
 			if slices.Contains(limited, row) != (rotation.ID == own) {
 				t.Errorf("%s: the outfit %d is of %s", rotation.ID, row, own)
 			}
 		}
-		if rotation.ID == "r14" && !slices.Equal(limited, []uint32{71431, 71432, 71433, 71434, 71435, 71436, 71437, 90573, 90574, 90575}) {
-			t.Errorf("r14: %v", limited)
+		if rotation.ID == "r16" && !slices.Equal(limited, []uint32{71431, 71432, 71433, 71434, 71435, 71436, 71437, 90573, 90574, 90575}) {
+			t.Errorf("r16: %v", limited)
 		}
 	}
 }

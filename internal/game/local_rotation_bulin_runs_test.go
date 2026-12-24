@@ -29,8 +29,8 @@ func closeActivity(t *testing.T, id uint32) {
 	t.Cleanup(func() { activityConfigs[id] = old })
 }
 
-// TestEngine_BulinOfShopInOthersRuns: the 2023 (4733, r02) and 2025 (5879,
-// r08) runs of the Bulins puzzle hide a clue in NewShopsScene, which client
+// TestEngine_BulinOfShopInOthersRuns: the 2023 (4733, r04) and 2025 (5879,
+// r10) runs of the Bulins puzzle hide a clue in NewShopsScene, which client
 // 9.3.397 does not open; like 5267, they go to NewShopMainScene without
 // changing the order.
 func TestEngine_BulinOfShopInOthersRuns(t *testing.T) {

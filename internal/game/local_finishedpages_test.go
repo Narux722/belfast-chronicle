@@ -14,7 +14,7 @@ import (
 
 // TestLocal_PagesFinished_DropOfPanel: a page that is nothing but rewards and
 // is fully claimed is sent as ended (the game takes it off the Events
-// panel); half claimed, with its usual end. 7-day login (5152 of r05, type
+// panel); half claimed, with its usual end. 7-day login (5152 of r07, type
 // 3) and daily task list (5140, type 18).
 func TestLocal_PagesFinished_DropOfPanel(t *testing.T) {
 	withConfig(t, "finished_pages.json", text(`{"enabled": true, "types": [3, 18, 86]}`), nil)

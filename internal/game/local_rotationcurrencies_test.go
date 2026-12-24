@@ -31,13 +31,13 @@ func TestLocal_RetiredCurrencies_GivenAtLogin(t *testing.T) {
 		want     map[uint32]uint32
 		points   uint32
 	}{
-		// Aquilifer's Ballade paid 272, and other missions of r01 278 before
-		{"r01", map[uint32]uint32{272: 2, 278: 5, ticket: 1}, map[uint32]uint32{ticket: 8, 272: 0, 278: 0}, 0},
+		// Aquilifer's Ballade paid 272, and other missions of r03 278 before
+		{"r03", map[uint32]uint32{272: 2, 278: 5, ticket: 1}, map[uint32]uint32{ticket: 8, 272: 0, 278: 0}, 0},
 		// Confluence of Nothingness paid 352 by its item
-		{"r03", map[uint32]uint32{352: 3}, map[uint32]uint32{ticket: 3, 352: 0}, 0},
+		{"r05", map[uint32]uint32{352: 3}, map[uint32]uint32{ticket: 3, 352: 0}, 0},
 		{"h01", map[uint32]uint32{110: 5400, 950: 100}, map[uint32]uint32{950: 5500, 110: 0}, 5400},
 		// the points of an event this rotation doesn't open stay as they are
-		{"r01", map[uint32]uint32{110: 5400}, map[uint32]uint32{110: 5400, 950: 0}, 0},
+		{"r03", map[uint32]uint32{110: 5400}, map[uint32]uint32{110: 5400, 950: 0}, 0},
 	} {
 		t.Run(test.rotation, func(t *testing.T) {
 			openRotation(t, test.rotation)
@@ -80,9 +80,9 @@ func TestLocal_RetiredCurrencies_GivenAtLogin(t *testing.T) {
 // they stay as they are.
 func TestLocal_LeftCurrencies(t *testing.T) {
 	const page, shop, outfit, vouchers = 4545, 4543, 1877, 65682
-	config, r01 := rotationEntry(t, "r01")
-	openRotation(t, "r01")
-	withValue(t, &rotationHeld, heldCurrencies(config, r01))
+	config, r03 := rotationEntry(t, "r03")
+	openRotation(t, "r03")
+	withValue(t, &rotationHeld, heldCurrencies(config, r03))
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, time.Now())
 	if err := game.DB.AddResource(t.Context(), db.AddResourceParams{CommanderID: c.ID, ResourceID: 399, Amount: 7050}); err != nil {
@@ -120,7 +120,7 @@ func TestLocal_LeftCurrencies(t *testing.T) {
 	// a file that still opens the second run
 	config.Rotations = slices.Clone(config.Rotations)
 	config.Rotations = append(config.Rotations, gamedata.RotationEntry{ID: "zz", Events: []gamedata.RotationEvent{{Name: "again", Activities: []uint32{5244, 5245, 5247, 5248}}}})
-	if _, moved := heldCurrencies(config, r01)[399]; moved {
+	if _, moved := heldCurrencies(config, r03)[399]; moved {
 		t.Error("the points of a run a rotation opens are taken away")
 	}
 }

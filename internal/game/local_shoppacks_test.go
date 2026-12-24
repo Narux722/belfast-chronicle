@@ -95,9 +95,9 @@ func TestLocal_ShopScheme_PacksInTime(t *testing.T) {
 			sold[id] = rotation.ID
 		}
 	})
-	// of 2025, the dates of the shop rows of r02's events, which ran again then
+	// of 2025, the dates of the shop rows of r04's events, which ran again then
 	for _, id := range []uint32{90, 2041, 2048} {
-		if sold[id] != "r08" {
+		if sold[id] != "r10" {
 			t.Errorf("pack %d is sold in %q", id, sold[id])
 		}
 	}

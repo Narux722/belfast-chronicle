@@ -108,7 +108,7 @@ func localEventPT(template *chapterTemplate, expedition uint32, boss bool, now t
 // expedition_data_by_map on_activity, its config_client PT_ACT (a PT
 // activity: its activity_event_pt pt, a virtual item when the row is type
 // 8), PTID or ptId (a resource). An event
-// whose map activity names none (r04's Heart-Linking Harmony, 5301) takes
+// whose map activity names none (r06's Heart-Linking Harmony, 5301) takes
 // the PT of an open PT page (74/174, a resource PT) of the same event: the
 // nearest activity id within eventPTNearby. The formula's tier is the
 // chapter's place among the chapters giving that PT, A1 first, EX last.

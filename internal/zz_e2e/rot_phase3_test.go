@@ -1,6 +1,6 @@
 package e2e
 
-// Rotation test, phase 3: with r04 active in a copy, "$ pack <id>" buys an
+// Rotation test, phase 3: with r06 active in a copy, "$ pack <id>" buys an
 // event gem pack (60751, 880 gems) and a real-money pack of the same day
 // (148, free), and both arrive by mail. Variables: E2E_ADDR, E2E_DB.
 

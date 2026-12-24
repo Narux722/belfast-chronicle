@@ -15,7 +15,7 @@ import (
 // TestLocal_ShopRotation_RepeatedOneAtATime (a play report: "no extra
 // packages should appear if you did not claim the previous one"): with
 // dedupe, the rotation's gem packs with the same box and the same price
-// (r05: a Limited Build Supplies per event) are sold one at a time. The game
+// (r07: a Limited Build Supplies per event) are sold one at a time. The game
 // only sees the first one not sold out: the ones behind are reported bought
 // up to their limit. Without dedupe all are seen.
 func TestLocal_ShopRotation_RepeatedOneAtATime(t *testing.T) {
@@ -32,7 +32,7 @@ func TestLocal_ShopRotation_RepeatedOneAtATime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// the active rotation's longest queue (r05: the Limited Build Supplies)
+	// the active rotation's longest queue (r07: the Limited Build Supplies)
 	var queue []uint32
 	for _, q := range state.queues {
 		if len(q) > len(queue) {
@@ -42,7 +42,7 @@ func TestLocal_ShopRotation_RepeatedOneAtATime(t *testing.T) {
 	if len(queue) < 2 {
 		t.Fatalf("no queue of repeated packs: %v", state.queues)
 	}
-	// a short rotation (r14) repeats its packs twice at most: the third in line,
+	// a short rotation (r16) repeats its packs twice at most: the third in line,
 	// which has to wait for two, is then a pack of another queue
 	if len(queue) == 2 {
 		i := slices.IndexFunc(state.queues, func(q []uint32) bool { return !slices.Contains(q, queue[0]) })

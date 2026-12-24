@@ -182,3 +182,21 @@ func (q *Queries) ListChapterStateOwners(ctx context.Context) ([]uint32, error) 
 	}
 	return out, rows.Err()
 }
+
+// LocalSettingKeys are the settings' keys that start with prefix.
+func (q *Queries) LocalSettingKeys(ctx context.Context, prefix string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, `SELECT key FROM settings WHERE substr(key, 1, ?) = ? ORDER BY key`, len(prefix), prefix)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var keys []string
+	for rows.Next() {
+		var key string
+		if err := rows.Scan(&key); err != nil {
+			return nil, err
+		}
+		keys = append(keys, key)
+	}
+	return keys, rows.Err()
+}
