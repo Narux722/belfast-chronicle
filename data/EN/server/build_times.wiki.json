@@ -192,6 +192,36 @@
    "seconds": 7200,
    "_name": "Admiral Hipper",
    "_source": "wiki EN, Divergent Chessboard and Opposite-Colored Rerun (Construction 02:00:00); wiki JP, 建造_期間限定建造 (2018.6.28), the same"
+  },
+  "205061": {
+   "seconds": 17400,
+   "_name": "Prince of Wales",
+   "_source": "wiki EN, Strive, Wish and Strategize § Limited Craft (04:50:00)"
+  },
+  "301241": {
+   "seconds": 1500,
+   "_name": "Hatsushimo",
+   "_source": "wiki EN, The Solomon Ranger § Ships and Construction (00:25:00, EN only)"
+  },
+  "306061": {
+   "seconds": 8520,
+   "_name": "Ryuujou",
+   "_source": "wiki EN, The Solomon Ranger § Ships and Construction (02:22:00)"
+  },
+  "403051": {
+   "seconds": 6900,
+   "_name": "Admiral Graf Spee",
+   "_source": "wiki JP, the table of the construction times of the heavy cruisers (1:55:00); wiki CN, the event's page (重型舰建造 01:55:00), the same"
+  },
+  "501041": {
+   "seconds": 1920,
+   "_name": "Tai Yuan",
+   "_source": "wiki EN, Lunar New Year 2019 (00:32:00)"
+  },
+  "302081": {
+   "seconds": 3900,
+   "_name": "Kinu",
+   "_source": "wiki EN, Swirling Cherry Blossoms (01:05:00)"
   }
  }
 }
