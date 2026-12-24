@@ -24,6 +24,16 @@
    "name": "[complete] 2018-08 to 2019-03: Strive, Wish and Strategize, Visitors Dyed in Red, Fallen Wings, Visitors from Another Dimension, Operation Divergent Chessboard, Crimson Echoes, The Pursuit of Graf Spee, The Solomon Ranger, Winter's Crown, Prelude under the Moon (+16 without maps)",
    "events": [
     {
+     "name": "Server Opening",
+     "official_start": "2018-08-16",
+     "activities": [
+      30001
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
      "name": "Summer Offensive?",
      "official_start": "2018-08-30",
      "activities": [
@@ -338,14 +348,6 @@
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "30251": 30041,
-    "30252": 30042,
-    "30253": 30040,
-    "30255": 30044,
-    "30254": 30044,
-    "30257": 30046
-   },
    "rules": {
     "activity_const": [
      {
@@ -512,7 +514,37 @@
        "is_show": 0
       }
      }
+    ],
+    "expedition_data_by_map": [
+     {
+      "comment": "Visitors Dyed in Red: the story its first maps open with (EN tables of 2018-12-19)",
+      "ids": [
+       1040000,
+       1040010
+      ],
+      "set": {
+       "enter_story": "GUOQING1"
+      }
+     },
+     {
+      "comment": "Visitors Dyed in Red: the story its second maps open with (EN tables of 2018-12-19)",
+      "ids": [
+       1040001,
+       1040011
+      ],
+      "set": {
+       "enter_story": "GUOQING11"
+      }
+     }
     ]
+   },
+   "replaced": {
+    "30251": 30041,
+    "30252": 30042,
+    "30253": 30040,
+    "30255": 30044,
+    "30254": 30044,
+    "30257": 30046
    }
   },
   {
@@ -1077,27 +1109,19 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2019-04-27",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "30446": 30106,
-    "30447": 30107,
-    "30448": 30108,
-    "30449": 30109,
-    "30450": 30110,
-    "30453": 30113,
-    "30451": 30111,
-    "4574": 30133,
-    "4575": 30134,
-    "30401": 30156,
-    "30402": 30158,
-    "30403": 30159,
-    "30404": 30163,
-    "30406": 30160,
-    "30407": 30161,
-    "30405": 30164
-   },
    "rules": {
     "activity_const": [
      {
@@ -1415,7 +1439,61 @@
        "task_id": 14786
       }
      }
+    ],
+    "mini_game": [
+     {
+      "comment": "Summer Festival (2019): the shrine of its plaza, which the client binds to the hub of the New Year of that December",
+      "ids": [
+       3
+      ],
+      "set": {
+       "hub_id": 1,
+       "config_data": [
+        5,
+        [
+         10,
+         11,
+         12
+        ]
+       ]
+      }
+     }
+    ],
+    "task_data_template": [
+     {
+      "comment": "Empyreal Tragicomedy: every stage with three stars gives Trento; the client's table has a placeholder (EN and JP wikis: her reward for the full clear)",
+      "ids": [
+       14980
+      ],
+      "set": {
+       "award_display": [
+        [
+         4,
+         603011,
+         1
+        ]
+       ]
+      }
+     }
     ]
+   },
+   "replaced": {
+    "30446": 30106,
+    "30447": 30107,
+    "30448": 30108,
+    "30449": 30109,
+    "30450": 30110,
+    "30453": 30113,
+    "30451": 30111,
+    "4574": 30133,
+    "4575": 30134,
+    "30401": 30156,
+    "30402": 30158,
+    "30403": 30159,
+    "30404": 30163,
+    "30406": 30160,
+    "30407": 30161,
+    "30405": 30164
    }
   },
   {
@@ -2074,27 +2152,19 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2020-01-17",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "4447": 30702,
-    "4445": 30703,
-    "4448": 30728,
-    "4449": 30729,
-    "4450": 30713,
-    "4451": 30714,
-    "4452": 30715,
-    "4453": 30716,
-    "4454": 30717,
-    "4455": 30722,
-    "4456": 30725,
-    "4458": 30718
-   },
-   "dropped": [
-    4457,
-    4459
-   ],
    "rules": {
     "activity_const": [
      {
@@ -2709,81 +2779,48 @@
     ],
     "activity_event_pt": [
      {
-      "comment": "HMS Hunter's page: the goals and rewards of its missions, on the points of its first run",
-      "add": {
-       "30701": {
-        "allplayer": [],
-        "buff_group": "",
-        "buff_time": "",
-        "convert_pay": "",
-        "convert_resource_type": 0,
-        "day_unlock": [
+      "comment": "HMS Hunter's page: the rewards of its missions, on the points of its first run (the client's row pays blueprints and parts in the place of two of coins)",
+      "ids": [
+       30701
+      ],
+      "set": {
+       "drop_client": [
+        [
          1,
+         1,
+         300
+        ],
+        [
+         1,
+         1,
+         300
+        ],
+        [
+         1,
+         1,
+         500
+        ],
+        [
          2,
-         3,
+         16013,
+         1
+        ],
+        [
+         2,
+         16023,
+         1
+        ],
+        [
+         2,
+         16003,
+         1
+        ],
+        [
          4,
-         5,
-         6,
-         7
-        ],
-        "drop_client": [
-         [
-          1,
-          1,
-          300
-         ],
-         [
-          1,
-          1,
-          300
-         ],
-         [
-          1,
-          1,
-          500
-         ],
-         [
-          2,
-          16013,
-          1
-         ],
-         [
-          2,
-          16023,
-          1
-         ],
-         [
-          2,
-          16003,
-          1
-         ],
-         [
-          4,
-          201201,
-          1
-         ]
-        ],
-        "drop_display": "",
-        "end_time": "",
-        "id": 30701,
-        "id_2": 30701,
-        "link_id": 0,
-        "pic_list": "",
-        "pt": 120,
-        "pt_list": "",
-        "target": [
-         100,
-         200,
-         350,
-         500,
-         650,
-         800,
-         1000
-        ],
-        "target_buff": "",
-        "type": 1,
-        "unlock_story": ""
-       }
+         201201,
+         1
+        ]
+       ]
       }
      }
     ],
@@ -2852,7 +2889,25 @@
       }
      }
     ]
-   }
+   },
+   "replaced": {
+    "4447": 30702,
+    "4445": 30703,
+    "4448": 30728,
+    "4449": 30729,
+    "4450": 30713,
+    "4451": 30714,
+    "4452": 30715,
+    "4453": 30716,
+    "4454": 30717,
+    "4455": 30722,
+    "4456": 30725,
+    "4458": 30718
+   },
+   "dropped": [
+    4457,
+    4459
+   ]
   },
   {
    "id": "r04",
@@ -2886,6 +2941,16 @@
      "official_start": "2020-12-17",
      "activities": [
       30782
+     ],
+     "tables": {
+      "shop_template": []
+     }
+    },
+    {
+     "name": "Double EXP (2020-12)",
+     "official_start": "2020-12-17",
+     "activities": [
+      30803
      ],
      "tables": {
       "shop_template": []
@@ -3123,56 +3188,19 @@
      "tables": {
       "shop_template": []
      }
+    },
+    {
+     "name": "3x Core Data Campaign",
+     "official_start": "2020-12-11",
+     "activities": [
+      30117
+     ],
+     "tables": {
+      "shop_template": []
+     }
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "50801": 30765,
-    "50803": 30767,
-    "50804": 30768,
-    "50805": 30769,
-    "50806": 30770,
-    "50807": 30771,
-    "50809": 30773,
-    "50810": 30774,
-    "50811": 30775,
-    "50815": 30776,
-    "50817": 30766,
-    "4777": 30772,
-    "4561": 810,
-    "4560": 811,
-    "4562": 821,
-    "4563": 822,
-    "4564": 823,
-    "4565": 824,
-    "4566": 825,
-    "4567": 826,
-    "4568": 827,
-    "4569": 828,
-    "4570": 833,
-    "4572": 832,
-    "4634": 878,
-    "4622": 879,
-    "4623": 901,
-    "4624": 902,
-    "4625": 903,
-    "4626": 904,
-    "4627": 905,
-    "4628": 906,
-    "4629": 907,
-    "4630": 908,
-    "4632": 910
-   },
-   "dropped": [
-    4571,
-    4573,
-    4631,
-    4633,
-    50812,
-    50813,
-    50814,
-    50816
-   ],
    "rules": {
     "activity_const": [
      {
@@ -3229,8 +3257,99 @@
        "act_id": 909
       }
      }
+    ],
+    "chapter_template": [
+     {
+      "comment": "Vacation Lane: a stage of its rerun, which this run doesn't open: it comes after itself, so the game never draws it",
+      "ids": [
+       1450052
+      ],
+      "set": {
+       "pre_chapter": [
+        [
+         1450052
+        ]
+       ]
+      }
+     }
+    ],
+    "expedition_data_by_map": [
+     {
+      "comment": "Vacation Lane: the name of its map in its first run",
+      "ids": [
+       1450001
+      ],
+      "set": {
+       "name": "Vacation Lane|| ||CHAPTER EX||E.X."
+      }
+     },
+     {
+      "comment": "Vacation Lane: the name of its map in its first run",
+      "ids": [
+       1450002
+      ],
+      "set": {
+       "name": "Vacation Lane - SP|| ||CHAPTER EX||E.X."
+      }
+     },
+     {
+      "comment": "Vacation Lane: the name of its map in its first run",
+      "ids": [
+       1450003
+      ],
+      "set": {
+       "name": "Vacation Lane - EX|| ||CHAPTER EX||E.X."
+      }
+     }
     ]
-   }
+   },
+   "replaced": {
+    "50801": 30765,
+    "50803": 30767,
+    "50804": 30768,
+    "50805": 30769,
+    "50806": 30770,
+    "50807": 30771,
+    "50809": 30773,
+    "50810": 30774,
+    "50811": 30775,
+    "50815": 30776,
+    "50817": 30766,
+    "4777": 30772,
+    "4561": 810,
+    "4560": 811,
+    "4562": 821,
+    "4563": 822,
+    "4564": 823,
+    "4565": 824,
+    "4566": 825,
+    "4567": 826,
+    "4568": 827,
+    "4569": 828,
+    "4570": 833,
+    "4572": 832,
+    "4634": 878,
+    "4622": 879,
+    "4623": 901,
+    "4624": 902,
+    "4625": 903,
+    "4626": 904,
+    "4627": 905,
+    "4628": 906,
+    "4629": 907,
+    "4630": 908,
+    "4632": 910
+   },
+   "dropped": [
+    4571,
+    4573,
+    4631,
+    4633,
+    50812,
+    50813,
+    50814,
+    50816
+   ]
   },
   {
    "id": "r05",
@@ -3671,25 +3790,6 @@
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "4505": 4131,
-    "4712": 922,
-    "4713": 923,
-    "4715": 926,
-    "4716": 927,
-    "4717": 928,
-    "4718": 929,
-    "4719": 930,
-    "4720": 931,
-    "4721": 932,
-    "4722": 933,
-    "4726": 955,
-    "4727": 956
-   },
-   "dropped": [
-    4723,
-    4725
-   ],
    "rules": {
     "activity_const": [
      {
@@ -4440,7 +4540,26 @@
       }
      }
     ]
-   }
+   },
+   "replaced": {
+    "4505": 4131,
+    "4712": 922,
+    "4713": 923,
+    "4715": 926,
+    "4716": 927,
+    "4717": 928,
+    "4718": 929,
+    "4719": 930,
+    "4720": 931,
+    "4721": 932,
+    "4722": 933,
+    "4726": 955,
+    "4727": 956
+   },
+   "dropped": [
+    4723,
+    4725
+   ]
   },
   {
    "id": "r06",
@@ -5771,9 +5890,6 @@
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "50000": 4792
-   },
    "rules": {
     "activity_const": [
      {
@@ -5826,6 +5942,9 @@
       }
      }
     ]
+   },
+   "replaced": {
+    "50000": 4792
    }
   },
   {
@@ -6368,9 +6487,6 @@
     }
    ],
    "pendientes": [],
-   "replaced": {
-    "50323": 5105
-   },
    "rules": {
     "activity_const": [
      {
@@ -6403,6 +6519,9 @@
       }
      }
     ]
+   },
+   "replaced": {
+    "50323": 5105
    }
   },
   {
@@ -6707,13 +6826,6 @@
     }
    ],
    "pendientes": [],
-   "dropped": [
-    5244,
-    5245,
-    5246,
-    5247,
-    5248
-   ],
    "rules": {
     "activity_const": [
      {
@@ -6771,7 +6883,14 @@
       }
      }
     ]
-   }
+   },
+   "dropped": [
+    5244,
+    5245,
+    5246,
+    5247,
+    5248
+   ]
   },
   {
    "id": "r12",
@@ -7559,6 +7678,46 @@
     "5700": 1000048,
     "5809": 1000069,
     "5810": 1000068
+   },
+   "rules": {
+    "expedition_data_by_map": [
+     {
+      "comment": "Dangerous Inventions Incoming!: the music of its map while it ran",
+      "ids": [
+       1870001
+      ],
+      "set": {
+       "bgm": "tl-battle-inst"
+      }
+     },
+     {
+      "comment": "Dangerous Inventions Incoming!: the music of its map while it ran",
+      "ids": [
+       1870002
+      ],
+      "set": {
+       "bgm": "tl-battle"
+      }
+     },
+     {
+      "comment": "Dangerous Inventions Incoming!: the music of its map while it ran",
+      "ids": [
+       1870003
+      ],
+      "set": {
+       "bgm": "tl-theme-1"
+      }
+     },
+     {
+      "comment": "Dangerous Inventions Incoming!: the music of its map while it ran",
+      "ids": [
+       1870004
+      ],
+      "set": {
+       "bgm": "tl-theme-2"
+      }
+     }
+    ]
    }
   },
   {

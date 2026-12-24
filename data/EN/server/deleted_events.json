@@ -30089,6 +30089,7 @@
      16103,
      16104,
      16105,
+     16106,
      16107,
      16108,
      16109,
@@ -30935,6 +30936,46 @@
       "<color=#3dc6ff>Oyashio</color>：5.0%(<color=#92fc63>up!</color>)"
      ]
     },
+    "page_core": ""
+   },
+   "30803": {
+    "mark": 20201217,
+    "page_info": "",
+    "type": 30,
+    "login_pop": 0,
+    "config_id": 4,
+    "is_show": 0,
+    "config_client": "",
+    "title_res_tag": "",
+    "id": 30803,
+    "config_data": [],
+    "time": [
+     "timer",
+     [
+      [
+       2020,
+       12,
+       17
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       2021,
+       2,
+       19
+      ],
+      [
+       23,
+       59,
+       59
+      ]
+     ]
+    ],
     "page_core": ""
    },
    "30804": {
@@ -394212,6 +394253,58 @@
     "fix_task": 0,
     "name": "伊丽莎白校服填色累计耗油6",
     "target_num": 3000,
+    "story_id": "",
+    "story_icon": "",
+    "visibility": 1,
+    "sub_type": 121,
+    "activity_client_config": "",
+    "auto_commit": 0,
+    "quick_finish": 0,
+    "ryza_icon": "",
+    "ryza_type": 0,
+    "story_icon_shift": "",
+    "task_fold": 0,
+    "tutorial_handbook_pic": ""
+   },
+   "16106": {
+    "is_head": 0,
+    "priority_type": 0,
+    "target_id_2": "",
+    "award_choice": "",
+    "next_task": "16107",
+    "count_inherit": 16107,
+    "level": 1,
+    "scene": [
+     "LEVEL"
+    ],
+    "award_display": [
+     [
+      8,
+      59983,
+      50
+     ],
+     [
+      8,
+      59985,
+      50
+     ],
+     [
+      8,
+      59986,
+      50
+     ]
+    ],
+    "type": 6,
+    "added_tip": 0,
+    "guild_coin_award": 0,
+    "id": 16106,
+    "open_need": [],
+    "award": 94066,
+    "desc": "Spent a total of 4,000 Oil.",
+    "target_id": "0",
+    "fix_task": 0,
+    "name": "伊丽莎白校服填色累计耗油7",
+    "target_num": 4000,
     "story_id": "",
     "story_icon": "",
     "visibility": 1,

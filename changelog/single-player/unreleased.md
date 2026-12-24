@@ -83,6 +83,9 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The day's first win gives three times the points** on the normal maps of Visitors Dyed in Red, Fallen Wings, Crimson Echoes and Winter's Crown, as in their first run.
 - The missions of Trento and of the two portrait frames of 2019 show what they give.
 - **The ships a rerun brought come out on their day.** Twenty-one came to the English server with the rerun of an older event, from U-47 (October 2019) to Le Terrible (October 2021): each of those ten banners is open in the rotation of its date, and so is the one of the submarines of July 2019 (r02). In r08, Tamaki and Luna, who couldn't be had in any rotation, and the mini-game Butt Battle.
+- **Triple Core Data** in the Hard Mode of r02, r03 and r04, the double EXP of December 2020 (r04) and the two missions the English server opened with (r01).
+- **What couldn't be won in r01 to r04**: Trento, for the three stars of every stage of Empyreal Tragicomedy; the last picture of Queen of the Campus and its outfit, which asked for paint no mission gave; and the wishes of Summer Festival's shrine. HMS Hunter's page gives the coins its missions gave.
+- Vacation Lane (r04) doesn't draw a stage of its rerun that can't be played, and its maps don't say Rerun. Visitors Dyed in Red (r01) tells the stories its maps open with, and those of Dangerous Inventions Incoming! (r14) have their music.
 
 ### Shop, packs and outfits
 
