@@ -83,6 +83,7 @@ func loadGameData() error {
 		loadRerunData,
 		loadRefluxData,
 		loadColoringData,
+		loadDailyGames, // motor: the prizes of the games of one a day (dailygames.go)
 		loadNewServerShopData,
 		loadAppreciationData,
 		loadCgIllustrationData, // motor: the CG illustrations of clients from 9.4.85 on (cgillustrations.go)
