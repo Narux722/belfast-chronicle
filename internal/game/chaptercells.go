@@ -148,6 +148,9 @@ func (session *chapterSession) spawnBoxes(wave int) []*protobuf.CHAPTERCELLINFO_
 // groupAmmoMax is getFleetAmmo's total for a surface fleet: ammo_total plus
 // getShipAmmo (the most of its ships').
 func groupAmmoMax(ctx context.Context, queries *db.Queries, commanderID uint32, template *chapterTemplate, group *protobuf.GROUPINCHAPTER_P13) (uint32, error) {
+	if len(template.squad) > 0 { // motor: the ships the stage lends (npcsquads.go)
+		return template.ammoTotal + template.squadAmmo(), nil
+	}
 	team := &protobuf.TEAM_INFO{}
 	for _, ship := range group.GetShipList() {
 		team.ShipList = append(team.ShipList, ship.GetId())

@@ -113,7 +113,8 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 			return err
 		}
 	}
-	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, req.GetShipIdList())
+	squad := scenario.squadShips()                                                                   // motor: the ships the stage lends aren't in the dock (npcsquads.go)
+	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, squad.own(req.GetShipIdList())) // motor: idem
 	if err != nil {
 		return err
 	}
@@ -128,7 +129,7 @@ func (game *Game) handleBeginStage(client *connection.Client, req *protobuf.CS_4
 		// motor: a campaign battle costs its start oil now, its end oil on a
 		// win (scenariooil.go)
 		if scenario != nil {
-			start, _ := scenarioBattleOil(scenario, expeditionTemplates[req.GetData()], byID)
+			start, _ := scenarioBattleOil(scenario, expeditionTemplates[req.GetData()], squad.with(byID)) // motor: with the lent ships (npcsquads.go)
 			if err := tx.SpendResource(ResourceOil, start); err != nil {
 				return err
 			}
@@ -241,6 +242,8 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	for i, stat := range req.GetStatistics() {
 		statShips[i] = stat.GetShipId()
 	}
+	squad := session.squadShips()    // motor: the ships the stage lends fight and get nothing, nor are they in the dock (npcsquads.go)
+	statShips = squad.own(statShips) // motor: idem
 	byID, err := shipsByID(ctx, game.DB.Queries, client.CommanderID, statShips)
 	if err != nil {
 		return err
@@ -252,8 +255,9 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	// motor: the end oil of a won battle, from the ships' levels before its
 	// exp (BattleGateScenario.Exit reads getFleetCost first; scenariooil.go):
 	// the fleet's ships afloat and the aiding submarines'
+	fought := squad.with(byID) // motor: the commander's ships and the lent ones (npcsquads.go)
 	aiding := session.aidingSubmarines(byID)
-	startOil, endOil := scenarioBattleOil(session, expedition, groupShipsAfloat(group, byID))
+	startOil, endOil := scenarioBattleOil(session, expedition, groupShipsAfloat(group, fought))
 	endOil += scenarioSubmarineAidOil(session, aiding)
 
 	reply := &protobuf.SC_40004{Result: result(nil)}
@@ -277,7 +281,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		}
 		if expedition.isBoss() {
 			// motor: the chapter as target; the ships afloat, for the avatar frames' tasks (avatarframetasks.go)
-			events = append(events, TaskEvent{SubType: TaskSubDefeatBoss, Target: session.template.id, Count: 1, Afloat: shipsAfloat(req.GetStatistics())})
+			events = append(events, TaskEvent{SubType: TaskSubDefeatBoss, Target: session.template.id, Count: 1, Afloat: squad.own(shipsAfloat(req.GetStatistics()))})
 		}
 		// motor: the kills by enemy template id too (sub type 12,
 		// bossrush.go), the wins with a given ship and the bosses
@@ -294,7 +298,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	} else if kills := len(req.GetKillIdList()); kills > 0 {
 		events = append(events, campaignMetaLossEvent(kills)) // motor: a lost battle's kills, for the META "Defeat 1 enemy" (metatasks.go)
 	}
-	mvp := battleMVP(req.GetStatistics(), byID)
+	mvp := battleMVP(req.GetStatistics(), fought) // motor: a lent ship too (npcsquads.go)
 	reply.Mvp = proto.Uint32(mvp)
 	flagship := uint32(0)
 	if len(group.ShipList) > 0 {
@@ -302,7 +306,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	}
 	for _, stat := range req.GetStatistics() {
 		for _, inChapter := range group.ShipList {
-			if _, ok := byID[stat.GetShipId()]; ok && inChapter.GetId() == stat.GetShipId() {
+			if _, ok := fought[stat.GetShipId()]; ok && inChapter.GetId() == stat.GetShipId() { // motor: the lent ships' HP too (npcsquads.go)
 				inChapter.HpRant = proto.Uint32(min(stat.GetHpRest(), fullHP))
 			}
 		}
@@ -340,13 +344,14 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 	events = append(events, ships.events...)
 	reply.ShipExpList = ships.exps
 	updated, proficiency, techLevel := ships.updated, ships.proficiency, ships.techLevel
+	fleetSize := uint32(len(updated) + squad.in(req.GetStatistics())) // motor: the lent ships count for the commander's EXP (npcsquads.go)
 	group.Bullet = proto.Uint32(group.GetBullet() - min(group.GetBullet(), 1))
 	// motor: Unrestricted Support used out of the submarine's range (chapterhunting.go)
 	if err := game.useUnrestrictedSupport(ctx, client.CommanderID, session, group.GetPos(), aiding); err != nil {
 		return err
 	}
-	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                                               // motor: the aiding submarines' hp and ammo (chapterfleets.go)
-	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(uint32(len(updated))), commander.Level, battleExp.playerGaps, chapterUpRate(session)*(1+rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
+	session.settleSubmarineAid(req.GetStatistics(), aiding)                                                                                                                                    // motor: the aiding submarines' hp and ammo (chapterfleets.go)
+	reply.PlayerExp = proto.Uint32(playerBattleExpExt(expedition.Level, score, battleExpOfFleet(fleetSize), commander.Level, battleExp.playerGaps, chapterUpRate(session)*(1+rookieBuff/100))) // motor: chapter_up (chapteroperation.go), rookie_battle_exp (benefitbuffs.go)
 
 	if extraStage { // motor: nor for the commander
 		reply.PlayerExp = proto.Uint32(0)

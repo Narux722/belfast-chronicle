@@ -160,10 +160,13 @@ func shipsInChapter(ctx context.Context, queries *db.Queries, commanderID uint32
 		return nil, err
 	}
 	in := map[uint32]bool{}
+	squad := chapter.squadShips() // motor: the ships the stage lends aren't the commander's (npcsquads.go)
 	info := chapter.info
 	for _, group := range slices.Concat(info.GetMainGroupList(), info.GetSubmarineGroupList(), info.GetSupportGroupList()) {
 		for _, ship := range group.GetShipList() {
-			in[ship.GetId()] = true
+			if _, lent := squad[ship.GetId()]; !lent { // motor: idem
+				in[ship.GetId()] = true
+			}
 		}
 	}
 	return in, nil

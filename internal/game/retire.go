@@ -145,10 +145,13 @@ func busyShips(ctx context.Context, queries *db.Queries, commanderID uint32) (ma
 	if err != nil || chapter == nil {
 		return busy, err
 	}
+	squad := chapter.squadShips() // motor: the ships the stage lends aren't the commander's (npcsquads.go)
 	info := chapter.info
 	for _, group := range slices.Concat(info.GetMainGroupList(), info.GetSubmarineGroupList(), info.GetSupportGroupList()) {
 		for _, ship := range group.GetShipList() {
-			busy[ship.GetId()] = true
+			if _, lent := squad[ship.GetId()]; !lent { // motor: idem
+				busy[ship.GetId()] = true
+			}
 		}
 	}
 	return busy, nil

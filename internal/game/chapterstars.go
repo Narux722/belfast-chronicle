@@ -209,8 +209,13 @@ func (session *chapterSession) enemiesLeft() int {
 // fleets' ships.
 func (session *chapterSession) deployedShipTypes(ctx context.Context, queries *db.Queries, commanderID uint32) ([]uint32, error) {
 	var types []uint32
+	squad := session.squadShips() // motor: the ships the stage lends aren't in the dock (npcsquads.go)
 	for _, group := range session.info.MainGroupList {
 		for _, ship := range group.ShipList {
+			if lent, ok := squad[ship.GetId()]; ok { // motor: idem
+				types = append(types, shipStatistics[lent.TemplateID].Type)
+				continue
+			}
 			row, err := queries.GetShip(ctx, db.GetShipParams{ID: ship.GetId(), CommanderID: commanderID})
 			if err != nil {
 				continue

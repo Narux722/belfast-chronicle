@@ -324,7 +324,9 @@ func (game *Game) handleTracking13101(client *connection.Client, req *protobuf.C
 	fleetRules := chapterTemplateFor(template.id, loop)
 	var elite *protobuf.FLEET_INFO
 	var teams []*protobuf.TEAM_INFO
-	if template.fleetType == chapterCustomFleet {
+	if len(fleetRules.squad) > 0 { // motor: the stage lends its fleet, whatever the client sends (npcsquads.go)
+		teams = fleetRules.squadTeams()
+	} else if template.fleetType == chapterCustomFleet { // motor: idem
 		var err error
 		elite, err = checkEliteFleet(ctx, game.DB.Queries, client.CommanderID, fleetRules, req.GetFleet()) // motor: idem
 		if refused(err) {

@@ -118,7 +118,7 @@ func (game *Game) useStrategy(ctx context.Context, client *connection.Client, se
 	if err != nil {
 		return nil, err
 	}
-	own := ownStrategies(group, ships)
+	own := ownStrategies(group, session.squadShips().with(ships)) // motor: the lent ships' too (npcsquads.go)
 	if strategy != strategyCatOnly && strategyCount(group, own, strategy) == 0 {
 		return opReply(errRefused), nil
 	}
