@@ -90,8 +90,6 @@ type chapterTemplate struct {
 	ammoSubmarine uint32
 	// motor: the operation buffs that let an item in (special_operation_list; chapteroperation.go)
 	specialOperations []uint32
-	// motor: what the stage does to the fleets that sail it (chapter_buff, strategy_data_template)
-	stageEffects []uint32
 	// motor: the map's boxes (chaptercells.go)
 	boxes chapterBoxRules
 	// motor: the support submarines' buff by the opening battle's score (misc_arg submarine_support_buff; chaptersub.go)
@@ -160,7 +158,6 @@ type chapterConfig struct {
 	// motor: (chapterfleets.go, chapteroperation.go)
 	AmmoSubmarine        uint32          `json:"ammo_submarine"`
 	SpecialOperationList json.RawMessage `json:"special_operation_list"` // "" or a list
-	ChapterBuff          []uint32        `json:"chapter_buff"`           // motor: only the stages of 2021 have it (Mirror Involution, Upon the Shimmering Blue)
 	// motor: the map's boxes (chaptercells.go)
 	BoxRefresh    []int           `json:"box_refresh"`
 	RandomBoxList []uint32        `json:"random_box_list"`
@@ -440,7 +437,6 @@ func newChapterTemplate(id uint32, row chapterConfig) (*chapterTemplate, error) 
 	template.groupNum, template.submarineNum, template.supportNum = row.GroupNum, row.SubmarineNum, row.SupportGroupNum
 	template.ammoSubmarine = row.AmmoSubmarine                          // motor: (chapterfleets.go)
 	template.specialOperations = gamedata.IDs(row.SpecialOperationList) // motor: (chapteroperation.go)
-	template.stageEffects = row.ChapterBuff                             // motor: (chapters.go)
 	template.boxes = newChapterBoxRules(row)                            // motor: (chaptercells.go)
 	for _, fleet := range row.Limitation {
 		var limits [2][]shipLimit
