@@ -170,6 +170,7 @@ The longest list of fixes so far. What a player notices first:
 - **The Research Academy** kept offering the Targeted projects (D) of ships already developed. While a ship is left to finish only the unfinished ones' come; the blueprints in the depot count.
 - **The major commission** came from any of its three tiers. It is of the highest one the commander's level opens: III from level 50. And there is one at a time: a new commander could start with several and keep them for ever.
 - **The Arcade's free coins of the week**, the prices of the ones bought and the month's tickets start over with the game open, not at the next login.
+- **A construction whose rates are written with the colon inside the color** (the light pool of January 2022) has them: its Rate Up ships were announced and never came more often.
 
 ## Operation Siren and META
 

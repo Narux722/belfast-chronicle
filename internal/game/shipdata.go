@@ -478,7 +478,7 @@ var buildPoolNames = map[uint32]string{1: "special", 2: "light", 3: "heavy"}
 var (
 	rateTipTags = regexp.MustCompile(`<[^>]*>`)
 	// motor: event pools' featured ships (buildevents.go)
-	rateTipLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*)</color>|([^<]*?))\s*[:：]+\s*([0-9.]+)%`)
+	rateTipLine = regexp.MustCompile(`^(?:<color=#([0-9A-Fa-f]{6})>([^<]*?)(?:</color>\s*[:：]+|\s*[:：]+\s*</color>)|([^<]*?)\s*[:：]+)\s*([0-9.]+)%`)
 )
 
 // motor: event pools' featured ships (buildevents.go)
