@@ -39,17 +39,24 @@ import (
 )
 
 type puzzleClue struct {
-	Chapter uint32 `json:"chapter"`
-	Piece   uint32 `json:"piece"`
-	Box     uint32 `json:"box"`
+	Chapter uint32     `json:"chapter"`
+	Piece   uint32     `json:"piece"`
+	Box     uint32     `json:"box"`
+	At      *[2]uint32 `json:"at"`      // its cell, [row, column]; none: any free one
+	Battles uint32     `json:"battles"` // the fleets to beat before it comes out
+	After   uint32     `json:"after"`   // a stage to clear before
 }
 
 type puzzleClueRow struct {
 	Clues    []puzzleClue          `json:"clues"`
 	Complete [][]uint32            `json:"complete"`
-	Placed   [][]uint32            `json:"placed"` // what each piece found elsewhere gives once placed
-	Pickup   map[uint32][][]uint32 `json:"pickup"` // what a piece found in a screen gives
-	Wins     puzzleWins            `json:"wins"`   // how won battles bring the pieces (springfireworks.go)
+	Placed   [][]uint32            `json:"placed"`   // what each piece found elsewhere gives once placed
+	Pickup   map[uint32][][]uint32 `json:"pickup"`   // what a piece found in a screen gives
+	Wins     puzzleWins            `json:"wins"`     // how won battles bring the pieces (springfireworks.go)
+	Missions uint32                `json:"missions"` // the activity whose missions give its pieces, one each
+	Mission  bool                  `json:"mission"`  // its pieces move the missions "Collect N Puzzle Pieces"
+	Whole    bool                  `json:"whole"`    // the client has no screen for it: the last piece completes it
+	Held     bool                  `json:"held"`     // its page completes it with the pieces held, none placed [client: javelincomicskinpage.lua CheckFinalAward]
 }
 
 // puzzleClueRows is puzzle_clues.json, by puzzle activity.
@@ -95,6 +102,17 @@ func placePuzzleClues(ctx context.Context, q *db.Queries, commanderID uint32, se
 			if held {
 				continue
 			}
+			if clue.After != 0 {
+				if row, err := chapterProgress(ctx, q, commanderID, clue.After); err != nil {
+					return err
+				} else if row.DefeatCount == 0 {
+					continue
+				}
+			}
+			if clue.At != nil {
+				session.setMarker(markClue|clue.Box, clue.Battles)
+				continue
+			}
 			cells := session.freeCells(gridBox)
 			if len(cells) == 0 {
 				cells = session.freePlainCells()
@@ -104,8 +122,47 @@ func placePuzzleClues(ctx context.Context, q *db.Queries, commanderID uint32, se
 			}
 		}
 	}
+	session.springClues()
+	session.newCells = nil // the map is told whole as it opens
 	return nil
 }
+
+// markClue marks a box that is to come out: [markClue | box, battles].
+const markClue = 1 << 19
+
+// springClues puts on the map the boxes whose battles were won, each on its
+// cell, or on the nearest free one.
+func (session *chapterSession) springClues() {
+	for _, key := range slices.Clone(session.ambushed) {
+		if key[0]&markClue == 0 || session.mapFleetBattles() < key[1] {
+			continue
+		}
+		at := clueCells()[clueCell{session.template.id, key[0] &^ markClue}]
+		cell := session.nearestFree(at)
+		if cell == nil {
+			continue
+		}
+		setCell(cell, attachBox, key[0]&^markClue, cellFlagActive)
+		session.newCells = append(session.newCells, cell)
+		session.ambushed = slices.DeleteFunc(session.ambushed, func(other [2]uint32) bool { return other[0] == key[0] })
+	}
+}
+
+// clueCell is a box on a stage's map.
+type clueCell struct{ chapter, box uint32 }
+
+// clueCells are the cells of the boxes that have their own.
+var clueCells = sync.OnceValue(func() map[clueCell][2]uint32 {
+	cells := map[clueCell][2]uint32{}
+	for _, row := range puzzleClueRows() {
+		for _, clue := range row.Clues {
+			if clue.At != nil {
+				cells[clueCell{clue.Chapter, clue.Box}] = *clue.At
+			}
+		}
+	}
+	return cells
+})
 
 // freePlainCells are the empty walkable cells of no kind no fleet stands on,
 // shuffled.

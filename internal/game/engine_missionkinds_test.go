@@ -25,18 +25,12 @@ import (
 // wait: none of their missions is handed out by an open activity, a chain or
 // the Commander's Manual.
 var missionKindsNobodyCounts = map[uint32]string{
-	29:   "the Approaching Storm skirmishes and one event battle (activities of type 18)",
-	39:   "Formally Recruit Ookami Mio (hololive, 30278)",
 	43:   "the training camp the Commander's Manual replaced (type 44)",
 	51:   "the training camp",
 	81:   "the training camp",
 	103:  "PT missions with no name of the activities before the PT pages",
-	104:  "Leave a Like on a Polaris post (30324)",
-	105:  "Share a Polaris post (30324)",
 	140:  "the training camp",
 	181:  "missions of type 7, which nothing names",
-	1003: "test rows of 30241, a virtual item the game counts",
-	1014: "the training camp; the research catch-up's are its own (teccatchup.go)",
 	1015: "the training camp; the research catch-up's are its own (teccatchup.go)",
 }
 

@@ -93,6 +93,8 @@ func clientTaskProgress(ctx context.Context, queries *db.Queries, commanderID ui
 		}
 		// any other activity's bag item (virtualbag.go)
 		return vitemTaskProgress(ctx, queries, commanderID, config)
+	case taskSubGiveVItem: // a virtual item of the event's bag to hand in (eventmissionkinds.go)
+		return giveVItemProgress(ctx, queries, commanderID, config)
 	case taskSubVitems: // an activity's items to hand in (holidayvilla.go)
 		progress, err := vitemsTaskProgress(ctx, queries, commanderID, config)
 		return progress, true, err
