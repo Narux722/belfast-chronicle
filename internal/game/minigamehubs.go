@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -150,7 +151,8 @@ type miniGameHubState struct {
 	row    db.CommanderMinigameHub
 	open   bool
 	start  time.Time // when its tickets started
-	keys   uint32    // motor: the tickets its event's missions gave (miniGameKeyItems)
+	keys   uint32    // motor: the tickets its event gave (miniGameKeyItems, eventTickets)
+	top    uint32    // motor: the most tickets it has, reward_need when 0 (eventTickets)
 }
 
 // tickets are the hub's available_cnt at now.
@@ -159,7 +161,7 @@ func (hub miniGameHubState) tickets(now time.Time) uint32 {
 		return 0
 	}
 	days := uint32(startOfDay(now).Sub(startOfDay(hub.start)).Hours()/24) + 1
-	given := min(days*hub.config.RebornTimes+hub.keys, hub.config.RewardNeed) // motor: and the ones of its missions
+	given := min(days*hub.config.RebornTimes+hub.keys, cmp.Or(hub.top, hub.config.RewardNeed)) // motor: and the ones of its event
 	if given <= hub.row.UsedCnt {
 		return 0
 	}
@@ -240,6 +242,10 @@ func miniGameHubStates(ctx context.Context, queries *db.Queries, commanderID uin
 			// motor: a hub without daily tickets counts its key item
 			if item := miniGameKeyItems()[config.ActID]; item != 0 && config.RebornTimes == 0 {
 				if state.keys, err = virtualItemAmount(ctx, queries, commanderID, item); err != nil {
+					return nil, err
+				}
+			} else if open && config.RebornTimes == 0 { // motor: or what its event gives (minigametickets.go)
+				if state.keys, state.top, err = eventTickets(ctx, queries, commanderID, config, now); err != nil {
 					return nil, err
 				}
 			}
@@ -331,7 +337,7 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 				return errRefused
 			}
 			// motor: the visits to the hub's shrine it gives, before it counts (shrine.go)
-			if err := tx.addShrineVisits(config); err != nil {
+			if err := tx.addShrineVisits(config, false); err != nil {
 				return err
 			}
 			n, err := tx.CompleteMiniGameStage(ctx, db.CompleteMiniGameStageParams{CommanderID: client.CommanderID, HubID: hubID, UsedCnt: hub.row.UsedCnt})
@@ -381,6 +387,11 @@ func (game *Game) handleMiniGameOperation(client *connection.Client, req *protob
 		case miniGameSpecial:
 			if len(args) < 2 || miniGames[args[0]].HubID != hubID {
 				return errRefused
+			}
+			if miniGames[args[0]].Type == miniGameTypeTower && hub.open { // motor: (towerclimbing.go)
+				if reply.AwardList, err = tx.towerClimbing(miniGames[args[0]], args); err != nil {
+					return err
+				}
 			}
 			data, err := miniGameSpecialOp(tx, miniGames[args[0]], hub.open, args, now)
 			if err != nil {
@@ -462,7 +473,7 @@ func saveMiniGameScore(tx *Tx, gameID, score, extra uint32) error {
 // game's MINIGAMEDATA as MiniGameDataCreator reads it for the game's type:
 //   - stored games (type 2): op 1 gives back the saved elements, op 2
 //     (BaseMiniGameView:StoreDataToServer) saves args1[3:];
-//   - tower climbing (type 4): the same, the data read after every op;
+//   - tower climbing (type 4): its lists, read after every op (towerclimbing.go);
 //   - commander's shrine (type 3): op 1 gives {wishes left, gold offered on
 //     the server}, op 2 is a wish (a wish and the config_data gold), op 3 an
 //     offering without a wish once they're used up, both answering {gold
@@ -470,9 +481,8 @@ func saveMiniGameScore(tx *Tx, gameID, score, extra uint32) error {
 //   - shipgirls' shrine (type 5): op 1 gives {wishes left} and the cards
 //     drawn, op 2 {game, 2, ship, slot, card} draws card into slot.
 //
-// The wishes come back every server day (config_data's third value, a
-// guess), motor: but in the shrines whose visits come from playing. A wish
-// grants the blessing chosen (shrine.go).
+// motor: the visits of a shrine are earned (shrine.go), and a wish grants the
+// blessing chosen.
 func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, now time.Time) (*protobuf.MINIGAMEDATA, error) {
 	ctx := tx.ctx
 	data, err := tx.GetMiniGameData(ctx, db.GetMiniGameDataParams{CommanderID: tx.commanderID, GameID: config.ID})
@@ -482,20 +492,24 @@ func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, 
 	if err != nil {
 		return nil, err
 	}
-	shrine := config.Type == miniGameTypeShrine || config.Type == miniGameTypeShrineShips
-	if shrineByPlaying(config) { // motor: its visits come from the hub's games (shrine.go)
-		if data, err = tx.shrineData(config); err != nil {
-			return nil, err
-		}
-		shrine = false
+	// motor: the visits of a shrine are earned and don't come back by the day (shrine.go)
+	switch config.Type {
+	case miniGameTypeShrine:
+		data, err = tx.shrineData(config)
+	case miniGameTypeShrineShips:
+		data.Count, err = tx.shrineCards(config, now)
 	}
-	if today := startOfDay(now).Unix(); shrine && data.CountDay != today {
-		data.Count, data.CountDay = config.shrineWishes, today
+	if err != nil {
+		return nil, err
 	}
 	op := args[1]
 	reply := &protobuf.MINIGAMEDATA{Id: proto.Uint32(config.ID)}
 	switch config.Type {
-	case miniGameTypeStored, miniGameTypeTower:
+	case miniGameTypeTower: // motor: what it keeps is in its lists (towerclimbing.go)
+		if op != miniGameRequestFetch && !open {
+			return nil, errRefused
+		}
+	case miniGameTypeStored:
 		if op == miniGameRequestSave {
 			data.Datas = slices.Clone(args[2:])
 		}
@@ -545,6 +559,10 @@ func miniGameSpecialOp(tx *Tx, config miniGameConfig, open bool, args []uint32, 
 			}
 			data.Count--
 			if err := tx.shrineBlessing(config, args, now); err != nil { // motor: the card's blessing (shrine.go)
+				return nil, err
+			}
+			// motor: the commander's visits it gives, before it counts (shrine.go)
+			if err := tx.addShrineVisits(miniGameHub[config.HubID], true); err != nil {
 				return nil, err
 			}
 			err := tx.SaveMiniGameValue(ctx, db.SaveMiniGameValueParams{

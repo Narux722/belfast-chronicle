@@ -123,27 +123,38 @@ func shrineGameCounts(game miniGameConfig) bool {
 	return false
 }
 
-// shrineByPlaying tells the shrines whose visits come from the games of their hub:
-// the first three, which had no shipgirls' cards. "After completing the minigame you
-// receive a Stamp, and two Shrine Visits" (EN wiki, Naval Base New Year Festival), one
-// in the Summer Festival of 2019 (idem, "Shrine Visit: original run only"), whose row
-// says no number [client: SnackView, ShootingGameView and FireworkFactoryMediator add
-// one to it when a game ends, SnowballGameView two to 2020-12's]. The ones after give
-// theirs every day.
+// The commander's visits to a shrine (config_data's third value, one where there is
+// none) are earned, and stay until used:
+//   - in the first three, which had no shipgirls' cards, by the games of their hub:
+//     "After completing the minigame you receive a Stamp, and two Shrine Visits" (EN
+//     wiki, Naval Base New Year Festival), one in the Summer Festival of 2019 (idem,
+//     "Shrine Visit: original run only") [client: SnackView, ShootingGameView and
+//     FireworkFactoryMediator add one to it when a game ends, SnowballGameView two to
+//     2020-12's];
+//   - in the ones after, by the cards sent: "After sending a card … You can make an
+//     additional 2 wishes" (gametip Pray_activity_tips1; EN wiki, Vacation Resort: "Using
+//     an Ema will grant 2 Offerings") [client: Shrine2022View asks for the commander's
+//     count again after each card].
+//
+// A card comes every day, "up to 7 at a time" (gametip help_xinnian2022_feast), and one
+// not sent isn't lost.
+
+// shrineByPlaying tells the shrines whose visits come from the games of their hub.
 func shrineByPlaying(game miniGameConfig) bool {
 	return game.Type == miniGameTypeShrine && shrineGameCounts(game)
 }
 
-// shrineVisits is how many visits a game played gives.
+// shrineVisits is how many visits a game played, or a card sent, gives.
 func (game miniGameConfig) shrineVisits() uint32 {
 	return max(game.shrineWishes, 1)
 }
 
-// addShrineVisits gives the visits of a game of the hub being completed.
-func (tx *Tx) addShrineVisits(hub miniGameHubConfig) error {
+// addShrineVisits gives the commander's visits of a game of the hub being completed, or
+// of a card being sent.
+func (tx *Tx) addShrineVisits(hub miniGameHubConfig, card bool) error {
 	for _, id := range hub.games {
 		config := miniGames[id]
-		if !shrineByPlaying(config) {
+		if config.Type != miniGameTypeShrine || shrineByPlaying(config) == card {
 			continue
 		}
 		data, err := tx.shrineData(config)
@@ -158,8 +169,40 @@ func (tx *Tx) addShrineVisits(hub miniGameHubConfig) error {
 	return nil
 }
 
-// shrineData is the data of a shrine whose visits come from playing. One kept with a
-// day got its visits by the day: it has the ones of the games played till now.
+// shrineCards are the shipgirls' cards at hand: one a day of the hub, up to the seven,
+// less the ones sent.
+func (tx *Tx) shrineCards(config miniGameConfig, now time.Time) (uint32, error) {
+	states, err := miniGameHubStates(tx.ctx, tx.Queries, tx.commanderID, config.HubID, now)
+	if err != nil {
+		return 0, err
+	}
+	hub := states[config.HubID]
+	if !hub.open || now.Before(hub.start) {
+		return 0, nil
+	}
+	sent, err := tx.shrineCardsSent(config)
+	if err != nil {
+		return 0, err
+	}
+	days := uint32(startOfDay(now).Sub(startOfDay(hub.start)).Hours()/24) + 1
+	cards := min(days, shrineDays)
+	return cards - min(sent, cards), nil
+}
+
+// shrineCardsSent are the cards sent in a shipgirls' shrine.
+func (tx *Tx) shrineCardsSent(config miniGameConfig) (uint32, error) {
+	values, err := tx.ListMiniGameValues(tx.ctx, db.ListMiniGameValuesParams{CommanderID: tx.commanderID, GameID: config.ID})
+	sent := uint32(0)
+	for _, value := range values {
+		if value.ListKey == miniGameShrineShipsCards {
+			sent++
+		}
+	}
+	return sent, err
+}
+
+// shrineData is the data of a commander's shrine. One kept with a day got its visits by
+// the day: it has the ones of the games played, or the cards sent, till now.
 func (tx *Tx) shrineData(config miniGameConfig) (db.CommanderMinigameDatum, error) {
 	data, err := tx.GetMiniGameData(tx.ctx, db.GetMiniGameDataParams{CommanderID: tx.commanderID, GameID: config.ID})
 	if errors.Is(err, sql.ErrNoRows) {
@@ -168,11 +211,23 @@ func (tx *Tx) shrineData(config miniGameConfig) (db.CommanderMinigameDatum, erro
 	if err != nil || data.CountDay == 0 {
 		return data, err
 	}
-	hub, err := tx.GetMiniGameHub(tx.ctx, db.GetMiniGameHubParams{CommanderID: tx.commanderID, HubID: config.HubID})
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return data, err
+	times := uint32(0)
+	if shrineByPlaying(config) {
+		hub, err := tx.GetMiniGameHub(tx.ctx, db.GetMiniGameHubParams{CommanderID: tx.commanderID, HubID: config.HubID})
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return data, err
+		}
+		times = hub.UsedCnt
+	} else {
+		for _, id := range miniGameHub[config.HubID].games {
+			if miniGames[id].Type == miniGameTypeShrineShips {
+				if times, err = tx.shrineCardsSent(miniGames[id]); err != nil {
+					return data, err
+				}
+			}
+		}
 	}
-	data.Count, data.CountDay = hub.UsedCnt*config.shrineVisits(), 0
+	data.Count, data.CountDay = times*config.shrineVisits(), 0
 	return data, nil
 }
 
