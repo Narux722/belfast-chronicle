@@ -5587,6 +5587,47 @@
   },
   {
    "name": "World-Spanning Arclight",
+   "_source": "wiki EN World-Spanning Arclight § Event Maps and wiki CN, the page of each map (地图掉落): the first run and the rerun pay the same: medium. Activity 4174, resource 227",
+   "drops": {
+    "1590013": [
+     [
+      4174,
+      227,
+      30
+     ]
+    ],
+    "1591013": [
+     [
+      4174,
+      227,
+      80
+     ]
+    ],
+    "1592013": [
+     [
+      4174,
+      227,
+      120
+     ]
+    ],
+    "1593013": [
+     [
+      4174,
+      227,
+      180
+     ]
+    ],
+    "1594013": [
+     [
+      4174,
+      227,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "World-Spanning Arclight (rerun)",
    "_source": "wiki EN World-Spanning Arclight § Event Maps (T1 30, T2 80, T3 120, T4 180, SP 800) + wiki CN 交汇世界的弧光T1…T4, SSSS.SP and 交汇世界的弧光·再现 (地图掉落 {{道具|弧光结晶|N}}) (medium). Activity 4932, resource 359; the rows of the AzurLaneData EN history have no amount",
    "drops": {
     "1590013": [
