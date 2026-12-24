@@ -51,7 +51,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | Path | What it is |
 |---|---|
 | `bundles/` | the patched and added bundles: 1,194 files, 468 MB |
-| `rotations/` | the bundles and table rows of each rotation: 18 folders, 36 MB |
+| `rotations/` | the bundles and table rows of each rotation: 20 folders, 36 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,558 files, 392 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
@@ -101,8 +101,8 @@ pause
 
   ```
   LocalCDN/Mirror | client files client-pack\icons: 25558 bundles in 1 lists
-  LocalCDN/Load | overrides: 1203 bundles (1171 added to the main list)
-  LocalCDN/Rotation | rotation r13: 9 bundle(s) and 16 table row(s) of its own
+  LocalCDN/Load | overrides: 1194 bundles (1171 added to the main list)
+  LocalCDN/Rotation | rotation r19: 0 bundle(s) and 0 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
   LocalCDN/Tables | server tables servidor/tablas: … bytes, md5 …
@@ -113,18 +113,18 @@ pause
 
 ### Choosing the rotation
 
-The server opens past events in rotations: 18 of them, each a period of the EN calendar (`h01` to `h04` from 2018 to 2022, `r01` to `r14` from July 2022), with that period's events, banners, shops, packs and cruise pass. The data comes with `r13` running.
+The server opens past events in rotations: 20 of them, each a period of the EN calendar (`r01` to `r20`, from August 2018 on), with that period's events, banners, shops, packs and cruise pass. The data comes with `r19` running.
 
-**Start with `r05`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony), **`r13`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog) or **`r14`** (December 2026: To You, My Hero). With part of `r06`, they are the rotations played in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
+**Start with `r11`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony), **`r19`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog) or **`r20`** (December 2026: To You, My Hero). With part of `r12`, they are the rotations played in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
 
 With the server stopped:
 
 ```
 bin\belfast.exe events list
-bin\belfast.exe events use r05
+bin\belfast.exe events use r11
 ```
 
-`list` shows each rotation's period and events (`*` marks the running one); `use` switches and the next start serves that rotation's art and table rows. `events check r05` reports, piece by piece, what of a rotation the client can show. Progress in each rotation is kept apart: switching back returns to where it was. `events official` goes back to the official calendar of the client's version.
+`list` shows each rotation's period and events (`*` marks the running one); `use` switches and the next start serves that rotation's art and table rows. `events check r11` reports, piece by piece, what of a rotation the client can show. Progress in each rotation is kept apart: switching back returns to where it was. `events official` goes back to the official calendar of the client's version.
 
 Switching rotations later works the same way; the game then downloads a few megabytes the next time it is opened.
 
@@ -259,7 +259,7 @@ On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6
 - Installing the APK took 3 s and copying the OBB 49 s. `belfast doctor` found everything in place before the first start.
 - The first start got 9.4.85 from the server and its lists from the pack, without asking the official servers for them. MuMu Player shows an ad over the game the first time: close it with its ×.
 - The full download is 30.3 GB, 17.8 GB without the extras. The basic one is 1.7 GB and took a minute and a half; after it the game went straight to its title screen, with the notification permission answered at step 5.
-- The game then had the 1,169 bundles the pack adds, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with `r05`). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
+- The game then had the 1,169 bundles the pack adds, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with `r11`). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
 - With the publisher's User Agreement accepted, the game's own login panel, in English, registered a username and entered the server. A new commander played the prologue's battle, built a first ship, cleared 1-1 and claimed its first rewards, with the running rotation's art on the main screen and its events open in the Events panel. Neither the server nor the game logged an error.
 - It ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 

@@ -39,16 +39,86 @@ A database remembers the profile it is played with, and the server won't start i
 Past events come back in **rotations**: each rotation opens the events of one stretch of the game's history, all at once, with their maps, pages, shops, cruise pass, construction banners and gem packs of that time. Each rotation keeps its own progress: leaving one stores what was played and coming back to it restores it.
 
 - `belfast events list|show|check|use|official` lists, describes, checks and activates them (`use` takes the identifier in the tables below; `official` goes back to the client's own calendar). Changing rotation is `events use` and a restart.
-- Event runs the current client no longer carries were rebuilt from the public history of the game's EN data: 447 activities, 968 missions, 183 map stages and 10 polls.
+- Event runs the current client no longer carries were rebuilt from the public history of the game's EN data: 668 activities, 1,518 missions, 450 map stages and 12 polls.
 - Each limited banner draws from its own pool; rate-ups, pity exchange and tickets work.
 - The shop of a rotation sells the packs released in its period; each rotation runs the cruise pass of its period.
 - All the days of an event (logins, daily phases, weekly pass missions) are available from the first day, to be claimed by hand.
 - The campaigns that ran beside the events are in the rotation of each of their dates: Rapid Training, Emergency Module Development, the 3x Core Data weeks, the Commission Exchange Plans. Each rotation also sells and rents the outfits of its own time.
 - **Juustagram** follows the rotation: its feed holds every post up to the end of the period, with the comments to pick and the girls' answers, and the group chats and Port Updates of that time.
 
-The rotations follow the EN release order from July 2022 on, one after the other, without mixing two runs of the same event. The game keeps only the **latest run** of each event's screens, so a page may show the dates or the "Rerun" label of a later run (see [What is not included](#what-is-not-included)).
+The rotations follow the EN release order, one after the other, from the days the English server opened: each has everything that came out in its period, and an event that ran twice is played once, in the rotation of its first run. The client has deleted much of what is old: the rows of those events come from the public history of its tables, and their screens from older English clients. Where only a later run of a screen is left, a page may show its dates or its "Rerun" label (see [What is not included](#what-is-not-included)).
 
-### July 2022 – November 2022 (`r01`)
+### August 2018 – April 2019 (`r01`)
+
+- **Main events**: Strive, Wish and Strategize (Sep 13), Visitors Dyed in Red (Sep 30), Fallen Wings (Oct 26), Visitors from Another Dimension, the collaboration with Neptunia (Nov 22), Operation Divergent Chessboard (Dec 13), Crimson Echoes (Jan 10), The Pursuit of Graf Spee (Jan 31), The Solomon Ranger (Feb 14), Winter's Crown (Feb 21), Prelude under the Moon (Mar 14).
+- **Other events**: Summer Offensive?; Back to School; Moon Rabbit Enchanted by the Moonlit Night, with its dice; Sea Star on Shore; Stardust; Halloween and Witches' Eve; Tea Time; Class Z-23 Sensei; the Holy Night Festival of Love and Peace; the New Year and the Lunar New Year of 2019, with Fu Shun's Great Adventure and the board of the festival; the Flower Festival; A Foreign Idol?.
+- No Ultra Rare ship had come out yet: the first one is in `r03`.
+
+<details><summary>Screens of this rotation</summary>
+
+![August 2018 – April 2019: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2018-08_2019-04.jpg)
+
+</details>
+
+### April 2019 – December 2019 (`r02`)
+
+- **Main events**: Ink-Stained Steel Sakura (Apr 11), Virtual Connection Synchronicity, the collaboration with Kizuna AI (Apr 26), Scherzo of Iron and Blood (May 23), Glorious Battle (Jun 20), Iris of Light and Dark (Jun 27), Ashen Simulacrum (Jul 31), Empyreal Tragicomedy (Sep 11), Crosswave (Sep 26), The Enigma and the Shark (Oct 23), Looking Glass of Fact and Fiction, the collaboration with hololive (Nov 27).
+- **Other events**: Akashi's Fanbook; One Small Promise; Science Rules!; Monthly Manga Javelin; Approaching Storm; the 1st anniversary and Superstar of the Blue Seas; the Summer Festival; the popularity poll of 2019; Empyreal Presage; Headquarters Mobilization; Would you like a Mooncake?; The War God's Return; Best Wishes to Azur Lane!; Sweets Sanctuary and Manjuu Manufactory; The Warrior's Special Training; Operation: Christmas!, and a dozen pages of missions and drawing books.
+
+<details><summary>Screens of this rotation</summary>
+
+![April 2019 – December 2019: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2019-04_2019-12.jpg)
+
+</details>
+
+### December 2019 – November 2020 (`r03`)
+
+- **Main events**: Swirling Cherry Blossoms (Dec 26), Crescendo of Polaris (Feb 13), Northern Overture (Feb 27), Microlayer Medley (Mar 26), The Way Home in the Night (May 7), Skybound Oratorio (Jun 11), Aurora Noctis (Aug 6), Stars of the Shimmering Fjord (Sep 3), Dreamwaker's Butterfly, with the first Ultra Rare ship (Sep 17), Counterattack Within the Fjord (Oct 2), Universe in Unison (Oct 29), Sundered Blue (Nov 12).
+- **Other events**: the bosses of Fight On, Royal Maids! and Air Raid Drills with Essex; the Calls to Arms of the year (Dawning Ceremony, Northern Front, Under the Mist, Skybound Prelude, Nocturne Before Nightfall, Dreams of the Beginning); the New Year and the Spring Festival of 2020; Manjuu Plaza and the Manjuu Celebration Plaza, with the Manjuu Chronicles; Manjuu Grand Prix; the 2nd anniversary; Night of Sweet Magic; the research catch-ups of Neptune and Izumo; the small ones and two rate-up banners.
+
+<details><summary>Screens of this rotation</summary>
+
+![December 2019 – November 2020: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2019-12_2020-11.jpg)
+
+</details>
+
+### November 2020 – April 2021 (`r04`)
+
+- **Main events**: Vacation Lane, the collaboration with Dead or Alive Xtreme Venus Vacation (Nov 26), Inverted Orthant (Dec 29), Khorovod of Dawn's Rime (Feb 25).
+- **Other events**: Combat Preparation: Iron Blood; Enchanting Snowy Night; the New Year Food Festival; Manjuu Pizzeria; the Lunar New Year of 2021, with Ying Swei's Spring Travels and U-410's Special Training; Manjuu Manufactory; Call to Arms: Northern Parliament; the Lantern Festival; The Cutest Companions!; the research catch-ups of Roon, Saint Louis and Ibuki, and two rate-up banners.
+
+<details><summary>Screens of this rotation</summary>
+
+![November 2020 – April 2021: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2020-11_2021-04.jpg)
+
+</details>
+
+### April 2021 – November 2021 (`r05`)
+
+- **Main events**: Daedalian Hymn with Call to Arms: Sardegna Empire (Apr 22), Mirror Involution with Manjuuland (May 27), Azur Anthem, the collaboration with THE iDOLM@STER (Jul 22), Upon the Shimmering Blue with Floating Funland (Sep 16), The Flame-Touched Dagger (Nov 11), World-Spanning Arclight, the collaboration with SSSS.Gridman (Nov 25).
+- **Other events**: Young Tactician's Learning Log; Call to Arms: Eagle Union with Silver Archives; Manjuu Creamery; Soar Fledgling Wings!; Hatsuharu in the Limelight; Vacation Offensive!; Sengoku War-Band!; Juju Wrangler; Cup Ramen Connoisseur; Call to Arms: Sakura Empire; Luck of the Draw; Fluttering Fanfare; Port Eating Contest; the popularity poll of 2021; Black Friday 2021.
+- Research catch-ups (Monarch, Georgia, Azuma, Gascogne), a rate-up banner, the Cognitive Array Support Plan and the first cruise pass.
+- The client keeps only the later run of Daedalian Hymn, The Flame-Touched Dagger, World-Spanning Arclight and four small events: they are played with those rows.
+
+<details><summary>Screens of this rotation</summary>
+
+![April 2021 – November 2021: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2021-04_2021-11.jpg)
+
+</details>
+
+### December 2021 – June 2022 (`r06`)
+
+- **Main events**: Tower of Transcendence with Tonic and Tea (Dec 29), Joint Battle: Mystery Investigation with the Lunar New Year of 2022 (Jan 27), Abyssal Refrain (Feb 24), Virtual Tower (Mar 24), Rondo at Rainbow's End with Tales From the Count's Castle (Apr 28), Pledge of the Radiant Court with the anniversary's plaza (May 26), Angel of the Iris (Jun 30).
+- **Other events**: Call to Arms: Iron Blood (both of them); Call to Arms: Northern Parliament with Darkness Within Dawn; Band of Bulins; Sugary-Sweet Käsekuchen; Call to Arms: Royal Navy with Letters and Travels; A Cookie For Mew!; Splendorous Debut; the Augment Modules Support Plan; the first Commission Exchange Plan.
+- Research catch-ups (Kitakaze, Seattle, Odin, Drake), three rate-up banners and the cruise pass of February 2022.
+
+<details><summary>Screens of this rotation</summary>
+
+![December 2021 – June 2022: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2021-12_2022-06.jpg)
+
+</details>
+
+### July 2022 – November 2022 (`r07`)
 
 - **Main events**: Aquilifer's Ballade (Jul 28), Operation Convergence (Aug 18), Manjuu Campus with Violet Tempest, Blooming Lycoris (Sep 15).
 - **Other events**: Call to Arms: Sardegna Empire with Splendorous Invitation; Charge! My Trusty Steeds!; Manjuu Fast Food; Call to Arms: Sakura Empire with Tranquil Sea, Distant Thunder; Manjuu Ice Cream; A Magnificent Banquet; Akashi's Gratitude; Rising of the Ship Heroes!; The Pursuit of Little Spee; Fight On, Royal Maids! (Part 3) with Halloween Hijinks; Black Friday 2022.
@@ -60,7 +130,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### November 2022 – May 2023 (`r02`)
+### November 2022 – May 2023 (`r08`)
 
 - **Main events**: The Alchemist and the Archipelago of Secrets (Nov 24), Parallel Superimposition (Dec 22), Revelations of Dust (Feb 23).
 - **Other events**: Call to Arms: Sea of Stars with Causality Transposition; Vacation Resort; Spring Festival Banquet Prep; Happy Lunar New Year 2023 with Winter Pathfinder; Spring Breeze Leisure; Sweet Workshop; Call to Arms: Royal Navy with The Queen's Ordinary Day; Frostfall; One-Punch! Bulin!; Big Lessons for the Little Lady; Call to Arms: Iron Blood with The Weaver's Omen.
@@ -72,7 +142,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### May 2023 – September 2023 (`r03`)
+### May 2023 – September 2023 (`r09`)
 
 - **Main events**: Confluence of Nothingness (May 25), Anthem of Remembrance (Aug 3), The Fool's Scales (Aug 17).
 - **Other events**: Pristine Leaves, Rich Warmth with Uncharted Summer; Golden Conductor; Passionate Confession Practice; Soaring Apsaras; Reflections of the Oasis; May Life Soar Anew; Víla of the Crystal Lake; skin, frame and catch-up pages of the period; a rate-up banner; the cruise pass of the period.
@@ -83,7 +153,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### September 2023 – December 2023 (`r04`)
+### September 2023 – December 2023 (`r10`)
 
 - **Main events**: Effulgence Before Eclipse (Sep 14), Tempesta and the Fountain of Youth (Oct 26), The Ninja Scrolls: Azur Flash (Nov 23).
 - **Other events**: A Different Dance; High-Speed Raceway; Tempesta's Secret Shipyard; A Bump in the Rainy Night; Black Friday 2023 with its gift packs; the Popularity Poll of 2023; skin and frame pages; a rate-up banner; the cruise pass of October 2023.
@@ -94,7 +164,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### December 2023 – May 2024 (`r05`)
+### December 2023 – May 2024 (`r11`)
 
 - **Main events**: Light-Chasing Sea of Stars (Dec 21), Snowrealm Peregrination (Feb 29), Heart-Linking Harmony (Apr 25).
 - **Other events**: New Year 2024; Spring Festive Fiasco; Valentine's Day 2024; The Bard's Poem; the Monopoly board; From Zero to Hero; Spider Lily's Redolence; Sharing Sweet Slumbers; skin magazines, research catch-ups (Chkalov, Brest) and the liner sign-in; the cruise pass of the period.
@@ -105,7 +175,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### May 2024 – August 2024 (`r06`)
+### May 2024 – August 2024 (`r12`)
 
 - **Main events**: Light of the Martyrium (May 21), Interlude of Illusions (Jul 25), Windborne Steel Wings (Aug 15).
 - **Other events**: Today's Conducting Practice; Welcome to Little Academy; Baker of Heart into Sweets; Voltage Rising; skin pages, the Rupprecht research catch-up and the outpost tasks; the cruise pass of the period.
@@ -116,7 +186,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### August 2024 – November 2024 (`r07`)
+### August 2024 – November 2024 (`r13`)
 
 - **Main events**: Whence Flowers Bear No Fruit (Aug 29), Ode of Everblooming Crimson (Sep 12), Tempesta and the Sleeping Sea (Oct 24).
 - **Other events**: Joyous Moments with Sirius; Private Quarters Grand Opening; Black Friday 2024 with its shop, missions and packs; skin pages; the cruise pass of the period.
@@ -127,7 +197,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### November 2024 – April 2025 (`r08`)
+### November 2024 – April 2025 (`r14`)
 
 - **Main events**: Dangerous Inventions Incoming! (Nov 21), Substellar Crepuscule (Dec 19), Paradiso of Shackled Light (Feb 27).
 - **Other events**: year-end festivities 2024; Spring Fashion Festa (with its Lantern Festival quiz); Valentine's Day 2025 and its mini-game; Letters from Valley Hospital; The Bulin Brigade in: Down with the Megacorp!; the School Girl outfits' rerun; the survey, skin magazines, research catch-ups (New Plymouth, Flandre) and collection pages; the cruise pass of the period.
@@ -138,7 +208,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### April 2025 – August 2025 (`r09`)
+### April 2025 – August 2025 (`r15`)
 
 - **Main events**: Toward Tulipa's Seas (Apr 24), A Rose on the High Tower (May 20), The Alchemist and the Tower of Horizons (Jul 24).
 - **Other events**: the holiday villa; Little Ruler of the Abyssal Kingdom; Illusory Drifters; The Neon City Investigator; The After-School Wait; skin pages and the Kearsarge research catch-up; the cruise pass of the period.
@@ -149,7 +219,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### August 2025 – December 2025 (`r10`)
+### August 2025 – December 2025 (`r16`)
 
 - **Main events**: Secrets of the Abyss (Aug 14), A Dance for Amahara Above (Sep 12), Tempesta and Islas de Libertád (Oct 23).
 - **Other events**: An Encounter Beneath Clear Skies; Black Friday 2025; DATE A LANE; Memories in Echo; the Popularity Poll of 2025; the survey, skin and frame pages, the Expo ticket tasks, research catch-ups (Shimanto, Xingdengbao); the cruise pass of the period.
@@ -160,7 +230,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### December 2025 – April 2026 (`r11`)
+### December 2025 – April 2026 (`r17`)
 
 - **Main events**: A Note Through the Firmament (Dec 18), Springtide Inn Online (Feb 26), The Vagabond's Recruitment Plan (Mar 26).
 - **Other events**: year-end festivities 2025; A Note Through the Firmament – Final; Light & Shadow Fashion Shoot!; Spring Auction Adventure with Operation Valentine; New Year's Warmth; the Party Dress outfits' rerun; the island's Tactical Simulation; the election's results; collection pages; the cruise pass of the period.
@@ -171,7 +241,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### April 2026 – August 2026 (`r12`)
+### April 2026 – August 2026 (`r18`)
 
 - **Main events**: Vacation Lane – Beachside Brilliance (Apr 17), Alliance Before the Hagiobull (May 20), Miracle by Midnight (Jun 25).
 - **Other events**: the 2026 anniversary; The Budding Guardian; The Young Recluse's Treasure Hunt; Guardian Fae of the Mangroves; An Android's Journey; Authentic Horror Story: Escape from White Night Manor!; a research catch-up mini-game; the cruise pass of the period.
@@ -182,7 +252,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### August 2026 – December 2026 (`r13`)
+### August 2026 – December 2026 (`r19`)
 
 - **Main events**: Depths of the Astrarium (Aug 13), Tales of the Paranormal (Sep 8), Tempesta and the Corridor of Fog (Oct 22).
 - **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development (Dec 3); dorm, frame and research catch-up pages; the cruise pass and research catch-up of the period.
@@ -193,7 +263,7 @@ The rotations follow the EN release order from July 2022 on, one after the other
 
 </details>
 
-### December 2026 (`r14`)
+### December 2026 (`r20`)
 
 - **Main events**: To You, My Hero (Dec 16), with its race mini-game, skin magazine and Le Fantasque's Romantic Journey.
 - **Other events**: Call to Arms: Black Sun, with Prelude of the Entombed (Dec 10); the Admiral Nakhimov blueprint catch-up; the current cruise pass. The rotation stays open: what the game adds next goes here until its period closes.
@@ -203,22 +273,6 @@ The rotations follow the EN release order from July 2022 on, one after the other
 ![December 2026: the rotation's event pages and screens](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-12_2026-12.jpg)
 
 </details>
-
-### Historical rotations
-
-Five more rotations cover the years before July 2022. They are **not** a continuous line like the ones above, and they are kept apart:
-
-| Period | Identifier | Events | What to know |
-|---|---|---|---|
-| September – December 2018 | `h01` | Visitors Dyed in Red; Visitors from Another Dimension (the collaboration with Neptunia); Operation Divergent Chessboard | The pages of 2018 were deleted from the client: two events have their maps, banners and missions, and no page of their own. |
-| April 2019 – September 2020 | `h02` | Ink-Stained Steel Sakura; Akashi's Fanbook; Iris of Light and Dark; Best Wishes to Azur Lane!; Stars of the Shimmering Fjord; Dreams of the Beginning with Dreamwaker's Butterfly | Most of 2020 is missing in between. |
-| November 2020 – February 2021 | `h03` | Vacation Lane; Combat Preparation: Iron Blood with Inverted Orthant; Call to Arms: Northern Parliament with Khorovod of Dawn's Rime | Complete, but the events run on the data of their later reruns. |
-| April 2021 – November 2021 | `h04` | Call to Arms: Sardegna Empire with Daedalian Hymn and Young Tactician's Learning Log; Mirror Involution with Manjuuland; Soar Fledgling Wings!; Hatsuharu in the Limelight; Upon the Shimmering Blue with Floating Funland; The Flame-Touched Dagger; World-Spanning Arclight | The big events of the period, whole. The last two run on the data of their reruns (2023). |
-| December 2021 – June 2022 | `h05` | Tower of Transcendence with Tonic and Tea; Abyssal Refrain; Virtual Tower; Rondo at Rainbow's End with Tales From the Count's Castle; Sugary-Sweet Käsekuchen; Pledge of the Radiant Court with the anniversary's plaza; A Cookie For Mew!; Commission Exchange Plan; Angel of the Iris | The big events of the period, whole, without a cruise pass. |
-
-Their screens: [September – December 2018](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2018-09_2018-12.jpg) · [April 2019 – September 2020](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2019-04_2020-09.jpg) · [November 2020 – February 2021](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2020-11_2021-02.jpg) · [April 2021 – November 2021](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2021-04_2021-11.jpg) · [December 2021 – June 2022](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2021-12_2022-06.jpg).
-
-Before 2022 the game's data keeps only the reruns of many events, the original runs having been removed from the client, and 80 groups of older event data are not in any rotation yet: these five are playable, and not a whole picture of their years.
 
 ## Development and testing aids
 
@@ -273,16 +327,15 @@ More solid than the aids above, and meant to grow into real features, but still 
 
 | | Rotations |
 |---|---|
-| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r05`), the whole content, and part of May 2024 – August 2024 (`r06`), with an earlier client (9.3.397); August 2026 – December 2026 (`r13`), tested, with 9.4.82; December 2026 (`r14`), tested, with 9.4.85 |
-| **Tested by automated agents** | all 19, with the EN client 9.4.85. An automated player that runs the game's own scripts opened every page, every entry of the event bar and every button of every rotation, with a new commander and with one that had been playing: each leads to its own event. It played the stages of `h01`, `h02`, `h04` and `h05` to their bosses, the minigames, Operation Siren's story and the dorm, and compared the game before and after logging in again. An emulator walkthrough guided by the game itself took a picture of every page and entry (the ones in this file). Protocol tests run each rotation, and checks verify that every page has a screen and that every shop, pass and banner of a rotation belongs to it. |
-| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) by a person of `r01` – `r04`, `r06` – `r12` and the historical ones. |
+| **Played by the maintainer** on a live install | December 2023 – May 2024 (`r11`), the whole content, and part of May 2024 – August 2024 (`r12`), with an earlier client (9.3.397); August 2026 – December 2026 (`r19`), tested, with 9.4.82; December 2026 (`r20`), tested, with 9.4.85 |
+| **Tested by automated agents** | all of them, with the EN client 9.4.85. An automated player that runs the game's own scripts opened every page, every entry of the event bar and every button of every rotation, with a new commander and with one that had been playing: each leads to its own event. It played the stages of `r01` to `r06` to their bosses, the minigames, Operation Siren's story and the dorm, and compared the game before and after logging in again. An emulator walkthrough guided by the game itself took a picture of every page and entry (the ones in this file). Protocol tests run each rotation, and checks verify that every page has a screen and that every shop, pass and banner of a rotation belongs to it. |
+| **Pending or barely tested** | the full playthrough (maps to the end, every page's rewards) by a person of `r01` – `r10` and `r12` – `r18`. |
 
 ## What is not included
 
-- **Maps that could not be rebuilt**: Fight On, Royal Maids! (Part 3) (October 2022) and Winter Pathfinder (January 2023) are in their rotations without their maps: no chapter data for them was found in the client (9.3.397, 9.4.82 or 9.4.85) nor in the public history of the game's data. Their other pages work.
-- **Parts of 2022's events whose screens are in no source, or in Chinese only**: Manjuu Creamery, Manjuu Yoyo, the fireworks workshop and the April Fools' Day of 2022.
-- **Reruns that only exist in the War Archives**: the 2023 – 2024 reruns of Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Virtual Tower, Abyssal Refrain, Rondo at Rainbow's End, Pledge of the Radiant Court, Aquilifer's Ballade and Violet Tempest, Blooming Lycoris have no chapters of their own in the client: they are played in the rotation of their first run and from the War Archives.
-- **Pages without a screen anywhere**: the ones of Visitors Dyed in Red and Visitors from Another Dimension (2018), whose missions are in the Missions screen, and a Lunar New Year page of 2023.
+- **Parts of older events whose screens are in no source**: the fireworks workshop of 2022, the puzzle of Tea Time (2018), which completes itself and sends its furniture by mail, and the two hidden stories of the Kizuna AI collaboration.
+- **Reruns that only exist in the War Archives**: the 2023 – 2024 reruns of Mirror Involution, Upon the Shimmering Blue, Tower of Transcendence, Virtual Tower, Abyssal Refrain, Rondo at Rainbow's End, Pledge of the Radiant Court, Aquilifer's Ballade and Violet Tempest, Blooming Lycoris have no chapters of their own in the client: they are played in the rotation of their first run and from the War Archives. A small event that came back later is in one rotation only, unless what came back is a page of gifts.
+- **Pages without a screen anywhere**: the ones of Visitors Dyed in Red and Visitors from Another Dimension (2018), whose missions are in the Missions screen.
 - **Popularity election stages**: the game shows one stage at a time, so each rotation opens a single stage.
 - **Art of a later run**: the client keeps only the last run of a screen, so some pages show the dates or the "Rerun" label of a later run. Where an English original existed (older client versions, asset archives, wiki files) it was put back; a few screens keep the official art of another region because no English version was found (the Manjuu race of 2022, Manjuu Tower, Special Invitation, the main page of Little Academy, the Manjuu Cake Tower title).
 
@@ -294,7 +347,7 @@ More solid than the aids above, and meant to grow into real features, but still 
 Then:
 
 1. Read the start-up log: each layer feature prints whether it is on.
-2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r05`, `r06`, `r13` or `r14`**, the ones the maintainer has played; only automated players have gone through the others (see [Testing status](#testing-status)).
+2. Pick a rotation: `belfast events list`, then `belfast events use <identifier>` with the server stopped, and start it again. **Start with `r11`, `r12`, `r19` or `r20`**, the ones the maintainer has played; only automated players have gone through the others (see [Testing status](#testing-status)).
 3. The server folder plays as the vanilla profile. To play with other values, choose a profile in `data/EN/server/profile.json`: `custom` (every multiplier at 1, ready to tune) or one of your own with the switches you want on, then `belfast profile use <name>` with the server stopped and start it again. See [Profiles](#profiles).
 
 ## Branches and releases
