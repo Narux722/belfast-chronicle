@@ -110,6 +110,8 @@ func TestOracle_Monopoly_Laps(t *testing.T) {
 func TestEngine_Monopoly_DialogAndAuto(t *testing.T) {
 	const act = 51111
 	config := openBoard(t, act)
+	config.Time.Start = config.Time.Start.AddDate(0, 0, -5) // days enough for the ten rolls
+	activityConfigs[act] = config
 	game := newGame(t)
 	c := newTestCommander(t, game.DB, dayShop)
 	if r := operateBoard(t, game, c.ID, act, 8, 134); r.GetResult() != 0 {
