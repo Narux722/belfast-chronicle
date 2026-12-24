@@ -1,7 +1,7 @@
 package game
 
 // The boss battle events' battles (ACTIVITY_TYPE_BOSS_BATTLE_MARK_2 52;
-// Spring Festive Fiasco, 5178 in r05; static audit of the rotations B,
+// Spring Festive Fiasco, 5178 in r07; static audit of the rotations B,
 // A3).
 //
 // What the client fixes [client: mod/battle/command/gate/battlegateactboss.lua,

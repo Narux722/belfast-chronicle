@@ -15,7 +15,7 @@ func TestEngine_PuzzleConnect_CampaignFragments(t *testing.T) {
 	if normal3 == nil || normal2 == nil || hard == nil {
 		t.Fatal("stages 3-1, 2-2 or hard 3-1 (10301) are missing")
 	}
-	closeTestActivity(t, 5691) // the data's rotation may have it open (r08)
+	closeTestActivity(t, 5691) // the data's rotation may have it open (r10)
 	if d := campaignFragments(normal3, true, now); len(d) != 0 {
 		t.Errorf("page closed: %v", d)
 	}

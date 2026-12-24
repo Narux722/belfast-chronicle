@@ -1,8 +1,8 @@
 package game
 
-// The Monopoly board (activity type 51, MONOPOLY): r02's 4933
+// The Monopoly board (activity type 51, MONOPOLY): r04's 4933
 // (Yume's Journey, board 4001-4018, MonopolyWorldScene, opened from the Grid
-// Academy) and r13's 51111 (Scorching Summer Wavechasers, board 7001-7011,
+// Academy) and r15's 51111 (Scorching Summer Wavechasers, board 7001-7011,
 // MonopolyCar2026Scene, opened from the Rapid Seaside page).
 //
 // What the client fixes [client: controller/command/activity/

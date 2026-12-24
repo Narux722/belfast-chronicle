@@ -1,7 +1,7 @@
 package game
 
 // Voting in the popularity election (activity type 19, VOTE):
-// r11's 1094, Group A (activity_vote 41). votes.go builds the candidates;
+// r13's 1094, Group A (activity_vote 41). votes.go builds the candidates;
 // this file keeps the commander's votes.
 //
 // What the client fixes [client: controller/command/vote/votecommand.lua;

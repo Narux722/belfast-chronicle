@@ -18,7 +18,7 @@ package game
 //     no exp, oil or drops (BattleGateRewardPerform); the stages' missions
 //     (29065-29067, sub_type 20 with the expedition as target) are the reward.
 // The pages that fight with SYSTEM_BOSS_SINGLE (16, BattleGateBossSingle:
-// CS_40001/40003; From Zero to Hero, 5260 in r05): bosssinglebattle.go.
+// CS_40001/40003; From Zero to Hero, 5260 in r07): bosssinglebattle.go.
 
 import (
 	"context"

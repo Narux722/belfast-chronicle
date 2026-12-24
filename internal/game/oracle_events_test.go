@@ -255,7 +255,7 @@ func TestEngine_Events_PTWithoutClient(t *testing.T) {
 	} else {
 		t.Log("page 5185 is closed in the test data: no fireworks case")
 	}
-	// r04 (the test data's rotation): Heart-Linking Harmony SP3 gives 90 of
+	// r06 (the test data's rotation): Heart-Linking Harmony SP3 gives 90 of
 	// resource 407 while its page 5308 is open
 	if _, open := openActivity(5308, time.Now()); open {
 		drops := eventPTTableDrops(1802013, 1, time.Now())
@@ -263,7 +263,7 @@ func TestEngine_Events_PTWithoutClient(t *testing.T) {
 			t.Errorf("Harmony SP3: %v, expected 90 of resource 407", drops)
 		}
 	} else {
-		t.Log("page 5308 is closed in the test data: no r04 case")
+		t.Log("page 5308 is closed in the test data: no r06 case")
 	}
 }
 

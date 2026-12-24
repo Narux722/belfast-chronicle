@@ -1,6 +1,6 @@
 package game
 
-// Atelier Yumia's Stronghold (type 127, 50063 in r09).
+// Atelier Yumia's Stronghold (type 127, 50063 in r11).
 
 import (
 	"slices"

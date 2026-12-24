@@ -1,6 +1,6 @@
 package game
 
-// The Luxury Bay mall (activity type 140, MALL): r12's 50602,
+// The Luxury Bay mall (activity type 140, MALL): r14's 50602,
 // "The Opulent! The Glamorous! Luxury Bay!".
 //
 // What the client fixes [client: model/vo/activityvos/mallactivity.lua;
