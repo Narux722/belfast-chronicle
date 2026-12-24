@@ -26,6 +26,7 @@ var serverContent = []string{
 	"coloring_awards.json",
 	"companion_trust.json",
 	"daily_awards.json",
+	"daily_games.json",
 	"drop_packs.json",
 	"event_pt_drops.json",
 	"island_tech_awards.json",

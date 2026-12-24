@@ -95,26 +95,31 @@ func transportCell(session *chapterSession) [2]uint32 {
 	return [2]uint32{at.GetRow(), at.GetColumn()}
 }
 
-// TestEngine_Map_CaptureTables: the stages with a Grand Capture that the client
-// still has are Ink-Stained Steel Sakura's twelve, in both modes, and the
-// transport's cells and exits are sea on their maps.
+// TestEngine_Map_CaptureTables: the stages with a Grand Capture are twelve of Fallen
+// Wings and Ink-Stained Steel Sakura's twelve, in both modes, each event with its
+// chance, and the transport's cells and exits are sea on their maps.
 func TestEngine_Map_CaptureTables(t *testing.T) {
 	official(t)
-	stages := 0
+	stages := map[bool]int{} // of Fallen Wings, or not
 	for _, id := range slices.Sorted(maps.Keys(captureStages())) {
+		fallenWings := id/10000 == 115
+		chance, guarantee := uint32(2000), uint32(5)
+		if id/10 == 115000 { // its normal mode
+			chance, guarantee = 1500, 6
+		}
 		for _, loop := range []bool{false, true} {
 			template := chapterTemplateFor(id, loop)
 			if chapterTemplates[id] == nil || template == nil {
 				continue
 			}
-			stages++
+			stages[fallenWings]++
 			stage, session := captureStages()[id], &chapterSession{template: template}
 			for _, at := range slices.Concat(stage.Born, stage.Escape) {
 				if !session.walkableCell(at[0], at[1]) {
 					t.Errorf("%d (loop %v): %v isn't sea", id, loop, at)
 				}
 			}
-			if stage.Chance != 2000 || stage.Guarantee != 5 || stage.Mines != 2 || len(stage.Born) == 0 || len(stage.Escape) == 0 {
+			if stage.Chance != chance || stage.Guarantee != guarantee || stage.Mines != 2 || len(stage.Born) == 0 || len(stage.Escape) == 0 {
 				t.Errorf("%d: %+v", id, stage)
 			}
 			if unit := captureUnits()[stage.Units[0]]; unit.Every != 2 || len(unit.Moves) != 3 || len(unit.Alert) != 25 {
@@ -122,8 +127,8 @@ func TestEngine_Map_CaptureTables(t *testing.T) {
 			}
 		}
 	}
-	if stages != 24 {
-		t.Errorf("%d stages and modes with a Grand Capture, not 24", stages)
+	if stages[true] != 24 || stages[false] != 24 {
+		t.Errorf("stages and modes with a Grand Capture: %v, not 24 of each event", stages)
 	}
 }
 
