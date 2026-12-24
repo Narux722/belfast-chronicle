@@ -128,6 +128,7 @@ The scripts and screens the official 9.4.85 has wrong are repaired in the pack, 
 - **Doors that were missing in the events bar**: Operation Valentine (r17), Turmoil in the Ninja Castle and its onsen (r16), Manjuu Plaza (r03) and the plazas of r05 and r06.
 - **The screens of the events that came back**, in English: Black Friday 2023 and 2024, the plazas and minigames of 2021 and 2022, their banners and their shops. The dates a page shows are those of its own run in more of them.
 - **Art that didn't show**: the boss of a guild operation, the ship of the defeat screen, the Bulin hidden in the Depot (r14), furniture of four rooms of Private Quarters and the glows of some twenty event pages, which came as squares of colour.
+- **The coloring books of the Lunar New Years of 2019 to 2024, and seven more**, have the colours their letters stand for and their own dates: they opened in the window of the last one, and what you painted didn't match the picture.
 - **Voices and music**: fourteen lines of Noshiro's had no voice, and seven tunes were not found.
 - **A battle button that said an event had ended** when its maps were only waiting for an earlier stage says why.
 
