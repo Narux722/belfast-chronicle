@@ -75,6 +75,9 @@ func (game *Game) engineOnLogin(ctx context.Context, commander db.Commander, now
 			return err
 		}
 		// motor: the materials of a building page kept as a resource (buildingbuff.go)
+		if err := newTx(ctx, queries, commander.ID).settleTownMaterials(now); err != nil {
+			return err
+		}
 		if err := newTx(ctx, queries, commander.ID).settleMaterialResources(now); err != nil {
 			return err
 		}
