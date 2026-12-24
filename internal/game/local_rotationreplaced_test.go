@@ -244,6 +244,51 @@ func TestLocal_Rotation_ReplacedPageKeepsWhatWasDone(t *testing.T) {
 	}
 }
 
+// TestLocal_Rotation_ReplacedListIsWhole: a list the commander had begun leaves no day in
+// part in the one that stands in for it, whose missions aren't all the same ("Log in
+// once" of Parallel Superimposition's): the game couldn't draw the page. Every list the
+// rotations replace.
+func TestLocal_Rotation_ReplacedListIsWhole(t *testing.T) {
+	rotations, _, _, err := gamedata.ReadRotation()
+	if err != nil {
+		t.Fatal(err)
+	}
+	lists := 0
+	for _, rotation := range rotations.Rotations {
+		for from, to := range replacedPages(rotation) {
+			if activityConfigs[from].Type != activityTypeTaskList || activityConfigs[to].Type != activityTypeTaskList {
+				continue
+			}
+			lists++
+			store := newBase(t)
+			commander := newTestCommander(t, store, time.Now())
+			var rows []db.SlotRow
+			for _, id := range checkIDs(activityConfigs[from].ConfigData) {
+				rows = append(rows, db.SlotRow{"commander_id": int64(commander.ID), "task_id": int64(id), "progress": int64(0), "accept_time": int64(5), "submit_time": int64(0)})
+			}
+			seed(t, store, "commander_tasks", rows...)
+			config := gamedata.RotationConfig{Active: "rA", Generation: "test", Rotations: []gamedata.RotationEntry{{
+				ID:       "rA",
+				Events:   []gamedata.RotationEvent{{Name: "a", Activities: []uint32{to}}},
+				Replaced: map[string]uint32{strconv.Itoa(int(from)): to},
+			}}}
+			if err := store.InTx(context.Background(), func(q *db.Queries) error {
+				return mergeReplaced(context.Background(), q, config, time.Now())
+			}); err != nil {
+				t.Fatal(err)
+			}
+			for n, day := range taskListDays(activityConfigs[to]) {
+				if got := len(rowsOf(t, store, "commander_tasks", "task_id", day...)); got != 0 && got != len(day) {
+					t.Errorf("%s, %d to %d: day %d has %d missions of %d", rotation.ID, from, to, n+1, got, len(day))
+				}
+			}
+		}
+	}
+	if lists == 0 {
+		t.Error("no list replaced: nothing looked at")
+	}
+}
+
 // TestLocal_Rotation_ReplacedPageOfAnotherSlot: a page two rotations had, done in one
 // and saved with it: the one that stays has it claimed even if the other rotation is
 // not played again, and that slot no longer holds it.

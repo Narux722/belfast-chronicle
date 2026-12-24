@@ -21,6 +21,8 @@ package game
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -67,12 +69,49 @@ func mergeReplaced(ctx context.Context, queries *db.Queries, config gamedata.Rot
 		if len(moved.Tables) == 0 {
 			continue
 		}
+		if err := handOutRest(ctx, queries, activityConfigs[to], now); err != nil {
+			return fmt.Errorf("activity %d to %d: %w", from, to, err)
+		}
 		moved.SavedAt = now.Format(time.RFC3339)
 		key := rotationSlotKey(rotationOldSlotPrefix+now.Format("20060102-150405")+"/", config.Generation, fmt.Sprintf("%s/%d", rotation.ID, from))
 		if err := writeSlotJSON(ctx, queries, key, moved); err != nil {
 			return err
 		}
 		logger.WithFields("Rotation").Info(fmt.Sprintf("rotation %s: what was done in %d is in %d, the page that stands in for it", rotation.ID, from, to))
+	}
+	return nil
+}
+
+// handOutRest hands out the missions missing in the days of a list that came along: the
+// page that stands in may have one the other didn't, and the game asks for a day only
+// while it has none of it. With a day in part its page can't be drawn
+// (SkinTemplatePage:UpdateTask).
+func handOutRest(ctx context.Context, queries *db.Queries, list activityConfig, now time.Time) error {
+	if list.Type != activityTypeTaskList {
+		return nil
+	}
+	commanders, err := queries.ListCommanderIDs(ctx)
+	if err != nil {
+		return err
+	}
+	for _, commander := range commanders {
+		for _, day := range taskListDays(list) {
+			var missing []uint32
+			for _, id := range day {
+				_, err := queries.GetTask(ctx, db.GetTaskParams{CommanderID: commander, TaskID: id})
+				if errors.Is(err, sql.ErrNoRows) {
+					missing = append(missing, id)
+				} else if err != nil {
+					return err
+				}
+			}
+			if len(missing) == len(day) {
+				continue // the game asks for it when its time comes
+			}
+			if _, err := acceptTasks(ctx, queries, commander, missing, uint32(now.Unix())); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
