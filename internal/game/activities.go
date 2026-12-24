@@ -369,6 +369,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the games of a prize a day (dailygames.go)
 	case activityTypeCardPairs, activityTypeLinkLink, activityTypeLotteryAward:
 		return (*Game).dailyGameOperation
+	// motor: the Mid-Autumn dice (moondice.go)
+	case activityTypeMoonDice:
+		return (*Game).moonDiceOperation
 	// motor: the prize pools (lottery.go)
 	case activityTypeLottery:
 		return (*Game).lotteryOperation
