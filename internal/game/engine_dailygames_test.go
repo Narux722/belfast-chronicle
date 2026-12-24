@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -106,10 +107,17 @@ func TestEngine_DailyGames_Cards(t *testing.T) {
 	}
 }
 
-// TestEngine_DailyGames_Lot: Happy New Year 2019 (30049) draws one lot a day, which the
-// page has as today's until the day changes, and gives Cygnet's outfit at seven, once.
+// TestEngine_DailyGames_Lot: Happy New Year 2019 (30049) and, a year later, the divination
+// of the Naval Base New Year Festival (30299) draw one lot a day, which the page has as
+// today's until the day changes, and give Cygnet's outfit at seven, once.
 func TestEngine_DailyGames_Lot(t *testing.T) {
-	const act, outfit = 30049, 201103
+	for _, act := range []uint32{30049, 30299} {
+		t.Run(fmt.Sprint(act), func(t *testing.T) { testDailyLot(t, act) })
+	}
+}
+
+func testDailyLot(t *testing.T, act uint32) {
+	const outfit = 201103
 	config := openTestActivity(t, act, activityTypeLotteryAward)
 	lots, goals := lotsOf(config)
 	total := uint32(0)
