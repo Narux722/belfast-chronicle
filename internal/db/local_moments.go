@@ -117,6 +117,16 @@ func momentColumns(ctx context.Context, tx *sql.Tx, moments momentRange) ([]mome
 	return found, nil
 }
 
+// shortestMoment is the length of the shortest text with a moment in it: a list of one,
+// [1234567890], and in the settings the moment alone (LentCopiesSince). Elsewhere a text
+// of ten digits is a name or an id.
+func shortestMoment(table string) int {
+	if table == strconv.Quote("settings") {
+		return len("1234567890")
+	}
+	return len("[1234567890]")
+}
+
 // momentColumnsOf is the columns of a table that hold a moment, read in a
 // single pass over it.
 func momentColumnsOf(ctx context.Context, tx *sql.Tx, moments momentRange, table string, names []string) ([]momentColumn, error) {
@@ -128,8 +138,7 @@ func momentColumnsOf(ctx context.Context, tx *sql.Tx, moments momentRange, table
 		column.table, column.name = strconv.Quote(table), strconv.Quote(name)
 		asked = append(asked,
 			fmt.Sprintf("coalesce(max(typeof(%[1]s) = 'integer' AND %[1]s BETWEEN %[2]d AND %[3]d), 0)", column.name, moments.first, moments.last),
-			// the shortest JSON with a moment in it: [1234567890]
-			fmt.Sprintf("coalesce(max(typeof(%[1]s) IN ('text', 'blob') AND length(%[1]s) >= 12), 0)", column.name))
+			fmt.Sprintf("coalesce(max(typeof(%[1]s) IN ('text', 'blob') AND length(%[1]s) >= %[2]d), 0)", column.name, shortestMoment(column.table)))
 		into = append(into, &column.numbers, &column.texts)
 	}
 	if err := tx.QueryRowContext(ctx, "SELECT "+strings.Join(asked, ", ")+" FROM "+strconv.Quote(table)).Scan(into...); err != nil {
@@ -167,7 +176,7 @@ func (c momentColumn) rewind(ctx context.Context, tx *sql.Tx, moments momentRang
 
 func (c momentColumn) rewindJSON(ctx context.Context, tx *sql.Tx, moments momentRange, seconds int64) error {
 	rows, err := tx.QueryContext(ctx, fmt.Sprintf(
-		"SELECT DISTINCT %[2]s FROM %[1]s WHERE typeof(%[2]s) IN ('text', 'blob') AND length(%[2]s) >= 12", c.table, c.name))
+		"SELECT DISTINCT %[2]s FROM %[1]s WHERE typeof(%[2]s) IN ('text', 'blob') AND length(%[2]s) >= %[3]d", c.table, c.name, shortestMoment(c.table)))
 	if err != nil {
 		return err
 	}

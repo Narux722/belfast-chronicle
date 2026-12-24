@@ -29,6 +29,10 @@ func TestLocal_Moments_EveryOneMovesAndNothingElse(t *testing.T) {
 		`INSERT INTO t_states VALUES (1795946840, 1795946841,
 			CAST('{"at":1795946840, "boss_id":1795946840,"days":{"1":[1795946840,70]},"name":"1795946840"}' AS BLOB),
 			'[1795946840]', 'since 1795946840', X'00010203040506070809101112', 2145000000)`,
+		// alone, a moment in the settings and a name anywhere else
+		`INSERT INTO settings (key, value) VALUES ('t_since', CAST('1795946840' AS BLOB))`,
+		`CREATE TABLE t_names (name TEXT)`,
+		`INSERT INTO t_names VALUES ('1795946840')`,
 	} {
 		if _, err := store.conn.ExecContext(ctx, query); err != nil {
 			t.Fatal(err)
@@ -50,6 +54,7 @@ func TestLocal_Moments_EveryOneMovesAndNothingElse(t *testing.T) {
 		counts = `SELECT group_concat(period || ' ' || n || ' ' || month, ', ') FROM (SELECT * FROM t_counts ORDER BY period)`
 		state  = `SELECT CAST(state AS TEXT) || ' ' || text FROM t_states`
 		rest   = `SELECT id || ' ' || owner_id || ' ' || typeof(state) || ' ' || typeof(text) || ' ' || note || ' ' || hex(bytes) || ' ' || far FROM t_states`
+		alone  = `SELECT CAST(value AS TEXT) || ' ' || name FROM settings, t_names WHERE key = 't_since'`
 		still  = "1795946840 1795946841 blob text since 1795946840 00010203040506070809101112 2145000000"
 	)
 
@@ -61,6 +66,7 @@ func TestLocal_Moments_EveryOneMovesAndNothingElse(t *testing.T) {
 		counts: "1797037200 1797000000 0, 1797123600 3 202611",
 		state:  `{"at":1795946840, "boss_id":1795946840,"days":{"1":[1795946840,70]},"name":"1795946840"} [1795946840]`,
 		rest:   still,
+		alone:  "1795946840 1795946840",
 	})
 
 	if err := store.RewindMoments(ctx, now, 24*time.Hour, func() error { return nil }); err != nil {
@@ -70,5 +76,6 @@ func TestLocal_Moments_EveryOneMovesAndNothingElse(t *testing.T) {
 		counts: "1796950800 1796913600 0, 1797037200 3 202611",
 		state:  `{"at":1795860440, "boss_id":1795946840,"days":{"1":[1795860440,70]},"name":"1795946840"} [1795860440]`,
 		rest:   still,
+		alone:  "1795860440 1795946840",
 	})
 }
