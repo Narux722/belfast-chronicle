@@ -375,6 +375,13 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		if err != nil {
 			return err
 		}
+		// motor: the Spring Fireworks Party's fireworks (springfireworks.go)
+		var fireworks []*protobuf.DROPINFO
+		if expedition.isBoss() {
+			if fireworks, err = puzzleWinDrops(ctx, game.DB.Queries, client.CommanderID, session.template, time.Now()); err != nil {
+				return err
+			}
+		}
 		chosen, err := chosenCompanions(ctx, game.DB.Queries, client.CommanderID, time.Now()) // motor: who doubles a companion page's (loveletterup.go)
 		if err != nil {
 			return err
@@ -383,6 +390,7 @@ func (game *Game) handleFinishStage(client *connection.Client, req *protobuf.CS_
 		reply.DropInfo = append(reply.DropInfo, fleetEventPT(ptDrops, req.GetData(), expedition.isBoss(), fleet, time.Now())...)                 // motor: with what the fleet's ships add (eventshipbonus.go)
 		reply.DropInfo = append(reply.DropInfo, companionTrustDrops(session.template, req.GetData(), expedition.isBoss(), fleet, time.Now())...) // motor: a companion page's trust on bosses (companiontrust.go)
 		reply.DropInfo = append(reply.DropInfo, campaignFragments(session.template, expedition.isBoss(), time.Now())...)                         // motor: Puzzle Connect's fragments from the campaign (puzzleconnect.go)
+		reply.DropInfo = append(reply.DropInfo, fireworks...)                                                                                    // motor: (springfireworks.go)
 		events = append(events, stageShipEvents(reply.DropInfo)...)                                                                              // motor: the ships a stage drops, for a medal (trophycounts.go)
 		reply.ExtraDropInfo = operationExtraDrops(session, expedition, score, ptDrops)                                                           // motor: the operation item's extra drops (chapteroperation.go)
 		events = append(events, stageShipEvents(reply.ExtraDropInfo)...)                                                                         // motor: (trophycounts.go)

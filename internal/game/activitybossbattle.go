@@ -329,6 +329,12 @@ func (game *Game) finishActBoss(client *connection.Client, req *protobuf.CS_4000
 				return err
 			}
 			reply.DropInfo = append(reply.DropInfo, companionBossDrops(req.GetData(), companionFleet{req.GetStatistics(), byID, chosen}, now)...) // a companion page's (companiontrust.go)
+			// the Spring Fireworks Party's (springfireworks.go)
+			fireworks, err := puzzleWinDrops(tx.ctx, tx.Queries, tx.commanderID, nil, now)
+			if err != nil {
+				return err
+			}
+			reply.DropInfo = append(reply.DropInfo, fireworks...)
 		}
 		for _, event := range bossRushWinEvents(req, expedition, max(score, scoreC+1), 0) {
 			tx.event(event)
