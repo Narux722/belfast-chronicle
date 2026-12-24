@@ -47,6 +47,8 @@ The longest list of fixes so far. What a player notices first:
 - **Research ships on the campaign's maps** count what their development adds. A fleet with them entered the fog of 16-3 and 16-4 a level below what its formation says, met more ambushes and had less air control.
 - **The coalitions of War Archives** (Frostfall and Welcome to Little Academy) keep the fleets made for them, which were empty at the next login, and can be handed over: the button was there and the server refused. Each sortie handed over costs its Data Keys, and the ones that don't end give them back.
 - **Operational Handover in an event's stage gives the event's points** of the battles it stands for, besides coins, cores and ships.
+- **A sortie with one fleet and submarines goes on when the submarines are sunk.** The server ended it, with the oil spent and all that was done, while the game went on showing the map.
+- **The Flare Shells of the night maps** are spent, one a battle, as the game counts them.
 
 ## What battles and stages give
 

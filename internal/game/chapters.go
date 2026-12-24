@@ -563,14 +563,13 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 // stage's Operational Handover record (recordChapterAuto), sent back as
 // auto_battle_time_update.
 func (game *Game) retreat(ctx context.Context, client *connection.Client, session *chapterSession, groupID uint32, autoRepeat bool) error {
-	if groupID != 0 && len(session.info.MainGroupList) > 1 {
-		groups := session.info.MainGroupList[:0]
-		for _, group := range session.info.MainGroupList {
-			if group.GetId() != groupID {
-				groups = append(groups, group)
-			}
-		}
-		session.info.MainGroupList = groups
+	// motor: one fleet, of either kind, never ends the sortie: the client takes a sunk one
+	// out by its id, the submarines' too [client: LevelStageView:CheckFleetChange], and goes
+	// on with what is left on the map
+	if groupID != 0 {
+		out := func(group *protobuf.GROUPINCHAPTER_P13) bool { return group.GetId() == groupID }
+		session.info.MainGroupList = slices.DeleteFunc(session.info.MainGroupList, out)
+		session.info.SubmarineGroupList = slices.DeleteFunc(session.info.SubmarineGroupList, out)
 		if err := session.save(ctx, game.DB.Queries, client.CommanderID); err != nil {
 			return err
 		}

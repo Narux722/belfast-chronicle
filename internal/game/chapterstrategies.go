@@ -41,6 +41,7 @@ import (
 const (
 	stgTypeForm                 = 1
 	stgTypeConsume              = 2
+	stgTypeFleetPassive         = 6 // StgTypeBindFleetPassive: the Flare Shells of the night maps
 	stgTypeBindSupportConsume   = 7
 	strategyCatOnly             = strategyExchange // the cats' only strategy
 	strategyRepairPercentArgPos = 2                // arg {[2] = 10}: "Restore 10% HP"
@@ -143,6 +144,16 @@ func consumeStrategy(group *protobuf.GROUPINCHAPTER_P13, own map[uint32]uint32, 
 	}
 	if picked := strategyList(group.GetBoxStrategyList())[id]; picked > 0 {
 		setStrategy(&group.BoxStrategyList, id, picked-1)
+	}
+}
+
+// spendPassiveStrategies takes one of each that works by itself in the fleet's battles
+// ("during the next $1 battle(s)"), won or lost [client: ChapterLevelData:writeBack].
+func spendPassiveStrategies(group *protobuf.GROUPINCHAPTER_P13) {
+	for id, count := range strategyList(group.GetBoxStrategyList()) {
+		if count > 0 && strategyTemplates()[id].Type == stgTypeFleetPassive {
+			setStrategy(&group.BoxStrategyList, id, count-1)
+		}
 	}
 }
 
