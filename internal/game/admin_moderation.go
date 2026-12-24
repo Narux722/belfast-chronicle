@@ -368,6 +368,9 @@ func (game *Game) GuildOperation(ctx context.Context, guildID uint32) (*GuildOpe
 			return err
 		}
 		if open {
+			if err := state.weigh(ctx, queries); err != nil { // motor: a mission that ends here is scored as for a member (guildmissions.go)
+				return err
+			}
 			if err := state.settle(ctx, queries, now); err != nil {
 				return err
 			}

@@ -1314,6 +1314,13 @@ func TestEngine_TownOfWest(t *testing.T) {
 	if err := game.frontierPioneerAffinity(ctx, c.ID, &exps, true, time.Now()); err != nil || exps.exps[0].GetIntimacy() != maxIntimacy+5 || exps.updated[0].Intimacy != 5001 {
 		t.Errorf("the pioneer's affection: %v, %d, %d", err, exps.exps[0].GetIntimacy(), exps.updated[0].Intimacy)
 	}
+	// up to her own cap, 200 oathed, and never less than she has
+	for _, pioneer := range []struct{ has, propose, want uint32 }{{maxIntimacy, 0, maxIntimacy}, {15000, 1, 15001}, {20000, 1, 20000}} {
+		exps.updated[0] = db.Ship{ID: ship, Intimacy: pioneer.has, Propose: pioneer.propose}
+		if err := game.frontierPioneerAffinity(ctx, c.ID, &exps, true, time.Now()); err != nil || exps.updated[0].Intimacy != pioneer.want {
+			t.Errorf("a pioneer with %d (oathed %d): %v, %d, want %d", pioneer.has, pioneer.propose, err, exps.updated[0].Intimacy, pioneer.want)
+		}
+	}
 	// settling the gold: number[2] is the time
 	t4 := t3.Add(10 * time.Second)
 	if number, _, opErr := op(t4, 5, 0, nil, nil); opErr != nil || len(number) != 2 || number[1] != uint32(t4.Unix()) {

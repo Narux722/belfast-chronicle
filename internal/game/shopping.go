@@ -523,7 +523,7 @@ func (tx *Tx) buyGoods(id, count uint32, now time.Time) ([]*protobuf.DROPINFO, e
 		// a DROP_TYPE_SKIN there would make a time-limited one permanent,
 		// so none is sent
 		if err = tx.buySkin(goods, count, now); err == nil { // motor: what counts it (eventpages.go)
-			err = tx.outfitBought(id, now) // motor: idem
+			err = tx.outfitBought(id, false, now) // motor: idem
 		} // motor: idem
 	default:
 		err = errRefused
