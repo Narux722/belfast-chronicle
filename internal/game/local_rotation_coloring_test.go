@@ -12,9 +12,10 @@ import (
 // TestLocal_Rotation_ColoringNamesItsScreen: the client picks the screen of a
 // coloring book by the activity's config_client.ui; without it, it opens the
 // book of 2026 with another event's pictures. Every book a rotation opens
-// names its own, and the two of 2022 (4499 and 4574), which came without one,
-// name the screen their pictures were drawn for: the same pictures as the
-// first run's.
+// names its own. The two of 2022 (4499 and 4574), which came without one, are
+// of the pictures of the first runs (30415 and 30133), each in its own window:
+// the client keeps the one of the last run, whose letters and dates aren't the
+// first one's.
 func TestLocal_Rotation_ColoringNamesItsScreen(t *testing.T) {
 	type book struct {
 		ID       uint32          `json:"id"`
@@ -65,8 +66,8 @@ func TestLocal_Rotation_ColoringNamesItsScreen(t *testing.T) {
 		if len(a) == 0 || string(x) != string(y) {
 			t.Errorf("%d: not the pictures of %d", rerun, first)
 		}
-		if screen(rerun) != screen(first) {
-			t.Errorf("%d opens %q, the book of its pictures (%d) %q", rerun, screen(rerun), first, screen(first))
+		if screen(rerun) == "" || screen(first) == "" || screen(rerun) == screen(first) {
+			t.Errorf("%d opens %q and its first run, %d, opens %q", rerun, screen(rerun), first, screen(first))
 		}
 	}
 }
