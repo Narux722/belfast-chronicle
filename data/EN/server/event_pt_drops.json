@@ -8664,7 +8664,7 @@
   },
   {
    "name": "Ashen Simulacrum",
-   "_source": "wiki CN, the page of each map (地图掉落), and wiki EN Ashen Simulacrum § Event Maps: medium. Activity 30172, resource 131. The stages played once (AS1 to DS2), 60 to 300, and each of the two Siren Strongholds of the SP, 40 besides the 800 of the harbour's defense (chapter_defense): the same page",
+   "_source": "wiki CN, the page of each map (地图掉落), and wiki EN Ashen Simulacrum § Event Maps: medium. Activity 30172, resource 131. The stages played once (AS1 to DS2), 60 to 300, and each of the two Siren Strongholds of the SP, 40 besides the 800 of the harbour's defense (chapter_defense), which its row shows under 0, the boss it has: the same page",
    "drops": {
     "1240013": [
      [
@@ -8811,6 +8811,13 @@
       30172,
       131,
       300
+     ]
+    ],
+    "0": [
+     [
+      30172,
+      131,
+      800
      ]
     ]
    }
