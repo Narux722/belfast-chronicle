@@ -17,7 +17,11 @@ package game
 //     them to data2 and to the candidate, and shows award_list;
 //   - the stage's rewards (voteawardwindowpage): period_reward's vote counts
 //     as targets, reached by data2, each showing its period_reward_display
-//     drop; nothing claims them, the vote that reaches a target gives it.
+//     drop; nothing claims them, the vote that reaches a target gives it;
+//   - the poll's rewards, "Total Votes" (idem, GenAccPtData): the targets of
+//     the PT page the poll's entrance names (config_client[1]: 1086 in 2023,
+//     1110 in 2025; activity_event_pt type 7), whose data1 is the votes cast
+//     in every stage. Nothing claims them either.
 // The other players' votes don't exist with one player: the ranking is the
 // commander's own votes.
 
@@ -171,7 +175,75 @@ func (tx *Tx) castVotes(config activityConfig, stage, candidate, count uint32, n
 			drops = append(drops, dropInfo(shown[0], shown[1], shown[2]))
 		}
 	}
-	return resolveMysteryDrops(drops), nil // motor: mysterydrops.go
+	total, err := tx.countPollVotes(config, count, now)
+	if err != nil {
+		return nil, err
+	}
+	return resolveMysteryDrops(append(drops, total...)), nil // motor: mysterydrops.go
+}
+
+// ptCountVotes is the activity_event_pt type of the pages that count the votes cast.
+const ptCountVotes = 7
+
+// countPollVotes adds count votes just cast in a stage to the open page that counts the
+// ones of the whole poll, and gives the rewards they reach. The page starts with the
+// ones cast before it counted.
+func (tx *Tx) countPollVotes(stage activityConfig, count uint32, now time.Time) ([]*protobuf.DROPINFO, error) {
+	tables := eventPages()
+	if tables == nil {
+		return nil, nil
+	}
+	var drops []*protobuf.DROPINFO
+	for _, page := range openActivities(now) {
+		row, ok := tables.pts[page.ConfigID]
+		if !isPTPage(page.Type) || !ok || row.Type != ptCountVotes {
+			continue
+		}
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, page)
+		if err != nil {
+			return nil, err
+		}
+		if state.Data1 > 0 {
+			state.Data1 += count
+		} else if state.Data1, err = tx.pollVotes(page); err != nil {
+			return nil, err
+		}
+		for i, target := range row.Target {
+			if target > state.Data1 || slices.Contains(state.Data1List, target) {
+				continue
+			}
+			state.Data1List = append(state.Data1List, target)
+			if i < len(row.DropClient) && len(row.DropClient[i]) >= 3 {
+				drop := row.DropClient[i]
+				drops = mergeDrop(drops, drop[0], drop[1], drop[2])
+			}
+		}
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return nil, err
+		}
+		if err := tx.tellActivity(page, state, now); err != nil {
+			return nil, err
+		}
+	}
+	return drops, nil
+}
+
+// pollVotes are the votes cast in the stages that vote while the page is open.
+func (tx *Tx) pollVotes(page activityConfig) (uint32, error) {
+	total := uint32(0)
+	for _, config := range activityConfigs {
+		if config.Type != activityTypeVote || config.Time.Start.Before(page.Time.Start) || !page.Time.End.IsZero() && config.Time.Start.After(page.Time.End) {
+			continue
+		}
+		cast, err := tx.ActivityKeyList(tx.ctx, tx.commanderID, config.ID, voteCastList)
+		if err != nil {
+			return 0, err
+		}
+		for _, votes := range cast {
+			total += votes
+		}
+	}
+	return total, nil
 }
 
 // voteRanking is a stage's ranking with the commander's votes (value1 the

@@ -237,6 +237,51 @@ func (tx *Tx) creditResourcePT(resource, amount uint32) error {
 	return nil
 }
 
+// ptCountSpent is the activity_event_pt type of the pages that count what is spent of a
+// resource and not what comes in: "Use 500 Oil" (30164, Iris of Light and Dark; 30180,
+// 30242, 30243 and 30267), oil or coins.
+const ptCountSpent = 2
+
+// spentPTPages are the open pages that count what is spent of a resource; of
+// any, with 0.
+func spentPTPages(resource uint32, now time.Time) []activityConfig {
+	tables := eventPages()
+	if tables == nil {
+		return nil
+	}
+	var pages []activityConfig
+	for _, config := range openActivities(now) {
+		if !isPTPage(config.Type) {
+			continue
+		}
+		if row, ok := tables.pts[config.ConfigID]; ok && row.Type == ptCountSpent && row.Pt != 0 && (resource == 0 || row.Pt == resource) {
+			pages = append(pages, config)
+		}
+	}
+	return pages
+}
+
+// creditSpentPT adds a resource just spent to the data1 of the open PT pages that
+// count it. The client adds it by itself when the resource goes down
+// (PlayerResChangeCommand), so the total goes after the reply, as in creditResourcePT.
+func (tx *Tx) creditSpentPT(resource, amount uint32) error {
+	now := time.Now()
+	for _, config := range spentPTPages(resource, now) {
+		state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
+		if err != nil {
+			return err
+		}
+		state.Data1 += amount
+		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
+			return err
+		}
+		if err := tx.tellActivity(config, state, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 var errFrameClaimed error = refusal{"avatar frame claimed already", resultFailed}
 
 // claimAvatarFrame is a PT_OTHER page's claim (FrameReTemplatePage, cmd 1):
@@ -422,13 +467,25 @@ const (
 )
 
 // creditBattlePT counts a won chapter battle, kills enemies sunk, on the
-// open PT pages that count battles, and pushes them after the reply.
+// open PT pages that count battles, and pushes them after the reply; also on
+// the ones the commander runs at their own time (commanderActivities), like the
+// mini-events of the gallery.
 func (tx *Tx) creditBattlePT(kills uint32, now time.Time) error {
 	tables := eventPages()
 	if tables == nil {
 		return nil
 	}
-	for _, config := range openActivities(now) {
+	pages := openActivities(now)
+	stops, err := commanderActivities(tx.ctx, tx.Queries, tx.commanderID, now)
+	if err != nil {
+		return err
+	}
+	for id := range stops {
+		if _, open := openActivity(id, now); !open && isPTPage(activityConfigs[id].Type) {
+			pages = append(slices.Clone(pages), activityConfigs[id])
+		}
+	}
+	for _, config := range pages {
 		if !isPTPage(config.Type) {
 			continue
 		}
@@ -454,7 +511,12 @@ func (tx *Tx) creditBattlePT(kills uint32, now time.Time) error {
 		if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
 			return err
 		}
-		if err := tx.tellActivity(config, state, now); err != nil {
+		if stop, own := stops[config.ID]; own {
+			err = tx.tellActivityUntil(config, state, stop, now)
+		} else {
+			err = tx.tellActivity(config, state, now)
+		}
+		if err != nil {
 			return err
 		}
 	}
