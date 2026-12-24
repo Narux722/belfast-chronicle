@@ -243,6 +243,44 @@ func TestEngine_ParkShop(t *testing.T) {
 	}
 }
 
+// TestEngine_HotSprings_ResortVouchers: the resort's open-air onsen (4604) opens its nine
+// places with the coins of its seven missions, and each gives a voucher: enough for the
+// nine things of its shop (4606). Its config_data names no first places, and none could be
+// opened.
+func TestEngine_HotSprings_ResortVouchers(t *testing.T) {
+	const voucher = 290
+	pool, shop := openTestActivity(t, 4604, activityTypeHotSpring), openTestActivity(t, 4606, activityTypeShopProgress)
+	rules := hotSpringRulesOf(pool)
+	if rules.openable != 9 || rules.cost != 100 || rules.first != 0 || rules.gives != voucher {
+		t.Fatalf("4604's config_data: %+v, the client says 9 places at 100, and the voucher %d", rules, voucher)
+	}
+	game := newGame(t)
+	c := newTestCommander(t, game.DB, dayShop)
+	inTx(t, game, c.ID, func(tx *Tx) error {
+		return tx.grantDrops(configDrops([][]uint32{{dropTypeVItem, 59370, 6*120 + 180}}))
+	})
+	for place := range 9 {
+		reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(pool.ID), Cmd: proto.Uint32(1)})
+		if reply.GetResult() != 0 || givenOf(reply.GetAwardList(), dropTypeResource, voucher) != 1 {
+			t.Fatalf("place %d: result %d, gives %v", place+1, reply.GetResult(), reply.GetAwardList())
+		}
+	}
+	if reply := operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(pool.ID), Cmd: proto.Uint32(1)}); reply.GetResult() == 0 {
+		t.Error("a tenth place is opened")
+	}
+	price := uint32(0)
+	for _, id := range gamedata.IDs(shop.ConfigData) {
+		goods := eventPages().goods[id]
+		if goods.ResourceType != voucher {
+			t.Errorf("%d is sold for %d", id, goods.ResourceType)
+		}
+		price += goods.ResourceNum * goods.NumLimit
+	}
+	if price != 9 {
+		t.Errorf("the whole shop takes %d vouchers, and the places give 9", price)
+	}
+}
+
 // TestEngine_WorldInPainting: World Within the Painting (type 79, 4667). The
 // points arrive as drops of the board's items; cmd 1 discovers a cell (the
 // first anywhere, the others next to a discovered one) and the chests give
