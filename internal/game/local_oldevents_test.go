@@ -290,3 +290,36 @@ func TestLocal_Rotation_EveryPrizeExists(t *testing.T) {
 		})
 	}
 }
+
+// TestLocal_Rotation_NoEmptyTabs: what a rotation opens and marks as shown has a page, its
+// own or one of an event's core: without it, Events has a tab that opens nothing
+// [ActivityMainScene:instanceActivityPage, loadActivityPanel].
+func TestLocal_Rotation_NoEmptyTabs(t *testing.T) {
+	rows, err := gamedata.Table[struct {
+		IsShow   int             `json:"is_show"`
+		PageInfo json.RawMessage `json:"page_info"`
+		PageCore json.RawMessage `json:"page_core"`
+	}]("activity_template")
+	if err != nil {
+		t.Fatal(err)
+	}
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok {
+		t.Fatal(ok, err)
+	}
+	for _, rotation := range config.Rotations {
+		for _, event := range rotation.Events {
+			for _, id := range event.Activities {
+				row := rows[id]
+				var page struct {
+					Class string `json:"class_name"`
+				}
+				var core string
+				if row.IsShow <= 0 || json.Unmarshal(row.PageInfo, &page) == nil && page.Class != "" || json.Unmarshal(row.PageCore, &core) == nil && core != "" {
+					continue
+				}
+				t.Errorf("%s, %s: the activity %d is shown and has no page", rotation.ID, event.Name, id)
+			}
+		}
+	}
+}
