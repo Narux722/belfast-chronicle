@@ -22,6 +22,7 @@ package game
 
 import (
 	"context"
+	"slices"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -173,10 +174,16 @@ func dailyGamePrize(activity, prize uint32) [][]uint32 {
 	return drops
 }
 
-// moonDiceNewDay tells a commander playing through midnight the new day's throw.
-func (game *Game) moonDiceNewDay(ctx context.Context, client *connection.Client, day time.Time) error {
+// dayCountActivities are the types of activity whose count of the day the server works out,
+// and the client only takes from: it doesn't ask for them again at its DayCall
+// (ActivityProxy:timeCall): the Mid-Autumn dice, the exploration points of an expedition
+// and the fireworks to launch.
+var dayCountActivities = []uint32{activityTypeMoonDice, activityTypeExpedition, activityTypeFirework}
+
+// dayCountsNewDay tells a commander playing through midnight the new day's.
+func (game *Game) dayCountsNewDay(ctx context.Context, client *connection.Client, day time.Time) error {
 	for _, config := range openActivities(day) {
-		if config.Type != activityTypeMoonDice {
+		if !slices.Contains(dayCountActivities, config.Type) {
 			continue
 		}
 		state, err := activityState(ctx, game.DB.Queries, client.CommanderID, config)
