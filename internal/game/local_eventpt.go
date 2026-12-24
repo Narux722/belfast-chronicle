@@ -14,6 +14,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"slices"
 	"sort"
 	"sync"
@@ -161,15 +162,38 @@ func eventPTOfActivity(activity uint32) eventPT {
 	return eventPT{}
 }
 
+// rotationEventsOf are the events of the active rotation an activity is of, by
+// their place in it.
+var rotationEventsOf = sync.OnceValue(func() map[uint32][]int {
+	events := map[uint32][]int{}
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || config.Active == "" {
+		return events
+	}
+	if rotation, found := config.Find(config.Active); found {
+		for i, event := range rotation.Events {
+			for _, id := range event.Activities {
+				events[id] = append(events[id], i)
+			}
+		}
+	}
+	return events
+})
+
 // eventPTNearbyPage is the resource PT of the open PT page linked to an
 // event's map activity (its linkActID), else the nearest one (the events
-// whose maps name no PT).
+// whose maps name no PT): of the same event, in a rotation, and none if
+// it has no page.
 func eventPTNearbyPage(activity uint32, now time.Time) uint32 {
 	tables := eventPages()
 	if tables == nil {
 		return 0
 	}
 	best, bestDistance := uint32(0), uint32(eventPTNearby+1)
+	events := rotationEventsOf()[activity]
+	if len(events) > 0 {
+		bestDistance = math.MaxUint32
+	}
 	for _, config := range openActivities(now) {
 		if !isPTPage(config.Type) {
 			continue
@@ -184,6 +208,9 @@ func eventPTNearbyPage(activity uint32, now time.Time) uint32 {
 		}
 		if json.Unmarshal(activityClients()[config.ID], &client) == nil && client.LinkActID == activity {
 			return row.Pt
+		}
+		if len(events) > 0 && !slices.ContainsFunc(rotationEventsOf()[config.ID], func(event int) bool { return slices.Contains(events, event) }) {
+			continue
 		}
 		distance := max(config.ID, activity) - min(config.ID, activity)
 		if distance < bestDistance {

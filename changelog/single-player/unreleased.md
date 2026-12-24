@@ -100,6 +100,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **With `map_strikes.json` off, an enemy airstrike does the engine's 5 %**, not nothing; with `daily_raids.json` off, a repeated Quick Battle's rewards come battle by battle; and on the client's own calendar, a banner without a list of its own is the engine's.
 - **`map_waves.json` is gone**: the engine places every fleet a stage has. The file in a profile of your own does nothing.
 - **Seven files are gone**: `map_boxes.json`, `puzzle_connect.json`, `town.json`, `mall.json`, `zuma.json`, `red_packets.json` and `research_catchup_activity.json`. What they set is the engine's now, with the same amounts and without a switch. A profile that still has them can delete them.
+- **The PT per map of `event_pt.json`** is the one of the map's own event: Upon the Shimmering Blue's and Tower of Transcendence's maps gave another event's, whose number was nearer. An event without points gives none.
 
 ## Client pack
 
