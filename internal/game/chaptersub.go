@@ -92,13 +92,15 @@ func (session *chapterSession) submarineGroupByID(id uint32) *protobuf.GROUPINCH
 }
 
 // submarineSteps is findPath's cost for a submarine: the fewest steps over
-// walkable cells from one cell to another, -1 when there is no way.
+// walkable cells from one cell to another, around what closes the way (the
+// ice, a seal, a mine, a fleet nobody can attack: existBarrier), -1 when there
+// is no way.
 func (session *chapterSession) submarineSteps(from, to [2]uint32) int {
 	walkable := map[[2]uint32]bool{}
 	for _, grid := range session.template.grids {
-		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable
+		walkable[[2]uint32{grid.row, grid.column}] = grid.walkable && !session.blocked(grid.row, grid.column)
 	}
-	if !walkable[from] || !walkable[to] {
+	if !session.walkableCell(from[0], from[1]) || !walkable[to] {
 		return -1
 	}
 	steps := map[[2]uint32]int{from: 0}
