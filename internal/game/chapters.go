@@ -682,6 +682,7 @@ func (session *chapterSession) move(groupID, row, column uint32, odds encounterO
 			break
 		}
 		if cell := session.springMarked(step[0], step[1]); cell != nil { // motor: an alarm, the lava, a night ambush (chaptermarked.go)
+			sprang = cell.GetItemType() == attachAmbush                    // motor: NeedClearStep: not after an alarm or the lava
 			reply.MapUpdate = append(reply.MapUpdate, proto.CloneOf(cell)) // motor: idem
 			break                                                          // motor: idem
 		} // motor: idem

@@ -61,9 +61,8 @@ func TestOracle_Map_RadioOfHunt(t *testing.T) {
 
 // TestEngine_Map_SupportWithoutLimit: if the submarine supported a battle
 // outside its range (from its start_pos), writeBack spends an "Unlimited
-// support" (10) from its fleet (ship_strategy_list); inside the range, or
-// with a cat in the submarine fleet (its hunting skills are not in the
-// engine's data), it does not.
+// support" (10) from its fleet (ship_strategy_list), with a cat aboard too;
+// inside the range it does not. The range is the first submarine afloat's.
 func TestEngine_Map_SupportWithoutLimit(t *testing.T) {
 	sub, _ := shipWithStrategy(t, strategyCallSubOutOfRange)
 	game := newGame(t)
@@ -121,7 +120,7 @@ func TestEngine_Map_SupportWithoutLimit(t *testing.T) {
 	if err := game.useUnrestrictedSupport(ctx, c.ID, session, far, aiding); err != nil {
 		t.Fatal(err)
 	}
-	if used() != 1 {
-		t.Errorf("with a cat: %d used (its range cannot be known)", used())
+	if used() != 2 {
+		t.Errorf("with a cat: %d used, the client spends another", used())
 	}
 }

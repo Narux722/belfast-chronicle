@@ -24,8 +24,11 @@ package game
 //   - An escort pushed onto a boss's cell makes it come out nearby [W EN:
 //     Chapter 15 § Tactical Isolation]: the nearest free cell.
 //
-// The debuff of the fleet that beat a boss (guild_buff) is the client's
-// (writeBack): it lasts while the client keeps the map.
+//   - The fleet that beats one before the last gets guild_buff (the strategy
+//     96, Data Analyzed: 30% less damage dealt and 30% more taken against the
+//     next boss), and the fleet that goes next loses it [client: writeBack].
+//     The client puts it on by itself; the server keeps it in the fleet's
+//     strategy_ids, for a login in the middle of the sortie.
 
 import (
 	"math/rand/v2"
@@ -70,6 +73,45 @@ var multiStageBosses = sync.OnceValue(func() map[uint32][]stageBoss {
 	}
 	return stages
 })
+
+// bossDebuffs are the strategies a boss before the last leaves on the fleet that
+// beats it (chapter_model_multistageboss guild_buff), by stage.
+var bossDebuffs = sync.OnceValue(func() map[uint32][]uint32 {
+	var rows map[uint32]struct {
+		GuildBuff []uint32 `json:"guild_buff"`
+	}
+	if _, err := gamedata.Feature(gamedata.Load("chapter_model_multistageboss", &rows)); err != nil {
+		return nil // multiStageBosses says so
+	}
+	debuffs := make(map[uint32][]uint32, len(rows))
+	for id, row := range rows {
+		debuffs[id] = row.GuildBuff
+	}
+	return debuffs
+})
+
+// debuffFleet leaves a beaten boss's debuffs on the fleet that beat it, and
+// takes them off the next surface fleet still afloat (getNextValidIndex).
+func (session *chapterSession) debuffFleet(group *protobuf.GROUPINCHAPTER_P13, cell *protobuf.CHAPTERCELLINFO_P13) {
+	debuffs := bossDebuffs()[session.template.id]
+	if len(debuffs) == 0 || !earlierBoss(cell) || session.info.GetLoopFlag() == 1 {
+		return
+	}
+	for _, id := range debuffs {
+		if !slices.Contains(group.StrategyIds, id) {
+			group.StrategyIds = append(group.StrategyIds, id)
+		}
+	}
+	fleets := session.info.GetMainGroupList()
+	for i, at := 1, slices.Index(fleets, group); at >= 0 && i < len(fleets); i++ {
+		next := fleets[(at+i)%len(fleets)]
+		if !slices.ContainsFunc(next.GetShipList(), func(ship *protobuf.SHIPINCHAPTER_P13) bool { return ship.GetHpRant() > 0 }) {
+			continue
+		}
+		next.StrategyIds = slices.DeleteFunc(next.StrategyIds, func(id uint32) bool { return slices.Contains(debuffs, id) })
+		return
+	}
+}
 
 // earlierBoss is whether cell holds one of a stage's bosses before the last:
 // an enemy with a boss's expedition.
