@@ -651,6 +651,9 @@
     {"comment": "release run: Virtual Connection Synchronicity: the words of its release", "ids": [4], "set": {"condition": "Complete SP4 with 3 stars to unlock"}},
     {"comment": "release run: Virtual Connection Synchronicity: the words of its release", "ids": [5], "set": {"condition": "Unlock after completing Purification Virtual Space No 1-4"}}
   ],
+  "expedition_activity_template": [
+    {"comment": "the day's first win on the six normal maps of the first events: three times the points, as in the EN tables of 2018-12 to 2019-02 (bonus_time 1; EN wiki: \"All Normal maps will have x3\"). Visitors Dyed in Red, Fallen Wings, Crimson Echoes and Winter's Crown", "ids": [1030016, 1030032, 1030048, 1030064, 1030080, 1030096, 1060016, 1060032, 1060048, 1060064, 1060080, 1060096, 1180013, 1180113, 1180213, 1180313, 1180413, 1180513, 1090016, 1090032, 1090048, 1090064, 1090080, 1090096], "set": {"bonus_time": 1, "bonus_rate": 3}}
+  ],
   "activity_template": [
     {"comment": "the page of the first run of Operation Convergence, which the client still has: its row names the one of the rerun, with its dates", "ids": [5795], "set": {"page_info": {"class_name": "BulvxieerSPPtPage", "ui_name": "BulvxieerSPPtPage"}}},
     {"comment": "the page of the first run of The Pursuit of Little Spee, which the client still has: its row names the one of the rerun, with its dates", "ids": [5321], "set": {"page_info": {"class_name": "LittleSpeePage", "ui_name": "LittleSpeePage"}}},
@@ -2693,6 +2696,9 @@
     }
   ],
   "task_data_template": [
+    {"comment": "Empyreal Tragicomedy: the mission of every stage with three stars shows what it gives, Trento (task_awards.json), and not the stand-in of the client's row", "ids": [14980], "set": {"award_display": [[4, 603011, 1]]}},
+    {"comment": "idem, Scherzo of Iron and Blood: the frame The Iron Blood Oath", "ids": [14581], "set": {"award_display": [[14, 302, 1]]}},
+    {"comment": "idem, Ashen Simulacrum: the frame Wings of Freedom", "ids": [14827], "set": {"award_display": [[14, 303, 1]]}},
     {"comment": "release run: Crimson Echoes: GO of its missions, to its own maps", "ids": [14055, 14056, 14057, 14058, 14059, 14060, 14062, 14063, 14064, 14065, 14066, 14067, 14071, 14072, 14073, 14074, 14075, 14076, 14077, 14078, 14079, 14080, 14081, 14082, 14083, 14084, 14085, 14086, 14087, 14088, 14089, 14090, 14091, 14092, 14093, 14094, 14095, 14096, 14097, 14098, 14099, 14100, 14101, 14102, 14103, 14104, 14105, 14106, 14107, 14108, 14109], "set": {"scene": ["ACTIVITY_MAP", [30050, 30051]]}},
     {"comment": "release run: The Solomon Ranger: GO of its missions, to its own maps", "ids": [14021, 14022, 14023, 14024, 14025, 14026, 14027, 14028, 14029, 14030, 14031, 14032, 14033, 14034], "set": {"scene": ["ACTIVITY_MAP", [30072]]}},
     {"comment": "release run: Winter's Crown: GO of its missions, to its own maps", "ids": [14152, 14153, 14154, 14155, 14156, 14157, 14159, 14160, 14161, 14162, 14163, 14164], "set": {"scene": ["ACTIVITY_MAP", [30081, 30082]]}},

@@ -48,8 +48,8 @@ var releaseRunMaps = map[string][]struct {
 		{"Virtual Connection Synchronicity", []uint32{30118}, stagePoints{"SP1": 20, "SP2": 40, "SP3": 80, "SP4": 120, "Black": 600}},
 		{"Scherzo of Iron and Blood", []uint32{30136, 30137}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "D0": 800}},
 		{"Glorious Battle", []uint32{30152}, nil},
-		{"Ashen Simulacrum", []uint32{30172, 30173}, campaignPointsSP},
-		{"Empyreal Tragicomedy", []uint32{30203, 30204}, campaignPointsSP},
+		{"Ashen Simulacrum", []uint32{30172, 30173}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "SP": 800, "AS1": 60, "AS2": 80, "BS1": 120, "BS2": 140, "CS1": 180, "CS2": 200, "DS1": 240, "DS2": 300}},
+		{"Empyreal Tragicomedy", []uint32{30203, 30204}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "B1": 60, "B2": 70, "B3": 80, "C1": 90, "C2": 100, "C3": 110, "D1": 120, "D2": 150, "D3": 180, "SP": 800, "AS1": 60, "AS2": 80, "CS1": 180, "CS2": 200}},
 		{"The Enigma and the Shark", []uint32{30246}, nil},
 		{"Looking Glass of Fact and Fiction", []uint32{30284}, stagePoints{"T1": 30, "T2": 40, "T3": 60, "T4": 90, "T5": 110, "T6": 150, "HOLO-SP": 800}},
 		{"Ink-Stained Steel Sakura", []uint32{30109, 30110}, stagePoints{"A1": 30, "A2": 40, "A3": 50, "A4": 60, "C1": 90, "C2": 100, "C3": 110, "C4": 120, "B1": 70, "B2": 80, "D1": 150, "D2": 180}},
@@ -117,7 +117,7 @@ func TestLocal_ReleaseRuns_Stages(t *testing.T) {
 						for _, boss := range template.bosses {
 							var pays uint32
 							for _, entry := range eventPTTables()[boss] {
-								if _, open := openActivity(entry[0], now); open {
+								if _, open := openActivity(entry[0], now); open && entry[0] != 30804 { // the Manjuu Pizzeria's ingredients, on top of Inverted Orthant's points
 									pays += entry[2]
 								}
 							}
