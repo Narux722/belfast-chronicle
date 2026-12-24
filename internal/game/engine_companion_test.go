@@ -73,6 +73,8 @@ var companionStages = []struct {
 	page  uint32
 	event uint32 // the map activity of the event's stage
 	gives uint32
+	// campaign is what 3-1 gives a page with amounts of its own, 7 without it
+	campaign uint32
 }{
 	{page: 5314, event: 5301, gives: 10},
 	{page: 5321},
@@ -84,6 +86,13 @@ var companionStages = []struct {
 	{page: 4726, event: 4718, gives: 10},
 	{page: 50261},
 	{page: 50341},
+	{page: 30148, event: 30136, gives: 10},
+	{page: 30282, event: 30284, gives: 7},
+	{page: 30392},
+	{page: 955},
+	{page: 30186, event: 30172, gives: 30, campaign: 30},
+	{page: 30357, campaign: 70},
+	{page: 1020, campaign: 120},
 }
 
 // firstStageOf is the lowest stage of a map activity.
@@ -135,10 +144,14 @@ func TestEngine_Companion_BossesFillThePage(t *testing.T) {
 					t.Errorf("stage %d: the last reward answers %d with %v", stage, r.GetResult(), r.GetAwardList())
 				}
 			}
-			check(301, 7)
+			check(301, max(test.campaign, 7))
 			if test.event != 0 {
+				stage := firstStageOf(test.event)
+				if stage == 0 {
+					t.Skip("the client no longer has the event's stages")
+				}
 				openTestActivity(t, test.event, activityConfigs[test.event].Type)
-				check(firstStageOf(test.event), test.gives)
+				check(stage, test.gives)
 			}
 		})
 	}

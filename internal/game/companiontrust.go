@@ -17,7 +17,9 @@ package game
 // for one of them (expedition_activity_template pt_drop_display [51021, 707,
 // n], the 2026 rerun of Sharing Sweet Slumbers), on the bosses of the normal
 // maps, and they are read from there. For the rest it has no row, so the page
-// stayed at 0 and its last reward, the ship, was out of reach.
+// stayed at 0 and its last reward, the ship, was out of reach. The pages without
+// a ship to befriend had their own (campaign): Saratoga's Seal Observation
+// Reports, Akashi's Coupons and the Support Points of the Popularity Poll.
 //
 // On the event's stages: server/companion_trust.json, each page with the maps
 // that pay and its source. It is engine data, no switch. The pages whose amounts
@@ -61,7 +63,10 @@ type companionPage struct {
 	// CampaignTimes is how many times the campaign's amount a boss gives, once
 	// without it; HardMaps, whether the hard maps' give their chapter's too.
 	CampaignTimes uint32 `json:"campaign_times"`
-	HardMaps      bool   `json:"hard_maps"`
+	// Campaign is what each chapter's boss gives a page with amounts of its own,
+	// by chapter, in place of the campaign's of the others.
+	Campaign map[uint32]uint32 `json:"campaign"`
+	HardMaps bool              `json:"hard_maps"`
 	// EventBosses are the stages of the boss battle events that pay, by
 	// expedition (activitybossbattle.go).
 	EventBosses map[uint32]uint32 `json:"event_bosses"`
@@ -161,6 +166,9 @@ func stageLetter(name string) string {
 // double: 0 when that stage gives none.
 func (page companionPage) officialTrust(template *chapterTemplate, expedition uint32, now time.Time) uint32 {
 	activity, eventMap := eventMapActivities()[template.mapID]
+	if !eventMap && page.Campaign != nil {
+		return page.Campaign[template.mapID]
+	}
 	if !eventMap {
 		amount := companionCampaignTrust()[expedition]
 		if amount == 0 && page.HardMaps {
