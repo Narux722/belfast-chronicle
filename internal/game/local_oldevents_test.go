@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
+	"unicode"
 
 	"google.golang.org/protobuf/proto"
 
@@ -319,6 +321,36 @@ func TestLocal_Rotation_NoEmptyTabs(t *testing.T) {
 					continue
 				}
 				t.Errorf("%s, %s: the activity %d is shown and has no page", rotation.ID, event.Name, id)
+			}
+		}
+	}
+}
+
+// TestLocal_DeletedEvents_StagePlaces: the client counts the place of a stage from the
+// centre of its map [MapBuilderNormal:UpdateMapItem]. The rows of old clients counted it
+// from the bottom left corner: with them some stage of each map is higher than any of
+// the client's own, under the bar of the top or off the screen. Their texts are the ones
+// of the release, too.
+func TestLocal_DeletedEvents_StagePlaces(t *testing.T) {
+	rows, err := gamedata.Table[struct {
+		Name     string `json:"name"`
+		Profiles string `json:"profiles"`
+		X        string `json:"pos_x"`
+		Y        string `json:"pos_y"`
+	}]("chapter_template")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, row := range rows {
+		x, _ := strconv.ParseFloat(row.X, 64)
+		y, _ := strconv.ParseFloat(row.Y, 64)
+		if x > 0.7 || x < -0.5 || y > 0.2 || y < -0.5 {
+			t.Errorf("the stage %d (%s) is off its map: %v, %v", id, row.Name, x, y)
+		}
+		for _, letter := range row.Name + row.Profiles {
+			if unicode.In(letter, unicode.Han, unicode.Hiragana, unicode.Katakana) {
+				t.Errorf("the stage %d (%s) has a text that isn't in English", id, row.Name)
+				break
 			}
 		}
 	}

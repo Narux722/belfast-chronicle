@@ -129,6 +129,7 @@ The scripts and screens the official 9.4.85 has wrong are repaired in the pack, 
 - **The screens of the events that came back**, in English: Black Friday 2023 and 2024, the plazas and minigames of 2021 and 2022, their banners and their shops. The dates a page shows are those of its own run in more of them.
 - **Art that didn't show**: the boss of a guild operation, the ship of the defeat screen, the Bulin hidden in the Depot (r14), furniture of four rooms of Private Quarters and the glows of some twenty event pages, which came as squares of colour.
 - **The coloring books of the Lunar New Years of 2019 to 2024, and seven more**, have the colours their letters stand for and their own dates: they opened in the window of the last one, and what you painted didn't match the picture.
+- **The stages of the events of 2020 to 2022 are in their place on the map**: they were drawn half a screen up and to the right, and the first one of each map was under the top bar or out of sight. The second half of Swirling Cherry Blossoms has the names of its stages.
 - **Voices and music**: fourteen lines of Noshiro's had no voice, and seven tunes were not found.
 - **A battle button that said an event had ended** when its maps were only waiting for an earlier stage says why.
 
