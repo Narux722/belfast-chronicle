@@ -390,6 +390,10 @@ func (game *Game) handleIslandEnterMap(client *connection.Client, req *protobuf.
 	world := &game.islands
 	world.mu.Lock()
 	room := world.islands[islandID]
+	if room == nil || room.players[client.CommanderID] == nil { // motor: it left meanwhile (the connection closed)
+		world.mu.Unlock()
+		return client.Send(&protobuf.SC_21214{Result: result(errRefused)})
+	}
 	room.players[client.CommanderID].mapID = mapID
 	for _, key := range slices.SortedFunc(maps.Keys(room.objects), func(a, b [2]uint32) int {
 		if a[0] != b[0] {
@@ -476,6 +480,10 @@ func (game *Game) handleIslandSyncControl(client *connection.Client, req *protob
 	world := &game.islands
 	world.mu.Lock()
 	room := world.islands[islandID]
+	if room == nil { // motor: idem
+		world.mu.Unlock()
+		return client.Send(&protobuf.SC_21210{Result: result(errRefused)})
+	}
 	key := [2]uint32{req.GetType(), req.GetObjId()}
 	object := room.objects[key]
 	if object == nil {

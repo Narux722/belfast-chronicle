@@ -216,6 +216,7 @@ The longest list of fixes so far. What a player notices first:
 - **The tavern of the island's Tactical Simulation** opens with the character you play as; nothing said who it was, so its page broke with no figure on it, and the one picked was lost on logging in again. The others at the table see it dressed as on your island. And leaving a room, or a table nobody confirmed in time, closes its screen: the game waits for a notice the server did not send and stayed there, with nothing to do but close it. Two commanders searching for a ranked match at the same time are seated together.
 - **The island's daily supplies** can be taken right after signing in. They stayed hidden until the island was entered again.
 - **The island's reminders on the main screen**, the delegations and restaurants to collect or to start, are there after logging in. They came back only once the island had been visited.
+- **Requests left for the next day** are like the others once it comes: they could not be replaced.
 
 ## Project Identity, Private Quarters and Juustagram
 
