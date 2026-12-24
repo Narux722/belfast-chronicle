@@ -296,10 +296,7 @@ func (game *Game) finishBossSingle(client *connection.Client, req *protobuf.CS_4
 			return err
 		}
 		// the end oil, clamped by the stage's oil limit (Exit)
-		start, end := battleStartOil(byID), battleEndOil(byID)
-		if limit := stage.oil[0]; limit > 0 {
-			end = min(end, max(limit, start)-start)
-		}
+		end := fleetsEndOil(byID, stage.oil[:])
 		if err := tx.SpendResource(ResourceOil, end); err == ErrNotEnough {
 			logger.WithFields("BossSingle", logger.FieldValue("oil", end)).Warn("not enough oil left for the end of a boss stage battle")
 		} else if err != nil {

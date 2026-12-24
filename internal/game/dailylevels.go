@@ -414,6 +414,31 @@ func battleEndOil(ships map[uint32]db.Ship) uint32 {
 	return oil
 }
 
+// fleetsEndOil is the oil a won battle takes at its end from an activity's
+// fleets: the main one's and that of the submarines that aided it, each capped
+// apart by its own of limits (use_oil_limit; 0 or none, no cap), start and end
+// oil together. Submarines have no start oil [client: Exit of battlegateactboss,
+// battlegatehpshareactboss, battlegatebosssingle and the boss rush's ConcludeEXP].
+func fleetsEndOil(ships map[uint32]db.Ship, limits []uint32) uint32 {
+	fleets := [2]map[uint32]db.Ship{{}, {}}
+	for id, ship := range ships {
+		fleet := 0
+		if slices.Contains(subShipTypes, ownableShips[ship.TemplateID].Type) {
+			fleet = 1
+		}
+		fleets[fleet][id] = ship
+	}
+	oil := uint32(0)
+	for fleet, its := range fleets {
+		start, end := battleStartOil(its), battleEndOil(its)
+		if fleet < len(limits) && limits[fleet] > 0 {
+			end = min(end, max(limits[fleet], start)-start)
+		}
+		oil += end
+	}
+	return oil
+}
+
 // finishDaily settles a daily challenge battle (BattleGateRoutine.Exit,
 // BattleGateSubRoutine.Exit; battle_cost_template rows 2 and 11 award ship
 // exp and cost oil). As the client does on the reply, a win (score above C)
