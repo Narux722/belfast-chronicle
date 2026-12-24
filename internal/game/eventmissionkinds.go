@@ -137,50 +137,18 @@ func juusOpEvents(cmd uint32) []TaskEvent {
 }
 
 // puzzlePieceGot counts a piece that wasn't held for the missions that count
-// them, and completes with the last one a puzzle no client has a screen for:
-// its prize comes by mail.
-func (tx *Tx) puzzlePieceGot(piece uint32, now time.Time) error {
-	activity := puzzleOfPiece()[piece]
-	row, config := puzzleClueRows()[activity], activityConfigs[activity]
-	if !row.Mission && !row.Whole {
-		return nil
-	}
-	if _, open := openActivity(activity, now); !open {
-		return nil
-	}
-	if row.Mission {
+// them.
+func (tx *Tx) puzzlePieceGot(piece uint32, now time.Time) {
+	if _, open := openActivity(puzzleOfPiece()[piece], now); open {
 		tx.event(TaskEvent{SubType: TaskSubPuzzlePieces, Count: 1})
 	}
-	if !row.Whole {
-		return nil
-	}
-	for _, id := range gamedata.IDs(config.ConfigData) {
-		if held, err := puzzlePieceHeld(tx.ctx, tx.Queries, tx.commanderID, id); err != nil || !held {
-			return err
-		}
-	}
-	state, err := activityState(tx.ctx, tx.Queries, tx.commanderID, config)
-	if err != nil || state.Data1 != 0 {
-		return err
-	}
-	state.Data1 = 1
-	if err := tx.SaveActivity(tx.ctx, db.SaveActivityParams(state)); err != nil {
-		return err
-	}
-	return tx.SendMail(Mail{
-		Title:       "Puzzle Complete",
-		Sender:      "Akashi",
-		Content:     "You found every piece of the puzzle, nya! Here is what was waiting behind it.",
-		Attachments: configDrops(row.Complete),
-	})
 }
 
-// puzzleOfPiece is the puzzle of each piece of the ones with "mission" or
-// "whole".
+// puzzleOfPiece is the puzzle of each piece of the ones with "mission".
 var puzzleOfPiece = sync.OnceValue(func() map[uint32]uint32 {
 	pieces := map[uint32]uint32{}
 	for activity, row := range puzzleClueRows() {
-		if row.Mission || row.Whole {
+		if row.Mission {
 			for _, id := range gamedata.IDs(activityConfigs[activity].ConfigData) {
 				pieces[id] = activity
 			}

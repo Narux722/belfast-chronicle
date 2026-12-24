@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
@@ -63,8 +65,8 @@ func TestEngine_Puzzle_CluesOnTheirCells(t *testing.T) {
 }
 
 // TestEngine_Puzzle_TeaTime: the pieces of Tea Time move its mission, once
-// each, and the last one solves the puzzle: Cinderella's Carriage, by mail,
-// once.
+// each, and its page, which solves the puzzle with the pieces held, gives
+// Cinderella's Carriage, once.
 func TestEngine_Puzzle_TeaTime(t *testing.T) {
 	official(t)
 	openTestActivity(t, 30027, activityTypePuzzle)
@@ -78,15 +80,13 @@ func TestEngine_Puzzle_TeaTime(t *testing.T) {
 		_, err := acceptTasks(tx.ctx, tx.Queries, c.ID, []uint32{mission}, 1)
 		return err
 	})
-	mails := func() int64 {
-		n, err := game.DB.CountInboxMails(t.Context(), c.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return n
+	solve := func() *protobuf.SC_11203 {
+		return operate(t, game, c.ID, &protobuf.CS_11202{ActivityId: proto.Uint32(30027), Cmd: proto.Uint32(puzzleComplete)})
 	}
-	before := mails()
 	for n := uint32(1); n <= 15; n++ {
+		if solve().GetResult() == 0 {
+			t.Fatalf("solved with %d pieces", n-1)
+		}
 		for range 2 { // the second is no news
 			inTx(t, game, c.ID, func(tx *Tx) error { return tx.grantDrops(configDrops([][]uint32{{dropTypeItem, 59800 + n, 1}})) })
 		}
@@ -94,9 +94,12 @@ func TestEngine_Puzzle_TeaTime(t *testing.T) {
 		if err != nil || task.Progress != min(n, 8) {
 			t.Fatalf("%d pieces: the mission is at %d (%v)", n, task.Progress, err)
 		}
-		if got := mails(); got != before+int64(n/15) {
-			t.Fatalf("%d pieces: %d mails", n, got)
-		}
+	}
+	if reply := solve(); reply.GetResult() != 0 || len(reply.GetAwardList()) != 1 {
+		t.Fatalf("solving it: result %d, %v", reply.GetResult(), reply.GetAwardList())
+	}
+	if solve().GetResult() == 0 {
+		t.Error("solved twice")
 	}
 }
 
