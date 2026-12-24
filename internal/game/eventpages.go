@@ -1184,6 +1184,8 @@ func (tx *Tx) ptOperation(config activityConfig, cmd, arg1, arg2 uint32, now tim
 		// motor: the idol training (ptbuffs.go, M2)
 		drops, err := tx.trainPTBuff(config, row, state, arg1, arg2, now)
 		return drops, nil, err
+	case 5: // motor: a resource turned into the page's points (ptconvert.go)
+		return tx.convertToPT(config, row, state, total, arg1, now)
 	default:
 		return nil, nil, errEventPageCmd
 	}

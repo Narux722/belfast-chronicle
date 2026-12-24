@@ -468,7 +468,9 @@ func (tx *Tx) operateMonopoly(config activityConfig, cmd, arg uint32, now time.T
 		if at < len(rewards) {
 			drop = rewards[at]
 		} else if len(extra) > 0 {
-			drop = extra[min(at-len(rewards), len(extra)-1)]
+			drop = extra[(at-len(rewards))%len(extra)] // inferred: in turn (wiki JP: from the 8th on, one of the five)
+		} else if envelope := openRedPacketItem(now); envelope != 0 { // the board of 2020 has none: a red envelope [W EN: "for every 5 dice rolls you use, you will obtain a Red Envelope"]
+			drops = mergeDrop(drops, dropTypeVItem, envelope, 1)
 		}
 		drops = append(drops, monopolyDropsExt(drop)...) // motor: an extension point (motor_ext.go), what a server drop id gives
 	case 5: // MONOPOLY_OP_LAST
