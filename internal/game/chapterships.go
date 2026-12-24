@@ -127,13 +127,14 @@ func pickShip(ships []dropRef, weights map[uint32]uint32) int {
 	return len(ships) - 1
 }
 
-// anyEnemy is one of the stage's common fleets, as its waves draw them.
-func (template *chapterTemplate) anyEnemy() expeditionTemplate {
+// anyEnemy is one of the stage's common fleets, as its waves draw them; 0
+// without any.
+func (template *chapterTemplate) anyEnemy() uint32 {
 	pick := weightedPick(rand.Uint32N, template.enemies, func(enemy weightedExpedition) uint32 { return enemy.weight })
 	if pick < 0 {
-		return expeditionTemplate{}
+		return 0
 	}
-	return expeditionTemplates[template.enemies[pick].id]
+	return template.enemies[pick].id
 }
 
 // scenarioShipDrop is the ship a won battle of score against expedition

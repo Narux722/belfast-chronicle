@@ -76,7 +76,14 @@ func (tx *Tx) rushAutoAllowed(id uint32, now time.Time) error {
 		return errRefused
 	}
 	if _, open := openActivity(config.LinkID, now); !open {
-		return errRefused
+		// a coalition of the archives runs at the commander's own time
+		own, err := commanderActivities(tx.ctx, tx.Queries, tx.commanderID, now)
+		if err != nil {
+			return err
+		}
+		if _, running := own[config.LinkID]; !running {
+			return errRefused
+		}
 	}
 	passed, err := bossRushPassed(tx.ctx, tx.Queries, tx.commanderID, config.LinkID)
 	if err != nil {

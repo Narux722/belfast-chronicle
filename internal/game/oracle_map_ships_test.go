@@ -136,7 +136,7 @@ func TestEngine_Boss_GuaranteeWithS(t *testing.T) {
 		}
 	}
 	for range 100 {
-		if fleet := template.anyEnemy(); fleet.Type == 0 || fleet.Type > expeditionTypeCargoLarge || fleetShipCap(fleet) == 0 && fleet.Type < expeditionTypeCargoSmall {
+		if fleet := expeditionTemplates[template.anyEnemy()]; fleet.Type == 0 || fleet.Type > expeditionTypeCargoLarge || fleetShipCap(fleet) == 0 && fleet.Type < expeditionTypeCargoSmall {
 			t.Fatalf("the stage's fleet: %+v", fleet)
 		}
 	}
