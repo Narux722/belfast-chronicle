@@ -1019,6 +1019,12 @@ var pageTaskClaimedExt = func(tx *Tx, taskID uint32, now time.Time) error {
 	return nil
 }
 
+// pageSignedExt runs when a day of a 7-day login is claimed, with its state
+// after it (default: nothing).
+var pageSignedExt = func(tx *Tx, config activityConfig, state db.CommanderActivity, now time.Time) error {
+	return nil
+}
+
 // chargeExt may answer a real-money purchase itself, telling whether it did;
 // its reply is never 0 (default: no, the purchase is refused).
 var chargeExt = func(game *Game, client *connection.Client, req *protobuf.CS_11501) (bool, error) {
