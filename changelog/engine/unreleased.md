@@ -1,6 +1,6 @@
 # Unreleased
 
-On `core-dev`, not released yet · EN client 9.4.85 (game 9.4.3) · previous: [core-v2026.12.10](core-v2026.12.10.md)
+On `core-dev`, not released yet · EN client 9.4.88 (game 9.4.3) · previous: [core-v2026.12.10](core-v2026.12.10.md)
 
 This file becomes the next version's when it is released.
 
@@ -156,6 +156,9 @@ The longest list of fixes so far. What a player notices first:
 - **What each run of a mini-game gives.** The Early Summer Invitation 2024 of Manjuu Plumbing was answered well, marked as claimed and gave nothing: a final prize that isn't known is now refused, and that one is there. The stands of Summer Festival give the coins and the Festival Food of the tier reached; Juju Wrangler of 2021, the coins of two anniversaries and its frames; Manjuu Salvaging Crew and the Sweet Workshop of 2023, the prizes of their own runs; Manjuu Cake Tower, its seven; Operation Hot Spring, 150 points a round, and its furniture once; and the Team Emblem of Round Up The Resistance is claimed on its page. Fu Shun's Great Adventure V gives an envelope on the seventh day too, with which the 25 of the Manjuu Resort of 2024 are there.
 - **The open-air onsen of Vacation Resort** opens its nine places, and each gives the voucher its Souvenir Shop takes. None could be opened, and nothing gave the vouchers.
 - **Three missions of the anniversaries and the summer of 2026** give their own prize: Pamiat' Merkuria's outfit Pick and Choose! (The Villa Vacation), Z52's Sprintender Sommer! (Spring Towards Summer!), both with Long Island's of 2024 in their place, and the Early Summer Invitation 2026 of Operation Vacation!, which gave nothing.
+- **The content of the EN client 9.4.88** (the same game, 9.4.3), the maintenance of December 24, is known to the server, and the version pin moves to it: the Winter Festival's shrine of 2026, the second part of the outfit magazine, Yorktown in Private Quarters with her missions, its outfits, gear and furniture, and two new Juustagram posts.
+- **The shrine of 2026** ends its seven wishes with the Wish-Fulfilling Card (2027).
+- **A Melodious Message**: owning three of its seven outfits gives a Promise Ring, once. An outfit for rent doesn't count.
 
 ## Rewards, missions and the depot
 

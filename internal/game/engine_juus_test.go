@@ -78,8 +78,11 @@ func TestOracle_Juus_ArchiveOfTheClient(t *testing.T) {
 // TestOracle_Juus_PostsOfTheServer: every post the client leaves to the
 // server has its content, every comment and answer is a row of the client's
 // activity_ins_npc_template (the client reads the character there), and
-// every option has answers, with a text.
+// every option has answers, with a text. The last four of the client 9.4.88
+// (Takahashi, Orage, Max Immelmann and Valparaíso, of December 25 to 28) wait
+// for a public source: the server doesn't send them.
 func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
+	waiting := map[uint32]bool{690: true, 691: true, 692: true, 693: true}
 	npcs, err := gamedata.Table[struct {
 		Group json.RawMessage `json:"ship_group"`
 	}]("activity_ins_npc_template")
@@ -93,6 +96,12 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 		}
 		active++
 		post := juusPosts[id]
+		if waiting[id] {
+			if post != nil {
+				t.Errorf("post %d is here: it waits no more", id)
+			}
+			continue
+		}
 		if post == nil || post.GetText() == "" || post.GetPicture() == "" || len(post.PlayerDiscuss) != 1 || len(post.NpcDiscuss) == 0 {
 			t.Errorf("post %d incomplete: %v", id, post)
 			continue
@@ -127,8 +136,8 @@ func TestOracle_Juus_PostsOfTheServer(t *testing.T) {
 			}
 		}
 	}
-	if active != 24 {
-		t.Errorf("%d posts left to the server, client 9.4.85 has 24", active)
+	if active != 30 {
+		t.Errorf("%d posts left to the server, client 9.4.88 has 30", active)
 	}
 }
 

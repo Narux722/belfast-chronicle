@@ -7,28 +7,28 @@
       "gatewayPort": 80,
       "url": "https://play.google.com/store/apps/details?id=com.YoStarEN.AzurLane",
       "version": [
-        "$azhash$9$4$85$ae57e91004765b03",
-        "$cvhash$862$0c196bfdfb3178e7",
-        "$l2dhash$982$6ffafda33bef2b64",
+        "$azhash$9$4$88$63c67107c0ebf0ff",
+        "$cvhash$865$e2f85102e08ca223",
+        "$l2dhash$985$e8283d681906e2d2",
         "$pichash$47$6e882794ca1e77ee",
         "$bgmhash$39$e06cb35db5c6f1d6",
-        "$paintinghash$680$b55395635925d503",
+        "$paintinghash$683$cc90facbaeb4717a",
         "$mangahash$155$62049d0c1e7f7971",
         "$cipherhash$89$a80282f2be144a12",
-        "$dormhash$313$2ac5a9d16a6e7a0b",
-        "$maphash$110$dbd9a6453b098705",
-        "count-7",
+        "$dormhash$316$1b2d9c7ffad96148",
+        "$maphash$113$12280cd64ba7daf8",
+        "count-1",
         "dTag-1",
         "split-1"
       ],
       "proxyIp": "blhxusproxy.yo-star.com",
       "proxyPort": 20000,
       "isTs": 0,
-      "timestamp": 1797046597,
+      "timestamp": 1798174963,
       "monday0oclockTimestamp": 1606114800
     }
   },
   "captured_at": {
-    "72/0": 1797046597
+    "72/0": 1798174963
   }
 }
