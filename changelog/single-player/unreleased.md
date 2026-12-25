@@ -101,6 +101,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **r20 has what came out on December 24, 2026**: the shrine of the Winter Festival with its seven wishes, the second part of the outfit magazine, A Melodious Message and its Promise Ring, the login with three rental vouchers, and Yorktown's missions in Private Quarters.
 - **The Winter Festival of 2025** (r17) is one page with its three tabs, Fashion II, Winter Cards and Fashion I, as on December 25, 2025. It was two entries of the events bar with a tab missing in each.
 - **Attack's event entrance** opens the main event in r01, r02 and r03 too: it said there was no active event, with ten or more open.
+- **The maps of the events of 2018 to 2024** show the points you have, the button of the shop that takes them and the icon of the day's x3 or x5, as they did when they came out. The game reads them today from rows that didn't say them.
 
 ### Shop, packs and outfits
 

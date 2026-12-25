@@ -17,7 +17,12 @@ package game
 //     getMapsByActivities) lead to it;
 //   - the ones from before that entrance (2018 to 2020) get its picture, which every
 //     later row has (config_client.entrance_bg): without one the client counts none
-//     as an event to enter, and the entrance said "No active event".
+//     as an event to enter, and the entrance said "No active event";
+//   - the ones whose row doesn't name the event's points get them
+//     (config_client.PTID): the client shows by it the points earned, the button of
+//     the shop that takes them and the icon of the day's bonus, which until 2023 it
+//     showed on every event's map [client of 2021: view/battle/levelscene.lua, ptTotal,
+//     actExchangeShopBtn].
 //
 // A modified client does the rest (the Heart-Linking PT page's
 // button, getLastMapForActivity keeping to the event asked for).
@@ -135,17 +140,70 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 			link = event.maps[0]
 		}
 		links[event.name] = link
+		points := eventMapPoints(event.activities)
 		for _, id := range event.maps {
 			key := strconv.FormatUint(uint64(id), 10)
 			set("activity_template", key, "config_client.fightLinkActID", link)
 			if !pictured[id] {
 				set("activity_template", key, "config_client.entrance_bg", eventEntrancePicture)
 			}
+			if points != 0 && !namesPoints(id) {
+				set("activity_template", key, "config_client.PTID", points)
+			}
 			if event.name == main {
 				set("activity_template", key, "config_client.order", 0)
 			}
 		}
 	}
+}
+
+// eventMapPoints is the PT of an event's maps, a resource: the one its ranking counts,
+// which is where the client looks for it (ActivityProxy.GetPTActivityByRes); among
+// several, one its shop takes or its points page counts. 0 without one.
+func eventMapPoints(activities []uint32) uint32 {
+	pts := eventLinkPTs()
+	charged, counted := map[uint32]bool{}, map[uint32]bool{}
+	for _, id := range activities {
+		for _, pt := range pts.shops[id] {
+			charged[pt] = true
+		}
+		counted[pts.pages[id]] = true
+	}
+	best, value := uint32(0), 0
+	for _, id := range activities {
+		config := activityConfigs[id]
+		if config.Type != activityTypePtRank || config.ConfigID == 0 {
+			continue
+		}
+		var data []uint32 // {drop type, …}, or a number when it is a resource
+		if json.Unmarshal(config.ConfigData, &data) == nil && len(data) > 0 && data[0] != dropTypeResource {
+			continue
+		}
+		rank := 1
+		if counted[config.ConfigID] {
+			rank += 1
+		}
+		if charged[config.ConfigID] {
+			rank += 2
+		}
+		if rank > value {
+			best, value = config.ConfigID, rank
+		}
+	}
+	return best
+}
+
+// namesPoints tells a map activity whose row names its points.
+func namesPoints(id uint32) bool {
+	var client map[string]json.RawMessage
+	_ = json.Unmarshal(activityClients()[id], &client) // "" in the ones with nothing to say
+	for _, key := range []string{"PT_ACT", "PTID", "ptId"} {
+		var point uint32
+		if json.Unmarshal(client[key], &point) == nil && point != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // eventEntrancePicture is the picture of Campaign's event entrance in the rows that

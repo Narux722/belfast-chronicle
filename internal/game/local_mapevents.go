@@ -48,8 +48,9 @@ const (
 )
 
 type mapEvent struct {
-	name string
-	maps []uint32 // its type 12 activities
+	name       string
+	maps       []uint32 // its type 12 activities
+	activities []uint32 // all of them
 }
 
 // rotationMapEvents are the active rotation's id and its events with maps,
@@ -72,7 +73,7 @@ func rotationMapEvents() (string, []mapEvent) {
 			}
 		}
 		if len(maps) > 0 {
-			events = append(events, mapEvent{name: event.Name, maps: maps})
+			events = append(events, mapEvent{name: event.Name, maps: maps, activities: event.Activities})
 		}
 	}
 	return rotation.ID, events
