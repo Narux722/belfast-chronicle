@@ -145,8 +145,9 @@ func (game *Game) scheduleDay(client *connection.Client, watch *dayWatch, from t
 //     points alone don't);
 //   - the tasks a running task activity got since yesterday (SC_20203: the
 //     cruise pass opens a battlepass_task_group each week), only for the
-//     activities the client already has (TotalTaskProxy reads
-//     ActivityProxy:getActivityById(act_id), nil for one that just started);
+//     activities the client has (TotalTaskProxy reads
+//     ActivityProxy:getActivityById(act_id)): the ones of before and, motor:,
+//     the ones that open today, told right before (dayactivities.go);
 //   - then SC_20015: the server's day changed, ProxyRegister runs its
 //     DayCall right away (TaskProxy accepts the activity tasks again,
 //     TotalTaskProxy drops the ended ones) instead of after 30 seconds.
@@ -210,7 +211,13 @@ func (game *Game) newDay(client *connection.Client, day time.Time) error {
 			return err
 		}
 	}
-	if added := newActivityTasks(day); len(added.Info) > 0 {
+	// motor: the activities that open today, before what hangs from them (dayactivities.go)
+	var opened map[uint32]bool
+	dayPart(client.CommanderID, "the activities that opened", func() (err error) {
+		opened, err = game.activitiesNewDay(ctx, client, day)
+		return err
+	})
+	if added := newActivityTasks(day, opened); len(added.Info) > 0 { // motor: idem
 		if err := client.Push(added); err != nil {
 			return err
 		}
@@ -248,7 +255,8 @@ func dayPart(commander uint32, name string, run func() error) {
 // newActivityTasks are the tasks the task activities running both before
 // day and after it got at day, with no progress yet. A cruise week opens a
 // second past midnight (GetServerOverWeek is a ceiling).
-func newActivityTasks(day time.Time) *protobuf.SC_20203 {
+// motor: and all the ones of the activities opened today (dayactivities.go).
+func newActivityTasks(day time.Time, opened map[uint32]bool) *protobuf.SC_20203 {
 	before := map[uint32][]uint32{}
 	for _, activity := range openTaskActivities(day.Add(-time.Second)) {
 		for _, task := range activity.tasks {
@@ -258,7 +266,7 @@ func newActivityTasks(day time.Time) *protobuf.SC_20203 {
 	added := &protobuf.SC_20203{}
 	for _, activity := range openTaskActivities(day.Add(time.Second)) {
 		had, ok := before[activity.id]
-		if !ok {
+		if !ok && !opened[activity.id] { // motor: idem
 			continue
 		}
 		info := &protobuf.ACT_TASK_LIST{ActId: proto.Uint32(activity.id)}
