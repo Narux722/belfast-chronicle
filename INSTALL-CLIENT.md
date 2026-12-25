@@ -1,8 +1,14 @@
 # Installing the server and the game client
 
+This guide installs the **single-player setup**: this branch and the game with its client pack.
+
+> **To play with the official game, unmodified, this is not the guide.** That is the [`core`](https://github.com/Narux722/belfast-chronicle/tree/core) branch, and its [INSTALL.md](https://github.com/Narux722/belfast-chronicle/blob/core/INSTALL.md#with-the-official-client-step-by-step) installs it step by step, without a client pack.
+
 This branch works with a **client pack**, kept in its own repository, [belfast-client-pack](https://github.com/Narux722/belfast-client-pack): the bundles the server's local CDN gives the game (patched scripts and tables, event screens recovered from older official asset lists, the art of each rotation), the game's icons for the back-office, and the local CDN's configuration. With the pack, the official EN game becomes the client this branch is made for the first time it is opened: nothing is copied into the device by hand and no tool other than the server is needed.
 
-This guide takes a Windows PC with nothing installed to the game's main screen. It was followed step by step on a new Android instance with only the published pieces (see [How it was tested](#how-it-was-tested)). [INSTALL.md](INSTALL.md) covers the server's own options in more depth.
+It takes a Windows PC with nothing installed to the game's main screen. It was followed step by step on a new Android instance with only the published pieces (see [How it was tested](#how-it-was-tested)). [INSTALL.md](INSTALL.md) covers the server's own options in more depth.
+
+**The version**: everything here is made for the EN client **9.4.85** (game 9.4.3). The official game moves on (9.4.88 on 2026-12-24); the server keeps yours on 9.4.85, and the pack, the server and the game are raised together, in a release.
 
 ## What you need
 
@@ -113,24 +119,39 @@ pause
 
 ### Choosing the rotation
 
-The server opens past events in rotations: 20 of them, each a period of the EN calendar (`r01` to `r20`, from August 2018 on), with that period's events, banners, shops, packs and cruise pass. The data comes with `r19` running.
+The server opens past events in rotations: 20 of them, each a period of the EN calendar (`r01` to `r20`, from August 2018 on), with that period's events, banners, shops, packs and cruise pass. The data comes with `r19` running. [The README](README.md#the-rotations) lists what each one holds.
 
-**Start with `r11`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony), **`r19`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog) or **`r20`** (December 2026: To You, My Hero). With part of `r12`, they are the rotations played in the game; the others pass the server's checks and every screen of theirs was walked through, but nobody played them to the end yet.
+Which one to begin with:
+
+- **`r01`** (August 2018 to April 2019), to go through the history in order.
+- **`r11`** (December 2023 to May 2024: Light-Chasing Sea of Stars, Snowrealm Peregrination, Heart-Linking Harmony), **`r19`** (August to December 2026: Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog) or **`r20`** (December 2026: To You, My Hero), for the ones a person has played. In the others every screen was opened and looked at, but nobody has played them from beginning to end.
 
 With the server stopped:
 
 ```
 bin\belfast.exe events list
-bin\belfast.exe events use r11
+bin\belfast.exe events use r01
 ```
 
-`list` shows each rotation's period and events (`*` marks the running one); `use` switches and the next start serves that rotation's art and table rows. `events check r11` reports, piece by piece, what of a rotation the client can show. Progress in each rotation is kept apart: switching back returns to where it was. `events official` goes back to the official calendar of the client's version.
+`list` shows each rotation's period and events (`*` marks the running one); `use` switches and the next start serves that rotation's art and table rows. `events check r01` reports, piece by piece, what of a rotation the client can show. Progress in each rotation is kept apart: switching back returns to where it was. `events official` opens the official calendar of the client's version instead of a rotation.
 
 Switching rotations later works the same way; the game then downloads a few megabytes the next time it is opened.
 
 ### Company: the bots
 
-The server can fill the exercises, your guild and META Showdown with made-up commanders. They are off as the data comes. Each part is a file in `data/EN/server`: `exercise_bots.json` (rivals and their ranking), `guild_bots.json` (members for the guild you create), `bot_guilds.json` (guilds on the join page, only to look at) and `world_boss.json` (other commanders' bosses; this one also makes the summons free). To turn one on, copy the file to `data/EN/server/profiles/<name>/`, set `"enabled": true` in the copy, choose that profile (`bin\belfast.exe profile use <name>`, with the server stopped) and start the server. The commander has to be level 11 for the guild, which costs 300 gems to create.
+The server fills the Exercises, your guild and META Showdown with made-up commanders, and nothing has to be done for it. In the guild they join the one **you create**, from commander level 11 and for 300 gems, as in the official game; the guilds of the join page are theirs, and only to look at.
+
+Each part is a file in `data/EN/server` with an `"enabled"` switch: `exercise_bots.json` (rivals and their ranking), `guild_bots.json` (the members of your guild), `bot_guilds.json` (the guilds of the join page) and `world_boss.json` (other commanders' META bosses).
+
+### Changing how it plays
+
+As it comes, prizes, costs, timers and rates are the official ones, and an event goes day by day from the moment you choose its rotation. To change that, choose a profile, with the server stopped:
+
+```
+bin\belfast.exe profile use custom
+```
+
+`custom` plays the same and has one number for each thing that is won, spent or waited, in the files of `data/EN/server/profiles/custom`. The switches that go further (every day of an event open at once, a dorm of ten ships a floor, resources that refill, short waits…) are the files of `data/EN/server` that come with `"enabled": false`: copy the one you want to the profile and turn it on there. The [README](README.md#making-it-yours-profiles) lists them all.
 
 ## 4. The emulator
 
@@ -244,6 +265,7 @@ The game, the server and the client pack go together: update the three. What you
 ## Troubleshooting
 
 - **The game updates itself or reaches the official servers.** Both gateways must point at the server (`belfast hosts status`) and the version must be pinned (`belfast version`). Always close the game before stopping the server.
+- **You want to go back to the official servers.** Clear the game's data first (`adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`): it takes the pack's files out of the game. Then `belfast hosts release`. Never take a game with the pack to the official servers.
 - **The game stays on LOADING after a download.** Close it and open it again.
 - **Events or shops don't match the server.** The game didn't read the server's table changes. The client writes a line about them to the device's log when it starts: `adb -s 127.0.0.1:16384 logcat -d | findstr server-tables` shows how many rows it read (`[server-tables] 6945 rows…` with the shipped data), or that they were not loaded.
 - **The local CDN doesn't start.** The log says which configuration it read (`LocalCDN/Load`); without `client-pack/local_cdn.json` and without a file of the installation's own it stays off, and the game downloads the official client.
@@ -259,7 +281,7 @@ On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6
 - Installing the APK took 3 s and copying the OBB 49 s. `belfast doctor` found everything in place before the first start.
 - The first start got 9.4.85 from the server and its lists from the pack, without asking the official servers for them. MuMu Player shows an ad over the game the first time: close it with its ×.
 - The full download is 30.3 GB, 17.8 GB without the extras. The basic one is 1.7 GB and took a minute and a half; after it the game went straight to its title screen, with the notification permission answered at step 5.
-- The game then had the 1,169 bundles the pack adds, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with `r11`). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
+- The game then had the 1,169 bundles the pack added then, the repaired ones of its main list and the server's table changes (`[server-tables] 7040 rows` with the rotation of December 2023). The repaired furniture of Private Quarters isn't in the basic download: it comes with that mode's own files.
 - With the publisher's User Agreement accepted, the game's own login panel, in English, registered a username and entered the server. A new commander played the prologue's battle, built a first ship, cleared 1-1 and claimed its first rewards, with the running rotation's art on the main screen and its events open in the Events panel. Neither the server nor the game logged an error.
 - It ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 
