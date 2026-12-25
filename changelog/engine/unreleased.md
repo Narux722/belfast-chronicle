@@ -189,6 +189,7 @@ The longest list of fixes so far. What a player notices first:
 - **What no source gives of eight mechanics** is now an estimate of the engine's, marked as such in its code: what a map's "?" boxes hold, Puzzle Connect's fragments from the campaign, the bubbles of the inn and of the frontier town, a Mall Manjuu's attributes, the last Zuma rounds, an ordinary red envelope's coins and oil, and the blueprints of a Blueprint Completion Plan. Before, they gave nothing.
 - **A mail or a compensation with the same META ship twice** (the two tracks of a cruise pass) shows the crystals of both. The game turned one of them into crystals, and the others' came up at the next login.
 - **A retrofit item given again** by the rerun of its event comes as its keepsake when you have it already, or the ship retrofitted: the display version of the Wattage Amplifier and Essex's commemorative Urgent To-Dos.
+- **The medals and trophies of the events** (104 pieces of backyard furniture) keep the day they were obtained, which the yearly summaries show. After logging in again a summary read as if they had never been obtained. The ones you already have keep no day.
 
 ## Ships, research and commissions
 

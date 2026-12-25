@@ -78,6 +78,7 @@ type furnitureConfig struct {
 	Type        uint32 `json:"type"`
 	Comfortable uint32 `json:"comfortable"`
 	Count       uint32 `json:"count"`
+	GetTimeNote uint32 `json:"is_get_time_note"` // motor: 1, it keeps the day it was got (furnituretimes.go)
 }
 
 // furniture_shop_template row, what BuyFurnitureCommand prices
@@ -493,6 +494,12 @@ func (game *Game) dorm(ctx context.Context, queries *db.Queries, commander db.Co
 	list := make([]*protobuf.FURNITUREINFO, len(furniture))
 	for i, row := range furniture {
 		list[i] = &protobuf.FURNITUREINFO{Id: proto.Uint32(row.FurnitureID), Count: proto.Uint32(row.Count)}
+		// motor: the day a commemorative piece was got (furnituretimes.go)
+		if got, err := furnitureTime(ctx, queries, commander.ID, row.FurnitureID); err != nil {
+			return nil, err
+		} else if got > 0 {
+			list[i].GetTime = proto.Uint32(got)
+		}
 	}
 	inDorm, err := queries.ListDormShips(ctx, commander.ID)
 	if err != nil {
