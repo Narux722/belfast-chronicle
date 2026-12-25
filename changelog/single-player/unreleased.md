@@ -155,6 +155,7 @@ The scripts and screens the official 9.4.88 has wrong are repaired in the pack, 
 - **Screens that stayed loading**: the medals of Senran Kagura (r10), World in Picture the second time (r08), the coins at the top of the sixth anniversary's island (r09), where no option with a cost could be picked either, the castle's banquet (r09), the boss rush rewards of Frostfall (r08), the clue book of Letters from Valley Hospital (r14) and the bounty board in the harbour town of Tempesta and the Sleeping Sea (r13), which belongs to another event and is now only scenery.
 - **The maps of Springtide Inn Online** (r17) and of World-Spanning Arclight (r05) can be started.
 - **A window opened over one that no longer existed** stayed under the screen until the game was opened again.
+- **Three minigames stopped halfway**: New Year's Challenge (r03) and Cake Defender (r05) as they began, and The Warrior's Special Training (r02) as it gave its prize.
 
 ### Playing
 
@@ -168,7 +169,10 @@ The scripts and screens the official 9.4.88 has wrong are repaired in the pack, 
 
 ### Events and screens
 
+- **Every construction banner is the one its run had** in the English game, with the ships it features and its dates, from Strive, Wish and Strategize to the last one. The game keeps a handful of pictures and draws each event's over the one before: most banners showed another event's ships.
 - **Each event button of the main screen** has the picture and the destination of its event, in every rotation.
+- **The event screens of 2018 to 2021 are laid out as the English client had them.** The game draws them today on the Chinese layout, with their signs squeezed and some numbers over the text.
+- **Collect in the Check Rewards window** of an event's points did nothing on almost every page. It collects every phase that is ready.
 - **Doors that were missing in the events bar**: Operation Valentine (r17), Turmoil in the Ninja Castle and its onsen (r16), Manjuu Plaza (r03) and the plazas of r05 and r06.
 - **The screens of the events that came back**, in English: Black Friday 2023 and 2024, the plazas and minigames of 2021 and 2022, their banners and their shops. The dates a page shows are those of its own run in more of them.
 - **Art that didn't show**: the boss of a guild operation, the ship of the defeat screen, the Bulin hidden in the Depot (r14), furniture of four rooms of Private Quarters and the glows of some twenty event pages, which came as squares of colour.
