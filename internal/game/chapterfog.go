@@ -32,9 +32,9 @@ package game
 // misc_arg fog lists them, from every base standing to none (121 to 123, 124
 // to 127), "Air Support I (Enemy)" to "All enemy land bases have been
 // destroyed" [client: chapter_status_effect, strategy_data_template 1009 to
-// 1015]. The harbour stages have theirs (chapterharbour.go), and so does the
-// Floating Fortress of Inverted Orthant; the other stages' land bases (coastal
-// guns, docks) aren't placed.
+// 1015]. The harbour stages have theirs (chapterharbour.go), and so do the
+// Floating Fortress of Inverted Orthant and the stages with coastal guns
+// (chapterguns.go).
 
 import (
 	"context"
@@ -96,7 +96,7 @@ func (template *chapterTemplate) readFog(row chapterConfig) {
 	for _, base := range bases {
 		// a harbour and its guns too (chapterharbour.go), and the Floating
 		// Fortress, whose side the client draws by the status (chapterevents.go)
-		if template.fog || harbour || base[2] == landBaseAirport {
+		if template.fog || harbour || base[2] == landBaseAirport || landBases()[base[2]].Type == landBaseCoastalGun {
 			template.landBases = append(template.landBases, base)
 		}
 	}

@@ -54,6 +54,8 @@ The longest list of fixes so far. What a player notices first:
 - **Operational Handover in an event's stage gives the event's points** of the battles it stands for, besides coins, cores and ships.
 - **A sortie with one fleet and submarines goes on when the submarines are sunk.** The server ended it, with the oil spent and all that was done, while the game went on showing the map.
 - **The Flare Shells of the night maps** are spent, one a battle, as the game counts them.
+- **The coastal artillery of Stars of the Shimmering Fjord**, in the event and in War Archives. The guns stand on the map with their range in red: a fleet that gets into it loses 3% of its HP and a step of its moves, and another enemy fleet comes out. Moving a fleet next to a gun destroys it. There are none in Clearing Mode.
+- **The dockyard of Ashen Simulacrum's SP stage** mends the fleet that stops on it, 8% of its HP every three turns.
 
 ## What battles and stages give
 

@@ -477,7 +477,8 @@ func (game *Game) handleChapterOp(client *connection.Client, req *protobuf.CS_13
 		}
 		reply = session.move(req.GetGroupId(), req.GetActArg_1(), req.GetActArg_2(), odds)
 		if group := session.group(req.GetGroupId()); reply.GetResult() == 0 && group != nil {
-			session.endMove(group) // motor: the events of the cell it stands on (chapterevents.go)
+			session.endMove(group)              // motor: the events of the cell it stands on (chapterevents.go)
+			session.meetLandBases(group, reply) // motor: the coastal guns and the dockyards (chapterguns.go)
 		}
 		session.chaseFleets(reply)   // motor: the Siren fleets that chase (chapterchampionmove.go)
 		session.moveTransport(reply) // motor: the Grand Capture's transport (chaptercapture.go)
@@ -718,6 +719,7 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 	if !walkable[goal] || start == goal {
 		return nil
 	}
+	shelled := session.underGuns() // motor: a path ends where a coastal gun reaches (chapterguns.go)
 	previous := map[[2]uint32][2]uint32{start: start}
 	queue := [][2]uint32{start}
 	for len(queue) > 0 {
@@ -730,7 +732,7 @@ func (session *chapterSession) findPath(fromRow, fromColumn, toRow, toColumn uin
 			}
 			return path
 		}
-		if current != start && (session.enemyAt(current[0], current[1]) != nil || session.unread(current[0], current[1])) { // motor: a Siren fleet too, and a story to read (chapterchampions.go, chapterevents.go)
+		if current != start && (session.enemyAt(current[0], current[1]) != nil || session.unread(current[0], current[1]) || shelled[current]) { // motor: a Siren fleet too, and a story to read (chapterchampions.go, chapterevents.go)
 			continue
 		}
 		for i, delta := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} { // motor: each with its side
