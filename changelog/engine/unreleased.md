@@ -79,6 +79,7 @@ The longest list of fixes so far. What a player notices first:
 - **Bosses of events with a support submarine fleet**: the oil of the end of the battle is each fleet's, with a cap of its own, as the game takes it. The server took less, or another amount, once the stage had been won.
 - **Ships sunk in an event's boss battles** don't lose morale, as in the official game: the client showed it untouched, and the next login 10 less.
 - **The class EXP a battle gives** starts counting at the same EXP as in the game.
+- **The first win of the day in Confluence of Nothingness** multiplies the points of its maps, as the "x5" on the stage says. It multiplied the event's other token.
 
 ## Events
 
