@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 	"unicode"
@@ -333,17 +334,17 @@ func TestLocal_Rotation_NoEmptyTabs(t *testing.T) {
 // of the release, too.
 func TestLocal_DeletedEvents_StagePlaces(t *testing.T) {
 	rows, err := gamedata.Table[struct {
-		Name     string `json:"name"`
-		Profiles string `json:"profiles"`
-		X        string `json:"pos_x"`
-		Y        string `json:"pos_y"`
+		Name     string          `json:"name"`
+		Profiles string          `json:"profiles"`
+		X        json.RawMessage `json:"pos_x"` // a number, or its text
+		Y        json.RawMessage `json:"pos_y"`
 	}]("chapter_template")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for id, row := range rows {
-		x, _ := strconv.ParseFloat(row.X, 64)
-		y, _ := strconv.ParseFloat(row.Y, 64)
+		x, _ := strconv.ParseFloat(strings.Trim(string(row.X), `"`), 64)
+		y, _ := strconv.ParseFloat(strings.Trim(string(row.Y), `"`), 64)
 		if x > 0.7 || x < -0.5 || y > 0.2 || y < -0.5 {
 			t.Errorf("the stage %d (%s) is off its map: %v, %v", id, row.Name, x, y)
 		}
