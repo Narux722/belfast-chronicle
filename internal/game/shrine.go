@@ -1,7 +1,7 @@
 package game
 
 // motor: the New Year shrine's page (activity type 63, SHRINE):
-// 30300, 830, 4203, 4603, 5142, 5720 and 50298, the seven wishes that end in a
+// 30300, 830, 4203, 4603, 5142, 5720, 50298 and 51707, the seven wishes that end in a
 // New Year's invitation.
 //
 // What the client fixes [client: view/activity/subpages/newyearshrinepage.lua
@@ -15,13 +15,15 @@ package game
 //   - a wish is made in the shrine's mini-game, not in the page: the game adds
 //     one to data2 of the open shrine activity after its CMD_SPECIAL_GAME op 2
 //     answers. In the shrines with shipgirls' cards (Shrine2022View and the
-//     winter one of 2025) the card game's op 2 counts; in the older ones, the
+//     winter ones of 2025 and 2026) the card game's op 2 counts; in the older ones, the
 //     commander's wish;
 //   - CS_11202 cmd 1 takes the prize: the page asks with the last day come,
 //     that many wishes made and data1 0, and sets data1 to 1. The days are 7
-//     (MAX_COUNT), config_id's in the 2025 page.
+//     (MAX_COUNT; the client 9.4.88 has them by shrine in activity_event_count,
+//     total_num, the same 7 in the eight).
 //
-// The prize isn't in the client's rows. [wiki EN: Vacation Resort,
+// The prize isn't in the client's rows (activity_event_count names a drop that only
+// the official server has). [wiki EN: Vacation Resort,
 // Light-Chasing Sea of Stars, Substellar Crepuscule ("Complete the mini-game
 // each day for seven (7) days to get the Blessings and New Year's Invitations
 // <year>"); its notices of 2020-12-29 and 2021-12-29 ("Collect 7 Origami Cranes to
@@ -45,13 +47,12 @@ import (
 
 const (
 	activityTypeShrine = 63 // ACTIVITY_TYPE_SHRINE
-	shrineDays         = 7  // NewYearShrinePage.MAX_COUNT
-	shrineDaysByConfig = 50298
+	shrineDays         = 7  // NewYearShrinePage.MAX_COUNT, activity_event_count's total_num
 )
 
 // shrinePrizes are the invitations, by activity: New Year's Tidings (2019-12),
 // New Year's Invitation (2020-12), (New Year 2022), (New Year 2023), (2024),
-// (2025) and Wish-Fulfilling Card (2026).
+// (2025) and Wish-Fulfilling Card (2026) and (2027).
 var shrinePrizes = map[uint32]uint32{
 	30300: 59940,
 	830:   60105,
@@ -60,6 +61,7 @@ var shrinePrizes = map[uint32]uint32{
 	5142:  60457,
 	5720:  60519,
 	50298: 60565,
+	51707: 62010,
 }
 
 var (
@@ -67,15 +69,6 @@ var (
 	errShrineTaken = refusal{"the shrine's prize was taken already", resultFailed}
 	errShrinePrize = refusal{"the shrine's prize isn't known", resultFailed}
 )
-
-// shrineDaysOf is how many wishes the page asks for: 7, config_id's in the
-// page of 2025 (maxDay).
-func shrineDaysOf(config activityConfig) int {
-	if config.ID == shrineDaysByConfig && config.ConfigID > 0 {
-		return int(config.ConfigID)
-	}
-	return shrineDays
-}
 
 // shrineInfo is the page's data3: the days count from the activity's start.
 func shrineInfo(config activityConfig, info *protobuf.ACTIVITYINFO) {
@@ -247,8 +240,7 @@ func (game *Game) shrineOperation(client *connection.Client, config activityConf
 		if state.Data1 != 0 {
 			return errShrineTaken
 		}
-		days := shrineDaysOf(config)
-		if activityDayIndex(config, now) < days || int(state.Data2) < days {
+		if activityDayIndex(config, now) < shrineDays || int(state.Data2) < shrineDays {
 			return errShrineEarly
 		}
 		prize := shrinePrizes[config.ID]

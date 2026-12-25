@@ -408,6 +408,9 @@ func activityOperation(kind uint32) activityOperationFunc {
 	// motor: the sign-in done by hand (manualsign.go)
 	case activityTypeManualSign:
 		return (*Game).manualSignOperation
+	// motor: the gift for owning outfits (buyskingift.go)
+	case activityTypeBuySkinGift:
+		return (*Game).skinGiftOperation
 	// motor: the turntable of missions (turntable.go)
 	case activityTypeTurntable:
 		return (*Game).turntableOperation

@@ -554,6 +554,202 @@ ins_message_list: {
 }
 
 ins_message_list: {
+  id: 689
+  time: 1798153200
+  text: "Calling Agent Zero, calling Agent Zero! Agent One has failed to infiltrate the warehouse and needs your rescue right now!"
+  picture: "https://patchwiki.biligame.com/images/blhx/9/98/0uelet11jhghb8u6s8npa0qxuzu7dvg.png"
+  player_discuss: {
+    id: 689
+    time: 0
+    text_list: "What's Plan B?"
+    text_list: "Agent Zero, standing by! Send me the coordinates!"
+    text: ""
+  }
+  npc_discuss: {
+    id: 7767
+    time: 1798154640
+    text: "Why does this window look kinda familiar, nya?"
+    npc_reply: 7768
+    npc_reply: 7769
+    npc_reply: 7770
+  }
+  npc_discuss: {
+    id: 7763
+    time: 1798153980
+    text: "You're a secret agent, and yet you carry a violin case... There's really a submachine gun in it, isn't there?"
+    npc_reply: 7764
+    npc_reply: 7765
+    npc_reply: 7766
+  }
+  npc_discuss: {
+    id: 7760
+    time: 1798153440
+    text: "Ooh... Is this a teaser for some spy movie? That set looks so real!"
+    npc_reply: 7761
+    npc_reply: 7762
+  }
+  npc_reply: {
+    id: 7770
+    time: 1798155000
+    text: "I've been exposed. Commencing Plan B."
+  }
+  npc_reply: {
+    id: 7769
+    time: 1798154880
+    text: "The more I look at it, the more familiar it gets, nya... Lemme think... Isn't this my warehouse, nya?!"
+  }
+  npc_reply: {
+    id: 7768
+    time: 1798154760
+    text: "You're imagining things. Imagining things."
+  }
+  npc_reply: {
+    id: 7766
+    time: 1798154340
+    text: "No, it really is just an ordinary violin..."
+  }
+  npc_reply: {
+    id: 7765
+    time: 1798154220
+    text: "Oh. So it's a submachine gun disguised as a violin."
+  }
+  npc_reply: {
+    id: 7764
+    time: 1798154100
+    text: "No, there's only a violin in it."
+  }
+  npc_reply: {
+    id: 7762
+    time: 1798153680
+    text: "Ahem. Let's go with that."
+  }
+  npc_reply: {
+    id: 7761
+    time: 1798153560
+    text: "Hm, indeed. Even the pose she got stuck in is flawless."
+  }
+  good: 1000
+  is_good: 0
+  is_read: 0
+  oalist_pic: ""
+}
+
+ins_message_list: {
+  id: 20020
+  time: 1798149600
+  text: "Have you all noticed? The closer New Year's Eve gets, the faster time flies!\nJust a few days ago, the end of the year seemed so far away. Then, in the blink of an eye, the calendar was down to its last few pages.\nSome are already getting the fireworks ready. Some are carefully planning the little ritual they absolutely must finish before midnight. And some say it's \"no different from any other day\" while they've quietly set the whole night aside for the Commander...\nCome to think of it, from the day we first came to the port to now, with yet another year about to end at the Commander's side, so many years have gone by before we knew it.\nThe lively times, the quiet times, the busy times, the lazy times... They've all turned into shining memories, and they've made us who we are today.\nHeheh, that's enough getting sentimental! So! Just who's getting ready to pay the Commander a surprise visit that night?! Names, please!"
+  picture: "https://patchwiki.biligame.com/images/blhx/2/25/dgf16iy1xylu6mngoznjn37yfadzgct.png"
+  player_discuss: {
+    id: 20020
+    time: 0
+    text_list: "I can't wait to see the new year in with everyone."
+    text_list: "...Looks like it's going to be a sleepless night."
+    text: ""
+  }
+  npc_discuss: {
+    id: 100686
+    time: 1798153320
+    text: "I think... the real challenge of New Year's Eve is choosing between dozing off and staying up until midnight."
+    npc_reply: 100687
+    npc_reply: 100688
+    npc_reply: 100689
+  }
+  npc_discuss: {
+    id: 100684
+    time: 1798152900
+    text: "Barbecue pork buns! Soup dumplings! Sesame custard and red bean buns!"
+    npc_reply: 100685
+  }
+  npc_discuss: {
+    id: 100683
+    time: 1798152600
+    text: "More than fireworks, is there anything good to eat...? It's New Year's Eve, so eating a little extra should be perfectly reasonable, right?"
+  }
+  npc_discuss: {
+    id: 100682
+    time: 1798152300
+    text: "Will there be fireworks this year, too? I'd better pick a good spot ahead of time."
+  }
+  npc_discuss: {
+    id: 100681
+    time: 1798152000
+    text: "What a lively New Year's Eve. I feel like it'll be fun no matter where I go~"
+  }
+  npc_discuss: {
+    id: 100680
+    time: 1798151700
+    text: "Who's getting ready? You should be asking who isn't."
+  }
+  npc_discuss: {
+    id: 100679
+    time: 1798151400
+    text: "Please line up in order, everyone, and don't crowd the potted plants by the door..."
+  }
+  npc_discuss: {
+    id: 100678
+    time: 1798151100
+    text: "Hehe, everyone is so eager. Then I had better begin deploying my conquest a little early."
+  }
+  npc_discuss: {
+    id: 100676
+    time: 1798150680
+    text: "It only comes once a year, after all. Of course I want to be a little closer to the Commander, and then a little closer still~"
+    npc_reply: 100677
+  }
+  npc_discuss: {
+    id: 100674
+    time: 1798150260
+    text: "Who'd do something like that?! I've just decided in advance that, if I can't sleep, I'll happen to walk past the Commander's room and happen to feel like seeing what the Commander's up to! That's all!"
+    npc_reply: 100675
+  }
+  npc_discuss: {
+    id: 100672
+    time: 1798149840
+    text: "One does not share an operation this secret with one's rivals in love~"
+    npc_reply: 100673
+  }
+  npc_reply: {
+    id: 100689
+    time: 1798153680
+    text: "If you need your sleepiness cut away, come to me."
+  }
+  npc_reply: {
+    id: 100688
+    time: 1798153560
+    text: "Like you'd do any better..."
+  }
+  npc_reply: {
+    id: 100687
+    time: 1798153440
+    text: "I can already picture someone curled up in a blanket, yawning away while she hangs on for the bell..."
+  }
+  npc_reply: {
+    id: 100685
+    time: 1798153020
+    text: "Beef buns~ Cilantro buns~ And pan-fried soup buns~"
+  }
+  npc_reply: {
+    id: 100677
+    time: 1798150800
+    text: "If the first \"Happy New Year\" I say could be to the Commander, that would be a lovely start."
+  }
+  npc_reply: {
+    id: 100675
+    time: 1798150380
+    text: "Yep! It just so happens to work out like that!"
+  }
+  npc_reply: {
+    id: 100673
+    time: 1798149960
+    text: "That's right. First come, first served~"
+  }
+  good: 400
+  is_good: 0
+  is_read: 0
+  oalist_pic: "https://patchwiki.biligame.com/images/blhx/2/25/dgf16iy1xylu6mngoznjn37yfadzgct.png"
+}
+
+ins_message_list: {
   id: 20019
   time: 1797454800
   text: "Hello, dear readers! Welcome to Letters to the Editor-in-Chief, the special column of Dash of Romance Publishing! I'm your editor-in-chief, Le Fantasque!\nThe letters you've all been sending in have piled up again today, and I just can't wait to open them and share them with you~\n––\nQ: Editor-in-Chief Fantasque, when will I get to be the editor-in-chief?\nA: Wow, you're going for the jugular with the very first question?\nQ: Just kidding~ I'm only curious about why you founded Dash of Romance Publishing.\nA: That's a good question~ The way we see it, romance should never be bound by any framework! There is romance everywhere in life. It's only missing the chance to be told~ Our publishing house exists to discover all those romantic things in everyday life!\nQ: I have a story I'd like to submit. The main character is a magical girl who fights every day to save the world, and the way she transforms is that she has to hide under the Commander's desk and shout \"Romance Beam!\" three times. Would you be interested?\nA: Wow! What a unique premise! Here at Dash of Romance Publishing, we welcome romance in every shape and form, as long as you're willing to write it~ What about you, the readers of this column? Would you like to read a story like that?\nQ: Twenty pounds of potatoes, ten pounds of beef, five pounds of onions, eight pounds of carrots, some scallions, ginger, and garlic...\nA: Is this... Could this be the cafeteria's shopping list? But that's okay! This is romantic, too! I'm already picturing the scene... \"In the port, there is a cafeteria that stays open late into the night. No matter how late you open that door, you will find the Commander smiling under the warm lights, waiting to ask you, 'What would you like to eat today?'\" Whoever sent this in, please, you simply must keep your submissions coming! Could you include this week's menu next time?\n––\nAnd that's all for this edition of Letters to the Editor-in-Chief! What kind of stories would you like to see in the next issue? Do you have any good suggestions for our merchandise? I'm looking forward to your comments, so hurry up and fill the comments section!"
