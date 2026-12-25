@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"slices"
 	"testing"
 	"time"
@@ -209,8 +210,8 @@ func TestLocal_Bots_AnotherRotation(t *testing.T) {
 	}
 }
 
-// TestLocal_Bots_AllOff: with the files as the package brings them (off), the
-// bots add nothing anywhere.
+// TestLocal_Bots_AllOff: the package brings the bots on, and with their files
+// turned off they add nothing anywhere.
 func TestLocal_Bots_AllOff(t *testing.T) {
 	census := shippedCensus(t)
 	seatedGuildBots(t, census) // members left from when they were on
@@ -223,7 +224,11 @@ func TestLocal_Bots_AllOff(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		contents := string(raw)
+		const on, off = `"enabled": true`, `"enabled": false`
+		if !strings.Contains(string(raw), on) {
+			t.Errorf("%s comes turned off", file.name)
+		}
+		contents := strings.Replace(string(raw), on, off, 1)
 		withConfig(t, file.name, &contents, file.load)
 		if err := file.load(); err != nil {
 			t.Fatal(err)
