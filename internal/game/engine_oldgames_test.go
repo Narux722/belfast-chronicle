@@ -160,7 +160,7 @@ func TestEngine_Expedition_BattleFoundTold(t *testing.T) {
 		game := newGame(t)
 		c := newTestCommander(t, game.DB, time.Now())
 		openedDaysAgo(t, act, activityTypeExpedition, 0)
-		for cell := uint32(1); cell <= 35 && found[true] == 0; cell++ {
+		for cell := uint32(1); cell <= 35 && (found[true] == 0 || found[false] == 0); cell++ {
 			client := fakeClient(c.ID)
 			if err := game.handleActivityOperation(client, &protobuf.CS_11202{ActivityId: proto.Uint32(act), Cmd: proto.Uint32(1), Arg1: proto.Uint32(cell)}); err != nil {
 				t.Fatal(err)
