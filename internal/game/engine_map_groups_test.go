@@ -118,8 +118,10 @@ func (session *chapterSession) reach(group *protobuf.GROUPINCHAPTER_P13) (enemie
 	return enemies, cells
 }
 
-// travel takes a fleet to a cell it can reach, through the portals on the way.
-// A wall that turns up in it (the labyrinth's) ends the trip there.
+// travel takes a fleet to a cell it can reach, through the portals on the way and
+// stopping where a coastal gun reaches.
+// A wall that turns up in it (the labyrinth's), or a fleet a gun brings, ends the trip
+// there.
 func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTER_P13, target [2]uint32) {
 	t.Helper()
 	for range 20 {
@@ -138,17 +140,28 @@ func travel(t *testing.T, session *chapterSession, group *protobuf.GROUPINCHAPTE
 					goal, least = event.at, far[target]
 				}
 			}
-			if _, far := session.reach(group); least < 0 && far[target] == 0 && session.hasWalls() {
+			// or the cell under a gun it can walk to from which the target is nearest
+			for at := range session.underGuns() {
+				if session.findPath(group.GetPos().GetRow(), group.GetPos().GetColumn(), at[0], at[1]) == nil {
+					continue
+				}
+				if _, far := session.reach(&protobuf.GROUPINCHAPTER_P13{Pos: cellPos(at[0], at[1])}); far[target] > 0 && (least < 0 || far[target] < least) {
+					goal, least = at, far[target]
+				}
+			}
+			if _, far := session.reach(group); least < 0 && far[target] == 0 && (session.hasWalls() || len(session.template.landBases) > 0) {
 				return
 			}
 			if least < 0 {
 				t.Fatalf("%d: no way from %v to %v", session.template.id, group.GetPos(), target)
 			}
 		}
-		if reply := session.move(group.GetId(), goal[0], goal[1], encounterOdds{}); reply.GetResult() != 0 {
+		reply := session.move(group.GetId(), goal[0], goal[1], encounterOdds{})
+		if reply.GetResult() != 0 {
 			t.Fatalf("%d: the move to %v was refused", session.template.id, goal)
 		}
 		session.endMove(group)
+		session.meetLandBases(group, reply)
 		session.springAfterMove()
 		session.info.Round = proto.Uint32(session.info.GetRound() + 1) // the enemy's turn
 	}
