@@ -10,7 +10,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestEngine_Island_ProductionWithStates (an audit of buffs): the time of
+// TestEngine_Island_ProductionWithStates: the time of
 // each cycle of a delegation counts the character's states like the client
 // (CalculateTimeToProductFormula): without states, the usual one; with a +5 %
 // speed on the site (Farming Stat Boost, 8 h), shorter while it lasts; on

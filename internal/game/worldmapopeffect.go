@@ -29,14 +29,14 @@ import (
 //   - 1 / 12 {enemy, -1}: an enemy appears on the event's cell, to be
 //     fought before the event goes on (the alive enemy comes first in
 //     CheckInteractive);
-//   - 5 {task, chance}: a world task is handed out (phase 4 hook);
+//   - 5 {task, chance}: a world task is handed out;
 //   - 9 {event ids}: the events appear on their grid (one per grid entry;
 //     a grid with negative entries is offsets from the event's cell);
 //   - 10 {event ids}: the same, the grid always offsets from the event;
 //   - 11 {event ids}: those events leave the map (all but this one);
 //   - 20 {[row, column]}: the fleet (and the event it runs) moves there
 //     (EffectEventTeleportEvent: the client then focuses on the fleet);
-//   - 21 {ids}: triggers (world task complete_condition 8, phase 4 hook);
+//   - 21 {ids}: triggers (world task complete_condition 8);
 //   - 27 {story, [[option, effect], ...]}: the option picked (act_arg_1,
 //     the effect) runs next;
 //   - 33 {enemy}: that enemy's attachments leave the map;

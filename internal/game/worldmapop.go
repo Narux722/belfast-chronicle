@@ -51,8 +51,7 @@ const (
 var errWorldStamina error = refusal{"not enough action points", 130}
 
 // worldHappenings is what a map operation or a world battle did, for the
-// achievements and tasks (phase 4 hooks: worldTargetsUpdated,
-// worldTasksUpdated).
+// achievements and tasks (worldTargetsUpdated, worldTasksUpdated).
 type worldHappenings struct {
 	Steps     uint32   // cells the fleets moved
 	Events    []uint32 // world_event_data ids that ran an effect

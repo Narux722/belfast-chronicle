@@ -257,8 +257,8 @@ func activityBuffIDs(config activityConfig, lists map[uint32][]*protobuf.KEYVALU
 	return ids
 }
 
-// buildingLevelBuff is the buff of a building at its level (motor, buff audit
-// of 2026-12-06): activity_event_building.buff has one per level (Manjuu
+// buildingLevelBuff is the buff of a building at its level (motor):
+// activity_event_building.buff has one per level (Manjuu
 // Café: Combat Insight I, II, III) and a building is at
 // data1KeyValueList[2]'s level, 1 when absent. The client's
 // ActivityBuff:isActivate holds for every level's (a list condition returns
@@ -347,7 +347,7 @@ func benefitConditionHolds(raw json.RawMessage, config activityConfig, commander
 			return level > n
 		}
 		return false
-	case "pt": // motor: a player resource in [min, max) (ActivityBuff:isActivate, buff audit)
+	case "pt": // motor: a player resource in [min, max) (ActivityBuff:isActivate)
 		if len(parts) < 4 {
 			return false
 		}

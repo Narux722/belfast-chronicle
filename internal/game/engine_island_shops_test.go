@@ -31,7 +31,7 @@ func TestEngine_Island_ShopsOfSeeds(t *testing.T) {
 	}
 }
 
-// TestEngine_Island_RestaurantWithBuffs (an audit of buffs): a dish's price
+// TestEngine_Island_RestaurantWithBuffs: a dish's price
 // adds the assistants' sale price buffs (Sales Boost: +5 % in the
 // restaurants it lists), as the game in its estimate; expired or in another
 // restaurant, nothing.

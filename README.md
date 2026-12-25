@@ -11,6 +11,8 @@ This branch, `core`, is a whole server: it behaves as the official one does for 
 
 **The version matters.** The data here is the EN client's 9.4.85 (game 9.4.3), and the official game moves on without waiting for it: on 2026-12-24 it was already on 9.4.88. The server keeps your game on 9.4.85, so everything goes on working, but what a later version added is not here until this branch is raised to it. Events open on their official dates, up to where the calendar of that version goes.
 
+It is checked that way too: an automated player runs the official game's own scripts, as they are published, against this branch, through hundreds of its screens. The only thing the server refuses is a purchase with real money.
+
 - [What the engine does](#what-the-engine-does)
 - [Engineering](#engineering)
 - [Getting started](#getting-started)
