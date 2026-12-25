@@ -162,7 +162,7 @@ func TestLocal_PagesFinished_OnClaim(t *testing.T) {
 	ctx := context.Background()
 	var list activityConfig
 	for id, config := range activityConfigs {
-		if config.Type != activityTypeTaskList || len(taskListDays(config)) == 0 {
+		if config.Type != activityTypeTaskList || len(taskListDays(config)) == 0 || !listedPages()[id] {
 			continue
 		}
 		if _, open := openActivity(id, now); open && (list.ID == 0 || id < list.ID) {
