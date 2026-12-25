@@ -72,11 +72,11 @@ func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 	if got := outfits[newestRental(outfits)].Ticket; got != 794 {
 		t.Errorf("the voucher of the newest outfit for rent: %d", got)
 	}
-	// the outfits of its time, and r20's three for rent, which cost today's voucher
+	// the outfits of its time, and r20's six for rent, which cost today's voucher
 	want := map[string]int{"r01": 73, "r02": 94, "r03": 189, "r04": 78, "r05": 99, "r06": 90, "r07": 53, "r08": 63, "r09": 41, "r10": 33, "r11": 58,
 		"r12": 50, "r13": 27, "r14": 54, "r15": 38, "r16": 56, "r17": 64, "r18": 34,
 		"r19": 50, // Black Friday brought about three hundred back: only its new ones
-		"r20": 10}
+		"r20": 21}
 	for _, rotation := range config.Rotations {
 		limited := limitedOutfits(config, rotation, outfits, outfitReleases())
 		if len(limited) != want[rotation.ID] {
@@ -87,7 +87,8 @@ func TestLocal_Rotation_EachLimitsItsOutfits(t *testing.T) {
 				t.Errorf("%s: the outfit %d is of %s", rotation.ID, row, own)
 			}
 		}
-		if rotation.ID == "r20" && !slices.Equal(limited, []uint32{71431, 71432, 71433, 71434, 71435, 71436, 71437, 90573, 90574, 90575}) {
+		if rotation.ID == "r20" && !slices.Equal(limited, []uint32{71431, 71432, 71433, 71434, 71435, 71436, 71437, 71438, 71439, 71440, 71441, 71442,
+			71443, 71444, 71445, 90573, 90574, 90575, 90579, 90580, 90581}) {
 			t.Errorf("r20: %v", limited)
 		}
 	}

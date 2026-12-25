@@ -75,7 +75,7 @@ func TestOracle_EventsCheck_OtherSends(t *testing.T) {
 	}
 	// 29 (Valentine's, ACTIVITY_TYPE_LOVE_LETTER) isn't operated: no client
 	// code but its constant names it; its gift comes by mail (valentinemail.go)
-	for _, kind := range []uint32{15, 19, 32, 51, 53, 76, 106, 109, 112, 114, 117, 118, 134, 135, 137, 140} {
+	for _, kind := range []uint32{15, 19, 32, 51, 53, 76, 106, 109, 112, 114, 117, 118, 134, 135, 137, 138, 140} {
 		if !checkClientOperated[kind] {
 			t.Errorf("type %d: missing in checkClientOperated", kind)
 		}

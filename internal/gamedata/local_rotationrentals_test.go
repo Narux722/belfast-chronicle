@@ -162,7 +162,7 @@ func TestLocal_Rotation_EachRentsOutfits(t *testing.T) {
 		if taihou := set[90155]["effect_args"]; (rotation.ID == "r07") != (taihou == "[307074]") {
 			t.Errorf("%s: the row 90155 rents %q", rotation.ID, taihou)
 		}
-		if rotation.ID == "r20" && !slices.Equal(rented, []uint32{90573, 90574, 90575}) {
+		if rotation.ID == "r20" && !slices.Equal(rented, []uint32{90573, 90574, 90575, 90579, 90580, 90581}) {
 			t.Errorf("r20 rents %v", rented)
 		}
 		var open []uint32

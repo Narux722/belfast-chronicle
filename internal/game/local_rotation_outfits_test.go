@@ -60,13 +60,15 @@ func rentWithItsVouchers(t *testing.T, task uint32, outfits int) {
 	}
 }
 
-// TestLocal_Rotation_RentsOutfits_Current: "To You, My Hero" rents its three
-// outfits with the vouchers of its log-in task.
+// TestLocal_Rotation_RentsOutfits_Current: "To You, My Hero" rents its six
+// outfits, three from its start and three from December 24, with the vouchers of
+// its two log-in tasks.
 func TestLocal_Rotation_RentsOutfits_Current(t *testing.T) {
 	if !withRotationActive(t, rotationWith(t, 51701)) {
 		return
 	}
-	rentWithItsVouchers(t, 29215, 3)
+	rentWithItsVouchers(t, 29215, 6)
+	rentWithItsVouchers(t, 29216, 6)
 }
 
 // TestLocal_Rotation_SellsOutfits: the outfits of "To You, My Hero" have dates,

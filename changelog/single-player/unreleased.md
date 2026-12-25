@@ -1,6 +1,6 @@
 # Unreleased
 
-On `dev`, not released yet · engine: [unreleased](../engine/unreleased.md) · EN client 9.4.85 (game 9.4.3) · previous: [v2026.12.10](v2026.12.10.md)
+On `dev`, not released yet · engine: [unreleased](../engine/unreleased.md) · EN client 9.4.88 (game 9.4.3) · previous: [v2026.12.10](v2026.12.10.md)
 
 This file becomes the next version's when it is released.
 
@@ -98,6 +98,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **A mission list begun in a rerun is whole in the page of the first run**: the Parallel Superimposition one opened without its "Log in once" missions, and couldn't be drawn.
 - **Little Prinz Eugen's points are Cake Pt again** (r06): the client draws them as the cookies of Little Cheshire's event.
 - **Pages that use the missions of another list** (the New Year's Eve dinner of r08 with its dishes, the login of Prelude under the Moon in r01) keep it to their end: with the last mission claimed the list counted as over, and the page still needed it.
+- **r20 has what came out on December 24, 2026**: the shrine of the Winter Festival with its seven wishes, the second part of the outfit magazine, A Melodious Message and its Promise Ring, the login with three rental vouchers, and Yorktown's missions in Private Quarters.
 
 ### Shop, packs and outfits
 
@@ -138,7 +139,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 
 ## Client pack
 
-The scripts and screens the official 9.4.85 has wrong are repaired in the pack, and the events that came back bring theirs.
+The scripts and screens the official 9.4.88 has wrong are repaired in the pack, and the events that came back bring theirs.
 
 ### What froze the game or a battle
 
@@ -158,7 +159,7 @@ The scripts and screens the official 9.4.85 has wrong are repaired in the pack, 
 - **Four settings did nothing**: Duplicate Ship Display, L2D Gyroscope Functionality, Fixed L2D Settings and Combat End Notification.
 - **The memory of the Live2D secretaries** is given back when they change: each one kept some 80 MB of the graphics card.
 - **Ships Owned, a piece's "Owned" and the pairs of meowfficers** you named stay right during a session, and the ships lent for the guild's boss stay in their fleet.
-- **The Grand Capture of Ink-Stained Steel Sakura** (r02) can be seen: the official 9.4.85 freezes on it (`grand_capture` in `client_options.json`).
+- **The Grand Capture of Ink-Stained Steel Sakura** (r02) can be seen: the official game freezes on it (`grand_capture` in `client_options.json`).
 
 ### Events and screens
 
@@ -173,7 +174,7 @@ The scripts and screens the official 9.4.85 has wrong are repaired in the pack, 
 
 ## Upgrading
 
-From v2026.12.10, with the game closed and the server stopped: make a backup (`belfast backup`), then replace the binary, the `data` folder and the client pack together. Keep `.cache`, put back your `profile.json`, your `profiles/<name>/` and any `local_cdn.json` you made, and choose your rotation again with `belfast events use <id>`. The game stays 9.4.3 with the assets of 9.4.85.
+From v2026.12.10, with the game closed and the server stopped: make a backup (`belfast backup`), then replace the binary, the `data` folder and the client pack together. Keep `.cache`, put back your `profile.json`, your `profiles/<name>/` and any `local_cdn.json` you made, and choose your rotation again with `belfast events use <id>`. The game is still 9.4.3 and its assets go to 9.4.88, which it asks to download the first time it opens.
 
 - **The rotation file has to be the new one** (`event_rotation.json`): it has 20 rotations, with new numbers. Choose yours by the new one: if you were in `r08`, `belfast events use r14`. Nothing is lost by choosing another: what you did in each rotation is under its new number, and the log says which one you were playing.
 - **The events open day by day.** To keep every day open from the first one, copy `event_unlock.json` to your profile and set `"enabled": true` there before starting the server. If you don't, what you already claimed stays claimed, and the days you had not reached open one by one.

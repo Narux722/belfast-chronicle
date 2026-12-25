@@ -18656,7 +18656,7 @@
   {
    "id": "r20",
    "was": "r14",
-   "name": "[complete] 2026-12 to 2026-12: To You, My Hero (+2 without maps)",
+   "name": "[complete] 2026-12 to 2026-12: To You, My Hero (+4 without maps)",
    "events": [
     {
      "name": "Blueprint Completion Plan – Admiral Nakhimov",
@@ -18719,6 +18719,54 @@
        90573,
        90574,
        90575
+      ]
+     }
+    },
+    {
+     "name": "Private Quarters missions (2026-12)",
+     "official_start": "2026-12-24",
+     "activities": [
+      7508
+     ],
+     "tables": {
+      "shop_template": [
+       71438,
+       71439,
+       71440,
+       71441,
+       71442,
+       71443,
+       71444,
+       71445,
+       90579,
+       90580,
+       90581
+      ]
+     }
+    },
+    {
+     "name": "Year-end festivities 2026",
+     "official_start": "2026-12-24",
+     "activities": [
+      51704,
+      51705,
+      51706,
+      51707,
+      51229
+     ],
+     "tables": {
+      "shop_template": [
+       71438,
+       71439,
+       71440,
+       71441,
+       71442,
+       71443,
+       71444,
+       71445,
+       90579,
+       90580,
+       90581
       ]
      }
     },

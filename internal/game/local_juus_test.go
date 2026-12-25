@@ -132,8 +132,8 @@ func TestLocal_Juus_LastRotationAndCalendar(t *testing.T) {
 				t.Errorf("%s: post %d, known %v, waits %v", name, id, known, !known)
 			}
 		}
-		if asked != 23 {
-			t.Errorf("%s: the game asks for %d posts, expected 23", name, asked)
+		if asked != 25 {
+			t.Errorf("%s: the game asks for %d posts, expected 25", name, asked)
 		}
 	}
 }

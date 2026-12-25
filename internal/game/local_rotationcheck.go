@@ -69,7 +69,7 @@ var (
 		85: true, 87: true, 90: true, 91: true, 92: true, 97: true, 100: true, 102: true, 105: true, 111: true,
 		124: true, 125: true, 127: true, 131: true, 133: true, 142: true, 1001: true,
 		15: true, 19: true, 32: true, 51: true, 53: true, 106: true, 109: true, 112: true, 114: true,
-		117: true, 118: true, 134: true, 135: true, 137: true, 140: true, 76: true, 116: true, 96: true, 99: true, 95: true, 98: true,
+		117: true, 118: true, 134: true, 135: true, 137: true, 138: true, 140: true, 76: true, 116: true, 96: true, 99: true, 95: true, 98: true,
 		107: true,
 		// local (DATE A LANE): the collab boss rush (132) sends cmd 1 and 2
 		// like the boss rush's [client: bossrushtracingcommand.lua,
@@ -151,7 +151,7 @@ var (
 		11: "commission merits", 43: "coloring", 46: "boss ranking", 113: "shop date", 136: "auction",
 		121: "missions by day", 122: "token counter", 116: "frontier town",
 		96: "workbench", 97: "island buildings", 99: "carved gifts", 95: "island", 98: "flower field",
-		132: "collaboration boss rush",
+		132: "collaboration boss rush", 63: "New Year shrine", 138: "gift for outfits",
 	}
 	// checkCountedSubTypes are the task sub types the server counts or works
 	// out (tx.event callers, clienttaskprogress.go, questprogress.go); the
@@ -633,6 +633,8 @@ var miniGameScreens = map[string]string{
 	"IdolMasterView":       "ui/idolmastergameui",
 	"ValentineQteGameView": "ui/valentineqtegamepage",
 	"EatFoodGameView":      "ui/eatfoodgamelayer",
+	// the shrine of 2026 is the one of 2025 with its own cards
+	"WinterFestival2026ShrineView": "ui/winterfestival2025shrineui",
 }
 
 // miniGameMissingUI lists the screens of a mini-game hub's games the client
