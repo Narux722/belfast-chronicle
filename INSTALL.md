@@ -15,10 +15,10 @@ The rest of this file is the server's own options, the same for both.
 
 ## With the official client, step by step
 
-**First, the version.** The `core` branch is made for the EN client **9.4.85** (game 9.4.3, version code 94003). It is not always the official game's latest: on 2026-12-24 that was 9.4.88, and `core` had not been raised to it. You don't lose anything that worked, because the server itself tells the game to stay on 9.4.85; what later versions added (ships, events, screens) is not there. `belfast version official` shows the official version of today. Two things follow from it:
+**First, the version.** The `core` branch is made for the EN client **9.4.88** (game 9.4.3, version code 94003). It was the official game's latest on 2026-12-25, and it won't always be: the official one moves on, and `core` has to be raised to it. You don't lose anything that worked, because the server itself tells the game to stay on 9.4.88; what later versions added (ships, events, screens) is not there. `belfast version official` shows the official version of today. Two things follow from it:
 
-- The game has to be one that can run 9.4.85. With the 9.4.3 APK it does; an older one can't, and a newer one was not tried.
-- **Don't open the game until step 5.** Before that it reaches the official servers and updates itself past 9.4.85.
+- The game has to be one that can run 9.4.88. With the 9.4.3 APK it does; an older one can't, and a newer one was not tried.
+- **Don't open the game until step 5.** Before that it reaches the official servers and updates itself past 9.4.88.
 
 The commands are for Windows and the MuMu Player emulator (instance 0); any Android device where you can edit `hosts` works.
 
@@ -46,9 +46,9 @@ The commands are for Windows and the MuMu Player emulator (instance 0); any Andr
    bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe" --device 127.0.0.1:16384
    ```
 
-   If the game had been opened before, clear its data so that it starts over on 9.4.85: `adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`.
+   If the game had been opened before, clear its data so that it starts over on 9.4.88: `adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`.
 
-5. **Open the game.** It gets 9.4.85 from the server and downloads its files from the official CDN. Choose **Download all assets**: what isn't downloaded now has to come from there later, and the official CDN will not keep this version forever. Then accept the publisher's agreement and sign in: the server makes a new commander for you.
+5. **Open the game.** It gets 9.4.88 from the server and downloads its files from the official CDN. Choose **Download all assets**: what isn't downloaded now has to come from there later, and the official CDN will not keep this version forever. Then accept the publisher's agreement and sign in: the server makes a new commander for you.
 
 6. **To stop**, close the game first and the server after (Ctrl-C). With the server stopped, a redirected game just can't connect; it doesn't reach the official one.
 
@@ -59,7 +59,7 @@ The commands are for Windows and the MuMu Player emulator (instance 0); any Andr
 ## What you need
 
 - **The server**: this repository, for its `data` folder, and a binary of the same version: the release's (Windows and Linux), or one built with Go 1.27.
-- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.85 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. The version pin (below) keeps the client from updating itself.
+- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.88 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. The version pin (below) keeps the client from updating itself.
 - **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one on a network whose DNS you control.
 
 ## Getting a binary
