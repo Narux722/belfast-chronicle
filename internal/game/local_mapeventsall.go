@@ -14,7 +14,10 @@ package game
 //   - the main event's map activities get config_client.order 0: Campaign's
 //     event entrance (ActivityProxy.getEnterReadyActivity, sorted by order,
 //     default 1) and the buttons without an event (ChapterProxy
-//     getMapsByActivities) lead to it.
+//     getMapsByActivities) lead to it;
+//   - the ones from before that entrance (2018 to 2020) get its picture, which every
+//     later row has (config_client.entrance_bg): without one the client counts none
+//     as an event to enter, and the entrance said "No active event".
 //
 // A modified client does the rest (the Heart-Linking PT page's
 // button, getLastMapForActivity keeping to the event asked for).
@@ -115,6 +118,7 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 	}
 	_, events := rotationMapEvents()
 	main := rotationMainEvent()
+	pictured := eventEntrances()
 	links := map[string]uint32{}
 	defer func() { clientEventLinks(set, links) }()
 	for _, event := range events {
@@ -134,11 +138,38 @@ func clientMapEvents(set func(table, key, field string, value any), now time.Tim
 		for _, id := range event.maps {
 			key := strconv.FormatUint(uint64(id), 10)
 			set("activity_template", key, "config_client.fightLinkActID", link)
+			if !pictured[id] {
+				set("activity_template", key, "config_client.entrance_bg", eventEntrancePicture)
+			}
 			if event.name == main {
 				set("activity_template", key, "config_client.order", 0)
 			}
 		}
 	}
+}
+
+// eventEntrancePicture is the picture of Campaign's event entrance in the rows that
+// have one, the same for all but the encores.
+const eventEntrancePicture = "activitybanner/temp10"
+
+// eventEntrances are the activities whose row has the entrance's picture.
+func eventEntrances() map[uint32]bool {
+	rows, err := gamedata.Table[struct {
+		Client json.RawMessage `json:"config_client"` // "" in the ones with nothing to say
+	}]("activity_template")
+	if err != nil {
+		return nil
+	}
+	entrances := map[uint32]bool{}
+	for id, row := range rows {
+		var client struct {
+			Picture string `json:"entrance_bg"`
+		}
+		if json.Unmarshal(row.Client, &client) == nil && client.Picture != "" {
+			entrances[id] = true
+		}
+	}
+	return entrances
 }
 
 // clientEventLinks gives every activity of the active rotation's events
