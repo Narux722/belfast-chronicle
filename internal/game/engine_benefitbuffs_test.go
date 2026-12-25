@@ -13,7 +13,7 @@ import (
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
-// TestEngine_Buffs_BuildingByLevel (an audit of buffs): an event building
+// TestEngine_Buffs_BuildingByLevel says that an event building
 // gives its level's buff (Manjuu Café: Combat Insight I, II or III), not the
 // three added up; without a saved level, 1.
 func TestEngine_Buffs_BuildingByLevel(t *testing.T) {

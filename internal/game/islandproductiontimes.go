@@ -1,7 +1,7 @@
 package game
 
 // How long each cycle of a delegation takes with the character's timed
-// statuses (motor, buff audit of 2026-12-06): the client works it out in
+// statuses (motor): the client works it out in
 // IslandProductTimeHelper.CalculateTimeToProductFormula and shows those
 // times; belfast left the statuses out (gifts and meals: "For 8 hours,
 // increases all stats by 3%", "increases working speed by 5%"). Ported as
