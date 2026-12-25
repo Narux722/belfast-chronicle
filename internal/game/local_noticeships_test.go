@@ -41,32 +41,32 @@ func TestLocal_NoticeShips_InPool(t *testing.T) {
 		if _, open := openActivity(activity, now); !open {
 			continue
 		}
-		for pool, banners := range buildBanners {
-			for _, banner := range banners {
-				if banner.activity != activity {
-					continue
-				}
-				have := map[string]bool{}
-				for _, ships := range banner.pool.candidates {
-					for _, ship := range ships {
-						have[buildShipName(names[ship], nil)] = true
-					}
-				}
-				for _, ships := range banner.pool.featured {
-					for _, ship := range ships {
-						have[buildShipName(names[ship.template], nil)] = true
-					}
-				}
-				var client buildActivityClient
-				if err := json.Unmarshal(activities[activity].ConfigClient, &client); err != nil {
-					t.Fatal(err)
-				}
-				for _, name := range shipsAdded(client.Tip) {
-					checked++
-					if !have[buildShipName(name, nil)] {
-						t.Errorf("pool %d announces %s and can't draw her", pool, name)
-					}
-				}
+		var client buildActivityClient
+		if err := json.Unmarshal(activities[activity].ConfigClient, &client); err != nil {
+			t.Fatal(err)
+		}
+		// its own pool, or the permanent one when that already has them all
+		drawn := buildPools[client.ID]
+		for _, banner := range buildBanners[client.ID] {
+			if banner.activity == activity {
+				drawn = banner.pool
+			}
+		}
+		have := map[string]bool{}
+		for _, ships := range drawn.candidates {
+			for _, ship := range ships {
+				have[buildShipName(names[ship], nil)] = true
+			}
+		}
+		for _, ships := range drawn.featured {
+			for _, ship := range ships {
+				have[buildShipName(names[ship.template], nil)] = true
+			}
+		}
+		for _, name := range shipsAdded(client.Tip) {
+			checked++
+			if !have[buildShipName(name, nil)] {
+				t.Errorf("pool %d announces %s and can't draw her", client.ID, name)
 			}
 		}
 	}

@@ -4061,6 +4061,169 @@
       "set": {
        "tip": "You cannot acquire any more Memory Cards today. Would you still like to play the game?"
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-05-20",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Special: Heavy Cruisers, Light Carriers, Carriers, Repair Ships, Submarine and more!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-05-20",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Light: Destroyers, Light Cruisers, Light Carriers, Repair Ships, Monitors and more!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-05-20",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Heavy: Heavy Cruisers, Monitors, Battlecruisers, Battleships, and more!"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       201
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Strive, Wish and Strategize",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       103
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Strive, Wish and Strategize",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       135
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Strive, Wish and Strategize",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
      }
     ]
    },
@@ -6913,6 +7076,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-10-19",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Special: Heavy Cruisers, Light Carriers, Carriers, Repair Ships, Submarine and more!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-10-19",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Light: Destroyers, Light Cruisers,Repair Ships and more!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2019-10-19",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Heavy: Heavy Cruisers, Monitors, Battlecruisers, Battleships, and more!"
+      }
      }
     ],
     "activity_skirmish_event": [
@@ -8068,6 +8258,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2020-09-17",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Shangri-La, Essex and others are added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2020-09-17",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Z18 and Little Bel are added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2020-09-17",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Duke of York added to standard build pool!"
+      }
      }
     ],
     "activity_event_question": [
@@ -8860,6 +9077,163 @@
       ],
       "set": {
        "hub_id": 11
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       346
+      ],
+      "set": {
+       "description": [
+        [
+         "Monthly Sign-in",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       359
+      ],
+      "set": {
+       "description": [
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       64
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Fallen Wings",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       136
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Winter's Crown",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
       }
      }
     ]
@@ -9674,6 +10048,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-04-15",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "I-13 is added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-04-15",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Kawakaze, Yoizuki and others are added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-04-15",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Nagato and Suzuya are added to standard build pool!"
+      }
      }
     ],
     "activity_event_question": [
@@ -9885,6 +10286,334 @@
        "wrong_time": 300,
        "answer_false3": "Wisdom Cubes",
        "answer_false2": "Oil"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       288
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ink-Stained Steel Sakura",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       267
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Divergent Chessboard",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       107
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Fight On, Royal Maids!",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       297
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ink-Stained Steel Sakura",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       212
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ink-Stained Steel Sakura",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       353
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Iris of Light and Dark",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       320
+      ],
+      "set": {
+       "description": [
+        [
+         "The War God's Return",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
       }
      }
     ]
@@ -10861,6 +11590,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-10-21",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "I-13 is added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-10-21",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Hanazuki, Naganami, and more added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2021-10-21",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Tosa, Amagi, and more added to standard build pool!"
+      }
      }
     ],
     "benefit_buff_template": [
@@ -11470,6 +12226,286 @@
         4113022,
         4113023,
         4113024
+       ]
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       450
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       449
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       198
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       215
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       368
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       367
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
        ]
       }
      }
@@ -12241,6 +13277,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-01-13",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Akagi µ added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-01-13",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Cleveland µ added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-01-13",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Admiral Hipper µ and Gascogne µ added to standard build pool!"
+      }
      }
     ],
     "activity_event_question": [
@@ -12477,6 +13540,440 @@
         2,
         60235,
         1
+       ]
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       419
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Passionate Polaris",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       450
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       420
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Passionate Polaris",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       449
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       250
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Scherzo of Iron and Blood",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       215
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       418
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Passionate Polaris",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       367
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       422
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Passionate Polaris",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
        ]
       }
      }
@@ -12817,6 +14314,649 @@
         {
          "info": "- Operation: Patisserie Overview -\nSee what the manjuus want to order, then pick out the correct dessert from the left side of the screen by tapping on it.\nCompleting orders correctly scores you points. Try to get as high a score as possible before the timer runs out.\nYou'll receive a reward at the end of the minigame if you have at least 1 Minigame Point.\n\n- How to Play -\n1. Before the game starts, you must select a Main and Sub shipgirl to bring over the desserts.\n2. Tap a dessert on the table on the left side of the screen to instruct your shipgirls to fetch it.\n3. After a shipgirl has picked up a dessert, tap one of the manjuus at the center of the screen to serve the dessert.\n4. Serving the correct dessert scores 1 point for your team. Serving the wrong dessert subtracts 1 point.\n5. The Sub shipgirl you select serves desserts on her own, just like the CPU team you're playing against (using the table on the right side).\n6. The minigame ends when the timer hits 0. The team with the most points wins.\n\nEvery Main and Sub shipgirl has a unique trait. Choose your team wisely!"
         }
+       ]
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-10-13",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Ryuuhou added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-10-13",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Noshiro, Kazagumo, Shirayuki and Kasumi added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2022-10-13",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Suruga added to standard build pool!"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       426
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       147
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Empyreal Tragicomedy",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       450
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Crimson Echoes",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       420
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Passionate Polaris",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       322
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       508
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ashen Simulacrum",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       517
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       152
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       424
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Guild Shop",
+         [
+          "SHOP",
+          {
+           "warp": "guild"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Light Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "light"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       401
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ashen Simulacrum",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       50
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Ashen Simulacrum",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       489
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Empyreal Tragicomedy",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       425
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
        ]
       }
      }
@@ -13551,6 +15691,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-05-11",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Intrepid and Nautilus added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-05-11",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Tashkent, Chapayev and others added to the standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-05-11",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Sovetskaya Rossiya added to standard build pool!"
+      }
      }
     ],
     "activity_event_question": [
@@ -13784,6 +15951,152 @@
       ],
       "set": {
        "act_id": 4685
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       426
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       147
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Empyreal Tragicomedy",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       425
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
       }
      }
     ]
@@ -14377,6 +16690,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-08-31",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Perseus and Eagle added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-08-31",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Hermione added to the standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-08-31",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Howe and Valiant added to standard build pool!"
+      }
      }
     ],
     "activity_template": [
@@ -14387,6 +16727,104 @@
       ],
       "set": {
        "title_res_tag": "fools_scales_main"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       147
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Empyreal Tragicomedy",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
+      }
+     },
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       425
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Swirling Cherry Blossoms",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Medal Shop (when listed)",
+         [
+          "SHOP",
+          {
+           "warp": "medal"
+          }
+         ],
+         0
+        ],
+        [
+         "Requisition (random chance)",
+         [
+          "GETBOAT",
+          {
+           "page": 3
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
       }
      }
     ]
@@ -14760,6 +17198,33 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-12-07",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Peter Strasser, U-37 and Weser added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-12-07",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Nürnberg added to the standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2023-12-07",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Prinz Heinrich added to standard build pool!"
+      }
      }
     ],
     "mini_game": [
@@ -14808,6 +17273,46 @@
          ]
         ]
        }
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       484
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Inverted Orthant",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Merit Shop",
+         [
+          "SHOP",
+          {
+           "warp": "supplies"
+          }
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ]
+       ]
       }
      }
     ]
@@ -15378,6 +17883,33 @@
          "info": "- Manjuu Resort Info -\n· You can visit the Manjuu Resort to open the Red Envelopes you've collected through playing minigames.\n· Red Envelopes can be acquired from Fu Shun's Great Adventure V, An Shan's Drawing Book, Spring Blossoms in the Sky, and Fei Yuen's Spring Adventure.\n· Opening envelopes will grant you a number of randomly chosen rewards, potentially including Gems.\n· Your first 15 envelopes are Special Red Envelopes and will yield better rewards than regular Red Envelopes.\n· After opening 15 envelopes in total, you will receive <color=#92fc63>a limited skin for the Dragon Empery DD Fu Shun</color> skin as a bonus reward, and after 25 envelopes you'll also receive <color=#92fc63>a limited skin for Wakatsuki</color>."
         }
        ]
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-03-21",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Princeton added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-03-21",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Kirov, Gremyashchy, Murmansk, and others added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-03-21",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Sovetskaya Belorussiya, Tallinn, and others added to standard build pool!"
       }
      }
     ],
@@ -15961,6 +18493,35 @@
        "num_2": 24
       }
      }
+    ],
+    "gametip": [
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-07-18",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Shimakaze, Katsuragi added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-07-18",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Yura, Umikaze added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-07-18",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Shimakaze, Chikuma added to standard build pool!"
+      }
+     }
     ]
    }
   },
@@ -16132,6 +18693,33 @@
       ],
       "set": {
        "tip": "Insufficient Halloween Pages. Complete the event missions to get some!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-11-07",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Albion added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-11-07",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Janus, Manchester added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2024-11-07",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Ulrich von Hutten, Prinz Adalbert added to standard build pool!"
       }
      }
     ]
@@ -16577,6 +19165,33 @@
       ],
       "set": {
        "tip": "Hang up Ema to receive Offerings to use at the Shrine."
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-03-20",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Impero added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-03-20",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Pompeo Magno added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-03-20",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Trieste added to standard build pool!"
       }
      }
     ],
@@ -17077,6 +19692,74 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-07-17",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Leonardo da Vinci added to the standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-07-17",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Emden and Elbing added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-07-17",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Lützow, Seydlitz, and Yorck added to standard build pool!"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       539
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Abyssal Refrain",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
      }
     ]
    }
@@ -17425,6 +20108,74 @@
         }
        ]
       }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-11-06",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Musashi added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-11-06",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Wakatsuki and Sakawa added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2025-11-06",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Musashi and Haguro added to standard build pool!"
+      }
+     }
+    ],
+    "ship_data_group": [
+     {
+      "comment": "a ship of the permanent pools of those days, which they no longer have",
+      "ids": [
+       539
+      ],
+      "set": {
+       "description": [
+        [
+         "Event: Abyssal Refrain",
+         [
+          ""
+         ],
+         0
+        ],
+        [
+         "Special Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "special"
+          }
+         ],
+         0
+        ],
+        [
+         "Heavy Ship Construction",
+         [
+          "GETBOAT",
+          {
+           "page": 1,
+           "projectName": "heavy"
+          }
+         ],
+         0
+        ]
+       ]
+      }
      }
     ]
    }
@@ -17714,7 +20465,38 @@
      }
     }
    ],
-   "pendientes": []
+   "pendientes": [],
+   "rules": {
+    "gametip": [
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2026-04-09",
+      "keys": [
+       "buildship_special_tip"
+      ],
+      "set": {
+       "tip": "Implacable and Argus added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2026-04-09",
+      "keys": [
+       "buildship_light_tip"
+      ],
+      "set": {
+       "tip": "Z16 added to standard build pool!"
+      }
+     },
+     {
+      "comment": "the notice of a permanent pool, as the EN client had it on 2026-04-09",
+      "keys": [
+       "buildship_heavy_tip"
+      ],
+      "set": {
+       "tip": "Brünhilde and Blücher added to standard build pool!"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "r18",
