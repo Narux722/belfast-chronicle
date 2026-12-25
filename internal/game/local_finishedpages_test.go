@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/ggmolly/belfast/internal/db"
+	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/protobuf"
 	"google.golang.org/protobuf/proto"
 )
@@ -113,6 +114,40 @@ func TestLocal_PagesFinished_GalleryMiniEventStays(t *testing.T) {
 	}
 	if stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, event, db.CommanderActivity{}, 0, now); err != nil || stop != 0 {
 		t.Errorf("on claiming its last task the page would be sent ended (stop %d, %v)", stop, err)
+	}
+}
+
+// TestLocal_PagesFinished_WithoutPageStays: what another page reads stays open
+// with its tasks all claimed. The dishes of the New Year's Eve dinner (4638, a
+// task pool without a page) are over before the missions of its page (4639).
+func TestLocal_PagesFinished_WithoutPageStays(t *testing.T) {
+	withConfig(t, "finished_pages.json", text(`{"enabled": true, "types": [3, 18, 86]}`), nil)
+	game := newGame(t)
+	com := newTestCommander(t, game.DB, time.Now())
+	ctx, now := context.Background(), time.Now()
+	const end = uint32(4102444799)
+	pool, ok := activityConfigs[4638]
+	if !ok || pool.Type != activityTypeTaskPool {
+		t.Fatalf("4638: %+v", pool)
+	}
+	tasks := gamedata.IDs(pool.ConfigData)
+	if _, err := acceptTasks(ctx, game.DB.Queries, com.ID, tasks, uint32(now.Unix())); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range tasks {
+		if _, err := game.DB.SubmitTask(ctx, db.SubmitTaskParams{SubmitTime: uint32(now.Unix()), CommanderID: com.ID, TaskID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stop, err := localFinishedPage(ctx, game.DB.Queries, com.ID, pool, db.CommanderActivity{}, end, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stop != end {
+		t.Errorf("the dishes were sent ended (stop %d) and their page reads them", stop)
+	}
+	if !listedPages()[4639] || listedPages()[4638] {
+		t.Errorf("listed with a page: 4639 %v, 4638 %v", listedPages()[4639], listedPages()[4638])
 	}
 }
 

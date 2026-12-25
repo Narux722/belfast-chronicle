@@ -16,6 +16,11 @@ package game
 // plazas are entered from the Events bar too). The server itself keeps the
 // activities open.
 //
+// An activity without a page of its own stays open too: it takes no room, and
+// the page that uses it reads it until its own end (4639, the New Year's Eve
+// dinner, asks for its dishes, the task pool 4638, whose last one is cooked
+// before the page's missions are over).
+//
 // A mini-event replayed from the gallery (activity_task_permanent) is never
 // hidden: once its tasks are done its page asks the player to confirm and go
 // back to the gallery (ActivityMainScene permanentFinshMask, CS_11208), and
@@ -30,6 +35,7 @@ package game
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -67,7 +73,7 @@ var finishedPagesLayer = sync.OnceValue(func() []uint32 {
 // localFinishedPage is the stop time to send for an activity: a second ago
 // when it is a finished page of a hidden type, stopTime otherwise.
 func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, stopTime uint32, now time.Time) (uint32, error) {
-	if !slices.Contains(finishedPagesLayer(), config.Type) || permanentType(config.ID) != 0 {
+	if !slices.Contains(finishedPagesLayer(), config.Type) || permanentType(config.ID) != 0 || !listedPages()[config.ID] {
 		return stopTime, nil
 	}
 	var done bool
@@ -90,6 +96,29 @@ func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uin
 	}
 	return uint32(now.Unix()) - 1, nil
 }
+
+// listedPages are the activities the client lists with a page of their own
+// (Activity:isShow and page_info).
+var listedPages = sync.OnceValue(func() map[uint32]bool {
+	rows, err := gamedata.Table[struct {
+		IsShow   uint32          `json:"is_show"`
+		PageInfo json.RawMessage `json:"page_info"`
+	}]("activity_template")
+	if err != nil {
+		logger.WithFields("FinishedPages").Warn(fmt.Sprintf("activity_template: %v (every page stays listed)", err))
+		return nil
+	}
+	listed := map[uint32]bool{}
+	for id, row := range rows {
+		var page struct {
+			ClassName string `json:"class_name"`
+		}
+		if row.IsShow > 0 && json.Unmarshal(row.PageInfo, &page) == nil && page.ClassName != "" {
+			listed[id] = true
+		}
+	}
+	return listed
+})
 
 // allTasksClaimed is whether every one of ids is claimed (none when ids is
 // empty).
