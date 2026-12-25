@@ -36,7 +36,13 @@ const profileStampKey = "local.profile"
 const baseProfile = "vanilla"
 
 func init() {
-	databaseOpenedExt = checkProfileStamp
+	databaseOpenedExt = func(queries *db.Queries) error {
+		if err := checkProfileStamp(queries); err != nil {
+			return err
+		}
+		startRotation() // before anything reads the tables
+		return nil
+	}
 	commandsExt = append(commandsExt, profileCommand)
 }
 

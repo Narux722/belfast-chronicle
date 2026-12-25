@@ -186,15 +186,18 @@ func TestLocal_DayGM_WhatWasSavedIsOfTheDayBefore(t *testing.T) {
 // TestLocal_UnlockedEvents_WindowBack: with event_unlock.json on, the windows
 // the active rotation opens start days days before its activation and end
 // the same (5273, From Zero to Hero's construction in r11). Off, they start
-// on the activation day.
+// on the activation day, and today when it was written by a clock that was
+// ahead: the events would not have begun.
 func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		config string
 		days   int
+		ahead  int
 	}{
-		{"on", `{"enabled": true, "days": 60}`, 60},
-		{"off", `{"enabled": false, "days": 60}`, 0},
+		{"on", `{"enabled": true, "days": 60}`, 60, 0},
+		{"off", `{"enabled": false, "days": 60}`, 0, 0},
+		{"off, chosen by a clock ahead", `{"enabled": false, "days": 60}`, 0, 5},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path, err := pathServer("event_rotation.json")
@@ -210,7 +213,7 @@ func TestLocal_UnlockedEvents_WindowBack(t *testing.T) {
 				t.Fatal(err)
 			}
 			rotation["active"] = "r11"
-			rotation["activated_at"] = todayOfTheServer()
+			rotation["activated_at"] = time.Now().In(gamedata.Zone()).AddDate(0, 0, tc.ahead).Format(time.DateOnly)
 			delete(rotation, "resumed_at")
 			fresh, err := json.Marshal(rotation)
 			if err != nil {

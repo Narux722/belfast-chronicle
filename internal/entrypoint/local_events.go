@@ -13,6 +13,7 @@ import (
 
 	"github.com/ggmolly/belfast/internal/game"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 )
 
 // eventsCommand is `belfast events [list|show|check|use|official]`: it reads and
@@ -158,21 +159,68 @@ func showRotation(id string) {
 // is: its start is the day it was first activated (today the first time or
 // with restart), and today is the day it was resumed.
 func setRotation(id string, restart bool) {
-	config, raw := readRotationOrExit()
+	config, _ := readRotationOrExit()
 	if id != "" {
 		if _, ok := config.Find(id); !ok {
 			fmt.Fprintf(os.Stderr, "no rotation %q (see belfast events list)%s\n", id, numberNow(config, id))
 			os.Exit(1)
 		}
 	}
-	today := time.Now().In(gamedata.Zone()).Format(time.DateOnly)
+	since, today, err := saveRotation(id, restart)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", gamedata.RotationPath(), err)
+		os.Exit(1)
+	}
+	if id == "" {
+		fmt.Println("official calendar active. Restart the server and log in again.")
+		return
+	}
+	how := "resumed"
+	if since == today {
+		how = "started"
+	}
+	if restart {
+		how = "started over"
+	}
+	fmt.Printf("rotation %s active (%s; its timeline starts %s). Restart the server and log in again.%s\n", id, how, since, numberNow(config, id))
+}
+
+// startRotation gives the rotation a new installation comes with its first
+// day: the file brings none, and the events count their days from it.
+func startRotation() {
+	config, _, ok, err := gamedata.ReadRotation()
+	if err != nil || !ok || config.Active == "" || config.ActivatedAt != "" {
+		return // a mistake in the file is told when its tables are read
+	}
+	if _, found := config.Find(config.Active); !found {
+		return
+	}
+	since, _, err := saveRotation(config.Active, false)
+	if err != nil {
+		logger.LogEvent("Rotation", "Start", fmt.Sprintf("%s could not be written: rotation %s starts again at every start: %v", gamedata.RotationPath(), config.Active, err), logger.LOG_LEVEL_WARN)
+		return
+	}
+	logger.LogEvent("Rotation", "Start", fmt.Sprintf("rotation %s starts today, %s", config.Active, since), logger.LOG_LEVEL_INFO)
+}
+
+// saveRotation writes the active rotation ("" for the official calendar) and
+// returns the day its timeline starts and today's, server time.
+func saveRotation(id string, restart bool) (since, today string, err error) {
+	config, raw, ok, err := gamedata.ReadRotation()
+	if err != nil {
+		return "", "", err
+	}
+	if !ok {
+		return "", "", os.ErrNotExist
+	}
+	today = time.Now().In(gamedata.Zone()).Format(time.DateOnly)
 	started := config.Started
 	if started == nil {
 		started = map[string]string{}
 	}
-	since := today
+	since = today
 	if id != "" {
-		if day, ok := started[id]; ok && !restart {
+		if day, ok := started[id]; ok && !restart && day < today { // a later day is one of a clock that was ahead
 			since = day
 		}
 		started[id] = since
@@ -232,22 +280,7 @@ func setRotation(id string, restart bool) {
 		fmt.Fprintf(&out, "  %s: %s", name, indented.String())
 	}
 	out.WriteString("\n}\n")
-	if err := os.WriteFile(gamedata.RotationPath(), []byte(out.String()), 0o644); err != nil {
-		fmt.Fprintf(os.Stderr, "%s: %v\n", gamedata.RotationPath(), err)
-		os.Exit(1)
-	}
-	if id == "" {
-		fmt.Println("official calendar active. Restart the server and log in again.")
-		return
-	}
-	how := "resumed"
-	if since == today {
-		how = "started"
-	}
-	if restart {
-		how = "started over"
-	}
-	fmt.Printf("rotation %s active (%s; its timeline starts %s). Restart the server and log in again.%s\n", id, how, since, numberNow(config, id))
+	return since, today, os.WriteFile(gamedata.RotationPath(), []byte(out.String()), 0o644)
 }
 
 // numberNow tells whoever types a number from before the rotations had new ones which

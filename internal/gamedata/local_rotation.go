@@ -212,7 +212,13 @@ func rotationRules() (map[string][]Rule, error) {
 		if err != nil {
 			return nil, fmt.Errorf("activated_at %q: %w", config.ActivatedAt, err)
 		}
-		start = day
+		if day.After(start) {
+			// the day it was chosen with a clock that was ahead: its events
+			// would not have begun
+			logOverride("Rotation", fmt.Sprintf("rotation %s starts on %s, later than today: it counts from today", config.Active, config.ActivatedAt), logger.LOG_LEVEL_WARN)
+		} else {
+			start = day
+		}
 	}
 	// a resumed rotation ends DurationDays after it was resumed
 	endFrom := start
