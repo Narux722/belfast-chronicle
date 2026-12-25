@@ -55,6 +55,31 @@ func TestLocal_DailyBonus_NamesItsPT(t *testing.T) {
 	}
 }
 
+// TestLocal_DailyBonus_MultipliesWhatIsShown: the points the day's first win multiplies are
+// the ones the game shows next to "x5", which the map's row names. The boss of Confluence
+// of Nothingness pays two, and it multiplied the other.
+func TestLocal_DailyBonus_MultipliesWhatIsShown(t *testing.T) {
+	if !withRotationActive(t, rotationWith(t, 50003)) {
+		return
+	}
+	now := time.Now()
+	rows, checked := ClientDerived(now)["activity_template"], 0
+	for _, template := range chapterTemplates {
+		activity := eventMapActivities()[template.mapID]
+		shown, told := rows[strconv.FormatUint(uint64(activity), 10)]["config_client.PTID"].(uint32)
+		if rest, _ := chapterDailyBonus(template, 0); rest == 0 || !told {
+			continue
+		}
+		checked++
+		if kind, id := bossPTDrop(template, now); kind != dropTypeResource || id != shown {
+			t.Errorf("stage %d: multiplies %d/%d and the game shows %d", template.id, kind, id, shown)
+		}
+	}
+	if checked < 12 {
+		t.Errorf("only %d stages checked", checked)
+	}
+}
+
 // TestLocal_EventMaps_ShowTheirPoints: the map of an event with a points' ranking shows
 // the points earned and its shop's button, also in the rows that don't name them.
 func TestLocal_EventMaps_ShowTheirPoints(t *testing.T) {

@@ -43,8 +43,6 @@ const (
 	// mapEventCmdAlias is the command's earlier name, still accepted
 	mapEventCmdAlias = "mapas"
 	mapEventSetting  = "local_rotation_map_event"
-	// activityTypeEventMaps is ACTIVITY_TYPE_ZPROJECT, an event's maps
-	activityTypeEventMaps = 12
 )
 
 type mapEvent struct {
