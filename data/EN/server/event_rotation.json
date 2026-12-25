@@ -12455,6 +12455,17 @@
       }
      }
     ],
+    "player_resource": [
+     {
+      "comment": "Sugary-Sweet Käsekuchen: its points are the Cake Pt of its rows (59412); the client's table draws them as the Cookie Pts of A Cookie For Mew!",
+      "ids": [
+       317
+      ],
+      "set": {
+       "itemid": 59412
+      }
+     }
+    ],
     "mini_game_hub": [
      {
       "comment": "Manjuu Hide & Peep: its final reward, the Early Summer Invitation (2022)",

@@ -96,6 +96,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The pages of the first events are theirs again**: Summer Offensive?, Back to School, Sea Star on Shore, Halloween, Tea Time with its puzzle, Class Z-23 Sensei, Holy Night Festival, the maps of Strive, Wish and Strategize and the Lunar New Year of 2019, with its board and the Nian, as the EN client of those days had them, and not as their permanent versions.
 - **A rotation starts the day it is first chosen** in a new installation: the file came with three of them as if they had been started before, and their days were already running.
 - **A mission list begun in a rerun is whole in the page of the first run**: the Parallel Superimposition one opened without its "Log in once" missions, and couldn't be drawn.
+- **Little Prinz Eugen's points are Cake Pt again** (r06): the client draws them as the cookies of Little Cheshire's event.
 
 ### Shop, packs and outfits
 
