@@ -193,7 +193,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r15</b> · April 2025 – August 2025</summary>
 
 - **Main events**: Toward Tulipa's Seas (Apr 24), A Rose on the High Tower (May 20), The Alchemist and the Tower of Horizons, the collaboration with Atelier Yumia (Jul 24).
-- **Other events**: the holiday villa; Little Ruler of the Abyssal Kingdom; Illusory Drifters; The Neon City Investigator; The After-School Wait; the Kearsarge research catch-up, the outfit pages and the cruise pass of the period.
+- **Other events**: the holiday villa; Little Ruler of the Abyssal Kingdom; Illusory Drifters, the collaboration with BLACK★ROCK SHOOTER; The Neon City Investigator; The After-School Wait; the Kearsarge research catch-up, the outfit pages and the cruise pass of the period.
 
 ![The event pages and screens of April 2025 – August 2025](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-04_2025-08.jpg)
 
@@ -202,7 +202,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r16</b> · August 2025 – December 2025</summary>
 
 - **Main events**: Secrets of the Abyss (Aug 14), A Dance for Amahara Above (Sep 12), Tempesta and Islas de Libertád (Oct 23).
-- **Other events**: DATE A LANE, the collaboration with DATE A LIVE; An Encounter Beneath Clear Skies; Memories in Echo; Black Friday 2025; the popularity poll of 2025; the Expo ticket tasks, two research catch-ups and the cruise pass of the period.
+- **Other events**: DATE A LANE, the collaboration with DATE A LIVE; An Encounter Beneath Clear Skies, the collaboration with DanMachi; Memories in Echo; Black Friday 2025; the popularity poll of 2025; the Expo ticket tasks, two research catch-ups and the cruise pass of the period.
 
 ![The event pages and screens of August 2025 – December 2025](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-08_2025-12.jpg)
 
@@ -220,7 +220,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r18</b> · April 2026 – August 2026</summary>
 
 - **Main events**: Vacation Lane – Beachside Brilliance (Apr 17), Alliance Before the Hagiobull (May 20), Miracle by Midnight (Jun 25).
-- **Other events**: the anniversary of 2026; The Budding Guardian; The Young Recluse's Treasure Hunt; Guardian Fae of the Mangroves; An Android's Journey; Authentic Horror Story: Escape from White Night Manor!; a research catch-up and the cruise pass of the period.
+- **Other events**: the anniversary of 2026; The Budding Guardian; The Young Recluse's Treasure Hunt; Guardian Fae of the Mangroves; An Android's Journey, the collaboration with NieR:Automata; Authentic Horror Story: Escape from White Night Manor!; a research catch-up and the cruise pass of the period.
 
 ![The event pages and screens of April 2026 – August 2026](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-04_2026-08.jpg)
 
@@ -229,7 +229,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r19</b> · August 2026 – December 2026</summary>
 
 - **Main events**: Depths of the Astrarium (Aug 13), Tales of the Paranormal (Sep 8), Tempesta and the Corridor of Fog (Oct 22).
-- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development; the research catch-up and the cruise pass of the period.
+- **Other events**: The Big Shot's Proclamation; The Strict Maid Isn't So Strict; It's Showtime! Angels' Azur Stage, the collaboration with 2.5 Dimensional Seduction; Black Friday 2026; The Transfer Student of Veritas Academy; Emergency Module Development; the research catch-up and the cruise pass of the period.
 
 ![The event pages and screens of August 2026 – December 2026](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-08_2026-12.jpg)
 

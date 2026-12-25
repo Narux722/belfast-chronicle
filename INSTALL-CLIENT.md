@@ -257,10 +257,15 @@ A commander with many ships and skins needs their files before the main screen: 
 
 The game, the server and the client pack go together: update the three. What you have played stays in `.cache/belfast.db`, each rotation's progress included.
 
-1. Close the game, stop the server and make a backup (`belfast backup`).
-2. Replace `belfast.exe`, the whole `data` folder and the client pack (`git pull` in `client-pack`, or its new release). Don't keep the old `data\EN\server`: put back only your own `profile.json`, your folder in `profiles` and, if you wrote one, `local_cdn.json`. A server started with an older folder lacks what the new version brings; its log names the files that are missing.
-3. Choose your rotation again: `belfast events use <id>`. The new `data` folder comes with its own choice. If you start the server without doing it, nothing is lost: what you played is kept with its rotation and comes back when you choose it.
-4. Start the server and then open the game, which downloads what changed.
+**Install the new version beside the old one and bring your progress over.** The old folder stays as it was, to go back to. Don't use `git pull` over it: choosing a rotation or a profile writes in files git keeps too, and it stops halfway.
+
+1. Close the game, stop the server and make a backup, from the folder of your server: `bin\belfast.exe backup --to ..\belfast-backup` (a folder that doesn't exist yet). Then rename the whole folder: `cd ..` and `ren belfast belfast-old`.
+2. Get the new server and its client pack as in steps [1](#1-the-server) and [2](#2-the-client-pack), with the tag of the release, and put its `belfast.exe` in `bin\`.
+3. Bring what you have played: `xcopy /E /I ..\belfast-old\.cache .cache`. Only if you made them, copy also `profile.json`, your folder in `profiles` and your `local_cdn.json`, from the old `data\EN\server` to the new one. Nothing else of the old `data`: a server with older files lacks what the new version brings, and its log names the ones that are missing.
+4. Choose your rotation again: `bin\belfast.exe events use <id>`. The new `data` folder comes with its own choice. If you start the server without doing it, nothing is lost: what you played is kept with its rotation and comes back when you choose it.
+5. Start the server and then open the game, which downloads what changed.
+
+Keep `belfast-old` until you have played with the new version. To go back, close the game, stop the new server and start the old one.
 
 ## Troubleshooting
 
