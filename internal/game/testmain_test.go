@@ -125,6 +125,10 @@ func runTests(m *testing.M) int {
 		fmt.Fprintln(os.Stderr, "FAIL: a prize kept as an item that does nothing in the bag:", stray)
 		code = 1
 	}
+	for _, table := range leftOut.unknown() {
+		fmt.Fprintln(os.Stderr, "FAIL: rows the server leaves out:", table)
+		code = 1
+	}
 	return code
 }
 

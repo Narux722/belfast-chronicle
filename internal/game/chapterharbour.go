@@ -103,8 +103,8 @@ var harbourStages = sync.OnceValue(func() map[uint32]harbourRow {
 
 // landBase is a land_based_template row.
 type landBase struct {
-	Type uint32   `json:"type"`
-	Args []uint32 `json:"function_args"`
+	Type uint32  `json:"type"`
+	Args []int32 `json:"function_args"` // a coastal gun's reach, by row and column, has its side
 }
 
 var landBases = sync.OnceValue(func() map[uint32]landBase {
@@ -120,7 +120,7 @@ func (base landBase) arg(n int) uint32 {
 	if n >= len(base.Args) {
 		return 0
 	}
-	return base.Args[n]
+	return uint32(max(base.Args[n], 0))
 }
 
 // harbourCell is the harbour's cell, nil on a stage without one.
