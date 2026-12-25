@@ -115,6 +115,9 @@ func (tx *Tx) grantDrops(drops []*protobuf.DROPINFO) error {
 				tx.newShips = append(tx.newShips, ship)
 			}
 		case kind == dropTypeFurniture:
+			if err := tx.noteFurnitureTime(id, time.Now()); err != nil { // motor: furnituretimes.go
+				return err
+			}
 			if err := tx.AddFurniture(tx.ctx, db.AddFurnitureParams{CommanderID: tx.commanderID, FurnitureID: id, Count: count}); err != nil {
 				return err
 			}
