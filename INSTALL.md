@@ -1,26 +1,70 @@
 # Installing and running Belfast
 
-This guide takes a clean folder to a server a game client can log into. It covers the EN region, which is the one this fork is tested with. Everything here runs on your own machine: the server listens on the loopback address unless you tell it otherwise.
+This guide takes a clean folder to a server the game can log into. It covers the EN region, which is the one this fork is tested with. Everything here runs on your own machine: the server listens on the loopback address unless you tell it otherwise.
 
-## Quick start
+## Which installation is yours
 
-1. Get `data/` and a binary: clone this repository and take the binary of its release, or build it (see [Getting a binary](#getting-a-binary)).
-2. Start the server from the folder that holds `data`: `belfast --region EN --listen 127.0.0.1:80 --server-host 10.0.2.2 --admin 127.0.0.1:8081` (`10.0.2.2` is the host as most Android emulators see it).
-3. On the device, point `blhxusgate.yo-star.com` and `blhxusproxy.yo-star.com` at that address in its `hosts` file.
-4. Run `belfast doctor` (with `--adb` for an emulator) and fix what it reports.
-5. Open the game and log in. Close the game before you stop the server.
+| | With the official client | The single-player setup |
+|---|---|---|
+| What you play | the game as the official server runs it | the events of every year in rotations, bots for company |
+| The game | as the store gives it: nothing in it is modified | the same, plus a client pack the server gives it |
+| Branch | [`core`](https://github.com/Narux722/belfast-chronicle/tree/core), tags `core-vYYYY.MM.N` | [`single-player`](https://github.com/Narux722/belfast-chronicle/tree/single-player), tags `vYYYY.MM.N` |
+| Guide | the next section | [INSTALL-CLIENT.md](https://github.com/Narux722/belfast-chronicle/blob/single-player/INSTALL-CLIENT.md), in that branch |
 
-The sections below explain each step.
+The rest of this file is the server's own options, the same for both.
+
+## With the official client, step by step
+
+**First, the version.** The `core` branch is made for the EN client **9.4.85** (game 9.4.3, version code 94003). It is not always the official game's latest: on 2026-12-24 that was 9.4.88, and `core` had not been raised to it. You don't lose anything that worked, because the server itself tells the game to stay on 9.4.85; what later versions added (ships, events, screens) is not there. `belfast version official` shows the official version of today. Two things follow from it:
+
+- The game has to be one that can run 9.4.85. With the 9.4.3 APK it does; an older one can't, and a newer one was not tried.
+- **Don't open the game until step 5.** Before that it reaches the official servers and updates itself past 9.4.85.
+
+The commands are for Windows and the MuMu Player emulator (instance 0); any Android device where you can edit `hosts` works.
+
+1. **The server.** Clone the branch and put the binary of the latest `core-v…` [release](https://github.com/Narux722/belfast-chronicle/releases) in `bin\` (or [build it](#getting-a-binary)):
+
+   ```
+   git clone --branch core https://github.com/Narux722/belfast-chronicle belfast
+   cd belfast
+   ```
+
+2. **Start it**, from that folder:
+
+   ```
+   bin\belfast.exe --region EN --listen 127.0.0.1:80 --server-host 10.0.2.2 --admin 127.0.0.1:8081
+   ```
+
+   `10.0.2.2` is your PC as an Android emulator sees it. The log ends in `listening on 127.0.0.1:80`. Leave it running and use another console for what follows.
+
+3. **The emulator and the game.** The instance needs root and a writable system disk (both are settings of MuMu Player, with the instance stopped). Install Azur Lane 9.4.3 from the store, with its OBB, and don't open it. If you have the APK and the OBB as files, `adb install` and `adb push` do the same; [INSTALL-CLIENT.md](https://github.com/Narux722/belfast-chronicle/blob/single-player/INSTALL-CLIENT.md#5-the-game-without-opening-it) has the commands and the sums of both files. That guide's steps 4 and 5 are the same here; its client pack is not used.
+
+4. **Send the game to your server**, and check everything:
+
+   ```
+   bin\belfast.exe hosts redirect --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe" --device 127.0.0.1:16384
+   bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe" --device 127.0.0.1:16384
+   ```
+
+   If the game had been opened before, clear its data so that it starts over on 9.4.85: `adb -s 127.0.0.1:16384 shell pm clear com.YoStarEN.AzurLane`.
+
+5. **Open the game.** It gets 9.4.85 from the server and downloads its files from the official CDN. Choose **Download all assets**: what isn't downloaded now has to come from there later, and the official CDN will not keep this version forever. Then accept the publisher's agreement and sign in: the server makes a new commander for you.
+
+6. **To stop**, close the game first and the server after (Ctrl-C). With the server stopped, a redirected game just can't connect; it doesn't reach the official one.
+
+**Going back to the official servers**: `belfast hosts release`, and the game updates itself the next time it opens. Your commander stays in `.cache/belfast.db`; to come back, `hosts redirect` and clear the game's data.
+
+**When `core` is raised to a newer client**: see [Updating](#updating).
 
 ## What you need
 
 - **The server**: this repository, for its `data` folder, and a binary of the same version: the release's (Windows and Linux), or one built with Go 1.27.
-- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.85 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. `belfast version` (below) keeps the client from updating itself.
+- **A game client of the version the data matches.** The data in `data/EN` is the EN client's of version 9.4.85 (APK 9.4.3). A client on another version reads other tables than the server and things break in ways that are hard to tell apart from server bugs. The version pin (below) keeps the client from updating itself.
 - **A device you can point at the server**: an Android emulator or phone where you can edit the `hosts` file (root), or one on a network whose DNS you control.
 
 ## Getting a binary
 
-Each release has `belfast.exe` (Windows) and `belfast-linux-amd64` (Linux, `chmod +x belfast-linux-amd64` first), with `SHA256SUMS.txt` to check them. Use the one whose tag matches your `data` folder. The commands below say `belfast`: use the name of your binary.
+Each release has `belfast.exe` (Windows) and `belfast-linux-amd64` (Linux, `chmod +x belfast-linux-amd64` first), with `SHA256SUMS.txt` to check them. The releases of `core` are tagged `core-vYYYY.MM.N` and the ones of `single-player`, `vYYYY.MM.N`: use the one whose tag matches your `data` folder. The commands below say `belfast`: use the name of your binary.
 
 From source:
 
@@ -30,7 +74,7 @@ go build -trimpath -ldflags "-s -w" -o bin/belfast ./cmd/belfast
 
 The back-office (a web page) is embedded in the binary. To build it yourself, run `npm ci` and `npm run build` in `admin/` before `go build`.
 
-`go build -tags core ./cmd/belfast` builds the engine alone: the official behavior, without the single-player conveniences of this fork.
+In the `single-player` branch, `go build -tags core ./cmd/belfast` builds the engine alone, without the layer. To play with the official client, the `core` branch is simpler: its data is the official one too.
 
 ## Starting the server
 
@@ -135,11 +179,11 @@ The server refuses every real-money purchase. Do not change that: the client rea
 
 ## The single-player layer
 
-The branch with the single-player layer adds conveniences for someone playing alone (faster timers, more generous rates, bots for the exercises, the guild and META Showdown, past events in rotations…). Each one has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
+The `single-player` branch is this server plus a layer for someone playing alone. Each feature has a file under `data/EN/server` with an `"enabled"` switch, read when the server starts; the log says what is on. A file with a syntax error or a key the server doesn't know leaves that feature off, with a line in the log.
 
-That folder is the `vanilla` profile: the official balance with the event rotations and a shop with nothing to pay, the other conveniences off. A profile in `data/EN/server/profiles/<name>`, chosen in `data/EN/server/profile.json` (`{"profile": "<name>"}`), replaces the folder's files with its own: the branch ships `custom`, every gain, cost and wait multiplier at 1. `belfast profile list|show|use <name>` lists, shows and switches it, with the server stopped and the database backed up first; a database is played with one profile.
+That folder is the `vanilla` profile: the official balance with the event rotations, a shop with nothing to pay, bots for the Exercises, the guild and META Showdown, and battle speeds up to x4. What changes the balance or the pace (all the days of an event at once, faster timers, more generous rates, a bigger dorm…) comes off. A profile in `data/EN/server/profiles/<name>`, chosen in `data/EN/server/profile.json` (`{"profile": "<name>"}`), replaces the folder's files with its own: the branch ships `custom`, every gain, cost and wait multiplier at 1. `belfast profile list|show|use <name>` lists, shows and switches it, with the server stopped and the database backed up first; a database is played with one profile.
 
-Some of them change values the game also reads from its own tables (dates of events and shops, prices, limits). The game does not see those changes: it shows or hides things by its own copy. They only work as intended with a client that reads the server's values: the single-player branch provides one, a client pack its `INSTALL-CLIENT.md` installs. With the unmodified client, go back to the official calendar (`belfast events official`) and leave the shop by rotation off (`shop_scheme.json`).
+The layer changes values the game also reads from its own tables (dates of events and shops, prices, limits), and an unmodified game shows or hides things by its own copy. That is why the branch goes with a client pack, which its `INSTALL-CLIENT.md` installs. **With the unmodified client, use `core`.**
 
 ## Troubleshooting
 

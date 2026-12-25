@@ -1,10 +1,15 @@
 # Belfast (engine)
 
-A private server reimplementation of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go. It works with the official mobile clients: what the device needs is to find this server where it looks for the official one (see [INSTALL.md](INSTALL.md)).
+A private server for [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, that you play **with the official game, exactly as the store gives it**. No file of the game is modified, added or replaced: the device only has to find this server where it looks for the official one.
 
-This branch is the **engine**: the server behaving as the official one does for the EN client 9.4.85, and nothing else. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
+This branch, `core`, is a whole server: it behaves as the official one does for the EN client 9.4.85, and adds nothing of its own. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
-> Looking for the single-player setup (past events in rotations, faster timers, bots, development aids)? That lives in the `single-player` branch, the repository's default, which is this engine plus an optional layer. Its README describes what the layer adds, and its `INSTALL-CLIENT.md` installs it with the game client from a PC with nothing.
+| I want to play with… | Branch | How to install it |
+|---|---|---|
+| **the official game, unmodified** | **`core`** (this one) | [INSTALL.md, step by step](INSTALL.md#with-the-official-client-step-by-step) |
+| the events of every year in rotations, with bots for company | [`single-player`](https://github.com/Narux722/belfast-chronicle/tree/single-player), the repository's default: this server plus a layer, and a client pack that changes the game | [its INSTALL-CLIENT.md](https://github.com/Narux722/belfast-chronicle/blob/single-player/INSTALL-CLIENT.md) |
+
+**The version matters.** The data here is the EN client's 9.4.85 (game 9.4.3), and the official game moves on without waiting for it: on 2026-12-24 it was already on 9.4.88. The server keeps your game on 9.4.85, so everything goes on working, but what a later version added is not here until this branch is raised to it. Events open on their official dates, up to where the calendar of that version goes.
 
 - [What the engine does](#what-the-engine-does)
 - [Engineering](#engineering)
@@ -151,7 +156,7 @@ How: every table is read once at load, with its overlay and its rules applied on
 
 ## Getting started
 
-See [INSTALL.md](INSTALL.md): building or downloading a binary, starting the server, pointing an emulator or phone at it, pinning the client version, `doctor`, backups and updating.
+[INSTALL.md](INSTALL.md) has the whole way [with the official client, step by step](INSTALL.md#with-the-official-client-step-by-step), and then each part in depth: building or downloading a binary, starting the server, pointing an emulator or phone at it, the version pin, `doctor`, backups and updating.
 
 This branch, `core`, is the engine as last released (tags `core-vYYYY.MM.N`); engine changes come in through `core-dev`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a change gets in.
 
