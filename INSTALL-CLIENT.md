@@ -8,7 +8,7 @@ This branch works with a **client pack**, kept in its own repository, [belfast-c
 
 It takes a Windows PC with nothing installed to the game's main screen. It was followed step by step on a new Android instance with only the published pieces (see [How it was tested](#how-it-was-tested)). [INSTALL.md](INSTALL.md) covers the server's own options in more depth.
 
-**The version**: everything here is made for the EN client **9.4.85** (game 9.4.3). The official game moves on (9.4.88 on 2026-12-24); the server keeps yours on 9.4.85, and the pack, the server and the game are raised together, in a release.
+**The version**: everything here is made for the EN client **9.4.88** (game 9.4.3). It was the official game's own on 2026-12-25; that one moves on, and the server keeps yours on 9.4.88, and the pack, the server and the game are raised together, in a release.
 
 ## What you need
 
@@ -59,7 +59,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `bundles/` | the patched and added bundles: 1,194 files, 468 MB |
 | `rotations/` | the bundles and table rows of each rotation: 20 folders, 36 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
-| `icons/` | the game's icons as it ships them: 25,558 files, 392 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
+| `icons/` | the game's icons as it ships them: 25,630 files, 397 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
 | `PACK.json`, `SHA256SUMS` | what was built, and each file's sum |
 
@@ -81,7 +81,7 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 To use other ports or another emulator address, change `listen` and `public_url` together, and `--server-host` (step 3). Edit a copy in `data/EN/server/local_cdn.json` (paths relative to that file) or point `BELFAST_LOCAL_CDN` at it, so the pack stays as cloned.
 
-The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.4.85: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
+The version pin (`data/EN/server/version_pin.json`, `"pin": true`) is what keeps the game on 9.4.88: the server answers the game's version check itself and never asks the official one. Leave it pinned (`belfast version` shows it).
 
 ## 3. Starting the server
 
@@ -106,7 +106,7 @@ pause
 - The first start creates `.cache/belfast.db`, reads every bundle of the pack once (a few seconds; the sums go to `client-pack/.local_cdn.sums`) and makes the table file. The log ends with lines like:
 
   ```
-  LocalCDN/Mirror | client files client-pack\icons: 25558 bundles in 1 lists
+  LocalCDN/Mirror | client files client-pack\icons: 25630 bundles in 1 lists
   LocalCDN/Load | overrides: 1194 bundles (1171 added to the main list)
   LocalCDN/Rotation | rotation r19: 0 bundle(s) and 0 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
@@ -177,7 +177,7 @@ If it also stays stopping, end its `MuMuNxDevice.exe` in the Task Manager before
 
 ## 5. The game, without opening it
 
-Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.85, whose assets need this APK; an older APK can't run them, and a newer one may not either.
+Install the game 9.4.3 (version code 94003) from the Play Store or the emulator's own app store, and don't open it: the store downloads its OBB with it. The server's data is the EN client's 9.4.88, whose assets need this APK; an older APK can't run them, and a newer one may not either.
 
 Check them: the OBB must be exactly this one (`/sdcard/Android/obb/com.YoStarEN.AzurLane/`), and the APK this one (`adb shell pm path com.YoStarEN.AzurLane` gives its path; `adb pull` copies it out):
 
@@ -219,7 +219,7 @@ bin\belfast.exe doctor --adb "C:\Program Files\Netease\MuMuPlayer\nx_main\adb.ex
 
 ## 7. First start: download everything
 
-With the server running, open the game. It asks the server for its version and gets 9.4.85; its asset lists come from the pack.
+With the server running, open the game. It asks the server for its version and gets 9.4.88; its asset lists come from the pack.
 
 In **Download Game Assets**, keep **Select Downloaded Assets** and confirm; choose **Download all assets**, keep every extra ticked (voices, Live2D, gallery, comics, Private Quarters, island) and confirm: 30.3 GB in all, 17.8 GB of them without the extras.
 

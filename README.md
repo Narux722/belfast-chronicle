@@ -2,7 +2,7 @@
 
 **The history of [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane)'s English server, playable again, for one player.**
 
-A private server, written in Go, with 406 events in 20 rotations: from the opening of the English server in August 2018 to December 2026, each event with the maps, shops, banners, missions, prizes and screens of the days it came out.
+A private server, written in Go, with 408 events in 20 rotations: from the opening of the English server in August 2018 to December 2026, each event with the maps, shops, banners, missions, prizes and screens of the days it came out.
 
 ## Which branch do I want?
 
@@ -59,7 +59,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 | `r17` | December 2025 – April 2026 | 14 | A Note Through the Firmament, Springtide Inn Online, The Vagabond's Recruitment Plan |
 | `r18` | April 2026 – August 2026 | 11 | Vacation Lane – Beachside Brilliance, Alliance Before the Hagiobull, Miracle by Midnight |
 | `r19` | August 2026 – December 2026 | 15 | Depths of the Astrarium, Tales of the Paranormal, Tempesta and the Corridor of Fog |
-| `r20` | December 2026 | 4 | To You, My Hero |
+| `r20` | December 2026 | 6 | To You, My Hero |
 
 `belfast events show <id>` lists every event of a rotation. Below, each one with its events and its screens in the game:
 
@@ -184,7 +184,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r14</b> · November 2024 – April 2025</summary>
 
 - **Main events**: Dangerous Inventions Incoming!, the collaboration with To Love-Ru Darkness (Nov 21), Substellar Crepuscule (Dec 19), Paradiso of Shackled Light (Feb 27).
-- **Other events**: the year-end festivities of 2024; Spring Fashion Festa, with its Lantern Festival quiz; Valentine's Day 2025 and its mini-game; Letters from Valley Hospital; The Bulin Brigade in: Down with the Megacorp!; two research catch-ups, the survey, the collection pages and the cruise pass of the period.
+- **Other events**: the year-end festivities of 2024; Spring Fashion Festa, with its Lantern Festival quiz; Valentine's Day 2025 and its mini-game; Letters from Valley Hospital; The Bulin Brigade in: Down with the Megacorp!; two research catch-ups, the collection pages and the cruise pass of the period.
 
 ![The event pages and screens of November 2024 – April 2025](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2024-11_2025-04.jpg)
 
@@ -202,7 +202,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r16</b> · August 2025 – December 2025</summary>
 
 - **Main events**: Secrets of the Abyss (Aug 14), A Dance for Amahara Above (Sep 12), Tempesta and Islas de Libertád (Oct 23).
-- **Other events**: DATE A LANE, the collaboration with DATE A LIVE; An Encounter Beneath Clear Skies; Memories in Echo; Black Friday 2025; the popularity poll of 2025; the Expo ticket tasks, two research catch-ups, the survey and the cruise pass of the period.
+- **Other events**: DATE A LANE, the collaboration with DATE A LIVE; An Encounter Beneath Clear Skies; Memories in Echo; Black Friday 2025; the popularity poll of 2025; the Expo ticket tasks, two research catch-ups and the cruise pass of the period.
 
 ![The event pages and screens of August 2025 – December 2025](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2025-08_2025-12.jpg)
 
@@ -238,7 +238,7 @@ A **rotation** opens every event of one stretch of the game's history at once: i
 <details><summary><b>r20</b> · December 2026</summary>
 
 - **Main event**: To You, My Hero (Dec 16), with its race, its magazine and Le Fantasque's Romantic Journey.
-- **Other events**: Call to Arms: Black Sun with Prelude of the Entombed (Dec 10); the Admiral Nakhimov research catch-up and the current cruise pass. What the game adds next goes here until its period closes.
+- **Other events**: Call to Arms: Black Sun with Prelude of the Entombed (Dec 10); the year-end festivities of 2026, with the shrine of the winter festival (Dec 24); Yorktown's missions in Private Quarters; the Admiral Nakhimov research catch-up and the current cruise pass. What the game adds next goes here until its period closes.
 
 ![The event pages and screens of December 2026](https://raw.githubusercontent.com/Narux722/belfast-client-pack/main/images/rotations/2026-12_2026-12.jpg)
 
@@ -250,7 +250,7 @@ Practically everything here had to be put together again. The game deletes what 
 
 | What | How much | Where it came from |
 |---|---|---|
-| Events | 406, with 940 map stages, 103 limited banners and 67 mini-game runs | the English calendar: official notices, the wikis and the game's own tables of each week |
+| Events | 408, with 940 map stages, 103 limited banners and 67 mini-game runs | the English calendar: official notices, the wikis and the game's own tables of each week |
 | What the client had deleted | 686 activities, 1,539 missions, 450 stages and 12 polls | the public history of the English tables, back to 2018 |
 | Numbers of the first run | stages, enemy levels, stars, prices, missions, construction rates and mini-game prizes | the tables of the week each event came out, and the notices of the day |
 | Event screens | 565 that the client no longer has, or has only as a later run left them | 471 from English clients, art dumps and asset lists of those years; the others, the official art of another region with its English text put back from recordings of the English game |
@@ -269,7 +269,7 @@ A new installation plays with the official balance: prizes, rates, costs, timers
 
 These files are in `data/EN/server`, each with its `"enabled"` switch.
 
-The client pack also brings some comforts of the game itself, with no effect on what you win: the text of the stories at once, menus without their artificial pauses, the prizes of repeated sorties shown together, mini-games that work with a keyboard, and the repairs of what the official client 9.4.85 ships broken.
+The client pack also brings some comforts of the game itself, with no effect on what you win: the text of the stories at once, menus without their artificial pauses, the prizes of repeated sorties shown together, mini-games that work with a keyboard, and the repairs of what the official client 9.4.88 ships broken.
 
 ## Making it yours: profiles
 
@@ -310,7 +310,7 @@ The server's clock can be set to any time zone (`server_clock.json`): the day ch
 
 | | |
 |---|---|
-| **By an automated player that runs the game's own scripts** | all 20 rotations, with the client 9.4.85: every page, every entry of the event bar and every button, with a new commander and with one that had been playing; the stages of `r01` to `r06` up to their bosses; the mini-games; the story of Operation Siren |
+| **By an automated player that runs the game's own scripts** | all 20 rotations, with the client 9.4.88: every page, every entry of the event bar and every button, with a new commander and with one that had been playing; the stages of `r01` to `r06` up to their bosses; the mini-games; the story of Operation Siren |
 | **In the game, on an emulator** | every page and every entry of the 20 rotations, looked at one by one (the pictures of this page), and parts of `r01` to `r05` played by hand |
 | **By a person** | `r11`, whole; `r19` and `r20`; part of `r12` |
 | **Before each release** | the tests of the engine and of the rotations, and the comparison of what the game shows with what the server gives |
@@ -336,7 +336,7 @@ Once it runs:
 2. Start the server and read its log: each feature says whether it is on.
 3. Open the game. Close it before you stop the server.
 
-The client stays on **9.4.85** (game 9.4.3), the version this data is made for, whatever the official one does: the server answers the game's version check itself.
+The client stays on **9.4.88** (game 9.4.3), the version this data is made for, whatever the official one does: the server answers the game's version check itself.
 
 ## Branches and releases
 
