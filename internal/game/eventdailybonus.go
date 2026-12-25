@@ -30,6 +30,9 @@ import (
 // Snowrealm, A Note Through the Firmament): the client wins, the server gives
 // what the game shows (rule 3).
 
+// activityTypeEventMaps is ACTIVITY_TYPE_ZPROJECT, an event's maps.
+const activityTypeEventMaps = 12
+
 // eventDailyBonus is an expedition's bonus_time and bonus_rate.
 type eventDailyBonus struct {
 	times, rate uint32
@@ -142,20 +145,28 @@ func eventMapPTDrop(template *chapterTemplate, now time.Time) (kind, id uint32) 
 
 // bossPTDrop is the PT the map's boss pays, for the maps of the older events, whose
 // activity doesn't name one the client's tables still have: the game shows their
-// bonus all the same.
+// bonus all the same. Of a boss that pays more than one it is the one its row
+// (pt_drop_display) gives for an activity of maps: the other is another activity's,
+// like the milestones' of Confluence of Nothingness.
 func bossPTDrop(template *chapterTemplate, now time.Time) (kind, id uint32) {
 	for _, boss := range template.bosses {
 		for _, entry := range eventPTTables()[boss] {
 			if _, open := openActivity(entry[0], now); !open {
 				continue
 			}
-			if len(entry) == 3 {
-				return dropTypeResource, entry[1]
+			maps := activityConfigs[entry[0]].Type == activityTypeEventMaps
+			if id != 0 && !maps {
+				continue
 			}
-			return entry[1], entry[2]
+			if kind, id = dropTypeResource, entry[1]; len(entry) == 4 {
+				kind, id = entry[1], entry[2]
+			}
+			if maps {
+				return kind, id
+			}
 		}
 	}
-	return 0, 0
+	return kind, id
 }
 
 // eventDailyBonusDrops multiplies the map's PT in a won boss battle's drops

@@ -123,6 +123,13 @@ func TestEngine_Events_BonusOfOlderMaps(t *testing.T) {
 	if rest != 1 || got[0].GetNumber() != 100 || got[1].GetNumber() != 9 {
 		t.Errorf("%d wins with the bonus x%d: the map's PT %d (want 100), another's %d (want 9)", rest, rate, got[0].GetNumber(), got[1].GetNumber())
 	}
+	// of two that are open, the one of the activity of maps, wherever it comes in the row
+	activityConfigs[activity] = activityConfig{ID: activity, Type: activityTypeEventMaps, Time: gamedata.Window{Always: true}}
+	activityConfigs[activity+1] = activityConfig{ID: activity + 1, Time: gamedata.Window{Always: true}}
+	t.Cleanup(func() { delete(activityConfigs, activity+1) })
+	if _, id := bossPTDrop(template, time.Now()); id != 121 {
+		t.Errorf("a boss that pays two: the maps' PT is %d, want 121", id)
+	}
 }
 
 // TestEngine_Events_BonusOfDay: on the day's first win against the boss of
