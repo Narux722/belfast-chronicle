@@ -1,5 +1,5 @@
 {
-  "_comment": "Events unlocked from the first day (internal/gamedata/local_eventunlock.go): the active rotation's windows start days days earlier (the end does not change), so what each event opens day by day (logins, mission phases, daily rewards, mini-game stages, pass weeks) is all there from the first day, to play and claim by hand. When changing it: restart and redo the client's tables (`client-tables`). enabled=false goes back to the rotation's windows.",
-  "enabled": true,
+  "_comment": "Every day of an event at once (internal/gamedata/local_eventunlock.go). Off, an event opens day by day from the moment the rotation is chosen, as in the official game: logins, mission phases, daily rewards, mini-game stages, pass weeks. On, the active rotation's windows start days days earlier (the end does not change), so all of that is there from the first day, to play and claim by hand; nothing is handed out. To turn it on, copy the file to a profile and set enabled to true there, then restart: the game gets the new windows with the server's tables.",
+  "enabled": false,
   "days": 60
 }
