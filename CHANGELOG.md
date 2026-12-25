@@ -1,6 +1,6 @@
 # Changelog
 
-What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine part is the official behavior the EN client 9.4.85 expects. On the single-player branches a second part lists the layer: optional conveniences, each with its own switch in `data/<region>/server`.
+What this fork adds to the server, in terms of the game, with a dated timeline at the head of each part. The engine part is the official behavior the EN client 9.4.88 expects. On the single-player branches a second part lists the layer: optional conveniences, each with its own switch in `data/<region>/server`.
 
 This file says what the server does today, by subject. What each release changed, one file per version, is in [`changelog/engine/`](changelog/engine/README.md).
 
@@ -8,7 +8,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Timeline
 
-- **Not released yet** ([unreleased](changelog/engine/unreleased.md)) — Chapters 14 to 16 and dozens of event and SP stages that couldn't be won have their enemies, their obstacles and their boss. What the server gives, spends or renews shows in the game as it happens instead of at the next login, and a request the game repeats after a lost connection isn't done twice. A battle gives the official game's EXP (it gave twice as much), coins, ships and Specialized Cores. The island's technologies, requests, daily plan, fishing and restaurants work whole; Lora's and Navi's rounds, outings and endings too. The guild operations have their length, their missions' efficiency and their boss's bar; Operation Siren's story, META coordinates and Cores are paid. Daily missions already claimed no longer come back after logging in again.
+- **Not released yet** ([unreleased](changelog/engine/unreleased.md)) — Chapters 14 to 16 and dozens of event and SP stages that couldn't be won have their enemies, their obstacles and their boss. What the server gives, spends or renews shows in the game as it happens instead of at the next login, and a request the game repeats after a lost connection isn't done twice. A battle gives the official game's EXP (it gave twice as much), coins, ships and Specialized Cores. The island's technologies, requests, daily plan, fishing and restaurants work whole; Lora's and Navi's rounds, outings and endings too. The guild operations have their length, their missions' efficiency and their boss's bar; Operation Siren's story, META coordinates and Cores are paid. Daily missions already claimed no longer come back after logging in again. The data of the EN client 9.4.88 (the same game, 9.4.3; the version pin moves to it).
 - **2026-12-20** ([`core-v2026.12.10`](changelog/engine/core-v2026.12.10.md)) — An extension point that runs after a commander is sent its exercise season.
 - **2026-12-20** ([`core-v2026.12.9`](changelog/engine/core-v2026.12.9.md)) — Fixes players reported. The ships a stage has dropped stay known after another is cleared; the guild shop has its stock within a minute of joining a guild; a click on the server's window no longer freezes it. The rounds of an event's minigame give the UR vouchers its exchange page promises, Le Fantasque's four hidden paws give their reward, no Operation Siren device or node is left on top of an island, and the guild's funds log goes in order. A request with task events reads the dock once. New extension points for exercises and guilds.
 - **2026-12-19** ([`core-v2026.12.8`](changelog/engine/core-v2026.12.8.md)) — The data of the EN client 9.4.85 (the same game, 9.4.3; the version pin moves to it) with its event, To You, My Hero: Le Fantasque, Normandie, Georges Leygues, Clemenceau META, Cassard and Chevalier Paul, the race mini-game and the maps A to D, SP and EX. CG illustrations, a new kind of prize: kept, shown on the main screen and sent back at login. An event shop goods can ask for the ship the event lends to be in the dock, or not. Ships the game settings list start with their own affinity (Le Fantasque at 81). Construction times for the event's four buildable ships. Security updates: Go 1.27.5 and the admin panel's build tools.
@@ -29,7 +29,7 @@ This file says what the server does today, by subject. What each release changed
 
 ### Data
 
-- The server knows the content of the EN client 9.4.85: its newer ships, items, events, shops and maps (9.4.82 until 2026-12-19, 9.3.397 until 2026-12-12).
+- The server knows the content of the EN client 9.4.88: its newer ships, items, events, shops and maps (9.4.85 until 2026-12-25, 9.4.82 until 2026-12-19, 9.3.397 until 2026-12-12).
 - Tables can be patched from `server/overlay` without touching the shipped data.
 - Construction times from the EN wiki for the μ ships of Heart-Linking Harmony (Boise, Formidable, Noshiro, Kongou, Prinz Eugen) and for the ships of To You, My Hero (Normandie, Georges Leygues, Clemenceau META, Cassard), and the right times for Kasumi (Venus Vacation) and Fubuki (Senran Kagura), which had their namesake destroyers'.
 
@@ -170,7 +170,7 @@ This file says what the server does today, by subject. What each release changed
 - Chapters 9 to 16 give their clear bonus.
 - Enemy waves arrive as battles are won.
 - Siren fleets appear on event maps, chase the fleet and count for the boss; an ambush doesn't count.
-- In Ink-Stained Steel Sakura a Siren transport may come out once the flagship goes down (Grand Capture), with a modified game: the official 9.4.85 freezes on it.
+- In Ink-Stained Steel Sakura a Siren transport may come out once the flagship goes down (Grand Capture), with a modified game: the official one freezes on it.
 - Meowfficer map skills take effect.
 
 ### Operation Siren

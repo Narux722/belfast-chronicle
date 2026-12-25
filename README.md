@@ -2,14 +2,14 @@
 
 A private server for [Azur Lane](https://en.wikipedia.org/wiki/Azur_Lane), written in Go, that you play **with the official game, exactly as the store gives it**. No file of the game is modified, added or replaced: the device only has to find this server where it looks for the official one.
 
-This branch, `core`, is a whole server: it behaves as the official one does for the EN client 9.4.85, and adds nothing of its own. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
+This branch, `core`, is a whole server: it behaves as the official one does for the EN client 9.4.88, and adds nothing of its own. It is a fork of [catgirl-systems/belfast](https://github.com/catgirl-systems/belfast), on top of upstream commit `8eaa50b8`, under the same license.
 
 | I want to play with… | Branch | How to install it |
 |---|---|---|
 | **the official game, unmodified** | **`core`** (this one) | [INSTALL.md, step by step](INSTALL.md#with-the-official-client-step-by-step) |
 | the events of every year in rotations, with bots for company | [`single-player`](https://github.com/Narux722/belfast-chronicle/tree/single-player), the repository's default: this server plus a layer, and a client pack that changes the game | [its INSTALL-CLIENT.md](https://github.com/Narux722/belfast-chronicle/blob/single-player/INSTALL-CLIENT.md) |
 
-**The version matters.** The data here is the EN client's 9.4.85 (game 9.4.3), and the official game moves on without waiting for it: on 2026-12-24 it was already on 9.4.88. The server keeps your game on 9.4.85, so everything goes on working, but what a later version added is not here until this branch is raised to it. Events open on their official dates, up to where the calendar of that version goes.
+**The version matters.** The data here is the EN client's 9.4.88 (game 9.4.3), the same as the official game's on 2026-12-25. The official one moves on without waiting for it. The server keeps your game on 9.4.88, so everything goes on working, but what a later version added is not here until this branch is raised to it. Events open on their official dates, up to where the calendar of that version goes.
 
 It is checked that way too: an automated player runs the official game's own scripts, as they are published, against this branch, through hundreds of its screens. The only thing the server refuses is a purchase with real money.
 
@@ -26,7 +26,7 @@ Everything below is the official game's behavior, taken from the client's own sc
 
 ### Data and protocol
 
-- The server knows the content of the EN client 9.4.85: its newer ships, items, events, shops and maps (data overlay on top of upstream's 9.3.395 tables).
+- The server knows the content of the EN client 9.4.88: its newer ships, items, events, shops and maps (data overlay on top of upstream's 9.3.395 tables).
 - Tables can be patched from `data/<region>/server/overlay` and changed by rules (`table_overrides.json`: set or add rows, by id, by key or by condition) without touching the shipped data.
 - More than 620 of the 654 requests the client can send are answered; the rest are never sent by this client.
 
