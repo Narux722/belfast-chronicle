@@ -38,10 +38,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"sync"
 	"time"
 
+	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
 	"github.com/ggmolly/belfast/internal/logger"
@@ -171,7 +173,7 @@ var finishedPagesOf = sync.OnceValue(func() map[uint32][]uint32 {
 // those open, without waiting for the next login (before, the
 // page finished from the Events panel stayed in the rerun hub). The page on
 // screen ignores an ended update (ActivityMainScene:updateActivity) and stays
-// as it is until the player leaves it.
+// as it is until the player leaves it. What it does with it, pagesOver.
 func (tx *Tx) localPageFinishedNow(taskID uint32, now time.Time) error {
 	types := finishedPagesLayer()
 	if len(types) == 0 {
@@ -199,13 +201,102 @@ func (tx *Tx) localPageFinishedNow(taskID uint32, now time.Time) error {
 			if err := tx.tellActivity(config, state, now); err != nil { // its end, by localFinishedPage
 				return err
 			}
+			pagesOver.add(tx.commanderID, id, now)
 		}
 	}
 	return nil
+}
+
+// localPageSignedNow is localPageFinishedNow for the last day of a 7-day
+// login. Its end isn't told with the reply: the client would write the page
+// over it for sure (pagesOver).
+func (tx *Tx) localPageSignedNow(config activityConfig, state db.CommanderActivity, now time.Time) error {
+	stop, err := localFinishedPage(tx.ctx, tx.Queries, tx.commanderID, config, state, 0, now)
+	if err != nil || stop == 0 {
+		return err
+	}
+	pagesOver.add(tx.commanderID, config.ID, now)
+	return nil
+}
+
+// pagesOver are the pages a commander finished a moment ago, whose end is told
+// again for a while: the client writes the page back as it had it, still open,
+// when the window with the last prize closes, and the end told with the claim
+// was lost until the next login. The task pools' pages do it to count the
+// claims (SkinMagazineTemplatePage:OnUpdateFlush, VotingResulitAwardPage:
+// OnDataSetting and the others of type 86), the logins' because the command
+// keeps the activity it had when it asked (ActivityOperationCommand:
+// performance). Each does it once, and no message says when.
+var pagesOver finishedPagesTold
+
+type finishedPagesTold struct {
+	mu    sync.Mutex
+	until map[[2]uint32]time.Time // by commander and activity
+}
+
+const (
+	pageEndEvery = 10 * time.Second // how often the end is told again
+	pageEndFor   = 3 * time.Minute  // and for how long after the claim
+)
+
+func (told *finishedPagesTold) add(commanderID, activityID uint32, now time.Time) {
+	told.mu.Lock()
+	defer told.mu.Unlock()
+	if told.until == nil {
+		told.until = map[[2]uint32]time.Time{}
+	}
+	told.until[[2]uint32{commanderID, activityID}] = now.Add(pageEndFor)
+}
+
+// due are the pages to tell again at now, in order; the ones whose time is
+// over are forgotten.
+func (told *finishedPagesTold) due(now time.Time) [][2]uint32 {
+	told.mu.Lock()
+	defer told.mu.Unlock()
+	maps.DeleteFunc(told.until, func(_ [2]uint32, until time.Time) bool { return now.After(until) })
+	return slices.SortedFunc(maps.Keys(told.until), func(a, b [2]uint32) int { return slices.Compare(a[:], b[:]) })
+}
+
+// finishedPagesLoop tells the end of the pages just finished again, between
+// two packets of their commanders.
+func (game *Game) finishedPagesLoop() {
+	if len(finishedPagesLayer()) == 0 {
+		return
+	}
+	for now := range time.Tick(pageEndEvery) {
+		for _, page := range pagesOver.due(now) {
+			client := game.onlineClient(page[0])
+			if client == nil {
+				continue // the login tells it
+			}
+			// it fails for a client that is gone
+			_ = client.Run(func(client *connection.Client) error { return game.tellPageOver(client, page[1], time.Now()) })
+		}
+	}
+}
+
+// tellPageOver tells the client that a page ended, if it is finished: the
+// claim that finished it may not have gone through.
+func (game *Game) tellPageOver(client *connection.Client, activityID uint32, now time.Time) error {
+	ctx := context.Background()
+	config, open, err := game.commanderActivity(ctx, client.CommanderID, activityID, now)
+	if err != nil || !open {
+		return err
+	}
+	state, err := activityState(ctx, game.DB.Queries, client.CommanderID, config)
+	if err != nil {
+		return err
+	}
+	stop, err := localFinishedPage(ctx, game.DB.Queries, client.CommanderID, config, state, 0, now)
+	if err != nil || stop == 0 {
+		return err
+	}
+	return game.pushActivity(ctx, client, config, state, now)
 }
 
 // The layer comes in through the engine's extension points.
 func init() {
 	pageStopTimeExt = localFinishedPage
 	pageTaskClaimedExt = (*Tx).localPageFinishedNow
+	pageSignedExt = (*Tx).localPageSignedNow
 }

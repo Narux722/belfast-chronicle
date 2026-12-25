@@ -290,6 +290,7 @@ func (game *Game) startLocal() {
 	go game.shopRefreshLoop()       // local_shoprefresh.go
 	go game.guildBotsLoop()         // local_guildbots.go
 	go game.botBossesLoop()         // local_worldbossbots.go
+	go game.finishedPagesLoop()     // local_finishedpages.go
 }
 
 // rotationSwitch runs once at startup, before anyone can log in and before

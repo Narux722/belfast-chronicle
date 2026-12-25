@@ -104,6 +104,7 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **The maps of the events of 2018 to 2024** show the points you have, the button of the shop that takes them and the icon of the day's x3 or x5, as they did when they came out. The game reads them today from rows that didn't say them.
 - **The popularity polls** show the dates they were voted on, and not the window of the rotation (with the modified game).
 - **Light, Heavy and Special** say in r01 to r17 what they said in those days ("Tosa, Amagi, and more added to standard build pool!"), and the ships they feature come out of them, also the ones the game has since moved to the shops. With the modified game, r01 to r16 also have the banners of their time.
+- **A page of prizes claimed whole leaves the Events panel** within ten seconds of closing the window of the last one, for the skin magazines and guides, the popularity poll's awards and the 7-day logins. They stayed there until the next login: the game wrote them back, still open, over what the server had just said. The daily task lists already left.
 
 ### Shop, packs and outfits
 
