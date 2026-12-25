@@ -24,12 +24,15 @@ package game
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"slices"
 	"sync"
 
 	"github.com/ggmolly/belfast/internal/connection"
 	"github.com/ggmolly/belfast/internal/db"
 	"github.com/ggmolly/belfast/internal/gamedata"
+	"github.com/ggmolly/belfast/internal/logger"
 	"github.com/ggmolly/belfast/internal/protobuf"
 )
 
@@ -47,10 +50,8 @@ var (
 var skinStoryPages = sync.OnceValue(func() map[uint32][]uint32 {
 	pages := map[uint32][]uint32{}
 	rows, err := gamedata.Table[struct {
-		Type         uint32 `json:"type"`
-		ConfigClient struct {
-			Story [][]string `json:"story"`
-		} `json:"config_client"`
+		Type         uint32          `json:"type"`
+		ConfigClient json.RawMessage `json:"config_client"`
 	}]("activity_template")
 	if err != nil {
 		return pages
@@ -63,7 +64,14 @@ var skinStoryPages = sync.OnceValue(func() map[uint32][]uint32 {
 		if row.Type != activityTypeSkinStory {
 			continue
 		}
-		for _, names := range row.ConfigClient.Story {
+		var client struct {
+			Story [][]string `json:"story"`
+		}
+		if err := json.Unmarshal(row.ConfigClient, &client); err != nil {
+			logger.WithFields("Activity").Warn(fmt.Sprintf("the stories of %d: %v", id, err))
+			continue
+		}
+		for _, names := range client.Story {
 			if len(names) > 0 {
 				if story, ok := memories.stories[names[0]]; ok {
 					pages[id] = append(pages[id], story)
