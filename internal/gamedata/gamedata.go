@@ -170,10 +170,10 @@ func namedRows[T any](name string, raw []byte) (map[uint32]T, error) {
 	table := map[uint32]T{}
 	add := func(id uint32, row json.RawMessage) {
 		var value T
-		err := json.Unmarshal(row, &value)
+		err := json.Unmarshal(row, &value) // motor: idem
 		if err == nil {
 			table[id] = value
-			return
+			return // motor: idem
 		}
 		LeftOutRow(name, fmt.Sprintf("%T", value), id, err) // motor: idem
 	}
