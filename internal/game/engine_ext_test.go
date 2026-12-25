@@ -193,6 +193,7 @@ var extDefaults = map[string]func() func(){
 	"activityStateExt":            extDefault(&activityStateExt, activityStateExt),
 	"pageStopTimeExt":             extDefault(&pageStopTimeExt, pageStopTimeExt),
 	"pageTaskClaimedExt":          extDefault(&pageTaskClaimedExt, pageTaskClaimedExt),
+	"pageSignedExt":               extDefault(&pageSignedExt, pageSignedExt),
 	"chargeExt":                   extDefault(&chargeExt, chargeExt),
 	"giftSoldOutOfTimeExt":        extDefault(&giftSoldOutOfTimeExt, giftSoldOutOfTimeExt),
 	"loadExtrasExt":               extDefault(&loadExtrasExt, loadExtrasExt),

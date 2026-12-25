@@ -503,6 +503,9 @@ func (game *Game) signOperation(client *connection.Client, config activityConfig
 			}
 			state.Data1++
 			state.Data2 = uint32(now.Unix())
+			if err := pageSignedExt(tx, config, state, now); err != nil { // motor: an extension point (motor_ext.go)
+				return err
+			}
 			return queries.SaveActivity(ctx, db.SaveActivityParams(state))
 		})
 	case activityTypeMonthSign:
