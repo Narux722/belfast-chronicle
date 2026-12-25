@@ -159,6 +159,7 @@ The longest list of fixes so far. What a player notices first:
 - **The content of the EN client 9.4.88** (the same game, 9.4.3), the maintenance of December 24, is known to the server, and the version pin moves to it: the Winter Festival's shrine of 2026, the second part of the outfit magazine, Yorktown in Private Quarters with her missions, its outfits, gear and furniture, and two new Juustagram posts.
 - **The shrine of 2026** ends its seven wishes with the Wish-Fulfilling Card (2027).
 - **A Melodious Message**: owning three of its seven outfits gives a Promise Ring, once. An outfit for rent doesn't count.
+- **An event that opens at the server's midnight appears in a game that is open**, with its pages, missions and minigame. It took logging in again.
 
 ## Rewards, missions and the depot
 
