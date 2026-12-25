@@ -130,7 +130,7 @@ func Table[T any](name string) (map[uint32]T, error) {
 			return table, nil
 		}
 	}
-	table, err := rows[T](raw)
+	table, err := namedRows[T](name, raw) // motor: its name, for LeftOutRow
 	if err != nil {
 		return nil, fmt.Errorf("config table %s: %w", name, err)
 	}
@@ -153,15 +153,29 @@ func NamedTable[T any](name string) (map[string]T, error) {
 	return table, nil
 }
 
+// motor: LeftOutRow is told each row of a table that doesn't fit the type it is read
+// as, which is left out without a word: many are the client's own oddities, and one in a
+// new version can be content nobody will find (the tests keep the count of the known
+// ones). It can be called from several goroutines at once.
+var LeftOutRow = func(table, as string, id uint32, err error) {}
+
 // rows decodes a table row by row, skipping the rows that don't fit T (and,
 // in the object layout, the keys that aren't ids).
 func rows[T any](raw []byte) (map[uint32]T, error) {
+	return namedRows[T]("", raw) // motor: idem
+}
+
+// motor: namedRows is rows, with the table's name for LeftOutRow.
+func namedRows[T any](name string, raw []byte) (map[uint32]T, error) {
 	table := map[uint32]T{}
 	add := func(id uint32, row json.RawMessage) {
 		var value T
-		if json.Unmarshal(row, &value) == nil {
+		err := json.Unmarshal(row, &value)
+		if err == nil {
 			table[id] = value
+			return
 		}
+		LeftOutRow(name, fmt.Sprintf("%T", value), id, err) // motor: idem
 	}
 	if raw[0] == '[' {
 		var list []json.RawMessage

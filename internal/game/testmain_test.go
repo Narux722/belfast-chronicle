@@ -112,6 +112,7 @@ func runTests(m *testing.M) int {
 		fmt.Fprintln(os.Stderr, "TestMain:", err)
 		return 1
 	}
+	gamedata.LeftOutRow = leftOut.add // (engine_leftoutrows_test.go)
 	start := time.Now()
 	if err := loadGameData(); err != nil {
 		fmt.Fprintln(os.Stderr, "TestMain: loadGameData:", err)
