@@ -1,5 +1,5 @@
 {
-  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. multiplier scales the amounts of Operation Siren's loot.",
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. multiplier scales the amounts of Operation Siren's loot. 1 is also the least: a lower one counts as 1.",
   "enabled": true,
   "multiplier": 1
 }

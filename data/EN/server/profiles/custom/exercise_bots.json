@@ -1,0 +1,11 @@
+{
+  "comment": [
+    "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. player_gain scales what a win in the Exercises adds to your season score. The rivals are the vanilla profile's."
+  ],
+  "enabled": true,
+  "rival_pool": 12,
+  "census": true,
+  "player_gain": 1,
+  "unused_attempts": 0,
+  "bots": []
+}

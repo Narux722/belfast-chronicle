@@ -1,7 +1,27 @@
 {
-  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. sync_pt_multiplier scales the Sync Points of META battles; meta_tactics.meta_book_exp_multiplier the EXP of META skill books.",
+  "_comment": "Custom profile: the vanilla profile plus multipliers only, all at 1 (the official game). Change a number to tune it; nothing here adds content or changes a table. sync_pt_multiplier scales the Sync Points of META battles; meta_tactics.meta_book_exp_multiplier the EXP of META skill books. 1 is also the least: a lower one counts as 1. The bots are the vanilla profile's.",
   "enabled": true,
   "sync_pt_multiplier": 1,
+  "census": true,
+  "bot_support": {
+    "enabled": true,
+    "min_bots": 2,
+    "max_bots": 4,
+    "damage_percent_min": 15,
+    "damage_percent_max": 30,
+    "leave_hp_percent": 0
+  },
+  "bot_bosses": {
+    "enabled": true,
+    "count": 4,
+    "refresh_minutes": 30,
+    "level_min": 8,
+    "level_max": 15,
+    "hp_percent_min": 40,
+    "hp_percent_max": 100,
+    "hp_loss_percent_per_hour": 4,
+    "guild_count": 2
+  },
   "meta_tactics": {
     "meta_book_exp_multiplier": 1
   }

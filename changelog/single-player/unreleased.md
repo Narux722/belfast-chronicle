@@ -131,6 +131,8 @@ The engine of [unreleased](../engine/unreleased.md). Chapters 14 to 16 and dozen
 - **`map_waves.json` is gone**: the engine places every fleet a stage has. The file in a profile of your own does nothing.
 - **Seven files are gone**: `map_boxes.json`, `puzzle_connect.json`, `town.json`, `mall.json`, `zuma.json`, `red_packets.json` and `research_catchup_activity.json`. What they set is the engine's now, with the same amounts and without a switch. A profile that still has them can delete them.
 - **The PT per map of `event_pt.json`** is the one of the map's own event: Upon the Shimmering Blue's and Tower of Transcendence's maps gave another event's, whose number was nearer. An event without points gives none.
+- **The bots and the battle speed are on by default.** Rivals in the Exercises, members for your guild, other guilds on the join page and other commanders' META bosses come with a new installation, and the speed button goes to x4. They change no prize, cost, time or rate: `exercise_bots.json`, `guild_bots.json`, `bot_guilds.json`, `world_boss.json` and `client_options.json` turn them off or tune them.
+- The `custom` profile has one multiplier more, what a win in the Exercises adds to your season score, and says which ones don't go below 1.
 
 ## Client pack
 

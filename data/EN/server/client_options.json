@@ -1,14 +1,12 @@
 {
-  "_comment": "What the game does on its own and a profile changes: the battle speeds of the speed button (a modified game), the cap of multiple sorties in a row, and clearing_mode_anytime: Clearing Mode and its auto search on stages below 100 % (a modified game; for testing). grand_capture: the Siren transport that may come out after the flagship of Ink-Stained Steel Sakura's stages (a modified game: the official one freezes on it). They reach the game with the server's tables; without this file the game does the official (speeds 1, 2 and 4, sorties 3 or 4).",
-  "enabled": false,
+  "_comment": "What the game does on its own and a profile changes: the battle speeds of the speed button (a modified game; from 1 to 16, x6 and x8 tried without a failure), the cap of multiple sorties in a row (0: the official 3 or 4; up to 99), and clearing_mode_anytime: Clearing Mode and its auto search on stages below 100 % (a modified game; for testing). grand_capture: the Siren transport that may come out after the flagship of Ink-Stained Steel Sakura's stages (a modified game: the official one freezes on it). They reach the game with the server's tables; without this file the game does the official (speeds 1, 2 and 4, sorties 3 or 4).",
+  "enabled": true,
   "battle_speeds": [
     1,
     2,
-    4,
-    6,
-    8
+    4
   ],
-  "multiple_sorties": 99,
+  "multiple_sorties": 0,
   "clearing_mode_anytime": false,
   "grand_capture": false
 }

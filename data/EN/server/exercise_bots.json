@@ -7,10 +7,10 @@
     "player_gain: what your win adds to your season score, times this. unused_attempts: a win is also worth up to this many of the attempts that ran out unused this season (a refill that found your attempts full), so playing a few exercises a day scores as playing them all; 0 for the official count.",
     "bots (optional): rivals written here, each with one fleet and a fixed score: {id, name, level, score, vanguard: [{ship, level, limit_break, gear, skill_level, affinity}], main: [...]}. ship is a ship_data_template id, gear the equip_data_statistics ids of slots 1-5 (left out, the ship's starting gear)."
   ],
-  "enabled": false,
+  "enabled": true,
   "rival_pool": 12,
   "census": true,
   "player_gain": 1,
-  "unused_attempts": 2,
+  "unused_attempts": 0,
   "bots": []
 }

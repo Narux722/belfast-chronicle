@@ -1,4 +1,4 @@
 {
   "_comment": "Guilds of bots on the join page: the guilds of bot_census.json are listed there and found by its search, each with its members counted, its level and its leader. They are static: an application to one is taken and never answered. The census's home guild is not listed: it is the commander's own.",
-  "enabled": false
+  "enabled": true
 }

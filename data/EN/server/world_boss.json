@@ -1,12 +1,12 @@
 {
-  "_comment": "Single-player balance of META Showdown, Dossier Analysis and META Lab (internal/game/local_worldboss.go). Setting 'enabled' to false restores the vanilla behavior. Reloaded on server restart.",
-  "enabled": false,
-  "infinite_summons": true,
-  "free_battle_oil": true,
-  "sync_pt_multiplier": 6.0,
-  "support_cooldown_seconds": 10,
+  "_comment": "META Showdown, Dossier Analysis and META Lab for one player (internal/game/local_worldboss.go). What is on here are the bots, which own bosses, answer a request for support and share theirs; the balance is the official one. To change it: infinite_summons, free_battle_oil, sync_pt_multiplier (Sync Points of a battle), support_cooldown_seconds, season_boss_override and season_rotation_days (which boss is in season once the client's last one ends), and meta_tactics: battle_skill_exp (EXP of a battle for the META skills), unlimited_daily_skill_exp, switches_per_day and meta_book_exp_multiplier. 0 or false: the official game. 'enabled' false turns all of it off, the bots too. Read at start.",
+  "enabled": true,
+  "infinite_summons": false,
+  "free_battle_oil": false,
+  "sync_pt_multiplier": 1,
+  "support_cooldown_seconds": 0,
   "season_boss_override": 0,
-  "season_rotation_days": 14,
+  "season_rotation_days": 0,
   "_census": "true takes the bots that own and fight bosses from bot_census.json: the ones seated in the commander's guild answer a request for the guild's support and share their bosses with the guild (bot_bosses.guild_count at a time), the others are the world's.",
   "census": true,
   "bot_support": {
@@ -30,9 +30,9 @@
     "guild_count": 2
   },
   "meta_tactics": {
-    "battle_skill_exp": 1500,
-    "unlimited_daily_skill_exp": true,
-    "switches_per_day": 99,
-    "meta_book_exp_multiplier": 3.5
+    "battle_skill_exp": 0,
+    "unlimited_daily_skill_exp": false,
+    "switches_per_day": 0,
+    "meta_book_exp_multiplier": 1
   }
 }
