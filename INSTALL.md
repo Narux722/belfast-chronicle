@@ -191,12 +191,12 @@ The layer changes values the game also reads from its own tables (dates of event
 - **The game can't connect after the title screen.** `--server-host` must be an address the device reaches: `127.0.0.1` on an emulator is the emulator itself.
 - **A feature doesn't do anything.** Read the start-up log: every optional feature says whether it is on, and a configuration file with a mistake says so and leaves only that feature off.
 - **A request is refused.** The log names the request and why (`request=… reply=… result=…`, and a line from the system involved).
-- **Something broke after an update.** Restore the backup made before it (`belfast backup`) and the previous binary.
+- **Something broke after an update.** Restore the backup made before it (`belfast backup --to <folder>`) and the previous binary.
 
 ## Updating
 
 - **The server**, with the game closed:
-  1. Stop it and make a backup (`belfast backup`). Keep `.cache`: it has the database.
+  1. Stop it and make a backup (`belfast backup --to <folder>`). Keep `.cache`: it has the database.
   2. Replace the binary and the **whole** `data` folder. Don't keep the old `data/EN/server`: most of what is in it comes with each version, and a server started with an older one lacks what the new version brings (the log names the files that are missing).
   3. Put back in `data/EN/server` only the files you made or changed yourself.
   4. Start it: the database migrates itself.
