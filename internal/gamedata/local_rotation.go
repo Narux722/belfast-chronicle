@@ -407,14 +407,22 @@ func rotationRules() (map[string][]Rule, error) {
 	rules["activity_template"] = append(rules["activity_template"], pageDates(rotation.ID, openIDs, fields, rotationEndFor(endFrom, config.DurationDays))...)
 	// the open vote activities' stages vote and show in the rotation's window:
 	// their activity_vote rows keep their own official dates (VoteGroup:GetStage
-	// reads time_vote and time_show)
+	// reads time_vote and time_show). The pages show the ones of the poll itself, which
+	// a modified game reads from local_time_vote
 	if stages := voteStages(openIDs, official); len(stages) > 0 {
 		window := voteWindowJSON(start, rotationEndFor(endFrom, config.DurationDays))
-		rules["activity_vote"] = append(rules["activity_vote"], Rule{
-			Comment: "rotation " + rotation.ID + ": vote stages",
-			IDs:     stages,
-			Set:     map[string]json.RawMessage{"time_vote": window, "time_show": window},
-		})
+		polls := voteDates()
+		for _, stage := range stages {
+			set := map[string]json.RawMessage{"time_vote": window, "time_show": window}
+			if own := polls[stage]; own != nil {
+				set["local_time_vote"] = own
+			}
+			rules["activity_vote"] = append(rules["activity_vote"], Rule{
+				Comment: "rotation " + rotation.ID + ": vote stages",
+				IDs:     []uint32{stage},
+				Set:     set,
+			})
+		}
 	}
 	// the open boss stage pages' stages (activity_single_enemy) fight in the
 	// rotation's window: BossSingleEnemyData:InTime reads their own official
@@ -542,6 +550,29 @@ func voteStages(open []uint32, official map[uint32]activityRow) []uint32 {
 		}
 	}
 	return stages
+}
+
+// voteDates are the official voting dates of each poll's round (activity_vote time_vote),
+// for the rounds that have them.
+func voteDates() map[uint32]json.RawMessage {
+	raw, err := tableWithRuns("activity_vote")
+	if err != nil {
+		return nil
+	}
+	polls, err := rows[struct {
+		Time json.RawMessage `json:"time_vote"`
+	}](raw)
+	if err != nil {
+		return nil
+	}
+	dates := map[uint32]json.RawMessage{}
+	for id, poll := range polls {
+		var window [2][2][3]int // {{year, month, day}, {hour, minute, second}}, from and to
+		if json.Unmarshal(poll.Time, &window) == nil && window[0][0][0] != 0 {
+			dates[id] = poll.Time
+		}
+	}
+	return dates
 }
 
 // activityTypeBossSingle is ACTIVITY_TYPE_BOSSSINGLE: config_data its
