@@ -4,7 +4,8 @@ One file per release of the single-player build (`vYYYY.MM.N`), the newest first
 
 | Version | Date | Engine | EN client | In short |
 |---|---|---|---|---|
-| [Unreleased](unreleased.md) | — | unreleased | 9.4.85 | — |
+| [Unreleased](unreleased.md) | — | unreleased | 9.4.88 | — |
+| [v2026.12.11](v2026.12.11.md) | 2026-12-26 | core-v2026.12.11 | 9.4.88 | Every event since August 2018, in twenty rotations with new numbers, and EN client 9.4.88 |
 | [v2026.12.10](v2026.12.10.md) | 2026-12-20 | core-v2026.12.10 | 9.4.85 | A fleet of their own for each of the 450 bots, 1,229 in all; the exercise page follows the standings; mini-events of the gallery and runs of more than 10 sorties fixed |
 | [v2026.12.9](v2026.12.9.md) | 2026-12-20 | core-v2026.12.9 | 9.4.85 | 450 static bots for the exercises, the guild and META Showdown; the first two issues reported on GitHub; menus and logins that take less |
 | [v2026.12.8](v2026.12.8.md) | 2026-12-19 | core-v2026.12.8 | 9.4.85 | The EN client 9.4.85, the rotation of To You, My Hero, the coloring books of past events |
