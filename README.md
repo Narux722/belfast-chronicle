@@ -311,15 +311,15 @@ The server's clock can be set to any time zone (`server_clock.json`): the day ch
 | | |
 |---|---|
 | **By an automated player that runs the game's own scripts** | all 20 rotations, with the client 9.4.88: every page, every entry of the event bar and every button, with a new commander and with one that had been playing; the stages of `r01` to `r06` up to their bosses; the mini-games; the story of Operation Siren |
-| **In the game, on an emulator** | every page and every entry of the 20 rotations, looked at one by one (the pictures of this page), and parts of `r01` to `r05` played by hand |
-| **By a person** | `r11`, whole; `r19` and `r20`; part of `r12` |
+| **In the game, on an emulator** | every page and every entry of the 20 rotations, looked at one by one (the pictures of this page), and in each of them some of its maps, battles, shops and mini-games played |
+| **By a person** | `r11` and `r20`, whole; `r19`; part of `r12` |
 | **Before each release** | the tests of the engine and of the rotations, and the comparison of what the game shows with what the server gives |
 
 So all of it opens and is consistent, but nobody has yet played the other rotations from the first map to the last prize. If something is off, an [issue](https://github.com/Narux722/belfast-chronicle/issues) with the rotation and the event is the most useful thing you can send.
 
 ## What is missing
 
-- **Mechanics of a few old maps**: the special sortie after the boss of Winter's Crown, the coastal batteries of Stars of the Shimmering Fjord and the escort of The Convoy (2019), which is a common map with a boss. Every stage can be won without them.
+- **Mechanics of a few old maps**: the special sortie after the boss of Winter's Crown and the escort of The Convoy (2019), which is a common map with a boss. Every stage can be won without them.
 - **Reruns with chapters of their own that the client deleted** (2023 and 2024): those events are played in the rotation of their first run, and in War Archives.
 - **Screens in no source**: the fireworks workshop of 2022 and two hidden stories of the Kizuna AI collaboration.
 - **Art of another time**: some screens have a text or a button remade from a recording, the karaoke of 2020 is drawn as the one of 2024, and the Wishing Well offers the ships of today in every rotation.
