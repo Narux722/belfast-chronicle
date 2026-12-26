@@ -330,6 +330,8 @@ So all of it opens and is consistent, but nobody has yet played the other rotati
 
 **[INSTALL-CLIENT.md](INSTALL-CLIENT.md)** goes from a PC with nothing to the game's main screen: the server, the client pack, the emulator, the game and the first download. [INSTALL.md](INSTALL.md) has the server's options in depth: ports, backups, the version pin, log-ins.
 
+**Without an emulator**: [Belfast Native](https://github.com/Narux722/belfast-native) builds the game as a Windows program on your own PC, and it plays on this same server, with the same save.
+
 Once it runs:
 
 1. Pick a rotation, with the server stopped: `belfast events list`, then `belfast events use <id>`. To follow the history from the beginning, `r01`; to begin with one that a person has played, `r11`, `r19` or `r20`.

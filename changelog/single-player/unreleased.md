@@ -164,6 +164,7 @@ The scripts and screens the official 9.4.88 has wrong are repaired in the pack, 
 
 - **The minigames with a keyboard.** On an emulator the W, A, S and D keys are one touch that slides, and in eleven minigames A and D both went the same way. They answer as keys.
 - **Launch Ball** (r10 and the Arcade) has its enemies.
+- **After claiming a mission in the events of 2018 and 2019** (r01 and r02), the story that goes with it plays. The game expects the missions of an event grouped by day, and those lists aren't.
 - **The ship vanished from her Details page** after going to another one and back.
 - **Four settings did nothing**: Duplicate Ship Display, L2D Gyroscope Functionality, Fixed L2D Settings and Combat End Notification.
 - **The memory of the Live2D secretaries** is given back when they change: each one kept some 80 MB of the graphics card.
