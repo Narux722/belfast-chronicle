@@ -72,7 +72,13 @@ var finishedPagesLayer = sync.OnceValue(func() []uint32 {
 	return config.Types
 })
 
-// localFinishedPage is the stop time to send for an activity: a second ago
+// pageEndedAgo is how long ago a finished page is said to have ended. The
+// client compares it with its own clock, seconds behind the server's: an end of
+// a second ago hadn't come yet, so ActivityMainScene:updateActivity listed the
+// page again with each notice.
+const pageEndedAgo = time.Minute
+
+// localFinishedPage is the stop time to send for an activity: pageEndedAgo
 // when it is a finished page of a hidden type, stopTime otherwise.
 func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uint32, config activityConfig, state db.CommanderActivity, stopTime uint32, now time.Time) (uint32, error) {
 	if !slices.Contains(finishedPagesLayer(), config.Type) || permanentType(config.ID) != 0 || !listedPages()[config.ID] {
@@ -96,7 +102,7 @@ func localFinishedPage(ctx context.Context, queries *db.Queries, commanderID uin
 	if err != nil || !done {
 		return stopTime, err
 	}
-	return uint32(now.Unix()) - 1, nil
+	return uint32(now.Add(-pageEndedAgo).Unix()), nil
 }
 
 // listedPages are the activities the client lists with a page of their own

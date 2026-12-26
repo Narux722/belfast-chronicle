@@ -246,7 +246,7 @@ func TestLocal_PagesFinished_EndToldAgain(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, sent := range sentPackets(t, client) {
-				if told, ok := sent.Msg.(*protobuf.SC_11201); ok && told.GetActivityInfo().GetId() == id && told.GetActivityInfo().GetStopTime() < uint32(at.Unix()) {
+				if told, ok := sent.Msg.(*protobuf.SC_11201); ok && told.GetActivityInfo().GetId() == id && told.GetActivityInfo().GetStopTime() < uint32(at.Add(-10*time.Second).Unix()) { // the client's clock runs behind
 					n++
 				}
 			}
