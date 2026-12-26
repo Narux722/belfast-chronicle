@@ -2,8 +2,7 @@ name: Bug report
 description: Report a bug, with the server's log and, if it is in the game, the device's.
 title: "bug: "
 labels:
-  - type/bug
-  - status/triage
+  - bug
 body:
   - type: markdown
     attributes:
