@@ -333,7 +333,7 @@ What follows says what each feature does when it is on. A new installation plays
 
 - Missile damage and enemy airstrikes have values of their own (`map_strikes.json`), and enemy ship drops too (`map_ships.json`).
 - `ship_exp_multiplier` in `exp_rates.json` sets the ships' EXP, 1 by default.
-- Three stars on every won map, no daily quotas, map cutscenes skipped.
+- Three stars on every won map and no daily quotas. The stories of the maps play, as in the official game; `skip_chapter_stories.json` skips them.
 - Clearing Mode, its auto search and repeated sorties on a stage below 100 %, in every stage that has the mode (1,018 of 1,161: EX stages, escorts and some SP don't), whose progress goes up as usual. For testing.
 
 ### Events

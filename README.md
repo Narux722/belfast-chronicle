@@ -265,7 +265,7 @@ A new installation plays with the official balance: prizes, rates, costs, timers
 - **Company** (`exercise_bots.json`, `guild_bots.json`, `bot_guilds.json`, `world_boss.json`). 450 made-up commanders with 1,229 fleets of their own, from a beginner's to the ones that led each year's Exercises. They are your rivals in the Exercises, with a season, wins, losses and ranks; they join the guild you found, donate, chat and fight its operations with you; they have guilds of their own, and META bosses to help with. They are fixed: nothing in them learns or grows.
 - **Battle speed** (`client_options.json`): a button in battle goes through x1, x2 and x4.
 - **A shop with nothing to pay** (`shop_scheme.json`, `free_packs.json`). The packs of the rotation's time, the Trade License and the gems are free. A real purchase is always refused by the server.
-- **Map cutscenes skipped** (`skip_chapter_stories.json`), and the reward pages you have claimed whole taken off the Events panel (`finished_pages.json`).
+- **A tidy Events panel** (`finished_pages.json`): the reward pages you have claimed whole leave it.
 
 These files are in `data/EN/server`, each with its `"enabled"` switch.
 
@@ -293,6 +293,7 @@ For who wants another game, or needs to try something fast. They change the pace
 | A dorm for one player: ten ships a floor, training on both floors, comfort that keeps raising EXP, bigger food storage | `dorm_plus.json` |
 | Gold, oil, guild coins and morale that refill by themselves | `infinite_resources.json` |
 | Waits of a few seconds | `fast_timers.json` |
+| The stories of the maps, in the campaign and the events, count as seen: they don't play, nothing stops Auto Search or a repeated sortie for them, and they can be read in Memories | `skip_chapter_stories.json` |
 | Construction rates | `build_rates.json` |
 | EXP, affinity, enhancement, drops and event points | `exp_rates.json`, `affinity.json`, `ship_enhance.json`, `drop_rates.json`, `map_ships.json`, `event_pt.json` |
 | Battle speeds up to x8, up to 99 sorties in a row, Clearing Mode on any stage | `client_options.json` |
