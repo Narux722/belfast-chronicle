@@ -293,7 +293,7 @@ For who wants another game, or needs to try something fast. They change the pace
 | A dorm for one player: ten ships a floor, training on both floors, comfort that keeps raising EXP, bigger food storage | `dorm_plus.json` |
 | Gold, oil, guild coins and morale that refill by themselves | `infinite_resources.json` |
 | Waits of a few seconds | `fast_timers.json` |
-| The stories of the maps, in the campaign and the events, count as seen: they don't play, nothing stops Auto Search or a repeated sortie for them, and they can be read in Memories | `skip_chapter_stories.json` |
+| The stories of the maps, in the campaign and the events, count as seen: they don't play, nothing stops Auto Search or a repeated sortie for them, and they can be read in Memories. **v2026.12.11 comes with this one on**: to see the stories, set `"enabled": false` in its file | `skip_chapter_stories.json` |
 | Construction rates | `build_rates.json` |
 | EXP, affinity, enhancement, drops and event points | `exp_rates.json`, `affinity.json`, `ship_enhance.json`, `drop_rates.json`, `map_ships.json`, `event_pt.json` |
 | Battle speeds up to x8, up to 99 sorties in a row, Clearing Mode on any stage | `client_options.json` |
