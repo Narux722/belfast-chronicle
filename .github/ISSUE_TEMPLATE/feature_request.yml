@@ -2,8 +2,7 @@ name: Feature request
 description: Suggest an improvement or new capability.
 title: "feat: "
 labels:
-  - type/feature
-  - status/triage
+  - enhancement
 body:
   - type: markdown
     attributes:
