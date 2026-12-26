@@ -56,8 +56,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 
 | Path | What it is |
 |---|---|
-| `bundles/` | the patched and added bundles: 1,194 files, 468 MB |
-| `rotations/` | the bundles and table rows of each rotation: 20 folders, 36 MB |
+| `bundles/` | the patched and added bundles: 2,284 files, 764 MB |
+| `rotations/` | the bundles and table rows of each rotation: 20 folders, 290 MB |
 | `mirror/` | the hash lists of the pinned version, the group file of the basic download and five Juustagram pictures the official CDN doesn't have; it also keeps every file the official CDN serves through the local one (git ignores those) |
 | `icons/` | the game's icons as it ships them: 25,630 files, 397 MB. Most come only inside the game's OBB, which the official CDN doesn't serve; they give the back-office its pictures, and stay here if a later version of the game drops one |
 | `local_cdn.json` | the local CDN's configuration |
@@ -71,8 +71,8 @@ git clone --depth 1 --branch vYYYY.MM.N https://github.com/Narux722/belfast-clie
 | `listen` | `127.0.0.1:8090` | where the local CDN listens (on this PC only) |
 | `public_url` | `http://10.0.2.2:8090` | the address the game downloads from: the PC as the emulator sees it, and the same port as `listen` |
 | `upstream` | `""` | the official asset CDN of the region, for the game's own files |
-| `overrides` | 1,194 bundles | the files served instead of the official ones (`bundles/…`) |
-| `added` | 1,171 names | bundles the official lists don't have, added to the game's main list |
+| `overrides` | 2,284 bundles | the files served instead of the official ones (`bundles/…`) |
+| `added` | 2,242 names | bundles the official lists don't have, added to the game's main list |
 | `server_tables` | `servidor/tablas` | the name of the file with the server's changes to the game's tables, made by the server when it starts; keep it as it is (the client reads that name) |
 | `rotations` | `rotations` | each rotation's own bundles and rows; the running one is served |
 | `mirror` | `mirror` | where the official CDN's lists and files are kept and served from again |
@@ -107,8 +107,8 @@ pause
 
   ```
   LocalCDN/Mirror | client files client-pack\icons: 25630 bundles in 1 lists
-  LocalCDN/Load | overrides: 1194 bundles (1171 added to the main list)
-  LocalCDN/Rotation | rotation r19: 0 bundle(s) and 0 table row(s) of its own
+  LocalCDN/Load | overrides: 2296 bundles (2242 added to the main list)
+  LocalCDN/Rotation | rotation r19: 12 bundle(s) and 21 table row(s) of its own
   LocalCDN/Run | on: http://127.0.0.1:8090 (client: http://10.0.2.2:8090) -> https://blhxusstatic.yo-star.com
   Server/Run | listening on 127.0.0.1:80
   LocalCDN/Tables | server tables servidor/tablas: … bytes, md5 …
@@ -250,7 +250,7 @@ A commander with many ships and skins needs their files before the main screen: 
 | The server, its data, the version pin | this repository, `single-player` |
 | The patched and added bundles, each rotation's art, the game's icons | the client pack repository |
 | The server's changes to the game's tables | made by the server when it starts, served as `servidor/tablas` |
-| The game, and 38,178 of its version's 97,732 files | the store: the APK and the OBB |
+| The game, and 38,114 of its version's 98,988 files | the store: the APK and the OBB |
 | The rest of the game's own files | the official CDN by md5, through the local one, which keeps them in `client-pack/mirror` |
 
 ## Updating
@@ -290,7 +290,7 @@ On 2026-12-19, with the game 9.4.3 and its assets 9.4.85, on a new MuMu Player 6
 - With the publisher's User Agreement accepted, the game's own login panel, in English, registered a username and entered the server. A new commander played the prologue's battle, built a first ship, cleared 1-1 and claimed its first rewards, with the running rotation's art on the main screen and its events open in the Events panel. Neither the server nor the game logged an error.
 - It ran beside another installation, so its server used other ports (18380, 18381 and 18390) and the instance sent port 80 to 18380. An installation of its own uses the ports above and needs none of that.
 
-Of the 97,732 files the version's lists name, the OBB brings 38,178 and the client pack replaces 35; the other 59,519 come from the official CDN, which answered for each of the 712 asked of it that day.
+Of the 98,988 files the version's lists name, the OBB brings 38,114 and the client pack replaces 63; the other 60,811 come from the official CDN, which answered for each of the 712 asked of it that day.
 
 On 2026-12-09, with an earlier version of the game (9.3.23, assets 9.3.397):
 
